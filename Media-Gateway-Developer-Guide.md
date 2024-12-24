@@ -6,9 +6,6 @@
      - Support for live and playback video streaming.
      - Hardware-accelerated transcoding for improved performance.
      - Customizable configurations to optimize network and system resources.
-   - **Prerequisites**:
-     - Genetec Security Center installed and properly configured.
-     - Administrative access to the Media Gateway Role and related configuration files.
 
 #### **2. Configuration Files**
    - **MediaGateway.gconfig**:
