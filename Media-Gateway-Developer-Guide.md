@@ -106,7 +106,6 @@ Range: clock=20211208T083000Z-20211208T084000Z
 
 The `Scale` header in RTSP controls the playback speed of the media stream. It specifies a ratio indicating the speed at which the media should be played relative to its normal speed.
 
-#### Details:
 - **Positive Values:** For forward playback.
 - **Negative Values:** For reverse playback.
 - **Invalid Values:** A scale value of `0` is invalid.
