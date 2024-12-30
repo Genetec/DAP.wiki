@@ -1,6 +1,6 @@
-## Authentication
+#### Authentication
+The Media Gateway optionally supports authentication. When this feature is enabled, credentials are required to stream video.
 
-#### The Media Gateway optionally supports authentication. When this feature is enabled, credentials are required to stream video.
 ---
 
 #### RTSP Authentication
