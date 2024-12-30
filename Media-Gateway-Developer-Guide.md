@@ -66,7 +66,7 @@ Playback allows you to retrieve recorded video streams for a specific time range
 
 #### Playback Options:
 
-- **Playback of the Last Five Minutes**:
+- **Playback of the Last Five Minutes (default)**:
   ```
   rtsp://<authority>/<cameraId>/playback
   ```
@@ -92,7 +92,7 @@ Playback allows you to retrieve recorded video streams for a specific time range
 
   **Note:** If the `end` time is omitted, playback will continue from the `start` time until the configured maximum sequence length is reached, which defaults to 5 minutes.
 
-If no sequence is available at the specified time, the stream will begin at the following available sequence.
+The stream will begin at the following sequence if no sequence is available at the specified time.
 
 #### Example RTSP Command for Playback:
 ```
