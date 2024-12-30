@@ -46,7 +46,7 @@ Example for playback from a specific time
 rtsp://192.168.1.10:654/00000001-0000-babe-0000-00408ca1eb95/playback?range=clock=20211208T083000Z
 ```
 
-#### Ability to control the speed of the RTSP playback stream using the Scale Header
+#### Control the speed and direction using the Scale Header
 
 The Scale header in RTSP is used to control the playback speed of the media stream. It specifies a ratio indicating the speed at which the media should be played relative to its normal speed.
 
