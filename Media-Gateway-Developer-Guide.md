@@ -1,7 +1,7 @@
 ### How to access RTSP video streams
 The URI format used for accessing live or playback streams via the Media Gateway is structured as follows:
 ```
-rtsp://<username>:<password>@<authority>:<port>/<cameraId>/<mode>?<parameters>
+rtsp://<username>:<password>@<authority>:<port>/<cameraId>/<stream>?<parameters>
 ```
 
 - **username:** Optional. Security Center user credential.
@@ -9,7 +9,7 @@ rtsp://<username>:<password>@<authority>:<port>/<cameraId>/<mode>?<parameters>
 - **authority:** The Media Gateway server IP or hostname.
 - **port:** The port number configured for the Media Gateway (default: 654).
 - **cameraId:** A unique identifier for the camera.
-- **mode:** Specifies the stream type: `live` or `playback`.
+- **stream:** Specifies the stream type: `live`, `playback`, or other configured streams.
 - **parameters:** Optional. Used for specifying playback options such as time range.
 
 #### Supported Parameters
@@ -73,6 +73,7 @@ The Scale header in RTSP is used to control the playback speed of the media stre
 | -40*             | 40*               |
 | -100*            | 100*              |
 
+*Non key frames will be removed from the stream.
 
 #### Example RTSP Command
 ```
@@ -82,6 +83,27 @@ Session: 12345678
 Range: clock=20211208T083000Z-20211208T084000Z
 Scale: 2
 ```
+
+#### Other Stream
+The Media Gateway may support additional streams such as **Remote**, **HighRes**, and **LowRes** if configured:
+
+- **Remote Stream:**
+  ```
+  rtsp://<authority>/<cameraId>/remote
+  ```
+
+- **High Resolution Stream (HighRes):**
+  ```
+  rtsp://<authority>/<cameraId>/highres
+  ```
+
+- **Low Resolution Stream (LowRes):**
+  ```
+  rtsp://<authority>/<cameraId>/lowres
+  ```
+
+Ensure that these modes are supported and configured in your system.
+
 
 ### Authentication
 The Media Gateway optionally supports authentication. When this feature is enabled, credentials are required to stream video.
