@@ -1,4 +1,4 @@
-#### How to access RTSP video stream
+### How to access RTSP video streams
 The URI format used for accessing live or playback streams via the Media Gateway is structured as follows:
 ```
 rtsp://<username>:<password>@<authority>:<port>/<cameraId>/<mode>?<parameters>
@@ -12,11 +12,11 @@ rtsp://<username>:<password>@<authority>:<port>/<cameraId>/<mode>?<parameters>
 - **mode:** Specifies the stream type: `live` or `playback`.
 - **parameters:** Optional. Used for specifying playback options such as time range.
 
-### Supported Parameters
+#### Supported Parameters
 
 - **range:** Specifies the playback time range. Uses the `clock` format for absolute time-based range.
 
-### Examples
+#### Examples
 
 #### Live Streaming
 For live streaming, the URI does not require parameters:
@@ -46,7 +46,7 @@ Example for playback from a specific time
 rtsp://192.168.1.10:654/00000001-0000-babe-0000-00408ca1eb95/playback?range=clock=20211208T083000Z
 ```
 
-### Ability to control the speed of the RTSP playback stream using the Scale Header
+#### Ability to control the speed of the RTSP playback stream using the Scale Header
 
 The Scale header in RTSP is used to control the playback speed of the media stream. It specifies a ratio indicating the speed at which the media should be played relative to its normal speed.
 
