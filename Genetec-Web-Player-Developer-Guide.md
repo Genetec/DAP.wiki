@@ -34,7 +34,7 @@ This guide provides detailed instructions for integrating the GWP into your appl
 3.  **Environment Requirements:**
     
     -   Supported Browsers: Chrome, Firefox, Edge, Safari, Internet Explorer 11.
-    -   Node.js (if using the provided sample server).
+    -   Node.js.
 4.  **Camera GUIDs:** Unique identifiers for the cameras you wish to stream.
     
 
