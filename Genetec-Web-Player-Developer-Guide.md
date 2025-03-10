@@ -1,4 +1,3 @@
-
 # Genetec Web Player Developer Guide
 
 ## Overview
@@ -312,6 +311,58 @@ gwp.enableLogs();
 3.  **Digital Zoom and Dewarping:** Limited by camera capabilities and configuration.
 4.  **CORS:** Ensure the Media Gateway is configured to accept the web page’s origin.
 5.  **Token Expiration:** Tokens must be renewed periodically.
+
+----------
+
+## Cross-Origin Resource Sharing (CORS)
+
+### Overview
+
+Cross-Origin Resource Sharing (CORS) is a security mechanism enforced by web browsers that restricts how resources on a web server can be requested from a different origin. For Genetec Web Player (GWP), proper CORS configuration ensures that web applications can securely communicate with the Media Gateway while preventing unauthorized access.
+
+### Configuring CORS Restrictions
+
+To enforce CORS restrictions, administrators must modify the `MediaGateway.gconfig` file. This file is located in the `ConfigurationFiles` directory on the Media Gateway server. If the file does not exist, it must be created manually in this directory.
+
+#### Location of ConfigurationFiles Directory
+
+Typically, the `ConfigurationFiles` directory is found in:
+
+```
+C:\Program Files (x86)\Genetec Security Center X.X\
+```
+
+where `X.X` represents the version of Security Center installed on the server.
+
+#### Restricting Access to Security Center Web Client Agents
+
+To limit CORS access exclusively to Security Center Web Client agents, create or modify the `MediaGateway.gconfig` file and include the following XML structure:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+    <MediaGateway EnforceStrictCrossOrigin="true"/>
+</Configuration>
+```
+
+This setting prevents other web applications from making requests to the Media Gateway, allowing only official Security Center clients to access it.
+
+#### Defining a Custom Allowed Origins List
+
+For custom web applications that integrate GWP, administrators can specify allowed origins explicitly. To define specific origins, update the `MediaGateway.gconfig` file as follows:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+    <MediaGateway EnforceStrictCrossOrigin="true">
+        <AllowedOrigin Origin="https://example1.com" />
+        <AllowedOrigin Origin="https://example2.com" />
+        <AllowedOrigin Origin="https://web.example3.com" />
+    </MediaGateway>
+</Configuration>
+```
+
+In this configuration, only the domains `example1.com`, `example2.com`, and `web.example3.com` can request video streams from the Media Gateway.
 
 ----------
 
