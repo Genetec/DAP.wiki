@@ -1,5 +1,5 @@
-## How to Access RTSP Video Streams
 
+### **How to Access RTSP Video Streams**
 The URI format used for accessing live or playback streams via the Media Gateway is structured as follows:
 
 ```
@@ -14,15 +14,14 @@ rtsp://<username>:<password>@<authority>:<port>/<cameraId>/<stream>?<parameters>
 - **stream:** Specifies the stream type: `live`, `playback`, or any other configured streams (`remote`, `highres`, `lowres`).
 - **parameters:** Optional. Used for specifying playback options such as time range.
 
-### Live Streaming
-
+### **Live Streaming**
 For live streaming, the URI does not require parameters:
 
 ```
 rtsp://<authority>/<cameraId>/live
 ```
 
-#### Example:
+#### **Example:**
 ```
 rtsp://192.168.1.10:654/00000001-0000-babe-0000-00408ca1eb95/live
 ```
@@ -33,12 +32,10 @@ Some cameras may support additional streams, such as **Remote**, **High Resoluti
   ```
   rtsp://<authority>/<cameraId>/remote
   ```
-
 - **High Resolution Stream (HighRes):**
   ```
   rtsp://<authority>/<cameraId>/highres
   ```
-
 - **Low Resolution Stream (LowRes):**
   ```
   rtsp://<authority>/<cameraId>/lowres
@@ -46,55 +43,66 @@ Some cameras may support additional streams, such as **Remote**, **High Resoluti
 
 Ensure that these streams are supported and configured in your system.
 
-### Playback Streaming
+---
 
-Playback allows you to retrieve recorded video streams for a specific time range or from a specific start time. 
+### **Playback Streaming**
+Playback allows you to retrieve recorded video streams for a specific time range or from a specific start time.
 
-#### Supported Parameters:
+#### **Supported Parameters:**
+- **Range Header:**  
+  The `Range` header specifies the time range for playback and supports absolute time-based playback using the `clock` format.  
+  It defines the start and, optionally, the end time for playback in UTC format (`YYYYMMDDTHHMMSSZ`).  
+  This parameter can be passed in two ways:
 
-- **Range Header:**
-  The `Range` header specifies the time range for playback and supports absolute time-based playback using the `clock` format. It defines the start and, optionally, the end time for playback in UTC format (`YYYYMMDDTHHMMSSZ`). This parameter can be passed in two ways:
-  
-  - **As a URL Parameter:** Included in the URI to request specific playback ranges, such as:
+  - **As a URL Parameter:**  
     ```
     rtsp://<authority>/<cameraId>/playback?range=clock=<start>-<end>
     ```
-  - **As a Request Header:** Included in the RTSP `PLAY` request as follows:
+  - **As a Request Header:**  
     ```
     Range: clock=<start>-<end>
     ```
 
-#### Playback Options:
+#### **Configurable Playback Duration**
+By default, playback is limited to the last **5 minutes**. However, this duration can be modified by adjusting the **MediaGateway.gconfig** configuration file.
 
-- **Playback of the Last Five Minutes (default)**:
+##### **Modifying Playback Duration**
+1. **Locate the Configuration File**  
+   The `MediaGateway.gconfig` file is typically found in:
+   ```
+   C:\Program Files (x86)\Genetec Security Center 5.X\ConfigurationFiles\
+   ```
+   If this file does not exist, create it manually.
+
+2. **Edit the Configuration File**  
+   Open the file using a text editor and add or modify:
+   ```xml
+   <?xml version="1.0" encoding="utf-8"?>
+   <configuration>
+     <MediaGateway RelativeSequenceLength="600" /> <!-- 600 seconds (10 minutes) -->
+   </configuration>
+   ```
+
+3. **Apply Changes**  
+   - Open **Security Center Config Tool**.
+   - Navigate to **Roles > Media Gateway**.
+   - **Deactivate** and **Reactivate** the Media Gateway Role.
+
+#### **Playback Examples:**
+- **Default Playback of the Last Five Minutes**  
   ```
   rtsp://<authority>/<cameraId>/playback
   ```
-
-- **Playback Streaming from a Specific Time**:
+- **Playback from a Specific Time**
   ```
   rtsp://<authority>/<cameraId>/playback?range=clock=<start>
   ```
-  
-  **Example:**
-  ```
-  rtsp://192.168.1.10:654/00000001-0000-babe-0000-00408ca1eb95/playback?range=clock=20211208T083000Z
-  ```
-
-- **Playback Streaming with a Defined Time Range**:
+- **Playback with a Defined Time Range**
   ```
   rtsp://<authority>/<cameraId>/playback?range=clock=<start>-<end>
   ```
-  **Example:**
-  ```
-  rtsp://192.168.1.10:654/00000001-0000-babe-0000-00408ca1eb95/playback?range=clock=20211208T083000Z-20211208T084000Z
-  ```
 
-  **Note:** If the `end` time is omitted, playback will continue from the `start` time until the configured maximum sequence length is reached, which defaults to 5 minutes.
-
-The stream will begin at the following sequence if no sequence is available at the specified time.
-
-#### Example RTSP Command for Playback:
+#### **Example RTSP Command for Playback:**
 ```
 PLAY rtsp://192.168.1.10:654/00000001-0000-babe-0000-00408ca1eb95/playback RTSP/1.0
 CSeq: 3
@@ -102,17 +110,13 @@ Session: 12345678
 Range: clock=20211208T083000Z-20211208T084000Z
 ```
 
-### Control the Speed and Direction Using the Scale Header
+---
 
-The `Scale` header in RTSP controls the playback speed of the media stream. It specifies a ratio indicating the speed at which the media should be played relative to its normal speed.
+## **Control the Speed and Direction Using the Scale Header**
 
-- **Positive Values:** For forward playback.
-- **Negative Values:** For reverse playback.
-- **Invalid Values:** A scale value of `0` is invalid.
-- **Keyframes:** Reverse playback and speeds greater than 4x will only play keyframes.
-- **Low Frame Rates:** Streams recorded at extremely low frame rates may not play correctly.
+The `Scale` header in RTSP controls the playback speed of the media stream.
 
-#### Supported Scale Values:
+#### **Supported Scale Values:**
 
 | Reverse  | Forward |
 | -------- | ------- |
@@ -130,33 +134,33 @@ The `Scale` header in RTSP controls the playback speed of the media stream. It s
 | -40\*    | 40\*    |
 | -100\*   | 100\*   |
 
-\*Non-key frames will be removed from the stream.
+\* Non-key frames will be removed from the stream.  
 
-#### Example RTSP Command for Scale:
+If an unsupported scale value is requested, the Media Gateway will automatically adjust it to the nearest supported value.
+
+#### **Example RTSP Command for Scale:**
 ```
 PLAY rtsp://192.168.1.10:654/00000001-0000-babe-0000-00408ca1eb95/playback?range=clock=20211208T083000Z-20211208T084000Z RTSP/1.0
 CSeq: 3
 Session: 12345678
-Range: clock=20211208T083000Z-20211208T084000Z
 Scale: 2
 ```
 
-## Authentication
-The Media Gateway optionally supports authentication. When this feature is enabled, credentials are required to stream video.
+---
+
+## **Multicast Configuration**
+The Media Gateway supports multicast streaming but does not allow clients to specify multicast addresses. Instead, the Media Gateway server **assigns the multicast address based on its configuration**.
 
 ---
 
-#### RTSP Authentication
-- **User Credentials** The username corresponds to a Security Center user, while the password must be set explicitly for the Media Gateway. 
-- **Privilege Requirement**: User must have the **"Log On Using SDK"** privilege in Security Center to authenticate.
-#### RTSPS Authentication
-- **User Credentials**: RTSPS connections require Security Center credentials (username and password).
-- **Privilege Requirement**: User must have the **"Log On Using SDK"** privilege in Security Center to authenticate.
-#### Summary
-| Feature               | RTSP                          | RTSPS                        |
-|-----------------------|-------------------------------|------------------------------|
-| **Authentication**    | Optional                     | Optional                     |
-| **Credentials Used**  | Custom password for Media Gateway | Security Center credentials  |
-| **Encryption**        | None                         | TLS Encryption               |
-| **Privilege Required**| "Log On Using SDK" privilege  | "Log On Using SDK" privilege | 
+## **Authentication**
+The Media Gateway optionally supports authentication. When enabled, credentials are required to stream video.
 
+### **RTSP Authentication**
+- **User Credentials:** The username corresponds to a Security Center user, while the password must be explicitly set for the Media Gateway.
+- **Privilege Requirement:** Users must have the **"Log On Using SDK"** privilege in Security Center.
+
+### **RTSPS Authentication**
+- **User Credentials:** RTSPS connections require Security Center credentials (username and password).
+- **Privilege Requirement:** Users must have the **"Log On Using SDK"** privilege.
+- **Encryption:** RTSPS provides TLS encryption.
