@@ -148,7 +148,7 @@ If an unsupported scale value is requested, the Media Gateway will automatically
 
 #### **Example RTSP Command for Scale:**
 ```
-PLAY rtsp://192.168.1.10:654/00000001-0000-babe-0000-00408ca1eb95/playback?range=clock=20211208T083000Z-20211208T084000Z RTSP/1.0
+PLAY rtsp://192.168.1.10:654/00000001-0000-babe-0000-00408ca1eb95/playback?range=2021-12-08T08:30:00 RTSP/1.0
 CSeq: 3
 Session: 12345678
 Scale: 2
