@@ -107,11 +107,7 @@ By default, playback is limited to the last **5 minutes**. However, this duratio
   ```
 - **Playback from a Specific Time**
   ```
-  rtsp://<authority>/<cameraId>/playback?range=clock=<start>
-  ```
-- **Playback with a Defined Time Range**
-  ```
-  rtsp://<authority>/<cameraId>/playback?range=clock=<start>-<end>
+  rtsp://<authority>/<cameraId>/playback?range=<start>
   ```
 
 #### **Example RTSP Command for Playback:**
