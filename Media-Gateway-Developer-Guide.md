@@ -48,20 +48,32 @@ Ensure that these streams are supported and configured in your system.
 ### **Playback Streaming**
 Playback allows you to retrieve recorded video streams for a specific time range or from a specific start time.
 
-#### **Supported Parameters:**
-- **Range Header:**  
-  The `Range` header specifies the time range for playback and supports absolute time-based playback using the `clock` format.  
-  It defines the start and, optionally, the end time for playback in UTC format (`YYYYMMDDTHHMMSSZ`).  
-  This parameter can be passed in two ways:
+#### **Supported Parameters**
+- **Playback Range:**  
+  The playback start time can be specified in two supported ways:
 
-  - **As a URL Parameter:**  
+  - **As a URL Parameter** (start time only):  
+    The `range` query parameter supports an ISO 8601 format without the `clock=` prefix.  
     ```
-    rtsp://<authority>/<cameraId>/playback?range=clock=<start>-<end>
+    rtsp://<authority>/<cameraId>/playback?range=YYYY-MM-DDTHH:MM:SS
     ```
-  - **As a Request Header:**  
+    Example:  
     ```
-    Range: clock=<start>-<end>
+    rtsp://10.200.78.109:654/00000001-0000-babe-0000-df7434997b3b/playback?range=2025-06-17T04:17:00
     ```
+
+  - **As a Request Header** (start and optional end time):  
+    For full control over the playback range, use the `Range` header in the RTSP `PLAY` request:
+    ```
+    Range: clock=YYYYMMDDTHHMMSSZ-YYYYMMDDTHHMMSSZ
+    ```
+    Example:  
+    ```
+    Range: clock=20250617T041700Z-20250617T042000Z
+    ```
+
+> Note: The URL-based `range` parameter accepts **only a single start time** in `YYYY-MM-DDTHH:MM:SS` format.  
+> For specifying a full-time range (start and end), use the `Range` header instead.
 
 #### **Configurable Playback Duration**
 By default, playback is limited to the last **5 minutes**. However, this duration can be modified by adjusting the **MediaGateway.gconfig** configuration file.
