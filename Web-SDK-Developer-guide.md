@@ -292,7 +292,7 @@ This section documents the `/report/CardholderConfiguration`, `/report/Credentia
 
 ---
 
-### `/report/CardholderConfiguration`
+### CardholderConfiguration
 
 This endpoint retrieves cardholders using one or more filters.
 
@@ -389,7 +389,7 @@ GET /report/CardholderConfiguration?q=AccessStatus@Active
 
 ---
 
-### `/report/CredentialConfiguration`
+### CredentialConfiguration
 
 This endpoint retrieves credentials based on assignment, format type, or encoded ID.
 
@@ -440,7 +440,7 @@ GET /report/CredentialConfiguration?q=UniqueIds@LicensePlateCredentialFormat(ABC
 GET /report/CredentialConfiguration?q=UniqueIds@KeypadCredentialFormat(9876)
 ```
 
-### `/report/AccessRuleConfiguration`
+### AccessRuleConfiguration
 
 This endpoint retrieves access rules using rule type and name-based filters.
 
