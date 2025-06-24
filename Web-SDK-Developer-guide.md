@@ -239,7 +239,7 @@ This query retrieves the second page of results. The first result (`33333333-333
 }
 ```
 
-This response shows that there are no additional pages. The status `"Ok"` indicates that this is the last page of results.
+This response shows that there are no additional pages. The status "Ok" indicates that this is the last page of results.
 
 ## How to search for entities
 
@@ -286,7 +286,220 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Name=John,NameSearchMod
 
 This query retrieves `Cardholder` entities with the name `John` (starting with "John"), descriptions containing "Manager," and custom fields with the GUIDs `12345678-1234-1234-1234-1234567890ab` set to `Active` and `87654321-4321-4321-4321-0987654321ab` set to `Enabled`. By combining filters, you can create highly specific searches to target relevant entities.
 
+## Specific endpoints
 
+This section documents the `/report/CardholderConfiguration`, `/report/CredentialConfiguration`, and `/report/AccessRuleConfiguration` endpoints. Each supports multiple filters and pagination. Filters are combined using logical **AND**. You can include multiple filters in a single query string to refine results.
+
+---
+
+### `/report/CardholderConfiguration`
+
+This endpoint retrieves cardholders using one or more filters.
+
+#### Available Filters
+
+**1. FirstName**
+
+```http
+GET /report/CardholderConfiguration?q=FirstName={value},FirstNameSearchMode={mode}
+```
+
+- Filters by cardholder’s first name.
+- `FirstNameSearchMode` values:
+  - `StartsWith` (default)
+  - `Contains`
+  - `EndsWith`
+  - `Is`
+  - `DoesNotStartWith`
+  - `DoesNotContain`
+  - `DoesNotEndWith`
+  - `IsNot`
+
+**2. LastName**
+
+```http
+GET /report/CardholderConfiguration?q=LastName={value},LastNameSearchMode={mode}
+```
+
+- Filters by cardholder’s last name.
+- `LastNameSearchMode` values:
+  - `StartsWith` (default)
+  - `Contains`
+  - `EndsWith`
+  - `Is`
+  - `DoesNotStartWith`
+  - `DoesNotContain`
+  - `DoesNotEndWith`
+  - `IsNot`
+
+**3. Email**
+
+```http
+GET /report/CardholderConfiguration?q=Email={value},EmailSearchMode={mode}
+```
+
+- Filters by email address.
+- `EmailSearchMode` values:
+  - `StartsWith` (default)
+  - `Contains`
+  - `EndsWith`
+  - `Is`
+  - `DoesNotStartWith`
+  - `DoesNotContain`
+  - `DoesNotEndWith`
+  - `IsNot`
+
+**4. MobilePhoneNumber**
+
+```http
+GET /report/CardholderConfiguration?q=MobilePhoneNumber={value},MobilePhoneNumberSearchMode={mode}
+```
+
+- Filters by mobile phone number.
+- `MobilePhoneNumberSearchMode` values:
+  - `StartsWith` (default)
+  - `Contains`
+  - `EndsWith`
+  - `Is`
+  - `DoesNotStartWith`
+  - `DoesNotContain`
+  - `DoesNotEndWith`
+  - `IsNot`
+
+**5. CardholderGroupIds**
+
+```http
+GET /report/CardholderConfiguration?q=CardholderGroupIds@{groupId1}@{groupId2}
+```
+
+- Filters cardholders based on group membership.
+- Accepts one or more group GUIDs.
+
+**6. AccessStatus**
+
+```http
+GET /report/CardholderConfiguration?q=AccessStatus@Active
+```
+
+- Filters by cardholder access status.
+- Accepted values:
+  - `Active`
+  - `Inactive`
+  - `Expired`
+
+**7. Paging**
+
+```http
+GET /report/CardholderConfiguration?q=Page=1,PageSize=100
+```
+
+- Controls pagination.
+- If additional results exist, one extra entry is returned and the status is `"TooManyResults"`.
+
+---
+
+### `/report/CredentialConfiguration`
+
+This endpoint retrieves credentials based on assignment, format type, or encoded ID.
+
+#### Available Filters
+
+**1. FormatType**
+
+```http
+GET /report/CredentialConfiguration?q=FormatType@{formatId}
+```
+
+- Filters credentials by internal format type ID.
+
+**2. UnassignedOnly**
+
+```http
+GET /report/CredentialConfiguration?q=UnassignedOnly=true
+```
+
+- Returns only credentials that are not assigned to any cardholder.
+- Use `true` to enable; omit or set to `false` otherwise.
+
+**3. UniqueIds**
+
+```http
+GET /report/CredentialConfiguration?q=UniqueIds@{formattedCredentialValue}
+```
+
+- Filters credentials based on a decoded or formatted credential ID.
+- Accepted credential formats:
+  - `WiegandStandardCredentialFormat({facility},{cardId})`
+  - `WiegandH10306CredentialFormat({facility},{cardId})`
+  - `WiegandCorporate1000CredentialFormat({facility},{number})`
+  - `WiegandH10302CredentialFormat({cardId})`
+  - `WiegandH10304CredentialFormat({companyId},{cardId})`
+  - `Wiegand48BitCorporate1000CredentialFormat({companyId},{cardId})`
+  - `WiegandCsn32CredentialFormat({cardId})`
+  - `LicensePlateCredentialFormat({licensePlate})`
+  - `KeypadCredentialFormat({credentialCode})`
+
+- Only one format may be used per request.
+
+##### Examples:
+
+```http
+GET /report/CredentialConfiguration?q=UniqueIds@WiegandCorporate1000CredentialFormat(120,847261)
+GET /report/CredentialConfiguration?q=UniqueIds@LicensePlateCredentialFormat(ABC1234)
+GET /report/CredentialConfiguration?q=UniqueIds@KeypadCredentialFormat(9876)
+```
+
+**4. Paging**
+
+```http
+GET /report/CredentialConfiguration?q=Page=2,PageSize=50
+```
+
+- Uses the same pagination behavior as other endpoints.
+
+---
+
+### `/report/AccessRuleConfiguration`
+
+This endpoint retrieves access rules using rule type and name-based filters.
+
+#### Available Filters
+
+**1. AccessRuleType**
+
+```http
+GET /report/AccessRuleConfiguration?q=AccessRuleType={value}
+```
+
+- Filters access rules by type.
+- Accepted values:
+  - `Permanent`
+  - `Temporary`
+
+**2. Name**
+
+```http
+GET /report/AccessRuleConfiguration?q=Name={value},NameSearchMode={mode}
+```
+
+- Filters by rule name.
+- `NameSearchMode` values:
+  - `StartsWith` (default)
+  - `Contains`
+  - `EndsWith`
+  - `Is`
+  - `DoesNotStartWith`
+  - `DoesNotContain`
+  - `DoesNotEndWith`
+  - `IsNot`
+
+**3. Paging**
+
+```http
+GET /report/AccessRuleConfiguration?q=Page=1,PageSize=100
+```
+
+- Returns paged results for access rules.
 
 ## Parameter Types and Formats
 
