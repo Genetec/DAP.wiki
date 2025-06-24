@@ -1,0 +1,703 @@
+The Security Center web SDK is an API that allows interaction with Security Center.
+
+# Web SDK role
+
+Before you can use the web SDK, you must first create an instance of the Web-based SDK role.
+The Web-based SDK role is the web API server.
+The default port is 4590.
+
+## Procedure
+
+1. From the Config Tool home page, open the System task and click the Roles view.
+    
+2. Click **Add an entity** and select **Web-based SDK**.
+    
+3. On the Properties page, specify the role information:
+    
+    1. Enter the **Entity name**.
+        
+    2. Enter the **Entity description**.
+        
+    3. If you use partitions, select a **Partition** for the role. Partitions are logical groupings used to control the visibility of entities. Only users of the specified partition can view or modify the role.
+        
+    4. Click **Next**.
+        
+4. On the Creation summary page, review the information, and then click Create or Back to make changes. The following message is displayed after creating the plugin role: _The operation was successful._
+    
+5. Click **Close**.
+    
+
+## Configuration tabs
+
+You configure the settings of the Web-based SDK role from the **Roles** view of the System task in Security Center Config Tool.
+
+### Properties tab
+
+Click the **Properties** tab to configure what the external developers need to know to use the web services.
+
+- **Port + Base URI:** These two parameters are used to determine the address of the web service.
+    
+- **Streaming port:** Port used to stream the events. You can configure which events to listen to.
+    
+- **Use SSL connection:** Turn this option on (default=off) to use SSL encryption for communications with the web service. If you use SSL encryption, the web service address uses HTTPS instead of HTTP.
+    
+
+### Resources tab
+
+Click the **Resources** tab to configure the servers assigned to this role. The Web-based SDK role does not require a database.
+
+- **Servers:** Servers hosting this role.
+    
+
+# Authentication
+
+The web SDK uses Basic Authentication. To authenticate, each request must include the Authorization header.
+The username for authentication is a Security Center user's username followed by a semicolon and the ApplicationId of an SDK certificate.
+The password is the Security Center user's password.
+
+The Security Center user must have the Log on using the SDK privilege.
+Active directory users cannot log on to the Web SDK.
+
+An SDK certificate is required by client applications to connect to Security Center. The certificate must be included in the Security Center license.
+
+Basic authentication does not provide confidentiality protection for transmitted credentials, as they are only encoded with Base64 in transit and not encrypted or hashed. Hence, it's highly recommended that you use HTTPS for confidentiality.
+
+Note: The Web SDK server supports TLS 1.0, 1.1, 1.2, and 1.3
+
+# Accept header
+
+The HTTP Accept header is a request header field clients use to specify the types of media content they can handle or accept in the server's response. It allows the client to communicate its preferences and capabilities to the server, enabling effective content negotiation between the two parties.
+
+The Accept header consists of a list of media types, each with a specific format or structure. The server examines this header and tries to send a response that matches the client's preferences.
+
+If the web SDK server cannot respond to the client's specified media types, it will send the default representation (application/jsonrequest).
+
+The web SDK supports the following MIME
+
+| MIME | Format | Note |
+| --- | --- | --- |
+| \*/\* | XML | Default and deprecated |
+| text/json | JSON | Recommended |
+| application/json | JSON | Deprecated, use text/json instead |
+| text/xml | XML |  |
+| application/xml | XML | Deprecated, use text/xml instead |
+
+**NOTE:** application/json and application/xml should only be used when using Security Center version 5.7 and lower, or for backward compatibility. For faster response time, using text/json is highly recommended.
+
+# Status Codes
+
+| Status code | Description |
+| --- | --- |
+| 200 (OK) | Successful call to an API method. Even if the method itself experiences an error and returns a message, the HTTP status is still "200 OK". The HTTP transaction between the client and server was completed. |
+| 206 (Partial Content) | A report query generated too many records. (see Report section) |
+| 403 (Forbidden) | The client does not have access rights to the content; it is unauthorized, so the server refuses to give the requested resource. |
+| 500 (Internal Server Error) | An HTTP answer with the status 500 (Internal Server Error) is sent as the answer for unhandled exceptions occurring on the server side. |
+
+# Rate limit
+
+The web-SDK is not rate-limiting.
+
+# General Information
+
+### **Referencing Entities**
+
+Entities in Security Center are the foundational components that represent physical devices, users, credentials, or abstract concepts like alarms and schedules. The Web SDK provides two primary methods to reference an entity: by its **Entity GUID** or its **Logical ID**.
+
+#### **1. Entity GUID (Globally Unique Identifier)**
+
+The **Entity GUID** is a universally unique identifier assigned to every entity in Security Center. GUIDs are automatically generated by the system when the entity is created and are **permanent**; they cannot be changed or modified.
+
+-   **Format**: A GUID is a 128-bit value represented as a string.  
+    Example: `4eaf92b8-2f3c-4d9b-a6d5-3a5b6eebf6a4`
+    
+-   **Usage**: Use the GUID when you need to ensure absolute accuracy in referencing an entity, regardless of its type.
+    
+
+**Example API Query Using GUID**:
+
+```http
+GET /entity/4eaf92b8-2f3c-4d9b-a6d5-3a5b6eebf6a4
+```
+
+This query retrieves the entity with the GUID `4eaf92b8-2f3c-4d9b-a6d5-3a5b6eebf6a4`.
+
+#### **2. Logical ID**
+
+A **Logical ID** is an optional integer-based identifier that is unique within the scope of a specific entity type. Logical IDs provide a simpler alternative to GUIDs when working with entities of the same type. Unlike GUIDs, Logical IDs **can be modified** using the **Config Tool application** or the **Web SDK**, allowing administrators to assign more meaningful or structured IDs to entities.
+
+-   **Format**:
+    
+    ```plaintext
+    LogicalID({{entityType}}, {{ID}}) 
+    ```
+    
+    -   `{{entityType}}`: The type of the entity (e.g., `Cardholder`, `Credential`, `Area`).
+    -   `{{ID}}`: The integer that represents the Logical ID.
+-   **Entity-Type Specific**: Logical IDs are not globally unique but are unique within the context of a specific entity type. For example:
+    
+    -   `LogicalID(Cardholder, 1)` references the cardholder with Logical ID `1`.
+    -   `LogicalID(Credential, 1)` references a credential, even if the Logical ID `1` is used by a cardholder.
+-   **Optional**: Not all entities have a Logical ID assigned. If an entity lacks a Logical ID, it must be referenced by its GUID.
+    
+-   **Modifiable**: Logical IDs can be updated, added, or removed using tools like the Config Tool application or through the Web SDK.
+    
+
+**Example API Query Using Logical ID**:
+
+```http
+GET /entity/LogicalID(Cardholder, 1)
+```
+
+This query retrieves the cardholder entity with Logical ID `1`.
+
+
+## How to retrieve entity GUIDs using the Web SDK
+
+The `/report/EntityConfiguration` endpoint in the Web SDK retrieves entity GUIDs for specific entity types. GUIDs (Globally Unique Identifiers) uniquely and immutably identify entities in Security Center and are required for referencing them in API operations.
+
+### Endpoint overview
+
+**Endpoint:**  
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Page=1,PageSize=2
+```
+
+**Parameters:**
+- **`EntityTypes@Cardholder`**: Specifies the type of entities to retrieve, such as `Cardholder` and optionally others like `Credential`.
+- **`Page=1`** *(optional)*: Specifies the page number to retrieve. Defaults to `1` if not specified.  
+- **`PageSize=2`** *(optional)*: Specifies the number of results to include per page. Defaults to `0` if not provided. A value of `0` means no results will be returned.
+
+### Pagination behavior
+
+- **Page Size + 1 Rule**: If additional pages exist, the response will include one extra result (`PageSize + 1`). The last result in the current page will also appear as the first result of the next page, ensuring continuity.
+- **Status field**:  
+  - `"TooManyResults"`: Indicates that more pages are available.  
+  - `"Ok"`: Indicates that the current page is the last page.
+- **Last page**: The response will contain up to `PageSize` results without an extra entry when no additional pages exist.
+
+### Example request
+
+To retrieve GUIDs for `Cardholder` entities, querying the first page with a page size of `2`:
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Page=1,PageSize=2
+```
+
+This request retrieves the first two GUIDs for entities of type `Cardholder`. If more results exist beyond the page size, the `"TooManyResults"` status will indicate this in the response.
+
+### Example responses
+
+#### Case 1: More pages available
+
+```json
+{
+    "Rsp": {
+        "Status": "TooManyResults",
+        "Result": [
+            { "Guid": "11111111-1111-1111-1111-111111111111" },
+            { "Guid": "22222222-2222-2222-2222-222222222222" },
+            { "Guid": "33333333-3333-3333-3333-333333333333" }
+        ]
+    }
+}
+```
+
+This response shows that the page size limit (`2`) was exceeded, and an additional result (`33333333-3333-3333-3333-333333333333`) is included. This extra result will appear as the first result on the next page.
+
+#### Case 2: Next page
+
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Page=2,PageSize=2
+```
+
+**Response:**
+```json
+{
+    "Rsp": {
+        "Status": "TooManyResults",
+        "Result": [
+            { "Guid": "33333333-3333-3333-3333-333333333333" },
+            { "Guid": "44444444-4444-4444-4444-444444444444" },
+            { "Guid": "55555555-5555-5555-5555-555555555555" }
+        ]
+    }
+}
+```
+
+This query retrieves the second page of results. The first result (`33333333-3333-3333-3333-333333333333`) matches the last extra result from the previous page, ensuring continuity.
+
+#### Case 3: Last page
+
+```json
+{
+    "Rsp": {
+        "Status": "Ok",
+        "Result": [
+            { "Guid": "55555555-5555-5555-5555-555555555555" },
+            { "Guid": "66666666-6666-6666-6666-666666666666" }
+        ]
+    }
+}
+```
+
+This response shows that there are no additional pages. The status `"Ok"` indicates that this is the last page of results.
+
+## How to search for entities
+
+The `/report/EntityConfiguration` endpoint supports advanced querying capabilities, allowing you to search for entities using various filters. When multiple filters are specified in a single query, they are combined using a logical **AND**, meaning all conditions must be met for an entity to match.
+
+### Supported filters
+
+1. **Name filter**
+   - Search for entities by their name using `Name`. The `NameSearchMode` parameter is optional and defaults to `StartsWith` if not specified.
+   - The following search modes are available: `StartsWith`, `Contains`, `EndsWith`, `Is`, `DoesNotStartWith`, `DoesNotEndWith`, `DoesNotContain`, `IsNot`.
+   - **Example queries:**
+     ```http
+     GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Name=John
+     GET /report/EntityConfiguration?q=Name=John,NameSearchMode=Contains
+     ```
+   - The first query searches for `Cardholder` entities whose names start with "John" (default behavior). The second query searches across all entity types for names containing "John".
+
+2. **Description filter**
+   - Search for entities by their description using `Description`. The `DescriptionSearchMode` parameter is optional and defaults to `StartsWith` if not specified.
+   - The following search modes are available: `StartsWith`, `Contains`, `EndsWith`, `Is`, `DoesNotStartWith`, `DoesNotEndWith`, `DoesNotContain`, `IsNot`.
+   - **Example queries:**
+     ```http
+     GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Description=Access
+     GET /report/EntityConfiguration?q=Description=Access,DescriptionSearchMode=EndsWith
+     ```
+   - The first query retrieves `Cardholder` entities with descriptions starting with "Access" (default behavior). The second query retrieves entities of any type with descriptions ending with "Access".
+
+3. **Custom fields filter**
+   - Search for entities using custom fields by providing the custom field GUID and the corresponding value. Multiple custom field values can be specified, separated by `@`. When multiple values are specified, all conditions must be met (logical AND).
+   - **Example queries:**
+     ```http
+     GET /report/EntityConfiguration?q=CustomFields@CustomField(12345678-1234-1234-1234-1234567890ab,Active)
+     GET /report/EntityConfiguration?q=EntityTypes@Cardholder,CustomFields@CustomField(12345678-1234-1234-1234-1234567890ab,Active)@CustomField(87654321-4321-4321-4321-0987654321ab,Enabled)
+     ```
+   - The first query retrieves entities with the custom field `12345678-1234-1234-1234-1234567890ab` set to "Active." The second query retrieves `Cardholder` entities where both custom field conditions are met (logical AND).
+
+### Combining filters
+
+You can combine multiple filters in a single query to narrow down the results. All filters are combined using a logical **AND**, meaning an entity must satisfy every condition to be included in the results. For example:
+
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Name=John,NameSearchMode=StartsWith,Description=Manager,DescriptionSearchMode=Contains,CustomFields@CustomField(12345678-1234-1234-1234-1234567890ab,Active)@CustomField(87654321-4321-4321-4321-0987654321ab,Enabled)
+```
+
+This query retrieves `Cardholder` entities with the name `John` (starting with "John"), descriptions containing "Manager," and custom fields with the GUIDs `12345678-1234-1234-1234-1234567890ab` set to `Active` and `87654321-4321-4321-4321-0987654321ab` set to `Enabled`. By combining filters, you can create highly specific searches to target relevant entities.
+
+
+
+## Parameter Types and Formats
+
+When providing parameter values, use the `Property=Value` format. Below are the supported types and their proper formats:
+
+### 1. **String**
+- Format: A standard string of text.
+- Example: `Name=JohnDoe`
+
+### 2. **GUID**
+- Format: A globally unique identifier (e.g., `123e4567-e89b-12d3-a456-426614174000`).
+- Example: `EntityId=123e4567-e89b-12d3-a456-426614174000`
+
+### 3. **Logical ID**
+- Format: `LogicalId(EntityType,ID)`
+- Example: `EntityId=LogicalId(Area,1)`
+
+### 4. **DateTime**
+- **Format**: Must follow one of these standard formats:
+  - `yyyy-MM-dd HH:mm:ss.fff` (assumed to be in UTC if no time zone is specified).
+  - `yyyy-MM-ddTHH:mm:ss` (assumed to be in UTC if no time zone is specified).
+  - `yyyy-MM-ddTHH:mm:ss±hh:mm` (explicit time zone, converted to UTC during processing).
+- **Time Zone Handling**:
+  - If no time zone is included in the `DateTime` string, the value is treated as **UTC**.
+  - If a time zone is included, the value is converted to UTC during processing.
+- **Best Practice**: Always provide `DateTime` values in **UTC** or include a time zone offset to ensure consistency.
+- **Examples**:
+  - `2023-01-15 12:00:00.000` (assumed UTC).
+  - `2023-01-15T12:00:00+01:00` (interpreted as 11:00 UTC).
+  - `2023-01-15T12:00:00Z` (explicit UTC with the `Z` suffix).
+
+### 5. **TimeSpan**
+- Format: `hh:mm:ss`
+- Example: `Duration=01:30:00` (1 hour and 30 minutes)
+
+### 6. **Color**
+- Format: `A;R;G;B`, where:
+  - `A`: Alpha (transparency)
+  - `R`: Red
+  - `G`: Green
+  - `B`: Blue
+- Example: `Color=255;128;0;0` (opaque red)
+
+### 7. **IPAddress**
+- Format: Standard IPv4 or IPv6 address.
+- Example: `IPAddress=192.168.1.1`
+
+### 8. **PhysicalAddress (MAC Address)**
+- Format: A MAC address as a hexadecimal string.
+- Example: `MACAddress=00-14-22-01-23-45`
+
+### 9. **Boolean**
+- Format: `true` or `false`.
+- Example: `IsActive=true`
+
+### 10. **Base64-Encoded Byte Array**
+- Format: A Base64-encoded string.
+- Example: `Image=SGVsbG8sIHdvcmxkIQ==`
+
+### 11. **XElement (XML)**
+- Format: An XML string.
+- Example: `Configuration=<Root><Element>Value</Element></Root>`
+
+### 12. **List or Collection**
+- Format: `{Item1,Item2,Item3}`
+- Example: `Roles={Admin,Editor,Viewer}`
+
+### 13. **Dictionary**
+- Format: `{Key1:Value1,Key2:Value2}`
+- Example: `Settings={Mode:Auto,Level:High}`
+
+### 14. **TimeZoneInfo**
+- Format: Serialized time zone information.
+- Example: `TimeZone=Pacific Standard Time`
+
+### 15. **Image**
+- Format: A Base64-encoded image string.
+- Example: `Image=Base64EncodedImageString`
+
+---
+
+# Performance Optimization Tips
+
+## Use JSON format.
+
+Use JSON content type for smaller response size and shorter response time.  
+To do so, specify the "Accept" header in your request as "text/json."
+
+Example:
+
+``` http
+Accept: text/json
+
+ ```
+
+## Specify only the necessary properties when retrieving an entity's details.
+
+To improve the efficiency when retrieving the details of an entity, use the **`/entity?q=entity={entity}`** endpoint instead of the `/entity/:entityId` or `/entity/basic/:entityId` endpoints.
+
+Specifying only the necessary members will minimize the response size.  
+A shorter payload size will speed up data transfer, reduce processing time, and lower latency, leading to faster and more efficient interactions with the web SDK.
+
+For instance, if you only need to retrieve the following properties of a cardholder.
+
+- FirstName
+    
+- LastName
+    
+- EmailAddress,
+    
+- MobilePhoneNumber
+    
+
+Send the following request.
+
+```
+GET /entity?q=entity={cardholder},FirstName,LastName,EmailAddress,MobilePhoneNumber
+
+ ```
+
+The response will be similar to the following:
+
+``` json
+{
+   "Rsp": {
+     "Status": "Ok",
+     "Result": {
+       "FirstName": "Patricia",
+       "LastName": "Lynch",
+       "EmailAddress": Lea66@hotmail.com,
+       "MobilePhoneNumber": "995-870-2733",
+     }
+   }
+}
+
+ ```
+
+## Read and update multiple entities using a single request.
+
+You can concatenate multiple entities in one request to read or update them.
+
+### Reading multiple entities
+
+The request below shows how to read multiple cardholders.
+
+``` http
+GET /entity?q=entity={cardholder1},FirstName,LastName,EmailAddress,MobilePhoneNumber,entity={cardholder2},FirstName,LastName,EmailAddress,MobilePhoneNumber,entity={cardholder3},FirstName,LastName,EmailAddress,MobilePhoneNumber
+
+ ```
+
+The response will be similar to the following:
+
+``` json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": [
+      {
+        "FirstName": "Patricia",
+        "LastName": "Lynch",
+        "EmailAddress": "Lea66@hotmail.com",
+        "MobilePhoneNumber": "995-870-2733"
+      },
+      {
+        "FirstName": "Carson",
+        "LastName": "Jones",
+        "EmailAddress": "Dandre52@hotmail.com",
+        "MobilePhoneNumber": "682-979-5915"
+      },
+      {
+        "FirstName": "Philip",
+        "LastName": "Weissnat",
+        "EmailAddress": "Lottie.Yost38@yahoo.com",
+        "MobilePhoneNumber": "795-950-0829"
+      }
+    ]
+  }
+}
+
+ ```
+
+Note that you can specify different entity types and properties for each query.  
+For example, you could retrieve details about a cardholder and his credentials using a single request.
+
+``` html
+GET /entity?q=entity={cardholder},FirstName,LastName,EmailAddress,MobilePhoneNumber,entity={credential},Name,ActivationDate,ExpirationDate,State
+
+ ```
+
+The response will be similar to the following:
+
+``` json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": [
+      {
+        "FirstName": "Adrienne",
+        "LastName": "Rowe",
+        "EmailAddress": "adrienne.rowe@yahoo.com",
+        "MobilePhoneNumber": "834-599-5070"
+      },
+      {
+        "Name": "Adrienne Rowe",
+        "ActivationDate": "2023-07-15T04:31:00.307Z",
+        "ExpirationDate": "0001-01-01T00:00:00",
+        "State": "Active"
+      }
+    ]
+  }
+}
+
+ ```
+
+### Updating multiple entities
+
+The request below shows how to update multiple cardholders.
+
+``` http
+POST /entity?q=entity={cardholder1},FirstName=Janie,LastName=Ankunding,EmailAddress=Alisa58@hotmail.com,MobilePhoneNumber=330-336-6990,entity={cardholder2},FirstName=Waylon,LastName=Crona,EmailAddress=waylon.crona@hotmail.com,MobilePhoneNumber=452-578-6431,entity={cardholder3},FirstName=Ophelia,LastName=Hodkiewicz,EmailAddress=Otha_Conn91@hotmail.com,MobilePhoneNumber=754-644-9484
+
+ ```
+
+The only limitation is the query string length.  
+In other words, the number of entities depends on the maximum length of the query string.
+
+Reading and updating multiple entities with a single request reduces network overhead and minimizes latency by consolidating requests and decreasing round trips.  
+It also improves server resource utilization, reduces data serialization, streamlines server-side processing, and increases throughput.
+
+## Maximize the efficiency of entity query by setting "DownloadAllRelatedData" to true.
+
+The following endpoint allows specifying the DownloadAllRelatedData parameter.
+
+- /report/EntityConfiguration
+    
+- /report/CardholderConfiguration
+    
+- /report/CredentialConfiguration
+    
+
+When the DownloadAllRelatedData parameter is true, the query will load all entity details into the web SDK cache.
+
+Therefore, subsequent calls to retrieve the entity detail will be faster.
+
+For example, when retrieving the list of cardholders, send the following request.
+
+``` http
+GET /report/CardholderConfiguration?q=DownloadAllRelatedData=true
+
+ ```
+
+Please note that if you only need the basic information of an entity, it is not advisable to set the DownloadAllRelated parameter to true.
+
+The basic details of an entity consist of the following properties.
+
+- Application
+    
+- Behaviors
+    
+- CreatedOn
+    
+- CustomFields
+    
+- Description
+    
+- EntitySubType
+    
+- EntityType
+    
+- EventToActions
+    
+- Guid
+    
+- HiddenFromUI
+    
+- HierarchicalChildren
+    
+- HierarchicalParents
+    
+- IsInMaintenance
+    
+- IsMaintenanceSupported
+    
+- IsOnline
+    
+- LinkedMaps
+    
+- LogicalId
+    
+- MaintenanceEndTime
+    
+- MaintenanceReason
+    
+- Name
+    
+- OwnerRole
+    
+- OwnerRoleType
+    
+- RunningState
+    
+- SupportedCustomEvents
+    
+- SupportedEvents
+    
+- Synchronised
+    
+
+## Consider using paging when retrieving large amounts of entities.
+
+The web SDK supports paging by specifying the "Page" and "PageSize" parameters.
+
+``` http
+GET /report/CardholderConfiguration?q=Page={page},PageSize={pageSize}
+
+ ```
+
+These parameters help control the number of entities retrieved in each request.
+
+For example, this request will return the first 1000 cardholders.
+
+``` http
+GET /report/CardholderConfiguration?q=Page=1,PageSize=1000
+
+ ```
+If there are additional pages of results:
+- The `Status` field in the response will be `"TooManyResults"`.
+- The `Result` array will contain **`PageSize + 1`** entities. The extra entity signals that more pages are available.
+
+If no additional pages exist:
+- The `Status` field will be `"Ok"`.
+- The `Result` array will contain fewer than **`PageSize + 1`** entities.
+
+The following endpoints support paging.
+
+- /report/EntityConfiguration
+    
+- /report/CardholderConfiguration
+    
+- /report/CredentialConfiguration
+    
+By using paging, you can retrieve large amounts of entities in a more manageable and efficient manner.
+
+## Keep the session alive.
+
+The web SDK server will initiate a session for each user and application ID combination upon receiving its first request.
+
+Creating the session involves:
+
+- Connecting to the Directory server.
+    
+- Authenticating the user.
+    
+- Validating the user privilege and application ID.
+    
+
+This session reduces subsequent request response times by eliminating the need to establish a new connection to the Directory server and re-validate the user and application ID.  
+It also maintains an internal entity cache that stores queried entities for faster retrieval.
+
+Each session will remain active as long as it receives a request every five minutes or less.  
+Therefore, it is recommended to keep sessions active by sending a request to the base URL.
+
+``` http
+GET https://{server}:{port}/{baseUrl}/
+
+ ```
+
+Also, note that using a single user per application is advisable to prevent multiple entity caches from loading the same entities.
+
+# Resolving common errors
+
+## Connection refused
+
+If you cannot connect to the web SDK server, several common reasons could be causing this issue. These include:
+
+- **Web-based SDK role is inactive:** Ensure that the web SDK server you are trying to connect to is up and running. Check if the server is accessible and reachable from your network.
+    
+- **Incorrect server address or port:** Verify that you have entered the correct server address and port.
+    
+- **Firewall or network restrictions:** Check if any firewall rules or network restrictions are blocking the connection. Ensure that ports 4590 and 4591 are open and accessible.
+    
+- **DNS resolution issues:** If the server address is a domain name, verify that the DNS resolution is working correctly. You can directly access the server using the IP address to rule out DNS-related problems.
+    
+
+## HTTP 401 and 403 status code
+
+HTTP 401 and HTTP 403 are status codes that indicate access restrictions to a resource, but they have distinct meanings.
+
+HTTP 401, or "Unauthorized," is issued when the server requires user authentication to access the requested resource. The client must provide valid credentials (e.g., username and password) to proceed. In simple terms, HTTP 401 means you are not authenticated to access the requested webpage or resource.
+
+On the other hand, HTTP 403, also known as "Forbidden," is issued when the server understands the request but refuses to fulfill it. It indicates that the client has insufficient permissions to access the requested resource. This could be due to various reasons, such as authentication issues, incorrect file permissions, or server configuration. In simple terms, HTTP 403 means that you are not allowed to access the requested webpage or resource.
+
+The web SDK uses HTTP basic authentication, which requires each request to include an authorization header.  
+The authorization header should contain the username of a Security Center user, followed by a semicolon and the Application ID of your SDK certificate.  
+Additionally, the password of the specified Security Center user must be provided.
+
+There are several reasons why these errors may occur, including:
+
+- Missing Authorization header
+    
+- Incorrect username
+    
+- Incorrect password
+    
+- Invalid application ID
+    
+- Using a production certificate on a development system, or using the development certificate on a production or demo system.
+    
+- The user has not been granted the "Log on using the SDK" privileges.
+    
+
+**NOTE:** You must restart the Web-based SDK role after modifying users' privileges to ensure all active sessions are closed, and changes are applied.  
+To restart the role, you must first deactivate it and then activate it again.  
+You can do this using the 'Maintenance' contextual menu on the role entity using the Config Tool application.
