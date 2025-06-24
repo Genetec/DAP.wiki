@@ -387,15 +387,6 @@ GET /report/CardholderConfiguration?q=AccessStatus@Active
   - `Inactive`
   - `Expired`
 
-**7. Paging**
-
-```http
-GET /report/CardholderConfiguration?q=Page=1,PageSize=100
-```
-
-- Controls pagination.
-- If additional results exist, one extra entry is returned and the status is `"TooManyResults"`.
-
 ---
 
 ### `/report/CredentialConfiguration`
@@ -449,16 +440,6 @@ GET /report/CredentialConfiguration?q=UniqueIds@LicensePlateCredentialFormat(ABC
 GET /report/CredentialConfiguration?q=UniqueIds@KeypadCredentialFormat(9876)
 ```
 
-**4. Paging**
-
-```http
-GET /report/CredentialConfiguration?q=Page=2,PageSize=50
-```
-
-- Uses the same pagination behavior as other endpoints.
-
----
-
 ### `/report/AccessRuleConfiguration`
 
 This endpoint retrieves access rules using rule type and name-based filters.
@@ -492,14 +473,6 @@ GET /report/AccessRuleConfiguration?q=Name={value},NameSearchMode={mode}
   - `DoesNotContain`
   - `DoesNotEndWith`
   - `IsNot`
-
-**3. Paging**
-
-```http
-GET /report/AccessRuleConfiguration?q=Page=1,PageSize=100
-```
-
-- Returns paged results for access rules.
 
 ## Parameter Types and Formats
 
