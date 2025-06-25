@@ -128,7 +128,7 @@ A **Logical ID** is an optional integer-based identifier that is unique within t
 -   **Format**:
     
     ```plaintext
-    LogicalID({{entityType}}, {{ID}}) 
+    LogicalID({{entityType}},{{ID}}) 
     ```
     
     -   `{{entityType}}`: The type of the entity (e.g., `Cardholder`, `Credential`, `Area`).
@@ -304,7 +304,7 @@ This endpoint retrieves cardholders using one or more filters.
 GET /report/CardholderConfiguration?q=FirstName={value},FirstNameSearchMode={mode}
 ```
 
-- Filters by cardholder’s first name.
+- Filters cardholders by first name.
 - `FirstNameSearchMode` values:
   - `StartsWith` (default)
   - `Contains`
@@ -321,7 +321,7 @@ GET /report/CardholderConfiguration?q=FirstName={value},FirstNameSearchMode={mod
 GET /report/CardholderConfiguration?q=LastName={value},LastNameSearchMode={mode}
 ```
 
-- Filters by cardholder’s last name.
+- Filters by last name.
 - `LastNameSearchMode` values:
   - `StartsWith` (default)
   - `Contains`
@@ -365,15 +365,14 @@ GET /report/CardholderConfiguration?q=MobilePhoneNumber={value},MobilePhoneNumbe
   - `DoesNotContain`
   - `DoesNotEndWith`
   - `IsNot`
-
 **5. CardholderGroupIds**
 
 ```http
-GET /report/CardholderConfiguration?q=CardholderGroupIds@{groupId1}@{groupId2}
+GET /report/CardholderConfiguration?q=CardholderGroupIds@{group1}@{group2}
 ```
 
-- Filters cardholders based on group membership.
-- Accepts one or more group GUIDs.
+- Filters by membership in specified cardholder groups.
+- Accepts multiple GUIDs separated by `@`.
 
 **6. AccessStatus**
 
@@ -381,11 +380,69 @@ GET /report/CardholderConfiguration?q=CardholderGroupIds@{groupId1}@{groupId2}
 GET /report/CardholderConfiguration?q=AccessStatus@Active
 ```
 
-- Filters by cardholder access status.
+- Filters by access status.
 - Accepted values:
   - `Active`
   - `Inactive`
   - `Expired`
+
+**7. FullName**
+
+```http
+GET /report/CardholderConfiguration?q=FullName={value},FullNameSearchMode={mode}
+```
+
+- Filters by combined first and last name.
+- Uses same search modes.
+
+**8. ActivationTimeRange**
+
+```http
+GET /report/CardholderConfiguration?q=ActivationStart={iso8601Start},ActivationEnd={iso8601End}
+```
+
+- Filters by activation date.
+- Both `ActivationStart` and `ActivationEnd` must be specified in ISO 8601 format.
+- Example:
+
+```http
+GET /report/CardholderConfiguration?q=ActivationStart=2023-01-01T00:00:00Z,ActivationEnd=2023-12-31T23:59:59Z
+```
+
+**9. ExpirationTimeRange**
+
+```http
+GET /report/CardholderConfiguration?q=ExpirationStart={iso8601Start},ExpirationEnd={iso8601End}
+```
+
+- Filters by expiration date.
+- Both `ExpirationStart` and `ExpirationEnd` must be specified in ISO 8601 format.
+- Example:
+
+```http
+GET /report/CardholderConfiguration?q=ExpirationStart=2025-01-01T00:00:00Z,ExpirationEnd=2025-06-30T23:59:59Z
+```
+
+**10. VisitorsOnly**
+
+```http
+GET /report/CardholderConfiguration?q=VisitorsOnly=true
+```
+
+- If true, returns visitors only.
+- If false, returns cardholders only.
+- If omitted, returns both.
+
+**11. FirstNameOrder / LastNameOrder**
+
+```http
+GET /report/CardholderConfiguration?q=FirstNameOrder=Ascending,LastNameOrder=Descending
+```
+
+- Sorts results by name.
+- Accepted values:
+  - `Ascending`
+  - `Descending`
 
 ---
 
