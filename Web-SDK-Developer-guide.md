@@ -765,6 +765,90 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 
 ---
 
+## The /entity endpoint
+
+The `/entity` endpoint is used to retrieve specific fields of entities and to update entity attributes or relationships, using their GUID or LogicalID. It supports:
+
+* Lookup of one or more entities by GUID or LogicalID
+* Explicit field projections to limit which properties are returned, including Security Center custom fields (if named exactly)
+* Modification of relationships (for supported multi-value fields)
+
+---
+
+### Retrieve a specific entity by GUID or logical ID
+
+```http
+GET /entity?q=entity={entityGuid},Name,Description
+```
+
+or using a logical identifier:
+
+```http
+GET /entity?q=entity=LogicalID(Cardholder,1),Name
+```
+
+* Retrieves entities by GUID or LogicalID.
+* The `LogicalID` syntax takes two parameters: the entity type and the logical number.
+* Multiple `entity=` values can be combined in a single request:
+
+```http
+GET /entity?q=entity={guid1},Name,entity={guid2},Name
+```
+
+* Each `entity=` entry must specify at least one projected field.
+* Responses include one result per entity.
+* You must include at least one field to retrieve.
+
+---
+
+### Field projection syntax
+
+A projection defines which fields to return in the response.
+You must specify them explicitly—otherwise, no data will be returned.
+
+```http
+GET /entity?q=entity={entityGuid},EntityType,ModifiedOn,CustomField1
+```
+
+* Fields must be listed explicitly after the `entity=...` portion.
+* Field names are case-sensitive and must match exactly.
+
+---
+
+### Modifying relationships using special syntax
+
+Multi-value relationships can be modified with the following syntax:
+
+```http
+GET /entity?q=entity={entityGuid},UnlockSchedules@{scheduleGuid}
+```
+
+* Adds the specified schedule to the UnlockSchedules relationship.
+
+```http
+GET /entity?q=entity={entityGuid},UnlockSchedules-{scheduleGuid}
+```
+
+* Removes the specified schedule from the UnlockSchedules relationship.
+
+This syntax applies to any supported multi-value field referencing other entities.
+
+---
+
+### Limitations
+
+* Field names must be exact and case-sensitive.
+* Custom field names with spaces or special characters are not supported.
+* You must specify at least one field to retrieve.
+* The endpoint supports **GET** for reading field values and **POST** for applying updates.
+* Use **GET** when retrieving entity data only.
+* Use **POST** when modifying one or more fields or relationships.
+* A single POST can include both queries and updates.
+* Multiple entity types may be included in the same request.
+* GET requests are limited by maximum URL length. If the request exceeds this limit, the server will return HTTP status code **414 URI Too Long**.
+
+---
+
 # Performance Optimization Tips
 
 ## Use JSON format.
