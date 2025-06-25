@@ -1,9 +1,9 @@
-The Security Center web SDK is an API that allows interaction with Security Center.
+The Security Center web SDK is a web API that allows interaction with Security Center.
 
 # Web SDK role
 
-Before using the web SDK, you must create an instance of the Web-based SDK role.
-The Web-based SDK role is the web API server.
+Before using the web SDK, you need to create an instance of the Web-based SDK role.
+The Web SDK role is the web API server.
 The default port is 4590.
 
 ## Procedure
@@ -128,15 +128,15 @@ A **Logical ID** is an optional integer-based identifier that is unique within t
 -   **Format**:
     
     ```plaintext
-    LogicalID({{entityType}},{{ID}}) 
+    LogicalID({entityType},{ID}) 
     ```
     
-    -   `{{entityType}}`: The type of the entity (e.g., `Cardholder`, `Credential`, `Area`).
-    -   `{{ID}}`: The integer that represents the Logical ID.
+    -   `{entityType}`: The type of the entity (e.g., `Cardholder`, `Credential`, `Area`).
+    -   `{ID}`: The integer that represents the Logical ID.
 -   **Entity-Type Specific**: Logical IDs are not globally unique but are unique within the context of a specific entity type. For example:
     
-    -   `LogicalID(Cardholder, 1)` references the cardholder with Logical ID `1`.
-    -   `LogicalID(Credential, 1)` references a credential, even if the Logical ID `1` is used by a cardholder.
+    -   `LogicalID(Cardholder,1)` references the cardholder with Logical ID `1`.
+    -   `LogicalID(Credential,1)` references a credential, even if the Logical ID `1` is used by a cardholder.
 -   **Optional**: Not all entities have a Logical ID assigned. If an entity lacks a Logical ID, it must be referenced by its GUID.
     
 -   **Modifiable**: Logical IDs can be updated, added, or removed using tools like the Config Tool application or through the Web SDK.
@@ -145,7 +145,7 @@ A **Logical ID** is an optional integer-based identifier that is unique within t
 **Example API Query Using Logical ID**:
 
 ```http
-GET /entity/LogicalID(Cardholder, 1)
+GET /entity/LogicalID(Cardholder,1)
 ```
 
 This query retrieves the cardholder entity with Logical ID `1`.
@@ -504,7 +504,7 @@ GET /report/CredentialConfiguration?q=MobileCredentialOnly=true
 - If `false`, excludes mobile credentials.
 - If omitted, all types are included.
 
-
+---
 ### AccessRuleConfiguration
 
 This endpoint allows searching for access rules with specific filters.
@@ -522,7 +522,7 @@ GET /report/AccessRuleConfiguration?q=AccessRuleType={value}
   - `Permanent`
   - `Temporary`
 
-
+---
 ### UserConfiguration
 
 This endpoint allows searching for users with specific filters.
@@ -630,7 +630,7 @@ GET /report/UserConfiguration?q=SecurityLevelLowerBound=3,SecurityLevelLowerBoun
   - `Inclusive`
   - `Exclusive`
 - Values must be integer-based levels.
-
+---
 ### UserGroupConfiguration
 
 This endpoint allows searching for user groups with specific filters.
@@ -642,11 +642,10 @@ This endpoint allows searching for user groups with specific filters.
 ```http
 GET /report/UserGroupConfiguration?q=Status@Activated@Deactivated
 ```
-- Filters user groups based on their current status.
-- Accepted values:
-
--  `Activated`: The group is enabled and available for use.
--  `Deactivated`: The group is inactive and not assignable.
+ - Filters user groups based on their current status.
+ - Accepted values:
+	 - `Activated`: The group is enabled and available for use.
+	 - `Deactivated`: The group is inactive and not assignable.
 
 **2. UserGroupIds**
 ```http
@@ -660,15 +659,15 @@ GET /report/UserGroupConfiguration?q=UserGroupIds@{group1}@{group2}
 GET /report/UserGroupConfiguration?q=Email={value},EmailSearchMode={mode}
 ```
 - Filters groups by associated email.
--  `EmailSearchMode` values:
--  `StartsWith` (default)
--  `Contains`
--  `EndsWith`
--  `Is`
--  `DoesNotStartWith`
--  `DoesNotContain`
--  `DoesNotEndWith`
--  `IsNot`
+- `EmailSearchMode` values:
+	-  `StartsWith` (default)
+	-  `Contains`
+	-  `EndsWith`
+	-  `Is`
+	-  `DoesNotStartWith`
+	-  `DoesNotContain`
+	-  `DoesNotEndWith`
+	-  `IsNot`
 
 **4. GroupRecursive**
 ```http
@@ -682,12 +681,10 @@ GET /report/UserGroupConfiguration?q=SecurityLevelLowerBound=2,SecurityLevelLowe
 ```
 - Filters by minimum and maximum security level.
 -  `SecurityLevelLowerBoundOperator` and `UpperBoundOperator` accepted values:
-
--  `Inclusive`: includes boundary value.
--  `Exclusive`: excludes boundary value.
-
-- All values must be integers.
-
+	-  `Inclusive`: includes boundary value.
+	-  `Exclusive`: excludes boundary value.
+	- All values must be integers.
+---
 ## Parameter Types and Formats
 
 When providing parameter values, use the `Property=Value` format. Below are the supported types and their proper formats:
@@ -779,7 +776,6 @@ Example:
 
 ``` http
 Accept: text/json
-
  ```
 
 ## Specify only the necessary properties when retrieving an entity's details.
@@ -792,11 +788,8 @@ A shorter payload size will speed up data transfer, reduce processing time, and 
 For instance, if you only need to retrieve the following properties of a cardholder.
 
 - FirstName
-    
 - LastName
-    
 - EmailAddress,
-    
 - MobilePhoneNumber
     
 
@@ -804,7 +797,6 @@ Send the following request.
 
 ```
 GET /entity?q=entity={cardholder},FirstName,LastName,EmailAddress,MobilePhoneNumber
-
  ```
 
 The response will be similar to the following:
@@ -821,7 +813,6 @@ The response will be similar to the following:
      }
    }
 }
-
  ```
 
 ## Read and update multiple entities using a single request.
@@ -834,7 +825,6 @@ The request below shows how to read multiple cardholders.
 
 ``` http
 GET /entity?q=entity={cardholder1},FirstName,LastName,EmailAddress,MobilePhoneNumber,entity={cardholder2},FirstName,LastName,EmailAddress,MobilePhoneNumber,entity={cardholder3},FirstName,LastName,EmailAddress,MobilePhoneNumber
-
  ```
 
 The response will be similar to the following:
@@ -865,7 +855,6 @@ The response will be similar to the following:
     ]
   }
 }
-
  ```
 
 Note that you can specify different entity types and properties for each query.  
@@ -873,7 +862,6 @@ For example, you could retrieve details about a cardholder and his credentials u
 
 ``` html
 GET /entity?q=entity={cardholder},FirstName,LastName,EmailAddress,MobilePhoneNumber,entity={credential},Name,ActivationDate,ExpirationDate,State
-
  ```
 
 The response will be similar to the following:
@@ -898,7 +886,6 @@ The response will be similar to the following:
     ]
   }
 }
-
  ```
 
 ### Updating multiple entities
@@ -907,7 +894,6 @@ The request below shows how to update multiple cardholders.
 
 ``` http
 POST /entity?q=entity={cardholder1},FirstName=Janie,LastName=Ankunding,EmailAddress=Alisa58@hotmail.com,MobilePhoneNumber=330-336-6990,entity={cardholder2},FirstName=Waylon,LastName=Crona,EmailAddress=waylon.crona@hotmail.com,MobilePhoneNumber=452-578-6431,entity={cardholder3},FirstName=Ophelia,LastName=Hodkiewicz,EmailAddress=Otha_Conn91@hotmail.com,MobilePhoneNumber=754-644-9484
-
  ```
 
 The only limitation is the query string length.  
@@ -921,9 +907,7 @@ It also improves server resource utilization, reduces data serialization, stream
 The following endpoint allows specifying the DownloadAllRelatedData parameter.
 
 - /report/EntityConfiguration
-    
 - /report/CardholderConfiguration
-    
 - /report/CredentialConfiguration
     
 
@@ -935,7 +919,6 @@ For example, when retrieving the list of cardholders, send the following request
 
 ``` http
 GET /report/CardholderConfiguration?q=DownloadAllRelatedData=true
-
  ```
 
 Please note that if you only need the basic information of an entity, it is not advisable to set the DownloadAllRelated parameter to true.
@@ -943,55 +926,30 @@ Please note that if you only need the basic information of an entity, it is not 
 The basic details of an entity consist of the following properties.
 
 - Application
-    
 - Behaviors
-    
 - CreatedOn
-    
 - CustomFields
-    
 - Description
-    
 - EntitySubType
-    
 - EntityType
-    
 - EventToActions
-    
 - Guid
-    
 - HiddenFromUI
-    
 - HierarchicalChildren
-    
 - HierarchicalParents
-    
 - IsInMaintenance
-    
 - IsMaintenanceSupported
-    
 - IsOnline
-    
 - LinkedMaps
-    
 - LogicalId
-    
 - MaintenanceEndTime
-    
 - MaintenanceReason
-    
 - Name
-    
 - OwnerRole
-    
 - OwnerRoleType
-    
 - RunningState
-    
 - SupportedCustomEvents
-    
 - SupportedEvents
-    
 - Synchronised
     
 
@@ -1001,7 +959,6 @@ The web SDK supports paging by specifying the "Page" and "PageSize" parameters.
 
 ``` http
 GET /report/CardholderConfiguration?q=Page={page},PageSize={pageSize}
-
  ```
 
 These parameters help control the number of entities retrieved in each request.
@@ -1010,7 +967,6 @@ For example, this request will return the first 1000 cardholders.
 
 ``` http
 GET /report/CardholderConfiguration?q=Page=1,PageSize=1000
-
  ```
 If there are additional pages of results:
 - The `Status` field in the response will be `"TooManyResults"`.
@@ -1023,9 +979,7 @@ If no additional pages exist:
 The following endpoints support paging.
 
 - /report/EntityConfiguration
-    
 - /report/CardholderConfiguration
-    
 - /report/CredentialConfiguration
     
 By using paging, you can retrieve large amounts of entities in a more manageable and efficient manner.
@@ -1037,9 +991,7 @@ The web SDK server will initiate a session for each user and application ID comb
 Creating the session involves:
 
 - Connecting to the Directory server.
-    
 - Authenticating the user.
-    
 - Validating the user privilege and application ID.
     
 
@@ -1051,7 +1003,6 @@ Therefore, it is recommended to keep sessions active by sending a request to the
 
 ``` http
 GET https://{server}:{port}/{baseUrl}/
-
  ```
 
 Also, note that using a single user per application is advisable to prevent multiple entity caches from loading the same entities.
@@ -1086,18 +1037,13 @@ Additionally, the password of the specified Security Center user must be provide
 There are several reasons why these errors may occur, including:
 
 - Missing Authorization header
-    
 - Incorrect username
-    
 - Incorrect password
-    
 - Invalid application ID
-    
 - Using a production certificate on a development system, or using the development certificate on a production or demo system.
-    
 - The user has not been granted the "Log on using the SDK" privileges.
     
 
-**NOTE:** You must restart the Web-based SDK role after modifying users' privileges to ensure all active sessions are closed, and changes are applied.  
+**NOTE:** You must restart the Web-based SDK role after modifying users' privileges to ensure all active sessions are closed and changes are applied.  
 To restart the role, you must first deactivate it and then activate it again.  
 You can do this using the 'Maintenance' contextual menu on the role entity using the Config Tool application.
