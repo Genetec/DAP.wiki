@@ -2,7 +2,7 @@ The Security Center web SDK is an API that allows interaction with Security Cent
 
 # Web SDK role
 
-Before you can use the web SDK, you must first create an instance of the Web-based SDK role.
+Before using the web SDK, you must create an instance of the Web-based SDK role.
 The Web-based SDK role is the web API server.
 The default port is 4590.
 
@@ -288,13 +288,9 @@ This query retrieves `Cardholder` entities with the name `John` (starting with "
 
 ## Specific endpoints
 
-This section documents the `/report/CardholderConfiguration`, `/report/CredentialConfiguration`, and `/report/AccessRuleConfiguration` endpoints. Each supports multiple filters and pagination. Filters are combined using logical **AND**. You can include multiple filters in a single query string to refine results.
-
----
-
 ### CardholderConfiguration
 
-This endpoint retrieves cardholders using one or more filters.
+This endpoint allows searching for cardholders with specific filters.
 
 #### Available Filters
 
@@ -365,6 +361,7 @@ GET /report/CardholderConfiguration?q=MobilePhoneNumber={value},MobilePhoneNumbe
   - `DoesNotContain`
   - `DoesNotEndWith`
   - `IsNot`
+
 **5. CardholderGroupIds**
 
 ```http
@@ -373,6 +370,7 @@ GET /report/CardholderConfiguration?q=CardholderGroupIds@{group1}@{group2}
 
 - Filters by membership in specified cardholder groups.
 - Accepts multiple GUIDs separated by `@`.
+- Supports both GUIDs and logical IDs.
 
 **6. AccessStatus**
 
@@ -393,7 +391,15 @@ GET /report/CardholderConfiguration?q=FullName={value},FullNameSearchMode={mode}
 ```
 
 - Filters by combined first and last name.
-- Uses same search modes.
+- `FullNameSearchMode` values:
+  - `StartsWith` (default)
+  - `Contains`
+  - `EndsWith`
+  - `Is`
+  - `DoesNotStartWith`
+  - `DoesNotContain`
+  - `DoesNotEndWith`
+  - `IsNot`
 
 **8. ActivationTimeRange**
 
@@ -448,17 +454,18 @@ GET /report/CardholderConfiguration?q=FirstNameOrder=Ascending,LastNameOrder=Des
 
 ### CredentialConfiguration
 
-This endpoint retrieves credentials based on assignment, format type, or encoded ID.
+This endpoint allows searching for credentials with specific filters.
 
 #### Available Filters
 
 **1. FormatType**
 
 ```http
-GET /report/CredentialConfiguration?q=FormatType@{formatId}
+GET /report/CredentialConfiguration?q=FormatType@{guid1}@{guid2}
 ```
 
-- Filters credentials by internal format type ID.
+- Filters credentials by credential format type.
+- Accepts one or more GUIDs separated by `@`.
 
 **2. UnassignedOnly**
 
@@ -466,17 +473,17 @@ GET /report/CredentialConfiguration?q=FormatType@{formatId}
 GET /report/CredentialConfiguration?q=UnassignedOnly=true
 ```
 
-- Returns only credentials that are not assigned to any cardholder.
-- Use `true` to enable; omit or set to `false` otherwise.
+- If `true`, only returns credentials not assigned to any cardholder.
+- If `false` or omitted, all credentials are included.
 
 **3. UniqueIds**
 
 ```http
-GET /report/CredentialConfiguration?q=UniqueIds@{formattedCredentialValue}
+GET /report/CredentialConfiguration?q=UniqueIds@CredentialFormat(...)
 ```
 
-- Filters credentials based on a decoded or formatted credential ID.
-- Accepted credential formats:
+- Filters credentials by formatted or encoded identifier.
+- Accepted formats:
   - `WiegandStandardCredentialFormat({facility},{cardId})`
   - `WiegandH10306CredentialFormat({facility},{cardId})`
   - `WiegandCorporate1000CredentialFormat({facility},{number})`
@@ -484,22 +491,23 @@ GET /report/CredentialConfiguration?q=UniqueIds@{formattedCredentialValue}
   - `WiegandH10304CredentialFormat({companyId},{cardId})`
   - `Wiegand48BitCorporate1000CredentialFormat({companyId},{cardId})`
   - `WiegandCsn32CredentialFormat({cardId})`
-  - `LicensePlateCredentialFormat({licensePlate})`
+  - `LicensePlateCredentialFormat({plate})`
   - `KeypadCredentialFormat({credentialCode})`
 
-- Only one format may be used per request.
-
-##### Examples:
+**4. MobileCredentialOnly**
 
 ```http
-GET /report/CredentialConfiguration?q=UniqueIds@WiegandCorporate1000CredentialFormat(120,847261)
-GET /report/CredentialConfiguration?q=UniqueIds@LicensePlateCredentialFormat(ABC1234)
-GET /report/CredentialConfiguration?q=UniqueIds@KeypadCredentialFormat(9876)
+GET /report/CredentialConfiguration?q=MobileCredentialOnly=true
 ```
+
+- If `true`, only mobile credentials are returned.
+- If `false`, excludes mobile credentials.
+- If omitted, all types are included.
+
 
 ### AccessRuleConfiguration
 
-This endpoint retrieves access rules using rule type and name-based filters.
+This endpoint allows searching for access rules with specific filters.
 
 #### Available Filters
 
@@ -514,14 +522,21 @@ GET /report/AccessRuleConfiguration?q=AccessRuleType={value}
   - `Permanent`
   - `Temporary`
 
-**2. Name**
+
+### UserConfiguration
+
+This endpoint allows searching for users with specific filters.
+
+#### Available Filters
+
+**1. FirstName**
 
 ```http
-GET /report/AccessRuleConfiguration?q=Name={value},NameSearchMode={mode}
+GET /report/UserConfiguration?q=FirstName={value},FirstNameSearchMode={mode}
 ```
 
-- Filters by rule name.
-- `NameSearchMode` values:
+- Filters users by first name.
+- `FirstNameSearchMode` values:
   - `StartsWith` (default)
   - `Contains`
   - `EndsWith`
@@ -530,6 +545,148 @@ GET /report/AccessRuleConfiguration?q=Name={value},NameSearchMode={mode}
   - `DoesNotContain`
   - `DoesNotEndWith`
   - `IsNot`
+
+**2. LastName**
+
+```http
+GET /report/UserConfiguration?q=LastName={value},LastNameSearchMode={mode}
+```
+
+- Filters users by last name.
+- `LastNameSearchMode` values:
+  - `StartsWith` (default)
+  - `Contains`
+  - `EndsWith`
+  - `Is`
+  - `DoesNotStartWith`
+  - `DoesNotContain`
+  - `DoesNotEndWith`
+  - `IsNot`
+
+**3. Email**
+
+```http
+GET /report/UserConfiguration?q=Email={value},EmailSearchMode={mode}
+```
+
+- Filters users by email address.
+- `EmailSearchMode` values:
+  - `StartsWith` (default)
+  - `Contains`
+  - `EndsWith`
+  - `Is`
+  - `DoesNotStartWith`
+  - `DoesNotContain`
+  - `DoesNotEndWith`
+  - `IsNot`
+
+**4. UserGroupIds**
+
+```http
+GET /report/UserConfiguration?q=UserGroupIds@{group1}@{group2}
+```
+
+- Filters by assigned user group(s).
+- Accepts multiple GUIDs separated by `@`.
+
+**5. Status**
+
+```http
+GET /report/UserConfiguration?q=Status@Activated@Deactivated
+```
+
+- Filters users by status.
+- Accepted values:
+  - `Activated`: User account is enabled.
+  - `Deactivated`: User account is disabled.
+
+**6. GroupRecursive**
+
+```http
+GET /report/UserConfiguration?q=GroupRecursive=true
+```
+
+- If true, includes users from subgroups recursively.
+
+**7. FirstNameOrder / LastNameOrder**
+
+```http
+GET /report/UserConfiguration?q=FirstNameOrder=Ascending,LastNameOrder=Descending
+```
+
+- Sorts users by name.
+- Accepted values:
+  - `Ascending`
+  - `Descending`
+
+**8. SecurityLevelLowerBound / UpperBound**
+
+```http
+GET /report/UserConfiguration?q=SecurityLevelLowerBound=3,SecurityLevelLowerBoundOperator=Inclusive,SecurityLevelUpperBound=5,SecurityLevelUpperBoundOperator=Exclusive
+```
+
+- Filters users by security level range.
+- `SecurityLevelLowerBoundOperator` and `UpperBoundOperator` accepted values:
+  - `Inclusive`
+  - `Exclusive`
+- Values must be integer-based levels.
+
+### UserGroupConfiguration
+
+This endpoint allows searching for user groups with specific filters.
+
+#### Available Filters
+
+**1. Status**
+
+```http
+GET /report/UserGroupConfiguration?q=Status@Activated@Deactivated
+```
+- Filters user groups based on their current status.
+- Accepted values:
+
+-  `Activated`: The group is enabled and available for use.
+-  `Deactivated`: The group is inactive and not assignable.
+
+**2. UserGroupIds**
+```http
+GET /report/UserGroupConfiguration?q=UserGroupIds@{group1}@{group2}
+```
+- Filters by group GUIDs.
+- Accepts multiple IDs separated by `@`.
+
+**3. Email**
+```http
+GET /report/UserGroupConfiguration?q=Email={value},EmailSearchMode={mode}
+```
+- Filters groups by associated email.
+-  `EmailSearchMode` values:
+-  `StartsWith` (default)
+-  `Contains`
+-  `EndsWith`
+-  `Is`
+-  `DoesNotStartWith`
+-  `DoesNotContain`
+-  `DoesNotEndWith`
+-  `IsNot`
+
+**4. GroupRecursive**
+```http
+GET /report/UserGroupConfiguration?q=GroupRecursive=true
+```
+- If true, includes members of nested subgroups.
+
+**5. SecurityLevelLowerBound / UpperBound**
+```http
+GET /report/UserGroupConfiguration?q=SecurityLevelLowerBound=2,SecurityLevelLowerBoundOperator=Inclusive,SecurityLevelUpperBound=4,SecurityLevelUpperBoundOperator=Exclusive
+```
+- Filters by minimum and maximum security level.
+-  `SecurityLevelLowerBoundOperator` and `UpperBoundOperator` accepted values:
+
+-  `Inclusive`: includes boundary value.
+-  `Exclusive`: excludes boundary value.
+
+- All values must be integers.
 
 ## Parameter Types and Formats
 
