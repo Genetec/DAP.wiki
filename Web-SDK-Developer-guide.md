@@ -1039,9 +1039,7 @@ DELETE /entity/{guid}
 
 ```http
 POST /entity?q=
-entity=NewEntity(Cardholder),FirstName=Alice,LastName=Smith,Guid
-entity=LogicalID(Credential,42),Name=My Credential,
-entity=ba98dc20-dc61-48ec-b70f-71c987777401,Name,Description
+entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,LastName=Smith,Guid,entity=LogicalID(Credential,42),Name=My Credential,entity=ba98dc20-dc61-48ec-b70f-71c987777401,Name,Description
 ```
 
 -   This request creates a cardholder, updates a credential, and retrieves fields from another entity
