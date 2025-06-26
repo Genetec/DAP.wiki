@@ -999,7 +999,7 @@ POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules={guid
 ### Execute a Method on an Entity
 
 ```http
-POST /entity?q=entity={doorGuid},SetBuzzerState({true})
+POST /entity?q=entity={doorGuid},SetBuzzerState(true)
 ```
 
 -   Must use the `POST` method
