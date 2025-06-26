@@ -765,17 +765,35 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 
 ---
 
-## The /entity endpoint
 
-The `/entity` endpoint is used to retrieve specific fields of entities and to update entity attributes or relationships, using their GUID or LogicalID. It supports:
+# The /entity Endpoint
 
-* Lookup of one or more entities by GUID or LogicalID
-* Explicit field projections to limit which properties are returned, including Security Center custom fields (if named exactly)
-* Modification of relationships (for supported multi-value fields)
+The `/entity` endpoint supports retrieving, updating, creating, deleting, and executing actions on entities.
 
----
+The request must use the `q=` query parameter to describe which entities and what actions are involved.
 
-### Retrieve a specific entity by GUID or logical ID
+## Supported Operations
+
+-   Retrieving specific fields (e.g., `Name`, `Description`, `BuildingCode`)
+-   Updating field values (e.g., `Name=Front Lobby`, `IsEnabled=true`)
+-   Modifying multi-value fields (e.g., `UnlockSchedules@{guid}`)
+-   Executing methods (e.g., `SetBuzzerState(true)`)
+-   Creating new entities (e.g., `NewEntity(Credential)`)
+-   Deleting entities using `DELETE /entity/{guid}`)
+-   Combining multiple operations (create, read, update) across multiple entities in a single `POST` request
+
+## HTTP Method Usage
+
+-   Use `GET` to retrieve field values
+-   Use `POST` for updating, creating and excuting actions
+-   Use `DELETE` to delete an entity
+-   The operations are encoded in the `q=` parameter (no JSON body)
+
+----------
+
+## Retrieving properties
+
+### Retrieve a Specific Entity by GUID or Logical ID
 
 ```http
 GET /entity?q=entity={entityGuid},Name,Description
@@ -787,66 +805,342 @@ or using a logical identifier:
 GET /entity?q=entity=LogicalID(Cardholder,1),Name
 ```
 
-* Retrieves entities by GUID or LogicalID.
-* The `LogicalID` syntax takes two parameters: the entity type and the logical number.
-* Multiple `entity=` values can be combined in a single request:
+-   Retrieves entities by GUID or LogicalID
+-   The `LogicalID` syntax takes two parameters: the entity type and the logical number
 
-```http
-GET /entity?q=entity={guid1},Name,entity={guid2},Name
-```
+### Field Projection Syntax
 
-* Each `entity=` entry must specify at least one projected field.
-* Responses include one result per entity.
-* You must include at least one field to retrieve.
-
----
-
-### Field projection syntax
-
-A projection defines which fields to return in the response.
-You must specify them explicitly—otherwise, no data will be returned.
+A projection defines which fields to return in the response. You must specify them explicitly—otherwise, no data will be returned.
 
 ```http
 GET /entity?q=entity={entityGuid},EntityType,ModifiedOn,CustomField1
 ```
 
-* Fields must be listed explicitly after the `entity=...` portion.
-* Field names are case-sensitive and must match exactly.
+-   Fields must be listed explicitly after the `entity=...` portion
+-   Field names are case-sensitive and must match exactly
+-   You must specify at least one field to retrieve
 
----
+### Multiple Entities in Single Request
 
-### Modifying relationships using special syntax
-
-Multi-value relationships can be modified with the following syntax:
-
-```http
-GET /entity?q=entity={entityGuid},UnlockSchedules@{scheduleGuid}
-```
-
-* Adds the specified schedule to the UnlockSchedules relationship.
+Multiple `entity=` segments must be combined under a single `q=` parameter. Each `entity=` entry must be followed by one or more fields to retrieve.
 
 ```http
-GET /entity?q=entity={entityGuid},UnlockSchedules-{scheduleGuid}
+GET /entity?q=entity={guid1},Name,entity={guid2},Name,Description
 ```
 
-* Removes the specified schedule from the UnlockSchedules relationship.
+```http
+GET /entity?q=entity=LogicalID(Cardholder,12),Name,MobilePhoneNumber
+```
 
-This syntax applies to any supported multi-value field referencing other entities.
+```http
+GET /entity?q=entity={guid1},Name,entity={guid2},Name
+```
 
----
+-   Each `entity=` entry must specify at least one projected field
+-   Responses include one result per entity
+-   You must include at least one field to retrieve
 
-### Limitations
+### Access Custom Fields
 
-* Field names must be exact and case-sensitive.
-* Custom field names with spaces or special characters are not supported.
-* You must specify at least one field to retrieve.
-* The endpoint supports **GET** for reading field values and **POST** for applying updates.
-* Use **GET** when retrieving entity data only.
-* Use **POST** when modifying one or more fields or relationships.
-* A single POST can include both queries and updates.
-* Multiple entity types may be included in the same request.
-* GET requests are limited by maximum URL length. If the request exceeds this limit, the server will return HTTP status code **414 URI Too Long**.
+```http
+GET /entity?q=entity={guid},BuildingCode
+```
 
+-   Custom fields must be referenced using their exact configured name
+-   Custom field names containing spaces or special characters are not supported
+
+----------
+
+## Update Operations
+
+### Update Fields (requires `POST`)
+
+```http
+POST /entity?q=entity={guid},Name=New Name,Description=Updated description
+```
+
+-   Updates must use the `POST` method
+-   All changes are encoded in the `q=` query string
+-   No request body is used
+
+----------
+
+## Modifying Multi-Value Fields
+
+### What are Multi-Value Fields?
+
+Multi-value fields are lists, collections, one-to-many relations, etc. They can contain any data type and represent fields that can hold multiple values rather than a single value.
+
+**Examples of multi-value fields:**
+
+-   `UnlockSchedules` - list of schedule GUIDs
+-   Collections of strings, numbers, or other data types
+-   One-to-many entity relationships
+
+### Field Behavior and Limitations
+
+-   **Not all multi-value fields support set operations** - some only support add/remove
+-   **Some multi-value fields are read-only** - just as some single-value fields are read-only
+-   **Read-only multi-value fields may provide specific methods** for modifications
+
+**Example of method-based modification for read-only multi-value field:**
+
+```http
+POST /entity?q=entity={elevator},AddCamera({camera})
+POST /entity?q=entity={elevator},RemoveCamera({camera})
+GET /entity?q=entity={elevator},Cameras
+```
+
+### Alternative Syntax for Multi-Value Operations
+
+Some multi-value field operations support both symbolic syntax and method-based syntax:
+
+**Add operations:**
+
+```http
+POST /entity?q=entity={door},UnlockSchedules@{scheduleId}
+POST /entity?q=entity={door},UnlockSchedules.Add({scheduleId})
+```
+
+**Remove operations:**
+
+```http
+POST /entity?q=entity={door},UnlockSchedules-{scheduleId}
+POST /entity?q=entity={door},UnlockSchedules.Remove({scheduleId})
+```
+
+**Clear operations:**
+
+```http
+POST /entity?q=entity={door},UnlockSchedules*
+POST /entity?q=entity={door},UnlockSchedules.Clear()
+```
+
+**Important limitation:** The symbolic syntax supports multiple values in one operation, but the method syntax does NOT support chaining:
+
+**Supported (symbolic syntax):**
+
+```http
+POST /entity?q=entity={door},UnlockSchedules@{scheduleId1}@{scheduleId2}@{scheduleId3}
+```
+
+**NOT supported (method chaining):**
+
+```http
+POST /entity?q=entity={door},UnlockSchedules.Add({scheduleId1}).Add({scheduleId2})
+```
+
+**Therefore:**
+
+-   For single operations: Choose either syntax based on preference
+-   For multiple values: Must use symbolic syntax (`@{id1}@{id2}@{id3}`)
+
+### Modify Multi-Value Fields
+
+**Add:**
+
+```http
+POST /entity?q=entity={doorGuid},UnlockSchedules@{scheduleGuid}
+```
+
+**Remove:**
+
+```http
+POST /entity?q=entity={doorGuid},UnlockSchedules-{scheduleGuid}
+```
+
+**Clear All:**
+
+```http
+POST /entity?q=entity={doorGuid},UnlockSchedules*
+```
+
+**Clear and Add:**
+
+```http
+POST /entity?q=entity={doorGuid},UnlockSchedules*@{scheduleGuid}
+```
+
+**Add Multiple:**
+
+```http
+POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules@fdc60e2e-5c02-41fc-9ea2-5aa57f30cfb1@a8a69df6-2ba5-4434-bf7f-4a4d911d56b2
+```
+
+**Remove Multiple:**
+
+```http
+POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules-fdc60e2e-5c02-41fc-9ea2-5aa57f30cfb1
+```
+
+**Set single (when supported):**
+
+```http
+POST /entity?q=entity={doorGuid},UnlockSchedules={guid1}@{guid2}
+```
+
+**Set  multiple (when supported):**
+
+```http
+POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules={guid1}@{guid2}@{guid3}
+```
+
+-   Multiple values are separated by the '@' character for adding
+-   Multiple values are separated by the '-' character for removing
+-   The '*' character clears all values
+-   You can combine clear with add: `*@{value}` clears all then adds specified values
+-   The '=' character sets all values (when supported by the field)
+-   This syntax applies to any supported multi-value field
+
+----------
+
+## Method Execution
+
+### Execute a Method on an Entity
+
+```http
+POST /entity?q=entity={doorGuid},SetBuzzerState({true})
+```
+
+-   Must use the `POST` method
+-   Method name is followed by arguments in parentheses
+-   Only entity-supported methods are allowed
+
+----------
+
+## Create Operations
+
+### Create a New Entity
+
+```http
+POST /entity?q=entity=NewEntity(Credential),Name=Test Card,Guid
+```
+
+-   Use `NewEntity(EntityType)` to create a new entity
+-   Additional attributes can be initialized inline
+
+----------
+
+## Delete Operations
+
+### Delete an Entity
+
+```http
+DELETE /entity/{guid}
+```
+
+-   Deletes the entity identified by GUID or LogicalID
+
+----------
+
+## Combined Operations
+
+### Mixed Request: Create, Update, and Retrieve Multiple Entities
+
+```http
+POST /entity?q=
+entity=NewEntity(Cardholder),FirstName=Alice,LastName=Smith,Guid
+entity=LogicalID(Credential,42),Name=My Credential,
+entity=ba98dc20-dc61-48ec-b70f-71c987777401,Name,Description
+```
+
+-   This request creates a cardholder, updates a credential, and retrieves fields from another entity
+-   You can combine creation, updates, and field projections for multiple entities including different entity types — in a single `POST` request
+-   It is valid to create one entity, update another, and retrieve fields from others, all in the same request
+
+----------
+
+## Complete Examples
+
+**Retrieve fields from a single entity:**
+
+```http
+GET /entity?q=entity=ba98dc20-dc61-48ec-b70f-71c987777401,Name,Description
+```
+
+**Retrieve fields from multiple entities:**
+
+```http
+GET /entity?q=entity=ba98dc20-dc61-48ec-b70f-71c987777401,Name,entity=fcbbe59a-7036-4dc7-ae5a-2e4a23011e0c,Name,ModifiedOn
+```
+
+**Retrieve a custom field:**
+
+```http
+GET /entity?q=entity=1c9ae058-d65e-44b6-8a03-8ae663e15963,BuildingCode
+```
+
+BuildingCode is the custom field name.
+
+**Update multiple fields:**
+
+```http
+POST /entity?q=entity=1c9ae058-d65e-44b6-8a03-8ae663e15963,Name=South Door,Description=Exit near loading dock
+```
+
+**Call a method:**
+
+```http
+POST /entity?q=entity=cb7cd9c5-44ef-447e-b35e-bb2cd8cdee41,SetBuzzerState(true)
+```
+
+**Create a cardholder:**
+
+```http
+POST /entity?q=entity=NewEntity(Cardholder),FirstName=John,LastName=Doe
+```
+
+**Delete an entity:**
+
+```http
+DELETE /entity/63e17dc2-0c51-4667-b8e3-1894d652558f
+```
+
+**Set relationships**
+
+```http
+POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules={guid1}@{guid2}@{guid3}
+```
+
+----------
+
+## Limitations
+
+-   Field names must be exact and case-sensitive
+-   Custom field names with spaces or special characters are not supported
+-   You must specify at least one field to retrieve
+-   The endpoint supports **GET** for reading field values and **POST** for applying updates
+-   Use **GET** when retrieving entity data only
+-   Use **POST** when modifying one or more fields or multi-value fields
+-   A single POST can include both queries and updates
+-   Multiple entity types may be included in the same request
+-   GET requests are limited by maximum URL length. If the request exceeds this limit, the server will return HTTP status code **414 URI Too Long**
+
+----------
+
+## Alternative Entity Endpoints
+
+The `?q=` syntax is the **primary operational interface** for entity management. It's the only way to create, update, execute methods, and modify multi-value fields.
+
+The following endpoints provide **read-only** convenience access:
+
+**GET /entity/{id}**
+
+-   Returns ALL properties (base + type-specific) of a single entity
+-   Base properties: Name, Description, LogicalID, Guid, EntityType, CreatedOn, etc.
+-   Type-specific properties: FirstName, LastName (Cardholder), IsLocked (Door), etc.
+-   Supports both GUID and LogicalID format: `LogicalID(EntityType,ID)`
+
+**GET /entity/basic/{id}**
+
+-   Returns only base class properties (Name, Description, LogicalID, Guid, EntityType, CreatedOn, etc.)
+-   No type-specific properties included
+
+**GET /entity/exists/{id}**
+
+-   Validates that an entity exists
+
+All endpoints return the same JSON or XML structure for retrieved data.
 ---
 
 # Performance Optimization Tips
