@@ -172,3 +172,43 @@ The Media Gateway optionally supports authentication. When enabled, credentials 
 - **User Credentials:** RTSPS connections require Security Center credentials (username and password).
 - **Privilege Requirement:** Users must have the **"Log On Using SDK"** privilege.
 - **Encryption:** RTSPS provides TLS encryption.
+
+# FAQs
+
+#### 1. **What is the Media Gateway's role?**
+
+The Media Gateway acts as an RTSP server for streaming video data from the Security Center to RTSP clients. It supports live video and playback streams and handles user authentication, enabling video streaming to web browsers, mobile devices, and other compatible platforms.
+
+#### 2. **Does the Media Gateway transcode video streams for third-party RTSP clients?**
+
+No, the Media Gateway does not transcode video streams for third-party RTSP clients. It delivers compressed video directly from Security Center to the client in its original format (e.g., H.264, H.265, MPEG-4, or MJPEG). The third-party application is responsible for decoding the video using the appropriate codec.
+
+#### 3. **What video formats are delivered to RTSP clients?**
+
+The format depends on the camera or video stream configuration in Security Center.
+
+The Media Gateway provides the following compressed video formats to external RTSP clients:
+
+-   **H.264 (MPEG-4 Part 10 AVC)**: Common for high-definition streams.
+-   **H.265 (MPEG-H Part 2 HEVC)**: Efficient compression for ultra-high-definition video.
+-   **MJPEG**: Suitable for low-bandwidth or simple video rendering.
+-   **MPEG-4**: Widely used for general streaming and playback.
+
+#### 4. **Who is responsible for decoding video streams provided by the Media Gateway?**
+
+The third-party RTSP client is responsible for decoding the video streams provided by the Media Gateway. The client application must support the codec used in the video stream (e.g., H.264 or H.265) to successfully render the video.
+
+#### 5. **Does the Media Gateway support transcoding for any use cases?**
+
+Yes, the Media Gateway can transcode video streams, but only for specific scenarios like the Genetec Web Player (GWP) and mobile clients. This functionality is not available for third-party RTSP clients, as they receive the original compressed streams directly.
+
+#### 6. **Why doesn’t the Media Gateway transcode for third-party RTSP clients by default?**
+
+Transcoding requires significant computational resources. For third-party RTSP clients, the Media Gateway prioritizes efficient delivery of the original compressed stream, avoiding unnecessary processing overhead. This ensures lower latency and optimized resource usage.
+
+#### 7. **What happens if the third-party client does not support the codec provided by the Media Gateway?**
+
+If the external client cannot decode the provided codec, the video stream will not be rendered. To resolve this:
+
+-   Ensure the external client supports the codec (e.g., H.264 or MJPEG).
+-   Adjust the camera or Security Center configuration to use a codec compatible with the external application.
