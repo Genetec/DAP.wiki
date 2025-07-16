@@ -810,7 +810,7 @@ GET /entity?q=entity=LogicalID(Cardholder,1),Name
 
 ### Field Projection Syntax
 
-A projection defines which fields to return in the response. You must specify them explicitly—otherwise, no data will be returned.
+A projection defines which fields to return in the response. You must specify them explicitly otherwise, no data will be returned.
 
 ```http
 GET /entity?q=entity={entityGuid},EntityType,ModifiedOn,CustomField1
@@ -1042,7 +1042,7 @@ POST /entity?q=entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,Las
 ```
 
 -   This request creates a cardholder, updates a credential, and retrieves fields from another entity
--   You can combine creation, updates, and field projections for multiple entities including different entity types — in a single `POST` request
+-   You can combine creation, updates, and field projections for multiple entities, including different entity types in a single `POST` request
 -   It is valid to create one entity, update another, and retrieve fields from others, all in the same request
 
 ----------
