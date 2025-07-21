@@ -1,6 +1,6 @@
 # Logging with the Genetec SDK
 
-This document describes how to set up and use the logger class in a Genetec Security Center SDK integration. The logger class allows developers to track events and execution details in their application, providing insights for debugging, performance monitoring, and error tracking.
+This guide describes how to set up and use the logger class in a Genetec Security Center SDK integration. The logger class allows developers to track events and execution details in their application, providing insights for debugging, performance monitoring, and error tracking.
 
 ## Overview
 
