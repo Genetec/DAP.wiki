@@ -302,7 +302,7 @@ You must invoke the appropriate `Initialize()` method early in your applicationâ
   The Security Center installer also creates registry keys under
   `HKLM\SOFTWARE\Genetec\Security Center\{version}` and
   `HKLM\SOFTWARE\WOW6432Node\Genetec\Security Center\{version}`
-  which stores the installation path. Your resolver logic can use these registry keys as a fallback mechanism to locate the SDK assemblies on machines without the SDK developer package.
+  which stores the installation path. Your .NET assembly resolver can use these registry keys as a fallback mechanism to locate the SDK assemblies on machines without the SDK developer package.
 
 ---
 
