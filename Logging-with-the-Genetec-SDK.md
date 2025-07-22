@@ -6,7 +6,7 @@ It also explains how to expose and use debug methods through the Diagnostic Cons
 
 The Genetec SDK provides a flexible logging framework and an optional diagnostic interface.  
 
-- **Basic logging** allows your application to write trace messages at configurable severity levels to destinations such as files, console, Event Viewer, SQL Server, XML files, and others. This is configured through `.gconfig` files and uses the `Logger` class at runtime.
+- **Basic logging** allows your application to write trace messages at configurable severity levels to destinations such as files, console, Event Viewer, SQL Server, and others. This is configured through `.gconfig` files and uses the `Logger` class at runtime.
 
 - **DiagnosticServer** is an optional component you can initialize in your application. It hosts a web-based Diagnostic Console where you can view logs in real time and execute specially annotated application methods called *debug methods*. Debug methods are useful for interactive testing and diagnostics while the application is running.
 
