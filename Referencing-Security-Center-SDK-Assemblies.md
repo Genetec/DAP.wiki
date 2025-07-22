@@ -80,7 +80,7 @@ Genetec provides sample implementations of these resolvers for both supported fr
 
 You must call the appropriate `Initialize()` method early in your application’s startup sequence, **before any SDK APIs are used**, to ensure the correct assemblies are loaded.
 
-> **Note:** Internal integrations such as plugins and Workspace modules run inside the Security Center process and automatically use the SDK assemblies already included with Security Center. They do not require a separate SDK installation or a custom assembly resolver.
+> **Note:** Internal integrations such as plugins and workspace modules run inside the Security Center process and automatically use the SDK assemblies already included with Security Center. They do not require a separate SDK installation or a custom assembly resolver.
 
 ---
 
