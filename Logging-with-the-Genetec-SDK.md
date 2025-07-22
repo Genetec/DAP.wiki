@@ -182,7 +182,6 @@ Debug methods are application methods annotated to be discoverable and executabl
 
 ### Requirements
 
-- The `DiagnosticServer` must be initialized before creating any `Logger`.
 - A `Logger` must exist in the class defining the debug methods.
 - Methods can have any access modifier.
 - Methods can return `string` or `void`.
