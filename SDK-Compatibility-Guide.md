@@ -53,7 +53,7 @@ Compatibility is determined by the runtime SDK version used when the application
 **How do I check which runtime SDK version my application is using?**  
 The runtime SDK version is determined by the SDK assemblies present on the machine where your application runs. You can inspect the file version of Genetec SDK DLLs in your application's bin directory or use reflection in your code to log the loaded assembly versions.
 
-**Does backward compatibility apply to plugins or Workspace modules?**  
+**Does backward compatibility apply to plugins or workspace modules?**  
 No. The backward compatibility feature in Security Center applies only to external applications that connect as clients. Plugins and workspace modules are loaded using the SDK assemblies provided by the Security Center installation and must be compatible with the version installed on the system.
 
 **What happens if there are breaking changes between SDK versions?**  
@@ -62,7 +62,7 @@ If your code relies on SDK methods, properties, or behaviors that have been remo
 **How do I enable backward compatibility in Security Center?**  
 Backward compatibility must be explicitly enabled by an administrator using the Security Center Admin Console. Only then will the server accept client connections from runtime SDKs up to three major versions behind the current system version.
 
-**Can I use the same plugin or Workspace binary across different Security Center versions?**  
+**Can I use the same plugin or workspace binary across different Security Center versions?**  
 You can, as long as there are no breaking changes in the SDK APIs your code relies on. There is no enforced backward compatibility window for plugins or workspace modules, so testing on each target version is essential.
 
 **Can I copy the SDK DLLs with my application or integration?**  
