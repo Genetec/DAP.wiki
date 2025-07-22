@@ -4,7 +4,7 @@ When building a .NET application that integrates with **Genetec Security Center*
 
 At compile time, your project must reference the required `Genetec.Sdk.*.dll` assemblies to enable access to the SDK types and APIs. These assemblies are installed as part of the **Security Center SDK**, and the installer automatically creates two environment variables:
 
-* `GSC_SDK`: points to the SDK installation directory for .NET Framework (4.8.1)
+* `GSC_SDK`: points to the SDK installation directory for .NET Framework
 * `GSC_SDK_CORE`: points to the SDK installation directory for .NET 8
 
 Instead of hardcoding the paths, use these environment variables in your `.csproj` file. This ensures your project remains portable and does not break if the SDK is installed in a different directory.
