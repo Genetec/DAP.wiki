@@ -13,7 +13,7 @@ Instead of hardcoding the paths, use these environment variables in your `.cspro
 
 For example:
 
-### .NET Framework 4.8.1
+### .NET Framework
 
 ```xml
 <ItemGroup>
