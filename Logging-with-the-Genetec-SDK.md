@@ -1,22 +1,37 @@
-# Logging with the Genetec SDK
+# Logging and Debug Methods with the Genetec SDK
 
-This guide describes how to set up and use the logger class in a Genetec Security Center SDK integration. The logger class allows developers to track events and execution details in their application, providing insights for debugging, performance monitoring, and error tracking.
+This guide describes how to set up and use the logger class in a Genetec Security Center SDK integration.  
+The logger class allows developers to track events and execution details in their application, providing insights for debugging, performance monitoring, and error tracking.  
+It also explains how to expose and use debug methods through the Diagnostic Console.
 
 ## Overview
 
-Logging with the Genetec SDK enables your application to output traces at different severity levels to various destinations. You can configure log targets such as files, the Windows Event Viewer, console output, SQL Server, or XML files.
+The Genetec SDK provides a flexible logging framework and an optional diagnostic interface.  
 
-## Setting up Log Traces for an External Application
+- **Basic logging** allows your application to write trace messages at configurable severity levels to destinations such as files, console, Event Viewer, SQL Server, XML files, and others. This is configured through `.gconfig` files and uses the `Logger` class at runtime.
+
+- **DiagnosticServer** is an optional component you can initialize in your application. It hosts a web-based Diagnostic Console where you can view logs in real time and execute specially annotated application methods called *debug methods*. Debug methods are useful for interactive testing and diagnostics while the application is running.
+
+If you only need your application to generate logs, you can configure and use the logging facilities without enabling the `DiagnosticServer`.  
+You only need to initialize the `DiagnosticServer` if you want to expose the Diagnostic Console and enable debug methods.
+
+---
+
+## Basic Logging
+
+Basic logging in the SDK uses `.gconfig` files and `Logger` instances.  
+This does not require the `DiagnosticServer`.
+
+### Setting Up Log Traces for an External Application
 
 1. **Create a Configuration File**
-
-   * The configuration file must be named after your application (including its `.exe` extension) and suffixed with `.gconfig`.
-   * Example: for `MyApp.exe`, create `MyApp.exe.gconfig`.
+   - Name it after your executable, including `.exe` and with `.gconfig` suffix.
+   - Example: for `MyApp.exe`, create:
+     ```
+     MyApp.exe.gconfig
+     ```
 
 2. **Structure of the Configuration File**
-
-   * The file must be in XML format. A minimal structure looks like:
-
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <configuration>
@@ -27,10 +42,6 @@ Logging with the Genetec SDK enables your application to output traces at differ
 ```
 
 3. **Define Log Targets**
-
-   * Each `<logTarget>` specifies a destination for log messages and includes `traces` defining which loggers and severities to capture.
-   * Example:
-
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.ConsoleTarget, Genetec">
   <settings>
@@ -44,27 +55,26 @@ Logging with the Genetec SDK enables your application to output traces at differ
 </logTarget>
 ```
 
-## Log Severities
+### Log Severities
 
-Available severity levels are:
+Available severity levels:
+- `Performance`
+- `Debug`
+- `Information`
+- `Warning`
+- `Error`
+- `Fatal`
+- `Full` (all levels, including Performance and Debug)
+- `All` (Information and higher, excluding Debug and Performance)
 
-* **Performance:** Tracks performance and resource usage.
-* **Debug:** Detailed developer-oriented information.
-* **Information:** General operational messages.
-* **Warning:** Indicates potential problems.
-* **Error:** Errors that prevent intended operation.
-* **Fatal:** Critical errors causing termination.
-* **Full:** All levels, including Performance and Debug.
-* **All:** Information and above, excluding Debug and Performance.
+Combine severities with `|`, e.g.:
+```
+Warning | Error | Fatal
+```
 
-Combine severities using `|`, for example: `Warning | Error | Fatal`.
+### Available Log Targets
 
-## Available Log Targets
-
-The SDK provides several log target types. Below are examples of their configuration.
-
-### Application Console
-
+#### Application Console
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.ConsoleTarget, Genetec">
   <settings>
@@ -73,8 +83,7 @@ The SDK provides several log target types. Below are examples of their configura
 </logTarget>
 ```
 
-### Visual Studio Debug Console
-
+#### Visual Studio Debug Console
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.DebugTarget, Genetec">
   <settings>
@@ -83,8 +92,7 @@ The SDK provides several log target types. Below are examples of their configura
 </logTarget>
 ```
 
-### Event Tracing for Windows (ETW)
-
+#### Event Tracing for Windows (ETW)
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.EtwLogTarget, Genetec">
   <settings>
@@ -93,69 +101,147 @@ The SDK provides several log target types. Below are examples of their configura
 </logTarget>
 ```
 
-### Windows Event Viewer
-
+#### Windows Event Viewer
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.EventLogTarget, Genetec">
   <settings>
-    <add Key="EventViewerLoggerName" Value=""/>
+    <add Key="EventViewerLoggerName" Value="" />
   </settings>
 </logTarget>
 ```
 
-### File
-
+#### File
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.LogFileTarget, Genetec">
   <settings>
-    <add Key="logFolder" Value=""/>
-    <add Key="deleteOlderThanNDays" Value="14"/>
+    <add Key="logFolder" Value="" />
+    <add Key="deleteOlderThanNDays" Value="14" />
   </settings>
 </logTarget>
 ```
 
-### SQL Server
-
+#### SQL Server
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.SqlServerLogTarget, Genetec">
   <settings>
-    <add Key="Server" Value=""/>
-    <add Key="Database" Value=""/>
+    <add Key="Server" Value="" />
+    <add Key="Database" Value="" />
   </settings>
 </logTarget>
 ```
 
-### XML File
+---
 
-```xml
-<logTarget type="Genetec.Diagnostics.Logging.Targets.XmlLogTarget, Genetec">
-  <settings>
-    <add Key="logFolder" Value="Logs"/>
-  </settings>
-</logTarget>
-```
+## DiagnosticServer
 
-## Logging Security Desk and Config Tool
+The `DiagnosticServer` provides a web-based console that lets you view logs interactively and execute annotated debug methods at runtime.  
+It is not required for basic logging.
 
-To configure logging for built-in Security Center applications, modify:
+### What It Does
 
-* `SecurityDesk.exe.gconfig`
-* `ConfigTool.exe.gconfig`
+- Hosts the web-based Diagnostic Console.
+- Lists logs in real-time.
+- Enables execution of debug methods marked with `DebugMethodAttribute`.
 
-These files are located in the Security Center installation folder.
-
-## Security Center Console for External Applications
-
-You can also access the Security Center diagnostic console by initializing `DiagnosticServer` in your application:
+### Example Initialization
 
 ```csharp
-DiagnosticServer server = DiagnosticServer.Instance;
-server.InitializeServer(diagnosticServerPort: 4523, webServerPort: 6023);
+const int diagnosticServerPort = 4523;
+const int webServerPort = 6023;
+
+DiagnosticServer.Instance.InitializeServer(diagnosticServerPort, webServerPort);
 ```
 
-Then access the console at: `http://localhost:6023/console`.
+- There is no default `webServerPort`. You must specify it explicitly.
+- Requires administrative privileges to bind ports.
 
-For built-in consoles:
+### Accessing the Console
 
-* Security Desk: `http://localhost:6020/Genetec/Overview`
-* Config Tool: `http://localhost:6021/Genetec/Overview`
+After initialization, open the console in your browser:
+```
+http://localhost:<webServerPort>/Console
+```
+
+Built-in consoles for Security Desk and Config Tool are also accessible at:
+- Security Desk: `http://localhost:6020/Genetec/Overview`
+- Config Tool: `http://localhost:6021/Genetec/Overview`
+
+### Cleanup
+
+Dispose properly at shutdown:
+```csharp
+if (DiagnosticServer.IsInstanceCreated && DiagnosticServer.Instance.IsInitialized)
+{
+    DiagnosticServer.Instance.Dispose();
+}
+```
+
+---
+
+## Using Debug Methods
+
+Debug methods are application methods annotated to be discoverable and executable through the Diagnostic Console.
+
+### Requirements
+
+- The `DiagnosticServer` must be initialized before creating any `Logger`.
+- A `Logger` must exist in the class defining the debug methods.
+- Methods can have any access modifier.
+- Methods can return `string` or `void`.
+- If the class uses a static logger, methods must be `static`.
+- If the class uses an instance logger, methods must be instance methods.
+
+### Unique DisplayName per Class
+
+Each debug method must have a unique `DisplayName` within the same class.  
+Different classes may reuse the same `DisplayName`.
+
+### Attributes
+
+#### `DebugMethodAttribute`
+
+| Property      | Description |
+|---------------|-------------|
+| `Description` | Description shown in the console. |
+| `DisplayName` | Unique per class. |
+| `IsHidden`    | Hides the method from the list; can still be invoked by manually entering its `DisplayName`. |
+| `IsSecured`   | Restricts execution to the local machine. |
+
+#### `UserCommandAttribute`
+
+Groups the method into a category:
+```csharp
+[UserCommand("Diagnostics.SampleCategory")]
+```
+
+### Examples
+
+#### Instance Debug Method
+```csharp
+[DebugMethod(DisplayName = "Instance Debug", Description = "Sample instance method")]
+[UserCommand("Diagnostics")]
+public string InstanceDebug()
+{
+    return "Instance executed.";
+}
+```
+
+#### Static Debug Method
+```csharp
+[DebugMethod(DisplayName = "Static Debug", Description = "Sample static method")]
+[UserCommand("Diagnostics")]
+public static string StaticDebug()
+{
+    return "Static executed.";
+}
+```
+
+---
+
+## Configuring Logging for Security Desk and Config Tool
+
+To adjust logging for built-in Security Center applications, modify:
+- `SecurityDesk.exe.gconfig`
+- `ConfigTool.exe.gconfig`
+
+These are located in the Security Center installation folder.
