@@ -1,5 +1,3 @@
-# Logging and Debug Methods with the Genetec SDK
-
 This guide describes how to set up and use the logger class in a Genetec Security Center SDK integration.  
 The logger class allows developers to track events and execution details in their application, providing insights for debugging, performance monitoring, and error tracking.  
 It also explains how to expose and use debug methods through the Diagnostic Console.
