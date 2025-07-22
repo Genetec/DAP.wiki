@@ -1,4 +1,4 @@
-When building a .NET application that integrates with **Genetec Security Center**, it is important to reference the **Security Center SDK assemblies** properly at compile time and ensure they are correctly resolved at runtime. This guide explains best practices for referencing the assemblies, why `CopyLocal` must be disabled, and how to configure your application to load the assemblies dynamically at runtime.
+When building a .NET application that integrates with **Genetec Security Center**, it is important to reference the **Security Center SDK assemblies** properly at compile time and ensure they are correctly resolved at runtime. This section explains best practices for referencing the assemblies, why `CopyLocal` must be disabled, and how to configure your application to load the assemblies dynamically at runtime.
 
 ---
 
@@ -59,7 +59,7 @@ External applications must **not include or redistribute the `Genetec.Sdk.*.dll`
 
 On a machine where Security Center is already installed, there is no need to also install the separate SDK package just to run an integration. Your application can resolve and load the SDK assemblies directly from the Security Center installation folder if needed.
 
-The SDK installer places all required SDK assemblies and dependencies under:
+The SDK installer places all required SDK assemblies and dependencies under:  
 `C:\Program Files (x86)\Genetec Security Center 5.XX SDK` (where `XX` is the version).
 
 It also sets:
@@ -75,10 +75,12 @@ Because the SDK assemblies are not copied into your application’s output direc
 Your assembly resolver should use the environment variables and registry keys set by the SDK installer (or by the Security Center installer) to determine the correct SDK path at runtime.
 
 Genetec provides sample implementations of these resolvers for both supported frameworks:
-- [.NET Framework sample resolver](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetFramework.cs): uses `AppDomain.CurrentDomain.AssemblyResolve`
-- [.NET 8 sample resolver](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetCoreApp.cs): uses `AssemblyLoadContext.Default.Resolving`
+- [.NET Framework sample resolver](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetFramework.cs) — uses `AppDomain.CurrentDomain.AssemblyResolve`
+- [.NET 8 sample resolver](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetCoreApp.cs) — uses `AssemblyLoadContext.Default.Resolving`
 
-You must call the `Initialize()` method early in your application’s startup sequence, **before any SDK APIs are used**, to ensure the correct assemblies are loaded.
+You must call the appropriate `Initialize()` method early in your application’s startup sequence, **before any SDK APIs are used**, to ensure the correct assemblies are loaded.
+
+> **Note:** Internal integrations such as plugins and Workspace modules run inside the Security Center process and automatically use the SDK assemblies already included with Security Center. They do not require a separate SDK installation or a custom assembly resolver.
 
 ---
 
@@ -95,6 +97,9 @@ You must call the `Initialize()` method early in your application’s startup se
 
 - **SDK Assemblies Already Included with Security Center:**
   The Security Center installation itself already includes the SDK assemblies, placed in its installation directory. On a machine where Security Center is installed, there is no need to also install the separate SDK package just to run an integration. Your application can resolve and load the SDK assemblies directly from the Security Center installation folder if needed. The registry keys created by the Security Center installer can also be used by your assembly resolver to locate the correct installation path.
+
+- **Internal Integrations:**
+  Internal integrations such as plugins and Workspace modules run inside the Security Center process and use the SDK assemblies bundled with Security Center. They do not require a separate SDK installation or custom assembly resolver.
 
 ---
 
