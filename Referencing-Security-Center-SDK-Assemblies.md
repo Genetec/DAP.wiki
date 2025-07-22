@@ -7,7 +7,7 @@ At compile time, your project must reference the required `Genetec.Sdk.*.dll` as
 * `GSC_SDK`: points to the SDK installation directory for .NET Framework
 * `GSC_SDK_CORE`: points to the SDK installation directory for .NET 8
 
-Instead of hardcoding the paths, use these environment variables in your `.csproj` file. This ensures your project remains portable and does not break if a different version of the SDK is installed or if it is installed in a different directory.
+Instead of hardcoding the paths, use these environment variables in your `.csproj` file. This ensures your project remains portable and does not break if a different version of the SDK is installed or if the SDK is installed in a different directory.
 
 For example:
 
