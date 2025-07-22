@@ -1,13 +1,13 @@
-When building a .NET application that integrates with **Genetec Security Center**, it is critical to reference the **Security Center SDK assemblies** properly at compile time and to ensure that they are correctly resolved at runtime. This section explains best practices for referencing the assemblies, why `CopyLocal` must be disabled, and how to configure your application to load the assemblies dynamically at runtime.
+When building a .NET application that integrates with **Genetec Security Center**, it is critical to reference the **Security Center SDK assemblies** properly at compile time and ensure they are correctly resolved at runtime. This section explains best practices for referencing the assemblies, why `CopyLocal` must be disabled, and how to configure your application to load the assemblies dynamically at runtime.
 
 ## Compile-Time References
 
-At compile time, your project needs to reference the required `Genetec.Sdk.*.dll` assemblies to enable access to the SDK types and APIs. These assemblies are installed as part of the **Security Center SDK**, and the installer automatically creates two environment variables:
+At compile time, your project must reference the required `Genetec.Sdk.*.dll` assemblies to enable access to the SDK types and APIs. These assemblies are installed as part of the **Security Center SDK**, and the installer automatically creates two environment variables:
 
 * `GSC_SDK`: points to the SDK installation directory for .NET Framework (4.8.1)
 * `GSC_SDK_CORE`: points to the SDK installation directory for .NET 8
 
-You must use these environment variables in your `.csproj` file instead of hardcoding the paths. This ensures your project remains portable and does not break if the SDK is installed in a different directory.
+Instead of hardcoding the paths, use these environment variables in your `.csproj` file. This ensures your project remains portable and does not break if the SDK is installed in a different directory.
 
 For example:
 
@@ -44,10 +44,10 @@ When you reference SDK assemblies, **you must not copy them to your application'
 ### Why?
 
 1. **Version Compatibility at Runtime**
-   Security Center is often updated, and the version of the SDK assemblies installed on the machine may be newer than the version you built against. The application should always load the runtime assemblies installed on the system, which are guaranteed to be compatible with the installed Security Center server.
+   At runtime, your application should load those same assemblies from the SDK or Security Center installation directory on the target machine. This ensures the application uses the version of the SDK that is installed on that system.
 
 2. **Smaller Deployment Footprint**
-   Not including the SDK assemblies in your output reduces deployment size and avoids potential conflicts.
+   Copying and shipping SDK assemblies increases your deployment size and creates maintenance overhead. Leaving CopyLocal=False ensures your deployment package remains lean and avoids including unnecessary files.
 
 ---
 
@@ -55,7 +55,7 @@ When you reference SDK assemblies, **you must not copy them to your application'
 
 Because the SDK assemblies are not copied to the output directory, the .NET runtime needs a way to locate them when your application starts. By default, the runtime searches only the application base directory and the Global Assembly Cache (GAC). To ensure proper resolution, you need to handle the `AppDomain.AssemblyResolve` event and redirect it to the SDK installation path.
 
-This is done using an **Assembly Resolver** class. Below is an outline of how to implement it:
+This is done using an **SDK Resolver** class. Below is an outline of how to implement it:
 
 ### Sample Resolver for .NET Framework (4.8.1)
 
