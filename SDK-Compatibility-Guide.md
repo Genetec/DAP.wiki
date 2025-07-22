@@ -28,48 +28,6 @@ Internal integrations refer to Plugins (custom Roles) and Workspace modules (Sec
 
 In the context of the Security Center SDK, backward compatibility refers strictly to the ability of a Security Center server to accept client connections from external applications using earlier runtime SDK versions. This feature only applies to the scenario where an external application is connecting to Security Center as a client. It is not relevant to Plugins or Workspace modules. Security Center typically allows backward compatibility for up to three major SDK runtime versions prior to the current system version, but this feature must be explicitly enabled in the Security Center Admin Console. If backward compatibility is not enabled, only clients using the exact same SDK version as the server will be allowed to connect.
 
-### Managing Security Center SDK Assemblies in External Applications
-
-External applications should never include or redistribute the Genetec.Sdk.*.dll files in their output or deployment folders. Instead, the Security Center SDK must be properly installed on every target machine using the official installer, which places all required SDK assemblies and dependencies under `C:\Program Files (x86)\Genetec Security Center 5.XX SDK`, where `XX` is the version. The installer sets the environment variables `GSC_SDK` for .NET Framework and `GSC_SDK_CORE` for .NET 8.0 or higher. The `GSC_SDK_CORE` variable specifically points to the `net8.0-windows` subfolder, such as `C:\Program Files (x86)\Genetec Security Center 5.13 SDK\net8.0-windows`.
-
-The SDK installer also creates registry keys under `HKLM\SOFTWARE\Genetec\Security Center\{version}` and `HKLM\SOFTWARE\WOW6432Node\Genetec\Security Center\{version}` with values identifying the install location. Integrations and build scripts can use these variables and registry keys for locating the correct SDK assemblies both at build time and runtime.
-
-To ensure correct assembly binding, external applications must implement dynamic assembly.
-
-For .NET Framework, register an event handler for `AppDomain.CurrentDomain.AssemblyResolve`. For .NET 8, use `AssemblyLoadContext.Default.Resolving`. 
-
-Genetec provides sample implementations of these resolvers, and you can reference these samples for your own applications:
-
-- [.NET Framework](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetFramework.cs)
-- [.NET 8](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetCoreApp.cs)
-
-
-This ensures your application will always load the correct, supported SDK assemblies at runtime.
-
-For project file configuration, reference SDK assemblies using MSBuild conditions and hint paths pointing to these environment variables. Here is the recommended configuration:
-
-```
-<ItemGroup Condition="'$(TargetFramework)' == 'net481'">
-    <Reference Include="Genetec.Sdk">
-        <HintPath>$(GSC_SDK)\Genetec.Sdk.dll</HintPath>
-        <Private>False</Private>
-    </Reference>
-</ItemGroup>
-
-<ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
-    <Reference Include="Genetec.Sdk">
-        <HintPath>$(GSC_SDK_CORE)\Genetec.Sdk.dll</HintPath>
-        <Private>False</Private>
-    </Reference>
-</ItemGroup>
-```
-
-This approach guarantees that the installed SDK version is used and that assemblies are never copied locally or deployed with your application.
-
-Multiple SDK versions can be installed on the same machine, provided their major versions differ. For example, versions 5.12 and 5.13 can coexist, but two minor versions like 5.12 and 5.12.2 cannot.
-
-Copying SDK DLLs into your application’s output folder or deployment package is not supported and may result in failures or unpredictable behavior.
-
 ### Practical Example: External Application
 
 Consider an external application that was compiled using SDK 5.8. The compatibility with a Security Center 5.13 server does not depend on the version used at compile time, but entirely on the SDK version available at runtime when the application is executed. 
