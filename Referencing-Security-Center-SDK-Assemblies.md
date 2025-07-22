@@ -288,13 +288,21 @@ You must invoke the appropriate `Initialize()` method early in your applicationâ
 ## Important Notes
 
 * **Reference Only SDK Assemblies:**
-  You must only reference assemblies that are explicitly part of the SDK (`Genetec.Sdk.*.dll`) as documented. Do not reference other DLLs you may find in the Security Center installation directory. These are internal assemblies not intended for external use.
+  You must only reference assemblies that are explicitly part of the SDK (`Genetec.Sdk.*.dll`) as documented. Do not reference other DLLs you may find in the Security Center SDK installation directory. These are internal assemblies not intended for external use.
 
 * **Runtime and Compile-Time Versions May Differ:**
-  It is expected that the version of the SDK assemblies present on the machine at runtime may be newer than the version you compiled against. The SDK is designed to maintain backward compatibility, so your application continues to work as long as it targets supported SDK APIs.
+  It is expected that the version of the SDK assemblies present on the machine at runtime may be newer than the version you compiled against. The SDK is designed to maintain backward compatibility, so your application continues to work as long as no breaking changes have been introduced in the newer version.
 
 * **Environment Variables:**
   The `GSC_SDK` and `GSC_SDK_CORE` environment variables are automatically created by the SDK installer. You should never hardcode paths.
+
+* **SDK Assemblies Already Included with Security Center:**
+  The Security Center installation itself already includes the SDK assemblies, placed in its installation directory. This means that on a machine where Security Center is already installed, there is no need to also install the separate SDK package just to run an integration. Your application can resolve and load the SDK assemblies directly from the Security Center installation folder if needed.
+
+  The Security Center installer also creates registry keys under
+  `HKLM\SOFTWARE\Genetec\Security Center\{version}` and
+  `HKLM\SOFTWARE\WOW6432Node\Genetec\Security Center\{version}`
+  which stores the installation path. Your resolver logic can use these registry keys as a fallback mechanism to locate the SDK assemblies on machines without the SDK developer package.
 
 ---
 
@@ -302,6 +310,6 @@ You must invoke the appropriate `Initialize()` method early in your applicationâ
 
 1. At compile time, reference only the `Genetec.Sdk.*.dll` assemblies from the appropriate SDK path using the provided environment variables.
 2. Always set `CopyLocal=False` to avoid copying SDK assemblies to your output directory.
-3. At runtime, use an assembly resolver to load the SDK assemblies from the installed SDK directory.
-4. Do not reference or distribute non-SDK assemblies from the Security Center installation folder.
+3. At runtime, use an assembly resolver to load the SDK assemblies from the installed SDK or Security Center directory.
+4. Do not reference non-SDK assemblies from the Security Center installation folder.
 5. The runtime may load a higher version of the SDK assemblies than the one you compiled against. This is expected and supported.
