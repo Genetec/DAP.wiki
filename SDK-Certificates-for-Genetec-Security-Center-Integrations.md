@@ -85,19 +85,24 @@ When the SDK client starts, it validates the certificate at runtime. If the cert
 * **CertificateRegistrationError: The specified client certificate registration exceeded the limit allowed by your Security Center license**
   The number of simultaneous SDK connections exceeds the limit configured in the license.
 
-Always ensure the `.cert` file is correct, in the right location, and that the Security Center license has been updated to include the required part number and sufficient concurrent connection count.
+You can capture the connection failure reason programmatically when subscribing to the `LogonFailed` event:
+
+```csharp
+engine.LoginManager.LogonFailed += (sender, e) =>
+    Console.WriteLine($"Logon Failed | Error Message: {e.FormattedErrorMessage} | Error Code: {e.FailureCode}");
+```
 
 ## Monitoring SDK Certificate Usage
 
-You can monitor the number of SDK connections allowed by the license and the current active SDK sessions using Security Center’s built-in tools.
+You can monitor the number of SDK connections allowed by the license and the current active SDK sessions using Security Center’s client applications.
 
 ### Viewing Licensed Connections
 
 In **Security Desk** or **Config Tool**:
 
 * Navigate to **About > Certificates**
-* You will see a list of integrations and their corresponding license information
-* Look for your integration name and note the maximum number of allowed connections
+* You will see a list of integrations
+* Look for your integration name and check the maximum number of allowed connections
 
 Licensed connections are typically shown as *Unlimited* or a specific number, depending on the license configuration.
 
@@ -120,15 +125,44 @@ This allows you to verify which SDK integrations are currently connected and con
 * Make sure the correct part number is included in the Security Center license before deploying the integration
 * Monitor the number of concurrent connections to stay within the licensed limit
 
+## FAQ
+
+**Q: Do SDK certificates expire?**
+No. SDK certificates have no expiration date and do not need to be renewed.
+
+**Q: Are SDK certificates tied to a specific Security Center version?**
+No. SDK certificates are version-independent and can be used with any supported version of Security Center.
+
+**Q: Can I reuse the same SDK certificate for different applications?**
+No. Each certificate is issued for a specific integration and cannot be reused for a different application.
+
+**Q: Is it okay to hardcode the ApplicationId into my application?**
+This is not recommended. While the ApplicationId is not sensitive, hardcoding it makes the application harder to maintain if the certificate changes. Use the `.cert` file instead.
+
+**Q: How can I tell how many SDK connections my license allows?**
+Go to **About > Certificates** in Security Desk or Config Tool. Look for the SDK-related part number and check the allowed connections.
+
+**Q: How can I see which SDK clients are connected?**
+Go to **System Status > Applications** in Security Desk. SDK sessions appear in the list as **SDK**.
+
+## Troubleshooting Checklist
+
+* Ensure the `.cert` file is placed in a `Certificates` folder next to your `.exe`
+* Verify the `.cert` file has the same name as your `.exe` with `.cert` appended
+* Confirm the `.cert` file content is valid XML and has not been modified
+* Make sure the correct part number for your ApplicationId is present in the Security Center license
+* Check that the number of concurrent SDK connections does not exceed the licensed limit
+* Use the System Status and About screens in Security Desk to diagnose active sessions and license information
+* Review any `CertificateRegistrationError` messages and refer to the Common Errors section above
+* Subscribe to the `LogonFailed` event in your code to capture error messages and codes for troubleshooting
+
 ## Obtaining a Certificate
 
-To obtain an SDK certificate you must be enrolled in the **Genetec Development Acceleration Program (DAP)**.
-As part of the DAP process you will specify your company and integration details. Genetec will issue a `.cert` file and indicate which part number must be included in the customer’s Security Center license.
+To obtain an SDK certificate, you must be enrolled in the **Genetec Development Acceleration Program (DAP)**.
+As part of the DAP process, you will specify your company and integration details. Genetec will issue a `.cert` file and indicate which part number must be included in the customer’s Security Center license.
 
 More information on the DAP can be found here:
 [https://www.genetec.com/partners/sdk-dap](https://www.genetec.com/partners/sdk-dap)
 
-## Support
 
-If you have questions about SDK certificates or licensing, contact Genetec Technical Assistance through the Genetec Portal:
-[https://portal.genetec.com/](https://portal.genetec.com)
+
