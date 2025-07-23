@@ -75,8 +75,8 @@ Because the SDK assemblies are not copied into your application’s output direc
 Your assembly resolver should use the environment variables and registry keys set by the SDK installer (or by the Security Center installer) to determine the correct SDK path at runtime.
 
 Genetec provides sample implementations of these resolvers for both supported frameworks:
-- [.NET Framework sample resolver](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetFramework.cs) — uses `AppDomain.CurrentDomain.AssemblyResolve`
-- [.NET 8 sample resolver](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetCoreApp.cs) — uses `AssemblyLoadContext.Default.Resolving`
+- [.NET Framework sample resolver](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetFramework.cs) : uses `AppDomain.CurrentDomain.AssemblyResolve`
+- [.NET 8 sample resolver](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetCoreApp.cs) : uses `AssemblyLoadContext.Default.Resolving`
 
 You must call the appropriate `Initialize()` method early in your application’s startup sequence, **before any SDK APIs are used**, to ensure the correct assemblies are loaded.
 
