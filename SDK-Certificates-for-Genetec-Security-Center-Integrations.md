@@ -145,6 +145,23 @@ Go to **About > Certificates** in Security Desk or Config Tool. Look for the SDK
 **Q: How can I see which SDK clients are connected?**
 Go to **System Status > Applications** in Security Desk. SDK sessions appear in the list as **SDK**.
 
+**Q: What happens if I run multiple instances of my SDK client on the same machine?**
+Each running instance of your SDK client consumes one connection from the concurrent connection pool defined by your license part number. If you exceed the number of licensed connections, additional instances will fail to connect and you may see the error:
+*CertificateRegistrationError: The specified client certificate registration exceeded the limit allowed by your Security Center license.*
+
+**Q: How do I know what part number corresponds to my certificate?**
+The part number associated with your certificate is communicated to you by Genetec when the certificate is issued. This part number must be added to the Security Center license by the administrator. You can verify it in Security Desk or Config Tool under **About > Certificates**, where it will show the SDK-related part number and the number of allowed connections.
+
+**Q: How can I programmatically check how many connections I am using and what the limit is?**
+The SDK does not expose APIs to directly query license limits or usage. To monitor active connections, use Security Desk’s **System Status > Applications** task. Licensed connection limits can also be viewed in **About > Certificates**. For automated monitoring, you can develop a Security Center plugin to query this information through the Directory API.
+
+**Q: Can I have more than one certificate in the Certificates folder for different applications?**
+Yes. The `Certificates` folder may contain multiple `.cert` files as long as each one matches the name of its corresponding `.exe` file. For example:
+
+* `MyApp.exe` with `Certificates/MyApp.exe.cert`
+* `OtherApp.exe` with `Certificates/OtherApp.exe.cert`
+  Each application loads the certificate with its own name and uses it to establish its session.
+
 ## Troubleshooting Checklist
 
 * Ensure the `.cert` file is placed in a `Certificates` folder next to your `.exe`
@@ -163,6 +180,3 @@ As part of the DAP process, you will specify your company and integration detail
 
 More information on the DAP can be found here:
 [https://www.genetec.com/partners/sdk-dap](https://www.genetec.com/partners/sdk-dap)
-
-
-
