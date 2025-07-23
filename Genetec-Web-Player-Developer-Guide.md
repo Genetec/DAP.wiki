@@ -334,9 +334,9 @@ C:\Program Files (x86)\Genetec Security Center X.X\
 
 where `X.X` represents the version of Security Center installed on the server.
 
-#### Restricting Access to Security Center Web Client Agents
+#### Restricting Access to Specific Domains
 
-To limit CORS access exclusively to Security Center Web Client agents, create or modify the `MediaGateway.gconfig` file and include the following XML structure:
+To limit CORS access exclusively to specific domains, create or modify the `MediaGateway.gconfig` file and include the following XML structure:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -372,22 +372,7 @@ In this configuration, only the domains `example1.com`, `example2.com`, and `web
     
     ```javascript
     gwp.enableLogs();
-    
     ```
     
 -   **Check Network Accessibility:** Ensure the Media Gateway is reachable from your network.
 -   **Validate Configuration:** Confirm the Media Gateway role and permissions are properly configured in Security Center.
-
-----------
-
-## Support
-
-For detailed support, include the following in your request:
-
--   GWP library version.
--   Security Center version.
--   Relevant logs or error messages.
-
-Contact the **Development Acceleration Program (DAP)** at **[dap@genetec.com](mailto:dap@genetec.com)** for assistance.
-
-----------
