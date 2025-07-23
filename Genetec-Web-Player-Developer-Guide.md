@@ -50,14 +50,12 @@ The GWP library can be included in two ways:
 
 ```html
 <script src="https://<MediaGatewayAddress>/v2/files/gwp.js"></script>
-
 ```
 
 #### Using a CommonJS Module
 
 ```javascript
 const gwp = require('<MediaGatewayAddress>/v2/files/gwp');
-
 ```
 
 ### 2. Verify Version Compatibility
@@ -66,7 +64,6 @@ Ensure the GWP library version matches the Media Gateway version. To retrieve th
 
 ```javascript
 console.log(gwp.version);
-
 ```
 
 ----------
@@ -85,7 +82,6 @@ Tokens can be obtained via the Media Gateway's `/v2/token/{cameraId}` endpoint.
 
 ```
 POST /v2/token/{cameraId}
-
 ```
 
 **Headers:**
@@ -109,7 +105,6 @@ const getTokenFct = async (cameraId) => {
 
     return await response.text();
 };
-
 ```
 
 #### Important Notes
@@ -129,7 +124,6 @@ Create a player instance by embedding it in a `div` element on your webpage:
 ```javascript
 const divContainer = document.getElementById('playerContainer');
 const webPlayer = gwp.buildPlayer(divContainer);
-
 ```
 
 ### 2. Starting the Player
@@ -138,7 +132,6 @@ To connect the player to a camera:
 
 ```javascript
 await webPlayer.start(cameraGuid, mediaGatewayEndpoint, getTokenFct);
-
 ```
 
 **Parameters:**
@@ -151,7 +144,6 @@ await webPlayer.start(cameraGuid, mediaGatewayEndpoint, getTokenFct);
 
 ```javascript
 webPlayer.playLive();
-
 ```
 
 ### 4. Playback Controls
@@ -160,7 +152,6 @@ webPlayer.playLive();
 
 ```javascript
 webPlayer.seek(new Date('2023-12-24T10:00:00Z'));
-
 ```
 
 **Pause and Resume:**
@@ -168,14 +159,12 @@ webPlayer.seek(new Date('2023-12-24T10:00:00Z'));
 ```javascript
 webPlayer.pause();
 webPlayer.resume();
-
 ```
 
 **Adjust Playback Speed:**
 
 ```javascript
 webPlayer.setPlaySpeed(2); // Fast-forward at 2x speed
-
 ```
 
 ### 5. Stopping and Disposing the Player
@@ -184,14 +173,12 @@ webPlayer.setPlaySpeed(2); // Fast-forward at 2x speed
 
 ```javascript
 webPlayer.stop();
-
 ```
 
 **Dispose the Player:**
 
 ```javascript
 webPlayer.dispose();
-
 ```
 
 This frees up resources and removes the player from the DOM.
@@ -216,7 +203,6 @@ setTimeout(() => ptz.stopPanTilt(), 5000); // Stop after 5 seconds
 // Zoom in for a closer look
 ptz.startZoom(0.5); // Slowly zoom in
 setTimeout(() => ptz.stopZoom(), 3000); // Stop after 3 seconds
-
 ```
 
 ### Timeline API: Real-World Use Case
@@ -237,7 +223,6 @@ webPlayer.onTimelineContentUpdated.register(({ events }) => {
         }
     });
 });
-
 ```
 
 ### PTZ Control
@@ -251,7 +236,6 @@ ptz.stopPanTilt();          // Stop movement
 ptz.startZoom(1);           // Zoom in
 ptz.stopZoom();             // Stop zooming
 ptz.goToPreset(1);          // Move to a preset position
-
 ```
 
 ### Timeline API
@@ -262,7 +246,6 @@ The Timeline API allows you to manage and display playback metadata, such as boo
 
 ```javascript
 webPlayer.setTimelineRange(new Date('2023-12-24T00:00:00Z'), new Date('2023-12-25T00:00:00Z'));
-
 ```
 
 **Handle Timeline Updates:**
@@ -271,7 +254,6 @@ webPlayer.setTimelineRange(new Date('2023-12-24T00:00:00Z'), new Date('2023-12-2
 webPlayer.onTimelineContentUpdated.register(({ events }) => {
     console.log('Timeline updated:', events);
 });
-
 ```
 
 ### Digital Zoom
@@ -283,7 +265,6 @@ const zoom = webPlayer.digitalZoomControl;
 zoom.goTo(0.5, 0.5, 2);  // Zoom to the center at 2x
 zoom.zoom(3);            // Increase zoom factor
 zoom.stop();             // Reset to the full image
-
 ```
 
 ### Diagnostic Overlay
@@ -292,14 +273,12 @@ Toggle diagnostic overlay for troubleshooting:
 
 ```javascript
 webPlayer.showDebugOverlay();
-
 ```
 
 Enable GWP logs:
 
 ```javascript
 gwp.enableLogs();
-
 ```
 
 ----------
