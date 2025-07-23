@@ -40,6 +40,8 @@ This does not require the `DiagnosticServer`.
 ```
 
 3. **Define Log Targets**
+   You can define **multiple `<logTarget>` elements in the same `.gconfig` file**. Each log target is independent, and logs matching its `<traces>` configuration will be written to all applicable targets.
+
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.ConsoleTarget, Genetec">
   <settings>
@@ -52,6 +54,7 @@ This does not require the `DiagnosticServer`.
   </traces>
 </logTarget>
 ```
+
 
 ### Log Severities
 
@@ -73,62 +76,81 @@ Warning | Error | Fatal
 ### Available Log Targets
 
 #### Application Console
+
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.ConsoleTarget, Genetec">
   <settings>
-    <add key="TraceExceptionStacks" value="true" />
+    <add key="TraceExceptionStacks" value="true" /> <!-- optional, default false -->
+    <add key="IncludeThreadId" value="true" />      <!-- optional, default false -->
   </settings>
 </logTarget>
 ```
 
 #### Visual Studio Debug Console
+
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.DebugTarget, Genetec">
   <settings>
-    <add key="TraceWithoutDebugger" value="false" />
+    <add key="TraceWithoutDebugger" value="false" /> <!-- optional, default false -->
+    <add key="HideExceptionStack" value="false" />   <!-- optional, default false -->
   </settings>
 </logTarget>
 ```
 
 #### Event Tracing for Windows (ETW)
+
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.EtwLogTarget, Genetec">
   <settings>
-    <add key="providerName" value="" />
+    <add key="ProviderName" value="" />
   </settings>
 </logTarget>
 ```
 
 #### Windows Event Viewer
+
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.EventLogTarget, Genetec">
   <settings>
-    <add Key="EventViewerLoggerName" Value="" />
+    <add key="EventViewerLoggerName" value="" />
   </settings>
 </logTarget>
 ```
 
 #### File
+
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.LogFileTarget, Genetec">
   <settings>
-    <add Key="logFolder" Value="" />
-    <add Key="deleteOlderThanNDays" Value="14" />
+    <add key="LogFolder" value="" />
+    <add key="DeleteOlderThanNDays" value="14" />
   </settings>
 </logTarget>
 ```
 
 #### SQL Server
+
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.SqlServerLogTarget, Genetec">
   <settings>
-    <add Key="Server" Value="" />
-    <add Key="Database" Value="" />
+    <add key="Server" value="" />
+    <add key="Database" value="" />
   </settings>
 </logTarget>
 ```
 
----
+#### XML File
+
+```xml
+<logTarget type="Genetec.Diagnostics.Logging.Targets.XmlLogTarget, Genetec">
+  <settings>
+    <add key="LogFolder" value="Logs" /> <!-- default: "Logs" -->
+    <add key="MaximumFileSizeInMegabytes" value="100" /> <!-- default: 100 -->
+    <add key="TotalMaximumFileSizeInMegabytes" value="1024" /> <!-- default: 1024 -->
+    <add key="RetentionPeriodInDays" value="-1" /> <!-- default: -1 (no retention policy) -->
+  </settings>
+</logTarget>
+```
 
 ## DiagnosticServer
 
