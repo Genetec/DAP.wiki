@@ -94,7 +94,7 @@ engine.LoginManager.LogonFailed += (sender, e) =>
 
 ## Monitoring SDK Certificate Usage
 
-You can monitor the number of SDK connections allowed by the license and the current active SDK sessions using Security Center’s client applications.
+You can monitor the number of SDK connections allowed by the license and the current active SDK connections using Security Center’s client applications.
 
 ### Viewing Licensed Connections
 
@@ -112,8 +112,8 @@ In **Security Desk**:
 
 * Open the **System Status** task
 * Set the **Monitor** to **Applications**
-* SDK sessions appear in the list of applications as **SDK**
-* The list shows the username, source, and version of each active SDK session
+* SDK connections appear in the list of applications as **SDK**
+* The list shows the username, source, and version of each active SDK connection
 
 This allows you to verify which SDK integrations are currently connected and consuming one of the licensed connections.
 
@@ -143,7 +143,7 @@ This is not recommended. While the ApplicationId is not sensitive, hardcoding it
 Go to **About > Certificates** in Security Desk or Config Tool. Look for the SDK-related part number and check the allowed connections.
 
 **Q: How can I see which SDK clients are connected?**
-Go to **System Status > Applications** in Security Desk. SDK sessions appear in the list as **SDK**.
+Go to **System Status > Applications** in Security Desk. SDK connections appear in the list as **SDK**.
 
 **Q: What happens if I run multiple instances of my SDK client on the same machine?**
 Each running instance of your SDK client consumes one connection from the concurrent connection pool defined by your license part number. If you exceed the number of licensed connections, additional instances will fail to connect and you may see the error:
@@ -160,7 +160,7 @@ Yes. The `Certificates` folder may contain multiple `.cert` files as long as eac
 
 * `MyApp.exe` with `Certificates/MyApp.exe.cert`
 * `OtherApp.exe` with `Certificates/OtherApp.exe.cert`
-  Each application loads the certificate with its own name and uses it to establish its session.
+  Each application loads the certificate with its own name and uses it to establish its connections.
 
 ## Troubleshooting Checklist
 
@@ -169,7 +169,7 @@ Yes. The `Certificates` folder may contain multiple `.cert` files as long as eac
 * Confirm the `.cert` file content is valid XML and has not been modified
 * Make sure the correct part number for your ApplicationId is present in the Security Center license
 * Check that the number of concurrent SDK connections does not exceed the licensed limit
-* Use the System Status and About screens in Security Desk to diagnose active sessions and license information
+* Use the System Status and About screens in Security Desk to diagnose active connections and license information
 * Review any `CertificateRegistrationError` messages and refer to the Common Errors section above
 * Subscribe to the `LogonFailed` event in your code to capture error messages and codes for troubleshooting
 
