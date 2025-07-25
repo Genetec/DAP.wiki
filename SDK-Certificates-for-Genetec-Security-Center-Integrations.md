@@ -173,6 +173,112 @@ Yes. The `Certificates` folder may contain multiple `.cert` files as long as eac
 * Review any `CertificateRegistrationError` messages and refer to the Common Errors section above
 * Subscribe to the `LogonFailed` event in your code to capture error messages and codes for troubleshooting
 
+---
+
+## Using SDK Certificates with Plugins and Workspace Integrations
+
+### Plugin Roles
+
+SDK certificates are required for **all plugin roles**.  
+The certificate file must be named after the **fully qualified class name** of the plugin, followed by `.cert`.  
+It must be placed in a folder named `Certificates` alongside the plugin DLL.
+
+#### Example
+
+Given the plugin class:
+
+```csharp
+namespace Genetec.Dap.CodeSamples
+{
+    [PluginProperty(typeof(MyPluginDescriptor))]
+    public class MyPlugin : Plugin
+    {
+    }
+}
+```
+
+The required certificate file must be named:
+
+```
+Genetec.Dap.CodeSamples.MyPlugin.cert
+```
+
+And located at:
+
+```
+/Certificates/Genetec.Dap.CodeSamples.MyPlugin.cert
+```
+
+This naming is required for the Plugin SDK to locate and validate the certificate.
+
+---
+
+### Workspace SDK Integrations
+
+Workspace SDK integrations may include multiple components. Some of these components require a certificate, while others do not.
+
+Each component that requires a certificate must have its own `.cert` file. The filename must match the **fully qualified class name** of the component, with a `.cert` extension.  
+All certificate files must be placed in a `Certificates` folder alongside the Workspace integration binaries.
+
+It is common to reuse the same certificate content across components. The filenames must be distinct, but the ApplicationId inside each file may be identical.
+
+Even though these components do not initiate traditional SDK connections, each activated certificate still counts as **one connection** under the Security Center license.  
+The connection is released when the component is closed or no longer in use.
+
+#### Example
+
+```csharp
+namespace Genetec.Dap.CodeSamples
+{
+    public class CameraTilePropertiesBuilder : TilePropertiesBuilder
+    {
+    }
+}
+```
+
+Certificate file:
+
+```
+Genetec.Dap.CodeSamples.CameraTilePropertiesBuilder.cert
+```
+
+Must be located at:
+
+```
+/Certificates/Genetec.Dap.CodeSamples.CameraTilePropertiesBuilder.cert
+```
+
+---
+
+### Certificate Requirements by Component Type
+
+| Component Type                                                                 | Requires Certificate |
+|--------------------------------------------------------------------------------|----------------------|
+| `Genetec.Sdk.Workspace.Components.Component` (and all subclasses)             | Yes                  |
+| `Genetec.Sdk.Workspace.Pages.TilePage`                                        | Yes                  |
+| `Genetec.Sdk.Workspace.Tasks.CreatePageTask<T>` → certificate applies to `<T>`| Yes                  |
+| `Genetec.Sdk.Workspace.Pages.Page` (excluding `ConfigPage`, `ReportPage`)     | Yes                  |
+| `Genetec.Sdk.Workspace.Extensions.EventExtender`                              | No                   |
+| `Genetec.Sdk.Workspace.Actions.ContextualAction`                              | No                   |
+| `Genetec.Sdk.Workspace.Actions.ContextualActionGroup`                         | No                   |
+| `Genetec.Sdk.Workspace.Pages.OptionPage`                                      | No                   |
+| `Genetec.Sdk.Workspace.Tasks.Task` (excluding `CreatePageTask<T>`)            | No                   |
+| `Genetec.Sdk.Workspace.Services.IService`                                     | No                   |
+| `Genetec.Sdk.Workspace.Monitors.Notifications.Notification`                   | No                   |
+
+---
+
+## FAQ
+
+**Q: Does a Workspace component or plugin consume a connection even if it is not in use?**  
+No. A connection is only counted when the component or plugin is activated. For Workspace components, this occurs when the user opens the task, page, or control. For plugin roles, this happens at activation time. Once deactivated, the connection is released.
+
+**Q: Can multiple plugins or Workspace components use the same certificate?**  
+Yes. You may reuse the same certificate content across multiple components or plugins by copying the file and renaming it. However, each class that requires a certificate must have a separate `.cert` file named after its fully qualified class name.
+
+**Q: Can a plugin and a Workspace component share the same ApplicationId?**  
+Yes. The ApplicationId can be reused across multiple `.cert` files. However, each active plugin or Workspace component will still count as a separate connection against the Security Center license, even if the ApplicationId is the same.
+
 ## Obtaining a Certificate
 
 To obtain an SDK certificate, you must be enrolled in the **Genetec Development Acceleration Program (DAP)**.
