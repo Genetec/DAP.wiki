@@ -250,6 +250,23 @@ Must be located at:
 
 ---
 
+### Visibility of Certificate Usage
+
+SDK certificate usage behaves differently depending on the integration type.
+
+- **Workspace SDK Integrations**  
+  When a certificate-bound Workspace component is activated, it consumes a connection.  
+  However, this is **not shown** in the **System Status > Applications** task.  
+  Only the hosting client application (such as Security Desk or Config Tool) appears in the list.  
+  There is no UI that displays which specific Workspace components are actively consuming SDK certificate connections.  
+  Workspace usage is tracked **per component**, not per `.exe`. A single user session may activate multiple components, each consuming a separate connection.
+
+- **Plugin Roles**  
+  Plugin roles also consume one connection per instance, but these are **not listed** under the **Applications** section.  
+  Instead, you can view plugin roles under **System Status > Roles** in Config Tool.  
+  Each plugin role that is online and initialized represents an active SDK certificate connection.  
+  Even if multiple plugin roles use the same ApplicationId, each role instance still counts as one connection from the license.
+
 ### Certificate Requirements by Component Type
 
 | Component Type                                                                 | Requires Certificate |
