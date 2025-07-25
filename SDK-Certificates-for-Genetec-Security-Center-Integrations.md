@@ -211,6 +211,12 @@ And located at:
 
 This naming is required for the Plugin SDK to locate and validate the certificate.
 
+> **Note:** In plugin roles, the SDK handles certificate loading automatically.  
+> You cannot override the certificate path or set the ApplicationId programmatically.  
+> The certificate filename must follow the naming convention and be placed in the `Certificates` folder.
+
+
+
 ---
 
 ### Workspace SDK Integrations
@@ -247,6 +253,10 @@ Must be located at:
 ```
 /Certificates/Genetec.Dap.CodeSamples.CameraTilePropertiesBuilder.cert
 ```
+
+> **Note:** In Workspace integrations, certificate loading is fully managed by the SDK.  
+> There is no way to override the certificate using `Engine.ClientCertificate`.  
+> Each required component must have its `.cert` file named and placed correctly.
 
 ---
 
