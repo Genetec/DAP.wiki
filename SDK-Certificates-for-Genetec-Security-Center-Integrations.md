@@ -254,8 +254,7 @@ Must be located at:
 /Certificates/Genetec.Dap.CodeSamples.CameraTilePropertiesBuilder.cert
 ```
 
-> **Note:** In Workspace integrations, certificate loading is fully managed by the SDK.  
-> There is no way to override the certificate using `Engine.ClientCertificate`.  
+> **Note:** In plugin roles and Workspace, you cannot set the certificate using `Engine.ClientCertificate`.
 > Each required component must have its `.cert` file named and placed correctly.
 
 ---
