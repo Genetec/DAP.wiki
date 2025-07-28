@@ -43,6 +43,3 @@ All workspace modules are loaded into the same process and AppDomain (Security D
 
 **Is there a way to isolate workspace modules from each other?**
 No. Workspace modules run in a shared process with a shared AppDomain. There is no mechanism for isolation. Avoiding conflicts requires coordination at build and versioning time.
-
-**What if I do not use an assembly resolver and rely on the default behavior?**
-If the runtime cannot locate a required assembly, the plugin or workspace module will fail to load with a `FileNotFoundException`. Relying on the default loader is not sufficient unless all dependencies are already loaded into the process or placed in standard resolution paths, which is not the case for most integrations.
