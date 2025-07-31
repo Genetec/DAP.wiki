@@ -34,9 +34,6 @@ A plugin is a custom server-side role that performs background tasks, integratio
 
 A workspace module is a purely client-side extension. It does not contain any backend logic and runs only inside Security Desk or Config Tool. It is registered using only the `ClientModule` field.
 
-* If `<ServerModule>` is defined, the system treats the registration as a plugin (custom role).
-* If only `<ClientModule>` is defined, it is treated as a workspace module.
-
 Both types can coexist in the same Security Center deployment.
 
 ### XML Configuration Examples
