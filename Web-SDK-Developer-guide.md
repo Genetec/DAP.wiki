@@ -1048,7 +1048,7 @@ POST /entity?q=entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,Las
 
 ----------
 
-## Complete Examples
+## Examples
 
 **Retrieve fields from a single entity:**
 
@@ -1094,7 +1094,7 @@ POST /entity?q=entity=NewEntity(Cardholder),FirstName=John,LastName=Doe
 DELETE /entity/63e17dc2-0c51-4667-b8e3-1894d652558f
 ```
 
-**Set relationships**
+**Set multiple value field**
 
 ```http
 POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules={guid1}@{guid2}@{guid3}
