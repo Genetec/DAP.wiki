@@ -109,14 +109,14 @@ In versions before 5.13, plugins and workspace modules must be registered throug
 
 Each plugin or module must have its own subkey.
 
-### Required Values
+### Values
 
-| Name                      | Type   | Description                                               |
-| ------------------------- | ------ | --------------------------------------------------------- |
-| Enabled                   | String | Must be `True` to enable loading.                         |
-| ServerModule              | String | Full path to the server DLL (if applicable).              |
-| ClientModule              | String | Full path to the client DLL (if applicable).              |
-| AddFoldersToAssemblyProbe | String | `True` if dependencies are in the same folder as the DLL. |
+| Name                      | Type                    | Description                                                                             |
+| ------------------------- | ----------------------- | --------------------------------------------------------------------------------------- |
+| Enabled                   | `REG_SZ`                | Must be `"True"` to enable loading. Any other value disables the entry.                 |
+| ServerModule              | `REG_SZ`                | Full absolute path to the server DLL. Required for plugins.                             |
+| ClientModule              | `REG_SZ`                | Full absolute path to the client DLL. Required for workspace modules.                   |
+| AddFoldersToAssemblyProbe | `REG_SZ` or `REG_DWORD` | Set to `"True"` (string) or `1` (DWORD) if the DLL has dependencies in the same folder. |
 
 ### Example
 
