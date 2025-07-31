@@ -70,9 +70,9 @@ Both types can coexist in the same Security Center deployment.
 </PluginInstallationEntry>
 ```
 
-* Set `<AddFoldersToAssemblyProbe>true</AddFoldersToAssemblyProbe>` if your plugin or module uses other non-SDK DLLs located in the same folder. If you omit this line or set it to false, and your main DLL has dependencies in the same directory, the plugin might fail to load.
-* If both `<ServerModule>` and `<ClientModule>` are declared, both DLLs will be loaded. If one of the paths is invalid or the DLL is missing, the corresponding component will fail silently.
-* If `<ServerModule>` is declared, Security Center will register a plugin type. If the DLL cannot be loaded or does not contain a valid plugin class, the plugin will not appear in the list of installed plugins.
+* Set `<AddFoldersToAssemblyProbe>true</AddFoldersToAssemblyProbe>` if your plugin or module uses other non-SDK DLLs located in the same folder. If you omit this line or set it to false, and your main DLL has dependencies in the same directory, the plugin will not load.
+* If both `<ServerModule>` and `<ClientModule>` are declared, both DLLs will be loaded. If one of the paths is invalid or the DLL is missing, the corresponding component will fail silently. Security Center does not display an error or warning in the user interface.
+* If `<ServerModule>` is declared, Security Center will attempt to register a plugin. However, the DLL must contain a valid plugin class for it to be recognized.
 * If `<ClientModule>` is declared, the client extension will be loaded when Security Desk or Config Tool starts. If the DLL is invalid or missing, the module will not be available.
 
 ## Versions Prior to 5.13
@@ -125,6 +125,7 @@ AddFoldersToAssemblyProbe = True
 * The 64-bit registry takes precedence over the 32-bit registry.
 * Security Center must be restarted after making changes to the registry.
 * Administrator privileges are required to edit the registry.
+
 ---
 
 ### How to verify that a Plugin or Workspace Module is registered and loaded
@@ -155,7 +156,7 @@ If your plugin depends on additional DLLs that are not located in those location
 
 Set `<AddFoldersToAssemblyProbe>true</AddFoldersToAssemblyProbe>` to instruct the runtime to search the same folder as your plugin or module DLL. This setting is not recursive and does not scan subfolders.
 
-If this setting is not enabled, any local dependencies will not be resolved, and the plugin might not load.
+If this setting is not enabled, any local dependencies will not be resolved, and the plugin will not load.
 
 ### How Plugin Identity Is Determined
 
@@ -182,13 +183,13 @@ No. A service restart is not required when deploying or modifying `.Plugin.xml` 
 No. You must always use a full absolute path for both `<ServerModule>` and `<ClientModule>`. Relative paths such as `.\MyPlugin.dll` or `Plugins\MyPlugin.dll` will not be resolved. If the path is invalid, the system will silently skip the component.
 
 **What happens if the DLL path in the XML file is invalid or the DLL file is missing?**
-If the DLL file does not exist at the specified path, or if the file is corrupted or incomplete, the system will not load it. This applies independently to the server and client components. For example, if the `<ServerModule>` path is valid and the DLL loads correctly, but the `<ClientModule>` path is wrong, only the server component will load. The failure of one does not block the other. Security Center does not show a warning, notification, or dialog when this happens. The component simply will not appear in the UI, and the DLL will not be listed in the **Installed Components** panel.
+If the DLL file does not exist at the specified path, or if the file is corrupted or incomplete, the system will not load it. This applies independently to the server and client components. For example, if the `<ServerModule>` path is valid and the DLL loads correctly, but the `<ClientModule>` path is wrong, only the server component will load. The failure of one does not block the other. Security Center does not display an error or warning in the user interface, and the DLL will not be listed in the **Installed Components** panel.
 
 **Can one DLL be used for both server and client components?**
 Yes. It is valid to use the same DLL path in both the `<ServerModule>` and `<ClientModule>` fields. In this case, the DLL must contain both the plugin logic (a class inheriting from `Genetec.Sdk.Plugin.Plugin`) and the workspace logic (a class inheriting from `Genetec.Sdk.Workspace.Modules.Module`). Security Center will load the same file in both server and client processes. This approach is useful for simple or unified deployments, but you must ensure that the file is deployed to both the server and the client machines if both components are being used.
 
 **What happens if I leave out `<AddFoldersToAssemblyProbe>`?**
-If your DLL depends on other assemblies located in the same folder, and you do not include the `<AddFoldersToAssemblyProbe>` element or set it to `false`, the platform will not resolve those dependencies. It will attempt to resolve assemblies only from the base application directory and the Global Assembly Cache (GAC). If the required dependencies are not found in these locations, the plugin or module will fail to load. The failure is silent, no error will appear in the Config Tool or Security Desk interface.
+If your DLL depends on other assemblies located in the same folder, and you do not include the `<AddFoldersToAssemblyProbe>` element or set it to `false`, the platform will not resolve those dependencies. It will attempt to resolve assemblies only from the base application directory and the Global Assembly Cache (GAC). If the required dependencies are not found in these locations, the plugin or module will not load. The failure is silent. Security Center does not display an error or warning in the user interface.
 
 **Can I still use the Windows Registry to register plugins in version 5.13 or later?**
 Only if the `.Plugin.xml` file does not exist. If no XML file is found in the expected folder, Security Center will fall back to the legacy registry method. Once a `.Plugin.xml` file is detected, the registry is completely ignored for that plugin. Changes to the registry will have no effect. Security Center does not merge information from both sources. It uses one or the other, depending on which is present.
