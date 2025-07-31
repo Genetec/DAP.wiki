@@ -2,7 +2,7 @@ This guide describes how to deploy plugins (custom roles) and workspace modules 
 
 ## Security Center 5.13 and Later
 
-Starting from version 5.13, plugins and workspace modules are now registered using XML configuration files, replacing the need for the Windows Registry used in older versions.
+Starting from version 5.13, plugins and workspace modules are now registered using XML configuration files, replacing the Windows Registry used in older versions.
 
 This file-based registration approach simplifies deployment by removing the need for administrative access to modify registry keys and improves reliability by allowing Security Center to monitor the configuration folder directly.
 
