@@ -199,3 +199,6 @@ The XML file takes precedence. Security Center will ignore the registry key enti
 
 **Can I use a custom assembly resolver instead of AddFoldersToAssemblyProbe?**
 Yes. Plugins may use a static assembly resolver to load dependencies manually. However, you must ensure the resolver is registered before any plugin logic executes.
+
+**What happens if I delete a plugin XML file but leave the registry entry?**
+If Security Center is not running, the plugin file will be recreated from the registry when the system starts, and the plugin will load normally (assuming the DLL still exists). To fully uninstall a plugin, you must remove both the XML file and the registry entry. If only the registry is deleted and the XML remains, the plugin will still load.
