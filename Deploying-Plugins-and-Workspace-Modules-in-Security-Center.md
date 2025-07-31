@@ -11,7 +11,7 @@ This file-based registration approach simplifies deployment by removing the need
 All registration files must be placed in:
 
 ```
-\ProgramData\Genetec Security Center\PluginInstallations\Plugins\
+  C:\ProgramData\Genetec Security Center\PluginInstallations\Plugins\
 ```
 
 ### File Naming Requirements
@@ -70,21 +70,9 @@ Both types can coexist in the same Security Center deployment.
 </PluginInstallationEntry>
 ```
 
-### Registration Rules
-
-* The file must have a `.Plugin.xml` extension. If the extension is missing or different, Security Center will ignore the file completely. The plugin or module will not be loaded.
-* The filename can be anything, but it must be unique. Two XML files with the same name will conflict. However, the filename does not affect the plugin's identity or behavior.
-* Every path inside the XML file must be an absolute path. If you use a relative path, Security Center will not resolve it and the plugin will not be loaded.
-* Place the XML file directly in the following folder:
-
-  ```
-  C:\ProgramData\Genetec Security Center\PluginInstallations\Plugins\
-  ```
-
-  If you place it in a subfolder, Security Center will not detect it.
-* Set `<AddFoldersToAssemblyProbe>true</AddFoldersToAssemblyProbe>` if your plugin or module uses other DLLs located in the same folder. If you omit this line or set it to false, and your main DLL has dependencies in the same directory, the plugin will not load.
+* Set `<AddFoldersToAssemblyProbe>true</AddFoldersToAssemblyProbe>` if your plugin or module uses other non-SDK DLLs located in the same folder. If you omit this line or set it to false, and your main DLL has dependencies in the same directory, the plugin might fail to load.
 * If both `<ServerModule>` and `<ClientModule>` are declared, both DLLs will be loaded. If one of the paths is invalid or the DLL is missing, the corresponding component will fail silently.
-* If `<ServerModule>` is declared, Security Center will register a plugin type. If the DLL cannot be loaded or does not contain a valid plugin class, the plugin will not appear in the UI.
+* If `<ServerModule>` is declared, Security Center will register a plugin type. If the DLL cannot be loaded or does not contain a valid plugin class, the plugin will not appear in the list of installed plugins.
 * If `<ClientModule>` is declared, the client extension will be loaded when Security Desk or Config Tool starts. If the DLL is invalid or missing, the module will not be available.
 
 ## Versions Prior to 5.13
@@ -134,12 +122,12 @@ AddFoldersToAssemblyProbe = True
 
 ### Notes
 
-* The 64-bit registry takes precedence over the 32 bit registry.
+* The 64-bit registry takes precedence over the 32-bit registry.
 * Security Center must be restarted after making changes to the registry.
 * Administrator privileges are required to edit the registry.
 ---
 
-### How to Confirm That a Plugin or Workspace Module Is Registered and Loaded
+### How to verify that a Plugin or Workspace Module is registered and loaded
 
 #### For plugins
 
@@ -147,10 +135,17 @@ To verify that your plugin is registered and loaded:
 
 1. Open **Config Tool**.
 2. Navigate to the **Plugins** task.
-3. Select an entity or partition, then click **Add an entity**, and choose **Plugin**.
+3. Click **Add an entity**, and choose **Plugin**.
 4. The list of available plugin types is populated from all plugin DLLs that were successfully loaded.
 5. If your plugin does not appear in the list, it was not loaded. This may indicate a missing or invalid XML file, an incorrect DLL path, or a load failure.
 
+#### For Workspace modules
+
+To verify that your workspace module is registered and loaded:
+
+1. Open **Config Tool or Security Desk > About > Installed Components**.
+2. If your <ClientModule> DLL is listed, the platform has loaded it successfully.
+3. If it is missing, the DLL was not loaded due to a missing XML file, an invalid path, or a dependency resolution failure.
 
 ### How Assembly Resolution Works and When to Use `AddFoldersToAssemblyProbe`
 
@@ -160,7 +155,7 @@ If your plugin depends on additional DLLs that are not located in those location
 
 Set `<AddFoldersToAssemblyProbe>true</AddFoldersToAssemblyProbe>` to instruct the runtime to search the same folder as your plugin or module DLL. This setting is not recursive and does not scan subfolders.
 
-If this setting is not enabled, any local dependencies will not be resolved, and the plugin will not load.
+If this setting is not enabled, any local dependencies will not be resolved, and the plugin might not load.
 
 ### How Plugin Identity Is Determined
 
@@ -177,12 +172,6 @@ The platform uses two fields from `PluginDescriptor`:
 * `Name`: This is the plugin’s display name shown in the Config Tool plugin selection list.
 
 The XML filename has no effect on identity. It is only used to register the DLL’s location.
-
-#### Check Installed Workspace Components
-
-1. Open **Config Tool or Security Desk > About > Installed Components**.
-2. If your <ClientModule> DLL is listed, the platform has loaded it successfully.
-3. If it is missing, the DLL was not loaded due to a missing XML file, an invalid path, or a dependency resolution failure.
 
 ## Frequently Asked Questions (FAQ)
 
