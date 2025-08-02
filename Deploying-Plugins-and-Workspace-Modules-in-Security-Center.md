@@ -183,6 +183,37 @@ The platform uses two fields from `PluginDescriptor`:
 
 The XML filename has no effect on identity. It is only used to register the DLL’s location.
 
+## Plugin Removal
+
+To completely uninstall a plugin or workspace module from Security Center, you must remove all registration artifacts and the plugin binaries.
+
+* Delete the corresponding XML file from
+  `C:\ProgramData\Genetec Security Center\PluginInstallations\Plugins\`
+* Delete any related registry entry under
+  `HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins`
+  and
+  `HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Genetec\Security Center\Plugins`
+* Remove the plugin DLLs from any referenced location
+
+If you remove only the XML file or only the registry entry, Security Center may recreate the registration from the remaining artifact the next time it starts. For a complete uninstall, always remove both the XML file and the registry entry, as well as the DLLs.
+
+## Deployment Automation
+
+When deploying plugins or workspace modules across different Security Center versions, support both XML and registry-based registration to maximize compatibility.
+
+* For Security Center 5.13 and later, create the XML registration file in
+  `C:\ProgramData\Genetec Security Center\PluginInstallations\Plugins\`
+* For earlier versions, create the appropriate registry key under:
+
+  * `HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins`
+  * `HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Genetec\Security Center\Plugins` (for 32-bit compatibility)
+
+Automated deployment scripts should:
+
+* Write or update the XML registration file for version 5.13 and later.
+* Write or update the registry key(s) for earlier versions at the locations above
+* Deploy the plugin DLL(s) to the required locations
+
 ## Frequently Asked Questions (FAQ)
 
 **Do I need to restart Security Center after modifying an XML file?**
