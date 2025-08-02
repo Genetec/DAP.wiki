@@ -45,8 +45,8 @@ Both types can coexist in the same Security Center deployment.
   <Version>1</Version>
   <Configuration>
     <Item Key="Enabled" Value="True" />
-    <Item Key="ServerModule" Value="C:\Program Files\Genetec\Plugins\CardSync\CardSync.Server.dll" />
-    <Item Key="ClientModule" Value="C:\Program Files\Genetec\Plugins\CardSync\CardSync.UI.dll" />
+    <Item Key="ServerModule" Value="C:\Program Files\Genetec\Plugins\CardSync\MyServerModule.dll" />
+    <Item Key="ClientModule" Value="C:\Program Files\Genetec\Plugins\CardSync\MyClientModule.dll" />
     <Item Key="AddFoldersToAssemblyProbe" Value="True" />
   </Configuration>
 </PluginInstallation>
@@ -59,7 +59,7 @@ Both types can coexist in the same Security Center deployment.
   <Version>1</Version>
   <Configuration>
     <Item Key="Enabled" Value="True" />
-    <Item Key="ClientModule" Value="C:\Program Files\Genetec\Plugins\MyMonitor\MyMonitor.dll" />
+    <Item Key="ClientModule" Value="C:\Program Files\Genetec\Plugins\MyMonitor\MyClientModule.dll" />
     <Item Key="AddFoldersToAssemblyProbe" Value="True" />
   </Configuration>
 </PluginInstallation>
@@ -72,8 +72,8 @@ Both types can coexist in the same Security Center deployment.
   <Version>1</Version>
   <Configuration>
     <Item Key="Enabled" Value="True" />
-    <Item Key="ServerModule" Value="C:\Program Files\Genetec\Plugins\UnifiedBridge\UnifiedBridge.dll" />
-    <Item Key="ClientModule" Value="C:\Program Files\Genetec\Plugins\UnifiedBridge\UnifiedBridge.dll" />
+    <Item Key="ServerModule" Value="C:\Program Files\Genetec\Plugins\UnifiedBridge\MyPlugin.dll" />
+    <Item Key="ClientModule" Value="C:\Program Files\Genetec\Plugins\UnifiedBridge\MyPlugin.dll" />
     <Item Key="AddFoldersToAssemblyProbe" Value="True" />
   </Configuration>
 </PluginInstallation>
