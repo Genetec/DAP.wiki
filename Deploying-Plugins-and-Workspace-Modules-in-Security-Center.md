@@ -41,33 +41,42 @@ Both types can coexist in the same Security Center deployment.
 **Plugin with separate server and client assemblies:**
 
 ```xml
-<PluginInstallationEntry>
-  <Enabled>true</Enabled>
-  <ServerModule>C:\Program Files\Genetec\Plugins\CardSync\CardSync.Server.dll</ServerModule>
-  <ClientModule>C:\Program Files\Genetec\Plugins\CardSync\CardSync.UI.dll</ClientModule>
-  <AddFoldersToAssemblyProbe>true</AddFoldersToAssemblyProbe>
-</PluginInstallationEntry>
+<PluginInstallation>
+  <Version>1</Version>
+  <Configuration>
+    <Item Key="Enabled" Value="True" />
+    <Item Key="ServerModule" Value="C:\Program Files\Genetec\Plugins\CardSync\CardSync.Server.dll" />
+    <Item Key="ClientModule" Value="C:\Program Files\Genetec\Plugins\CardSync\CardSync.UI.dll" />
+    <Item Key="AddFoldersToAssemblyProbe" Value="True" />
+  </Configuration>
+</PluginInstallation>
 ```
 
 **Workspace module (client-only):**
 
 ```xml
-<PluginInstallationEntry>
-  <Enabled>true</Enabled>
-  <ClientModule>C:\Program Files\Genetec\Plugins\MyMonitor\MyMonitor.dll</ClientModule>
-  <AddFoldersToAssemblyProbe>true</AddFoldersToAssemblyProbe>
-</PluginInstallationEntry>
+<PluginInstallation>
+  <Version>1</Version>
+  <Configuration>
+    <Item Key="Enabled" Value="True" />
+    <Item Key="ClientModule" Value="C:\Program Files\Genetec\Plugins\MyMonitor\MyMonitor.dll" />
+    <Item Key="AddFoldersToAssemblyProbe" Value="True" />
+  </Configuration>
+</PluginInstallation>
 ```
 
 **Plugin using a single DLL for both roles:**
 
 ```xml
-<PluginInstallationEntry>
-  <Enabled>true</Enabled>
-  <ServerModule>C:\Program Files\Genetec\Plugins\UnifiedBridge\UnifiedBridge.dll</ServerModule>
-  <ClientModule>C:\Program Files\Genetec\Plugins\UnifiedBridge\UnifiedBridge.dll</ClientModule>
-  <AddFoldersToAssemblyProbe>true</AddFoldersToAssemblyProbe>
-</PluginInstallationEntry>
+<PluginInstallation>
+  <Version>1</Version>
+  <Configuration>
+    <Item Key="Enabled" Value="True" />
+    <Item Key="ServerModule" Value="C:\Program Files\Genetec\Plugins\UnifiedBridge\UnifiedBridge.dll" />
+    <Item Key="ClientModule" Value="C:\Program Files\Genetec\Plugins\UnifiedBridge\UnifiedBridge.dll" />
+    <Item Key="AddFoldersToAssemblyProbe" Value="True" />
+  </Configuration>
+</PluginInstallation>
 ```
 
 * Set `<AddFoldersToAssemblyProbe>true</AddFoldersToAssemblyProbe>` if your plugin or module uses other non-SDK DLLs located in the same folder. If you omit this line or set it to false, and your main DLL has dependencies in the same directory, the plugin will not load.
