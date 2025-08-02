@@ -167,22 +167,6 @@ Set `<AddFoldersToAssemblyProbe>true</AddFoldersToAssemblyProbe>` to instruct th
 
 If this setting is not enabled, any local dependencies will not be resolved, and the plugin will not load.
 
-### How Plugin Identity Is Determined
-
-When Security Center loads a plugin DLL, it looks for classes that meet the following criteria:
-
-* The class inherits from `Genetec.Sdk.Plugin.Plugin`.
-* The class is decorated with the `[PluginPropertyAttribute]`.
-
-The `PluginPropertyAttribute` specifies the `PluginDescriptor` type, which must point to a class that inherits from `PluginDescriptor`.
-
-The platform uses two fields from `PluginDescriptor`:
-
-* `PluginGuid`: This is the plugin’s unique identity. It must be different for every plugin. If two plugins return the same GUID, loading behavior is undefined.
-* `Name`: This is the plugin’s display name shown in the Config Tool plugin selection list.
-
-The XML filename has no effect on identity. It is only used to register the DLL’s location.
-
 ## Plugin Removal
 
 To completely uninstall a plugin or workspace module from Security Center, you must remove all registration artifacts and the plugin binaries.
