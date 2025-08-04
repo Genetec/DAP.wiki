@@ -1,0 +1,452 @@
+# Genetec SDK Engine Entity Cache Guide
+
+## Overview
+
+The Engine's entity cache is a fundamental component of the Genetec SDK that provides efficient, client-side storage and management of entities retrieved from the Security Center system. Think of it as a local copy of the entities your application needs, which stays automatically synchronized with the server.
+
+## What is the Entity Cache?
+
+The entity cache is an in-memory storage system within the Engine class that maintains copies of entities from the Security Center system. It acts as a local repository that enables fast access to entity data and provides real-time notifications when entities change.
+
+### Key Benefits
+
+- **Performance**: Fast local access to entity data without repeated server queries
+- **Real-time Updates**: Automatic synchronization with server-side changes
+- **Reduced Network Traffic**: Minimizes communication with the server
+- **Consistency**: Ensures your application has up-to-date entity information
+
+## How the Cache Works Internally
+
+### Single Instance Storage
+The cache maintains exactly **one object instance per entity** using a dictionary structure for fast lookups. This means:
+
+```csharp
+// These both return the SAME object instance
+Entity entity1 = engine.GetEntity(someGuid);
+Entity entity2 = engine.GetEntity(someGuid);
+// entity1 and entity2 point to the exact same object in memory
+Console.WriteLine(ReferenceEquals(entity1, entity2)); // True - same reference!
+```
+
+### Multiple Engine Instances
+Each Engine instance maintains its own separate cache:
+
+```csharp
+using var engine1 = new Engine();
+using var engine2 = new Engine();
+
+// Both connect to the same Directory Server
+await engine1.LogOnAsync(server, username, password);
+await engine2.LogOnAsync(server, username, password);
+
+// Both load the same camera
+await LoadCameras(engine1);
+await LoadCameras(engine2);
+
+Entity camera1 = engine1.GetEntity(someCameraGuid);
+Entity camera2 = engine2.GetEntity(someCameraGuid);
+
+// These are DIFFERENT object instances
+Console.WriteLine(ReferenceEquals(camera1, camera2)); // False - different references!
+// But they represent the same logical entity
+Console.WriteLine(camera1.Guid == camera2.Guid); // True - same entity GUID
+```
+
+### Connection Loss and Entity Disposal
+When the Engine loses connection to the server:
+- All cached entities have their `IsDisposed` property set to `true`
+- The cache is cleared immediately
+- Upon reconnection, completely **new instances** are created when you reload entities
+
+```csharp
+Entity camera = engine.GetEntity(someCameraGuid);
+Console.WriteLine(camera.IsDisposed); // False - entity is active
+
+// Connection is lost...
+Console.WriteLine(camera.IsDisposed); // True - entity is disposed
+
+// After reconnection and reloading...
+Entity newCamera = engine.GetEntity(someCameraGuid);
+Console.WriteLine(ReferenceEquals(camera, newCamera)); // False - different instances!
+Console.WriteLine(newCamera.IsDisposed); // False - new instance is active
+```
+
+### Automatic Updates
+When an entity changes (locally or remotely), the cache updates the single object instance. Any references you hold to that entity will automatically reflect the changes because they all point to the same object.
+
+## Entity Cache Lifecycle
+
+### 1. Initial State
+When you create an Engine instance, the cache is empty:
+
+```csharp
+using var engine = new Engine();
+// Cache is empty at this point
+```
+
+### 2. After Connection
+After successful authentication, some entities are **automatically loaded** into the cache:
+
+```csharp
+ConnectionStateCode state = await engine.LogOnAsync(server, username, password);
+// Cache now contains system entities like User, Role, Server, etc.
+```
+
+**Entity types typically loaded automatically**:
+- Application
+- Network
+- Partition
+- Role
+- Route
+- Server
+- SystemConfiguration
+- User
+- UserGroup
+
+*Note: The exact number of entities may vary based on your system configuration.*
+
+These system entities are loaded automatically because they're essential for the SDK to function properly. This also means you'll receive notifications for changes to these entity types without needing to explicitly query for them.
+
+### 3. Loading Entities - The Key Step
+Entities are loaded into the cache through queries. **This step is crucial** because it also registers your interest in those entity types with the server:
+
+```csharp
+async Task LoadCameras()
+{
+    var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+    query.EntityTypeFilter.Add(EntityType.Camera);
+    await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+}
+```
+
+**Important**: By querying for a specific entity type, you're telling the server "I want to know about all cameras, including new ones created later."
+
+## Understanding Cache Events
+
+The Engine provides three events to notify you about cache changes. These events tell you about **cache operations**, not necessarily system operations:
+
+### 1. EntitiesAdded Event
+Fired when entities are **added to the cache**:
+
+```csharp
+engine.EntitiesAdded += (sender, e) =>
+{
+    foreach (EntityUpdateInfo info in e.Entities)
+    {
+        bool isLocal = info.IsLocalUpdate;
+        Entity entity = engine.GetEntity(info.EntityGuid);
+        Console.WriteLine($"Added to cache: {entity.Name} (Local: {isLocal})");
+    }
+};
+```
+
+**When this fires**:
+- During initial query execution (IsLocalUpdate = false)
+- When you create a new entity locally (IsLocalUpdate = true)
+- When another client creates a new entity (IsLocalUpdate = false)
+
+### 2. EntitiesInvalidated Event
+Fired **after** entities have been updated in the cache:
+
+```csharp
+engine.EntitiesInvalidated += (sender, e) =>
+{
+    foreach (EntityUpdateInfo info in e.Entities)
+    {
+        bool isLocal = info.IsLocalUpdate;
+        Entity entity = engine.GetEntity(info.EntityGuid);
+        // The entity object already has the updated properties
+        Console.WriteLine($"Updated in cache: {entity.Name} (Local: {isLocal})");
+    }
+};
+```
+
+**When this fires**:
+- Immediately when you modify an entity locally (IsLocalUpdate = true)
+- When another client modifies an entity and the change is committed to the server (IsLocalUpdate = false)
+
+### 3. EntitiesRemoved Event
+Fired when entities are **removed from the cache**:
+
+```csharp
+engine.EntitiesRemoved += (sender, e) =>
+{
+    foreach (EntityUpdateInfo info in e.Entities)
+    {
+        // The entity is already gone from the cache at this point
+        // GetEntity() will always return null here
+        Entity entity = engine.GetEntity(info.EntityGuid); // Always null!
+        
+        Console.WriteLine($"Removed from cache: {info.EntityType} {info.EntityGuid}");
+    }
+};
+```
+
+**When this fires**: Only when entities are deleted from the system (there's no other mechanism to remove entities from cache).
+
+**Important**: Since the entity has already been removed from the cache, calling `GetEntity()` in this event handler will always return null.
+
+## Understanding IsLocalUpdate
+
+The `IsLocalUpdate` property tells you the source of the change:
+
+- **True**: Change was made through **this same Engine instance**
+- **False**: Change came from somewhere else (Config Tool, Security Desk, another SDK application, system roles, etc.)
+
+**Important**: From the Directory Server's perspective, everything is a "client" - your SDK app, Config Tool, Security Desk, and all system roles.
+
+## Timing of Events
+
+Understanding when events fire is crucial:
+
+- **Local changes**: Events fire **immediately** when you make the change (before server commitment)
+- **Remote changes**: Events fire **after** the change has been committed to the Directory Server
+
+**No Rollback Notification**: If a local change fails to commit to the server, there's no automatic notification about the failure.
+
+## Loading Entities and Related Data
+
+### Basic Loading
+```csharp
+async Task LoadCameras()
+{
+    var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+    query.EntityTypeFilter.Add(EntityType.Camera);
+    await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+}
+```
+
+### Loading with Related Data
+```csharp
+async Task LoadCamerasWithRelatedData()
+{
+    var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+    query.EntityTypeFilter.Add(EntityType.Camera);
+    query.DownloadAllRelatedData = true; // This loads related entities too
+    await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+}
+```
+
+**Important**: With `DownloadAllRelatedData = true`:
+- Query results only contain GUIDs for the requested entity types
+- But the cache gets populated with both requested entities AND their related entities
+- All loaded entities (primary and related) trigger EntitiesAdded events
+
+### Pagination Behavior
+When using pagination, entities are loaded **per page**:
+
+```csharp
+async Task LoadEntitiesWithPagination(Engine engine, params EntityType[] types)
+{
+    var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+    query.EntityTypeFilter.AddRange(types);
+    query.DownloadAllRelatedData = true;
+    query.Page = 1;
+    query.PageSize = 1000;
+
+    QueryCompletedEventArgs args;
+    do
+    {
+        // Entities from this page are immediately added to cache
+        // and trigger EntitiesAdded events
+        args = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+        query.Page++;
+    } while (args.Data.Rows.Count >= query.PageSize);
+}
+```
+
+## Accessing Cached Entities
+
+### Get Individual Entity
+```csharp
+// Default behavior - will query server if not in cache
+Entity entity = engine.GetEntity(entityGuid);
+
+// Explicit control over querying behavior
+Entity entity = engine.GetEntity(entityGuid, query: true);  // Will query server if not cached
+Entity entity = engine.GetEntity(entityGuid, query: false); // Only returns if already cached
+```
+
+**Important distinction**:
+- `GetEntity(guid)` or `GetEntity(guid, true)`: If entity is not in cache, automatically queries the server to fetch it and adds it to cache
+- `GetEntity(guid, false)`: Returns entity only if already cached, null otherwise
+
+**Note**: 
+- When `GetEntity()` fetches an entity from the server, it **will** trigger an EntitiesAdded event
+- However, this does **not** register interest in that entity type for future notifications. You still need to use EntityConfigurationQuery to receive notifications about new entities of that type.
+
+### Get All Entities of a Type
+```csharp
+var cameras = engine.GetEntities(EntityType.Camera).OfType<Camera>().ToList();
+```
+
+**Important**: `GetEntities()` always returns entities that are **already in the cache**. It will not query the server to fetch entities that aren't cached.
+
+**Remember**: Multiple calls return references to the same object instances.
+
+## Important Behaviors to Understand
+
+### 1. Queries Always Execute
+Even if entities are already cached, running another query will:
+- Execute the SQL query on the server
+- Not fire duplicate EntitiesAdded events for already-cached entities
+- Update the cache if any entities have changed
+
+### 2. Entity Relationship Cascades
+Modifying one entity can trigger EntitiesInvalidated events for multiple related entities due to relationships. All entities in a cascade will have the same `IsLocalUpdate` value.
+
+### 3. Notification Registration
+**Critical**: To receive notifications about new entities created by other clients, you must have queried for that entity type at least once. The query filters don't matter - just querying for the type registers your interest with the server.
+
+```csharp
+// This enables notifications for ALL new cameras, regardless of the filter
+var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+query.EntityTypeFilter.Add(EntityType.Camera);
+query.Name = "Some Specific Camera"; // Restrictive filter
+await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+
+// Now you'll get EntitiesAdded events for any new cameras created by other clients
+```
+
+### 4. Memory Management
+- Memory usage is the primary constraint for the cache
+- There's **no way to selectively remove entities** from the cache
+- The only way to clear the cache is to disconnect the Engine (but this is overkill unless you're truly done)
+- Be thoughtful about which entity types you load
+
+### 5. Connection Loss
+When the Engine loses connection:
+- The cache is **immediately cleared**
+- Upon reconnection, you must **manually re-execute queries** to repopulate the cache
+- There's no automatic reload
+
+
+
+## Best Practices
+
+### 1. Subscribe to Events Early
+```csharp
+// Subscribe before loading entities
+engine.EntitiesAdded += OnEntitiesAdded;
+engine.EntitiesInvalidated += OnEntitiesInvalidated;
+engine.EntitiesRemoved += OnEntitiesRemoved;
+
+// Then load entities
+await LoadCameras();
+```
+
+### 2. Load Only What You Need
+```csharp
+// Be specific about entity types to manage memory
+await LoadEntities(engine, EntityType.Camera, EntityType.Area);
+```
+
+### 3. Use Pagination for Large Datasets
+```csharp
+query.PageSize = 1000; // Reasonable page size
+```
+
+### 4. Handle Local vs Remote Changes Appropriately
+```csharp
+void OnEntitiesInvalidated(object sender, EntitiesInvalidatedEventArgs e)
+{
+    foreach (EntityUpdateInfo info in e.Entities)
+    {
+        if (info.IsLocalUpdate)
+        {
+            // Handle local changes (immediate, might not be committed yet)
+        }
+        else
+        {
+            // Handle remote changes (already committed to server)
+        }
+    }
+}
+```
+
+## Common Patterns
+
+### Monitor Specific Entity Types
+```csharp
+// Register interest in cameras
+await LoadCameras();
+
+// Now you'll get notifications for all camera changes
+engine.EntitiesAdded += (sender, e) =>
+{
+    foreach (var info in e.Entities.Where(i => i.EntityType == EntityType.Camera))
+    {
+        Console.WriteLine($"New camera: {engine.GetEntity(info.EntityGuid).Name}");
+    }
+};
+```
+
+### Working with Entity References
+```csharp
+// Get a reference to an entity
+Camera camera = engine.GetEntities(EntityType.Camera).OfType<Camera>().First();
+
+// This reference will automatically reflect updates
+// No need to call GetEntity() again after EntitiesInvalidated events
+```
+
+## Monitoring Cache Status
+
+```csharp
+void PrintEntityCache(Engine engine)
+{
+    Console.WriteLine("===== Entity Cache Summary =====");
+    
+    int totalEntities = 0;
+    foreach (var entityType in Enum.GetValues(typeof(EntityType))
+        .OfType<EntityType>()
+        .Where(t => t != EntityType.None && t != EntityType.ReportTemplate)
+        .OrderBy(t => t.ToString()))
+    {
+        int count = engine.GetEntities(entityType).Count;
+        totalEntities += count;
+        
+        if (count > 0)
+        {
+            Console.WriteLine($"{entityType}: {count:N0}");
+        }
+    }
+    
+    Console.WriteLine($"Total entities: {totalEntities:N0}");
+}
+```
+
+## Troubleshooting
+
+### Common Issues
+
+1. **Not Receiving New Entity Notifications**
+   - **Solution**: Make sure you've queried for that entity type at least once
+
+2. **Memory Usage Growing Over Time**
+   - **Solution**: Be selective about which entity types you load initially
+
+3. **Unexpected Multiple EntitiesInvalidated Events**
+   - **Explanation**: This is normal due to entity relationships causing cascading updates
+
+4. **Local Changes Not Visible Immediately**
+   - **Check**: Ensure you're accessing the same object instance from the cache
+
+### Debug Tips
+
+- Use the cache monitoring code to see what's loaded
+- Pay attention to `IsLocalUpdate` values in event handlers
+- Remember that EntitiesInvalidated means the entity is already updated
+
+## Summary
+
+The Engine's entity cache is a powerful system that:
+
+- Maintains single object instances for each entity
+- Provides automatic synchronization with the server
+- Requires explicit queries to register interest in entity types
+- Uses events to notify about cache changes (not necessarily system changes)
+- Manages memory automatically but provides no selective removal
+- Requires careful consideration of thread safety
+
+Understanding these fundamentals will help you build efficient, responsive applications with the Genetec SDK.
