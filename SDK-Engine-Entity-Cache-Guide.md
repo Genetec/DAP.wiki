@@ -112,7 +112,7 @@ ConnectionStateCode state = await engine.LogOnAsync(server, username, password);
 
 These system entities are loaded automatically because they're essential for the SDK to function properly. This also means you'll receive notifications for changes to these entity types without needing to explicitly query for them.
 
-### 3. Loading Entities
+### 3. Loading Entities - The Key Step
 Entities are loaded into the cache through queries. **This step is crucial** because it also registers your interest in those entity types with the server:
 
 ```csharp
@@ -167,7 +167,7 @@ engine.EntitiesInvalidated += (sender, e) =>
 ```
 
 **When this fires**:
-- Immediately, when you modify an entity locally (IsLocalUpdate = true)
+- Immediately when you modify an entity locally (IsLocalUpdate = true)
 - When another client modifies an entity and the change is committed to the server (IsLocalUpdate = false)
 
 ### 3. EntitiesRemoved Event
@@ -198,7 +198,7 @@ The `IsLocalUpdate` property tells you the source of the change:
 - **True**: Change was made through **this same Engine instance**
 - **False**: Change came from somewhere else (Config Tool, Security Desk, another SDK application, system roles, etc.)
 
-**Important**: From the Directory Server's perspective, everything is a "client", your SDK app, Config Tool, Security Desk, and all system roles.
+**Important**: From the Directory Server's perspective, everything is a "client" - your SDK app, Config Tool, Security Desk, and all system roles.
 
 ## Timing of Events
 
@@ -276,7 +276,7 @@ async Task LoadEntitiesWithPagination(Engine engine, params EntityType[] types)
     QueryCompletedEventArgs args;
     do
     {
-        // Entities from this page are immediately added to the cache
+        // Entities from this page are immediately added to cache
         // and trigger EntitiesAdded events
         args = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
         query.Page++;
@@ -297,7 +297,7 @@ Entity entity = engine.GetEntity(entityGuid, query: false); // Only returns if a
 ```
 
 **Important distinction**:
-- `GetEntity(guid)` or `GetEntity(guid, true)`: If the entity is not in the cache, automatically queries the server to fetch it and adds it to the cache
+- `GetEntity(guid)` or `GetEntity(guid, true)`: If entity is not in cache, automatically queries the server to fetch it and adds it to cache
 - `GetEntity(guid, false)`: Returns entity only if already cached, null otherwise
 
 **Note**: 
