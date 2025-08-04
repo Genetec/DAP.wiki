@@ -55,20 +55,25 @@ Console.WriteLine(camera1.Guid == camera2.Guid); // True - same entity GUID
 ### Connection Loss and Entity Disposal
 When the Engine loses connection to the server:
 - All cached entities have their `IsDisposed` property set to `true`
+- **All entity properties return default values** (empty Guid, empty string, 0, null, etc.)
 - The cache is cleared immediately
 - Upon reconnection, completely **new instances** are created when you reload entities
 
 ```csharp
 Entity camera = engine.GetEntity(someCameraGuid);
 Console.WriteLine(camera.IsDisposed); // False - entity is active
+Console.WriteLine(camera.Name);       // "Camera 01" - actual name
 
 // Connection is lost...
 Console.WriteLine(camera.IsDisposed); // True - entity is disposed
+Console.WriteLine(camera.Name);       // "" - empty string (default value)
+Console.WriteLine(camera.Guid);       // Guid.Empty - default Guid
 
 // After reconnection and reloading...
 Entity newCamera = engine.GetEntity(someCameraGuid);
 Console.WriteLine(ReferenceEquals(camera, newCamera)); // False - different instances!
 Console.WriteLine(newCamera.IsDisposed); // False - new instance is active
+Console.WriteLine(newCamera.Name);       // "Camera 01" - actual name restored
 ```
 
 ### Automatic Updates
@@ -107,7 +112,7 @@ ConnectionStateCode state = await engine.LogOnAsync(server, username, password);
 
 These system entities are loaded automatically because they're essential for the SDK to function properly. This also means you'll receive notifications for changes to these entity types without needing to explicitly query for them.
 
-### 3. Loading Entities - The Key Step
+### 3. Loading Entities
 Entities are loaded into the cache through queries. **This step is crucial** because it also registers your interest in those entity types with the server:
 
 ```csharp
@@ -162,7 +167,7 @@ engine.EntitiesInvalidated += (sender, e) =>
 ```
 
 **When this fires**:
-- Immediately when you modify an entity locally (IsLocalUpdate = true)
+- Immediately, when you modify an entity locally (IsLocalUpdate = true)
 - When another client modifies an entity and the change is committed to the server (IsLocalUpdate = false)
 
 ### 3. EntitiesRemoved Event
@@ -193,7 +198,7 @@ The `IsLocalUpdate` property tells you the source of the change:
 - **True**: Change was made through **this same Engine instance**
 - **False**: Change came from somewhere else (Config Tool, Security Desk, another SDK application, system roles, etc.)
 
-**Important**: From the Directory Server's perspective, everything is a "client" - your SDK app, Config Tool, Security Desk, and all system roles.
+**Important**: From the Directory Server's perspective, everything is a "client", your SDK app, Config Tool, Security Desk, and all system roles.
 
 ## Timing of Events
 
@@ -216,7 +221,31 @@ async Task LoadCameras()
 }
 ```
 
-### Loading with Related Data
+### Loading Specific Entities by GUID
+You can also load specific entities if you already know their GUIDs:
+
+```csharp
+async Task LoadSpecificEntities(Engine engine, IEnumerable<Guid> entityGuids)
+{
+    var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+    
+    // Add specific GUIDs to load
+    foreach (var guid in entityGuids)
+    {
+        query.EntityGuids.Add(guid);
+    }
+    
+    await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+}
+```
+
+**Important behaviors when using EntityGuids**:
+- **All filters are ignored** - EntityTypeFilter, Name, Description, and other filters have no effect
+- **Invalid GUIDs are skipped** - the query loads only entities that actually exist
+- **No notification registration** - this does not register interest for future notifications about those entity types
+- **Pagination doesn't work** - all specified GUIDs are processed in a single query
+
+**Performance consideration**: Don't specify too many GUIDs in a single query. If you have a large number of entities to load, split them into multiple smaller queries to avoid performance issues.
 ```csharp
 async Task LoadCamerasWithRelatedData()
 {
@@ -247,7 +276,7 @@ async Task LoadEntitiesWithPagination(Engine engine, params EntityType[] types)
     QueryCompletedEventArgs args;
     do
     {
-        // Entities from this page are immediately added to cache
+        // Entities from this page are immediately added to the cache
         // and trigger EntitiesAdded events
         args = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
         query.Page++;
@@ -268,7 +297,7 @@ Entity entity = engine.GetEntity(entityGuid, query: false); // Only returns if a
 ```
 
 **Important distinction**:
-- `GetEntity(guid)` or `GetEntity(guid, true)`: If entity is not in cache, automatically queries the server to fetch it and adds it to cache
+- `GetEntity(guid)` or `GetEntity(guid, true)`: If the entity is not in the cache, automatically queries the server to fetch it and adds it to the cache
 - `GetEntity(guid, false)`: Returns entity only if already cached, null otherwise
 
 **Note**: 
