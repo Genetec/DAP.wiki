@@ -124,7 +124,7 @@ async Task LoadCameras()
 }
 ```
 
-**Important**: By querying for a specific entity type, you're telling the server "I want to know about all cameras, including new ones created later."
+**Important**: By querying for a specific entity type, you're telling the server, "I want to know about all cameras, including new ones created later."
 
 ## Understanding Cache Events
 
@@ -167,7 +167,7 @@ engine.EntitiesInvalidated += (sender, e) =>
 ```
 
 **When this fires**:
-- Immediately when you modify an entity locally (IsLocalUpdate = true)
+- Immediately, when you modify an entity locally (IsLocalUpdate = true)
 - When another client modifies an entity and the change is committed to the server (IsLocalUpdate = false)
 
 ### 3. EntitiesRemoved Event
@@ -187,7 +187,7 @@ engine.EntitiesRemoved += (sender, e) =>
 };
 ```
 
-**When this fires**: Only when entities are deleted from the system (there's no other mechanism to remove entities from cache).
+**When this fires**: Only when entities are deleted from the system (there's no other mechanism to remove entities from the cache).
 
 **Important**: Since the entity has already been removed from the cache, calling `GetEntity()` in this event handler will always return null.
 
@@ -240,12 +240,96 @@ async Task LoadSpecificEntities(Engine engine, IEnumerable<Guid> entityGuids)
 ```
 
 **Important behaviors when using EntityGuids**:
-- **All filters are ignored** - EntityTypeFilter, Name, Description, and other filters have no effect
+- **Filters should not be used** - When specifying EntityGuids, don't use EntityTypeFilter, Name, Description, or other filters since you're already targeting specific entities by their GUIDs
 - **Invalid GUIDs are skipped** - the query loads only entities that actually exist
 - **No notification registration** - this does not register interest for future notifications about those entity types
 - **Pagination doesn't work** - all specified GUIDs are processed in a single query
 
 **Performance consideration**: Don't specify too many GUIDs in a single query. If you have a large number of entities to load, split them into multiple smaller queries to avoid performance issues.
+
+## Understanding Lazy Loading of Entity Properties
+
+### Common vs Specific Properties
+
+Entity properties are divided into two categories:
+
+**Common Properties** (always loaded):
+- Name, Description, Logical ID, GUID, CreatedOn
+- These are shared by all entity types and are always loaded when calling `GetEntity()` or executing any query
+
+**Specific Properties** (lazy loaded):
+- FirstName, LastName (for Cardholders)
+- Recipients (for Alarms)  
+- PTZ capabilities (for Cameras)
+- These are specific to each entity type and require special handling
+
+### How Lazy Loading Works
+
+When you use `GetEntity()` or run a query with `DownloadAllRelatedData = false`:
+
+```csharp
+// This loads only common properties
+Cardholder cardholder = engine.GetEntity(cardholderGuid) as Cardholder;
+
+// This triggers an internal query to load ALL specific properties for this cardholder
+string firstName = cardholder.FirstName; // Internal query happens here
+string lastName = cardholder.LastName;   // No additional query - already loaded above
+```
+
+**Important**: `GetEntity()` does not have a `DownloadAllRelatedData` option - it always behaves like `DownloadAllRelatedData = false`.
+
+### Avoiding Lazy Loading Performance Issues
+
+To prevent multiple internal queries, use `EntityConfigurationQuery` with `DownloadAllRelatedData = true`:
+
+```csharp
+// This loads both common AND specific properties upfront
+var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+query.EntityTypeFilter.Add(EntityType.Cardholder);
+query.DownloadAllRelatedData = true; // Critical for performance!
+await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+
+// Now accessing specific properties won't trigger additional queries
+var cardholders = engine.GetEntities(EntityType.Cardholder).OfType<Cardholder>();
+foreach (var cardholder in cardholders)
+{
+    // These accesses are fast - no internal queries
+    string fullName = $"{cardholder.FirstName} {cardholder.LastName}";
+}
+```
+
+### Performance Impact
+
+**Bad Pattern** (causes many internal queries):
+```csharp
+// Don't do this - each FirstName access triggers an internal query
+for (int i = 0; i < 100; i++)
+{
+    Cardholder cardholder = engine.GetEntity(cardholderGuids[i]) as Cardholder;
+    string name = cardholder.FirstName; // Internal query for each iteration
+}
+```
+
+**Good Pattern** (one query loads everything):
+```csharp
+// Do this instead - load all cardholders with specific properties upfront
+var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+query.EntityTypeFilter.Add(EntityType.Cardholder);
+query.DownloadAllRelatedData = true;
+// Add specific GUIDs if needed
+foreach (var guid in cardholderGuids)
+{
+    query.EntityGuids.Add(guid);
+}
+await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+
+// Now all accesses are fast
+foreach (var guid in cardholderGuids)
+{
+    Cardholder cardholder = engine.GetEntity(guid) as Cardholder;
+    string name = cardholder.FirstName; // Fast - no additional query
+}
+```
 ```csharp
 async Task LoadCamerasWithRelatedData()
 {
@@ -325,7 +409,7 @@ Even if entities are already cached, running another query will:
 Modifying one entity can trigger EntitiesInvalidated events for multiple related entities due to relationships. All entities in a cascade will have the same `IsLocalUpdate` value.
 
 ### 3. Notification Registration
-**Critical**: To receive notifications about new entities created by other clients, you must have queried for that entity type at least once. The query filters don't matter - just querying for the type registers your interest with the server.
+To receive notifications about new entities created by other clients, you must have queried for that entity type at least once. The query filters don't matter - just querying for the type registers your interest with the server.
 
 ```csharp
 // This enables notifications for ALL new cameras, regardless of the filter
@@ -340,7 +424,7 @@ await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
 ### 4. Memory Management
 - Memory usage is the primary constraint for the cache
 - There's **no way to selectively remove entities** from the cache
-- The only way to clear the cache is to disconnect the Engine (but this is overkill unless you're truly done)
+- The only way to clear the cache is to disconnect the Engine
 - Be thoughtful about which entity types you load
 
 ### 5. Connection Loss
@@ -348,7 +432,6 @@ When the Engine loses connection:
 - The cache is **immediately cleared**
 - Upon reconnection, you must **manually re-execute queries** to repopulate the cache
 - There's no automatic reload
-
 
 
 ## Best Practices
@@ -466,16 +549,3 @@ void PrintEntityCache(Engine engine)
 - Use the cache monitoring code to see what's loaded
 - Pay attention to `IsLocalUpdate` values in event handlers
 - Remember that EntitiesInvalidated means the entity is already updated
-
-## Summary
-
-The Engine's entity cache is a powerful system that:
-
-- Maintains single object instances for each entity
-- Provides automatic synchronization with the server
-- Requires explicit queries to register interest in entity types
-- Uses events to notify about cache changes (not necessarily system changes)
-- Manages memory automatically but provides no selective removal
-- Requires careful consideration of thread safety
-
-Understanding these fundamentals will help you build efficient, responsive applications with the Genetec SDK.
