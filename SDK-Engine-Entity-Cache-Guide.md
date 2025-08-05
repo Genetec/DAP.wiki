@@ -4,11 +4,67 @@
 
 The Engine's entity cache is a fundamental component of the Genetec SDK that provides efficient, client-side storage and management of entities retrieved from the Security Center system. Think of it as a local copy of the entities your application needs, which stays automatically synchronized with the server.
 
-## What is the Entity Cache?
+## Understanding Entities in the SDK
 
-The entity cache is an in-memory storage system within the Engine class that maintains copies of entities from the Security Center system. It acts as a local repository that enables fast access to entity data and provides real-time notifications when entities change.
+Before diving into how the cache works, it's important to understand what entities are in the Genetec SDK context.
 
-### Key Benefits
+### What is an Entity?
+
+An **Entity** is the base abstract class that represents any object in your Security Center system. All entities in Security Center inherit from this base Entity class, which provides common properties and functionality shared across all entity types.
+
+### Entity Identifiers
+
+Every entity has two types of identifiers:
+
+**GUID (Global Unique Identifier)**:
+- Always present and immutable
+- 36-character format: `5645151a-d758-429c-8b09-25c125b6a6fb`
+- Unique across the entire system
+- Automatically assigned when the entity is created
+
+**Logical ID** (optional):
+- Integer value (up to 7 digits)
+- Must be manually assigned through Config Tool or the SDK
+- Can be changed after creation
+- Not unique across entity types (a Camera and a Door can both have logical ID 123)
+- Useful for human-readable identification
+
+### Entity Types and Inheritance
+
+The SDK includes many specific entity types that inherit from the base Entity class:
+
+```csharp
+// Base class with common properties
+Entity entity = engine.GetEntity(someGuid);
+string name = entity.Name;        // Common property
+string description = entity.Description; // Common property
+
+// Specific entity types with additional properties
+Camera camera = engine.GetEntity<Camera>(cameraGuid);
+// Camera-specific properties would be available here
+
+Cardholder cardholder = engine.GetEntity<Cardholder>(cardholderGuid);
+string firstName = cardholder.FirstName; // Cardholder-specific property
+string lastName = cardholder.LastName;   // Cardholder-specific property
+```
+
+**Common entity types include**:
+- Camera, Door, Area, AccessPoint
+- Cardholder, CardholderGroup, Credential
+- Alarm, Schedule, AccessRule
+- Role, User, UserGroup
+- And many others
+
+### Entity Relationships
+
+Entities can be related to each other, forming a hierarchy or network of connections. For example:
+- A Camera belongs to a VideoUnit (physical device)
+- A Door can have multiple AccessPoints (card readers)
+- A Cardholder can belong to multiple CardholderGroups
+
+Understanding these relationships is important when working with `DownloadAllRelatedData`, which we'll cover later.
+
+## Key Benefits
 
 - **Performance**: Fast local access to entity data without repeated server queries
 - **Real-time Updates**: Automatic synchronization with server-side changes
@@ -124,7 +180,7 @@ async Task LoadCameras()
 }
 ```
 
-**Important**: By querying for a specific entity type, you're telling the server, "I want to know about all cameras, including new ones created later."
+**Important**: By querying for a specific entity type, you're telling the server "I want to know about all cameras, including new ones created later."
 
 ## Understanding Cache Events
 
@@ -167,7 +223,7 @@ engine.EntitiesInvalidated += (sender, e) =>
 ```
 
 **When this fires**:
-- Immediately, when you modify an entity locally (IsLocalUpdate = true)
+- Immediately when you modify an entity locally (IsLocalUpdate = true)
 - When another client modifies an entity and the change is committed to the server (IsLocalUpdate = false)
 
 ### 3. EntitiesRemoved Event
@@ -187,7 +243,7 @@ engine.EntitiesRemoved += (sender, e) =>
 };
 ```
 
-**When this fires**: Only when entities are deleted from the system (there's no other mechanism to remove entities from the cache).
+**When this fires**: Only when entities are deleted from the system (there's no other mechanism to remove entities from cache).
 
 **Important**: Since the entity has already been removed from the cache, calling `GetEntity()` in this event handler will always return null.
 
@@ -221,6 +277,22 @@ async Task LoadCameras()
 }
 ```
 
+### Loading with Related Data
+```csharp
+async Task LoadCamerasWithRelatedData()
+{
+    var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+    query.EntityTypeFilter.Add(EntityType.Camera);
+    query.DownloadAllRelatedData = true; // This loads related entities too
+    await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+}
+```
+
+**Important**: With `DownloadAllRelatedData = true`:
+- Query results only contain GUIDs for the requested entity types
+- But the cache gets populated with both requested entities AND their related entities
+- All loaded entities (primary and related) trigger EntitiesAdded events
+
 ### Loading Specific Entities by GUID
 You can also load specific entities if you already know their GUIDs:
 
@@ -247,6 +319,95 @@ async Task LoadSpecificEntities(Engine engine, IEnumerable<Guid> entityGuids)
 
 **Performance consideration**: Don't specify too many GUIDs in a single query. If you have a large number of entities to load, split them into multiple smaller queries to avoid performance issues.
 
+### Two-Step Loading Pattern with GuidsOnly
+
+For advanced scenarios, you can use a two-step approach to first get entity GUIDs, then selectively load them:
+
+**Step 1**: Get only the GUIDs (nothing loaded into cache):
+```csharp
+var guidQuery = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+guidQuery.EntityTypeFilter.Add(EntityType.Camera);
+guidQuery.Name = "Lobby*"; // Only cameras with names starting with "Lobby"
+guidQuery.GuidsOnly = true; // Only return GUIDs, don't load into cache
+
+var guidResults = await Task.Factory.FromAsync(guidQuery.BeginQuery, guidQuery.EndQuery, null);
+```
+
+**Step 2**: Use those GUIDs to load actual entities:
+```csharp
+var loadQuery = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+// Add the GUIDs from step 1
+foreach (DataRow row in guidResults.Data.Rows)
+{
+    loadQuery.EntityGuids.Add(row.Field<Guid>("Guid"));
+}
+loadQuery.DownloadAllRelatedData = true;
+await Task.Factory.FromAsync(loadQuery.BeginQuery, loadQuery.EndQuery, null);
+```
+
+This pattern is useful when you want to apply complex filters first, then decide which entities to actually load into cache.
+
+### Pagination Behavior
+When using pagination, entities are loaded **per page**:
+
+```csharp
+async Task LoadEntitiesWithPagination(Engine engine, params EntityType[] types)
+{
+    var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+    query.EntityTypeFilter.AddRange(types);
+    query.DownloadAllRelatedData = true;
+    query.Page = 1;
+    query.PageSize = 1000;
+
+    QueryCompletedEventArgs args;
+    do
+    {
+        // Entities from this page are immediately added to cache
+        // and trigger EntitiesAdded events
+        args = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+        query.Page++;
+    } while (args.Data.Rows.Count >= query.PageSize);
+}
+```
+
+## Accessing Cached Entities
+
+### Get Individual Entity
+```csharp
+// Default behavior - will query server if not in cache
+Entity entity = engine.GetEntity(entityGuid);
+
+// Using logical ID and entity type
+Entity entity = engine.GetEntity(EntityType.Camera, logicalId);
+
+// Explicit control over querying behavior
+Entity entity = engine.GetEntity(entityGuid, query: true);  // Will query server if not cached
+Entity entity = engine.GetEntity(entityGuid, query: false); // Only returns if already cached
+
+// Generic versions for type safety (avoid casting)
+Camera camera = engine.GetEntity<Camera>(cameraGuid);
+Camera camera = engine.GetEntity<Camera>(cameraGuid, query: true);
+Camera camera = engine.GetEntity<Camera>(cameraGuid, query: false);
+```
+
+**Important distinction**:
+- `GetEntity(guid)` or `GetEntity(guid, true)`: If entity is not in cache, automatically queries the server to fetch it and adds it to cache
+- `GetEntity(guid, false)`: Returns entity only if already cached, null otherwise
+- `GetEntity(EntityType, logicalId)`: Behaves like the default `GetEntity(guid)` - will query server if not cached
+
+**Note**: 
+- When `GetEntity()` fetches an entity from the server, it **will** trigger an EntitiesAdded event
+- However, this does **not** register interest in that entity type for future notifications. You still need to use EntityConfigurationQuery to receive notifications about new entities of that type.
+
+### Get All Entities of a Type
+```csharp
+var cameras = engine.GetEntities(EntityType.Camera).OfType<Camera>().ToList();
+```
+
+**Important**: `GetEntities()` always returns entities that are **already in the cache**. It will not query the server to fetch entities that aren't cached.
+
+**Remember**: Multiple calls return references to the same object instances.
+
 ## Understanding Lazy Loading of Entity Properties
 
 ### Common vs Specific Properties
@@ -259,8 +420,9 @@ Entity properties are divided into two categories:
 
 **Specific Properties** (lazy loaded):
 - FirstName, LastName (for Cardholders)
+- Email, MobilePhoneNumber (for Cardholders)
 - Recipients (for Alarms)  
-- PTZ capabilities (for Cameras)
+- Camera-specific capabilities and settings
 - These are specific to each entity type and require special handling
 
 ### How Lazy Loading Works
@@ -330,86 +492,67 @@ foreach (var guid in cardholderGuids)
     string name = cardholder.FirstName; // Fast - no additional query
 }
 ```
+
+## Specialized Query Types
+
+While EntityConfigurationQuery is the most common way to load entities, the SDK also provides specialized query types that offer entity-specific filters and functionality:
+
+### Examples of Specialized Queries
+
+**CardholderConfigurationQuery**: Provides cardholder-specific filters like:
+- FirstName, LastName, FullName filtering with search modes and sorting
+- Email, MobilePhoneNumber filtering with search modes
+- AccessStatus filtering (Active, Expired, Inactive)
+- CardholderGroupIds filtering
+- ActivationTimeRange and ExpirationTimeRange
+- VisitorsOnly filtering (true/false/null for both)
+- EntitySharingCriteria for shared entities
+
+**CredentialConfigurationQuery**: Offers credential-specific options:
+- UniqueIds collection for searching specific credentials
+- FormatType filtering for credential formats
+- UnassignedOnly filtering
+- MobileCredentialOnly filtering
+
+**UserConfigurationQuery**: Provides user-specific filters:
+- FirstName, LastName filtering with search modes
+- Email filtering
+- Status filtering (Activated, Deactivated)
+- UserGroupIds filtering
+- SecurityLevel range filtering
+- GroupRecursive search option
+
+**AccessRuleConfigurationQuery**: Offers access rule filtering:
+- AccessRuleType filtering
+
+### When to Use Specialized Queries
+
+Consider using specialized queries when:
+- You need entity-specific filtering that EntityConfigurationQuery doesn't provide
+- You're working extensively with one entity type and need its specialized features
+- You want more intuitive, type-specific property names and filters
+
+**Example**:
 ```csharp
-async Task LoadCamerasWithRelatedData()
-{
-    var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
-    query.EntityTypeFilter.Add(EntityType.Camera);
-    query.DownloadAllRelatedData = true; // This loads related entities too
-    await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
-}
+// Using specialized query for advanced cardholder filtering
+var cardholderQuery = (CardholderConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.CardholderConfiguration);
+
+// Set cardholder-specific filters
+cardholderQuery.FirstName = "John";
+cardholderQuery.FirstNameSearchMode = StringSearchMode.StartsWith;
+cardholderQuery.AccessStatus.Add(CardholderState.Active);
+cardholderQuery.VisitorsOnly = false; // Only regular cardholders, not visitors
+
+cardholderQuery.DownloadAllRelatedData = true;
+await Task.Factory.FromAsync(cardholderQuery.BeginQuery, cardholderQuery.EndQuery, null);
 ```
 
-**Important**: With `DownloadAllRelatedData = true`:
-- Query results only contain GUIDs for the requested entity types
-- But the cache gets populated with both requested entities AND their related entities
-- All loaded entities (primary and related) trigger EntitiesAdded events
-
-### Pagination Behavior
-When using pagination, entities are loaded **per page**:
-
-```csharp
-async Task LoadEntitiesWithPagination(Engine engine, params EntityType[] types)
-{
-    var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
-    query.EntityTypeFilter.AddRange(types);
-    query.DownloadAllRelatedData = true;
-    query.Page = 1;
-    query.PageSize = 1000;
-
-    QueryCompletedEventArgs args;
-    do
-    {
-        // Entities from this page are immediately added to cache
-        // and trigger EntitiesAdded events
-        args = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
-        query.Page++;
-    } while (args.Data.Rows.Count >= query.PageSize);
-}
-```
-
-## Accessing Cached Entities
-
-### Get Individual Entity
-```csharp
-// Default behavior - will query server if not in cache
-Entity entity = engine.GetEntity(entityGuid);
-
-// Explicit control over querying behavior
-Entity entity = engine.GetEntity(entityGuid, query: true);  // Will query server if not cached
-Entity entity = engine.GetEntity(entityGuid, query: false); // Only returns if already cached
-```
-
-**Important distinction**:
-- `GetEntity(guid)` or `GetEntity(guid, true)`: If entity is not in cache, automatically queries the server to fetch it and adds it to cache
-- `GetEntity(guid, false)`: Returns entity only if already cached, null otherwise
-
-**Note**: 
-- When `GetEntity()` fetches an entity from the server, it **will** trigger an EntitiesAdded event
-- However, this does **not** register interest in that entity type for future notifications. You still need to use EntityConfigurationQuery to receive notifications about new entities of that type.
-
-### Get All Entities of a Type
-```csharp
-var cameras = engine.GetEntities(EntityType.Camera).OfType<Camera>().ToList();
-```
-
-**Important**: `GetEntities()` always returns entities that are **already in the cache**. It will not query the server to fetch entities that aren't cached.
-
-**Remember**: Multiple calls return references to the same object instances.
+**Tip**: Check the SDK documentation for specialized query types for the entities you work with most frequently.
 
 ## Important Behaviors to Understand
 
-### 1. Queries Always Execute
-Even if entities are already cached, running another query will:
-- Execute the SQL query on the server
-- Not fire duplicate EntitiesAdded events for already-cached entities
-- Update the cache if any entities have changed
-
-### 2. Entity Relationship Cascades
-Modifying one entity can trigger EntitiesInvalidated events for multiple related entities due to relationships. All entities in a cascade will have the same `IsLocalUpdate` value.
-
-### 3. Notification Registration
-To receive notifications about new entities created by other clients, you must have queried for that entity type at least once. The query filters don't matter - just querying for the type registers your interest with the server.
+### 1. Notification Registration
+To receive notifications about new entities created by other clients, you must have queried for that entity type at least once. The query filters don't matter; just querying for the type registers your interest with the server.
 
 ```csharp
 // This enables notifications for ALL new cameras, regardless of the filter
@@ -421,18 +564,28 @@ await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
 // Now you'll get EntitiesAdded events for any new cameras created by other clients
 ```
 
-### 4. Memory Management
+### 2. Entity Relationship Cascades
+Modifying one entity can trigger EntitiesInvalidated events for multiple related entities due to relationships. All entities in a cascade will have the same `IsLocalUpdate` value.
+
+### 3. Memory Management
 - Memory usage is the primary constraint for the cache
 - There's **no way to selectively remove entities** from the cache
 - The only way to clear the cache is to disconnect the Engine
 - Be thoughtful about which entity types you load
+
+### 4. Queries Always Execute
+Even if entities are already cached, running another query will:
+- **Always execute the SQL query on the server** - this is important to understand
+- Not fire duplicate EntitiesAdded events for already-cached entities
+- Update the cache if any entities have changed since they were last loaded
+
+This means EntityConfigurationQuery always hits the server, regardless of what's in your cache.
 
 ### 5. Connection Loss
 When the Engine loses connection:
 - The cache is **immediately cleared**
 - Upon reconnection, you must **manually re-execute queries** to repopulate the cache
 - There's no automatic reload
-
 
 ## Best Practices
 
