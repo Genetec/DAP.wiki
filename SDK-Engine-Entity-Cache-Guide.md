@@ -168,7 +168,7 @@ ConnectionStateCode state = await engine.LogOnAsync(server, username, password);
 
 These system entities are loaded automatically because they're essential for the SDK to function properly. This also means you'll receive notifications for changes to these entity types without needing to explicitly query for them.
 
-### 3. Loading Entities - The Key Step
+### 3. Loading Entities
 Entities are loaded into the cache through queries. **This step is crucial** because it also registers your interest in those entity types with the server:
 
 ```csharp
@@ -254,7 +254,7 @@ The `IsLocalUpdate` property tells you the source of the change:
 - **True**: Change was made through **this same Engine instance**
 - **False**: Change came from somewhere else (Config Tool, Security Desk, another SDK application, system roles, etc.)
 
-**Important**: From the Directory Server's perspective, everything is a "client" - your SDK app, Config Tool, Security Desk, and all system roles.
+**Important**: From the Directory Server's perspective, everything is a "client", your SDK app, Config Tool, Security Desk, and all system roles.
 
 ## Timing of Events
 
@@ -391,9 +391,9 @@ Camera camera = engine.GetEntity<Camera>(cameraGuid, query: false);
 ```
 
 **Important distinction**:
-- `GetEntity(guid)` or `GetEntity(guid, true)`: If entity is not in cache, automatically queries the server to fetch it and adds it to cache
+- `GetEntity(guid)` or `GetEntity(guid, true)`: If the entity is not in the cache, automatically queries the server to fetch it and adds it to the cache
 - `GetEntity(guid, false)`: Returns entity only if already cached, null otherwise
-- `GetEntity(EntityType, logicalId)`: Behaves like the default `GetEntity(guid)` - will query server if not cached
+- `GetEntity(EntityType, logicalId)`: Behaves like the default `GetEntity(guid)`, it will query server if not cached
 
 **Note**: 
 - When `GetEntity()` fetches an entity from the server, it **will** trigger an EntitiesAdded event
@@ -435,10 +435,10 @@ Cardholder cardholder = engine.GetEntity(cardholderGuid) as Cardholder;
 
 // This triggers an internal query to load ALL specific properties for this cardholder
 string firstName = cardholder.FirstName; // Internal query happens here
-string lastName = cardholder.LastName;   // No additional query - already loaded above
+string lastName = cardholder.LastName;   // No additional query, already loaded above
 ```
 
-**Important**: `GetEntity()` does not have a `DownloadAllRelatedData` option - it always behaves like `DownloadAllRelatedData = false`.
+**Important**: `GetEntity()` does not have a `DownloadAllRelatedData` option, it always behaves like `DownloadAllRelatedData = false`.
 
 ### Avoiding Lazy Loading Performance Issues
 
@@ -455,7 +455,7 @@ await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
 var cardholders = engine.GetEntities(EntityType.Cardholder).OfType<Cardholder>();
 foreach (var cardholder in cardholders)
 {
-    // These accesses are fast - no internal queries
+    // These accesses are fast, no internal queries
     string fullName = $"{cardholder.FirstName} {cardholder.LastName}";
 }
 ```
@@ -464,7 +464,7 @@ foreach (var cardholder in cardholders)
 
 **Bad Pattern** (causes many internal queries):
 ```csharp
-// Don't do this - each FirstName access triggers an internal query
+// Don't do this, each FirstName access triggers an internal query
 for (int i = 0; i < 100; i++)
 {
     Cardholder cardholder = engine.GetEntity(cardholderGuids[i]) as Cardholder;
@@ -474,7 +474,7 @@ for (int i = 0; i < 100; i++)
 
 **Good Pattern** (one query loads everything):
 ```csharp
-// Do this instead - load all cardholders with specific properties upfront
+// Do this instead, load all cardholders with specific properties upfront
 var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
 query.EntityTypeFilter.Add(EntityType.Cardholder);
 query.DownloadAllRelatedData = true;
@@ -489,7 +489,7 @@ await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
 foreach (var guid in cardholderGuids)
 {
     Cardholder cardholder = engine.GetEntity(guid) as Cardholder;
-    string name = cardholder.FirstName; // Fast - no additional query
+    string name = cardholder.FirstName; // Fast, no additional query
 }
 ```
 
@@ -575,7 +575,7 @@ Modifying one entity can trigger EntitiesInvalidated events for multiple related
 
 ### 4. Queries Always Execute
 Even if entities are already cached, running another query will:
-- **Always execute the SQL query on the server** - this is important to understand
+- **Always execute the SQL query on the server**, this is important to understand
 - Not fire duplicate EntitiesAdded events for already-cached entities
 - Update the cache if any entities have changed since they were last loaded
 
