@@ -81,7 +81,7 @@ The cache maintains exactly **one object instance per entity** using a dictionar
 Entity entity1 = engine.GetEntity(someGuid);
 Entity entity2 = engine.GetEntity(someGuid);
 // entity1 and entity2 point to the exact same object in memory
-Console.WriteLine(ReferenceEquals(entity1, entity2)); // True - same reference!
+Console.WriteLine(ReferenceEquals(entity1, entity2)); // True, same reference!
 ```
 
 ### Multiple Engine Instances
@@ -103,17 +103,18 @@ Entity camera1 = engine1.GetEntity(someCameraGuid);
 Entity camera2 = engine2.GetEntity(someCameraGuid);
 
 // These are DIFFERENT object instances
-Console.WriteLine(ReferenceEquals(camera1, camera2)); // False - different references!
+Console.WriteLine(ReferenceEquals(camera1, camera2)); // False, different references!
 // But they represent the same logical entity
-Console.WriteLine(camera1.Guid == camera2.Guid); // True - same entity GUID
+Console.WriteLine(camera1.Guid == camera2.Guid); // True, same entity GUID
 ```
 
 ### Connection Loss and Entity Disposal
 When the Engine loses connection to the server:
-- All cached entities have their `IsDisposed` property set to `true`
-- **All entity properties return default values** (empty Guid, empty string, 0, null, etc.)
-- The cache is cleared immediately
-- Upon reconnection, completely **new instances** are created when you reload entities
+- The **cache is cleared** - `GetEntity()` and `GetEntities()` calls will no longer work
+- **Existing entity references** continue to exist but point to disposed objects
+- These disposed entity objects have `IsDisposed = true` and return default values (empty Guid, empty string, 0, null, etc.)
+- Upon reconnection, you must reload entities to repopulate the cache
+- Existing references still point to the old disposed objects, not new fresh ones
 
 ```csharp
 Entity camera = engine.GetEntity(someCameraGuid);
@@ -125,9 +126,15 @@ Console.WriteLine(camera.IsDisposed); // True - entity is disposed
 Console.WriteLine(camera.Name);       // "" - empty string (default value)
 Console.WriteLine(camera.Guid);       // Guid.Empty - default Guid
 
+// GetEntity no longer works after connection loss
+Entity testCamera = engine.GetEntity(someCameraGuid); // This will fail
+
 // After reconnection and reloading...
+await LoadCameras(); // Must reload entities
 Entity newCamera = engine.GetEntity(someCameraGuid);
+
 Console.WriteLine(ReferenceEquals(camera, newCamera)); // False - different instances!
+Console.WriteLine(camera.IsDisposed);    // True - old reference still disposed
 Console.WriteLine(newCamera.IsDisposed); // False - new instance is active
 Console.WriteLine(newCamera.Name);       // "Camera 01" - actual name restored
 ```
@@ -291,7 +298,9 @@ async Task LoadCamerasWithRelatedData()
 **Important**: With `DownloadAllRelatedData = true`:
 - Query results only contain GUIDs for the requested entity types
 - But the cache gets populated with both requested entities AND their related entities
+- Related entities are determined by the SDK based on entity relationships (e.g., a Camera's related VideoUnit, a Door's related AccessPoints)
 - All loaded entities (primary and related) trigger EntitiesAdded events
+- The specific related entities depend on the entity type and internal SDK logic
 
 ### Loading Specific Entities by GUID
 You can also load specific entities if you already know their GUIDs:
@@ -315,7 +324,7 @@ async Task LoadSpecificEntities(Engine engine, IEnumerable<Guid> entityGuids)
 - **Filters should not be used** - When specifying EntityGuids, don't use EntityTypeFilter, Name, Description, or other filters since you're already targeting specific entities by their GUIDs
 - **Invalid GUIDs are skipped** - the query loads only entities that actually exist
 - **No notification registration** - this does not register interest for future notifications about those entity types
-- **Pagination doesn't work** - all specified GUIDs are processed in a single query
+- **Pagination doesn't work with EntityGuids** - all specified GUIDs are processed in a single query (unlike EntityTypeFilter queries, which support pagination)
 
 **Performance consideration**: Don't specify too many GUIDs in a single query. If you have a large number of entities to load, split them into multiple smaller queries to avoid performance issues.
 
@@ -345,7 +354,7 @@ loadQuery.DownloadAllRelatedData = true;
 await Task.Factory.FromAsync(loadQuery.BeginQuery, loadQuery.EndQuery, null);
 ```
 
-This pattern is useful when you want to apply complex filters first, then decide which entities to actually load into cache.
+This pattern is useful when you want to apply complex filters first, then decide which entities to actually load into the cache.
 
 ### Pagination Behavior
 When using pagination, entities are loaded **per page**:
@@ -362,7 +371,7 @@ async Task LoadEntitiesWithPagination(Engine engine, params EntityType[] types)
     QueryCompletedEventArgs args;
     do
     {
-        // Entities from this page are immediately added to cache
+        // Entities from this page are immediately added to the cache
         // and trigger EntitiesAdded events
         args = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
         query.Page++;
@@ -374,7 +383,7 @@ async Task LoadEntitiesWithPagination(Engine engine, params EntityType[] types)
 
 ### Get Individual Entity
 ```csharp
-// Default behavior - will query server if not in cache
+// Default behavior, will query server if not in cache
 Entity entity = engine.GetEntity(entityGuid);
 
 // Using logical ID and entity type
@@ -393,11 +402,12 @@ Camera camera = engine.GetEntity<Camera>(cameraGuid, query: false);
 **Important distinction**:
 - `GetEntity(guid)` or `GetEntity(guid, true)`: If the entity is not in the cache, automatically queries the server to fetch it and adds it to the cache
 - `GetEntity(guid, false)`: Returns entity only if already cached, null otherwise
-- `GetEntity(EntityType, logicalId)`: Behaves like the default `GetEntity(guid)`, it will query server if not cached
+- `GetEntity(EntityType, logicalId)`: Behaves like the default `GetEntity(guid)`, will query server if not cached
 
 **Note**: 
 - When `GetEntity()` fetches an entity from the server, it **will** trigger an EntitiesAdded event
-- However, this does **not** register interest in that entity type for future notifications. You still need to use EntityConfigurationQuery to receive notifications about new entities of that type.
+- However, `GetEntity()` does **not** register interest in that entity type for future notifications
+- **Only EntityConfigurationQuery and specialized queries register for notifications** about new entities of those types created by other clients
 
 ### Get All Entities of a Type
 ```csharp
@@ -438,7 +448,7 @@ string firstName = cardholder.FirstName; // Internal query happens here
 string lastName = cardholder.LastName;   // No additional query, already loaded above
 ```
 
-**Important**: `GetEntity()` does not have a `DownloadAllRelatedData` option, it always behaves like `DownloadAllRelatedData = false`.
+**Important**: `GetEntity()` does not have a `DownloadAllRelatedData` option. It always behaves like `DownloadAllRelatedData = false`.
 
 ### Avoiding Lazy Loading Performance Issues
 
@@ -506,7 +516,6 @@ While EntityConfigurationQuery is the most common way to load entities, the SDK 
 - CardholderGroupIds filtering
 - ActivationTimeRange and ExpirationTimeRange
 - VisitorsOnly filtering (true/false/null for both)
-- EntitySharingCriteria for shared entities
 
 **CredentialConfigurationQuery**: Offers credential-specific options:
 - UniqueIds collection for searching specific credentials
@@ -570,12 +579,12 @@ Modifying one entity can trigger EntitiesInvalidated events for multiple related
 ### 3. Memory Management
 - Memory usage is the primary constraint for the cache
 - There's **no way to selectively remove entities** from the cache
-- The only way to clear the cache is to disconnect the Engine
+- The only way to clear the cache is to disconnect the Engine (but this is overkill unless you're truly done)
 - Be thoughtful about which entity types you load
 
 ### 4. Queries Always Execute
 Even if entities are already cached, running another query will:
-- **Always execute the SQL query on the server**, this is important to understand
+- **Always execute the SQL query on the server** - this is important to understand
 - Not fire duplicate EntitiesAdded events for already-cached entities
 - Update the cache if any entities have changed since they were last loaded
 
@@ -583,9 +592,9 @@ This means EntityConfigurationQuery always hits the server, regardless of what's
 
 ### 5. Connection Loss
 When the Engine loses connection:
-- The cache is **immediately cleared**
+- The **cache is immediately cleared** - GetEntity() and GetEntities() calls will no longer work
+- **Existing entity references** continue to point to disposed objects with `IsDisposed = true`
 - Upon reconnection, you must **manually re-execute queries** to repopulate the cache
-- There's no automatic reload
 
 ## Best Practices
 
