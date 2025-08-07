@@ -1,5 +1,3 @@
-# Implementing Custom Privileges using the SDK
-
 Privileges in Security Center are permissions that control what users can do and see in the system. They define everything from basic access to applications to specific actions like viewing video, operating doors, or modifying system settings. Administrators assign these privileges to users or user groups to enforce security policies and ensure people only access features relevant to their role.
 
 Implementing custom privileges enables you to assign specific permissions to non-admin users, controlling their access to your custom features based on their assigned privileges.
@@ -20,16 +18,16 @@ To implement custom privileges, you must:
 
 ### 1. Define privileges in an XML file
 
-Create a file named `[YourAssemblyName].Privileges.xml` where `[YourAssemblyName]` matches either your Plugin (server module) or Workspace module (client module) DLL name without the .dll extension.
+Create a file named `[YourAssemblyName].privileges.xml` where `[YourAssemblyName]` matches either your Plugin (server module) or Workspace module (client module) DLL name without the .dll extension.
 
 Security Center automatically discovers privilege files using this pattern:
 
--   Looks for files named `*.Privileges.xml`
+-   Looks for files named `*.privileges.xml` (case-sensitive)
 -   Expects a corresponding `.dll` file with the same base name
--   If `MyIntegration.Privileges.xml` exists, Security Center looks for `MyIntegration.dll`
+-   If `MyIntegration.privileges.xml` exists, Security Center looks for `MyIntegration.dll`
 -   If the DLL doesn't exist, the privilege file is ignored
 
-**Example**: If your DLL is `MyIntegration.dll`, create `MyIntegration.Privileges.xml`
+**Example**: If your DLL is `MyIntegration.dll`, create `MyIntegration.privileges.xml`
 
 #### XML Structure
 
@@ -69,13 +67,42 @@ All privileges are defined using `<Privilege>` elements with the following attri
 -   `hierarchical`: Optional boolean for entity privileges that apply to hierarchical entities
 -   `hidden`: Optional boolean to hide privileges from the UI
 
+#### Choosing Parent Privileges
+
+To find the appropriate parent privileges for your custom privileges, you need to identify them from your Security Center system. Here's how to find parent privilege GUIDs:
+
+1. **Open Config Tool** and navigate to **System** > **Users and User Groups** > **Privileges**
+2. **Press Ctrl+Shift+G** to display GUIDs next to privilege names
+3. **Explore the privilege hierarchy** to understand the existing structure and find where your privileges logically belong
+4. **Use the GUIDs** you find in your XML file
+
+**Selection Guidelines:**
+
+1. **Examine the existing privilege tree structure** in Config Tool to understand how privileges are organized
+2. **Choose a parent that logically fits** your privilege's purpose and functionality
+3. **Look for similar existing privileges** and see where they're placed in the hierarchy
+4. **Consider creating a new group** under an appropriate parent if your privileges don't fit existing categories
+5. **Test the hierarchy** to ensure it makes sense from a user experience perspective
+
 #### Priority Behavior
 
-Privileges are sorted using this logic:
+The priority attribute controls the display order of privileges within the same parent group. Understanding priority behavior is important for organizing your privilege hierarchy:
 
-1.  **Priority first**: Lower numbers appear first (priority 1 before priority 2)
-2.  **Alphabetical second**: When privileges are equal, privileges are sorted alphabetically by description
-3.  **Special handling**: Fallback privileges always appear last, regardless of priority
+**Sorting Logic:**
+1. **Lower numbers have higher priority** - privileges with priority 1 appear before priority 2
+2. **Alphabetical fallback** - when privileges have the same priority, they're sorted alphabetically by description
+3. **Special handling** - fallback privileges always appear last, regardless of priority value
+
+**Example Priority Usage:**
+```xml
+<!-- These will appear in this order under the same parent -->
+<Privilege priority="1" description="View entities" />      <!-- Appears first -->
+<Privilege priority="1" description="Add entities" />       <!-- Second (alphabetical) -->
+<Privilege priority="1" description="Delete entities" />    <!-- Third (alphabetical) -->
+<Privilege priority="2" description="Advanced settings" />  <!-- Fourth (lower priority) -->
+```
+
+
 
 #### Privilege Types
 
@@ -88,7 +115,7 @@ Privileges are sorted using this logic:
 
 #### Custom Images
 
-Security Center supports two types of images for privileges:
+Security Center supports two types of images for privileges with graceful fallback handling:
 
 **Built-in Icons** (recommended for common operations):
 
@@ -113,12 +140,12 @@ Reference these images using the `image` attribute:
 <Privilege id="{12345678-1234-1234-1234-123456789ABC}" ... image="CustomEntityIcon" />
 ```
 
-#### Image Handling Details
+**Image Handling Details:**
 
--   **Built-in icons**: Reference directly by name (Edit, Add, Remove, etc.). No Resources section needed
--   **Custom images**: Define in Resources section with `type="Base64"`, then reference by name
--   **Fallback behavior**: If an image can't be found, Security Center uses a default privilege icon
--   **Image types supported**: The system can handle both approaches in the same XML file
+- **Built-in icons**: Reference directly by name (Edit, Add, Remove, etc.). No Resources section needed
+- **Custom images**: Define in Resources section with `type="Base64"`, then reference by name
+- **Graceful fallback**: If an image reference fails or the file can't be found, Security Center automatically uses a default privilege icon
+- **Mixed approach**: You can use both built-in and custom images in the same XML file
 
 #### Multi-Language Support
 
@@ -151,18 +178,73 @@ public override bool HasPrivilege()
  Workspace.Sdk.SecurityManager.IsPrivilegeGranted(myPrivilege);
 ```
 
-To check privileges, you need to create `SdkPrivilege` objects using the same GUIDs from your XML file:
+#### GUID Management Best Practices
+
+Create a dedicated constants class to manage all your privilege GUIDs consistently:
 
 ```csharp
-public static class MyCustomEntityPrivileges
+public static class MyIntegrationPrivileges
 {
-    // These GUIDs must match exactly what's in your XML file
-    public static SdkPrivilege View { get; } = new(new Guid("11111111-1111-1111-1111-111111111111"));
-    public static SdkPrivilege Modify { get; } = new(new Guid("22222222-2222-2222-2222-222222222222"));
-    public static SdkPrivilege Add { get; } = new(new Guid("33333333-3333-3333-3333-333333333333"));
-    public static SdkPrivilege Delete { get; } = new(new Guid("44444444-4444-4444-4444-444444444444"));
+    // Custom Entity Group
+    public static class CustomEntity
+    {
+        public static SdkPrivilege Group { get; } = new(new Guid("12345678-1234-1234-1234-123456789ABC"));
+        public static SdkPrivilege View { get; } = new(new Guid("11111111-1111-1111-1111-111111111111"));
+        public static SdkPrivilege Modify { get; } = new(new Guid("22222222-2222-2222-2222-222222222222"));
+        public static SdkPrivilege Add { get; } = new(new Guid("33333333-3333-3333-3333-333333333333"));
+        public static SdkPrivilege Delete { get; } = new(new Guid("44444444-4444-4444-4444-444444444444"));
+    }
+
+    // Task Privileges
+    public static class Tasks
+    {
+        public static SdkPrivilege Group { get; } = new(new Guid("87654321-1234-1234-1234-123456789ABC"));
+        public static SdkPrivilege AccessReport { get; } = new(new Guid("77777777-7777-7777-7777-777777777777"));
+        public static SdkPrivilege AccessConfiguration { get; } = new(new Guid("88888888-8888-8888-8888-888888888888"));
+    }
 }
 ```
+
+**Benefits of This Approach:**
+- Centralized GUID management
+- Compile-time checking
+- Easy refactoring
+- Clear organization by feature area
+
+#### Privilege Naming Conventions
+
+Follow these naming conventions for consistency:
+
+**Description (shown in privilege lists):**
+- Use clear, concise action-oriented language
+- Start with a verb when possible
+- Examples: "View custom entities", "Modify custom entity properties", "Access custom report"
+
+**Detail (shown as tooltips):**
+- Always start with "Allows users to..." or "Controls access to..."
+- Provide specific context about what the privilege enables
+- Examples: "Allows users to view the configuration and properties of custom entities"
+
+**XML Naming Pattern:**
+```xml
+<!-- Group privileges -->
+<Privilege description="My Custom Integration" detail="Controls access to custom integration features" />
+
+<!-- Entity privileges (CRUD pattern) -->
+<Privilege description="View [entity name]" detail="Allows users to view [entity name] properties and configuration" />
+<Privilege description="Modify [entity name]" detail="Allows users to edit and update [entity name] settings" />
+<Privilege description="Add [entity name]" detail="Allows users to create new [entity name] instances" />
+<Privilege description="Delete [entity name]" detail="Allows users to remove existing [entity name] instances" />
+
+<!-- Task privileges -->
+<Privilege description="Access [feature name]" detail="Allows users to access and use [feature name] functionality" />
+```
+
+**Consistency Rules:**
+1. Use sentence case for descriptions
+2. Keep descriptions under 50 characters when possible
+3. Make details descriptive but concise (under 100 characters)
+4. Use consistent terminology across your integration
 
 #### Custom Entities
 
@@ -191,15 +273,6 @@ Assign the view, modify, add, and delete privileges through `CustomEntityTypeDes
       config.AddOrUpdateCustomEntityType(descriptor);
   }
 ```
-
-**💡 Tip: How to get the GUID of built-in system privileges **
-
-To find parent privilege GUIDs for your custom privileges:
-
-1.  Open Config Tool
-2.  Navigate to **System** > **Users and User Groups** > **Privileges**
-3.  Press **Ctrl+Shift+G** to show GUIDs
-
 
 ## Deploy the XML File
 
@@ -242,7 +315,7 @@ To find parent privilege GUIDs for your custom privileges:
 **Possible Causes:**
 
 -   XML file not in the correct location
--   Incorrect file naming
+-   Incorrect file naming (remember lowercase 'privileges')
 -   XML syntax errors
 -   Genetec Server not restarted
 -   GUID conflicts
@@ -250,7 +323,7 @@ To find parent privilege GUIDs for your custom privileges:
 **Solutions:**
 
 1.  Verify the XML file is deployed to the correct locations
-2.  Check file naming matches assembly name exactly
+2.  Check file naming matches assembly name exactly with lowercase 'privileges'
 3.  Validate XML syntax.
 4.  Restart the Genetec Server service
 5.  Ensure unique GUIDs for all privileges
