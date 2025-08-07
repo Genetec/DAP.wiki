@@ -1,6 +1,6 @@
 Privileges in Security Center are permissions that control what users can do and see in the system. They define everything from basic access to applications to specific actions like viewing video, operating doors, or modifying system settings. Administrators assign these privileges to users or user groups to enforce security policies and ensure people only access features relevant to their role.
 
-Implementing custom privileges enables you to assign specific permissions to non-admin users, controlling their access to your custom features based on their assigned privileges.
+Implementing custom privileges enables you to assign specific permissioncases to non-admin users, controlling their access to your custom features based on their assigned privileges.
 
 Custom privileges can be used to control access to:
 
@@ -22,7 +22,7 @@ Create a file named `[YourAssemblyName].privileges.xml` where `[YourAssemblyName
 
 Security Center automatically discovers privilege files using this pattern:
 
--   Looks for files named `*.privileges.xml` (case-sensitive)
+-   Looks for files named `*.privileges.xml`
 -   Expects a corresponding `.dll` file with the same base name
 -   If `MyIntegration.privileges.xml` exists, Security Center looks for `MyIntegration.dll`
 -   If the DLL doesn't exist, the privilege file is ignored
@@ -315,7 +315,7 @@ Assign the view, modify, add, and delete privileges through `CustomEntityTypeDes
 **Possible Causes:**
 
 -   XML file not in the correct location
--   Incorrect file naming (remember lowercase 'privileges')
+-   Incorrect file naming
 -   XML syntax errors
 -   Genetec Server not restarted
 -   GUID conflicts
@@ -323,7 +323,7 @@ Assign the view, modify, add, and delete privileges through `CustomEntityTypeDes
 **Solutions:**
 
 1.  Verify the XML file is deployed to the correct locations
-2.  Check file naming matches assembly name exactly with lowercase 'privileges'
+2.  Check file naming matches assembly name exactly
 3.  Validate XML syntax.
 4.  Restart the Genetec Server service
 5.  Ensure unique GUIDs for all privileges
