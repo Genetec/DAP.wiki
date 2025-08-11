@@ -1,6 +1,6 @@
 Privileges in Security Center are permissions that control what users can do and see in the system. They define everything from basic access to applications to specific actions like viewing video, operating doors, or modifying system settings. Administrators assign these privileges to users or user groups to enforce security policies and ensure people only access features relevant to their role.
 
-Implementing custom privileges enables you to assign specific permissioncases to non-admin users, controlling their access to your custom features based on their assigned privileges.
+Implementing custom privileges enables you to assign specific permissions to non-admin users, controlling their access to your custom features based on their assigned privileges.
 
 Custom privileges can be used to control access to:
 
@@ -13,7 +13,7 @@ Custom privileges can be used to control access to:
 To implement custom privileges, you must:
 
  1. **Define privileges in an XML file**
- 2. **Assign and check privileges**
+ 2. **Assign and check privileges from your integration**
 
 
 ### 1. Define privileges in an XML file
@@ -67,7 +67,26 @@ All privileges are defined using `<Privilege>` elements with the following attri
 -   `hierarchical`: Optional boolean for entity privileges that apply to hierarchical entities
 -   `hidden`: Optional boolean to hide privileges from the UI
 
-#### Choosing Parent Privileges
+#### Description
+
+Add translated descriptions for international deployments:
+
+```xml
+<Privilege id="{12345678-1234-1234-1234-123456789ABC}" parentId="{38ACC600-4A32-44ff-8DF5-0797D888930B}" type="Task" description="English Description">
+  <Description language="fr" type="Embedded">Description française</Description>
+  <Description language="es" type="Embedded">Descripción en español</Description>
+</Privilege>
+```
+
+#### Type
+
+-   **Group**: A container for organizing related privileges. Groups cannot be used for actual permission checking, they only help organize privileges in the Config Tool interface.
+    
+-   **Task**: A permission for general functionality like viewing reports or accessing configuration pages. These permissions apply system-wide.
+    
+-   **Entity**: A permission for specific entity operations like viewing, modifying, adding, or deleting particular types of entities (cameras, doors, custom entities, etc.).
+
+#### ParentId
 
 To find the appropriate parent privileges for your custom privileges, you need to identify them from your Security Center system. Here's how to find parent privilege GUIDs:
 
@@ -84,7 +103,7 @@ To find the appropriate parent privileges for your custom privileges, you need t
 4. **Consider creating a new group** under an appropriate parent if your privileges don't fit existing categories
 5. **Test the hierarchy** to ensure it makes sense from a user experience perspective
 
-#### Priority Behavior
+#### Priority
 
 The priority attribute controls the display order of privileges within the same parent group. Understanding priority behavior is important for organizing your privilege hierarchy:
 
@@ -102,18 +121,7 @@ The priority attribute controls the display order of privileges within the same 
 <Privilege priority="2" description="Advanced settings" />  <!-- Fourth (lower priority) -->
 ```
 
-
-
-#### Privilege Types
-
--   **Group**: A container for organizing related privileges. Groups cannot be used for actual permission checking, they only help organize privileges in the Config Tool interface.
-    
--   **Task**: A permission for general functionality like viewing reports or accessing configuration pages. These permissions apply system-wide.
-    
--   **Entity**: A permission for specific entity operations like viewing, modifying, adding, or deleting particular types of entities (cameras, doors, custom entities, etc.).
-    
-
-#### Custom Images
+#### Image
 
 Security Center supports two types of images for privileges with graceful fallback handling:
 
@@ -146,17 +154,6 @@ Reference these images using the `image` attribute:
 - **Custom images**: Define in Resources section with `type="Base64"`, then reference by name
 - **Graceful fallback**: If an image reference fails or the file can't be found, Security Center automatically uses a default privilege icon
 - **Mixed approach**: You can use both built-in and custom images in the same XML file
-
-#### Multi-Language Support
-
-Add translated descriptions for international deployments:
-
-```xml
-<Privilege id="{12345678-1234-1234-1234-123456789ABC}" parentId="{38ACC600-4A32-44ff-8DF5-0797D888930B}" type="Task" description="English Description">
-  <Description language="fr" type="Embedded">Description française</Description>
-  <Description language="es" type="Embedded">Descripción en español</Description>
-</Privilege>
-```
 
 ### 2. Assign and check privileges
 
