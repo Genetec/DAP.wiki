@@ -49,13 +49,13 @@ The GWP library can be included in two ways:
 #### Using a Script Tag
 
 ```html
-<script src="https://<MediaGatewayAddress>/v2/files/gwp.js"></script>
+<script src="https://<MediaGatewayAddress>/media/v2/files/gwp.js"></script>
 ```
 
 #### Using a CommonJS Module
 
 ```javascript
-const gwp = require('<MediaGatewayAddress>/v2/files/gwp');
+const gwp = require('<MediaGatewayAddress>/media/v2/files/gwp');
 ```
 
 ### 2. Verify Version Compatibility
