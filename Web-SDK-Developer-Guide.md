@@ -1176,21 +1176,13 @@ GET /alarm?q=TriggerAlarm(4eaf92b8-2f3c-4d9b-a6d5-3a5b6eebf6a4)
 **Sample response:**
 
 ```json
-
 {
-
-"Rsp": {
-
-"Status": "Ok",
-
-"Result": {
-
-"alarminstanceid": "c9f32a43-4b5a-4b38-8d91-f7aa7b7a7e99"
-
-}
-
-}
-
+  "Rsp": {
+    "Status": "Ok",
+    "Result": {
+      "alarminstanceid": "c9f32a43-4b5a-4b38-8d91-f7aa7b7a7e99"
+    }
+  }
 }
 ```
 
@@ -1281,17 +1273,17 @@ The response will be similar to the following:
 
 ``` json
 {
-   "Rsp": {
-     "Status": "Ok",
-     "Result": {
-       "FirstName": "Patricia",
-       "LastName": "Lynch",
-       "EmailAddress": Lea66@hotmail.com,
-       "MobilePhoneNumber": "995-870-2733",
-     }
-   }
+  "Rsp": {
+    "Status": "Ok",
+    "Result": {
+      "FirstName": "Patricia",
+      "LastName": "Lynch",
+      "EmailAddress": "Lea66@hotmail.com",
+      "MobilePhoneNumber": "995-870-2733"
+    }
+  }
 }
- ```
+```
 
 ## Read and update multiple entities using a single request.
 
@@ -1480,8 +1472,8 @@ Each session will remain active as long as it receives a request every five minu
 Therefore, it is recommended to keep sessions active by sending a request to the base URL.
 
 ``` http
-GET https://{server}:{port}/{baseUrl}/
- ```
+GET //{server}:{port}/{baseUrl}
+```
 
 Also, note that using a single user per application is advisable to prevent multiple entity caches from loading the same entities.
 
