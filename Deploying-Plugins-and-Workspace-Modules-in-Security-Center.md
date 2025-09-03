@@ -198,6 +198,36 @@ Automated deployment scripts should:
 * Write or update the registry key(s) for earlier versions at the locations above
 * Deploy the plugin DLL(s) to the required locations
 
+### Troubleshooting Plugin Loading Issues
+
+#### Possible Reasons a Plugin Isn't Listed in the "Creating a Plugin" Dialog Box
+
+* **Missing PluginProperty attribute**: The plugin class must be decorated with `[PluginProperty]` for Security Center to recognize it as a valid plugin.
+* **No public default constructor**: The plugin class must expose a public parameterless constructor.
+* **Missing or invalid plugin registration**: For version 5.13 and later, an XML file ending with `.Plugin.xml` must exist in `C:\ProgramData\Genetec Security Center\PluginInstallations\Plugins\`. For earlier versions, registration must be present in the registry under `HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins` or `HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Genetec\Security Center\Plugins`.
+* **Missing or incorrect plugin DLL**: The server module DLL path does not point to the correct assembly.
+* **Missing dependencies**: All dependent assemblies must be resolvable at runtime. See the notes below on proper resolution techniques.
+* **Runtime error during plugin initialization**: Exceptions thrown during static construction or initialization can cause silent failures. Enable logging to diagnose.
+
+#### Use Logs to Confirm Plugin Load Failures
+
+Enable the following loggers in the Server Admin Console:
+
+* `Genetec.Platform.Common.Core.PluginInstaller`
+* `Genetec.Platform.Common.PluginInstaller`
+* `Genetec.Plugin.Role.Services.PluginLoaderService`
+* `Genetec.Reflection.PluginsProvider`
+
+See [Running console traces for Security Center](https://techdocs.genetec.com/r/en-US/Working-with-logs-and-traces-for-Security-Center/Running-console-traces-for-Security-Center)
+
+#### Notes on Assembly Resolution
+
+If your plugin depends on other assemblies, either your own assemblies or third parties:
+
+* Set `<AddFoldersToAssemblyProbe Value="True" />` in the plugin XML if your dependencies are deployed in the same folder. This allows Security Center to probe the folder where the plugin resides. Alternatively, register a custom assembly resolver using `AppDomain.CurrentDomain.AssemblyResolve`.
+* The resolver must be registered early, ideally in the `static` constructor of your plugin class, before the runtime attempts to load any types from the dependent assemblies. If it is registered too late, resolution will fail.
+* You can follow the pattern shown in the DAP sample `AssemblyResolver.cs`.
+
 ## Frequently Asked Questions (FAQ)
 
 **Do I need to restart Security Center after modifying an XML file?**
