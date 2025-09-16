@@ -20,7 +20,9 @@
 
   - **Plugin SDK**
     - [Deploying Plugins](Deploying-Plugins-and-Workspace-Modules-in-Security-Center)  
-      How to register and deploy plugins and workspace modules.  
+      How to register and deploy plugins and workspace modules.
+    - [EntityMappings Property](EntityMappings-Property)
+      Guide to using `EntityMappings` on Role entities for plugin-specific configuration, external system integration, and entity-level custom data management.
     - [Custom Privileges](Implementing-Custom-Privileges-using-the-SDK)  
       Guide to defining and enforcing custom privileges.  
     - [Resolving Non-SDK Assemblies](Resolving-Non‐SDK-Assemblies-in-Plugins-and-Workspace-Modules)  
