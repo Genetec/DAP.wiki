@@ -4,34 +4,34 @@
 
   - **Platform SDK**
     - [Entity Guide](SDK-Entity-Guide)  
-      Explains the core entity model, inheritance, and how to work with entities in the SDK.  
+      Explains the core entity model, inheritance, and how to work with entities.  
     - [Entity Cache Guide](SDK-Engine-Entity-Cache-Guide)  
-      Describes the engine’s local entity cache, synchronization, and best practices for performance.  
+      Describes the engine’s local entity cache and synchronization.  
     - [SDK Transactions](SDK-Transactions)  
-      Covers batching operations in transactions for performance and consistency.  
+      Covers batching operations for performance and consistency.  
     - [SDK Certificates](SDK-Certificates-for-Security-Center-Integrations)  
-      Details the role of SDK certificates, licensing requirements, and connection validation.
+      Details certificates, licensing, and connection validation.  
+    - [Logging with the Genetec SDK](Logging-with-the-Genetec-SDK)  
+      How to configure logging, diagnostics, and debug methods.  
+    - [Referencing SDK Assemblies](Referencing-Security-Center-SDK-Assemblies)  
+      Best practices for referencing assemblies and resolving them at runtime.  
+    - [SDK Compatibility Guide](SDK-Compatibility-Guide)  
+      Understanding backward compatibility and versioning in the SDK.  
 
   - **Plugin SDK**
     - [Deploying Plugins](Deploying-Plugins-and-Workspace-Modules-in-Security-Center)  
-      Instructions for registering and deploying plugins or workspace modules in Security Center.  
+      How to register and deploy plugins and workspace modules.  
     - [Custom Privileges](Implementing-Custom-Privileges-using-the-SDK)  
-      Guide to defining and enforcing custom privileges in plugins and extensions.
-
+      Guide to defining and enforcing custom privileges.  
+    - [Resolving Non-SDK Assemblies](Resolving-Non‐SDK-Assemblies-in-Plugins-and-Workspace-Modules)  
+      Handling third-party dependencies in plugins and workspace modules.  
 ---
 
 ## Web SDK
 - **[Web SDK Developer Guide](Web-SDK-Developer-Guide)**  
-  Full reference for the Security Center Web SDK, including authentication, endpoints, and usage.
 
 ---
 
 ## Media and Web Player
-- **[Media Gateway Guide](Media-Gateway-Developer-Guide)**  
-  Developer reference for the Media Gateway role and RTSP streaming options.  
-- **[Web Player Guide](Genetec-Web-Player-Developer-Guide)**  
-  Integration guide for embedding video in web applications using the Genetec Web Player library.
-
----
-
-[Home](Home)
+- [Media Gateway Guide](Media-Gateway-Developer-Guide)  
+- [Web Player Guide](Genetec-Web-Player-Developer-Guide)
