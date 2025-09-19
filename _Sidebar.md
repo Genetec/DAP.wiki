@@ -1,5 +1,5 @@
 ## Security Center SDK
-- **[Security Center SDK Developer Guide](SDK-Entity-Guide)**  
+- **Security Center SDK Developer Guide**  
   Overview of the SDK framework and how to build integrations with Security Center.
 
   - **Platform SDK**
