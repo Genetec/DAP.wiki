@@ -29,8 +29,19 @@
       Handling third-party dependencies in plugins and workspace modules.  
 ---
 
-## Web SDK
-- **[Web SDK Developer Guide](Web-SDK-Developer-Guide)**  
+## Web SDK Developer Guide
+- **[Getting Started](Web-SDK-Getting-Started)**
+  Setup, authentication, and basic configuration for the Web SDK.
+- **[Entity Operations](Web-SDK-Entity-Operations)**
+  CRUD operations, multi-value fields, method execution, and alarm triggering.
+- **[Entity Reference](Web-SDK-Entity-Reference)**
+  Entity discovery, search capabilities, and parameter formats.
+- **[Events and Alarms](Web-SDK-Events-and-Alarms)**
+  Real-time event monitoring, alarm handling, and custom events.
+- **[Performance Guide](Web-SDK-Performance-Guide)**
+  Optimization tips and best practices for efficient API usage.
+- **[Troubleshooting](Web-SDK-Troubleshooting)**
+  Common error resolution and debugging techniques.  
 
 ---
 
