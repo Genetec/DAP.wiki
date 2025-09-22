@@ -32,12 +32,14 @@
 ## Web SDK Developer Guide
 - **[Getting Started](Web-SDK-Getting-Started)**
   Setup, authentication, and basic configuration for the Web SDK.
-- **[Entity Operations](Web-SDK-Entity-Operations)**
-  CRUD operations, multi-value fields, method execution, and alarm triggering.
 - **[Entity Reference](Web-SDK-Entity-Reference)**
   Entity discovery, search capabilities, and parameter formats.
+- **[Entity Operations](Web-SDK-Entity-Operations)**
+  CRUD operations, multi-value fields, and method execution.
+- **[Alarms](Web-SDK-Alarms)**
+  Alarm triggering and management operations.
 - **[Events and Alarms](Web-SDK-Events-and-Alarms)**
-  Real-time event monitoring, alarm handling, and custom events.
+  Real-time event monitoring, alarm monitoring, and custom events.
 - **[Performance Guide](Web-SDK-Performance-Guide)**
   Optimization tips and best practices for efficient API usage.
 - **[Troubleshooting](Web-SDK-Troubleshooting)**
