@@ -1,4 +1,4 @@
-This guide describes how to deploy plugins (custom roles) and workspace modules (client-side extensions) in Genetec Security Center.
+This guide describes how to deploy plugins (custom roles) and workspace modules (client-side extensions) in Security Center.
 
 ## Security Center 5.13 and Later
 
