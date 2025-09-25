@@ -6,7 +6,7 @@ Starting from version 5.13, plugins and workspace modules are now registered usi
 
 This file-based registration approach simplifies deployment by removing the need for administrative access to modify registry keys and improves reliability by allowing Security Center to monitor the configuration folder directly.
 
-**Important:** Registry entries are still supported in 5.13+ for backward compatibility. When Security Center starts, any existing registry entries are **automatically migrated** to XML files. The registry is also monitored for changes during runtime, and new registry entries will automatically create corresponding XML files. However, XML files take precedence - once an XML file exists, registry changes for that plugin are ignored.
+**Important:** Registry entries are still supported in 5.13+ for backward compatibility. When Security Center starts, any existing registry entries are **automatically migrated** to XML files. The registry is also monitored for changes during runtime, and new registry entries will automatically create corresponding XML files. However, XML files take precedence, and once an XML file exists, registry changes for that plugin are ignored.
 
 ### Registration Directory
 
