@@ -84,9 +84,9 @@ Both types can coexist in the same Security Center deployment.
 * If `<ServerModule>` is declared, Security Center will attempt to register a plugin. However, the DLL must contain a valid plugin class for it to be recognized.
 * If `<ClientModule>` is declared, the client extension will be loaded when Security Desk or Config Tool starts. If the DLL is invalid or missing, the module will not be available.
 
-### .NET 8 Plugin Deployment (Security Center 5.12.2+)
+### .NET 8 Plugin Deployment (Security Center 5.13)
 
-Starting with Security Center SDK 5.12.2, plugins can be built targeting .NET 8 for improved performance and modern framework features. .NET 8 plugins use a multi-project architecture to maintain compatibility with existing client applications.
+Starting with Security Center SDK 5.13, plugins can be built targeting .NET 8 for improved performance and modern framework features. .NET 8 plugins use a multi-project architecture to maintain compatibility with existing client applications.
 
 #### .NET 8 Plugin Architecture
 
@@ -96,7 +96,7 @@ Starting with Security Center SDK 5.12.2, plugins can be built targeting .NET 8 
 * **Client Module**: **Must be built for .NET Framework 4.8.1** and runs in Config Tool/Security Desk
 * **Common Assembly**: Multi-targets both frameworks for shared code and interfaces
 
-**Important**: Config Tool and Security Desk continue to run on .NET Framework 4.8.1 and **cannot load .NET 8 assemblies**. This is why .NET 8 plugins require separate client assemblies built for .NET Framework, even when using modern .NET 8 server-side functionality.
+**Important**: Config Tool and Security Desk continue to run on .NET Framework 4.8.1 and **cannot load .NET 8 assemblies**. This is why .NET 8 plugins require separate client assemblies (Workspace module) built for .NET Framework.
 
 #### XML Configuration for .NET 8 Plugins
 
@@ -144,7 +144,7 @@ Each plugin or module must have its own subkey.
 | ServerModule              | `REG_SZ`                | Full absolute path to the server DLL. Required for plugins.                             |
 | ClientModule              | `REG_SZ`                | Full absolute path to the client DLL. Required for workspace modules.                   |
 | AddFoldersToAssemblyProbe | `REG_SZ` or `REG_DWORD` | Set to `"True"` (string) or `1` (DWORD) if the DLL has dependencies in the same folder. |
-| NetCore                   | `REG_SZ` or `REG_DWORD` | Set to `"True"` (string) or `1` (DWORD) for .NET 8 plugins. Requires Security Center 5.12.2+. |
+| NetCore                   | `REG_SZ` or `REG_DWORD` | Set to `"True"` (string) or `1` (DWORD) for .NET 8 plugins. Requires Security Center 5.13. |
 
 ### Example
 
