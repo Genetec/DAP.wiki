@@ -84,6 +84,39 @@ Both types can coexist in the same Security Center deployment.
 * If `<ServerModule>` is declared, Security Center will attempt to register a plugin. However, the DLL must contain a valid plugin class for it to be recognized.
 * If `<ClientModule>` is declared, the client extension will be loaded when Security Desk or Config Tool starts. If the DLL is invalid or missing, the module will not be available.
 
+### .NET 8 Plugin Deployment (Security Center 5.12.2+)
+
+Starting with Security Center SDK 5.12.2, plugins can be built targeting .NET 8 for improved performance and modern framework features. .NET 8 plugins use a multi-project architecture to maintain compatibility with existing client applications.
+
+#### .NET 8 Plugin Architecture
+
+.NET 8 plugins require a split architecture because **client applications do not support .NET 8**:
+
+* **Server Module**: Built for .NET 8 and runs in the GenetecPlugin.exe process
+* **Client Module**: **Must be built for .NET Framework 4.8.1** and runs in Config Tool/Security Desk
+* **Common Assembly**: Multi-targets both frameworks for shared code and interfaces
+
+**Important**: Config Tool and Security Desk continue to run on .NET Framework 4.8.1 and **cannot load .NET 8 assemblies**. This is why .NET 8 plugins require separate client assemblies built for .NET Framework, even when using modern .NET 8 server-side functionality.
+
+#### XML Configuration for .NET 8 Plugins
+
+**Modern .NET 8 plugin with separate server and client assemblies:**
+
+```xml
+<PluginInstallation>
+  <Version>1</Version>
+  <Configuration>
+    <Item Key="Enabled" Value="True" />
+    <Item Key="ServerModule" Value="C:\Program Files\Genetec\Plugins\MyPlugin\MyPlugin.Server.dll" />
+    <Item Key="ClientModule" Value="C:\Program Files\Genetec\Plugins\MyPlugin\MyPlugin.Client.dll" />
+    <Item Key="NetCore" Value="True" />
+    <Item Key="AddFoldersToAssemblyProbe" Value="True" />
+  </Configuration>
+</PluginInstallation>
+```
+
+The `NetCore` key with value `True` tells Security Center that **only the server module** is built for .NET 8 and should be loaded in the .NET 8 runtime environment. The client module must still be built for .NET Framework 4.8.1 because Config Tool and Security Desk continue to run on .NET Framework.
+
 ## Versions Prior to 5.13
 
 In versions before 5.13, plugins and workspace modules must be registered through the Windows Registry. This method requires administrative permissions.
@@ -111,6 +144,7 @@ Each plugin or module must have its own subkey.
 | ServerModule              | `REG_SZ`                | Full absolute path to the server DLL. Required for plugins.                             |
 | ClientModule              | `REG_SZ`                | Full absolute path to the client DLL. Required for workspace modules.                   |
 | AddFoldersToAssemblyProbe | `REG_SZ` or `REG_DWORD` | Set to `"True"` (string) or `1` (DWORD) if the DLL has dependencies in the same folder. |
+| NetCore                   | `REG_SZ` or `REG_DWORD` | Set to `"True"` (string) or `1` (DWORD) for .NET 8 plugins. Requires Security Center 5.12.2+. |
 
 ### Example
 
@@ -128,6 +162,26 @@ ServerModule = C:\Program Files\Genetec\Plugins\DeviceSync\MyPlugin.Server.dll
 ClientModule = C:\Program Files\Genetec\Plugins\DeviceSync\MyPlugin.Client.dll
 AddFoldersToAssemblyProbe = True
 ```
+
+#### .NET 8 Plugin Registry Example
+
+For .NET 8 plugins using multi-project architecture:
+
+Key:
+```
+HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\MyNetCorePlugin
+```
+
+Values:
+```
+Enabled = True
+ServerModule = C:\Program Files\Genetec\Plugins\MyNetCorePlugin\MyPlugin.Server.dll
+ClientModule = C:\Program Files\Genetec\Plugins\MyNetCorePlugin\MyPlugin.Client.dll
+NetCore = True
+AddFoldersToAssemblyProbe = True
+```
+
+The `NetCore = True` value indicates that the server module is built for .NET 8 and should be loaded by the .NET 8 runtime.
 
 ### Notes
 
@@ -197,6 +251,10 @@ Automated deployment scripts should:
 * Write or update the XML registration file for version 5.13 and later.
 * Write or update the registry key(s) for earlier versions at the locations above
 * Deploy the plugin DLL(s) to the required locations
+* For .NET 8 plugins:
+  * Include the `NetCore = True` setting in both XML and registry configurations
+  * Deploy separate .NET 8 server assemblies and .NET Framework 4.8.1 client assemblies
+  * Ensure Security Center 5.12.2+ is available before attempting .NET 8 plugin deployment
 
 ### Troubleshooting Plugin Loading Issues
 
