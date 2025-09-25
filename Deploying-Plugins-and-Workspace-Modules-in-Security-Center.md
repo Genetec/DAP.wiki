@@ -6,13 +6,18 @@ Starting from version 5.13, plugins and workspace modules are now registered usi
 
 This file-based registration approach simplifies deployment by removing the need for administrative access to modify registry keys and improves reliability by allowing Security Center to monitor the configuration folder directly.
 
+**Important:** Registry entries are still supported in 5.13+ for backward compatibility. When Security Center starts, any existing registry entries are **automatically migrated** to XML files. The registry is also monitored for changes during runtime, and new registry entries will automatically create corresponding XML files. However, XML files take precedence - once an XML file exists, registry changes for that plugin are ignored.
+
 ### Registration Directory
 
-All registration files must be placed in:
+The location of registration files has changed across Security Center versions:
 
-```
-  C:\ProgramData\Genetec Security Center\PluginInstallations\Plugins\
-```
+| Version | Directory |
+|---------|-----------|
+| 5.13.0 to 5.13.2 | `C:\ProgramData\Genetec Security Center\PluginInstallations\Plugins\` |
+| 5.13.3 and later | `C:\Program Files (x86)\Common Files\Genetec System\PluginInstallations\Plugins\` |
+
+**Note:** The location can be customized in `GeneralSettings.gconfig` using the `<PluginInstallation>` setting.
 
 ### File Naming Requirements
 
@@ -225,36 +230,60 @@ If this setting is not enabled, any local dependencies will not be resolved, and
 
 To completely uninstall a plugin or workspace module from Security Center, you must remove all registration artifacts and the plugin binaries.
 
-* Delete the corresponding XML file from
-  `C:\ProgramData\Genetec Security Center\PluginInstallations\Plugins\`
-* Delete any related registry entry under
-  `HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins`
-  and
-  `HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Genetec\Security Center\Plugins`
-* Remove the plugin DLLs from any referenced location
+**Important:** The removal behavior depends on the Security Center version and which artifacts exist.
 
-If you remove only the XML file or only the registry entry, Security Center may recreate the registration from the remaining artifact the next time it starts. For a complete uninstall, always remove both the XML file and the registry entry, as well as the DLLs.
+### Security Center 5.13+ Behavior
+
+* **XML files take precedence** - if an XML file exists, the plugin will load regardless of registry state
+* **Automatic recreation** - if you delete only an XML file but leave the registry entry, the XML file will be automatically recreated when Security Center starts
+* **Bidirectional sync** - deleting an XML file will also delete the corresponding registry entry to prevent recreation
+
+### Complete Removal Steps
+
+1. **Delete the XML file** from the appropriate directory:
+   * 5.13.0 to 5.13.2: `C:\ProgramData\Genetec Security Center\PluginInstallations\Plugins\`
+   * 5.13.3+: `C:\Program Files (x86)\Common Files\Genetec System\PluginInstallations\Plugins\`
+
+2. **Delete registry entries** from both locations:
+   * `HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins`
+   * `HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Genetec\Security Center\Plugins`
+
+3. **Remove the plugin DLLs** from all referenced locations
+
+**Note:** If you remove only the registry entry but leave the XML file, the plugin will continue to load. For complete uninstall, always remove both the XML file and registry entries, as well as the DLLs.
 
 ## Deployment Automation
 
-When deploying plugins or workspace modules across different Security Center versions, support both XML and registry-based registration to maximize compatibility.
+### Recommended Deployment Strategy (5.13+)
 
-* For Security Center 5.13 and later, create the XML registration file in
-  `C:\ProgramData\Genetec Security Center\PluginInstallations\Plugins\`
-* For earlier versions, create the appropriate registry key under:
+For maximum compatibility and reliability, deploy **both** registration methods simultaneously:
 
-  * `HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins`
-  * `HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Genetec\Security Center\Plugins` (for 32-bit compatibility)
+1. **Create XML configuration files** in the appropriate directory:
+   * 5.13.0 to 5.13.2: `C:\ProgramData\Genetec Security Center\PluginInstallations\Plugins\`
+   * 5.13.3+: `C:\Program Files (x86)\Common Files\Genetec System\PluginInstallations\Plugins\`
 
-Automated deployment scripts should:
+2. **Create registry entries** for backward compatibility and automatic migration:
+   * `HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins`
+   * `HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Genetec\Security Center\Plugins`
 
-* Write or update the XML registration file for version 5.13 and later.
-* Write or update the registry key(s) for earlier versions at the locations above
-* Deploy the plugin DLL(s) to the required locations
-* For .NET 8 plugins:
-  * Include the `NetCore = True` setting in both XML and registry configurations
-  * Deploy separate .NET 8 server assemblies and .NET Framework 4.8.1 client assemblies
-  * Ensure Security Center 5.12.2+ is available before attempting .NET 8 plugin deployment
+3. **Deploy plugin DLLs** to their target locations
+
+**Why deploy both methods?**
+- XML files provide the primary registration for 5.13+
+- Registry entries ensure compatibility with older versions and serve as a backup
+- If XML files are deleted, they will be automatically recreated from registry entries
+- Deployment scripts don't need version detection logic
+
+### Legacy Deployment (Pre-5.13)
+
+For Security Center versions before 5.13, only registry-based registration is supported.
+
+### .NET 8 Plugin Deployment Considerations
+
+For .NET 8 plugins (Security Center 5.12.2+):
+* Include the `NetCore = True` setting in both XML and registry configurations
+* Deploy separate .NET 8 server assemblies and .NET Framework 4.8.1 client assemblies
+* Ensure Security Center 5.12.2+ is available before attempting .NET 8 plugin deployment
 
 ### Troubleshooting Plugin Loading Issues
 
@@ -304,10 +333,13 @@ Yes. It is valid to use the same DLL path in both the `<ServerModule>` and `<Cli
 If your DLL depends on other assemblies located in the same folder, and you do not include the `<AddFoldersToAssemblyProbe>` element or set it to `false`, the platform will not resolve those dependencies. It will attempt to resolve assemblies only from the base application directory and the Global Assembly Cache (GAC). If the required dependencies are not found in these locations, the plugin or module will not load. The failure is silent. Security Center does not display an error or warning in the user interface.
 
 **Can I still use the Windows Registry to register plugins in version 5.13 or later?**
-Only if the `.Plugin.xml` file does not exist. If no XML file is found in the expected folder, Security Center will fall back to the legacy registry method. Once a `.Plugin.xml` file is detected, the registry is completely ignored for that plugin. Changes to the registry will have no effect. Security Center does not merge information from both sources. It uses one or the other, depending on which is present.
+Yes! Registry entries are fully supported for backward compatibility. When Security Center starts, it automatically migrates existing registry entries to XML files. The registry is also monitored during runtime - if you create a new registry entry while Security Center is running, a corresponding XML file will be created automatically. However, once an XML file exists, it takes precedence and registry changes are ignored.
 
 **What happens if I create both a registry entry and an XML file for the same plugin?**
-The XML file takes precedence. Security Center will ignore the registry key entirely if a valid `.Plugin.xml` file exists in the plugin installations folder. This applies even if the registry key contains correct paths and values. You cannot override or extend an XML configuration using the registry. Only one method is active, and XML overrides the registry.
+The XML file takes precedence. Security Center will ignore the registry key entirely if a valid `.Plugin.xml` file exists. However, if you delete the XML file, it will be automatically recreated from the registry entry when Security Center starts (if the registry entry still exists).
+
+**How does the automatic migration from registry to XML work?**
+When Security Center starts, it scans both registry locations (`HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins` and `HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Genetec\Security Center\Plugins`) and creates XML files for any registry entries that don't already have corresponding XML files. The registry is also monitored during runtime, so new registry entries will trigger automatic XML file creation.
 
 **Can I use a custom assembly resolver instead of AddFoldersToAssemblyProbe?**
 Yes. Plugins may use a static assembly resolver to load dependencies manually. However, you must ensure the resolver is registered before any plugin logic executes.
