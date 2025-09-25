@@ -17,8 +17,6 @@ The location of registration files has changed across Security Center versions:
 | 5.13.0 to 5.13.2 | `C:\ProgramData\Genetec Security Center\PluginInstallations\Plugins\` |
 | 5.13.3 and later | `C:\Program Files (x86)\Common Files\Genetec System\PluginInstallations\Plugins\` |
 
-**Note:** The location can be customized in `GeneralSettings.gconfig` using the `<PluginInstallation>` setting.
-
 ### File Naming Requirements
 
 * Each file must end with `.Plugin.xml`.
