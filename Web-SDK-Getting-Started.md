@@ -39,9 +39,9 @@ Click the **Properties** tab to configure what the external developers need to k
 
 - **Port + Base URI:** These two parameters are used to determine the address of the web service.
 
-- **Streaming port:** Port used to stream the events. You can configure which events to listen to.
+- **Streaming port:** Port used to stream the events.
 
-- **Use SSL connection:** Turn this option on (default=off) to use SSL encryption for communications with the web service. If you use SSL encryption, the web service address uses HTTPS instead of HTTP.
+- **Use SSL connection:** Turn this option on to use TLS encryption for communications with the web service. If you use SSL encryption, the web service address uses HTTPS instead of HTTP. The Web SDK server supports TLS 1.0, 1.1, 1.2, and 1.3
 
 
 #### Resources tab
@@ -63,8 +63,6 @@ Active directory users cannot log on to the Web SDK.
 An SDK certificate is required by client applications to connect to Security Center. The certificate must be included in the Security Center license.
 
 Basic authentication does not provide confidentiality protection for transmitted credentials, as they are only encoded with Base64 in transit and not encrypted or hashed. Hence, it's highly recommended that you use HTTPS for confidentiality.
-
-Note: The Web SDK server supports TLS 1.0, 1.1, 1.2, and 1.3
 
 ## Accept header
 
