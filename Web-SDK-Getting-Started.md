@@ -89,7 +89,6 @@ The web SDK supports the following MIME
 | Status code | Description |
 | --- | --- |
 | 200 (OK) | Successful call to an API method. Even if the method itself experiences an error and returns a message, the HTTP status is still "200 OK". The HTTP transaction between the client and server was completed. |
-| 206 (Partial Content) | A report query generated too many records. |
 | 401 Unauthorized          | The request lacks valid authentication credentials. The client must authenticate to access the resource. |
 | 403 Forbidden             | The client is authenticated but does not have permission to access the requested resource. |
 | 500 Internal Server Error | The server encountered an unexpected condition that prevented it from fulfilling the request. |
