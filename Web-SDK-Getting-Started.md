@@ -110,7 +110,7 @@ The Web SDK is not rate-limiting.
 
 The Security Center Web SDK provides multiple endpoint categories for different operations. This reference shows all available endpoints organized by functional area.
 
-### Entity Operations
+### Entity Endpoints
 
 | Endpoint              | Method   | Purpose                                  |
 | --------------------- | -------- | ---------------------------------------- |
@@ -120,7 +120,7 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/entity?q={query}`   | GET/POST | Read, create, update and execute actions |
 | `/entity/{id}`        | DELETE   | Delete entity                            |
 
-### Event Operations
+### Events Endpoints
 
 | Endpoint                                                        | Method | Purpose                         |
 | --------------------------------------------------------------- | ------ | ------------------------------- |
@@ -133,14 +133,14 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/events/RaiseCustomEvent/{customEventId}/{entityId}/{message}` | POST   | Raise custom event              |
 | `/events/alarmMonitoring/{onOrOff}`                             | POST   | Toggle alarm monitoring         |
 
-### Alarm Operations
+### Alarm Endpoints
 
 | Endpoint           | Method | Purpose                                   |
 | ------------------ | ------ | ----------------------------------------- |
 | `/alarm?q={query}` | GET    | Trigger alarms, acknowledge, check status |
 | `/activealarms`    | GET    | Get list of active alarms                 |
 
-### Report Operations
+### Report Endpoints
 
 | Endpoint                         | Method | Purpose                      |
 | -------------------------------- | ------ | ---------------------------- |
@@ -156,20 +156,20 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/tasks/public/execute/{taskType}/{taskName}`  | POST   | Execute public saved task  |
 | `/tasks/private/execute/{taskType}/{taskName}` | POST   | Execute private saved task |
 
-### Action Operations
+### Action Endpoints
 
 | Endpoint            | Method | Purpose                           |
 | ------------------- | ------ | --------------------------------- |
 | `/action?q={query}` | POST   | Execute action manager operations |
 
-### Macro Operations
+### Macro Endpoints
 
 | Endpoint               | Method | Purpose                          |
 | ---------------------- | ------ | -------------------------------- |
 | `/activemacros`        | GET    | Get running macros list          |
 | `/activemacrosdetails` | GET    | Get detailed running macros info |
 
-### Incident Operations
+### Incident Endpoints
 
 | Endpoint                   | Method | Purpose               |
 | -------------------------- | ------ | --------------------- |
@@ -177,7 +177,7 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/incident?q={query}`      | GET    | Read incidents        |
 | `/incident/{incidentGuid}` | GET    | Get specific incident |
 
-### Custom Field Operations
+### Custom Field Endpoints
 
 | Endpoint                                                                        | Method | Purpose                       |
 | ------------------------------------------------------------------------------- | ------ | ----------------------------- |
@@ -197,7 +197,7 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/creationpartition/{partitionIds}` | POST   | Set default creation partitions |
 | `/ignoreremoteexception/{state}`    | POST   | Configure exception handling    |
 
-### CustomEntityType Operations
+### CustomEntityType Endpoints
 
 | Endpoint                                           | Method | Purpose                         |
 | -------------------------------------------------- | ------ | ------------------------------- |
@@ -205,7 +205,7 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/customEntityType/{customEntityTypeDescriptorId}` | GET    | Get specific custom entity type |
 | `/customEntityType/{customEntityTypeDescriptorId}` | DELETE | Delete custom entity type       |
 
-### Custom Card Format Operations
+### Custom Card Format Endpoints
 
 | Endpoint                                         | Method | Purpose                             |
 | ------------------------------------------------ | ------ | ----------------------------------- |
@@ -224,7 +224,7 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/customCardFormats/exportByFormatId/{formatId}` | POST   | Export card format XML by format ID |
 | `/customCardFormats/exportById/{id}`             | POST   | Export card format XML by ID        |
 
-### License Usage Operations
+### License Usage Endpoints
 
 | Endpoint                   | Method | Purpose                         |
 | -------------------------- | ------ | ------------------------------- |
