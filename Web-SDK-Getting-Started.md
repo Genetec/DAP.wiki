@@ -63,7 +63,7 @@ Click the **Resources** tab to configure the servers assigned to this role.
 
 It is important to understand the limits of this mechanism. Failover does not provide automatic load balancing or request redirection. If the role fails over, client applications must reconnect to the new active server. Security Center does not distribute incoming Web SDK requests across multiple servers in parallel.
 
-For scalability, you can create multiple Web-based SDK roles in the same system. Each role can be hosted on different servers and use different port numbers. This approach lets you handle higher volumes of API requests by spreading them across roles, but each role remains independent. Developers must connect their applications to the correct role and port.
+For scalability, you can create multiple Web-based SDK roles in the same system. Each role can be hosted on different servers and use different port numbers. This approach lets you handle higher volumes of API requests by spreading them across roles, but each role remains independent. Client application must connect to the correct role and port.
 
 **Best practices:** Use failover when you want resilience in case of a server outage. Use multiple Web-based SDK roles when you need scalability to handle a higher volume of requests. Do not expect Security Center to balance requests automatically across servers; applications must be directed to the correct role and port.
 
@@ -205,11 +205,24 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/customEntityType/{customEntityTypeDescriptorId}` | GET    | Get specific custom entity type |
 | `/customEntityType/{customEntityTypeDescriptorId}` | DELETE | Delete custom entity type       |
 
-### Custom card format Operations
+### Custom Card Format Operations
 
-| Endpoint               | Method  | Purpose                    |
-| ---------------------- | ------- | -------------------------- |
-| `/customCardFormats/*` | Various | Manage custom card formats |
+| Endpoint                                         | Method | Purpose                             |
+| ------------------------------------------------ | ------ | ----------------------------------- |
+| `/customCardFormats/all`                         | GET    | Get all custom card formats         |
+| `/customCardFormats/getByName/{name}`            | GET    | Get card format by name             |
+| `/customCardFormats/getByFormatId/{formatId}`    | GET    | Get card format by format ID        |
+| `/customCardFormats/getById/{id}`                | GET    | Get card format by ID               |
+| `/customCardFormats/add`                         | POST   | Create new custom card format       |
+| `/customCardFormats/updateByName/{name}`         | PUT    | Update card format by name          |
+| `/customCardFormats/updateByFormatId/{formatId}` | PUT    | Update card format by format ID     |
+| `/customCardFormats/updateById/{id}`             | PUT    | Update card format by ID            |
+| `/customCardFormats/deleteByName/{name}`         | DELETE | Delete card format by name          |
+| `/customCardFormats/deleteByFormatId/{formatId}` | DELETE | Delete card format by format ID     |
+| `/customCardFormats/deleteById/{id}`             | DELETE | Delete card format by ID            |
+| `/customCardFormats/exportByName/{name}`         | POST   | Export card format XML by name      |
+| `/customCardFormats/exportByFormatId/{formatId}` | POST   | Export card format XML by format ID |
+| `/customCardFormats/exportById/{id}`             | POST   | Export card format XML by ID        |
 
 ### License Usage Operations
 
