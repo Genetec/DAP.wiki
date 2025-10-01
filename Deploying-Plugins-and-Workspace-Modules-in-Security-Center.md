@@ -207,7 +207,7 @@ Starting with Security Center SDK 5.12.2, plugins can be built targeting .NET 8 
 The term `Client` in .NET 8 plugin architecture refers to the **Config Tool being the client application** that lists server-side plugins. This assembly:
 
 * **Purpose**: Enables plugin discovery of plugins built for .NET 8
-* **Contains**: Plugin and PluginDescriptor class with "empty" implementation.
+* **Contains**: Plugin (with "empty" implementation) and PluginDescriptor class
 * **Framework**: Must target .NET Framework 4.8.1
 * **Not a ClientModule**: Despite the name, this assembly should not contain a custom Workspace Module class
 * **Discovery Only**: Security Center uses this assembly to enumerate available plugin types without instantiating them
@@ -301,7 +301,7 @@ If you're using Security Center 5.13 or later, you don't need to worry about cho
 ### For Legacy Systems (Pre-5.13)
 
 **Required approach:** Registry only
-- Only Windows Registry method is supported
+- Only the Windows Registry method is supported
 - Administrative access required for registry modification
 
 ## Configuration Options
@@ -361,20 +361,19 @@ The `NetCore` flag is only needed for .NET 8 plugins (Security Center 5.12.2+):
 ### Common Issues and Solutions
 
 **Plugin not appearing in Config Tool:**
-- Check that `ServerModule` path points to valid DLL
+- Check that `ServerModule` path points to a valid DLL
 - Verify plugin class has `[PluginProperty]` attribute
-- Ensure plugin class has public parameterless constructor
+- Ensure plugin class has a public parameterless constructor
 - Check that `Enabled` is set to `"True"`
 
 **Workspace module not loading:**
-- Verify `ClientModule` path points to valid DLL
+- Verify `ClientModule` path points to a valid DLL
 - Check **Installed Components** list in About dialog
-- Ensure DLL is built for correct .NET Framework version
 
 **Dependencies not loading:**
 - Set `AddFoldersToAssemblyProbe` to `True`
-- Verify all dependency DLLs are in same folder as main DLL
-- Consider using custom assembly resolver for complex scenarios
+- Verify all dependency DLLs are in the same folder as the main DLL
+- Consider using a custom assembly resolver for complex scenarios
 
 **Silent failures:**
 - Enable logging for troubleshooting:
@@ -419,7 +418,7 @@ No. Security Center continuously monitors the XML folder and automatically detec
 No. Always use full absolute paths for both `ServerModule` and `ClientModule`. Relative paths will not be resolved.
 
 **What happens if a DLL path is invalid?**
-The system silently skips loading that component. Server and client components load independently - if one fails, the other can still succeed.
+The system silently skips loading that component. Server and client components load independently; if one fails, the other can still succeed.
 
 **What's the difference between ClientModule and Client assembly in .NET 8 plugins?**
 For .NET 8 plugins, `ClientModule` in configuration points to the Client assembly (not a traditional workspace module). This assembly is built for .NET Framework 4.8.1 and contains only plugin descriptors for Config Tool discovery. It doesn't run client-side functionality like workspace modules do.
@@ -429,9 +428,6 @@ Yes, for .NET Framework plugins. Use the same DLL path for both `ServerModule` a
 
 **How does registry migration work in 5.13+?**
 When Security Center starts, it automatically scans registry locations and creates XML files for any entries that don't have corresponding XML files. The registry is also monitored during runtime for new entries.
-
-**Can I customize the XML file location?**
-Yes, through the `<PluginInstallation>` setting in `GeneralSettings.gconfig`. However, using the default locations is recommended for compatibility.
 
 **What's the difference between .NET 8 and .NET Framework plugins?**
 .NET 8 plugins offer better performance and modern language features but require a split architecture (server in .NET 8, client assembly in .NET Framework 4.8.1) because Config Tool and Security Desk can't load .NET 8 assemblies. The client assembly is used solely for plugin discovery by Config Tool.
