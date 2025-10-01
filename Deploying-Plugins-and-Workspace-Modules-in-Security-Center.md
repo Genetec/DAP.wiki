@@ -7,12 +7,11 @@ This guide describes how to deploy plugins (custom roles) and workspace modules 
 For Security Center to load your custom plugin or workspace module, it needs to know:
 - Where to find the DLL files
 - Whether it's a server-side plugin, client-side workspace module, or both
-- Any special loading requirements (like dependency resolution)
 
-This information is called "registration" and Security Center supports two methods:
+Security Center supports two registration methods:
 
-1. **Windows Registry** (all versions, including 5.13+)
-2. **XML Configuration Files** (5.13+ only, but recommended)
+1. **Windows Registry** (5.12 and earlier, but also supported in 5.13+ for backward compatibility)
+2. **XML Configuration Files** (5.13+ only)
 
 ### Plugin vs Workspace Module
 
@@ -22,20 +21,18 @@ Before diving into registration methods, it's important to understand what you'r
 - Custom server-side role that performs background tasks, integrations, or logic execution
 - Requires a `ServerModule` DLL
 - Optionally includes a `ClientModule` DLL for configuration in Config Tool
-- Examples: Card synchronization, custom reporting, device integration
 
 **Workspace Module (Client-side):**
 - Purely client-side extension with no backend logic
 - Runs only inside Security Desk or Config Tool
-- Requires only a `ClientModule` DLL
-- Examples: Custom UI panels, specialized viewers
+- Requires a `ClientModule` DLL
 
 **Combined Plugin:**
 - Single DLL that contains both server and client logic
 - Uses the same DLL path for both `ServerModule` and `ClientModule`
 - Simplifies deployment but requires the DLL to contain both types of logic
 
-## Method 1: Windows Registry Registration (All Versions)
+## Method 1: Windows Registry Registration (5.12 and older versions, 5.13+ with automatic migration to XML configuration file)
 
 The Windows Registry method has been the standard approach since the beginning and **continues to work in all Security Center versions, including 5.13+**.
 
@@ -62,6 +59,7 @@ Each plugin gets its own subkey under these locations.
 | `Enabled` | `REG_SZ` | Yes | Must be `"True"` to enable loading |
 | `ServerModule` | `REG_SZ` | For plugins | Full absolute path to the server DLL |
 | `ClientModule` | `REG_SZ` | For workspace modules | Full absolute path to the client DLL |
+| `Client` | `REG_SZ` | For .NET 8 plugins | Full absolute path to the .NET Framework Client assembly for plugin discovery |
 | `AddFoldersToAssemblyProbe` | `REG_SZ` or `REG_DWORD` | Optional | Set to `"True"` if DLL has dependencies in same folder |
 | `NetCore` | `REG_SZ` or `REG_DWORD` | Optional | Set to `"True"` for .NET 8 plugins (5.12.2+) |
 
@@ -98,14 +96,14 @@ ClientModule = C:\Program Files\Genetec\Plugins\MyPlugin\MyPlugin.dll
 AddFoldersToAssemblyProbe = True
 ```
 
-**Modern .NET 8 Plugin:**
+**Modern .NET 8 Plugin:** (5.12.2+ only)
 ```
 Key: HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\MyModernPlugin
 
 Values:
 Enabled = True
 ServerModule = C:\Program Files\Genetec\Plugins\MyPlugin\MyPlugin.Server.dll
-ClientModule = C:\Program Files\Genetec\Plugins\MyPlugin\MyPlugin.Client.dll
+Client = C:\Program Files\Genetec\Plugins\MyPlugin\MyPlugin.Client.dll
 NetCore = True
 AddFoldersToAssemblyProbe = True
 ```
@@ -115,7 +113,6 @@ AddFoldersToAssemblyProbe = True
 Starting with Security Center 5.13, you can register plugins using XML configuration files instead of the Windows Registry. This method offers several advantages:
 
 - **No administrative access required** for registry modification
-- **Better security** - reduces elevation of privilege risks
 - **Cross-platform compatibility** - works on Linux systems
 - **File monitoring** - Security Center automatically detects changes
 
@@ -127,8 +124,6 @@ The directory location depends on your Security Center version:
 |---------|-----------|
 | 5.13.0 to 5.13.2 | `C:\ProgramData\Genetec Security Center\PluginInstallations\Plugins\` |
 | 5.13.3 and later | `C:\Program Files (x86)\Common Files\Genetec System\PluginInstallations\Plugins\` |
-
-**Note:** The location can be customized in `GeneralSettings.gconfig` using the `<PluginInstallation>` setting.
 
 ### XML File Naming
 
@@ -147,6 +142,7 @@ All plugins and workspace modules use the same XML structure:
     <Item Key="Enabled" Value="True" />
     <Item Key="ServerModule" Value="C:\Path\To\Server.dll" />
     <Item Key="ClientModule" Value="C:\Path\To\Client.dll" />
+    <Item Key="Client" Value="C:\Path\To\ClientAssembly.dll" />
     <Item Key="AddFoldersToAssemblyProbe" Value="True" />
     <Item Key="NetCore" Value="True" />
   </Configuration>
@@ -201,44 +197,29 @@ Starting with Security Center SDK 5.12.2, plugins can be built targeting .NET 8 
 .NET 8 plugins require a split architecture because **client applications do not support .NET 8**:
 
 * **Server Module**: Built for .NET 8 and runs in the GenetecPlugin.exe process
-* **Client Assembly**: **Must be built for .NET Framework 4.8.1** - used for plugin discovery by Config Tool
+* **Client Module**: Must be built for .NET Framework 4.8.1 and run inside Config Tool and Security Desk applications
 * **Common Assembly**: Multi-targets both frameworks for shared code and interfaces
 
-**Important**: Config Tool and Security Desk continue to run on .NET Framework 4.8.1 and **cannot load .NET 8 assemblies**. This is why .NET 8 plugins require separate client assemblies built for .NET Framework, even when using modern .NET 8 server-side functionality.
+**Important**: Config Tool continue to run on .NET Framework 4.8.1 and **cannot load .NET 8 assemblies**. This is why .NET 8 plugins require separate `Client` assemblies built for .NET Framework, even when using .NET 8.
 
 ### Understanding the "Client" Assembly Concept
 
-The term "Client" in .NET 8 plugin architecture refers to the **Config Tool being the client application** that discovers and lists server-side plugins. This assembly:
+The term `Client` in .NET 8 plugin architecture refers to the **Config Tool being the client application** that lists server-side plugins. This assembly:
 
-* **Purpose**: Enables safe plugin discovery without loading .NET 8 dependencies
-* **Contains**: Plugin descriptors, metadata, and discovery information only
-* **Framework**: Must target .NET Framework 4.8.1 (Config Tool's framework)
-* **Not a ClientModule**: Despite the name, this is not a traditional workspace module
-* **Discovery Only**: Config Tool uses this assembly to enumerate available plugin types without instantiating them
+* **Purpose**: Enables plugin discovery of plugins built for .NET 8
+* **Contains**: Plugin and PluginDescriptor class with "empty" implementation.
+* **Framework**: Must target .NET Framework 4.8.1
+* **Not a ClientModule**: Despite the name, this assembly should not contain a custom Workspace Module class
+* **Discovery Only**: Security Center uses this assembly to enumerate available plugin types without instantiating them
 
-**Key Point**: The "Client" assembly exists solely for Config Tool (the client) to safely discover .NET 8 server plugins without attempting to load .NET 8 runtime dependencies.
+**Key Point**: The "Client" assembly exists solely for discovering .NET 8 server plugins.
 
 ### Client Assembly Implementation Requirements
 
-For .NET 8 plugins, the Client assembly must contain:
+For .NET 8 plugins, the `Client` assembly must contain:
 
 1. **Plugin Descriptor Class**: The class with `[PluginProperty]` attribute for plugin discovery
-2. **Database Support Interface**: If your plugin supports database operations, the Client assembly **must implement `IPluginDatabaseSupport`** (even with empty methods) for Config Tool to recognize database capabilities
-3. **Minimal Dependencies**: Only essential references needed for discovery - avoid heavy dependencies
-
-**Database Support Example:**
-```csharp
-[PluginProperty(typeof(MyPluginDescriptor))]
-public class MyPlugin : Plugin, IPluginDatabaseSupport
-{
-    // Empty implementation for discovery purposes
-    public void CreateDatabase() { }
-    public void UpgradeDatabase(Version from, Version to) { }
-    // Other required interface methods...
-}
-```
-
-**Important**: Even if database methods are empty in the Client assembly, they must be present for Config Tool to properly discover the plugin's database support capabilities.
+2. **Database Support Interface**: If your plugin supports database operations, the Client assembly **must implement `IPluginDatabaseSupport`** (even with empty methods) for Security Center to recognize database capabilities
 
 ### .NET 8 Configuration
 
@@ -249,7 +230,7 @@ public class MyPlugin : Plugin, IPluginDatabaseSupport
   <Configuration>
     <Item Key="Enabled" Value="True" />
     <Item Key="ServerModule" Value="C:\Program Files\Genetec\Plugins\MyPlugin\MyPlugin.Server.dll" />
-    <Item Key="ClientModule" Value="C:\Program Files\Genetec\Plugins\MyPlugin\MyPlugin.Client.dll" />
+    <Item Key="Client" Value="C:\Program Files\Genetec\Plugins\MyPlugin\MyPlugin.Client.dll" />
     <Item Key="NetCore" Value="True" />
     <Item Key="AddFoldersToAssemblyProbe" Value="True" />
   </Configuration>
@@ -265,14 +246,14 @@ Key: HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\MyNetCorePlugin
 Values:
 Enabled = True
 ServerModule = C:\Program Files\Genetec\Plugins\MyPlugin\MyPlugin.Server.dll
-ClientModule = C:\Program Files\Genetec\Plugins\MyPlugin\MyPlugin.Client.dll
+Client = C:\Program Files\Genetec\Plugins\MyPlugin\MyPlugin.Client.dll
 NetCore = True
 AddFoldersToAssemblyProbe = True
 ```
 
 **Configuration Key Clarification:**
 - `ServerModule`: Points to the .NET 8 plugin DLL that runs in GenetecPlugin.exe
-- `ClientModule`: Points to the .NET Framework 4.8.1 assembly used for discovery by Config Tool (not a traditional client module)
+- `Client`: Points to the .NET Framework 4.8.1 assembly used for discovery by Config Tool (not a traditional client module)
 
 ## Registry to XML Migration (5.13+ Automatic Behavior)
 
