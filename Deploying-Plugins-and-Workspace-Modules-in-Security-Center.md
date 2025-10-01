@@ -402,9 +402,9 @@ To completely uninstall a plugin or workspace module:
 ### Important Removal Notes
 
 **For 5.13+ systems:**
-- XML files take precedence - plugin will continue loading if only registry is deleted
+- XML files take precedence - plugin will continue loading if only the registry is deleted
 - Deleting XML files also deletes corresponding registry entries automatically
-- If you delete only XML file but leave registry entry, XML file will be recreated on startup
+- If you delete only the XML file while Security Center is offline, but leave the registry entry, the XML file will be recreated on startup
 
 **For pre-5.13 systems:**
 - Only need to delete registry entries and DLLs
