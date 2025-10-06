@@ -336,7 +336,7 @@ For advanced scenarios, you can use a two-step approach to first get entity GUID
 ```csharp
 var guidQuery = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
 guidQuery.EntityTypeFilter.Add(EntityType.Camera);
-guidQuery.Name = "Lobby*"; // Only cameras with names starting with "Lobby"
+guidQuery.Name = "Lobby"; // Only cameras whose names contain "Lobby"
 guidQuery.GuidsOnly = true; // Only return GUIDs, don't load into cache
 
 var guidResults = await Task.Factory.FromAsync(guidQuery.BeginQuery, guidQuery.EndQuery, null);
