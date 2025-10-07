@@ -9,7 +9,7 @@ rtsp://<username>:<password>@<authority>:<port>/<cameraId>/<stream>?<parameters>
 ```
 
 * **username:** (Optional) Security Center user credential.
-* **password:** (Optional) Password for the username. For RTSP connections, the Media Gateway role must be configured with explicit passwords for Security Center users.
+* **password:** (Optional) Password for the username. For RTSP connections, the Media Gateway role can be configured with explicit passwords for Security Center users.
 * **authority:** The Media Gateway server IP address or hostname.
 * **port:** The port number configured for the Media Gateway (default: 654).
 * **cameraId:** The GUID (Global Unique Identifier) of the camera.
@@ -247,7 +247,7 @@ Transcoding requires significant computational resources. For third-party RTSP c
 
 #### 7. **What happens if the third-party client does not support the codec provided by the Media Gateway?**
 
-If the client cannot decode the codec, video will not play. To resolve this:
+If the client cannot decode the codec, the video will not play. To resolve this:
 
-* Ensure the client supports the codec (e.g., H.264, H.265, MJPEG).
+* Ensure the client supports the codec (e.g., H.264, H.265, MPEG-4, MJPEG).
 * Reconfigure the camera or Security Center stream to a codec the client can decode.
