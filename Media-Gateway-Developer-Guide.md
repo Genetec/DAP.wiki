@@ -1,3 +1,5 @@
+The Media Gateway Role is a core component of Security Center that exposes live and playback video streams to external applications using standard RTSP URLs. It acts as a bridge between Security Center’s video management and third-party systems, enabling secure, scalable, and standards-based video access.
+
 ### **How to Access RTSP Video Streams**
 
 The URI format used for accessing live or playback streams via the Media Gateway is structured as follows:
