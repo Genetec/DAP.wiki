@@ -25,54 +25,6 @@ The Media Gateway requires a valid Security Center license with the **"Number of
 
 ---
 
-## **Load Balancing**
-
-The Media Gateway is able to load balance the stream requests through its different agents. For this to work, you need to assign two or more servers to the Media Gateway Role under the Resources tab.
-
-### **How Load Balancing Works**
-
-Load balancing is **automatic and round-robin based**, not based on CPU or bandwidth utilization. Each new connection is assigned to the next Agent in rotation.
-
-**Redirection is transparent to most RTSP clients.** The Media Gateway handles the distribution of connections across Agents without requiring special client-side implementation.
-
-**Example:**
-- If you have 2 servers and 30 live connections, each server will typically handle 15 sessions.
-- For playback, each session is assigned in round-robin fashion.
-
-### **Failover Behavior**
-
-When an Agent/server fails:
-
-1. The Media Gateway Role will stop redirecting new connections to the failed Agent.
-2. Existing streams on the failed Agent are interrupted; clients must reconnect.
-3. Reconnecting clients will be automatically redirected to a healthy Agent.
-4. When the failed Agent/server comes back online, it is automatically reintegrated into the load balancing pool for new connections.
-
-### **Bypassing Load Balancing**
-
-For applications that need to connect to a specific Media Gateway Agent (for example, to maintain session affinity or for testing purposes), you can bypass load balancing in two ways:
-
-1. **Add URL Parameter:**
-   Add `?redirected=true` to the RTSP URL to prevent the connection from being redirected.
-
-   ```
-   rtsp://<authority>/<cameraId>/live?redirected=true
-   ```
-
-2. **Disable Load Balancing System-Wide:**
-   Create or edit the `MediaGateway.gconfig` file and add:
-
-   ```xml
-   <?xml version="1.0" encoding="utf-8"?>
-   <configuration>
-     <MediaGateway DisableLoadBalancing="true" />
-   </configuration>
-   ```
-
-   After modifying the configuration, restart the Media Gateway Role from the Config Tool.
-
----
-
 ### **How to Access RTSP Video Streams**
 
 The URI format used for accessing live or playback streams via the Media Gateway is structured as follows:
@@ -325,6 +277,54 @@ RTSPS provides secure, encrypted RTSP connections using TLS.
 * **Protocol:** Use `rtsps://` instead of `rtsp://` in the connection URI.
 
 **Important:** The Media Gateway can operate in either RTSP or RTSPS mode, but not both simultaneously. If you need to support both protocols, you must create two separate Media Gateway Role instances.
+
+---
+
+## **Load Balancing**
+
+The Media Gateway is able to load balance the stream requests through its different agents. For this to work, you need to assign two or more servers to the Media Gateway Role under the Resources tab.
+
+### **How Load Balancing Works**
+
+Load balancing is **automatic and round-robin based**, not based on CPU or bandwidth utilization. Each new connection is assigned to the next Agent in rotation.
+
+**Redirection is transparent to most RTSP clients.** The Media Gateway handles the distribution of connections across Agents without requiring special client-side implementation.
+
+**Example:**
+- If you have 2 servers and 30 live connections, each server will typically handle 15 sessions.
+- For playback, each session is assigned in round-robin fashion.
+
+### **Failover Behavior**
+
+When an Agent/server fails:
+
+1. The Media Gateway Role will stop redirecting new connections to the failed Agent.
+2. Existing streams on the failed Agent are interrupted; clients must reconnect.
+3. Reconnecting clients will be automatically redirected to a healthy Agent.
+4. When the failed Agent/server comes back online, it is automatically reintegrated into the load balancing pool for new connections.
+
+### **Bypassing Load Balancing**
+
+For applications that need to connect to a specific Media Gateway Agent (for example, to maintain session affinity or for testing purposes), you can bypass load balancing in two ways:
+
+1. **Add URL Parameter:**
+   Add `?redirected=true` to the RTSP URL to prevent the connection from being redirected.
+
+   ```
+   rtsp://<authority>/<cameraId>/live?redirected=true
+   ```
+
+2. **Disable Load Balancing System-Wide:**
+   Create or edit the `MediaGateway.gconfig` file and add:
+
+   ```xml
+   <?xml version="1.0" encoding="utf-8"?>
+   <configuration>
+     <MediaGateway DisableLoadBalancing="true" />
+   </configuration>
+   ```
+
+   After modifying the configuration, restart the Media Gateway Role from the Config Tool.
 
 ---
 
