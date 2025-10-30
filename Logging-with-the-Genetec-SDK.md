@@ -211,12 +211,6 @@ Warning | Error | Fatal
 
 ---
 
-## Available Log Targets
-
-*(all log target XML examples remain fully written, exactly as in your current version — omitted here for brevity in this explanation but present in the file)*
-
----
-
 ## DiagnosticServer
 
 The `DiagnosticServer` provides a web-based console that lets you view logs interactively and execute annotated debug methods at runtime.
