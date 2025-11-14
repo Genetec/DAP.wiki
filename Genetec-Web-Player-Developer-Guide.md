@@ -30,13 +30,63 @@ This guide provides detailed instructions for integrating the GWP into your appl
     -   Ensure the Media Gateway and GWP library versions are compatible.
 2.  **Authentication:**
     
-    -   Security Center user credentials or pre-generated tokens.
+    -   Security Center user credentials.
 3.  **Environment Requirements:**
     
     -   Supported Browsers: Chrome, Firefox, Edge, Safari, Internet Explorer 11.
-    -   Node.js.
 4.  **Camera GUIDs:** Unique identifiers for the cameras you wish to stream.
     
+
+----------
+
+## Security Center Privileges
+
+To use the Genetec Web Player, users must have the appropriate Security Center privileges configured.
+
+**Important:** A local user account with the necessary privileges listed below will work. The user must also have access rights to the partition where the camera is located.
+
+### Required Privileges
+
+These privileges are required for all GWP applications:
+
+#### Application Privileges
+
+-   **Log on using the SDK:** Allows the user to run SDK applications and authenticate with the Media Gateway.
+
+#### Administrative Privileges - Physical Entities
+
+-   **View camera properties:** Allows the user to view camera configurations.
+
+#### Web App Privileges
+
+-   **Live hit monitoring:** Allows the user to open the Live hit monitoring task in the Web App.
+
+### Optional Privileges (Feature-Specific)
+
+These privileges are only required if your application uses the corresponding features:
+
+#### Action Privileges - Cameras
+
+-   **View live video:** Required to view live video streams from cameras (when using `playLive()`).
+-   **View playback:** Required to view recorded/playback video from cameras (when using `seek()` or playback features).
+
+#### PTZ Motor Privileges (under View live video)
+
+For PTZ camera control functionality, the following table maps GWP PTZ methods to their required Security Center privileges:
+
+| GWP PTZ Method(s) | Required Privilege | Description |
+|-------------------|-------------------|-------------|
+| `startPanTilt()`, `stopPanTilt()`, `startZoom()`, `stopZoom()`, `stop()`, `goHome()` | **Perform basic operations** | Allows basic PTZ operations (pan, tilt, zoom, and stop movements) |
+| `goToPreset(preset)` | **Use presets** | Allows the user to move the camera to preset positions |
+| `runPattern(pattern)` | **Use patterns** | Allows the user to run camera movement patterns |
+| `lock()`, `unlock()` | **Lock PTZ** | Allows the user to lock and unlock PTZ controls |
+| `startFocus()`, `stopFocus()`, `startIris()`, `stopIris()` | **Change focus and iris settings** | Allows the user to adjust camera focus and iris settings |
+
+**Note:** PTZ privileges are hierarchical. The parent privilege "View live video" must be granted before any PTZ motor privileges can take effect.
+
+----------
+
+**Configuration Note:** All privileges can be configured in Security Center Config Tool under User Management. Ensure that users or user groups are granted the necessary privileges and have access rights to the partitions containing the cameras they need to access.
 
 ----------
 
