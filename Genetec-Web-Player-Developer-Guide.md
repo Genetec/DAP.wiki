@@ -1,13 +1,10 @@
-# Genetec Web Player Developer Guide
-
-## Overview
-
 The **Genetec Web Player (GWP)** is a JavaScript/TypeScript library designed to embed live and playback video streams from Genetec Security Center™ into custom web applications. It offers advanced video streaming capabilities using WebSockets and Media Source Extensions, providing an easy-to-use API while abstracting the complexities of managing streams, codecs, and security.
 
 This guide provides detailed instructions for integrating the GWP into your application, including setup, authentication, and usage examples for advanced features like PTZ control, timeline management, and diagnostics.
 
 **Additional Documentation:**
-- **[GWP API Reference](GWP-API-Reference.md)** - Complete technical API reference with all interfaces, methods, properties, events, and enumerations
+- **[GWP API Reference](GWP-API-Reference)** - Complete technical API reference with all interfaces, methods, properties, events, and enumerations
+- **[Sample Application](GWP-Sample-Application)** - Comprehensive working example demonstrating all GWP features, perfect for testing and debugging
 
 ----------
 
