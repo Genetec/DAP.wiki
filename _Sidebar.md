@@ -47,6 +47,18 @@
 
 ---
 
-## Media and Web Player
-- [Media Gateway Guide](Media-Gateway-Developer-Guide)  
-- [Web Player Guide](Genetec-Web-Player-Developer-Guide)
+## Media Gateway Developer Guide
+- **[Media Gateway Guide](Media-Gateway-Developer-Guide)**
+  Setup and configuration of the Media Gateway role for video streaming.
+
+---
+
+## Web Player Developer Guide
+- **[Web Player Guide](Genetec-Web-Player-Developer-Guide)**
+  Complete guide to integrating GWP for live and playback video streaming.
+- **[Web Player API Reference](GWP-API-Reference)**
+  Full API documentation with interfaces, methods, properties, and events.
+- **[Web Player Sample Application](GWP-Sample-Application)**
+  Comprehensive demo showcasing all GWP features with timeline and PTZ controls.
+- **[Web Player Multiplexing Sample](GWP-Multiplexing-Sample)**
+  Multi-camera grid demo using a shared WebSocket connection.

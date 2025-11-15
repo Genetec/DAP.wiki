@@ -1,6 +1,4 @@
-# Genetec Web Player - API Reference
-
-This document provides practical examples and explanations for the Genetec Web Player (GWP) API. For conceptual information and getting started guides, see the [Genetec Web Player Developer Guide](Genetec-Web-Player-Developer-Guide.md).
+This document provides practical examples and explanations for the Genetec Web Player (GWP) API. For conceptual information and getting started guides, see the [Genetec Web Player Developer Guide](Genetec-Web-Player-Developer-Guide).
 
 **GWP Version:** 1.12.41
 **Security Center Compatibility:** 5.10+ (dewarping requires 5.10.2+)
@@ -1024,7 +1022,7 @@ const getTokenFct = async (cameraId) => {
 ## Notes
 
 - All interface definitions are available in `gwp.d.ts`
-- For detailed usage examples, see the [Genetec Web Player Developer Guide](Genetec-Web-Player-Developer-Guide.md)
+- For detailed usage examples, see the [Genetec Web Player Developer Guide](Genetec-Web-Player-Developer-Guide)
 - Date/time values are in UTC
 - All coordinates are normalized (0-1 or -1-1 ranges as specified)
 - Event handlers should be lightweight to avoid impacting video smoothness

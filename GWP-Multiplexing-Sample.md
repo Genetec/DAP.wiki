@@ -1,5 +1,3 @@
-# GWP Multiplexing Sample - Multiple Cameras Grid
-
 This sample demonstrates how to display multiple cameras simultaneously over a single WebSocket connection using GWP's multiplexing feature. This is ideal for multi-camera grids, video walls, and surveillance dashboards.
 
 ## What is Multiplexing?

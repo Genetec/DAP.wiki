@@ -15,7 +15,7 @@ The sample application includes:
 - **PTZ Controls** - 9-directional pad for pan/tilt, zoom controls, preset positions, home position, lock/unlock, and low-latency mode
 - **Digital Zoom** - Client-side zoom from 1x to 20x with preview and snapshot capabilities
 - **Dewarping** - Fisheye lens dewarping with preview controls (when camera is configured with fisheye)
-- **Interactive Timeline** - HTML5 canvas showing recording sequences (green bars), bookmarks (blue lines), and current time (red line). Click anywhere on the timeline to seek to that time
+- **Interactive Timeline** - HTML5 canvas showing recording sequences (green bars), bookmarks (blue lines), current time (red line), and playback position (purple line with triangle). Click anywhere on the timeline to seek to that time. Timeline range adjustable from 0.5 to 72 hours in 30-minute increments
 - **Advanced Features** - Audio toggle, privacy protection, snapshot capture, debug overlay, stream usage selection, and verbose logging
 - **Real-time Status Monitoring** - 10+ status indicators showing connection state, player state, stream status, and more
 - **Event Logging** - Color-coded event log with timestamps for debugging
@@ -339,6 +339,7 @@ Save the following as an HTML file (e.g., `gwp-demo.html`) and open it in a web 
       background: white;
       border: 1px solid #ddd;
       border-radius: 3px;
+      cursor: pointer;
     }
 
     .log-container {
@@ -615,10 +616,9 @@ Save the following as an HTML file (e.g., `gwp-demo.html`) and open it in a web 
           <div class="timeline-container">
             <canvas id="timelineCanvas" class="timeline-canvas"></canvas>
           </div>
-          <div class="form-group">
-            <label for="timelineRange">Timeline Range (hours)</label>
-            <input type="number" id="timelineRange" value="24" min="1" max="72" disabled>
-            <button id="timelineUpdateBtn" class="btn-secondary btn-full" style="margin-top: 5px;" disabled>Update Timeline</button>
+          <div class="slider-container">
+            <label>Timeline Range: <span id="timelineRangeValue">24</span> hours</label>
+            <input type="range" id="timelineRange" min="0.5" max="72" step="0.5" value="24" disabled>
           </div>
         </div>
 
@@ -714,8 +714,13 @@ Save the following as an HTML file (e.g., `gwp-demo.html`) and open it in a web 
           <hr>
 
           <div class="status-item">
-            <div class="status-label">Frame Time</div>
+            <div class="status-label">Frame Time (Local)</div>
             <div class="status-value" id="frameTime">-</div>
+          </div>
+
+          <div class="status-item">
+            <div class="status-label">Frame Time (UTC)</div>
+            <div class="status-value" id="frameTimeUTC">-</div>
           </div>
 
           <div class="status-item">
@@ -746,6 +751,7 @@ Save the following as an HTML file (e.g., `gwp-demo.html`) and open it in a web 
     let player = null;
     let gwpScript = null;
     let timelineUpdateInterval = null;
+    let lastTimelineData = null;
 
     // ============================================================================
     // CONSTANTS & ENUMS
@@ -867,7 +873,8 @@ Save the following as an HTML file (e.g., `gwp-demo.html`) and open it in a web 
       document.getElementById('snapshotBtn').disabled = !isStarted;
       document.getElementById('debugOverlayBtn').disabled = !isStarted;
       document.getElementById('streamUsageSelect').disabled = !isStarted;
-      document.getElementById('timelineUpdateBtn').disabled = !isStarted;
+
+      // Timeline
       document.getElementById('timelineRange').disabled = !isStarted;
 
       // PTZ controls
@@ -1038,6 +1045,7 @@ Save the following as an HTML file (e.g., `gwp-demo.html`) and open it in a web 
       updateStatus('audioEnabledStatus', '-');
       updateStatus('privacyStatus', '-');
       updateStatus('frameTime', '-');
+      updateStatus('frameTimeUTC', '-');
 
       updateControlStates();
     }
@@ -1053,9 +1061,18 @@ Save the following as an HTML file (e.g., `gwp-demo.html`) and open it in a web 
         alert(`Player Error ${error.errorCode}: ${error.value}`);
       });
 
-      // Frame rendered - updates current time
+      // Frame rendered - updates current time and timeline position
       player.onFrameRendered.register((time) => {
         updateStatus('frameTime', time.toLocaleString());
+        updateStatus('frameTimeUTC', time.toUTCString());
+
+        // Update timeline playback marker periodically (throttled to every 500ms)
+        if (!player._lastTimelineUpdate || Date.now() - player._lastTimelineUpdate > 500) {
+          player._lastTimelineUpdate = Date.now();
+          if (lastTimelineData) {
+            drawTimeline(lastTimelineData);
+          }
+        }
       });
 
       // Player state changes
@@ -1376,6 +1393,47 @@ Save the following as an HTML file (e.g., `gwp-demo.html`) and open it in a web 
     // TIMELINE
     // ============================================================================
 
+    /**
+     * Handle timeline canvas click to seek to that time
+     */
+    function handleTimelineClick(event) {
+      if (!player?.isStarted) return;
+
+      const canvas = document.getElementById('timelineCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const clickX = event.clientX - rect.left;
+
+      // Calculate the time based on click position
+      const hours = parseFloat(document.getElementById('timelineRange').value) || 24;
+      const now = new Date();
+      const startTime = new Date(now.getTime() - (hours * 60 * 60 * 1000));
+      const timeRange = now.getTime() - startTime.getTime();
+
+      const clickRatio = clickX / canvas.width;
+      const clickedTime = new Date(startTime.getTime() + (clickRatio * timeRange));
+
+      // Seek to the clicked time
+      player.seek(clickedTime);
+      addLog(`Timeline clicked: seeking to ${clickedTime.toLocaleString()}`, 'info');
+
+      // Add visual feedback - briefly show an orange marker at click position
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = '#ff9800';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(clickX, 0);
+      ctx.lineTo(clickX, canvas.height);
+      ctx.stroke();
+
+      // Remove the orange marker after 500ms by redrawing the timeline
+      setTimeout(() => {
+        // Trigger a timeline redraw using the last saved timeline data
+        if (lastTimelineData) {
+          drawTimeline(lastTimelineData);
+        }
+      }, 500);
+    }
+
     function initializeTimeline() {
       if (!player?.isStarted) return;
 
@@ -1389,6 +1447,7 @@ Save the following as an HTML file (e.g., `gwp-demo.html`) and open it in a web 
       // Register timeline update handler
       player.timelineProvider.onTimelineContentUpdated.register((event) => {
         addLog(`Timeline updated: ${event.events.length} events`, 'info');
+        lastTimelineData = event;
         drawTimeline(event);
       });
 
@@ -1451,7 +1510,7 @@ Save the following as an HTML file (e.g., `gwp-demo.html`) and open it in a web 
         }
       });
 
-      // Draw current time marker
+      // Draw current time marker (red - represents "now")
       const currentX = ((now.getTime() - startTime.getTime()) / timeRange) * canvas.width;
       ctx.strokeStyle = '#f44336';
       ctx.lineWidth = 2;
@@ -1459,6 +1518,30 @@ Save the following as an HTML file (e.g., `gwp-demo.html`) and open it in a web 
       ctx.moveTo(currentX, 0);
       ctx.lineTo(currentX, canvas.height);
       ctx.stroke();
+
+      // Draw playback position marker (purple - represents current video frame time)
+      if (player?.lastFrameTime instanceof Date) {
+        const frameTime = player.lastFrameTime.getTime();
+        // Only draw if within the timeline range
+        if (frameTime >= startTime.getTime() && frameTime <= now.getTime()) {
+          const playbackX = ((frameTime - startTime.getTime()) / timeRange) * canvas.width;
+          ctx.strokeStyle = '#9C27B0'; // Purple
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(playbackX, 0);
+          ctx.lineTo(playbackX, canvas.height);
+          ctx.stroke();
+
+          // Add a small triangle at the top to make it more visible
+          ctx.fillStyle = '#9C27B0';
+          ctx.beginPath();
+          ctx.moveTo(playbackX, 0);
+          ctx.lineTo(playbackX - 5, 10);
+          ctx.lineTo(playbackX + 5, 10);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
     }
 
     // ============================================================================
@@ -1548,7 +1631,14 @@ Save the following as an HTML file (e.g., `gwp-demo.html`) and open it in a web 
       document.getElementById('enableLogsBtn').addEventListener('click', toggleLogging);
 
       // Timeline
-      document.getElementById('timelineUpdateBtn').addEventListener('click', updateTimelineRange);
+      document.getElementById('timelineRange').addEventListener('input', (e) => {
+        const hours = parseFloat(e.target.value);
+        document.getElementById('timelineRangeValue').textContent = hours;
+      });
+      document.getElementById('timelineRange').addEventListener('change', (e) => {
+        updateTimelineRange();
+      });
+      document.getElementById('timelineCanvas').addEventListener('click', handleTimelineClick);
 
       // Logs
       document.getElementById('clearLogBtn').addEventListener('click', () => {
