@@ -582,30 +582,40 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 - Example: `Name=JohnDoe`
 
 ### 2. **GUID**
-- Format: A globally unique identifier (e.g., `123e4567-e89b-12d3-a456-426614174000`).
-- Example: `EntityId=123e4567-e89b-12d3-a456-426614174000`
+- **Format**: Standard GUID with flexible formatting
+- **Accepted formats**:
+  - With hyphens: `12345678-1234-1234-1234-123456789abc`
+  - With braces: `{12345678-1234-1234-1234-123456789abc}`
+  - Without hyphens: `123456781234123412341234567890ab`
+- **Example**: `EntityId=12345678-1234-1234-1234-123456789abc`
 
 ### 3. **Logical ID**
 - Format: `LogicalId(EntityType,ID)`
 - Example: `EntityId=LogicalId(Area,1)`
 
 ### 4. **DateTime**
-- **Format**: Must follow one of these standard formats:
-  - `yyyy-MM-dd HH:mm:ss.fff` (assumed to be in UTC if no time zone is specified).
-  - `yyyy-MM-ddTHH:mm:ss` (assumed to be in UTC if no time zone is specified).
-  - `yyyy-MM-ddTHH:mm:ss±hh:mm` (explicit time zone, converted to UTC during processing).
-- **Time Zone Handling**:
-  - If no time zone is included in the `DateTime` string, the value is treated as **UTC**.
-  - If a time zone is included, the value is converted to UTC during processing.
-- **Best Practice**: Always provide `DateTime` values in **UTC** or include a time zone offset to ensure consistency.
+- **Format**: ISO 8601 format or server regional format
+- **Supported formats**:
+  - `yyyy-MM-ddTHH:mm:ss` (ISO 8601, time portion required)
+  - `yyyy-MM-ddTHH:mm:ss.fff` (with milliseconds)
+  - `yyyy-MM-ddTHH:mm:ss±hh:mm` (with time zone offset)
+  - `yyyy-MM-ddTHH:mm:ssZ` (UTC with Z suffix)
+  - Server regional formats (e.g., `MM/dd/yyyy HH:mm:ss`)
+- **Important**: Time-only values (e.g., `10:30:00`) are rejected to prevent TimeSpan confusion
+- **Time Zone Handling**: DateTime values are converted to UTC during processing
+- **Best Practice**: Use ISO 8601 format with UTC for portability
 - **Examples**:
-  - `2023-01-15 12:00:00.000` (assumed UTC).
-  - `2023-01-15T12:00:00+01:00` (interpreted as 11:00 UTC).
-  - `2023-01-15T12:00:00Z` (explicit UTC with the `Z` suffix).
+  - `2023-01-15T12:00:00Z` (recommended - explicit UTC)
+  - `2023-01-15T12:00:00` (interpreted based on server settings)
+  - `2023-01-15T12:00:00+01:00` (converted to UTC: 11:00)
 
 ### 5. **TimeSpan**
-- Format: `hh:mm:ss`
-- Example: `Duration=01:30:00` (1 hour and 30 minutes)
+- **Format**: `hh:mm:ss` or `d.hh:mm:ss` (days.hours:minutes:seconds)
+- **Examples**:
+  - `00:05:00` (5 minutes)
+  - `02:30:00` (2 hours 30 minutes)
+  - `1.00:00:00` (1 day)
+  - `1.12:30:45` (1 day, 12 hours, 30 minutes, 45 seconds)
 
 ### 6. **Color**
 - Format: `A;R;G;B`, where:
@@ -624,8 +634,10 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 - Example: `MACAddress=00-14-22-01-23-45`
 
 ### 9. **Boolean**
-- Format: `true` or `false`.
-- Example: `IsActive=true`
+- **Format**: `true` or `false` (case-insensitive)
+- **Accepted values**: `true`, `True`, `TRUE`, `false`, `False`, `FALSE`
+- **Example**: `IsActive=true`
+- **Note**: Numeric values (`1`, `0`) or text values (`yes`, `no`) are NOT accepted
 
 ### 10. **Base64-Encoded Byte Array**
 - Format: A Base64-encoded string.
@@ -636,12 +648,19 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 - Example: `Configuration=<Root><Element>Value</Element></Root>`
 
 ### 12. **List or Collection**
-- Format: `{Item1,Item2,Item3}`
-- Example: `Roles={Admin,Editor,Viewer}`
+- **Format**: `{Item1,Item2,Item3}`
+- **Examples**:
+  - String list: `Tags={security,main,entrance}`
+  - Integer list: `Ports={80,443,8080}`
+  - GUID list: `Entities={guid1,guid2,guid3}`
+  - Empty list: `Items={}`
 
 ### 13. **Dictionary**
-- Format: `{Key1=Value1,Key2=Value2}`
-- Example: `Settings={Debug=true,Timeout=30}`
+- **Format**: `{{Key1,Value1},{Key2,Value2}}`
+- **Examples**:
+  - String dictionary: `Metadata={{name,John},{city,Montreal}}`
+  - Integer dictionary: `Counters={{key1,100},{key2,200}}`
+  - Empty dictionary: `Data={}`
 
 ### 14. **TimeZoneInfo**
 - Format: Standard timezone identifier.
