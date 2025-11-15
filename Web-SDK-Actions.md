@@ -116,8 +116,10 @@ POST /action?q=AddCameraBookmark({camera-guid},2025-01-15T10:30:00Z,Incident at 
 
 **Parameters:**
 - `{camera-guid}` - Camera entity GUID
-- Timestamp (DateTime in UTC)
+- Timestamp (DateTime - **MUST be UTC**, throws exception if not UTC)
 - Description (string)
+
+**Important:** The DateTime parameter MUST have `DateTimeKind.Utc`. Non-UTC DateTime values will cause an error.
 
 **Edit bookmark:**
 ```http
@@ -133,23 +135,67 @@ POST /action?q=DeleteCameraBookmark({camera-guid},2025-01-15T10:30:00Z)
 
 **Send PTZ command:**
 ```http
-POST /action?q=SendPtzCommand({camera-guid},PanLeft,50,0)
+POST /action?q=SendPtzCommand({camera-guid},StartPanTilt,-50,0)
 ```
 
 **Common PTZ commands:**
-- `PanLeft`, `PanRight` - Horizontal movement
-- `TiltUp`, `TiltDown` - Vertical movement
-- `ZoomIn`, `ZoomOut` - Zoom control
-- `FocusNear`, `FocusFar` - Focus adjustment
-- `IrisOpen`, `IrisClose` - Iris control
+
+**Pan/Tilt Control:**
+- `StartPanTilt` - Start pan/tilt movement (parameter1: horizontal speed -100 to 100, parameter2: vertical speed -100 to 100)
+- `StopPanTilt` - Stop pan/tilt movement
+
+**Zoom Control:**
+- `StartZoom` - Start zooming (parameter1: zoom speed, negative = zoom out, positive = zoom in)
+- `StopZoom` - Stop zooming
+
+**Focus Control:**
+- `StartFocus` - Start focus adjustment (parameter1: focus direction, negative = near, positive = far)
+- `StopFocus` - Stop focus adjustment
+
+**Iris Control:**
+- `StartIris` - Start iris adjustment (parameter1: iris direction, negative = close, positive = open)
+- `StopIris` - Stop iris adjustment
+
+**Preset Control:**
+- `GoToPreset` - Move to preset position (parameter1: preset number)
+- `SetPreset` - Save current position as preset (parameter1: preset number)
+- `ClearPreset` - Delete a preset (parameter1: preset number)
 - `Home` - Return to home position
-- `GotoPreset` - Move to preset position
+
+**Pattern and Tour Control:**
+- `StartPattern` - Start recording a pattern
+- `StopPattern` - Stop recording a pattern
+- `RunPattern` - Execute a saved pattern (parameter1: pattern number)
+- `ClearPattern` - Delete a pattern (parameter1: pattern number)
+- `StartPresetTour` - Start a preset tour (parameter1: tour number)
+- `StopPresetTour` - Stop current preset tour
+
+**Examples:**
+```http
+# Pan left at 50% speed
+POST /action?q=SendPtzCommand({camera-guid},StartPanTilt,-50,0)
+
+# Zoom in at 75% speed
+POST /action?q=SendPtzCommand({camera-guid},StartZoom,75,0)
+
+# Go to preset 5
+POST /action?q=SendPtzCommand({camera-guid},GoToPreset,5,0)
+
+# Return to home position
+POST /action?q=SendPtzCommand({camera-guid},Home,0,0)
+
+# Focus far
+POST /action?q=SendPtzCommand({camera-guid},StartFocus,50,0)
+
+# Stop all movement
+POST /action?q=SendPtzCommand({camera-guid},StopPanTilt,0,0)
+```
 
 **Parameters:**
 - `{camera-guid}` - PTZ camera entity GUID
-- Command type
-- `parameter1` - Speed or preset number (0-100)
-- `parameter2` - Reserved (usually 0)
+- Command type (PtzCommandType enum value, case-insensitive)
+- `parameter1` - Speed, direction, or preset/pattern number (range depends on command)
+- `parameter2` - Secondary parameter (for StartPanTilt: vertical speed)
 
 ### Intrusion Area Control
 
@@ -191,12 +237,19 @@ Postpones arming for 5 minutes.
 POST /action?q=SendMessage({user-guid},Alert: Door left open)
 ```
 
-**With timeout:**
+Displays message for 10 seconds (default timeout).
+
+**With custom timeout:**
 ```http
 POST /action?q=SendMessage({user-guid},Alert: Door left open,30)
 ```
 
 Displays message for 30 seconds.
+
+**Parameters:**
+- `{user-guid}` - Security Desk user GUID
+- `message` - Message text to display
+- `timeout` - Optional timeout in seconds (default: 10 seconds)
 
 **Send email:**
 ```http
@@ -280,19 +333,29 @@ POST /action?q=ForgiveAntipassback({cardholder-guid})
 
 **Add video protection:**
 ```http
+# Protect single camera
 POST /action?q=AddVideoProtection({camera-guid},2025-01-15T08:00:00Z,2025-01-15T18:00:00Z,365.00:00:00)
+
+# Protect multiple cameras at once
+POST /action?q=AddVideoProtection({camera1}@{camera2}@{camera3},2025-01-15T08:00:00Z,2025-01-15T18:00:00Z,365.00:00:00)
 ```
 
 **Parameters:**
-- Camera GUID
-- Start time (DateTime)
-- End time (DateTime)
+- Camera GUIDs (single GUID or multiple GUIDs separated by `@`)
+- Start time (DateTime in UTC)
+- End time (DateTime in UTC)
 - Protection duration (TimeSpan: days.hours:minutes:seconds)
 
 **Remove video protection:**
 ```http
+# Remove protection from single camera
 POST /action?q=RemoveVideoProtection({camera-guid},2025-01-15T08:00:00Z,2025-01-15T18:00:00Z,365.00:00:00)
+
+# Remove protection from multiple cameras
+POST /action?q=RemoveVideoProtection({camera1}@{camera2},2025-01-15T08:00:00Z,2025-01-15T18:00:00Z,365.00:00:00)
 ```
+
+**Note:** These methods accept collections of camera GUIDs, allowing you to protect/unprotect multiple cameras with a single call.
 
 ### Custom Events
 
