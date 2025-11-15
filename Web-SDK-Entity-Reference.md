@@ -415,12 +415,17 @@ GET /report/AccessRuleConfiguration?q=AccessRuleType={value}
 
 This endpoint allows searching for users with specific filters.
 
+**Endpoint:**
+```http
+GET /report/UserReport?q={filters}
+```
+
 #### Available Filters
 
 **1. FirstName**
 
 ```http
-GET /report/UserConfiguration?q=FirstName={value},FirstNameSearchMode={mode}
+GET /report/UserReport?q=FirstName={value},FirstNameSearchMode={mode}
 ```
 
 - Filters users by first name.
@@ -437,7 +442,7 @@ GET /report/UserConfiguration?q=FirstName={value},FirstNameSearchMode={mode}
 **2. LastName**
 
 ```http
-GET /report/UserConfiguration?q=LastName={value},LastNameSearchMode={mode}
+GET /report/UserReport?q=LastName={value},LastNameSearchMode={mode}
 ```
 
 - Filters users by last name.
@@ -454,7 +459,7 @@ GET /report/UserConfiguration?q=LastName={value},LastNameSearchMode={mode}
 **3. Email**
 
 ```http
-GET /report/UserConfiguration?q=Email={value},EmailSearchMode={mode}
+GET /report/UserReport?q=Email={value},EmailSearchMode={mode}
 ```
 
 - Filters users by email address.
@@ -471,7 +476,7 @@ GET /report/UserConfiguration?q=Email={value},EmailSearchMode={mode}
 **4. UserGroupIds**
 
 ```http
-GET /report/UserConfiguration?q=UserGroupIds@{group1}@{group2}
+GET /report/UserReport?q=UserGroupIds@{group1}@{group2}
 ```
 
 - Filters by assigned user group(s).
@@ -480,7 +485,7 @@ GET /report/UserConfiguration?q=UserGroupIds@{group1}@{group2}
 **5. Status**
 
 ```http
-GET /report/UserConfiguration?q=Status@Activated@Deactivated
+GET /report/UserReport?q=Status@Activated@Deactivated
 ```
 
 - Filters users by status.
@@ -491,7 +496,7 @@ GET /report/UserConfiguration?q=Status@Activated@Deactivated
 **6. GroupRecursive**
 
 ```http
-GET /report/UserConfiguration?q=GroupRecursive=true
+GET /report/UserReport?q=GroupRecursive=true
 ```
 
 - If true, includes users from subgroups recursively.
@@ -499,7 +504,7 @@ GET /report/UserConfiguration?q=GroupRecursive=true
 **7. FirstNameOrder / LastNameOrder**
 
 ```http
-GET /report/UserConfiguration?q=FirstNameOrder=Ascending,LastNameOrder=Descending
+GET /report/UserReport?q=FirstNameOrder=Ascending,LastNameOrder=Descending
 ```
 
 - Sorts users by name.
@@ -510,7 +515,7 @@ GET /report/UserConfiguration?q=FirstNameOrder=Ascending,LastNameOrder=Descendin
 **8. SecurityLevelLowerBound / UpperBound**
 
 ```http
-GET /report/UserConfiguration?q=SecurityLevelLowerBound=3,SecurityLevelLowerBoundOperator=Inclusive,SecurityLevelUpperBound=5,SecurityLevelUpperBoundOperator=Exclusive
+GET /report/UserReport?q=SecurityLevelLowerBound=3,SecurityLevelLowerBoundOperator=Inclusive,SecurityLevelUpperBound=5,SecurityLevelUpperBoundOperator=Exclusive
 ```
 
 - Filters users by security level range.
@@ -523,12 +528,17 @@ GET /report/UserConfiguration?q=SecurityLevelLowerBound=3,SecurityLevelLowerBoun
 
 This endpoint allows searching for user groups with specific filters.
 
+**Endpoint:**
+```http
+GET /report/UserGroupReport?q={filters}
+```
+
 #### Available Filters
 
 **1. Status**
 
 ```http
-GET /report/UserGroupConfiguration?q=Status@Activated@Deactivated
+GET /report/UserGroupReport?q=Status@Activated@Deactivated
 ```
  - Filters user groups based on their current status.
  - Accepted values:
@@ -537,14 +547,14 @@ GET /report/UserGroupConfiguration?q=Status@Activated@Deactivated
 
 **2. UserGroupIds**
 ```http
-GET /report/UserGroupConfiguration?q=UserGroupIds@{group1}@{group2}
+GET /report/UserGroupReport?q=UserGroupIds@{group1}@{group2}
 ```
 - Filters by group GUIDs.
 - Accepts multiple IDs separated by `@`.
 
 **3. Email**
 ```http
-GET /report/UserGroupConfiguration?q=Email={value},EmailSearchMode={mode}
+GET /report/UserGroupReport?q=Email={value},EmailSearchMode={mode}
 ```
 - Filters groups by associated email.
 - `EmailSearchMode` values:
@@ -559,13 +569,13 @@ GET /report/UserGroupConfiguration?q=Email={value},EmailSearchMode={mode}
 
 **4. GroupRecursive**
 ```http
-GET /report/UserGroupConfiguration?q=GroupRecursive=true
+GET /report/UserGroupReport?q=GroupRecursive=true
 ```
 - If true, includes members of nested subgroups.
 
 **5. SecurityLevelLowerBound / UpperBound**
 ```http
-GET /report/UserGroupConfiguration?q=SecurityLevelLowerBound=2,SecurityLevelLowerBoundOperator=Inclusive,SecurityLevelUpperBound=4,SecurityLevelUpperBoundOperator=Exclusive
+GET /report/UserGroupReport?q=SecurityLevelLowerBound=2,SecurityLevelLowerBoundOperator=Inclusive,SecurityLevelUpperBound=4,SecurityLevelUpperBoundOperator=Exclusive
 ```
 - Filters by minimum and maximum security level.
 -  `SecurityLevelLowerBoundOperator` and `UpperBoundOperator` accepted values:
