@@ -45,7 +45,7 @@ POST /action?q=UnlockDoor({door-guid}),StartRecording({camera-guid},00:05:00)
 
 **Note:** If one method fails, subsequent methods still execute. Check individual results if methods return values.
 
-## Common Action Categories
+## Access Control Actions
 
 ### Door Control
 
@@ -53,59 +53,89 @@ POST /action?q=UnlockDoor({door-guid}),StartRecording({camera-guid},00:05:00)
 ```http
 POST /action?q=UnlockDoor({door-guid})
 ```
+Unlocks the specified door.
 
 **Open a door (momentary unlock):**
 ```http
 POST /action?q=Open({door-guid})
 ```
+Momentarily unlocks the door, allowing one-time access.
 
 **Set door maintenance mode:**
 ```http
 POST /action?q=SetMaintenanceModeOnDoor({door-guid},true)
 ```
+Enables (`true`) or disables (`false`) maintenance mode on the door.
 
 **Control door buzzer:**
 ```http
 POST /action?q=SetBuzzerState({door-guid},true)
 ```
+Activates (`true`) or deactivates (`false`) the door buzzer.
 
-**Override locking schedule (time-based):**
+**Override locking schedule:**
 ```http
 POST /action?q=OverrideLockingScheduleOnDoor({door-guid},true,2025-01-15T08:00:00Z,2025-01-15T18:00:00Z)
 ```
+Temporarily unlocks (`true`) or locks (`false`) a door during the specified time period (start/end DateTime in UTC).
 
-**Parameters:**
-- `{door-guid}` - Door entity GUID
-- `true` - Unlock (false = lock)
-- Start/end DateTime in ISO 8601 format
+### Area and People Count Management
 
-### Video Recording Control
+**Reset people count:**
+```http
+POST /action?q=ResetPeopleCount({area-guid})
+```
+Resets the people count for the specified area to zero.
+
+**Modify people count:**
+```http
+POST /action?q=ModifyPeopleCount({area-guid},{cardholder-guid},true)
+```
+Adjusts area occupancy count based on cardholder access: `true` for entry, `false` for exit.
+
+**Forgive antipassback violation:**
+```http
+POST /action?q=ForgiveAntipassback({cardholder-guid})
+```
+Clears antipassback violation for the specified cardholder.
+
+### Output Control
+
+**Trigger output:**
+```http
+POST /action?q=TriggerOutput({output-guid},{behavior-guid})
+```
+Activates the specified output using the defined behavior.
+
+---
+
+## Video Actions
+
+### Recording Control
 
 **Start recording:**
 ```http
 POST /action?q=StartRecording({camera-guid},00:10:00)
 ```
-
-**Parameters:**
-- `{camera-guid}` - Camera entity GUID
-- `00:10:00` - Recording duration (TimeSpan format: hours:minutes:seconds)
+Starts manual recording on the camera for the specified duration (TimeSpan format: hours:minutes:seconds).
 
 **Start locked recording:**
 ```http
 POST /action?q=StartRecording({camera-guid},00:10:00,true)
 ```
+Starts locked recording that cannot be automatically deleted. Third parameter: `true` locks the recording, `false` for normal recording.
 
 **Stop recording:**
 ```http
 POST /action?q=StopRecording({camera-guid})
 ```
+Immediately stops manual recording on the camera.
 
 **Stop with lead time:**
 ```http
 POST /action?q=StopRecording({camera-guid},00:01:00)
 ```
-
-Keeps recording for 1 more minute before stopping.
+Stops recording after the specified lead time (keeps recording for 1 more minute before stopping).
 
 ### Camera Bookmarks
 
@@ -113,23 +143,19 @@ Keeps recording for 1 more minute before stopping.
 ```http
 POST /action?q=AddCameraBookmark({camera-guid},2025-01-15T10:30:00Z,Incident at front door)
 ```
-
-**Parameters:**
-- `{camera-guid}` - Camera entity GUID
-- Timestamp (DateTime - **MUST be UTC**, throws exception if not UTC)
-- Description (string)
-
-**Important:** The DateTime parameter MUST have `DateTimeKind.Utc`. Non-UTC DateTime values will cause an error.
+Creates a bookmark at the specified timestamp with a description. **Important:** DateTime MUST be UTC (throws exception if not UTC).
 
 **Edit bookmark:**
 ```http
 POST /action?q=EditCameraBookmark({camera-guid},2025-01-15T10:30:00Z,Updated description)
 ```
+Updates the description of an existing bookmark at the specified timestamp.
 
 **Delete bookmark:**
 ```http
 POST /action?q=DeleteCameraBookmark({camera-guid},2025-01-15T10:30:00Z)
 ```
+Removes the bookmark at the specified timestamp.
 
 ### PTZ Camera Control
 
@@ -197,138 +223,6 @@ POST /action?q=SendPtzCommand({camera-guid},StopPanTilt,0,0)
 - `parameter1` - Speed, direction, or preset/pattern number (range depends on command)
 - `parameter2` - Secondary parameter (for StartPanTilt: vertical speed)
 
-### Intrusion Area Control
-
-**Arm intrusion area:**
-```http
-POST /action?q=ArmIntrusionArea({area-guid},true)
-```
-
-**Parameters:**
-- `{area-guid}` - Intrusion area entity GUID
-- `true` - Master arm (false = perimeter arm)
-
-**Disarm intrusion area:**
-```http
-POST /action?q=DisarmIntrusionArea({area-guid})
-```
-
-**Arm specific zone:**
-```http
-POST /action?q=ArmZone({zone-guid})
-```
-
-**Disarm specific zone:**
-```http
-POST /action?q=DisarmZone({zone-guid})
-```
-
-**Postpone arming:**
-```http
-POST /action?q=PostponeIntrusionAreaArming({area-guid},00:05:00)
-```
-
-Postpones arming for 5 minutes.
-
-### Notification Actions
-
-**Send message to Security Desk user:**
-```http
-POST /action?q=SendMessage({user-guid},Alert: Door left open)
-```
-
-Displays message for 10 seconds (default timeout).
-
-**With custom timeout:**
-```http
-POST /action?q=SendMessage({user-guid},Alert: Door left open,30)
-```
-
-Displays message for 30 seconds.
-
-**Parameters:**
-- `{user-guid}` - Security Desk user GUID
-- `message` - Message text to display
-- `timeout` - Optional timeout in seconds (default: 10 seconds)
-
-**Send email:**
-```http
-POST /action?q=SendEmail({user-guid},Subject: Alert,Message body here)
-```
-
-**Send to email address directly:**
-```http
-POST /action?q=SendEmail(admin@example.com,Alert notification)
-```
-
-**Play sound on Security Desk:**
-```http
-POST /action?q=PlaySound({user-guid},{sound-file-guid})
-```
-
-### Display Actions
-
-**Display entity in Security Desk:**
-```http
-POST /action?q=DisplayEntityInSecurityDesk({user-guid},{entity-guid},true)
-```
-
-**Parameters:**
-- `{user-guid}` - Security Desk user GUID
-- `{entity-guid}` - Entity to display (camera, door, etc.)
-- `true` - Force display (override current tile content)
-
-**Display with audio:**
-```http
-POST /action?q=DisplayEntityInSecurityDesk({user-guid},{entity-guid},true,true)
-```
-
-**Display to multiple users:**
-```http
-POST /action?q=DisplayEntityInSecurityDesk({user1}@{user2},{camera1}@{camera2},true)
-```
-
-### Macro Control
-
-**Start macro:**
-```http
-POST /action?q=StartMacro({macro-guid})
-```
-
-**Stop running macro:**
-```http
-POST /action?q=StopMacro({execution-id})
-```
-
-### Output Control
-
-**Trigger output:**
-```http
-POST /action?q=TriggerOutput({output-guid},{behavior-guid})
-```
-
-### Area and People Count Management
-
-**Reset people count:**
-```http
-POST /action?q=ResetPeopleCount({area-guid})
-```
-
-**Modify people count:**
-```http
-POST /action?q=ModifyPeopleCount({area-guid},{cardholder-guid},true)
-```
-
-**Parameters:**
-- `{area-guid}` - Area entity GUID
-- `{cardholder-guid}` - Cardholder entity GUID
-- `true` - In access (false = out access)
-
-**Forgive antipassback violation:**
-```http
-POST /action?q=ForgiveAntipassback({cardholder-guid})
-```
-
 ### Video Protection
 
 **Add video protection:**
@@ -339,12 +233,7 @@ POST /action?q=AddVideoProtection({camera-guid},2025-01-15T08:00:00Z,2025-01-15T
 # Protect multiple cameras at once
 POST /action?q=AddVideoProtection({camera1}@{camera2}@{camera3},2025-01-15T08:00:00Z,2025-01-15T18:00:00Z,365.00:00:00)
 ```
-
-**Parameters:**
-- Camera GUIDs (single GUID or multiple GUIDs separated by `@`)
-- Start time (DateTime in UTC)
-- End time (DateTime in UTC)
-- Protection duration (TimeSpan: days.hours:minutes:seconds)
+Protects video footage from automatic deletion. Parameters: camera GUID(s) (use `@` to separate multiple), start time (UTC), end time (UTC), protection duration (TimeSpan: days.hours:minutes:seconds).
 
 **Remove video protection:**
 ```http
@@ -354,8 +243,119 @@ POST /action?q=RemoveVideoProtection({camera-guid},2025-01-15T08:00:00Z,2025-01-
 # Remove protection from multiple cameras
 POST /action?q=RemoveVideoProtection({camera1}@{camera2},2025-01-15T08:00:00Z,2025-01-15T18:00:00Z,365.00:00:00)
 ```
+Removes video protection from the specified time range. Accepts single or multiple camera GUIDs.
 
-**Note:** These methods accept collections of camera GUIDs, allowing you to protect/unprotect multiple cameras with a single call.
+---
+
+## Intrusion Actions
+
+### Area Control
+
+**Arm intrusion area:**
+```http
+POST /action?q=ArmIntrusionArea({area-guid},true)
+```
+Arms the intrusion area. Second parameter: `true` for master arm, `false` for perimeter arm.
+
+**Disarm intrusion area:**
+```http
+POST /action?q=DisarmIntrusionArea({area-guid})
+```
+Disarms the specified intrusion area.
+
+**Postpone arming:**
+```http
+POST /action?q=PostponeIntrusionAreaArming({area-guid},00:05:00)
+```
+Postpones arming for the specified duration (5 minutes in this example).
+
+### Zone Control
+
+**Arm zone:**
+```http
+POST /action?q=ArmZone({zone-guid})
+```
+Arms a specific intrusion zone.
+
+**Disarm zone:**
+```http
+POST /action?q=DisarmZone({zone-guid})
+```
+Disarms a specific intrusion zone.
+
+---
+
+## Security Desk Actions
+
+### Notifications
+
+**Send message to Security Desk user:**
+```http
+POST /action?q=SendMessage({user-guid},Alert: Door left open)
+```
+Displays a message to the Security Desk user for 10 seconds (default timeout).
+
+**Send message with custom timeout:**
+```http
+POST /action?q=SendMessage({user-guid},Alert: Door left open,30)
+```
+Displays message for the specified duration in seconds (30 seconds in this example).
+
+**Send email:**
+```http
+POST /action?q=SendEmail({user-guid},Subject: Alert,Message body here)
+```
+Sends an email to the specified user with subject and message body.
+
+**Send email to address directly:**
+```http
+POST /action?q=SendEmail(admin@example.com,Alert notification)
+```
+Sends email directly to an email address (bypasses user lookup).
+
+**Play sound:**
+```http
+POST /action?q=PlaySound({user-guid},{sound-file-guid})
+```
+Plays the specified sound file on the user's Security Desk instance.
+
+### Display Control
+
+**Display entity in Security Desk:**
+```http
+POST /action?q=DisplayEntityInSecurityDesk({user-guid},{entity-guid},true)
+```
+Displays an entity (camera, door, etc.) in the user's Security Desk. Third parameter: `true` to force display (overrides current tile), `false` to display only if tile is available.
+
+**Display with audio:**
+```http
+POST /action?q=DisplayEntityInSecurityDesk({user-guid},{entity-guid},true,true)
+```
+Displays entity with audio enabled. Fourth parameter: `true` enables audio, `false` disables audio.
+
+**Display to multiple users:**
+```http
+POST /action?q=DisplayEntityInSecurityDesk({user1}@{user2},{camera1}@{camera2},true)
+```
+Displays multiple entities to multiple users simultaneously. Use `@` to separate multiple GUIDs.
+
+---
+
+## System Actions
+
+### Macro Control
+
+**Start macro:**
+```http
+POST /action?q=StartMacro({macro-guid})
+```
+Starts execution of the specified macro.
+
+**Stop macro:**
+```http
+POST /action?q=StopMacro({execution-id})
+```
+Stops a currently running macro using its execution ID.
 
 ### Custom Events
 
@@ -363,8 +363,7 @@ POST /action?q=RemoveVideoProtection({camera1}@{camera2},2025-01-15T08:00:00Z,20
 ```http
 POST /action?q=RaiseCustomEvent({event-id},{source-entity-guid},Custom message here)
 ```
-
-**Note:** For standard system events, use `/events/RaiseEvent` endpoint instead.
+Raises a custom event with the specified ID, source entity, and message. For standard system events, use the `/events/RaiseEvent` endpoint instead.
 
 ## Response Format
 
@@ -488,21 +487,22 @@ Action methods use the same data type formats as entity operations:
 
 The `/action` endpoint supports many methods beyond those documented here. For a complete list of available action methods with examples, see the [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN).
 
-**Action method categories:**
-- Door control and access management
-- Video recording and playback
-- PTZ camera control
-- Intrusion area management
-- Notifications (messages, emails, sounds)
-- Display control in Security Desk
-- Macro execution
-- Output triggering
-- People counting and area management
-- Video protection
-- Bookmarks and annotations
-- Custom events
-- Unit management
-- Report generation and distribution
+**Documented action categories:**
+- **Access Control** - Door control, area/people counting, output triggering, antipassback management
+- **Video** - Recording control, camera bookmarks, PTZ commands, video protection
+- **Intrusion** - Area/zone arming and disarming
+- **Security Desk** - Notifications (messages, emails, sounds), display control
+- **System** - Macro execution, custom events
+
+**Additional ActionManager methods** (not documented in detail):
+- Unit management (video, access control, intrusion, LPR units)
+- LPR protection (protect/unprotect hits and reads)
+- Parking management (zone inventory, occupancy, violation enforcement)
+- Report distribution (email reports)
+- Emergency door operations
+- Action plan execution
+- Alarm management
+- System configuration
 
 ## Additional Resources
 
