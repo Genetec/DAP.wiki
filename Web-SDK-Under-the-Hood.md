@@ -1185,7 +1185,7 @@ GET /entity?q=entity={cam-1},IsOnline,RecordingState,entity={cam-2},IsOnline,Rec
 
 ## Summary
 
-The Web SDK provides HTTP/REST access to select parts of the Genetec SDK entity model and manager classes. Understanding the SDK structure—entities, managers, properties, methods, collections, and types—unlocks the full power of the Web SDK.
+The Web SDK provides HTTP/REST access to select parts of the Genetec SDK entity model and manager classes. Understanding the SDK structure (entities, managers, properties, methods, collections, and types) unlocks the full power of the Web SDK.
 
 **Key Takeaways:**
 
