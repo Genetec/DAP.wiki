@@ -1,11 +1,70 @@
 # Getting Started with Security Center Web SDK
 
-The Security Center Web SDK is a web API that allows interaction with Security Center.
+The Security Center Web SDK is a REST API that allows applications to interact with Security Center over HTTP. It provides a language-agnostic interface for managing entities, monitoring events, and executing operations within your Security Center system.
 
-## Web SDK role
+## What is the Web SDK?
 
-Before using the Web SDK, you need to create an instance of the Web-based SDK role.
-The Web SDK role is the web API server.
+The Web SDK is a specialized Security Center role that acts as an HTTP API gateway. It allows http clients to interact with Security Center using standard HTTP requests.
+
+**Key capabilities:**
+- **Entity management**: Create, read, update, and delete Security Center entities (cameras, doors, cardholders, etc.)
+- **Real-time events**: Subscribe to and receive live event streams
+- **Report execution**: Query and filter large datasets with pagination support
+- **Alarm operations**: Trigger and acknowledge alarms programmatically
+- **Custom operations**: Execute actions, macros, and saved tasks
+
+## Architecture Overview
+
+Understanding how the Web SDK works will help you build robust integrations.
+
+### Connection Flow
+
+```
+[Your Application] → HTTP/HTTPS → [Web SDK Role] → [Security Center Directory]
+       ↓                              ↓                        ↓
+  REST API calls              Session Management          Entity Storage
+  JSON/XML responses          Entity Cache                Event System
+```
+
+**How it works:**
+
+1. **Your application** makes HTTP requests to the Web SDK Role
+2. **Web SDK Role** authenticates your requests and creates a session
+3. **Session** maintains a connection to Security Center and caches data for performance
+4. **Security Center** processes operations and returns results through the Web SDK
+
+**Important:** Your application connects only to the Web SDK Role, not directly to the Security Center Directory server. The Web SDK handles all communication with Security Center on your behalf.
+
+### Sessions Explained
+
+When you make your first authenticated request, the Web SDK creates a **session** for you. This session:
+
+- **Maintains your connection** to Security Center
+- **Caches queried entities** in memory for faster subsequent access
+- **Tracks subscriptions** to real-time events
+- **Persists your context** like creation partition settings
+
+**Session lifecycle:**
+
+| Event | Behavior |
+|-------|----------|
+| **First request** | Session created, connection established to Security Center |
+| **Subsequent requests** | Session reused, cached data returned when available |
+| **5 minutes of inactivity** | Session expires and is cleaned up |
+| **Any request** | Resets the 5-minute inactivity timer |
+| **Event subscription active** | Automatic keep-alive every 1 minute (session never expires) |
+
+**Critical concept:** Settings like `/creationpartition` are session-specific. When your session expires, these settings are lost. Always call `/creationpartition` before operations if your session may have expired.
+
+**Best practices:**
+- Keep sessions alive with periodic requests (e.g., `GET /` every 4 minutes)
+- Subscribe to events for automatic keep-alive
+- One session per application (avoid multiple users per app if possible)
+- Handle session expiration gracefully in your code
+
+## Web SDK Role Setup
+
+Before using the Web SDK, you need to create an instance of the Web-based SDK role. The Web SDK role is the web API server.
 
 ### Procedure
 
@@ -55,6 +114,8 @@ For example:
 * With TLS enabled:
   `https://<server>:4590/WebSdk/`
 
+**Security recommendation:** Always use HTTPS (TLS) in production environments to protect authentication credentials and sensitive data.
+
 ### Resources tab
 
 Click the **Resources** tab to configure the servers assigned to this role.
@@ -69,42 +130,308 @@ For scalability, you can create multiple Web-based SDK roles in the same system.
 
 ## Authentication
 
-The Web SDK uses Basic Authentication. To authenticate, each request must include the Authorization header. The username for authentication is a Security Center user's username followed by a semicolon and the ApplicationId of an SDK certificate. The password is the Security Center user's password.
+The Web SDK uses HTTP Basic Authentication with a specific credential format that includes your SDK certificate.
 
-The Security Center user must have the Log on using the SDK privilege. Active Directory users cannot log on to the Web SDK.
+### Authentication Format
 
-An SDK certificate is required by client applications to connect to Security Center. The certificate must be included in the Security Center license.
+Every request must include an Authorization header with the following format:
 
-Basic authentication does not provide confidentiality protection for transmitted credentials, as they are only encoded with Base64 in transit and not encrypted or hashed. It is highly recommended to use HTTPS for confidentiality.
+```
+Authorization: Basic [Base64-encoded credentials]
+```
 
-## Accept header
+The credentials before Base64 encoding must follow this format:
 
-The HTTP Accept header is a request header field clients use to specify the types of media content they can handle or accept in the server's response. If the Web SDK server cannot respond to the client's specified media types, it will send the default representation (application/jsonrequest).
+```
+username;applicationId:password
+```
 
-The Web SDK supports the following MIME types:
+Where:
+- `username` = Security Center user's username
+- `applicationId` = Your SDK certificate's Application ID
+- `password` = Security Center user's password
 
-| MIME             | Format | Note                              |
-| ---------------- | ------ | --------------------------------- |
-| */*              | XML    | Default and deprecated            |
-| text/json        | JSON   | Recommended                       |
-| application/json | JSON   | Deprecated, use text/json instead |
-| text/xml         | XML    |                                   |
-| application/xml  | XML    | Deprecated, use text/xml instead  |
+### Requirements
 
-**Note:** application/json and application/xml should only be used when using Security Center version 5.7 and lower, or for backward compatibility. For faster response time, using text/json is highly recommended.
+**User account:**
+- Must be a **local Security Center user** (Active Directory users cannot log on to the Web SDK)
+- Must have the **"Log on using the SDK"** privilege enabled
 
-## Status Codes
+**SDK certificate:**
+- Required for all Web SDK connections
+- Must be included in your Security Center license
+- Application ID must match your environment type:
+  - **Development systems**: Use development certificate
+  - **Demo/Production systems**: Use production certificate (request via [DAP program](https://www.genetec.com/partners/sdk-dap))
 
-| Status code               | Description                                                                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 200 (OK)                  | Successful call to an API method. Even if the method itself experiences an error and returns a message, the HTTP status is still "200 OK". |
-| 401 Unauthorized          | The request lacks valid authentication credentials. The client must authenticate to access the resource.                                   |
-| 403 Forbidden             | The client is authenticated but does not have permission to access the requested resource.                                                 |
-| 500 Internal Server Error | The server encountered an unexpected condition that prevented it from fulfilling the request.                                              |
+**Certificate mismatch:** Using a development certificate on a production system (or vice versa) will always result in HTTP 403 Forbidden errors.
 
-## Rate limit
+### Step-by-Step Authentication
 
-The Web SDK is not rate-limiting.
+**1. Obtain your credentials:**
+- Username: `apiuser`
+- Password: `mypassword`
+- Application ID: `KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv`
+
+**2. Combine into credential string:**
+```
+apiuser;KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv:mypassword
+```
+
+**3. Base64 encode the string:**
+```
+YXBpdXNlcjtLeHNEMTF6NzQzSGY1R3E5bXYzKzVla3h6ZW1sQ2lVWGtURlk1YmExTk9HY0xDbUdzdHQybjB6WUU5TnNOaW12Om15cGFzc3dvcmQ=
+```
+
+**4. Include in HTTP header:**
+```
+Authorization: Basic YXBpdXNlcjtLeHNEMTF6NzQzSGY1R3E5bXYzKzVla3h6ZW1sQ2lVWGtURlk1YmExTk9HY0xDbUdzdHQybjB6WUU5TnNOaW12Om15cGFzc3dvcmQ=
+```
+
+### Example Authentication Requests
+
+**Using curl:**
+```bash
+curl -X GET "https://server:4590/WebSdk/" \
+  -H "Authorization: Basic YXBpdXNlcjtLeHNEMTF6NzQzSGY1R3E5bXYzKzVla3h6ZW1sQ2lVWGtURlk1YmExTk9HY0xDbUdzdHQybjB6WUU5TnNOaW12Om15cGFzc3dvcmQ=" \
+  -H "Accept: text/json"
+```
+
+**Using Python:**
+```python
+import requests
+import base64
+
+# Your credentials
+username = "apiuser"
+app_id = "KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv"
+password = "mypassword"
+
+# Combine and encode
+credentials = f"{username};{app_id}:{password}"
+encoded = base64.b64encode(credentials.encode()).decode()
+
+# Make request
+headers = {
+    "Authorization": f"Basic {encoded}",
+    "Accept": "text/json"
+}
+
+response = requests.get("https://server:4590/WebSdk/", headers=headers)
+print(response.status_code)  # Should be 200
+```
+
+**Using JavaScript (Node.js):**
+```javascript
+const axios = require('axios');
+
+const username = 'apiuser';
+const appId = 'KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv';
+const password = 'mypassword';
+
+const credentials = Buffer.from(`${username};${appId}:${password}`).toString('base64');
+
+axios.get('https://server:4590/WebSdk/', {
+  headers: {
+    'Authorization': `Basic ${credentials}`,
+    'Accept': 'text/json'
+  }
+}).then(response => {
+  console.log(response.status); // Should be 200
+});
+```
+
+### Security Considerations
+
+**Credential protection:**
+- Basic Authentication only Base64-encodes credentials (not encrypted)
+- **Always use HTTPS** in production to protect credentials in transit
+- Never log or expose credentials in client-side code
+- Store credentials securely (environment variables, secret management systems)
+
+**Session security:**
+- Sessions are tied to username + application ID combination
+- Multiple applications sharing credentials will share the same session
+- Use separate user accounts for different applications when isolation is needed
+
+## Your First API Call
+
+Let's walk through making your first Web SDK request to verify your setup.
+
+### Step 1: Test Connectivity
+
+The simplest API call tests if the Web SDK role is online:
+
+```bash
+curl -X GET "https://your-server:4590/WebSdk/" \
+  -H "Authorization: Basic [your-encoded-credentials]" \
+  -H "Accept: text/json"
+```
+
+**Expected response (HTTP 200):**
+```json
+{
+  "Rsp": {
+    "Status": "Ok"
+  }
+}
+```
+
+**Common errors:**
+- **Connection refused**: Web SDK role is not running or firewall blocking port 4590
+- **HTTP 401**: Invalid credentials or incorrect Base64 encoding
+- **HTTP 403**: User lacks "Log on using the SDK" privilege, or certificate type mismatch
+
+### Step 2: Query an Entity
+
+Let's retrieve information about a specific cardholder:
+
+```bash
+curl -X GET "https://your-server:4590/WebSdk/entity?q=entity={cardholder-guid},Name,FirstName,LastName,EmailAddress" \
+  -H "Authorization: Basic [your-encoded-credentials]" \
+  -H "Accept: text/json"
+```
+
+**Response:**
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": {
+      "Name": "John Doe",
+      "FirstName": "John",
+      "LastName": "Doe",
+      "EmailAddress": "john.doe@example.com"
+    }
+  }
+}
+```
+
+**What this demonstrates:**
+- Field projection (requesting specific fields)
+- Entity querying by GUID
+- Session creation (first request creates your session)
+- Response format
+
+### Step 3: Search for Entities
+
+Search for all active cardholders whose first name contains "John":
+
+```bash
+curl -X GET "https://your-server:4590/WebSdk/report/CardholderConfiguration?q=FirstName=John,FirstNameSearchMode=Contains,AccessStatus@Active,Page=1,PageSize=10" \
+  -H "Authorization: Basic [your-encoded-credentials]" \
+  -H "Accept: text/json"
+```
+
+**Response:**
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": [
+      {"Guid": "12345678-1234-1234-1234-123456789abc"},
+      {"Guid": "87654321-4321-4321-4321-cba987654321"}
+    ]
+  }
+}
+```
+
+**What this demonstrates:**
+- Report endpoint usage
+- Filtering and search modes
+- Pagination
+- Returns GUIDs (use with `/entity` endpoint to get full details)
+
+## Response Format
+
+All Web SDK responses follow a consistent structure.
+
+### Standard Response Structure
+
+```json
+{
+  "Rsp": {
+    "Status": "Ok|Fail|TooManyResults",
+    "Result": { /* response data */ },
+    "Message": "Optional error description"
+  }
+}
+```
+
+**Status values:**
+- `Ok` - Request succeeded
+- `Fail` - Request failed (check ErrorMessage)
+- `TooManyResults` - Query returned more than PageSize results (pagination available)
+
+### Content Types
+
+The Web SDK supports both JSON and XML responses. Control the format using the Accept header:
+
+| Accept Header    | Format | Performance | Recommendation |
+|-----------------|--------|-------------|----------------|
+| `text/json`     | JSON   | **Fastest** | ✅ **Use this** |
+| `application/json` | JSON | Slower | For legacy compatibility (SC 5.7 and earlier) |
+| `text/xml`      | XML    | Slower | When XML required |
+| `application/xml` | XML  | Slower | For legacy compatibility |
+| `*/*`           | XML    | Slower | Default (not recommended) |
+
+**Recommendation:** Always use `Accept: text/json` for best performance.
+
+## HTTP Status Codes
+
+The Web SDK uses standard HTTP status codes:
+
+| Status Code | Description |
+|------------|-------------|
+| **200 OK** | Request succeeded. Note: Even if the operation encounters an error, HTTP status is 200; check `Rsp.Status` field |
+| **401 Unauthorized** | Invalid credentials, missing Authorization header, or incorrect format |
+| **403 Forbidden** | Authentication succeeded but user lacks required privileges or certificate type mismatch |
+| **414 URI Too Long** | Query string exceeds maximum URL length |
+| **500 Internal Server Error** | Unexpected server error (check Web SDK role logs) |
+
+**Important:** Operational errors return HTTP 200 with `Rsp.Status = "Fail"`. Always check the response body, not just HTTP status.
+
+## Rate Limiting
+
+The Web SDK does not implement rate limiting. Your request throughput is limited only by:
+- Network bandwidth
+- Web SDK server resources (CPU, memory)
+- Security Center Directory capacity
+
+**Recommendations:**
+- Use batch operations to reduce request count
+- Monitor server resource usage
+- Scale horizontally with multiple Web SDK roles if needed
+
+## Tools and Resources
+
+### Postman Collection
+
+We provide a comprehensive Postman collection with example requests for all Web SDK endpoints:
+
+**Documentation:** https://documenter.getpostman.com/view/26277955/2s9YeK5VtN
+
+The collection includes:
+- Pre-configured authentication
+- Examples for all endpoint categories
+- Request templates you can customize
+- Collection variables for easy configuration
+
+### Testing Tools
+
+**Recommended tools:**
+- **Postman** - Full-featured API client with collection support
+- **curl** - Command-line testing and scripting
+
+### Next Steps
+
+Now that you understand the basics, explore these topics:
+
+- **[Entity Operations](Web-SDK-Entity-Operations.md)** - CRUD operations, batch updates, multi-value fields
+- **[Events and Alarms](Web-SDK-Events-and-Alarms.md)** - Real-time event streaming and alarm monitoring
+- **[Entity Reference](Web-SDK-Entity-Reference.md)** - Complete entity type and property documentation
+- **[Performance Guide](Web-SDK-Performance-Guide.md)** - Optimization strategies and caching
+- **[Troubleshooting](Web-SDK-Troubleshooting.md)** - Common issues and solutions
 
 ## Web SDK Endpoint Reference
 
