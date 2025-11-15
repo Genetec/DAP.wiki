@@ -36,12 +36,18 @@
   Entity discovery, search capabilities, and parameter formats.
 - **[Entity Operations](Web-SDK-Entity-Operations)**
   CRUD operations, multi-value fields, and method execution.
-- **[Alarms](Web-SDK-Alarms)**
-  Alarm triggering and management operations.
+- **[Actions](Web-SDK-Actions)**
+  Control operations for doors, cameras, macros, and notifications.
 - **[Events and Alarms](Web-SDK-Events-and-Alarms)**
   Real-time event monitoring, alarm monitoring, and custom events.
+- **[Incidents](Web-SDK-Incidents)**
+  Incident management, creation, and attachment handling.
+- **[Reports](Web-SDK-Reports)**
+  Activity reports, entity queries, and historical data retrieval.
 - **[Performance Guide](Web-SDK-Performance-Guide)**
   Optimization tips and best practices for efficient API usage.
+- **[Under the Hood](Web-SDK-Under-the-Hood)**
+  Technical architecture, query reflection, and SDK internals.
 - **[Troubleshooting](Web-SDK-Troubleshooting)**
   Common error resolution and debugging techniques.  
 
