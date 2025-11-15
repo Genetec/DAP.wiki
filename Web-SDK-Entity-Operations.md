@@ -17,7 +17,7 @@ The request must use the `q=` query parameter to describe which entities and wha
 ## HTTP Method Usage
 
 -   Use `GET` to retrieve field values
--   Use `POST` for updating, creating and excuting actions
+-   Use `POST` for updating, creating and executing actions
 -   Use `DELETE` to delete an entity
 -   The operations are encoded in the `q=` parameter (no JSON body)
 
@@ -47,7 +47,7 @@ GET /entity?q=entity={entityGuid},EntityType,ModifiedOn,CustomField1
 ```
 
 -   Fields must be listed explicitly after the `entity=...` portion
--   Field names are case-sensitive and must match exactly
+-   Field names are case-insensitive, but values preserve casing
 -   You must specify at least one field to retrieve
 
 ### Multiple Entities in Single Request
@@ -240,6 +240,29 @@ POST /entity?q=entity=NewEntity(Credential),Name=Test Card,Guid
 
 -   Use `NewEntity(EntityType)` to create a new entity
 -   Additional attributes can be initialized inline
+-   **Creatable entity types**: Cardholder, Credential, CardholderGroup, Alarm, Schedule, Visitor, AccessRule, CustomEntity
+-   If no `Name` is specified, an auto-generated name will be assigned
+
+### Special Entity Creation
+
+**Creating an AccessRule:**
+
+```http
+POST /entity?q=entity=NewEntity(AccessRule),Name=My Access Rule,Guid
+POST /entity?q=entity=NewEntity(AccessRule,Temporary),Name=Temporary Rule,Guid
+```
+
+-   AccessRule supports an optional second parameter for `AccessRuleType`
+-   Accepted values: `Permanent` (default), `Temporary`
+
+**Creating a CustomEntity:**
+
+```http
+POST /entity?q=entity=NewEntity(CustomEntity,{descriptorGuid}),Name=My Custom Entity,Guid
+```
+
+-   CustomEntity requires a descriptor GUID as the second parameter
+-   The descriptor GUID defines the custom entity type
 
 ## Delete Operations
 
@@ -315,9 +338,61 @@ DELETE /entity/63e17dc2-0c51-4667-b8e3-1894d652558f
 POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules={guid1}@{guid2}@{guid3}
 ```
 
+## Character Escaping
+
+Certain characters must be backslash-escaped when used in property values or method arguments to prevent interference with query parsing.
+
+### Characters Requiring Escaping
+
+**1. Commas (`,`)**
+
+Commas must always be backslashed in values:
+
+```http
+POST /entity?q=entity={guid},Description=fun\,crazy\,cool\,wonderful
+POST /entity?q=entity={guid},MethodName(param1,value with\, comma)
+```
+
+**2. Collection Operators (`@`, `-`, `*`)**
+
+These characters must be backslashed when used in values:
+
+```http
+POST /entity?q=entity={guid},Emails@user\@example.com@admin\@example.com
+POST /entity?q=entity={guid},Description=Price is 10\@50% off
+```
+
+**3. Parentheses (`(`, `)`)**
+
+Opening and closing parentheses must be backslashed in values:
+
+```http
+POST /entity?q=entity={guid},Description=Check this smiley :\)
+POST /entity?q=entity={guid},Note=Formula: \(a+b\)*c
+```
+
+### URL Encoding for Special Characters
+
+Non-basic Latin characters or URL special characters should be replaced with their percent-encoded decimal Unicode value:
+
+```http
+POST /entity?q=entity={guid},Description=Temperature: 25%C2%B0C
+```
+
+-   `%C2%B0` represents the degree symbol (°)
+-   Use standard URL encoding for characters like `+`, `&`, `#`
+
+### Images and Byte Arrays
+
+Binary data must be Base64-encoded:
+
+```http
+POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
+```
+
 ## Limitations
 
--   Field names must be exact and case-sensitive
+-   Field names are case-insensitive, but values preserve their original casing
 -   Custom field names with spaces or special characters are not supported
 -   You must specify at least one field to retrieve
 -   The endpoint supports **GET** for reading field values and **POST** for applying updates
@@ -326,6 +401,119 @@ POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules={guid
 -   A single POST can include both queries and updates
 -   Multiple entity types may be included in the same request
 -   GET requests are limited by maximum URL length. If the request exceeds this limit, the server will return HTTP status code **414 URI Too Long**
+
+## Response Formats
+
+### Successful Operations
+
+**Single Entity Query (JSON):**
+
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": {
+      "Name": "Front Lobby Door",
+      "Description": "Main entrance door",
+      "EntityType": "Door"
+    }
+  }
+}
+```
+
+**Single Entity Query (XML):**
+
+```xml
+<Rsp>
+  <Status>Ok</Status>
+  <Result>
+    <Name>Front Lobby Door</Name>
+    <Description>Main entrance door</Description>
+    <EntityType>Door</EntityType>
+  </Result>
+</Rsp>
+```
+
+**Multiple Entity Query:**
+
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": [
+      { "Name": "Entity 1", "Description": "First entity" },
+      { "Name": "Entity 2", "Description": "Second entity" }
+    ]
+  }
+}
+```
+
+**Entity Creation:**
+
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": {
+      "Guid": "12345678-1234-1234-1234-123456789abc"
+    }
+  }
+}
+```
+
+**Update or Method Call (No Return Value):**
+
+```json
+{
+  "Rsp": {
+    "Status": "Ok"
+  }
+}
+```
+
+### Error Responses
+
+**Entity Not Found:**
+
+```json
+{
+  "Rsp": {
+    "Status": "Fail",
+    "Result": {
+      "SdkErrorCode": "UnableToRetrieveEntity",
+      "Message": "Could not get the entity, does it exist? Guid: 12345678-1234-1234-1234-123456789999"
+    }
+  }
+}
+```
+
+**Invalid Operation:**
+
+```json
+{
+  "Rsp": {
+    "Status": "Fail",
+    "Result": {
+      "SdkErrorCode": "InvalidOperation",
+      "Message": "Must supply entity query."
+    }
+  }
+}
+```
+
+**Transaction Failed:**
+
+```json
+{
+  "Rsp": {
+    "Status": "Fail",
+    "Result": {
+      "SdkErrorCode": "TransactionFailed",
+      "Message": "Transaction Failed: Property 'InvalidProperty' not found on entity."
+    }
+  }
+}
+```
 
 ## Alternative Entity Endpoints
 
@@ -348,4 +536,5 @@ The following endpoints provide **read-only** convenience access:
 **GET /entity/exists/{id}**
 
 -   Validates that an entity exists
+-   Returns: `{"Rsp": {"Status": "Ok", "Result": {"Value": true}}}`
 
