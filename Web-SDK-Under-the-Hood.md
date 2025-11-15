@@ -262,10 +262,30 @@ GET /entity?q=entity={cardholder-guid},FirstName,LastName,BuildingCode,Departmen
 POST /entity?q=entity={cardholder-guid},BuildingCode=B-101,Department=Engineering
 ```
 
+**Property Resolution Order:**
+
+When you reference a property name, the Web SDK resolves it in this order:
+
+1. **Custom fields** - Checked FIRST by matching name + entity type
+2. **SDK properties** - Checked if no custom field matches
+3. **Error** - If neither custom field nor SDK property found
+
+**Important:** Custom fields take precedence over SDK properties. If a custom field name matches an SDK property name, the custom field wins.
+
+**Example:**
+```http
+# If entity has custom field "Name" AND SDK property "Name"
+GET /entity?q=entity={guid},Name
+# Returns: Custom field value (not SDK property)
+```
+
+**Best practice:** Avoid naming custom fields the same as SDK properties to prevent confusion.
+
 **How it works:**
-1. Web SDK first tries to resolve the name as a regular SDK property
-2. If not found, it checks if a custom field with that name exists for the entity type
-3. If found, it reads/writes the custom field value with automatic type conversion
+1. Check if a custom field with that name exists for the entity type
+2. If found, read/write the custom field value with automatic type conversion
+3. If not found, try to resolve as an SDK property
+4. If neither found, return error
 
 **Custom field types supported:**
 - String
@@ -311,6 +331,100 @@ POST /entity?q=entity={door-guid},DoorSideIn.AddCamera({camera-guid})
 ```
 
 **Method resolution:** The Web SDK automatically selects the best-matching method based on parameter count and types.
+
+#### Method Resolution Priority
+
+When multiple method overloads exist with the same name, the Web SDK selects the best match using this priority order:
+
+**1. Parameter Count Match**
+- Methods with parameter counts matching the query are tried first
+- Methods with more parameters are prioritized over methods with fewer parameters
+- Default parameters are automatically filled if not provided in the query
+
+**Example:**
+```csharp
+// SDK has these overloads:
+public void UpdateSchedule(TimeSpan duration)
+public void UpdateSchedule(TimeSpan duration, bool enabled)
+public void UpdateSchedule(TimeSpan duration, bool enabled, string name)
+```
+
+```http
+# Query provides 2 parameters
+POST /entity?q=entity={guid},UpdateSchedule(01:00:00,true)
+# Resolves to: UpdateSchedule(TimeSpan duration, bool enabled)
+
+# Query provides 1 parameter (second has default value)
+POST /entity?q=entity={guid},UpdateSchedule(01:00:00)
+# Resolves to: UpdateSchedule(TimeSpan duration) if it exists
+# OR UpdateSchedule(TimeSpan duration, bool enabled = default) if first doesn't exist
+```
+
+**2. Type Specificity**
+- When parameter counts are equal, methods with specific parameter types are preferred over generic types
+- Non-string parameters (GUID, DateTime, int, enum, etc.) are considered more specific than string parameters
+- The Web SDK attempts type conversion and selects methods where conversion succeeds
+
+**Example:**
+```csharp
+// SDK has these overloads:
+public void AssignRole(Guid roleGuid)
+public void AssignRole(string roleName)
+```
+
+```http
+# Query provides a GUID
+POST /entity?q=entity={guid},AssignRole({12345678-1234-1234-1234-123456789abc})
+# Resolves to: AssignRole(Guid roleGuid) - more specific type match
+
+# Query provides a string
+POST /entity?q=entity={guid},AssignRole(Admin Role)
+# Resolves to: AssignRole(string roleName)
+```
+
+**3. Default Parameters**
+- Methods with optional parameters (default values) can be called with fewer arguments
+- Missing arguments are automatically filled with their default values
+- The Web SDK tries all possible parameter combinations from most parameters to fewest
+
+**Example:**
+```csharp
+// SDK method with defaults:
+public void Configure(bool enabled = true, int timeout = 30, string mode = "Auto")
+```
+
+```http
+# All parameters provided
+POST /entity?q=entity={guid},Configure(false,60,Manual)
+# Calls: Configure(enabled: false, timeout: 60, mode: "Manual")
+
+# Only first parameter provided
+POST /entity?q=entity={guid},Configure(false)
+# Calls: Configure(enabled: false, timeout: 30, mode: "Auto")
+
+# No parameters provided
+POST /entity?q=entity={guid},Configure()
+# Calls: Configure(enabled: true, timeout: 30, mode: "Auto")
+```
+
+**4. Case-Insensitive Matching**
+- Method names are matched case-insensitively
+- `SetAccessPermissionLevel`, `setaccesspermissionlevel`, and `SETACCESSPERMISSIONLEVEL` all resolve to the same method
+
+**Resolution Failure:**
+If no method matches the provided parameters, the Web SDK returns an error:
+
+```json
+{
+  "Rsp": {
+    "Status": "Fail",
+    "Result": {
+      "SdkErrorCode": "InvalidOperation",
+      "Message": "Could not call method MethodName from MethodName(arg1,arg2). Error: No method matches the parameters."
+    }
+  }
+}
+```
 
 ### Named Parameters
 
@@ -445,36 +559,105 @@ POST /entity?q=entity={cardholder-guid},ActivationMode=RelativeDeactivation(rela
 
 **Namespace resolution:** You can use simple names (like `RelativeDeactivation`) or fully-qualified names (`Genetec.Sdk.Entities.Activation.RelativeDeactivation`).
 
-### Complex Object Initialization
+### Property Initialization Syntax
 
-For objects requiring both constructor arguments and property initialization:
+For objects requiring both constructor arguments and property initialization, use curly braces after the constructor:
 
-```http
-# Create object and set properties
-POST /entity?q=entity={guid},Property=ClassName(arg1,arg2){PropertyA=value1,PropertyB=value2}
+**Syntax:**
+```
+ClassName(constructorArg1,constructorArg2){Property1=value1,Property2=value2}
 ```
 
-**How it works:**
-1. Calls constructor with `arg1, arg2`
-2. Sets `PropertyA` and `PropertyB` on the new instance
-3. Assigns the object to the entity property
-
-### Nested Type Creation
-
-For SDK classes with nested types:
-
+**Example:**
 ```http
-# Create nested type instance
-POST /entity?q=entity={guid},Property=OuterClass+NestedClass(arg1,arg2)
+# Create object, initialize via constructor AND set properties
+POST /entity?q=entity={guid},Schedule=DailySchedule(startTime=08:00:00){Name=BusinessHours,IsEnabled=true}
 ```
 
-**Example:** If an SDK class has nested type definitions, use `+` to reference them.
+**Execution order:**
+1. Constructor called: `new DailySchedule(startTime: 08:00:00)`
+2. Properties set: `Name = "BusinessHours"` and `IsEnabled = true`
+3. Object assigned to entity property
+
+**Use cases:**
+- Creating objects with required constructor parameters plus optional properties
+- Initializing complex configuration objects
+- Setting multiple properties on newly created objects
+
+**Without property initialization:**
+```http
+# Constructor only
+POST /entity?q=entity={guid},Schedule=DailySchedule(startTime=08:00:00)
+```
+
+**With property initialization:**
+```http
+# Constructor + properties
+POST /entity?q=entity={guid},Schedule=DailySchedule(startTime=08:00:00){Name=BusinessHours,IsEnabled=true,Description=Standard business hours}
+```
+
+### Nested Type Syntax
+
+SDK classes can contain nested type definitions. Access nested types using the `+` operator:
+
+**Syntax:**
+```
+OuterClassName+NestedClassName(arguments)
+```
+
+**Example:**
+```http
+# Create instance of nested type
+POST /entity?q=entity={guid},Config=Settings+NetworkConfig(timeout=30)
+```
+
+**Fully-qualified nested types:**
+```http
+# Full namespace path with nested type
+POST /entity?q=entity={guid},Config=Genetec.Sdk.Settings+NetworkConfig(timeout=30)
+```
+
+**Why the `+` operator:**
+- In C#, nested types are referenced as `OuterClass.NestedClass`
+- In URLs, dots have special meaning in the query syntax (property navigation)
+- The `+` operator explicitly indicates a nested type reference
+
+**Combined with property initialization:**
+```http
+# Nested type with property initialization
+POST /entity?q=entity={guid},Config=Settings+NetworkConfig(timeout=30){Retries=3,UseSSL=true}
+```
 
 ---
 
 ## Type System and Conversions
 
-The Web SDK automatically converts between HTTP string values and SDK types.
+The Web SDK automatically converts between HTTP string values and SDK types using a prioritized resolution process.
+
+### Type Resolution Order
+
+When converting a string value to a property type, the Web SDK attempts conversions in this specific order:
+
+1. **Predefined Type Converters** - Common SDK types (GUID, DateTime, TimeSpan, Image, collections, etc.)
+2. **Credential Format** - Special handling for credential data formats
+3. **Enum Values** - All SDK enum types (case-insensitive name matching)
+4. **Entity References** - Entity GUIDs and LogicalId resolution
+5. **Value Type Fallback** - Generic conversion for remaining value types (int, decimal, etc.)
+
+**Why this matters:**
+- The first matching conversion wins
+- More specific types are tried before generic fallbacks
+- Understanding the order helps debug conversion issues
+
+**Example:**
+```http
+# String "5" converting to property of type CardholderState (enum)
+POST /entity?q=entity={guid},State=5
+```
+- Step 1: Not a predefined type (5 is not a GUID, DateTime, etc.) → Skip
+- Step 2: Not credential format → Skip
+- Step 3: Try enum conversion → Success! (5 maps to enum value)
+- Steps 4-5: Not reached
 
 ### Supported Type Conversions
 
@@ -482,12 +665,60 @@ The Web SDK automatically converts between HTTP string values and SDK types.
 |----------|-------------------|---------|
 | `string` | Plain text | `Name=John Doe` |
 | `int`, `uint`, `long` | Numeric | `AccessPermissionLevel=5` |
-| `bool` | true/false | `IsEnabled=true` |
+| `bool` | true/false (case-insensitive) | `IsEnabled=true` |
 | `Guid` | GUID or LogicalId | `OwnerId={guid}` or `OwnerId=LogicalId(User,10)` |
-| `DateTime` | ISO 8601 | `ActivationDate=2025-01-15T00:00:00Z` |
-| `TimeSpan` | hh:mm:ss format | `Duration=01:30:00` |
-| `Enum` | Enum name | `State=Active` |
+| `DateTime` | ISO 8601 or multiple formats | `ActivationDate=2025-01-15T00:00:00Z` |
+| `TimeSpan` | hh:mm:ss or days.hh:mm:ss | `Duration=01:30:00` or `Duration=2.00:00:00` |
+| `Enum` | Enum name or numeric value | `State=Active` or `State=5` |
 | `Image` | Base64 or multipart | `Picture=$ImageData` |
+| `Collections` | Comma-separated in braces | `UnlockSchedules={guid1,guid2,guid3}` |
+
+### Character Escaping in Values
+
+Certain characters have special meaning in the query syntax and must be backslash-escaped when used as literal values.
+
+**Characters requiring backslash escaping:**
+
+| Character | Purpose | When to Escape | Example |
+|-----------|---------|----------------|---------|
+| `,` (comma) | Parameter separator | Always in values | `Description=fun\,crazy\,cool` |
+| `@` (at sign) | Add to collection operator | When used as literal | `Email=user\@example.com` |
+| `-` (minus) | Remove from collection operator | When used as literal | `Name=John\-Paul` |
+| `*` (asterisk) | Clear collection operator | When used as literal | `Note=Price is 10\*2` |
+| `(` `)` (parentheses) | Method call delimiters | When used as literal | `Formula=\(a+b\)*c` |
+
+**Important escaping rules:**
+
+1. **Backslash escaping only works outside parentheses** - Inside method call parentheses, use URL encoding instead
+2. **Commas must always be escaped** - Even inside collection braces or complex values
+3. **URL encoding for non-Latin characters** - Use percent-encoded Unicode (e.g., `%C2%B0` for degree symbol)
+4. **Base64 for binary data** - Images and byte arrays must be Base64-encoded
+
+**Examples:**
+
+```http
+# Escape commas in descriptions
+POST /entity?q=entity={guid},Description=First\,Second\,Third
+
+# Escape @ in email addresses
+POST /entity?q=entity={guid},Emails@admin\@example.com@support\@example.com
+
+# Escape parentheses in formulas
+POST /entity?q=entity={guid},Note=Calculate: \(x+y\)*z
+
+# URL encode special characters
+POST /entity?q=entity={guid},Temperature=25%C2%B0C
+
+# Base64 for images
+POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
+```
+
+**Escaping context:**
+- **Outside parentheses**: Use backslash escaping for query special characters
+- **Inside method call parentheses**: Use URL encoding for special characters
+- **Binary data**: Always use Base64 encoding
+
+**See also:** [Character Escaping](Web-SDK-Entity-Operations.md#character-escaping) in the Entity Operations guide for complete escaping rules and examples.
 
 ### GUID Resolution
 
@@ -651,16 +882,28 @@ XML responses have equivalent structure:
 
 ## Transactional Behavior
 
-All operations in a single Web SDK request execute within a **Platform SDK transaction**. This ensures atomicity - all operations succeed or all fail.
+Transactional behavior varies by endpoint. Understanding which operations are atomic is critical for data integrity.
 
-### How Transactions Work
+### Transaction Support by Endpoint
+
+| Endpoint | Transactional | Behavior |
+|----------|---------------|----------|
+| `/entity` | ✅ **YES** | All operations in the request are atomic - all succeed or all fail |
+| `/alarm` | ❌ **NO** | Each alarm operation executes independently |
+| `/action` | ❌ **NO** | Each action executes independently |
+| `/report` | ❌ **NO** | Report queries are atomic by nature (single operation) |
+| `/incident` | ✅ **YES** | Each incident creation/update is atomic |
+
+### Entity Endpoint - Full Transaction Support
+
+The `/entity` endpoint wraps all operations in a Platform SDK transaction.
 
 **Request lifecycle:**
 
 ```
 1. HTTP Request received
    ↓
-2. SDK Transaction created
+2. Transaction started
    ↓
 3. Parse query string
    ↓
@@ -670,7 +913,7 @@ All operations in a single Web SDK request execute within a **Platform SDK trans
    If any fails → Rollback transaction
 ```
 
-### Atomicity Guarantees
+### Atomicity Guarantees (Entity Endpoint Only)
 
 **Single entity, multiple updates:**
 ```http
@@ -678,6 +921,7 @@ POST /entity?q=entity={guid},Name=NewName,Description=NewDesc,IsEnabled=true
 ```
 - All three property updates execute in one transaction
 - If `IsEnabled=true` fails, `Name` and `Description` are rolled back
+- **Result:** Entity is unchanged (no partial update)
 
 **Multiple entities:**
 ```http
@@ -685,40 +929,96 @@ POST /entity?q=entity={guid1},Name=Name1,entity={guid2},Name=Name2,entity={guid3
 ```
 - All three entity updates in one transaction
 - If `entity={guid3}` operation fails, changes to `entity={guid1}` and `entity={guid2}` are rolled back
+- **Result:** None of the entities are modified
 
 **Entity creation with initialization:**
 ```http
 POST /entity?q=entity=NewEntity(Cardholder),FirstName=John,LastName=Doe,BuildingCode=B-101
 ```
 - Entity creation and all property sets in one transaction
-- If `BuildingCode` fails, entity creation is rolled back (entity not created)
+- If `BuildingCode` fails, entity creation is rolled back
+- **Result:** Entity is NOT created in the directory
 
-### Transaction Scope
+### Transaction Benefits (Entity Endpoint)
 
-**Platform SDK TransactionManager:**
-- The Web SDK uses `IEngine.TransactionManager` from the Platform SDK
-- Transactions support nested operations and complex entity relationships
-- Automatic cleanup on errors
-
-**Benefits:**
 1. **Data consistency** - No partial updates in the directory
 2. **Rollback safety** - Failed operations don't leave corrupt data
 3. **Referential integrity** - Entity relationships remain valid
 4. **No manual cleanup** - Automatic rollback on any error
 
+### Non-Transactional Endpoints
+
+**Alarm, Action, and Report endpoints do NOT use transactions:**
+
+```http
+# Each alarm operation is independent
+POST /alarm?q=TriggerAlarm({alarm1},{source}),TriggerAlarm({alarm2},{source})
+```
+- First `TriggerAlarm` executes
+- Second `TriggerAlarm` executes
+- If second fails, first alarm is already triggered (no rollback)
+
+```http
+# Each action is independent
+POST /action?q=UnlockDoor({door1}),UnlockDoor({door2}),UnlockDoor({door3})
+```
+- Doors unlock sequentially
+- If third fails, first two doors remain unlocked (no rollback)
+
+**Why no transactions?**
+- These operations interact with physical hardware and external systems
+- Rollback is not meaningful (can't "un-trigger" an alarm or "re-lock" a door that was unlocked)
+- Each operation is designed to be independent
+
+### Incident Endpoint - Per-Operation Atomicity
+
+```http
+POST /incident?q=entity=NewIncident,Title=Security Breach,Priority=1
+```
+- Each incident creation/update is atomic
+- Multiple incidents in one request are processed independently
+- If one incident fails, others may still succeed
+
 ### Error Handling
 
-When any operation fails:
+**Entity endpoint (transactional):**
 ```json
 {
   "Rsp": {
     "Status": "Fail",
-    "Message": "Transaction Failed: [error details]"
+    "Message": "Transaction Failed: Property 'BuildingCode' validation failed"
   }
 }
 ```
+**Important:** NO changes from the request are saved. The entire request is rolled back.
 
-**Important:** The error message will indicate which operation failed, but **NO changes** from the request are saved.
+**Non-transactional endpoints:**
+```json
+{
+  "Rsp": {
+    "Status": "Fail",
+    "Message": "Failed to trigger alarm {guid2}"
+  }
+}
+```
+**Important:** Previous operations in the request may have already executed successfully.
+
+### Best Practices
+
+**For critical multi-step operations:**
+- Use `/entity` endpoint when you need all-or-nothing behavior
+- Group related updates in a single `/entity` request
+- Verify results before proceeding to next step
+
+**For independent operations:**
+- Use `/alarm`, `/action` endpoints for hardware control
+- Handle partial failures gracefully
+- Don't rely on rollback behavior
+
+**For batch operations:**
+- Consider whether atomicity is required
+- If updates must succeed together, use `/entity`
+- If updates are independent, non-transactional endpoints may be acceptable
 
 ---
 
