@@ -17,6 +17,33 @@ POST /action?q=MethodName(arg1,arg2,...)
 - All operations use POST (not GET)
 - Uses `q=` parameter for method calls
 - Most methods return void (success indicated by `Status: "Ok"`)
+- Multiple methods can be executed in a single request
+- Method names are case-insensitive
+
+### Multiple Method Calls
+
+Execute multiple actions in a single request by separating methods with commas:
+
+```http
+POST /action?q=UnlockDoor({door-guid}),StartRecording({camera-guid},00:05:00)
+```
+
+**Response with multiple results:**
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": [null, null]
+  }
+}
+```
+
+**Benefits:**
+- Reduced network overhead (one HTTP request instead of multiple)
+- Actions execute sequentially in the order specified
+- All methods execute independently (no transaction rollback)
+
+**Note:** If one method fails, subsequent methods still execute. Check individual results if methods return values.
 
 ## Common Action Categories
 
@@ -296,7 +323,10 @@ Most action methods return void. Success is indicated by response status:
 {
   "Rsp": {
     "Status": "Fail",
-    "Message": "Door not found or access denied"
+    "Result": {
+      "SdkErrorCode": "UnableToRetrieveEntity",
+      "Message": "Door not found or access denied"
+    }
   }
 }
 ```
@@ -375,15 +405,21 @@ Action methods use the same data type formats as entity operations:
 
 ## Best Practices
 
+**Check JSON Status, not HTTP status:** The `/action` endpoint returns HTTP 200 even for failures. Always check the `Rsp.Status` field in the JSON response to determine success or failure.
+
 **Use appropriate data types:** Ensure DateTime values are in ISO 8601 format, TimeSpan values follow the correct pattern.
 
 **Handle errors gracefully:** Always check `Rsp.Status` before assuming success.
+
+**Method names are case-insensitive:** `UnlockDoor()`, `unlockdoor()`, and `UNLOCKDOOR()` all work identically.
 
 **URL encode strings:** If action parameters contain spaces or special characters, URL encode them.
 
 **Time zone awareness:** Use UTC for all DateTime values to avoid time zone confusion.
 
 **Permissions:** Ensure the authenticated user has privileges to perform the requested actions.
+
+**Optional parameters:** Methods with default parameter values can be called without providing all arguments. The system will use the method's default values for omitted parameters.
 
 ## Complete Method Reference
 
