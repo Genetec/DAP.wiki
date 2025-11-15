@@ -346,6 +346,25 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 This section documents filters and response formats for all report types. Reports are grouped by similarity to avoid repetition.
 
+### ⚠️ Critical Requirement for Most Activity Reports
+
+**IMPORTANT:** Most activity reports (Access Control, Intrusion, Visitor, LPR, Archive, etc.) require **BOTH** of the following mandatory filters:
+
+1. **Entity Collection Filter** - You MUST specify at least one entity GUID using the appropriate collection filter for that report type:
+   - `Cardholders@{guid}`, `Doors@{guid}`, `Areas@{guid}`, `Zones@{guid}`, `Elevators@{guid}` (Access Control reports)
+   - `IntrusionAreas@{guid}`, `IntrusionUnits@{guid}` (Intrusion reports)
+   - `Cameras@{guid}` (Video reports)
+   - `Archivers@{guid}` (Archiver reports)
+   - `Visitor@{guid}` (Visitor reports)
+   - And so on...
+
+2. **TimeRange Filter** - Required for all time-based activity queries:
+   - `TimeRange.SetTimeRange(start,end)`
+
+**Queries missing either of these mandatory filters will return empty results or fail.**
+
+**Exceptions:** Some reports like HardwareInventoryReport, UnusedCredentials, and UnusedCardholders do not require entity collection filters.
+
 ---
 
 ## Access Control Activity Reports
@@ -358,22 +377,30 @@ All reports in this group share the same filters and return the same 13-column r
 
 #### Shared Filters (All Access Control Reports)
 
-| Filter | Type | Description | Example |
-|--------|------|-------------|---------|
-| `{EntityCollection}` | Guid | Collection of entity GUIDs to query. The collection name varies by report type (see table below). | `Cardholders@{guid1}@{guid2}` |
-| `Events` | int | Collection of event types to filter by. Events are pre-filled with default events for the entity type. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@AccessGranted@AccessDenied` or `Events*@DoorForced@DoorHeld` |
-| `CustomEvents` | int | Collection of custom event IDs to filter by (negative integers for custom events). | `CustomEvents@-1001@-1002` |
-| `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
-| `ExcludedExpansionEntities` | Guid | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
-| `IncludedExpansionEntities` | Guid | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
-| `OfflinePeriodTypes` | string | Collection of offline period types to include. Default is all period types. | `OfflinePeriodTypes@Online@OnlineToOffline@Offline` |
-| `AccessDecisionAuthorities` | string | Collection of access decision authority types to include. Default is all authorities. | `AccessDecisionAuthorities@Server@Unit` |
-| `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
-| `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
-| `QueryTimeout` | int | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
-| `CustomFields` | string | Custom field filters to apply to the query. | `CustomFields.Add(fieldId,value)` |
+| Filter | Type | Required | Description | Example |
+|--------|------|----------|-------------|---------|
+| `{EntityCollection}` | Guid | **YES** | Collection of entity GUIDs to query. The collection name varies by report type (see table below). **This filter is REQUIRED - you cannot query without specifying at least one entity GUID.** | `Cardholders@{guid1}@{guid2}` or `Areas@{area-guid}` |
+| `TimeRange` | string | **YES** | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. **Required for all time-based activity reports.** | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
+| `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default events for the entity type. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@AccessGranted@AccessDenied` or `Events*@DoorForced@DoorHeld` |
+| `CustomEvents` | int | No | Collection of custom event IDs to filter by (negative integers for custom events). | `CustomEvents@-1001@-1002` |
+| `ExcludedExpansionEntities` | Guid | No | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
+| `IncludedExpansionEntities` | Guid | No | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
+| `OfflinePeriodTypes` | string | No | Collection of offline period types to include. Default is all period types. | `OfflinePeriodTypes@Online@OnlineToOffline@Offline` |
+| `AccessDecisionAuthorities` | string | No | Collection of access decision authority types to include. Default is all authorities. | `AccessDecisionAuthorities@Server@Unit` |
+| `SortOrder` | string | No | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
+| `MaximumResultCount` | int | No | Maximum number of results to return. | `MaximumResultCount=100` |
+| `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
+| `CustomFields` | string | No | Custom field filters to apply to the query. | `CustomFields.Add(fieldId,value)` |
 
-**Important:** At least ONE filter must be provided. A query with no filters will fail.
+**IMPORTANT REQUIREMENTS:**
+- **Entity Collection Filter is MANDATORY**: You MUST provide at least one entity GUID in the appropriate collection filter (Cardholders, Doors, Areas, Zones, etc.). Queries without entity filters will return empty results.
+- **TimeRange is MANDATORY**: All Access Control activity reports require a time range filter.
+- **Minimum Valid Query**: `{EntityCollection}@{guid},TimeRange.SetTimeRange(start,end)`
+
+**Example of minimum valid query:**
+```http
+GET /report/DoorActivity?q=Doors@{door-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
+```
 
 #### Shared Response Format (All Access Control Reports)
 
@@ -2754,18 +2781,22 @@ Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical fil
 
 #### Shared Filters (All Intrusion Reports)
 
-| Filter | Type | Description | Example |
-|--------|------|-------------|---------|
-| `{EntityCollection}` | Guid | Collection of entity GUIDs to query. Use `IntrusionAreas` for area activity or `IntrusionUnits` for unit activity. | `IntrusionAreas@{guid1}@{guid2}` |
-| `Events` | int | Collection of event types to filter by. Events are pre-filled with default intrusion events. Use `Events*@` to clear defaults and specify new events. | `Events@IntrusionDetected@Tamper` |
-| `CustomEvents` | int | Collection of custom event IDs to filter by (negative integers for custom events). | `CustomEvents@-1001@-1002` |
-| `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
-| `ExcludedExpansionEntities` | Guid | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
-| `IncludedExpansionEntities` | Guid | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
-| `OfflinePeriodTypes` | string | Collection of offline period types to include. Default is all period types. | `OfflinePeriodTypes@Online@OnlineToOffline@Offline` |
-| `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
-| `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
-| `QueryTimeout` | int | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
+| Filter | Type | Required | Description | Example |
+|--------|------|----------|-------------|---------|
+| `{EntityCollection}` | Guid | **YES** | Collection of entity GUIDs to query. Use `IntrusionAreas` for area activity or `IntrusionUnits` for unit activity. **This filter is REQUIRED - you cannot query without specifying at least one entity GUID.** | `IntrusionAreas@{guid1}@{guid2}` or `IntrusionUnits@{unit-guid}` |
+| `TimeRange` | string | **YES** | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. **Required for all intrusion activity reports.** | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
+| `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default intrusion events. Use `Events*@` to clear defaults and specify new events. | `Events@IntrusionDetected@Tamper` |
+| `CustomEvents` | int | No | Collection of custom event IDs to filter by (negative integers for custom events). | `CustomEvents@-1001@-1002` |
+| `ExcludedExpansionEntities` | Guid | No | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
+| `IncludedExpansionEntities` | Guid | No | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
+| `OfflinePeriodTypes` | string | No | Collection of offline period types to include. Default is all period types. | `OfflinePeriodTypes@Online@OnlineToOffline@Offline` |
+| `SortOrder` | string | No | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
+| `MaximumResultCount` | int | No | Maximum number of results to return. | `MaximumResultCount=100` |
+| `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
+
+**IMPORTANT REQUIREMENTS:**
+- **Entity Collection Filter is MANDATORY**: You MUST provide at least one entity GUID (IntrusionAreas or IntrusionUnits). Queries without entity filters will return empty results.
+- **TimeRange is MANDATORY**: All intrusion activity reports require a time range filter.
 
 #### Shared Response Format (11 Columns)
 
