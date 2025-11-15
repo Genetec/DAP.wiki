@@ -346,24 +346,46 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 This section documents filters and response formats for all report types. Reports are grouped by similarity to avoid repetition.
 
-### ⚠️ Critical Requirement for Most Activity Reports
+### ⚠️ Filter Requirements for Activity Reports
 
-**IMPORTANT:** Most activity reports (Access Control, Intrusion, Visitor, LPR, Archive, etc.) require **BOTH** of the following mandatory filters:
+**IMPORTANT:** All activity reports require **at least one filter** in addition to TimeRange. However, the **entity collection filter requirement varies by report type**:
 
-1. **Entity Collection Filter** - You MUST specify at least one entity GUID using the appropriate collection filter for that report type:
-   - `Cardholders@{guid}`, `Doors@{guid}`, `Areas@{guid}`, `Zones@{guid}`, `Elevators@{guid}` (Access Control reports)
-   - `IntrusionAreas@{guid}`, `IntrusionUnits@{guid}` (Intrusion reports)
-   - `Cameras@{guid}` (Video reports)
-   - `Archivers@{guid}` (Archiver reports)
-   - `Visitor@{guid}` (Visitor reports)
-   - And so on...
+#### Reports Where Entity Collection Filter is OPTIONAL
 
-2. **TimeRange Filter** - Required for all time-based activity queries:
-   - `TimeRange.SetTimeRange(start,end)`
+These reports work with just TimeRange and other filters (entity filter not required):
+- **CardholderActivity** - `Cardholders@{guid}` is **OPTIONAL**
+- **CredentialActivity** - `Credentials@{guid}` is **OPTIONAL**
 
-**Queries missing either of these mandatory filters will return empty results or fail.**
+You can query these with:
+- ✅ Just `TimeRange.SetTimeRange(...)`
+- ✅ `Events@{event-type},TimeRange.SetTimeRange(...)`
+- ✅ `Cardholders@{guid},TimeRange.SetTimeRange(...)` (also valid)
 
-**Exceptions:** Some reports like HardwareInventoryReport, UnusedCredentials, and UnusedCardholders do not require entity collection filters.
+#### Reports Where Entity Collection Filter is MANDATORY
+
+These reports **REQUIRE** the entity collection filter - TimeRange alone will return empty results:
+- **DoorActivity** - REQUIRES `Doors@{guid}`
+- **AreaActivity** - REQUIRES `Areas@{guid}`
+- **ZoneActivity** - REQUIRES `Zones@{guid}`
+- **ElevatorActivity** - REQUIRES `Elevators@{guid}`
+- **AccessControlUnitActivity** - REQUIRES `Units@{guid}`
+- **VisitorActivity** - REQUIRES `Visitor@{guid}`
+- **IntrusionAreaActivity** - REQUIRES `IntrusionAreas@{guid}`
+- **IntrusionUnitActivity** - REQUIRES `IntrusionUnits@{guid}`
+- **LPR Reports** - REQUIRE appropriate entity filters
+- **Archiver Reports** - REQUIRE `Archivers@{guid}`
+- **Video Reports** - REQUIRE `Cameras@{guid}` or appropriate entity filters
+- **Asset Reports** - REQUIRE appropriate entity filters
+
+#### General Rule
+
+**TimeRange is MANDATORY** for all time-based activity reports.
+
+**Entity Collection Filters:**
+- **Optional** for Cardholder and Credential activity reports
+- **Mandatory** for all other activity reports (Door, Area, Zone, Elevator, Visitor, Intrusion, LPR, Archiver, Video, Asset)
+
+**Exceptions:** Some reports like HardwareInventoryReport, UnusedCredentials, and UnusedCardholders do not require TimeRange.
 
 ---
 
@@ -379,7 +401,7 @@ All reports in this group share the same filters and return the same 13-column r
 
 | Filter | Type | Required | Description | Example |
 |--------|------|----------|-------------|---------|
-| `{EntityCollection}` | Guid | **YES** | Collection of entity GUIDs to query. The collection name varies by report type (see table below). **This filter is REQUIRED - you cannot query without specifying at least one entity GUID.** | `Cardholders@{guid1}@{guid2}` or `Areas@{area-guid}` |
+| `{EntityCollection}` | Guid | **Varies*** | Collection of entity GUIDs to query. The collection name varies by report type (see table below). **OPTIONAL for CardholderActivity and CredentialActivity. MANDATORY for all other reports (Door, Area, Zone, Elevator, Unit, Visitor).** | `Cardholders@{guid1}@{guid2}` or `Doors@{door-guid}` |
 | `TimeRange` | string | **YES** | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. **Required for all time-based activity reports.** | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default events for the entity type. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@AccessGranted@AccessDenied` or `Events*@DoorForced@DoorHeld` |
 | `CustomEvents` | int | No | Collection of custom event IDs to filter by (negative integers for custom events). | `CustomEvents@-1001@-1002` |
@@ -392,12 +414,24 @@ All reports in this group share the same filters and return the same 13-column r
 | `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
 | `CustomFields` | string | No | Custom field filters to apply to the query. | `CustomFields.Add(fieldId,value)` |
 
-**IMPORTANT REQUIREMENTS:**
-- **Entity Collection Filter is MANDATORY**: You MUST provide at least one entity GUID in the appropriate collection filter (Cardholders, Doors, Areas, Zones, etc.). Queries without entity filters will return empty results.
-- **TimeRange is MANDATORY**: All Access Control activity reports require a time range filter.
-- **Minimum Valid Query**: `{EntityCollection}@{guid},TimeRange.SetTimeRange(start,end)`
+**\*Entity Collection Filter Requirements by Report Type:**
+- **CardholderActivity, CredentialActivity**: Entity filter is **OPTIONAL** - you can query with just TimeRange
+- **DoorActivity, AreaActivity, ZoneActivity, ElevatorActivity, AccessControlUnitActivity, VisitorActivity**: Entity filter is **MANDATORY**
 
-**Example of minimum valid query:**
+**IMPORTANT:**
+- **TimeRange is MANDATORY** for all Access Control activity reports
+- **At least one filter** (in addition to TimeRange) must be provided for all reports
+
+**Valid query examples:**
+
+*CardholderActivity (entity filter optional):*
+```http
+GET /report/CardholderActivity?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
+GET /report/CardholderActivity?q=Events@AccessGranted,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
+GET /report/CardholderActivity?q=Cardholders@{guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
+```
+
+*DoorActivity (entity filter mandatory):*
 ```http
 GET /report/DoorActivity?q=Doors@{door-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
