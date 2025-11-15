@@ -65,28 +65,21 @@ To retrieve the list of all active event subscriptions:
 GET /events/subscribed
 ```
 
-**Example response:**
-```json
-{
-    "Rsp": {
-        "Status": "Ok",
-        "Result": [
-            {
-                "EventType": "CameraMotion",
-                "Entities": [
-                    "00000001-0000-babe-0000-7a825fe95e6d",
-                    "00000001-0000-babe-0000-07f70b10c103"
-                ]
-            },
-            {
-                "EventType": "AccessGranted",
-                "Entities": [
-                    "bb29039d-aa1a-4c35-aa1e-4f89c6006b6d"
-                ]
-            }
-        ]
-    }
-}
+**Response:**
+```xml
+<rsp status="ok">
+  <result>
+    <item>
+      <expandoobject>
+        <EventType>CameraMotion</EventType>
+        <Entities>
+          <item><Guid>000000010000babe00002b2fbe79920b</Guid></item>
+          <item><Guid>000000010000babe0000df7434997b3b</Guid></item>
+        </Entities>
+      </expandoobject>
+    </item>
+  </result>
+</rsp>
 ```
 
 ## Real-Time Event Streaming
@@ -115,30 +108,129 @@ POST /events/closeconnection/{connectionId}
 
 ### How HTTP Event Streaming Works
 
-1. **Client Connection**: The client initiates an HTTP GET request to `/events/`, the default port is port 4590
-2. **Server Redirect**: The server redirects to the streaming port with a session ID, the default port is 4591
-3. **Stream Establishment**: The server responds with `Content-Type: multipart/mixed; boundary=--GENETECBOUNDARY`
-4. **Event Delivery**: Events are sent as separate parts of the multipart response
-5. **Real-Time Processing**: Each event is delivered immediately as it occurs
-6. **Connection Cleanup**: Use `/events/closeconnection/{connectionId}` to properly close connections
+**Prerequisites:**
+- Must be authenticated with valid credentials
+- Subscribe to desired events BEFORE opening the stream (events are only sent for active subscriptions)
+
+**Connection Flow:**
+
+1. **Subscribe to Events** (optional but recommended):
+   ```http
+   GET /events/subscribe?q=event(Camera,CameraMotion)
+   ```
+   Subscribe to the events you want to receive. Without subscriptions, the stream will be empty.
+
+2. **Client Initiates Connection**:
+   ```http
+   GET /events
+   ```
+   Client sends GET request to `/events` on the Web SDK port (default: 4590)
+
+3. **Server Redirect** (HTTP 301):
+   ```
+   Location: http://localhost:4591/WebSdk/streaming/events/sessionid={base64-session-id}
+   ```
+   Server responds with `301 Moved Permanently`, redirecting to the streaming port (default: 4591) with an encoded session ID
+
+4. **Client Follows Redirect**:
+   Client follows the redirect to the streaming port.
+
+5. **Stream Established**:
+   Server responds with:
+   ```http
+   HTTP/1.0 200
+   ConnectionId: {guid}
+   Content-Type: multipart/mixed; boundary=--GENETECBOUNDARY
+   ```
+   The connection remains open for continuous event delivery.
+
+6. **Event Delivery**:
+   Events are delivered in real-time as JSON within multipart boundaries:
+   ```
+   --GENETECBOUNDARY
+   Content-type: */*
+   {event JSON}
+   --GENETECBOUNDARY
+   ```
+
+7. **Connection Cleanup**:
+   When finished, close the connection using the ConnectionId from step 5:
+   ```http
+   POST /events/closeconnection/{connectionId}
+   ```
+
+**Important Notes:**
+- The stream is persistent - it stays open until explicitly closed or the session expires
+- Events are only sent for subscriptions made BEFORE opening the stream
+- The ConnectionId in the response header is used to close the connection
+- Client must support HTTP redirects and persistent connections
+- Session keep-alive is automatic while the stream is open (1 minute intervals)
 
 ### Event Stream Format
 
-Events are delivered in the following multipart format:
+When you open the stream with `GET /events`, the server returns:
+
+**Initial Response Headers:**
+```http
+HTTP/1.0 200
+Expires: Thu, 1 Jan 1998 00:00:00 GMT
+ConnectionId: f810a565-16cc-493c-8749-41ee8b999539
+Content-type: multipart/mixed; boundary=--GENETECBOUNDARY
+--GENETECBOUNDARY
+```
+
+The `ConnectionId` header contains the unique identifier for this connection, which can be used to close it later.
+
+**Event Format:**
+
+Events are delivered as JSON within multipart boundaries:
 
 ```http
 --GENETECBOUNDARY
 Content-type: */*
+
 {"event": {
-  "EventType": "AccessGranted",
-  "SourceGuid": "e8fb5f4cfc21496d9c23ba355542685a",
-  "Timestamp": "2023-05-02T08:38:16.1747110Z",
-  "CardholderGuid": "872625a5a21e4897ba1006519021d960",
-  "AccessPointGuid": "f578a324a7b748e48b6a21932207cf85",
-  "CredentialGuid": "97e182ca481443dea87fdd9283f24ff5"
+"Event": {
+"Condition":"",
+"VideoEncoderDevice":"00000000000000000000000000000000",
+"SourceTimeZone":"Singapore Standard Time",
+"EventName":"2535",
+"Coordinates":"",
+"SourceEntity":"000000010000babe00002b2fbe79920b",
+"GroupId":"00000000000000000000000000000000",
+"SourceEntityTypes": {
+"item":
+[
+{
+"EntityType":"Camera"
+}
+]
+},
+"Timestamp":"2025-11-15T11:37:04.5497844Z",
+"OfflinePeriod":"None",
+"Type":"CameraMotion",
+"RelatedEntities": {
+"item":
+[
+{
+"Guid":"000000010000babe00002b2fbe79920b"
+}
+]
+}
+},
+"EventType":"CameraMotion",
+"SourceGuid":"000000010000babe00002b2fbe79920b",
+"Timestamp":"2025-11-15T11:37:04.5497844Z",
+"GroupId":"00000000000000000000000000000000"
 }}
 --GENETECBOUNDARY
 ```
+
+**Key Fields:**
+- `EventType` - Type of event (e.g., CameraMotion, AccessGranted)
+- `SourceGuid` - Entity that triggered the event
+- `Timestamp` - When the event occurred (UTC)
+- `Event` - Detailed event information including entity types and related entities
 
 ## Alarm Monitoring
 
@@ -177,26 +269,380 @@ Content-type: */*
 
 **Important:** Monitoring specific individual alarms is not supported. When alarm monitoring is enabled, all triggered alarms are sent to the stream.
 
+## Alarm Operations
 
-## Raising System Events Programmatically
+The `/alarm` endpoint provides operations for triggering, acknowledging, investigating, and forwarding alarm instances.
+
+**HTTP Method:** GET (uses `q=` parameter for operations)
+
+**Endpoint format:**
+```http
+GET /alarm?q=MethodName(arg1,arg2,...)
+```
+
+### Triggering Alarms
+
+Create new alarm instances. All `TriggerAlarm()` variants return an alarm instance ID for follow-up operations.
+
+#### Basic Alarm Trigger
+
+**Minimal trigger (alarm only):**
+```http
+GET /alarm?q=TriggerAlarm({alarm-guid})
+```
+
+**Response:**
+```xml
+<rsp status="ok">
+  <alarminstanceid>42</alarminstanceid>
+</rsp>
+```
+
+**With source entity:**
+```http
+GET /alarm?q=TriggerAlarm({alarm-guid},{source-entity-guid})
+```
+
+#### Triggering with Context
+
+**With context string:**
+```http
+GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Door forced open"))
+```
+
+**With priority and attached entities:**
+```http
+GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Server room breach"){Priority=100,AttachedEntities@{entity-guid1}@{entity-guid2}})
+```
+
+**Parameters:**
+- `alarm` (GUID or LogicalID) - Alarm entity to trigger
+- `sourceEntity` (GUID or LogicalID) - Originating entity (use `00000000-0000-0000-0000-000000000000` if none)
+- `DynamicAlarmContent("text")` - Context wrapper with optional attributes
+
+**DynamicAlarmContent attributes (all optional):**
+- `Priority` (int 1-255) - Override alarm priority
+- `AttachedEntities@{guid1}@{guid2}` - Link entities to alarm instance
+- `ForwardedRecipients@{user-guid1}@{user-guid2}` - Users/groups to receive alarm
+- `Urls@https://example.com/ticket` - Additional context links
+
+**Note:** All attributes must be inside the `DynamicAlarmContent(...){...}` block.
+
+#### Advanced Triggering Options
+
+**With acknowledgement settings:**
+```http
+GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},1,true)
+```
+
+**Parameters:**
+- Third parameter: Acknowledgement condition ID (integer)
+- Fourth parameter: User acknowledgement required (boolean)
+
+**With geographic coordinates:**
+```http
+GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Perimeter alarm"),GeoCoordinate(-73.5680,45.5020))
+```
+
+**GeoCoordinate format:** `GeoCoordinate(longitude,latitude)` in decimal degrees
+
+**With forwarded recipients:**
+```http
+GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Critical alert"){ForwardedRecipients@{user-guid1}@{user-guid2}})
+```
+
+**With URLs for additional context:**
+```http
+GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Incident logged"){Urls@https://tickets.example.com/INC-42})
+```
+
+**Combined example with all attributes:**
+```http
+GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Server room breach"){Priority=200,AttachedEntities@{camera-guid}@{door-guid},ForwardedRecipients@{supervisor-guid},Urls@https://tickets.example.com/INC-100})
+```
+
+### Acknowledging Alarms
+
+Acknowledge triggered alarm instances to mark them as reviewed.
+
+#### AcknowledgeAlarm
+
+Acknowledge alarm with acknowledgement type.
+
+**Acknowledge with instance ID and type:**
+```http
+GET /alarm?q=AcknowledgeAlarm({instance-id},{ack-type})
+```
+
+**Parameters:**
+- `instance-id` (int) - Instance ID returned from TriggerAlarm
+- `ack-type` - Acknowledgement type: `Ack` or `Nack`
+
+**Example:**
+```http
+GET /alarm?q=AcknowledgeAlarm(42,Ack)
+```
+
+**Response:**
+```xml
+<rsp status="ok">
+  <Acknowledged>True</Acknowledged>
+</rsp>
+```
+
+**Acknowledge with instance ID, alarm GUID, and type:**
+```http
+GET /alarm?q=AcknowledgeAlarm({instance-id},{alarm-guid},{ack-type})
+```
+
+**Parameters:**
+- `instance-id` (int) - Alarm instance ID
+- `alarm-guid` (GUID) - Alarm entity GUID
+- `ack-type` - Acknowledgement type: `Ack` or `Nack`
+
+**Example:**
+```http
+GET /alarm?q=AcknowledgeAlarm(42,{c319de11-3fb9-4c42-b4ee-1745c7287799},Ack)
+```
+
+**Acknowledgement Types:**
+- `Ack` - Standard acknowledgement
+- `Nack` - Alternative acknowledgement
+
+#### ForceAcknowledgeAlarm
+
+Force acknowledge alarm, bypassing acknowledgement conditions and requirements.
+
+**Force acknowledge alarm:**
+```http
+GET /alarm?q=ForceAcknowledgeAlarm({instance-id},{alarm-guid})
+```
+
+**Parameters:**
+- `instance-id` (int) - Instance ID returned from TriggerAlarm
+- `alarm-guid` (GUID) - Alarm entity GUID
+
+**Response:**
+```xml
+<rsp status="ok">
+</rsp>
+```
+
+### Investigating Alarms
+
+Mark alarms as under investigation.
+
+**Investigate alarm:**
+```http
+GET /alarm?q=InvestigateAlarm({instance-id},{alarm-guid})
+```
+
+**Parameters:**
+- `instance-id` (int) - Alarm instance ID
+- `alarm-guid` (GUID) - Alarm entity GUID
+
+**Response:**
+```xml
+<rsp status="ok">
+</rsp>
+```
+
+### Forwarding Alarms
+
+Forward alarm instances to additional recipients.
+
+**Forward alarm:**
+```http
+GET /alarm?q=ForwardAlarm({instance-id},{recipient-guid})
+```
+
+**Parameters:**
+- `instance-id` (int) - Alarm instance ID
+- `recipient-guid` (GUID) - User or user group GUID (wrapped in curly braces)
+
+**Example:**
+```http
+GET /alarm?q=ForwardAlarm(42,{00000000-0000-0000-0000-000000000003})
+```
+
+**Response:**
+```xml
+<rsp status="ok">
+</rsp>
+```
+
+### Getting Active Alarms
+
+Retrieve all currently active alarms in the system.
+
+**Get active alarms:**
+```http
+GET /alarm?q=GetActiveAlarms()
+```
+
+**Response (DataTable in XML format):**
+```xml
+<rsp status="ok">
+  <QueryResult>
+    <HeaderRow>
+      <Cell><HeaderColumnName>InstanceID</HeaderColumnName><Type>System.Int32</Type></Cell>
+      <Cell><HeaderColumnName>Alarm</HeaderColumnName><Type>System.Guid</Type></Cell>
+      <Cell><HeaderColumnName>TriggerEntity</HeaderColumnName><Type>System.Guid</Type></Cell>
+      <Cell><HeaderColumnName>TriggerEvent</HeaderColumnName><Type>System.Int32</Type></Cell>
+      <Cell><HeaderColumnName>TriggerTime</HeaderColumnName><Type>System.DateTime</Type></Cell>
+      <Cell><HeaderColumnName>State</HeaderColumnName><Type>System.Byte</Type></Cell>
+      <Cell><HeaderColumnName>Priority</HeaderColumnName><Type>System.Byte</Type></Cell>
+      <Cell><HeaderColumnName>DynamicContext</HeaderColumnName><Type>System.String</Type></Cell>
+    </HeaderRow>
+    <Row>
+      <Cell name="InstanceID">42</Cell>
+      <Cell name="Alarm">c319de113fb94c42b4ee1745c7287799</Cell>
+      <Cell name="TriggerEntity">00000000000000000000000000000003</Cell>
+      <Cell name="TriggerEvent">1</Cell>
+      <Cell name="TriggerTime">2025-11-15T11:04:36</Cell>
+      <Cell name="State">1</Cell>
+      <Cell name="Priority">100</Cell>
+      <Cell name="DynamicContext">Server breach</Cell>
+    </Row>
+  </QueryResult>
+</rsp>
+```
+
+**Key fields:**
+- `InstanceID` - Alarm instance ID
+- `Alarm` - Alarm entity GUID
+- `TriggerEntity` - Source entity GUID
+- `TriggerTime` - When alarm was triggered
+- `State` - Alarm state (1 = Active)
+- `Priority` - Alarm priority (1-255)
+- `DynamicContext` - Context message from DynamicAlarmContent
+
+### Editing Alarm Context
+
+Modify the context message of an existing alarm instance.
+
+**Edit alarm context:**
+```http
+GET /alarm?q=EditAlarmContext({instance-id},{alarm-guid},Updated context message)
+```
+
+**Parameters:**
+- `instance-id` (int) - Alarm instance ID
+- `alarm-guid` (GUID) - Alarm entity GUID
+- Context message (string) - New context text
+
+**Example:**
+```http
+GET /alarm?q=EditAlarmContext(42,{c319de11-3fb9-4c42-b4ee-1745c7287799},Investigation complete)
+```
+
+**Response:**
+```xml
+<rsp status="ok">
+</rsp>
+```
+
+### Force Acknowledging All Alarms
+
+Acknowledge all active alarms at once.
+
+**Force acknowledge all alarms:**
+```http
+GET /alarm?q=ForceAcknowledgeAllAlarms()
+```
+
+**Response:**
+```xml
+<rsp status="ok">
+</rsp>
+```
+
+### Checking Alarm Status
+
+Check if a specific alarm is currently active.
+
+**Check if alarm is active:**
+```http
+GET /alarm?q=IsActive({alarm-guid})
+```
+
+**Parameters:**
+- `alarm-guid` (GUID) - Alarm entity GUID
+
+**Response:**
+```xml
+<rsp status="ok">
+  <IsActive>True</IsActive>
+</rsp>
+```
+
+Returns `True` if alarm has active instances, `False` otherwise.
+
+### Clearing Source Conditions
+
+Clear acknowledgement source conditions for alarms triggered with acknowledgement condition requirements.
+
+**Clear source condition:**
+```http
+GET /alarm?q=ClearSourceCondition({source-entity-guid},{acknowledgement-condition-id})
+```
+
+**Parameters:**
+- `source-entity-guid` (GUID) - Source entity GUID
+- `acknowledgement-condition-id` (int) - Acknowledgement condition ID
+
+**Response:**
+```xml
+<rsp status="ok">
+</rsp>
+```
+
+**Note:** Required for alarms triggered with acknowledgement conditions before they can be acknowledged.
+
+### Alarm Operation Examples
+
+**Complete alarm workflow:**
+```http
+# 1. Trigger alarm
+GET /alarm?q=TriggerAlarm({alarm-guid},{door-guid},DynamicAlarmContent("Door forced open"){Priority=150})
+# Returns: <alarminstanceid>42</alarminstanceid>
+
+# 2. Forward to security team
+GET /alarm?q=ForwardAlarm(42,{security-group-guid})
+
+# 3. Mark as under investigation
+GET /alarm?q=InvestigateAlarm(42,{alarm-guid})
+
+# 4. Acknowledge when resolved
+GET /alarm?q=AcknowledgeAlarm(42,{alarm-guid},Ack)
+```
+
+## Raising System Events
 
 ### Raise a System Event
 
-You can programmatically raise system events:
+Raise system events:
 
 ```http
 POST /events/RaiseEvent/{eventType}/{entityId}
 ```
 
-- `{eventType}`: The type of event to raise
-- `{entityId}`: GUID or Logical ID of the source entity
+**Parameters:**
+- `{eventType}` - Event type name (e.g., CameraMotion, AccessGranted)
+- `{entityId}` - GUID or Logical ID of the source entity
 
 **Example:**
 ```http
 POST /events/RaiseEvent/CameraMotion/LogicalID(Camera,5)
 ```
 
-**Note:** Specifying a custom event timestamp is not currently supported.
+**Response:**
+```xml
+<rsp status="ok">
+</rsp>
+```
+
+**Note:** Custom event timestamps cannot be specified when raising events.
 
 ## Event Reference Table
 
@@ -590,18 +1036,23 @@ POST /events/RaiseCustomEvent/{customEventId}/{entityId}
 POST /events/RaiseCustomEvent/{customEventId}/{entityId}/{message}
 ```
 
-- `{message}`: Custom message (**URL encode if it contains spaces or special characters**)
+**Parameters:**
+- `{customEventId}` - Custom event ID
+- `{entityId}` - GUID or Logical ID of the source entity
+- `{message}` - Custom message (URL encode if it contains spaces or special characters)
 
-**Example (simple message):**
+**Example:**
 ```http
-POST /events/RaiseCustomEvent/12345/LogicalID(Camera,1)/HighTemperature
+POST /events/RaiseCustomEvent/12345/LogicalID(Camera,1)/Test%20message
 ```
 
-**Example (message with spaces and special characters - URL encoded):**
-```http
-POST /events/RaiseCustomEvent/12345/LogicalID(Camera,1)/High%20temperature%20detected%3A%2085%C2%B0C
+**Response:**
+```xml
+<rsp status="ok">
+</rsp>
 ```
-*Note: "High temperature detected: 85°C" is URL encoded as "High%20temperature%20detected%3A%2085%C2%B0C"*
+
+**Note:** "Test message" is URL encoded as "Test%20message"
 
 ## Best Practices
 
