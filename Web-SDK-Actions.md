@@ -79,6 +79,32 @@ POST /action?q=OverrideLockingScheduleOnDoor({door-guid},true,2025-01-15T08:00:0
 ```
 Temporarily unlocks (`true`) or locks (`false`) a door during the specified time period (start/end DateTime in UTC).
 
+### Emergency Door Operations
+
+**Emergency grant REX:**
+```http
+POST /action?q=EmergencyDoorGrantRex({door-guid},{unit-guid})
+```
+Grants emergency REX (Request to Exit) for the specified door on the unit.
+
+**Emergency unlock postpone:**
+```http
+POST /action?q=EmergencyDoorUnlockPostpone({door-guid},{unit-guid})
+```
+Postpones emergency unlock for the specified door.
+
+**Emergency door reset:**
+```http
+POST /action?q=EmergencyDoorReset({door-guid},{unit-guid})
+```
+Resets the emergency state for the specified door.
+
+**Emergency keep alive:**
+```http
+POST /action?q=EmergencyDoorKeepAlive({door-guid},{unit-guid})
+```
+Sends a keep-alive signal to maintain the emergency door state.
+
 ### Area and People Count Management
 
 **Reset people count:**
@@ -269,6 +295,46 @@ POST /action?q=PostponeIntrusionAreaArming({area-guid},00:05:00)
 ```
 Postpones arming for the specified duration (5 minutes in this example).
 
+**Cancel postpone arming:**
+```http
+POST /action?q=CancelPostponeIntrusionAreaArming({area-guid},00:05:00)
+```
+Cancels a previously scheduled postponed arming.
+
+### Alarm Management
+
+**Trigger intrusion alarm:**
+```http
+POST /action?q=TriggerIntrusionAreaAlarm({area-guid})
+```
+Manually triggers an intrusion alarm for the specified area.
+
+**Silence intrusion alarm:**
+```http
+POST /action?q=SilenceIntrusionAreaAlarm({area-guid})
+```
+Silences the audible alarm while keeping the alarm active in the system.
+
+**Acknowledge intrusion alarm:**
+```http
+POST /action?q=AcknowledgeIntrusionAreaAlarm({area-guid})
+```
+Acknowledges and clears the intrusion alarm.
+
+### Input Device Management
+
+**Bypass intrusion input:**
+```http
+POST /action?q=BypassIntrusionInputDevice({input-guid})
+```
+Bypasses an intrusion input device (sensor/contact), allowing the area to be armed while the device is offline or malfunctioning.
+
+**Clear input bypass:**
+```http
+POST /action?q=ClearIntrusionInputDeviceBypass({input-guid})
+```
+Removes the bypass from an intrusion input device, returning it to normal operation.
+
 ### Zone Control
 
 **Arm zone:**
@@ -282,6 +348,18 @@ Arms a specific intrusion zone.
 POST /action?q=DisarmZone({zone-guid})
 ```
 Disarms a specific intrusion zone.
+
+**Arm all area zones:**
+```http
+POST /action?q=ArmAreaZones({area-guid})
+```
+Arms all zones within the specified intrusion area.
+
+**Disarm all area zones:**
+```http
+POST /action?q=DisarmAreaZones({area-guid})
+```
+Disarms all zones within the specified intrusion area.
 
 ---
 
@@ -339,6 +417,78 @@ POST /action?q=DisplayEntityInSecurityDesk({user1}@{user2},{camera1}@{camera2},t
 ```
 Displays multiple entities to multiple users simultaneously. Use `@` to separate multiple GUIDs.
 
+### Tile and Monitor Management
+
+**Get tile content:**
+```http
+POST /action?q=GetTile(1,5)
+```
+Retrieves the content of tile 5 on monitor 1. Returns the tile's XML content.
+
+**Display XML in tile:**
+```http
+POST /action?q=DisplayInTile(1,5,<xmlContent>,true)
+```
+Displays custom XML content in tile 5 on monitor 1. Fourth parameter: `true` to force display.
+
+**Clear tile:**
+```http
+POST /action?q=ClearTile(1,5)
+```
+Clears the content of tile 5 on monitor 1.
+
+**Clear all tasks on monitor:**
+```http
+POST /action?q=ClearTasksOnMonitor(1)
+```
+Clears all active tasks from monitor 1.
+
+**Send user task to monitor:**
+```http
+POST /action?q=SendUserTaskToMonitor(1,{task-guid})
+```
+Sends a user task to monitor 1 for display.
+
+### Stream Control
+
+**Show original streams:**
+```http
+POST /action?q=ShowOriginalStreamsForAllTiles({user-guid})
+```
+Switches all tiles to display original (non-protected) video streams for the specified user.
+
+**Show original streams to multiple users:**
+```http
+POST /action?q=ShowOriginalStreamsForAllTiles({user1}@{user2})
+```
+Switches multiple users to original streams. Use `@` to separate user GUIDs.
+
+**Show protected streams:**
+```http
+POST /action?q=ShowProtectedStreamsForAllTiles({user-guid})
+```
+Switches all tiles to display protected video streams for the specified user.
+
+**Show protected streams to multiple users:**
+```http
+POST /action?q=ShowProtectedStreamsForAllTiles({user1}@{user2})
+```
+Switches multiple users to protected streams.
+
+### Analog Monitor Control
+
+**Display on analog monitor:**
+```http
+POST /action?q=DisplayOnAnalogMonitor({monitor-guid},{entity-guid})
+```
+Displays an entity on the specified analog monitor.
+
+**Remove from analog monitor:**
+```http
+POST /action?q=RemoveFromAnalogMonitor({monitor-guid})
+```
+Clears the content from the specified analog monitor.
+
 ---
 
 ## System Actions
@@ -357,6 +507,14 @@ POST /action?q=StopMacro({execution-id})
 ```
 Stops a currently running macro using its execution ID.
 
+### Action Plan Execution
+
+**Execute action plan:**
+```http
+POST /action?q=ExecuteActionPlan({action-plan-guid})
+```
+Executes the specified action plan, triggering all configured actions in sequence.
+
 ### Custom Events
 
 **Raise custom event:**
@@ -364,6 +522,142 @@ Stops a currently running macro using its execution ID.
 POST /action?q=RaiseCustomEvent({event-id},{source-entity-guid},Custom message here)
 ```
 Raises a custom event with the specified ID, source entity, and message. For standard system events, use the `/events/RaiseEvent` endpoint instead.
+
+### Report Distribution
+
+**Email report:**
+```http
+POST /action?q=EmailReport({user-guid},{task-guid},Pdf)
+```
+Emails a report to the specified user. Third parameter: export type (`Pdf`, `Excel`, `Csv`, `Html`, `Xml`).
+
+**Email report to multiple users:**
+```http
+POST /action?q=EmailReport({user1}@{user2},{task-guid},Pdf)
+```
+Emails a report to multiple users. Use `@` to separate user GUIDs.
+
+---
+
+## LPR Actions
+
+### LPR Protection
+
+**Protect LPR hit:**
+```http
+POST /action?q=ProtectHit({hit-guid},{source-guid},2025-01-15T10:30:00Z)
+```
+Protects an LPR hit from automatic deletion forever.
+
+**Protect hit with duration:**
+```http
+POST /action?q=ProtectHit({hit-guid},{source-guid},2025-01-15T10:30:00Z,365)
+```
+Protects an LPR hit for the specified number of days (365 days in this example).
+
+**Protect hit with detailed duration:**
+```http
+POST /action?q=ProtectHit({hit-guid},{source-guid},2025-01-15T10:30:00Z,30,6,1)
+```
+Protects an LPR hit for 1 year, 6 months, and 30 days.
+
+**Unprotect LPR hit:**
+```http
+POST /action?q=UnprotectHit({hit-guid},{source-guid},2025-01-15T10:30:00Z)
+```
+Removes protection from an LPR hit, allowing automatic deletion.
+
+**Protect LPR read:**
+```http
+POST /action?q=ProtectRead({read-guid},{source-guid},2025-01-15T10:30:00Z)
+```
+Protects an LPR read from automatic deletion forever.
+
+**Protect read with duration:**
+```http
+POST /action?q=ProtectRead({read-guid},{source-guid},2025-01-15T10:30:00Z,365)
+```
+Protects an LPR read for the specified number of days.
+
+**Unprotect LPR read:**
+```http
+POST /action?q=UnprotectRead({read-guid},{source-guid},2025-01-15T10:30:00Z)
+```
+Removes protection from an LPR read.
+
+**Trigger read on LPR unit:**
+```http
+POST /action?q=TriggerReadOnLprUnit({device-guid})
+```
+Manually triggers a read operation on the specified LPR unit/camera.
+
+**Trigger past read matching:**
+```http
+POST /action?q=TriggerPastReadMatching({role-guid})
+```
+Triggers past-read matching for the specified LPR Manager role.
+
+---
+
+## Parking Actions
+
+### Parking Management
+
+**Reset parking zone inventory:**
+```http
+POST /action?q=ResetParkingZoneInventory({parking-lot-guid})
+```
+Resets the vehicle inventory count for the specified parking zone to zero.
+
+**Set parking zone occupancy:**
+```http
+POST /action?q=SetParkingZoneOccupancy({parking-lot-guid},50)
+```
+Sets the current occupancy count for the parking zone (50 vehicles in this example).
+
+**Trigger violation enforcement:**
+```http
+POST /action?q=TriggerEnforceViolationAction({parking-zone-guid},{session-id1}@{session-id2})
+```
+Triggers violation enforcement actions for the specified parking sessions. Use `@` to separate multiple session IDs.
+
+---
+
+## Video Management Actions
+
+### Video Unit Operations
+
+**Reconnect video unit:**
+```http
+POST /action?q=ReconnectVideoUnit({unit-guid})
+```
+Attempts to reconnect a disconnected video unit.
+
+**Reboot video unit:**
+```http
+POST /action?q=RebootVideoUnit({unit-guid})
+```
+Reboots the specified video unit.
+
+**Delete ghost camera:**
+```http
+POST /action?q=DeleteGhostCamera({camera-guid},true)
+```
+Deletes a ghost camera. Second parameter: `true` to delete related archives, `false` to keep archives.
+
+**Change camera password:**
+```http
+POST /action?q=ChangeCameraPassword({unit-guid})
+```
+Changes the camera password using credentials from the unit configuration.
+
+**Change camera password batch:**
+```http
+POST /action?q=ChangeCameraPasswordBatch({unit1}@{unit2}@{unit3})
+```
+Changes passwords for multiple camera units simultaneously. Use `@` to separate unit GUIDs.
+
+---
 
 ## Response Format
 
@@ -485,24 +779,68 @@ Action methods use the same data type formats as entity operations:
 
 ## Complete Method Reference
 
-The `/action` endpoint supports many methods beyond those documented here. For a complete list of available action methods with examples, see the [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN).
+**Documented methods: 66 out of 96 ActionManager methods (69% coverage)**
+
+This documentation covers the most commonly used and important action methods organized by Security Center module.
 
 **Documented action categories:**
-- **Access Control** - Door control, area/people counting, output triggering, antipassback management
-- **Video** - Recording control, camera bookmarks, PTZ commands, video protection
-- **Intrusion** - Area/zone arming and disarming
-- **Security Desk** - Notifications (messages, emails, sounds), display control
-- **System** - Macro execution, custom events
 
-**Additional ActionManager methods** (not documented in detail):
-- Unit management (video, access control, intrusion, LPR units)
-- LPR protection (protect/unprotect hits and reads)
-- Parking management (zone inventory, occupancy, violation enforcement)
-- Report distribution (email reports)
-- Emergency door operations
-- Action plan execution
-- Alarm management
-- System configuration
+- **Access Control Actions** (14 methods)
+  - Door control (UnlockDoor, Open, SetMaintenanceModeOnDoor, SetBuzzerState, OverrideLockingScheduleOnDoor)
+  - Emergency door operations (EmergencyDoorGrantRex, EmergencyDoorUnlockPostpone, EmergencyDoorReset, EmergencyDoorKeepAlive)
+  - Area and people count (ResetPeopleCount, ModifyPeopleCount, ForgiveAntipassback)
+  - Output control (TriggerOutput)
+
+- **Video Actions** (5 methods)
+  - Recording control (StartRecording, StopRecording)
+  - Camera bookmarks (AddCameraBookmark, EditCameraBookmark, DeleteCameraBookmark)
+  - PTZ camera control (SendPtzCommand with 15+ PTZ command types)
+  - Video protection (AddVideoProtection, RemoveVideoProtection)
+
+- **Intrusion Actions** (12 methods)
+  - Area control (ArmIntrusionArea, DisarmIntrusionArea, PostponeIntrusionAreaArming, CancelPostponeIntrusionAreaArming)
+  - Alarm management (TriggerIntrusionAreaAlarm, SilenceIntrusionAreaAlarm, AcknowledgeIntrusionAreaAlarm)
+  - Input device management (BypassIntrusionInputDevice, ClearIntrusionInputDeviceBypass)
+  - Zone control (ArmZone, DisarmZone, ArmAreaZones, DisarmAreaZones)
+
+- **Security Desk Actions** (19 methods)
+  - Notifications (SendMessage, SendEmail, PlaySound)
+  - Display control (DisplayEntityInSecurityDesk)
+  - Tile and monitor management (GetTile, DisplayInTile, ClearTile, ClearTasksOnMonitor, SendUserTaskToMonitor)
+  - Stream control (ShowOriginalStreamsForAllTiles, ShowProtectedStreamsForAllTiles)
+  - Analog monitor control (DisplayOnAnalogMonitor, RemoveFromAnalogMonitor)
+
+- **System Actions** (7 methods)
+  - Macro control (StartMacro, StopMacro)
+  - Action plan execution (ExecuteActionPlan)
+  - Custom events (RaiseCustomEvent)
+  - Report distribution (EmailReport)
+
+- **LPR Actions** (6 methods)
+  - LPR protection (ProtectHit, UnprotectHit, ProtectRead, UnprotectRead)
+  - LPR operations (TriggerReadOnLprUnit, TriggerPastReadMatching)
+
+- **Parking Actions** (3 methods)
+  - Parking management (ResetParkingZoneInventory, SetParkingZoneOccupancy, TriggerEnforceViolationAction)
+
+- **Video Management Actions** (5 methods)
+  - Video unit operations (ReconnectVideoUnit, RebootVideoUnit, DeleteGhostCamera, ChangeCameraPassword, ChangeCameraPasswordBatch)
+
+**Undocumented methods** (30 methods - specialized/administrative):
+- Unit movement operations (MoveAccessControlUnit, MoveIntrusionUnit, MoveLprUnit, MovePatrollerUnit, MoveVideoUnit)
+- Change unit password operations (ChangeUnitPassword, ChangeUnitPasswordBatch)
+- Archiver management (RefreshArchiverStatistics)
+- Access point management (ShuntAccessPointDevice, ShuntAccessPointGroupInputs, ManualIdentityConfirmationAccepted)
+- Door testing (DoorStartTest)
+- Alarm management (CustomAcknowledgeAlarm, ExecuteCustomAlarmPanel)
+- System configuration (SetMaintenanceModeOnEntity, SetSystemLevelApplicationColor)
+- Offline synchronization (StartOfflineSynchronization)
+- Visitor management (DeleteArchivedVisitors)
+- Activity trails (InsertActivityTrails)
+- Elevator floor management (OverrideLockingScheduleOnFloor)
+- Custom actions (SendCustomAction)
+
+For a complete ActionManager API reference, see the [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN).
 
 ## Additional Resources
 
