@@ -473,49 +473,153 @@ GET /alarm?q=ForwardAlarm(42,{00000000-0000-0000-0000-000000000003})
 
 ### Getting Active Alarms
 
-Retrieve all currently active alarms in the system.
+Retrieve all currently active alarms in the system. Two endpoints are available:
+
+#### `/activealarms` endpoint (Recommended)
+
+Modern endpoint that returns comprehensive alarm data with additional fields.
+
+**Get active alarms:**
+```http
+GET /activealarms
+```
+
+**Response (JSON with `Accept: text/json`):**
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": [
+      {
+        "InstanceID": 42,
+        "Guid": "c319de11-3fb9-4c42-b4ee-1745c7287799",
+        "TriggerTime": "2025-11-15T11:04:36.000Z",
+        "TriggerEntity": "00000000-0000-0000-0000-000000000003",
+        "TriggerEvent": 1,
+        "TriggerEventSubType": 0,
+        "CreationTime": "2025-11-15T11:04:35.000Z",
+        "AckTime": null,
+        "AckBy": "00000000-0000-0000-0000-000000000000",
+        "AckByString": null,
+        "AckReason": 28673,
+        "ExternalInstanceID": -1,
+        "OfflinePeriod": 0,
+        "State": 1,
+        "InvestigatedBy": "00000000-0000-0000-0000-000000000000",
+        "InvestigatedTime": null,
+        "HasSourceCondition": false,
+        "DynamicContent": "Server breach",
+        "Priority": 1,
+        "Latitude": null,
+        "Longitude": null,
+        "DynamicContextBy": "00000000-0000-0000-0000-000000000000",
+        "DynamicContextByString": null,
+        "SourceDynamicContextBy": "00000000-0000-0000-0000-000000000000",
+        "SourceDynamicContextByString": null,
+        "SourceAckBy": "00000000-0000-0000-0000-000000000000",
+        "SourceAckByString": null,
+        "ForwardInformation": null
+      }
+    ]
+  }
+}
+```
+
+**Key fields:**
+
+**Core alarm information:**
+- `InstanceID` (int) - Unique alarm instance ID
+- `Guid` (GUID) - Alarm entity GUID
+- `TriggerEntity` (GUID) - Source entity that triggered the alarm
+- `TriggerEvent` (int) - Event type that triggered the alarm
+- `TriggerEventSubType` (int) - Event subtype
+- `TriggerTime` (DateTime) - When alarm was triggered
+- `CreationTime` (DateTime) - When alarm instance was created
+
+**State and priority:**
+- `State` (byte) - Alarm state (1 = Active, 2 = Acknowledged, etc.)
+- `Priority` (byte) - Alarm priority (1-255, lower = higher priority)
+- `HasSourceCondition` (bool) - Whether alarm has a source condition
+
+**Acknowledgment information:**
+- `AckTime` (DateTime) - When alarm was acknowledged (null if not acknowledged)
+- `AckBy` (GUID) - User who acknowledged the alarm
+- `AckByString` (string) - Username of acknowledging user
+- `AckReason` (int) - Acknowledgment reason code
+- `SourceAckBy` (GUID) - Original acknowledging user (for federated alarms)
+- `SourceAckByString` (string) - Original acknowledging username
+
+**Investigation:**
+- `InvestigatedBy` (GUID) - User who investigated the alarm
+- `InvestigatedTime` (DateTime) - When alarm was investigated
+
+**Context and location:**
+- `DynamicContent` (string) - Context message from DynamicAlarmContent
+- `DynamicContextBy` (GUID) - User who set dynamic context
+- `DynamicContextByString` (string) - Username who set context
+- `SourceDynamicContextBy` (GUID) - Original context setter (federated)
+- `SourceDynamicContextByString` (string) - Original context setter username
+- `Latitude` (double) - Geographic latitude (if available)
+- `Longitude` (double) - Geographic longitude (if available)
+
+**Forwarding information:**
+- `ForwardInformation` (object) - Alarm forwarding details with `ForwardCount` and `Forwards` array containing:
+  - `ForwardedBy` (GUID) - User who forwarded
+  - `ForwardedByString` (string) - Forwarding username
+  - `ForwardedTo` (GUID array) - Recipients
+  - `ForwardedToString` (string array) - Recipient usernames
+  - `ForwardedTime` (DateTime) - When forwarded
+
+**Other fields:**
+- `ExternalInstanceID` (int) - External system instance ID
+- `OfflinePeriod` (int) - Offline period type
+
+#### `GetActiveAlarms()` method (Legacy)
+
+Legacy endpoint for backward compatibility. Returns fewer fields than `/activealarms`.
 
 **Get active alarms:**
 ```http
 GET /alarm?q=GetActiveAlarms()
 ```
 
-**Response (DataTable in XML format):**
-```xml
-<rsp status="ok">
-  <QueryResult>
-    <HeaderRow>
-      <Cell><HeaderColumnName>InstanceID</HeaderColumnName><Type>System.Int32</Type></Cell>
-      <Cell><HeaderColumnName>Alarm</HeaderColumnName><Type>System.Guid</Type></Cell>
-      <Cell><HeaderColumnName>TriggerEntity</HeaderColumnName><Type>System.Guid</Type></Cell>
-      <Cell><HeaderColumnName>TriggerEvent</HeaderColumnName><Type>System.Int32</Type></Cell>
-      <Cell><HeaderColumnName>TriggerTime</HeaderColumnName><Type>System.DateTime</Type></Cell>
-      <Cell><HeaderColumnName>State</HeaderColumnName><Type>System.Byte</Type></Cell>
-      <Cell><HeaderColumnName>Priority</HeaderColumnName><Type>System.Byte</Type></Cell>
-      <Cell><HeaderColumnName>DynamicContext</HeaderColumnName><Type>System.String</Type></Cell>
-    </HeaderRow>
-    <Row>
-      <Cell name="InstanceID">42</Cell>
-      <Cell name="Alarm">c319de113fb94c42b4ee1745c7287799</Cell>
-      <Cell name="TriggerEntity">00000000000000000000000000000003</Cell>
-      <Cell name="TriggerEvent">1</Cell>
-      <Cell name="TriggerTime">2025-11-15T11:04:36</Cell>
-      <Cell name="State">1</Cell>
-      <Cell name="Priority">100</Cell>
-      <Cell name="DynamicContext">Server breach</Cell>
-    </Row>
-  </QueryResult>
-</rsp>
+**Response (JSON with `Accept: text/json`):**
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": [
+      {
+        "InstanceID": 42,
+        "Alarm": "c319de11-3fb9-4c42-b4ee-1745c7287799",
+        "TriggerEntity": "00000000-0000-0000-0000-000000000003",
+        "TriggerEvent": 1,
+        "TriggerTime": "2025-11-15T11:04:36.000Z",
+        "AckedTime": "0001-01-01T00:00:00Z",
+        "AckedBy": "00000000-0000-0000-0000-000000000000",
+        "CreationTime": "2025-11-15T11:04:35.000Z",
+        "OfflinePeriod": 0,
+        "AckReason": 28673,
+        "ExternalInstanceID": -1,
+        "InvestigatedBy": "00000000-0000-0000-0000-000000000000",
+        "InvestigatedTime": "0001-01-01T00:00:00Z",
+        "State": 1,
+        "HasSourceCondition": false,
+        "Priority": 1,
+        "DynamicContext": "Server breach"
+      }
+    ]
+  }
+}
 ```
 
-**Key fields:**
-- `InstanceID` - Alarm instance ID
-- `Alarm` - Alarm entity GUID
-- `TriggerEntity` - Source entity GUID
-- `TriggerTime` - When alarm was triggered
-- `State` - Alarm state (1 = Active)
-- `Priority` - Alarm priority (1-255)
-- `DynamicContext` - Context message from DynamicAlarmContent
+**Differences from `/activealarms`:**
+- Uses `Alarm` instead of `Guid`
+- Uses `AckedTime` instead of `AckTime`
+- Uses `AckedBy` instead of `AckBy`
+- Missing fields: TriggerEventSubType, Latitude, Longitude, all *String fields, ForwardInformation
+
+**Recommendation:** Use `/activealarms` for new integrations as it provides more comprehensive alarm data.
 
 ### Editing Alarm Context
 
