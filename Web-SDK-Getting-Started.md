@@ -120,13 +120,98 @@ For example:
 
 Click the **Resources** tab to configure the servers assigned to this role.
 
-* **Servers:** Defines which servers host the Web-based SDK role. Assigning a single server means the role runs only on that machine, and the service becomes unavailable if that server goes offline. Assigning multiple servers enables failover: if the active server goes down, another assigned server can automatically take over hosting the role. This improves availability and resilience.
+* **Servers:** Defines which servers host the Web-based SDK role. You can assign one or more servers to provide failover capability.
 
-It is important to understand the limits of this mechanism. Failover does not provide automatic load balancing or request redirection. If the role fails over, client applications must reconnect to the new active server. Security Center does not distribute incoming Web SDK requests across multiple servers in parallel.
+## High Availability and Load Balancing
 
-For scalability, you can create multiple Web-based SDK roles in the same system. Each role can be hosted on different servers and use different port numbers. This approach lets you handle higher volumes of API requests by spreading them across roles, but each role remains independent. Client application must connect to the correct role and port.
+Security Center supports role failover and multiple Web SDK instances for high availability and scalability. However, it is critical to understand that **your client application is responsible for managing connections** in both scenarios.
 
-**Best practices:** Use failover when you want resilience in case of a server outage. Use multiple Web-based SDK roles when you need scalability to handle a higher volume of requests. Do not expect Security Center to balance requests automatically across servers; applications must be directed to the correct role and port.
+### Failover
+
+**How failover works:**
+
+Role failover is a backup operating mode managed by the Security Center Directory. When you assign multiple servers to a Web SDK role:
+
+1. **Primary server** - The role normally runs on this server
+2. **Secondary servers** - Standby servers that can take over if the primary fails
+3. **Automatic switchover** - When the primary server goes down (failure or maintenance), the Directory automatically transfers the role to the next available secondary server in the failover list
+
+**Important: Client responsibility**
+
+Security Center does **NOT** automatically redirect your API requests to the failover server. When failover occurs:
+
+- The Directory switches the role to a secondary server
+- **Your client application must detect the connection failure**
+- **Your client application must reconnect to the new active server**
+- There is no automatic request redirection
+
+**Implementation requirements:**
+
+Your client application must implement:
+- Connection retry logic to detect when the primary server is unavailable
+- Discovery mechanism to identify which server is currently hosting the active role
+- Automatic reconnection to the new active server
+- Session re-establishment (re-authentication, re-subscribe to events, etc.)
+
+**Best practices:**
+- Use failover when you need resilience against server outages
+- Implement robust retry and reconnection logic in your client
+- Monitor server health to detect failover events
+- Test failover scenarios during development
+
+### Load Balancing
+
+**Multiple Web SDK role instances:**
+
+For scalability, you can create multiple independent Web-based SDK roles in the same Security Center system:
+
+- **Same server with different ports:**
+  - Role 1: `http://server:4590/WebSdk/`
+  - Role 2: `http://server:4591/WebSdk/`
+  - Role 3: `http://server:4592/WebSdk/`
+
+- **Different expansion servers:**
+  - Role 1: `http://server1:4590/WebSdk/`
+  - Role 2: `http://server2:4590/WebSdk/`
+  - Role 3: `http://server3:4590/WebSdk/`
+
+- **Combination of both:**
+  - Role 1: `http://server1:4590/WebSdk/`
+  - Role 2: `http://server1:4591/WebSdk/`
+  - Role 3: `http://server2:4590/WebSdk/`
+
+**Important: Client responsibility**
+
+Security Center does **NOT** automatically distribute or load balance requests across multiple Web SDK roles. Each role is completely independent.
+
+**Your client application must:**
+- Decide which Web SDK role instance to connect to
+- Distribute requests across multiple instances (if desired)
+- Implement your own load balancing strategy (round-robin, least-connections, etc.)
+- Manage separate sessions for each role instance
+
+**Example scenarios:**
+
+- **Geographic distribution:** Route clients to nearest Web SDK instance
+- **Functional separation:** Use different roles for different API operations
+- **User-based routing:** Assign different user groups to different instances
+- **Round-robin:** Distribute requests evenly across all available instances
+
+**Best practices:**
+- Use multiple Web SDK roles when you need to handle higher volumes of API requests
+- Each role instance operates independently with its own sessions
+- Implement health checks to detect unavailable instances
+- Consider using a reverse proxy or API gateway for centralized load balancing
+- Monitor resource usage on each Web SDK server
+
+### Summary
+
+| Feature | What Security Center Does | What Your Client Must Do |
+|---------|--------------------------|--------------------------|
+| **Failover** | Directory automatically switches role to secondary server when primary fails | Detect connection failure, discover new active server, reconnect and re-authenticate |
+| **Load Balancing** | Nothing - each Web SDK role is independent | Choose which role instance to connect to, distribute requests, implement load balancing strategy |
+
+**Key takeaway:** Security Center provides the infrastructure (failover mechanism, multiple role support), but **your client application is responsible for all connection management and request distribution logic**.
 
 ## Authentication
 
@@ -253,6 +338,73 @@ axios.get('https://server:4590/WebSdk/', {
 - Sessions are tied to username + application ID combination
 - Multiple applications sharing credentials will share the same session
 - Use separate user accounts for different applications when isolation is needed
+
+### SDK Connection Licensing
+
+Your Security Center license specifies the number of concurrent SDK connections allowed. Understanding how connections are counted is critical for license compliance and capacity planning.
+
+**How connections are counted:**
+
+Each **unique combination of (username + Application ID + Web SDK instance)** counts as **one concurrent connection** against your license.
+
+**Important:** The same user + Application ID connecting to different Web SDK instances counts as multiple connections.
+
+**Example scenarios:**
+
+1. **Single Web SDK instance:**
+   ```
+   user1 + appID1 → WebSDK-Instance-1 = 1 connection
+   ```
+
+2. **Load balancing across 3 Web SDK instances:**
+   ```
+   user1 + appID1 → WebSDK-Instance-1 = 1 connection
+   user1 + appID1 → WebSDK-Instance-2 = 1 connection
+   user1 + appID1 → WebSDK-Instance-3 = 1 connection
+   Total = 3 connections
+   ```
+   Even though you're using the same credentials, each Web SDK instance counts separately.
+
+3. **Different users on same instance:**
+   ```
+   user1 + appID1 → WebSDK-Instance-1 = 1 connection
+   user2 + appID1 → WebSDK-Instance-1 = 1 connection
+   Total = 2 connections
+   ```
+
+4. **Different Application IDs on same instance:**
+   ```
+   user1 + appID1 → WebSDK-Instance-1 = 1 connection
+   user1 + appID2 → WebSDK-Instance-1 = 1 connection
+   Total = 2 connections
+   ```
+
+**License capacity planning:**
+
+If your license allows 5 concurrent SDK connections, you can have up to 5 different (user + Application ID + Web SDK instance) combinations connected simultaneously.
+
+**Load balancing impact:**
+
+When implementing load balancing with multiple Web SDK instances:
+- Each instance connected with the same credentials consumes one license connection
+- If you load balance across 3 instances with the same user + Application ID, you consume 3 connections
+- Plan your license capacity accordingly when deploying multiple Web SDK instances
+
+**Connection limit exceeded:**
+
+When the license connection limit is reached, new connection attempts will fail with **HTTP 403 Forbidden**.
+
+**Example:**
+- License allows 5 concurrent connections
+- 5 connections are currently active
+- A 6th connection attempt returns HTTP 403
+
+**Best practices:**
+- Monitor active SDK connections using the `/licenseItemUsage` endpoint
+- Account for all Web SDK instances when calculating required license capacity
+- Consider the multiplication factor when load balancing (N instances = N connections per credential pair)
+- Review license usage regularly to ensure compliance
+- Implement proper error handling for HTTP 403 responses to detect license limit issues
 
 ## Your First API Call
 
@@ -385,7 +537,7 @@ The Web SDK uses standard HTTP status codes:
 |------------|-------------|
 | **200 OK** | Request succeeded. Note: Even if the operation encounters an error, HTTP status is 200; check `Rsp.Status` field |
 | **401 Unauthorized** | Invalid credentials, missing Authorization header, or incorrect format |
-| **403 Forbidden** | Authentication succeeded but user lacks required privileges or certificate type mismatch |
+| **403 Forbidden** | Authentication succeeded but user lacks required privileges, certificate type mismatch, or license connection limit exceeded |
 | **414 URI Too Long** | Query string exceeds maximum URL length |
 | **500 Internal Server Error** | Unexpected server error (check Web SDK role logs) |
 
