@@ -141,15 +141,9 @@ Activates the specified output using the defined behavior.
 
 **Start recording:**
 ```http
-POST /action?q=StartRecording({camera-guid},00:10:00)
+POST /action?q=StartRecording({camera-guid},00:10:00,false)
 ```
-Starts manual recording on the camera for the specified duration (TimeSpan format: hours:minutes:seconds).
-
-**Start locked recording:**
-```http
-POST /action?q=StartRecording({camera-guid},00:10:00,true)
-```
-Starts locked recording that cannot be automatically deleted. Third parameter: `true` locks the recording, `false` for normal recording.
+Starts manual recording on the camera for the specified duration (TimeSpan format: hours:minutes:seconds). Third parameter: `true` to lock the recording (prevents automatic deletion), `false` for normal recording.
 
 **Stop recording:**
 ```http
