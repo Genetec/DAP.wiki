@@ -379,13 +379,13 @@ These reports **REQUIRE** the entity collection filter - TimeRange alone will re
 
 #### General Rule
 
-**TimeRange is MANDATORY** for all time-based activity reports.
+**At least one filter is REQUIRED** for all reports to work.
 
 **Entity Collection Filters:**
 - **Optional** for Cardholder and Credential activity reports
 - **Mandatory** for all other activity reports (Door, Area, Zone, Elevator, Visitor, Intrusion, LPR, Archiver, Video, Asset)
 
-**Exceptions:** Some reports like HardwareInventoryReport, UnusedCredentials, and UnusedCardholders do not require TimeRange.
+**Note:** Some reports like HardwareInventoryReport, UnusedCredentials, and UnusedCardholders are not time-based and do not use TimeRange.
 
 ---
 
@@ -402,7 +402,7 @@ All reports in this group share the same filters and return the same 13-column r
 | Filter | Type | Required | Description | Example |
 |--------|------|----------|-------------|---------|
 | `{EntityCollection}` | Guid | **Varies*** | Collection of entity GUIDs to query. The collection name varies by report type (see table below). **OPTIONAL for CardholderActivity and CredentialActivity. MANDATORY for all other reports (Door, Area, Zone, Elevator, Unit, Visitor).** | `Cardholders@{guid1}@{guid2}` or `Doors@{door-guid}` |
-| `TimeRange` | string | **YES** | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. **Required for all time-based activity reports.** | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
+| `TimeRange` | string | No | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default events for the entity type. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@AccessGranted@AccessDenied` or `Events*@DoorForced@DoorHeld` |
 | `CustomEvents` | int | No | Collection of custom event IDs to filter by (negative integers for custom events). | `CustomEvents@-1001@-1002` |
 | `ExcludedExpansionEntities` | Guid | No | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
@@ -419,8 +419,7 @@ All reports in this group share the same filters and return the same 13-column r
 - **DoorActivity, AreaActivity, ZoneActivity, ElevatorActivity, AccessControlUnitActivity, VisitorActivity**: Entity filter is **MANDATORY**
 
 **IMPORTANT:**
-- **TimeRange is MANDATORY** for all Access Control activity reports
-- **At least one filter** (in addition to TimeRange) must be provided for all reports
+- **At least one filter is REQUIRED** for all reports to work
 
 **Valid query examples:**
 
@@ -1625,7 +1624,7 @@ GET /report/ActivityTrails?q=InitiatorEntities@{user-guid},TimeRange.SetTimeRang
 | `SourceIds` | Guid | Collection of LPR unit, patroller, or device GUIDs. | `SourceIds@{lpr-unit-guid}` |
 | `Plates` | string | License plate numbers to filter by. | `Plates@ABC123@XYZ789` |
 | `PartialMatchPlates` | Boolean | Perform partial matching on plates. | `PartialMatchPlates=true` |
-| `TimeRange` | string | Time range to query (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
 #### Response Format
@@ -1690,7 +1689,7 @@ GET /report/LprRead?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:
 | `Plates` | string | License plate numbers to filter by. | `Plates@ABC123` |
 | `LprRuleIds` | Guid | LPR rule GUIDs (hotlist, overtime, permit). | `LprRuleIds@{rule-guid}` |
 | `HitTypes` | string | Hit types to filter by. | `HitTypes@Hotlist@Overtime` |
-| `TimeRange` | string | Time range to query (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
 #### Response Format
@@ -1797,7 +1796,7 @@ GET /report/LprHit?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:5
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
 | `Patrollers` | Guid | Patroller GUIDs to query positions for. | `Patrollers@{patroller-guid}` |
-| `TimeRange` | string | Time range to query (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=1000` |
 
 #### Response Format
@@ -1832,7 +1831,7 @@ GET /report/PatrollerPositions?q=TimeRange.SetTimeRange(2025-01-15T12:00:00Z,202
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
 | `PatrollerId` | Guid | Patroller GUID to query (required). | `PatrollerId={patroller-guid}` |
-| `TimeRange` | string | Time range to query (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=31` |
 
 #### Response Format
@@ -1870,7 +1869,7 @@ GET /report/LpmDailyUsage?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-
 | `ReadId` | Guid | The unique identifier of the read (required). | `ReadId={read-guid}` |
 | `UnitSource` | Guid | The GUID of the LPR unit (required if PatrollerSource not set). | `UnitSource={lpr-unit-guid}` |
 | `PatrollerSource` | Guid | The GUID of the patroller (required if UnitSource not set). | `PatrollerSource={patroller-guid}` |
-| `TimeRange` | string | Time range where the read occurred (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range where the read occurred. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 
 **Note:** Either `UnitSource` or `PatrollerSource` must be specified.
 
@@ -1934,7 +1933,7 @@ GET /report/LprReadById?q=ReadId={read-guid},UnitSource={lpr-unit-guid},TimeRang
 | `HitId` | Guid | The unique identifier of the hit (required). | `HitId={hit-guid}` |
 | `UnitSource` | Guid | The GUID of the LPR unit (required if PatrollerSource not set). | `UnitSource={lpr-unit-guid}` |
 | `PatrollerSource` | Guid | The GUID of the patroller (required if UnitSource not set). | `PatrollerSource={patroller-guid}` |
-| `TimeRange` | string | Time range where the hit occurred (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range where the hit occurred. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 
 **Note:** Either `UnitSource` or `PatrollerSource` must be specified.
 
@@ -2045,7 +2044,7 @@ GET /report/LprHitById?q=HitId={hit-guid},UnitSource={lpr-unit-guid},TimeRange.S
 | `ParkingZoneIds` | Guid | Parking zone GUIDs to filter by. | `ParkingZoneIds@{zone-guid}` |
 | `Plates` | string | License plate numbers to filter by. | `Plates@ABC123` |
 | `SessionStates` | string | Session states to filter by. | `SessionStates@Active@Completed` |
-| `TimeRange` | string | Time range to query (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
 #### Response Format
@@ -2097,7 +2096,7 @@ GET /report/ParkingSession?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
 | `ParkingSessionId` | Guid | The unique identifier of the parking session (required). | `ParkingSessionId={session-guid}` |
-| `TimeRange` | string | Time range where the session occurred (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range where the session occurred. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 
 #### Response Format
 
@@ -2147,7 +2146,7 @@ GET /report/ParkingSessionById?q=ParkingSessionId={session-guid},TimeRange.SetTi
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
 | `ParkingZoneIds` | Guid | Parking zone GUIDs to query. | `ParkingZoneIds@{zone-guid}` |
-| `TimeRange` | string | Time range to query (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
 #### Response Format
@@ -2172,7 +2171,7 @@ GET /report/ParkingZoneOccupancy?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2
 |--------|------|-------------|---------|
 | `ParkingZoneIds` | Guid | Parking zone GUIDs to query. | `ParkingZoneIds@{zone-guid}` |
 | `ActivityTypes` | string | Activity types to filter by. | `ActivityTypes@Entry@Exit@Violation` |
-| `TimeRange` | string | Time range to query (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
 #### Response Format
@@ -2197,7 +2196,7 @@ GET /report/ParkingZoneActivity?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,20
 |--------|------|-------------|---------|
 | `InventoryIndexes` | int | Inventory index identifiers. | `InventoryIndexes@1@2` |
 | `Plates` | string | License plate numbers to filter by. | `Plates@ABC123` |
-| `TimeRange` | string | Time range to query (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
 #### Response Format
@@ -2222,7 +2221,7 @@ GET /report/Inventory?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T2
 |--------|------|-------------|---------|
 | `PatrollerId` | Guid | Patroller GUID to query (required). | `PatrollerId={patroller-guid}` |
 | `UserIds` | Guid | User GUIDs to filter by. | `UserIds@{user-guid}` |
-| `TimeRange` | string | Time range to query (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
 #### Response Format
@@ -2253,7 +2252,7 @@ GET /report/LpmLoginRecorderPerPatroller?q=TimeRange.SetTimeRange(2025-01-01T00:
 | `ExcludedSourceIds` | Guid | LPR units, patrollers, or devices to exclude. | `ExcludedSourceIds@{source-guid}` |
 | `HitTypes` | string | Hit types to include in statistics. | `HitTypes@Hotlist@Overtime` |
 | `LprRuleIds` | Guid | LPR rule GUIDs to filter by. | `LprRuleIds@{rule-guid}` |
-| `TimeRange` | string | Time range to query (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=365` |
 
 #### Response Format
@@ -2285,7 +2284,7 @@ GET /report/LpmReadsHitsStatsPerDay?q=TimeRange.SetTimeRange(2025-01-01T00:00:00
 |--------|------|-------------|---------|
 | `ReadIds` | Guid | Read GUIDs to retrieve images for. | `ReadIds@{read-guid}` |
 | `HitIds` | Guid | Hit GUIDs to retrieve images for. | `HitIds@{hit-guid}` |
-| `TimeRange` | string | Time range to query (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
 #### Response Format
@@ -2692,7 +2691,7 @@ GET /report/AlarmActivity?q=MaximumResultCount=10
 | `ModifiedBy` | Guid | User GUIDs who modified the incidents. | `ModifiedBy@{user-guid}` |
 | `Categories` | string | Incident categories to filter by. | `Categories@Security@Safety` |
 | `EventTypes` | int | Event types that triggered the incidents. | `EventTypes@DoorForcedOpen@AlarmTriggered` |
-| `TimeRange` | string | Time range to query (required). | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
 #### Response Format
@@ -2818,7 +2817,7 @@ Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical fil
 | Filter | Type | Required | Description | Example |
 |--------|------|----------|-------------|---------|
 | `{EntityCollection}` | Guid | **YES** | Collection of entity GUIDs to query. Use `IntrusionAreas` for area activity or `IntrusionUnits` for unit activity. **This filter is REQUIRED - you cannot query without specifying at least one entity GUID.** | `IntrusionAreas@{guid1}@{guid2}` or `IntrusionUnits@{unit-guid}` |
-| `TimeRange` | string | **YES** | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. **Required for all intrusion activity reports.** | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
+| `TimeRange` | string | No | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default intrusion events. Use `Events*@` to clear defaults and specify new events. | `Events@IntrusionDetected@Tamper` |
 | `CustomEvents` | int | No | Collection of custom event IDs to filter by (negative integers for custom events). | `CustomEvents@-1001@-1002` |
 | `ExcludedExpansionEntities` | Guid | No | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
@@ -2830,7 +2829,7 @@ Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical fil
 
 **IMPORTANT REQUIREMENTS:**
 - **Entity Collection Filter is MANDATORY**: You MUST provide at least one entity GUID (IntrusionAreas or IntrusionUnits). Queries without entity filters will return empty results.
-- **TimeRange is MANDATORY**: All intrusion activity reports require a time range filter.
+- **At least one filter is REQUIRED** for all reports to work.
 
 #### Shared Response Format (11 Columns)
 
