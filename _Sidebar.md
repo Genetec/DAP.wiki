@@ -32,7 +32,7 @@
 ## Web SDK Developer Guide
 - **[Getting Started](Web-SDK-Getting-Started)**
   Setup, authentication, and basic configuration for the Web SDK.
-- **[Entity Reference](Web-SDK-Entity-Reference)**
+- **[Referencing Entities](Web-SDK-Referencing-Entities)**
   Entity discovery, search capabilities, and parameter formats.
 - **[Entity Operations](Web-SDK-Entity-Operations)**
   CRUD operations, multi-value fields, and method execution.
