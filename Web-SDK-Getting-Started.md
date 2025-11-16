@@ -40,9 +40,40 @@ Understanding how the Web SDK works will help you build robust integrations.
 When you make your first authenticated request, the Web SDK creates a **session** for you. This session:
 
 - **Maintains your connection** to Security Center
-- **Caches queried entities** in memory for faster subsequent access
 - **Tracks subscriptions** to real-time events
 - **Persists your context** like creation partition settings
+
+**How sessions are identified:**
+
+Sessions are tied to the unique combination of **(username + Application ID + Web SDK instance)**.
+
+**Important:** Multiple client applications using the same username and Application ID connecting to the **same Web SDK instance** will **share the same session**.
+
+**Shared session example:**
+
+```
+Client A: user1 + appID1 → http://server:4590/WebSdk/
+Client B: user1 + appID1 → http://server:4590/WebSdk/
+
+Result: Both clients share one session
+```
+
+**Implications of shared sessions:**
+- Settings configured by Client A (like `/creationpartition`) affect Client B
+- Event subscriptions from Client A are shared with Client B
+- Session timeout is reset by activity from either client
+- Both clients see the same session state
+
+**Separate sessions (load balancing):**
+
+When connecting to **different Web SDK instances**, sessions are completely independent:
+
+```
+Client A: user1 + appID1 → http://server1:4590/WebSdk/  (Session 1)
+Client B: user1 + appID1 → http://server2:4590/WebSdk/  (Session 2)
+
+Result: Two separate sessions
+```
 
 **Session lifecycle:**
 
@@ -59,7 +90,8 @@ When you make your first authenticated request, the Web SDK creates a **session*
 **Best practices:**
 - Keep sessions alive with periodic requests (e.g., `GET /` every 4 minutes)
 - Subscribe to events for automatic keep-alive
-- One session per application (avoid multiple users per app if possible)
+- Use separate user accounts for different applications when session isolation is needed
+- Understand that shared credentials on the same instance = shared session and cache
 - Handle session expiration gracefully in your code
 
 ## Web SDK Role Setup
@@ -335,9 +367,10 @@ axios.get('https://server:4590/WebSdk/', {
 - Store credentials securely (environment variables, secret management systems)
 
 **Session security:**
-- Sessions are tied to username + application ID combination
-- Multiple applications sharing credentials will share the same session
-- Use separate user accounts for different applications when isolation is needed
+- Sessions are tied to (username + Application ID + Web SDK instance) combination
+- Multiple client applications using the same credentials connecting to the **same Web SDK instance** will share the same session
+- Shared sessions mean shared state and shared settings (like `/creationpartition`)
+- Use separate user accounts or different Application IDs when session isolation is needed on the same instance
 
 ### SDK Connection Licensing
 
@@ -351,33 +384,49 @@ Each **unique combination of (username + Application ID + Web SDK instance)** co
 
 **Example scenarios:**
 
-1. **Single Web SDK instance:**
+1. **Multiple clients, same credentials, same Web SDK instance:**
    ```
-   user1 + appID1 → WebSDK-Instance-1 = 1 connection
-   ```
+   Client A: user1 + appID1 → http://server:4590/WebSdk/
+   Client B: user1 + appID1 → http://server:4590/WebSdk/
 
-2. **Load balancing across 3 Web SDK instances:**
+   Total = 1 connection (shared session)
    ```
-   user1 + appID1 → WebSDK-Instance-1 = 1 connection
-   user1 + appID1 → WebSDK-Instance-2 = 1 connection
-   user1 + appID1 → WebSDK-Instance-3 = 1 connection
-   Total = 3 connections
+   Both clients share the same session.
+
+2. **Single client, load balancing across 3 Web SDK instances:**
    ```
-   Even though you're using the same credentials, each Web SDK instance counts separately.
+   user1 + appID1 → http://server1:4590/WebSdk/ = 1 connection
+   user1 + appID1 → http://server2:4590/WebSdk/ = 1 connection
+   user1 + appID1 → http://server3:4590/WebSdk/ = 1 connection
+
+   Total = 3 connections (separate sessions)
+   ```
+   Even though you're using the same credentials, each Web SDK instance has its own session.
 
 3. **Different users on same instance:**
    ```
-   user1 + appID1 → WebSDK-Instance-1 = 1 connection
-   user2 + appID1 → WebSDK-Instance-1 = 1 connection
-   Total = 2 connections
+   user1 + appID1 → http://server:4590/WebSdk/ = 1 connection
+   user2 + appID1 → http://server:4590/WebSdk/ = 1 connection
+
+   Total = 2 connections (separate sessions)
    ```
 
 4. **Different Application IDs on same instance:**
    ```
-   user1 + appID1 → WebSDK-Instance-1 = 1 connection
-   user1 + appID2 → WebSDK-Instance-1 = 1 connection
-   Total = 2 connections
+   user1 + appID1 → http://server:4590/WebSdk/ = 1 connection
+   user1 + appID2 → http://server:4590/WebSdk/ = 1 connection
+
+   Total = 2 connections (separate sessions)
    ```
+
+**Session and connection comparison:**
+
+| Scenario | Sessions | Connections |
+|----------|----------|-------------|
+| 2 clients, same credentials, same instance | 1 shared | 1 |
+| 2 clients, same credentials, different instances | 2 separate | 2 |
+| 2 clients, different users, same instance | 2 separate | 2 |
+| 2 clients, different Application IDs, same instance | 2 separate | 2 |
 
 **License capacity planning:**
 
