@@ -133,6 +133,40 @@ This query retrieves the second page of results. The first result (`33333333-333
 
 This response shows that there are no additional pages. The status "Ok" indicates that this is the last page of results.
 
+### Iterating through all pages
+
+To retrieve all results, iterate through pages until the status changes from `"TooManyResults"` to `"Ok"`.
+
+**Example algorithm:**
+
+```javascript
+let page = 1;
+let allResults = [];
+let hasMorePages = true;
+
+while (hasMorePages) {
+    const response = await fetch(
+        `/report/EntityConfiguration?q=EntityTypes@Cardholder,Page=${page},PageSize=100`
+    );
+    const data = await response.json();
+
+    // Add results (excluding the last one if more pages exist)
+    if (data.Rsp.Status === "TooManyResults") {
+        allResults.push(...data.Rsp.Result.slice(0, -1)); // Remove last duplicate
+        page++;
+    } else {
+        allResults.push(...data.Rsp.Result); // Add all results on last page
+        hasMorePages = false;
+    }
+}
+```
+
+**Important notes:**
+- When `Status` is `"TooManyResults"`, the last result is duplicated on the next page
+- Remove the last result when processing pages (except the final page)
+- Maximum recommended PageSize is 1000 for performance
+- Default PageSize is 0 (no results) if not specified
+
 ### Property projection with ReturnFields
 
 **Available in:** Security Center 5.13.3 and later
@@ -204,11 +238,47 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,PageSize=3,ReturnFields
 }
 ```
 
+**Supported report types:**
+
+ReturnFields works with all configuration report types:
+- `EntityConfiguration` - General entity queries
+- `CardholderConfiguration` - Cardholder-specific queries
+- `CredentialConfiguration` - Credential-specific queries
+- `UserConfiguration` - User-specific queries
+- `UserGroupConfiguration` - User group-specific queries
+- `AccessRuleConfiguration` - Access rule-specific queries
+- And other entity-specific configuration report types
+
+**Example with CardholderConfiguration:**
+```http
+GET /report/CardholderConfiguration?q=FirstName=John,PageSize=3,ReturnFields@Name@EmailAddress@MobilePhoneNumber
+```
+
 **Important notes:**
-- The `Guid` field is always included in the response
-- If a requested property doesn't exist or cannot be read, an error will be returned
+- The `Guid` field is always included in the response automatically
+- Do NOT explicitly request `Guid` in ReturnFields, it will cause an error
+- Property names are case-insensitive
 - Custom field names must match exactly (case-insensitive)
-- Works with EntityConfiguration report types
+- If a requested property doesn't exist on an entity type, an error will be returned
+- When querying multiple entity types, all requested properties must exist on ALL entity types in the results
+
+**Mixed entity type queries:**
+
+When using `EntityConfiguration` with multiple entity types, ensure all requested properties exist on all entity types:
+
+**This will fail:**
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Cardholder@Camera,ReturnFields@Name@FirstName
+```
+
+The query above will fail because `Camera` entities don't have a `FirstName` property. Only request properties that are common to all entity types in the query:
+
+**This will succeed:**
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Cardholder@Camera,ReturnFields@Name@Description
+```
+
+Both `Cardholder` and `Camera` entities have `Name` and `Description` properties, so this query will work correctly.
 
 ## How to search for entities
 
@@ -254,6 +324,71 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Name=John,NameSearchMod
 ```
 
 This query retrieves `Cardholder` entities with the name `John` (starting with "John"), descriptions containing "Manager," and custom fields with the GUIDs `12345678-1234-1234-1234-1234567890ab` set to `Active` and `87654321-4321-4321-4321-0987654321ab` set to `Enabled`. By combining filters, you can create highly specific searches to target relevant entities.
+
+### Understanding AND vs OR Logic
+
+The Web SDK uses different logical operators depending on the context:
+
+**Between different filter types (AND logic):**
+
+When you specify multiple different filters, they are combined with AND logic, all conditions must be met:
+
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Name=John,Description=Manager
+```
+
+This returns entities that are Cardholders **AND** have Name starting with "John" **AND** have Description starting with "Manager".
+
+**Within a single multi-value filter (OR logic):**
+
+When you specify multiple values for the same filter using `@`, they are combined with OR logic. Any condition can be met:
+
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Cardholder@Camera
+```
+
+This returns entities that are **EITHER** Cardholder **OR** Camera.
+
+**Examples of OR logic within filters:**
+
+- **EntityTypes** - Multiple entity types:
+  ```http
+  GET /report/EntityConfiguration?q=EntityTypes@Cardholder@Camera@Door
+  ```
+  Returns entities that are Cardholder OR Camera OR Door.
+
+- **CardholderGroupIds** - Multiple cardholder groups:
+  ```http
+  GET /report/CardholderConfiguration?q=CardholderGroupIds@{group1}@{group2}
+  ```
+  Returns cardholders who are members of group1 OR group2.
+
+- **AccessStatus** - Multiple status values:
+  ```http
+  GET /report/CardholderConfiguration?q=AccessStatus@Active@Expired
+  ```
+  Returns cardholders with status Active OR Expired.
+
+- **FormatType** - Multiple credential formats:
+  ```http
+  GET /report/CredentialConfiguration?q=FormatType@{format1}@{format2}
+  ```
+  Returns credentials with format1 OR format2.
+
+**Combining AND and OR logic:**
+
+You can combine both types of logic in a single query:
+
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Cardholder@Visitor,Name=John,CustomFields@CustomField(guid1,IT)
+```
+
+This returns entities that are:
+- (Cardholder OR Visitor) **AND**
+- Name starts with "John" **AND**
+- CustomField with guid1 equals "IT"
+
+**Important:** There is no way to create OR logic between different filter types. You cannot express "Name=John OR Description=Manager" in a single query.
 
 ## Specific endpoints
 
@@ -449,17 +584,48 @@ GET /report/CredentialConfiguration?q=UnassignedOnly=true
 GET /report/CredentialConfiguration?q=UniqueIds@CredentialFormat(...)
 ```
 
-- Filters credentials by formatted or encoded identifier.
-- Accepted formats:
-  - `WiegandStandardCredentialFormat({facility},{cardId})`
-  - `WiegandH10306CredentialFormat({facility},{cardId})`
-  - `WiegandCorporate1000CredentialFormat({facility},{number})`
-  - `WiegandH10302CredentialFormat({cardId})`
-  - `WiegandH10304CredentialFormat({companyId},{cardId})`
-  - `Wiegand48BitCorporate1000CredentialFormat({companyId},{cardId})`
-  - `WiegandCsn32CredentialFormat({cardId})`
-  - `LicensePlateCredentialFormat({plate})`
-  - `KeypadCredentialFormat({credentialCode})`
+Filters credentials by formatted or encoded identifier. Use this to search for credentials by card number, facility code, or other credential identifiers.
+
+**Accepted formats:**
+
+- **WiegandStandardCredentialFormat({facility},{cardId})** - Standard 26-bit Wiegand
+  ```http
+  GET /report/CredentialConfiguration?q=UniqueIds@WiegandStandardCredentialFormat(100,12345)
+  ```
+  Searches for credential with facility code 100 and card number 12345.
+
+- **WiegandH10306CredentialFormat({facility},{cardId})** - HID H10306 format
+  ```http
+  GET /report/CredentialConfiguration?q=UniqueIds@WiegandH10306CredentialFormat(255,65535)
+  ```
+
+- **WiegandCorporate1000CredentialFormat({facility},{number})** - Corporate 1000 35-bit
+  ```http
+  GET /report/CredentialConfiguration?q=UniqueIds@WiegandCorporate1000CredentialFormat(4095,524287)
+  ```
+
+- **WiegandH10302CredentialFormat({cardId})** - HID H10302 (card number only)
+  ```http
+  GET /report/CredentialConfiguration?q=UniqueIds@WiegandH10302CredentialFormat(12345)
+  ```
+
+- **WiegandH10304CredentialFormat({companyId},{cardId})** - HID H10304 37-bit
+- **Wiegand48BitCorporate1000CredentialFormat({companyId},{cardId})** - 48-bit Corporate 1000
+- **WiegandCsn32CredentialFormat({cardId})** - 32-bit CSN
+- **LicensePlateCredentialFormat({plate})** - License plate number
+  ```http
+  GET /report/CredentialConfiguration?q=UniqueIds@LicensePlateCredentialFormat(ABC123)
+  ```
+
+- **KeypadCredentialFormat({credentialCode})** - PIN/keypad code
+  ```http
+  GET /report/CredentialConfiguration?q=UniqueIds@KeypadCredentialFormat(1234)
+  ```
+
+**Important notes:**
+- Values are **decimal numbers**, not hexadecimal
+- All parameters must be specified for the format
+- Use ReturnFields to get additional credential details in the response
 
 **4. MobileCredentialOnly**
 
@@ -689,12 +855,16 @@ When providing parameter values, use the `Property=Value` format. Below are the 
   - `yyyy-MM-ddTHH:mm:ssZ` (UTC with Z suffix)
   - Server regional formats (e.g., `MM/dd/yyyy HH:mm:ss`)
 - **Important**: Time-only values (e.g., `10:30:00`) are rejected to prevent TimeSpan confusion
-- **Time Zone Handling**: DateTime values are converted to UTC during processing
-- **Best Practice**: Use ISO 8601 format with UTC for portability
+- **Time Zone Handling**:
+  - DateTime values with explicit timezone (Z or ±hh:mm) are converted to UTC
+  - DateTime values without timezone are interpreted in the server's local timezone
+  - All stored DateTime values are in UTC
+- **Best Practice**: Always use ISO 8601 format with explicit UTC (Z suffix) for consistency
 - **Examples**:
-  - `2023-01-15T12:00:00Z` (recommended - explicit UTC)
-  - `2023-01-15T12:00:00` (interpreted based on server settings)
-  - `2023-01-15T12:00:00+01:00` (converted to UTC: 11:00)
+  - `2023-01-15T12:00:00Z` (recommended, explicit UTC)
+  - `2023-01-15T12:00:00` (interpreted as server local time, then converted to UTC)
+  - `2023-01-15T12:00:00+01:00` (Paris time, converted to UTC: 11:00)
+  - `2023-01-15T12:00:00-05:00` (New York time, converted to UTC: 17:00)
 
 ### 5. **TimeSpan**
 - **Format**: `hh:mm:ss` or `d.hh:mm:ss` (days.hours:minutes:seconds)

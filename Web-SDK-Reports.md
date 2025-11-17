@@ -77,6 +77,8 @@ GET /report/{reportType}?q={filters}
 
 ### Filter Syntax
 
+**IMPORTANT:** All activity reports require at least one filter.
+
 Activity reports use specialized filters for time ranges and event filtering:
 
 | Pattern | Purpose | Example |
@@ -126,8 +128,6 @@ GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},TimeRange.SetTime
 ---
 
 ## Time Range Filtering
-
-Time ranges are **required** for most activity reports and use the `SetTimeRange` method.
 
 ### SetTimeRange Overloads
 
@@ -348,22 +348,23 @@ This section documents filters and response formats for all report types. Report
 
 ### ⚠️ Filter Requirements for Activity Reports
 
-**IMPORTANT:** All activity reports require **at least one filter** in addition to TimeRange. However, the **entity collection filter requirement varies by report type**:
+**IMPORTANT:** All activity reports require **at least one filter**. The **entity collection filter requirement varies by report type**:
 
 #### Reports Where Entity Collection Filter is OPTIONAL
 
-These reports work with just TimeRange and other filters (entity filter not required):
+These reports work with various filter combinations (entity filter not required):
 - **CardholderActivity** - `Cardholders@{guid}` is **OPTIONAL**
 - **CredentialActivity** - `Credentials@{guid}` is **OPTIONAL**
 
-You can query these with:
-- ✅ Just `TimeRange.SetTimeRange(...)`
+Valid query examples (at least one filter required):
+- ✅ `TimeRange.SetTimeRange(...)`
+- ✅ `Events@{event-type}`
 - ✅ `Events@{event-type},TimeRange.SetTimeRange(...)`
-- ✅ `Cardholders@{guid},TimeRange.SetTimeRange(...)` (also valid)
+- ✅ `Cardholders@{guid},TimeRange.SetTimeRange(...)`
 
 #### Reports Where Entity Collection Filter is MANDATORY
 
-These reports **REQUIRE** the entity collection filter - TimeRange alone will return empty results:
+These reports **REQUIRE** the entity collection filter (other filters alone will return empty results):
 - **DoorActivity** - REQUIRES `Doors@{guid}`
 - **AreaActivity** - REQUIRES `Areas@{guid}`
 - **ZoneActivity** - REQUIRES `Zones@{guid}`
@@ -415,7 +416,7 @@ All reports in this group share the same filters and return the same 13-column r
 | `CustomFields` | string | No | Custom field filters to apply to the query. | `CustomFields.Add(fieldId,value)` |
 
 **\*Entity Collection Filter Requirements by Report Type:**
-- **CardholderActivity, CredentialActivity**: Entity filter is **OPTIONAL** - you can query with just TimeRange
+- **CardholderActivity, CredentialActivity**: Entity filter is **OPTIONAL** - you can query with other filters only
 - **DoorActivity, AreaActivity, ZoneActivity, ElevatorActivity, AccessControlUnitActivity, VisitorActivity**: Entity filter is **MANDATORY**
 
 **IMPORTANT:**

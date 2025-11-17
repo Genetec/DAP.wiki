@@ -408,32 +408,19 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 
 ### Successful Operations
 
-**Single Entity Query (JSON):**
+**Single Entity Query:**
 
 ```json
 {
   "Rsp": {
     "Status": "Ok",
     "Result": {
-      "Name": "Front Lobby Door",
-      "Description": "Main entrance door",
+      "Name": "cxvsdfg",
+      "Description": "",
       "EntityType": "Door"
     }
   }
 }
-```
-
-**Single Entity Query (XML):**
-
-```xml
-<Rsp>
-  <Status>Ok</Status>
-  <Result>
-    <Name>Front Lobby Door</Name>
-    <Description>Main entrance door</Description>
-    <EntityType>Door</EntityType>
-  </Result>
-</Rsp>
 ```
 
 **Multiple Entity Query:**

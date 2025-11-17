@@ -66,21 +66,34 @@ GET /events/subscribed
 ```
 
 **Response:**
-```xml
-<rsp status="ok">
-  <result>
-    <item>
-      <expandoobject>
-        <EventType>CameraMotion</EventType>
-        <Entities>
-          <item><Guid>000000010000babe00002b2fbe79920b</Guid></item>
-          <item><Guid>000000010000babe0000df7434997b3b</Guid></item>
-        </Entities>
-      </expandoobject>
-    </item>
-  </result>
-</rsp>
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": [
+      {
+        "EventType": "AccessGranted",
+        "Entities": [
+          "78c5aaf7-3b1f-4cca-bbbf-73e3695c55ad",
+          "aa25fab7-7f4e-4ae5-9c3c-4ddae5388e86"
+        ]
+      },
+      {
+        "EventType": "CameraMotion",
+        "Entities": [
+          "00000001-0000-babe-0000-2b2fbe79920b",
+          "00000001-0000-babe-0000-df7434997b3b"
+        ]
+      }
+    ]
+  }
+}
 ```
+
+**Notes:**
+- Each item represents one event type subscription
+- `Entities` contains all entity GUIDs subscribed for that event type
+- Returns empty result if no active subscriptions
 
 ## Real-Time Event Streaming
 
@@ -292,10 +305,15 @@ GET /alarm?q=TriggerAlarm({alarm-guid})
 ```
 
 **Response:**
-```xml
-<rsp status="ok">
-  <alarminstanceid>42</alarminstanceid>
-</rsp>
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": {
+      "alarminstanceid": 20
+    }
+  }
+}
 ```
 
 **With source entity:**
@@ -384,10 +402,15 @@ GET /alarm?q=AcknowledgeAlarm(42,Ack)
 ```
 
 **Response:**
-```xml
-<rsp status="ok">
-  <Acknowledged>True</Acknowledged>
-</rsp>
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": {
+      "Acknowledged": true
+    }
+  }
+}
 ```
 
 **Acknowledge with instance ID, alarm GUID, and type:**
@@ -423,9 +446,12 @@ GET /alarm?q=ForceAcknowledgeAlarm({instance-id},{alarm-guid})
 - `alarm-guid` (GUID) - Alarm entity GUID
 
 **Response:**
-```xml
-<rsp status="ok">
-</rsp>
+```json
+{
+  "Rsp": {
+    "Status": "Ok"
+  }
+}
 ```
 
 ### Investigating Alarms
@@ -442,9 +468,12 @@ GET /alarm?q=InvestigateAlarm({instance-id},{alarm-guid})
 - `alarm-guid` (GUID) - Alarm entity GUID
 
 **Response:**
-```xml
-<rsp status="ok">
-</rsp>
+```json
+{
+  "Rsp": {
+    "Status": "Ok"
+  }
+}
 ```
 
 ### Forwarding Alarms
@@ -466,9 +495,12 @@ GET /alarm?q=ForwardAlarm(42,{00000000-0000-0000-0000-000000000003})
 ```
 
 **Response:**
-```xml
-<rsp status="ok">
-</rsp>
+```json
+{
+  "Rsp": {
+    "Status": "Ok"
+  }
+}
 ```
 
 ### Getting Active Alarms
@@ -641,9 +673,12 @@ GET /alarm?q=EditAlarmContext(42,{c319de11-3fb9-4c42-b4ee-1745c7287799},Investig
 ```
 
 **Response:**
-```xml
-<rsp status="ok">
-</rsp>
+```json
+{
+  "Rsp": {
+    "Status": "Ok"
+  }
+}
 ```
 
 ### Force Acknowledging All Alarms
@@ -656,9 +691,12 @@ GET /alarm?q=ForceAcknowledgeAllAlarms()
 ```
 
 **Response:**
-```xml
-<rsp status="ok">
-</rsp>
+```json
+{
+  "Rsp": {
+    "Status": "Ok"
+  }
+}
 ```
 
 ### Checking Alarm Status
@@ -674,10 +712,15 @@ GET /alarm?q=IsActive({alarm-guid})
 - `alarm-guid` (GUID) - Alarm entity GUID
 
 **Response:**
-```xml
-<rsp status="ok">
-  <IsActive>True</IsActive>
-</rsp>
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": {
+      "IsActive": true
+    }
+  }
+}
 ```
 
 Returns `True` if alarm has active instances, `False` otherwise.
@@ -696,9 +739,12 @@ GET /alarm?q=ClearSourceCondition({source-entity-guid},{acknowledgement-conditio
 - `acknowledgement-condition-id` (int) - Acknowledgement condition ID
 
 **Response:**
-```xml
-<rsp status="ok">
-</rsp>
+```json
+{
+  "Rsp": {
+    "Status": "Ok"
+  }
+}
 ```
 
 **Note:** Required for alarms triggered with acknowledgement conditions before they can be acknowledged.
@@ -741,9 +787,12 @@ POST /events/RaiseEvent/CameraMotion/LogicalID(Camera,5)
 ```
 
 **Response:**
-```xml
-<rsp status="ok">
-</rsp>
+```json
+{
+  "Rsp": {
+    "Status": "Ok"
+  }
+}
 ```
 
 **Note:** Custom event timestamps cannot be specified when raising events.
@@ -1151,9 +1200,12 @@ POST /events/RaiseCustomEvent/12345/LogicalID(Camera,1)/Test%20message
 ```
 
 **Response:**
-```xml
-<rsp status="ok">
-</rsp>
+```json
+{
+  "Rsp": {
+    "Status": "Ok"
+  }
+}
 ```
 
 **Note:** "Test message" is URL encoded as "Test%20message"

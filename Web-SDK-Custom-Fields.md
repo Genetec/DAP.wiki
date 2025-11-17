@@ -290,19 +290,23 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,CustomFields@CustomFiel
 To get a custom field's GUID, query any entity that has the custom field defined:
 
 ```http
-GET /entity/5ba791adf4a94efda6573779c198340a
+GET /entity/{entity-guid}
+Accept: text/json
 ```
 
-In the XML response, look for the `<CustomFields>` section:
+In the JSON response, look for the `CustomFields` array:
 
-```xml
-<CustomField>
-  <Guid>952ae0f6dba6401eae08d152cf89ee1f</Guid>
-  <Name>DepartmentCode</Name>
-  <EntityType>Cardholder</EntityType>
-  <ValueType>Text</ValueType>
-  ...
-</CustomField>
+```json
+{
+  "CustomFields": [
+    {
+      "Guid": "952ae0f6dba6401eae08d152cf89ee1f",
+      "Name": "DepartmentCode",
+      "EntityType": "Cardholder",
+      "ValueType": "Text"
+    }
+  ]
+}
 ```
 
 ## Custom Field Properties
