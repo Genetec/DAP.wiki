@@ -99,6 +99,8 @@ Temporarily unlocks (`true`) or locks (`false`) a door during the specified time
 - `startTime` (DateTime): The start time for the override (UTC)
 - `endTime` (DateTime): The end time for the override (UTC)
 
+**Monitoring action results:** To monitor door state changes and access events in real-time after executing door actions, see the [Events and Alarms Guide](Web-SDK-Events-and-Alarms) for event subscription details.
+
 ### Emergency Door Operations
 
 **Emergency grant REX:**
@@ -1059,4 +1061,5 @@ Action methods use the same data type formats as entity operations:
 - **[Entity Operations Guide](Web-SDK-Entity-Operations.md)** - Entity management and q= syntax
 - **[Events and Alarms Guide](Web-SDK-Events-and-Alarms.md)** - Event monitoring and alarm operations
 - **[Entity Reference](Web-SDK-Entity-Reference.md)** - Data types and entity properties
+- **[Under the Hood](Web-SDK-Under-the-Hood)** - Technical architecture and method reflection
 - **[Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN)** - Complete action examples

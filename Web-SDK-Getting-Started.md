@@ -250,6 +250,8 @@ curl -X GET "https://your-server:4590/WebSdk/" \
 - **HTTP 401**: Invalid credentials or incorrect Base64 encoding
 - **HTTP 403**: User lacks "Log on using the SDK" privilege, or certificate type mismatch
 
+**Having connection or authentication issues?** See the [Troubleshooting Guide](Web-SDK-Troubleshooting) for detailed solutions.
+
 ### Step 2: Query an Entity
 
 Let's retrieve information about a specific cardholder:

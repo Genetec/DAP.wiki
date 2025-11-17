@@ -288,6 +288,8 @@ POST /entity?q=entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,Las
 -   You can combine creation, updates, and field projections for multiple entities, including different entity types in a single `POST` request
 -   It is valid to create one entity, update another, and retrieve fields from others, all in the same request
 
+**Performance tip:** For best practices on batch operations and optimizing multi-entity requests, see the [Performance Guide](Web-SDK-Performance-Guide).
+
 ## Examples
 
 **Retrieve fields from a single entity:**
@@ -526,4 +528,11 @@ The following endpoints provide **read-only** convenience access:
 
 -   Validates that an entity exists
 -   Returns: `{"Rsp": {"Status": "Ok", "Result": {"Value": true}}}`
+
+## See Also
+
+- [Referencing Entities](Web-SDK-Referencing-Entities) - Entity discovery, search, and GUID formats
+- [Custom Fields](Web-SDK-Custom-Fields) - Working with custom entity properties
+- [Performance Guide](Web-SDK-Performance-Guide) - Optimization tips for entity operations
+- [Under the Hood](Web-SDK-Under-the-Hood) - Technical architecture and reflection-based endpoints
 

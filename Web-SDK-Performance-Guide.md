@@ -177,7 +177,7 @@ POST /entity?q=entity={cardholder1},EmailAddress=new1@example.com,entity={cardho
 
 ## Session Management
 
-Understanding and optimizing session management is critical for Web SDK performance.
+Understanding and optimizing session management is critical for Web SDK performance. For detailed session architecture and authentication, see the [Getting Started Guide](Web-SDK-Getting-Started#session-management).
 
 ### How Sessions Work
 
