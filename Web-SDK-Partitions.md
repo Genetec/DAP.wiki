@@ -31,14 +31,18 @@ When you log in to the Web SDK, your session has default creation partitions. Th
 
 **CRITICAL FOR SAAS ENVIRONMENTS:**
 
-In Security Center SaaS (Classic) and partition-isolated deployments, users typically do NOT have access to the root partition. In these environments, **you MUST call `/creationpartition` before creating any entities**, otherwise entity creation will fail with a privilege error.
+In Security Center SaaS (Classic) and partition-isolated deployments, users typically do NOT have access to the root partition. In these environments, **you MUST call `/creationpartition` once per session before creating entities**, otherwise entity creation will fail with a privilege error.
 
 Without calling `/creationpartition`:
 - Entity creation attempts will fail
 - Error: "Logged-on user does not have sufficient privileges"
 - The system tries to create in the root partition (which the user cannot access)
 
-**Important:** Default partition settings are **session-specific** and **reset when your session expires** (after 5 minutes of inactivity). Always set creation partitions before creating entities if your session may have expired.
+**Session behavior:**
+- Call `/creationpartition` **once** after authentication
+- The setting persists for all subsequent entity creations in that session
+- The setting is **lost when your session expires** (after 5 minutes of inactivity)
+- After session expiration, you must call `/creationpartition` again before creating entities
 
 ## Setting Default Creation Partitions
 
