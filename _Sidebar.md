@@ -36,6 +36,8 @@
   Entity discovery, search capabilities, and parameter formats.
 - **[Entity Operations](Web-SDK-Entity-Operations)**
   CRUD operations, multi-value fields, and method execution.
+- **[Partitions](Web-SDK-Partitions)**
+  Managing partitions, entity membership, and user access control.
 - **[Custom Fields](Web-SDK-Custom-Fields)**
   Creating, reading, writing, and filtering custom entity fields.
 - **[Custom Card Formats](Web-SDK-Custom-Card-Formats)**
