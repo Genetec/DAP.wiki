@@ -292,19 +292,23 @@ DELETE /customCardFormats/deleteByName/My Custom Format
 
 Export card format definitions to XML files for backup or sharing.
 
+**Important:** Export operations write files **on the Web SDK server**, not the client machine. The file path in the request body must be accessible to the Web SDK service account on the server.
+
 ### POST /customCardFormats/exportById/{id}
 
 Exports a card format to an XML file by its internal ID.
 
-**Request body:** File path where XML should be saved (on the server).
+**Request body:** Server-side file path where XML should be saved.
 
 **Example:**
 ```http
 POST /customCardFormats/exportById/1104
 Content-Type: text/plain
 
-C:\Exports\MyCardFormat.xml
+C:\ServerExports\MyCardFormat.xml
 ```
+
+**Result:** Creates `C:\ServerExports\MyCardFormat.xml` **on the Web SDK server**.
 
 ### POST /customCardFormats/exportByFormatId/{formatId}
 
@@ -315,7 +319,7 @@ Exports a card format by its FormatID (GUID).
 POST /customCardFormats/exportByFormatId/dfeb4481-ddd0-49fd-96e9-c14392466ecc
 Content-Type: text/plain
 
-C:\Exports\MyCardFormat.xml
+C:\ServerExports\MyCardFormat.xml
 ```
 
 ### POST /customCardFormats/exportByName/{name}
@@ -327,7 +331,7 @@ Exports a card format by its name.
 POST /customCardFormats/exportByName/My Custom Format
 Content-Type: text/plain
 
-C:\Exports\MyCardFormat.xml
+C:\ServerExports\MyCardFormat.xml
 ```
 
 **Response (success):**
@@ -339,7 +343,20 @@ C:\Exports\MyCardFormat.xml
 }
 ```
 
-**Note:** The file path is on the Web SDK server, not the client machine.
+### Export Use Cases
+
+**When export is useful:**
+- Running Web SDK locally or with server file access
+- Using UNC network paths accessible to both client and server (e.g., `\\SharedServer\Exports\format.xml`)
+- Server-side automation scripts with file system access
+- Administrative tools running on the Web SDK server
+
+**Alternative approach for client-side export:**
+1. Use `GET /customCardFormats/getById/{id}` to retrieve the format as JSON
+2. Convert the JSON structure to XML format client-side
+3. Save the XML file locally on the client machine
+
+This approach gives you the format definition without requiring server file system access.
 
 ## Identifier Types
 
@@ -397,8 +414,10 @@ Custom card formats support three types of identifiers:
    - JSON format is not supported for creating or updating formats
 
 2. **Server-side file paths for export**
-   - Export operations write files on the Web SDK server
-   - File paths must be accessible to the Web SDK service account
+   - Export operations write files **on the Web SDK server**, not the client machine
+   - File paths must be accessible to the Web SDK service account on the server
+   - For client-side export, use GET endpoint and convert JSON to XML client-side
+   - UNC network paths can be used if accessible to both client and server
 
 3. **Format validation**
    - Card formats are validated when created or updated
