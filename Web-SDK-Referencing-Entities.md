@@ -208,19 +208,7 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,PageSize=3,ReturnFields
 - The `Guid` field is always included in the response
 - If a requested property doesn't exist or cannot be read, an error will be returned
 - Custom field names must match exactly (case-insensitive)
-- Designed for EntityConfiguration report types (behavior with other report types is undefined)
-
-**Performance considerations:**
-- ReturnFields retrieves the full entity for each result row
-- Performance degrades with large result sets due to individual entity retrievals
-- **Recommended:** Use `PageSize ≤ 100` when requesting properties
-- **Not recommended:** ReturnFields with `PageSize > 500` or very large result sets
-- Custom fields have higher overhead than standard properties
-
-**Example - Performance-optimized query:**
-```http
-GET /report/EntityConfiguration?q=EntityTypes@Cardholder,PageSize=50,ReturnFields@Name@EmailAddress
-```
+- Works with EntityConfiguration report types
 
 ## How to search for entities
 
