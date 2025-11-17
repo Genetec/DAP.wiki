@@ -79,7 +79,7 @@ GET /entity?q=entity={guid},BuildingCode
 -   Custom fields must be referenced using their exact configured name
 -   Custom field names containing spaces or special characters are not supported
 
-For comprehensive custom field documentation including creation, deletion, filtering, and data types, see [Working with Custom Fields](Web-SDK-Custom-Fields.md).
+For comprehensive custom field documentation including creation, deletion, filtering, and data types, see [Working with Custom Fields](Web-SDK-Custom-Fields).
 
 ## Update Operations
 
