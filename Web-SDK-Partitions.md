@@ -39,12 +39,30 @@ Without calling `/creationpartition`:
 - The system tries to create in the root partition (which the user cannot access)
 
 **Session behavior:**
-- Call `/creationpartition` **once** when you start using the Web SDK (or after session expiration)
-- The setting persists for all subsequent requests in that session
-- The setting is **lost when your session expires** (after 5 minutes of inactivity)
-- After session expiration, the next request will create a new session, and you must call `/creationpartition` again
+- The setting is stored in your Web SDK session
+- Sessions are identified by username + Application ID
+- All requests with the same credentials share the same session
+- Sessions expire after 5 minutes of inactivity
+- When a session expires, the `/creationpartition` setting is lost
 
-**Note:** Sessions are identified by username + Application ID. All requests with the same credentials share the same session and its settings.
+**Recommended approach:**
+
+Since there is **no way for clients to detect session expiration**, use one of these strategies:
+
+1. **Startup + Keep-Alive (Recommended):**
+   - Call `/creationpartition` when your application starts
+   - Implement session keep-alive (send a request every 4 minutes)
+   - The partition setting will never be lost
+
+2. **Always Set Before Creating:**
+   - Call `/creationpartition` immediately before creating entities
+   - Ensures partition is always set, even after expiration
+   - Adds overhead to every creation workflow
+
+3. **Event Subscription (Automatic Keep-Alive):**
+   - Subscribe to events (provides automatic keep-alive every 1 minute)
+   - Call `/creationpartition` once at startup
+   - Session never expires while event subscription is active
 
 ## Setting Default Creation Partitions
 
