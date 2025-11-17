@@ -691,19 +691,6 @@ GET /entity?q=entity=LogicalID(Cardholder,42),Name
 
 ## Performance Monitoring
 
-### Response Time Baselines
-
-Expected response times under normal conditions:
-
-| Operation | Expected Time | Cache Hit |
-|-----------|--------------|-----------|
-| Simple entity query | 50-200ms | 5-20ms |
-| Batch query (10 entities) | 100-300ms | 10-30ms |
-| Report query (100 results) | 200-500ms | N/A |
-| Report with DownloadAllRelatedData | 500-2000ms | N/A |
-| Entity creation | 100-500ms | N/A |
-| Session creation | 200-500ms | N/A |
-
 ### Performance Issues Checklist
 
 If experiencing slow response times:
