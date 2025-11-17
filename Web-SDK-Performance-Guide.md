@@ -708,30 +708,17 @@ Expected response times under normal conditions:
 
 If experiencing slow response times:
 
-**Session-related:**
-- [ ] Is session expiring between requests?
+**Session and Cache:**
 - [ ] Is keep-alive strategy implemented?
-- [ ] Are multiple applications sharing same credentials?
-
-**Network-related:**
-- [ ] Is connection pooling enabled?
-- [ ] Is TLS configured properly?
-- [ ] High network latency to server?
+- [ ] Are you running too many concurrent connections?
+- [ ] Using DownloadAllRelatedData for cache warming before bulk operations?
 
 **Query-related:**
-- [ ] Using field projection?
+- [ ] Using field projection (specify only needed fields)?
 - [ ] Using batch operations?
 - [ ] Using server-side filtering?
 - [ ] Appropriate page size?
-
-**Cache-related:**
-- [ ] Using DownloadAllRelatedData for bulk operations?
-- [ ] Cache warming before large operations?
-- [ ] Session kept alive to preserve cache?
-
-**Format-related:**
-- [ ] Using `Accept: text/json`?
-- [ ] Retrieving only necessary fields?
+- [ ] Using `Accept: text/json` header?
 
 ### Measuring Performance
 
@@ -794,6 +781,9 @@ Apply these optimizations for maximum performance:
 
 **Long-running applications:**
 1. Implement periodic keep-alive (4 minutes)
+2. Use event subscriptions for real-time monitoring (provides automatic keep-alive)
+3. Cache frequently accessed entity data in your application
+4. Monitor session expiration and implement re-authentication
 
 ## Additional Resources
 
