@@ -36,6 +36,8 @@
   Entity discovery, search capabilities, and parameter formats.
 - **[Entity Operations](Web-SDK-Entity-Operations)**
   CRUD operations, multi-value fields, and method execution.
+- **[Custom Fields](Web-SDK-Custom-Fields)**
+  Creating, reading, writing, and filtering custom entity fields.
 - **[Actions](Web-SDK-Actions)**
   Control operations for doors, cameras, macros, and notifications.
 - **[Events and Alarms](Web-SDK-Events-and-Alarms)**
