@@ -38,6 +38,8 @@
   CRUD operations, multi-value fields, and method execution.
 - **[Custom Fields](Web-SDK-Custom-Fields)**
   Creating, reading, writing, and filtering custom entity fields.
+- **[Custom Card Formats](Web-SDK-Custom-Card-Formats)**
+  Managing custom credential card format definitions.
 - **[Actions](Web-SDK-Actions)**
   Control operations for doors, cameras, macros, and notifications.
 - **[Events and Alarms](Web-SDK-Events-and-Alarms)**
