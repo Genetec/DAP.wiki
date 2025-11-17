@@ -39,10 +39,12 @@ Without calling `/creationpartition`:
 - The system tries to create in the root partition (which the user cannot access)
 
 **Session behavior:**
-- Call `/creationpartition` **once** after authentication
-- The setting persists for all subsequent entity creations in that session
+- Call `/creationpartition` **once** when you start using the Web SDK (or after session expiration)
+- The setting persists for all subsequent requests in that session
 - The setting is **lost when your session expires** (after 5 minutes of inactivity)
-- After session expiration, you must call `/creationpartition` again before creating entities
+- After session expiration, the next request will create a new session, and you must call `/creationpartition` again
+
+**Note:** Sessions are identified by username + Application ID. All requests with the same credentials share the same session and its settings.
 
 ## Setting Default Creation Partitions
 
