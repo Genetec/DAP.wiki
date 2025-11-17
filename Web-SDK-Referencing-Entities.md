@@ -133,6 +133,83 @@ This query retrieves the second page of results. The first result (`33333333-333
 
 This response shows that there are no additional pages. The status "Ok" indicates that this is the last page of results.
 
+### Property projection with ReturnFields
+
+**Available in:** Security Center 5.13.2 and later
+
+By default, entity configuration queries return only entity GUIDs. You can use the `ReturnFields` parameter to include specific entity properties in the response.
+
+**Syntax:**
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Cardholder,PageSize=3,ReturnFields@Name@FirstName@LastName
+```
+
+**Parameters:**
+- `ReturnFields@Property1@Property2@...` - List of property names separated by `@`
+- Works with both standard properties and custom fields
+- Property names are case-insensitive
+
+**Example request:**
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Cardholder,PageSize=2,ReturnFields@Name@FirstName@LastName@EmailAddress
+```
+
+**Response:**
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": [
+      {
+        "Guid": "11111111-1111-1111-1111-111111111111",
+        "Name": "John Doe",
+        "FirstName": "John",
+        "LastName": "Doe",
+        "EmailAddress": "john.doe@example.com"
+      },
+      {
+        "Guid": "22222222-2222-2222-2222-222222222222",
+        "Name": "Jane Smith",
+        "FirstName": "Jane",
+        "LastName": "Smith",
+        "EmailAddress": "jane.smith@example.com"
+      }
+    ]
+  }
+}
+```
+
+**Retrieving custom fields:**
+
+You can include custom field values in the response by specifying the custom field name:
+
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Cardholder,PageSize=3,ReturnFields@Name@DepartmentCode@BadgeNumber
+```
+
+**Response:**
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": [
+      {
+        "Guid": "11111111-1111-1111-1111-111111111111",
+        "Name": "John Doe",
+        "DepartmentCode": "IT",
+        "BadgeNumber": 12345
+      }
+    ]
+  }
+}
+```
+
+**Important notes:**
+- The `Guid` field is always included in the response
+- If a requested property doesn't exist or cannot be read, an error will be returned
+- Custom field names must match exactly (case-insensitive)
+- Works with all report types that support `EntityConfiguration` queries
+
 ## How to search for entities
 
 The `/report/EntityConfiguration` endpoint supports advanced querying capabilities, allowing you to search for entities using various filters. When multiple filters are specified in a single query, they are combined using a logical **AND**, meaning all conditions must be met for an entity to match.
