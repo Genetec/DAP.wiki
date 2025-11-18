@@ -1,6 +1,4 @@
-# Web SDK Under the Hood
-
-**Audience:** Developers who want to understand how the Web SDK architecture works and how to leverage its full capabilities.
+For developers who want to understand how the Web SDK architecture works and how to leverage its full capabilities.
 
 ## Table of Contents
 
