@@ -59,11 +59,6 @@ Since there is **no way for clients to detect session expiration**, use one of t
    - Ensures partition is always set, even after expiration
    - Adds overhead to every creation workflow
 
-3. **Event Subscription (Automatic Keep-Alive):**
-   - Subscribe to events (provides automatic keep-alive every 1 minute)
-   - Call `/creationpartition` once at startup
-   - Session never expires while event subscription is active
-
 ## Setting Default Creation Partitions
 
 Use the `/creationpartition` endpoint to set where new entities will be created.
