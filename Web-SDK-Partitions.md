@@ -523,7 +523,7 @@ if len(partitions) > 1:
 
 ## System Partitions
 
-Security Center automatically creates two special partitions:
+Security Center automatically creates two special partitions (see [Well-Known Entity GUIDs](Web-SDK-Reference#well-known-entity-guids) for complete list):
 
 ### Root Partition
 

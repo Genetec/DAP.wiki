@@ -558,7 +558,7 @@ SetAttachedData(metadata,{{department,Security},{shift,Night},{severity,High}})
 
 ## Incident Category Management
 
-Incident categories must exist in the system before they can be assigned to incidents. Category management is performed through the **SystemConfiguration entity**, not the `/incident` endpoint.
+Incident categories must exist in the system before they can be assigned to incidents. Category management is performed through the **SystemConfiguration entity** (see [Well-Known Entity GUIDs](Web-SDK-Reference#well-known-entity-guids)), not the `/incident` endpoint.
 
 **SystemConfiguration GUID:** `00000000-0000-0000-0000-000000000007`
 

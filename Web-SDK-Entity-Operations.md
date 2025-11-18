@@ -240,7 +240,7 @@ POST /entity?q=entity={doorGuid},SetBuzzerState(true)
 POST /entity?q=entity=NewEntity(Credential),Name=Test Card,Guid
 ```
 
--   Use `NewEntity(EntityType)` to create a new entity
+-   Use `NewEntity(EntityType)` to create a new entity (see [EntityType Enumeration](Web-SDK-Reference#entitytype-enumeration) for all available types)
 -   Additional attributes can be initialized inline
 -   **Creatable entity types**: Cardholder, Credential, CardholderGroup, Alarm, Schedule, Visitor, AccessRule, CustomEntity
 -   If no `Name` is specified, an auto-generated name will be assigned

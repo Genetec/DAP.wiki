@@ -52,6 +52,8 @@
   Activity reports, entity queries, and historical data retrieval.
 - **[Performance Guide](Web-SDK-Performance-Guide)**
   Optimization tips and best practices for efficient API usage.
+- **[Reference](Web-SDK-Reference)**
+  Entity GUIDs, EntityType enumeration, and EventType enumeration.
 - **[Under the Hood](Web-SDK-Under-the-Hood)**
   Technical architecture, query reflection, and SDK internals.
 - **[Troubleshooting](Web-SDK-Troubleshooting)**

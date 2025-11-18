@@ -55,7 +55,7 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Page=1,PageSize=2
 ```
 
 **Parameters:**
-- **`EntityTypes@Cardholder`**: Specifies the type of entities to retrieve, such as `Cardholder` and optionally others like `Credential`.
+- **`EntityTypes@Cardholder`**: Specifies the type of entities to retrieve (see [EntityType Enumeration](Web-SDK-Reference#entitytype-enumeration) for all available types). You can specify multiple types separated by semicolons, such as `Cardholder;Credential`.
 - **`Page=1`** *(optional)*: Specifies the page number to retrieve. Defaults to `1` if not specified.
 - **`PageSize=2`** *(optional)*: Specifies the number of results to include per page. Defaults to `0` if not provided. A value of `0` means no results will be returned.
 
