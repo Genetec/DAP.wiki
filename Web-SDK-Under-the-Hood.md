@@ -17,7 +17,7 @@ For developers who want to understand how the Web SDK architecture works and how
 
 ## How the Web SDK Works
 
-The Web SDK is a **RESTful HTTP interface** that exposes Security Center entities and operations. Under the hood, it provides direct access to the **Genetec .NET SDK** entity model.
+The Web SDK is an **HTTP API** that exposes Security Center entities and operations. Under the hood, it provides direct access to the **Genetec .NET SDK** entity model.
 
 ### Architecture Overview
 
