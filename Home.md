@@ -16,7 +16,3 @@ Access Security Center features via HTTP - any language, any platform.
 Embed live and playback video in web applications using TypeScript/JavaScript.
 
 **Getting Started:** [Media Gateway](Media-Gateway-Developer-Guide) • [Web Player Guide](Genetec-Web-Player-Developer-Guide) • [API Reference](GWP-API-Reference) • [Sample App](GWP-Sample-Application)
-
----
-
-**Need Help?** [Troubleshooting](Web-SDK-Troubleshooting) • [Compatibility Guide](SDK-Compatibility-Guide)
