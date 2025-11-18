@@ -1,5 +1,3 @@
-# Web SDK Reference
-
 This page provides reference tables for constants, GUIDs, and enumerations used throughout the Web SDK.
 
 ## Well-Known Entity GUIDs
