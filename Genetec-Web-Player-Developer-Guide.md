@@ -45,8 +45,8 @@ This guide provides detailed instructions for integrating the GWP into your appl
 ## Prerequisites
 
 1.  **Media Gateway Role:**
-    
-    -   The Media Gateway Role must be configured in Security Center.
+
+    -   The Media Gateway Role must be configured in Security Center. See the [Media Gateway Developer Guide](Media-Gateway-Developer-Guide) for setup instructions.
     -   Open ports 80 and 443 for public access.
     -   Ensure the Media Gateway and GWP library versions are compatible.
 2.  **Authentication:**
