@@ -564,35 +564,37 @@ For objects requiring both constructor arguments and property initialization, us
 
 **Syntax:**
 ```
-ClassName(constructorArg1,constructorArg2){Property1=value1,Property2=value2}
-```
-
-**Example:**
-```http
-# Create object, initialize via constructor AND set properties
-POST /entity?q=entity={guid},Schedule=DailySchedule(startTime=08:00:00){Name=BusinessHours,IsEnabled=true}
+ClassName(constructorArg1,constructorArg2){PropertyName=value1,PropertyName2=value2}
 ```
 
 **Execution order:**
-1. Constructor called: `new DailySchedule(startTime: 08:00:00)`
-2. Properties set: `Name = "BusinessHours"` and `IsEnabled = true`
+1. Constructor called with arguments from parentheses
+2. Properties set from curly braces
 3. Object assigned to entity property
 
-**Use cases:**
-- Creating objects with required constructor parameters plus optional properties
-- Initializing complex configuration objects
-- Setting multiple properties on newly created objects
-
-**Without property initialization:**
+**Real example using DailySchedule:**
 ```http
-# Constructor only
-POST /entity?q=entity={guid},Schedule=DailySchedule(startTime=08:00:00)
+# Constructor sets 8:00 AM, then properties modify to 9:30:15 AM
+POST /entity?q=entity={guid},PropertyName=DailySchedule(8,0,0){Hour=9,Minute=30,Second=15}
 ```
 
-**With property initialization:**
+**How it works:**
+- `DailySchedule(8,0,0)` → `new DailySchedule(hour: 8, minute: 0, second: 0)`
+- `{Hour=9,Minute=30,Second=15}` → Sets `Hour = 9`, `Minute = 30`, `Second = 15`
+- Final result: Schedule configured for 9:30:15 AM
+
+**SDK class:** `Genetec.Sdk.Actions.Schedules.DailySchedule`
+```csharp
+public DailySchedule(int hour, int minute, int second) { ... }
+public int Hour { get; set; }
+public int Minute { get; set; }
+public int Second { get; set; }
+```
+
+**Note:** Constructor-only syntax is simpler when you know final values:
 ```http
-# Constructor + properties
-POST /entity?q=entity={guid},Schedule=DailySchedule(startTime=08:00:00){Name=BusinessHours,IsEnabled=true,Description=Standard business hours}
+# More direct: Pass final values to constructor
+POST /entity?q=entity={guid},PropertyName=DailySchedule(9,30,15)
 ```
 
 ### Nested Type Syntax
@@ -972,7 +974,7 @@ POST /action?q=UnlockDoor({door1}),UnlockDoor({door2}),UnlockDoor({door3})
 ### Incident Endpoint - Per-Operation Atomicity
 
 ```http
-POST /incident?q=entity=NewIncident,Title=Security Breach,Priority=1
+PUT /incident?q=Title=Security Breach
 ```
 - Each incident creation/update is atomic
 - Multiple incidents in one request are processed independently
