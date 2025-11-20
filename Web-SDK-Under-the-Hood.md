@@ -126,10 +126,11 @@ GET /report/CardholderConfiguration?q=FirstName=John,Page=1,PageSize=10
 This maps to:
 ```csharp
 // SDK equivalent
-Engine.ReportManager.CreateReportQuery(ReportType.CardholderConfiguration)
-    .SetFilter("FirstName", "John")
-    .SetPagination(page: 1, pageSize: 10)
-    .Query();
+var query = (CardholderConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.CardholderConfiguration);
+query.FirstName = "John";
+query.Page = 1;
+query.PageSize = 10;
+QueryCompletedEventArgs args = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
 ```
 
 ### Why This Matters
