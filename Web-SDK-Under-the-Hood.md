@@ -564,36 +564,21 @@ For objects requiring both constructor arguments and property initialization, us
 
 **Syntax:**
 ```
-ClassName(constructorArg1,constructorArg2){Property1=value1,Property2=value2}
+ClassName(constructorArg1,constructorArg2){PropertyName1=value1,PropertyName2=value2}
 ```
 
 **Example:**
 ```http
-# Create object, initialize via constructor AND set properties
-POST /entity?q=entity={guid},Schedule=DailySchedule(startTime=08:00:00){Name=BusinessHours,IsEnabled=true}
+# Create object via constructor, then set properties
+POST /entity?q=entity={guid},PropertyName=ClassName(arg1,arg2){PropertyName1=value1,PropertyName2=value2}
 ```
 
 **Execution order:**
-1. Constructor called: `new DailySchedule(startTime: 08:00:00)`
-2. Properties set: `Name = "BusinessHours"` and `IsEnabled = true`
+1. Constructor called: `new ClassName(arg1, arg2)`
+2. Properties set: `PropertyName1 = value1`, `PropertyName2 = value2`
 3. Object assigned to entity property
 
-**Use cases:**
-- Creating objects with required constructor parameters plus optional properties
-- Initializing complex configuration objects
-- Setting multiple properties on newly created objects
-
-**Without property initialization:**
-```http
-# Constructor only
-POST /entity?q=entity={guid},Schedule=DailySchedule(startTime=08:00:00)
-```
-
-**With property initialization:**
-```http
-# Constructor + properties
-POST /entity?q=entity={guid},Schedule=DailySchedule(startTime=08:00:00){Name=BusinessHours,IsEnabled=true,Description=Standard business hours}
-```
+**Note:** This pattern is rarely needed because most SDK objects use constructor-only syntax. See the `RelativeDeactivation` example above for typical usage.
 
 ### Nested Type Syntax
 
