@@ -306,7 +306,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 });
 ```
 
-**Note:** Only the owning plugin can delete or release ownership of plugin-owned entities. If the plugin is no longer available, you'll need to either reinstall/reactivate the plugin to perform cleanup, or delete the plugin role from Config Tool (which will automatically delete all its owned entities).
+**Note:** Plugin-owned entities cannot be deleted individually from Config Tool. If the plugin is no longer available and you need to remove the entities, delete the plugin role from Config Tool (which will automatically delete all its owned entities as well).
 
 ### Scenario 3: Creating Entities for Shared Use
 
