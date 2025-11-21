@@ -447,30 +447,7 @@ private void OnPluginHealthChanged(State newState)
 // No mechanism to update running state when plugin health changes
 ```
 
-### 4. Clean Up on Plugin Shutdown
-
-```csharp
-// GOOD - Clean up entities when plugin stops
-protected override void OnPluginStop()
-{
-    engine.TransactionManager.ExecuteTransaction(() =>
-    {
-        // Option 1: Release ownership
-        foreach (var entity in GetPluginOwnedEntities())
-        {
-            entity.ReleaseOwnership();
-        }
-        
-        // Option 2: Delete temporary entities
-        foreach (var tempEntity in GetTemporaryEntities())
-        {
-            engine.DeleteEntity(tempEntity);
-        }
-    });
-}
-```
-
-### 5. Handle Hierarchical Entities Properly
+### 4. Handle Hierarchical Entities Properly
 
 ```csharp
 // GOOD - Let SDK handle root area management automatically
@@ -482,7 +459,7 @@ area.RunningState = State.Running;
 // The SDK handles this automatically
 ```
 
-### 6. Document Ownership in Comments
+### 5. Document Ownership in Comments
 
 ```csharp
 // GOOD - Document ownership intentions
