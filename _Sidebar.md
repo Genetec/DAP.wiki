@@ -21,12 +21,14 @@
   - **Plugin SDK**
     - [Deploying Plugins](Deploying-Plugins-and-Workspace-Modules-in-Security-Center)  
       How to register and deploy plugins and workspace modules.
+    - [Plugin Entity Ownership](Plugin-Entity-Ownership)  
+      Understanding plugin-owned entities, running state management, and ownership release.
     - [EntityMappings Property](Role-EntityMappings)
       Guide to using `EntityMappings` on Role entities for plugin-specific configuration and external system integration.
     - [Custom Privileges](Implementing-Custom-Privileges-using-the-SDK)  
       Guide to defining and enforcing custom privileges.  
     - [Resolving Non-SDK Assemblies](Resolving-Non‐SDK-Assemblies-in-Plugins-and-Workspace-Modules)  
-      Handling third-party dependencies in plugins and workspace modules.  
+      Handling third-party dependencies in plugins and workspace modules.
 ---
 
 ## Web SDK Developer Guide
@@ -57,7 +59,7 @@
 - **[Under the Hood](Web-SDK-Under-the-Hood)**
   Technical architecture, query reflection, and SDK internals.
 - **[Troubleshooting](Web-SDK-Troubleshooting)**
-  Common error resolution and debugging techniques.  
+  Common error resolution and debugging techniques.
 
 ---
 

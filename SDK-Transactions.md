@@ -38,7 +38,9 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 ### Global Serialization
 
-All transactions are **globally serialized** across your entire application. This means only one transaction can be active at any time, regardless of how many threads your application has. When Thread A starts a transaction, Thread B attempting to start a transaction will block and wait until Thread A completes.
+Manual transactions (using `CreateTransaction()` and `CommitTransaction()`) are **globally serialized** across your entire application through a synchronization lock. This means only one manual transaction can be active at any time, regardless of how many threads your application has. When Thread A starts a manual transaction, Thread B attempting to start a manual transaction will block and wait until Thread A completes.
+
+`ExecuteTransaction()` also uses this same lock internally, but releases it upon completion. Multiple `ExecuteTransaction()` calls don't necessarily block each other unless they overlap in time.
 
 This serialization prevents data corruption by ensuring that multiple threads cannot create conflicting changes to related entities simultaneously. While this might seem like a performance limitation, it's actually a critical safety feature.
 
@@ -294,7 +296,7 @@ External applications have more threading flexibility:
 
 - **Any Thread**: Can use both `ExecuteTransaction` and `ExecuteTransactionAsync` on any thread
 - **Manual Transactions**: Work on any thread, but must stay on the same thread throughout the transaction lifecycle
-- **Thread Detection**: `engine.IsEngineThread` always returns true (not useful for external apps)
+- **Thread Detection**: `engine.IsEngineThread` checks if on the proxy thread; in external apps, this depends on the proxy thread registration, but is generally not a concern for threading decisions
 - **Full Control**: Complete control over threading model
 
 ### QueueUpdate vs ExecuteTransactionAsync
@@ -457,6 +459,31 @@ engine.TransactionManager.ExecuteTransaction(() =>
     }
 });
 ```
+
+## Plugin Entity Ownership Considerations
+
+When creating entities from plugins, be aware that those entities are automatically owned by the plugin and have special properties. Key considerations:
+
+- **Running State**: Plugin-owned entities don't automatically have their running state managed. Set `entity.RunningState = State.Running` to avoid entities appearing offline (red) in Config Tool.
+- **Deletion Restrictions**: Plugin-owned entities can only be deleted by the owning plugin, not from Config Tool.
+- **Ownership Release**: Use `entity.ReleaseOwnership()` to transfer control to Config Tool administrators.
+
+**Example:**
+```csharp
+engine.TransactionManager.ExecuteTransaction(() =>
+{
+    var userGroup = (UserGroup)engine.CreateEntity("My Group", EntityType.UserGroup);
+    userGroup.Description = "Created by plugin";
+    
+    // Set running state so it doesn't appear red in Config Tool
+    userGroup.RunningState = State.Running;
+    
+    // Optional: Release ownership if Config Tool should manage it
+    userGroup.ReleaseOwnership();
+});
+```
+
+For complete details on plugin entity ownership, see [Plugin Entity Ownership](Plugin-Entity-Ownership.md).
 
 ## Error Handling
 
@@ -818,11 +845,11 @@ A: Yes, but this creates participating transactions, not true nested transaction
 **Q: Are transactions faster than individual operations?**
 A: Yes, significantly faster for multiple operations. Each individual operation requires a round-trip to the server, while transactions batch multiple operations into a single server communication. The performance benefit increases with the number of operations.
 
-**Q: Why are all transactions globally serialized?**
-A: Global serialization prevents data corruption by ensuring only one set of entity modifications can happen at a time. This prevents conflicts when multiple threads try to modify related entities simultaneously. It prioritizes data integrity over concurrent performance.
+**Q: Why are transactions globally serialized?**
+A: Manual transactions use a global synchronization lock to prevent data corruption by ensuring only one set of entity modifications can happen at a time. This prevents conflicts when multiple threads try to modify related entities simultaneously. It prioritizes data integrity over concurrent performance.
 
 **Q: Does global serialization mean my application is single-threaded?**
-A: No, only manual transactions are globally serialized. Your application can be multithreaded, but when using manual transactions, only one thread can have an active transaction at a time. Other operations and `ExecuteTransaction` calls can happen concurrently in most cases.
+A: No, only manual transactions using `CreateTransaction()`/`CommitTransaction()` are globally serialized through a lock. Your application can be multithreaded, but when using manual transactions, only one thread can hold the transaction lock at a time. `ExecuteTransaction()` also uses this lock but releases it after completion, so multiple `ExecuteTransaction()` calls can proceed unless they overlap in time.
 
 ### Threading Questions
 
@@ -830,7 +857,7 @@ A: No, only manual transactions are globally serialized. Your application can be
 A: Yes, but with important considerations. Use `ExecuteTransaction` methods for thread safety. Manual transactions must stay on a single thread and are globally serialized. The `ExecuteTransaction` methods handle threading correctly and are recommended for multithreaded scenarios.
 
 **Q: How do transactions work differently in plugins vs external applications?**
-A: In plugins, entity operations must execute on the EngineThread, and `ExecuteTransactionAsync` automatically handles this requirement. In external applications, there are fewer threading restrictions. Use `engine.IsEngineThread` to check thread context in plugins (it always returns true in external applications).
+A: In plugins, entity operations must execute on the EngineThread, and `ExecuteTransactionAsync` automatically handles this requirement. In external applications, there are fewer threading restrictions. Use `engine.IsEngineThread` to check thread context in plugins.
 
 **Q: When should I use QueueUpdate vs ExecuteTransactionAsync in plugins?**
 A: Use `ExecuteTransactionAsync` when you want both proper threading and automatic transaction management. Use `QueueUpdate` or `QueueUpdateAndWait` when you want EngineThread execution but prefer to manage transactions manually or don't need transactions at all.
