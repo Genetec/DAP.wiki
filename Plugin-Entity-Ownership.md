@@ -305,7 +305,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 });
 ```
 
-3. Manually delete via SQL (not recommended - use as last resort for cleanup)
+**Note:** If you need to delete plugin-owned entities and the plugin is no longer available, contact Genetec Technical Support for assistance.
 
 ### Scenario 3: Creating Entities for Shared Use
 
