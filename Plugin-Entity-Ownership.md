@@ -306,8 +306,6 @@ engine.TransactionManager.ExecuteTransaction(() =>
 });
 ```
 
-**Note:** Plugin-owned entities cannot be deleted individually from Config Tool. If the plugin is no longer available and you need to remove the entities, delete the plugin role from Config Tool (which will automatically delete all its owned entities as well).
-
 ### Scenario 3: Creating Entities for Shared Use
 
 **Problem:**
