@@ -288,7 +288,8 @@ Administrator tries to delete a plugin-created entity from Config Tool but the d
 Plugin-owned synchronized entities can only be deleted by the owning plugin. This is by design to maintain data integrity.
 
 **Solutions:**
-1. Delete from the plugin code:
+
+**Option 1: Delete from the plugin code (recommended):**
 ```csharp
 engine.TransactionManager.ExecuteTransaction(() =>
 {
@@ -296,7 +297,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 });
 ```
 
-2. Release ownership first, then delete from Config Tool:
+**Option 2: Release ownership first, then delete from Config Tool:**
 ```csharp
 engine.TransactionManager.ExecuteTransaction(() =>
 {
@@ -305,7 +306,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 });
 ```
 
-**Note:** If you need to delete plugin-owned entities and the plugin is no longer available, contact Genetec Technical Support for assistance.
+**Note:** Only the owning plugin can delete or release ownership of plugin-owned entities. If the plugin is no longer available, you'll need to either reinstall/reactivate the plugin to perform cleanup, or uninstall the plugin role entirely (which will remove all its owned entities automatically).
 
 ### Scenario 3: Creating Entities for Shared Use
 
