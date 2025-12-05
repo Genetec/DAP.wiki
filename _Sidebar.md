@@ -31,6 +31,12 @@
       Handling third-party dependencies in plugins and workspace modules.
 ---
 
+## Macro SDK Developer Guide
+- **[Macro SDK Developer Guide](Macro-SDK-Developer-Guide)**  
+  Complete guide to creating server-side automation scripts in Security Center using C#.
+
+---
+
 ## Web SDK Developer Guide
 - **[Getting Started](Web-SDK-Getting-Started)**
   Setup, authentication, and basic configuration for the Web SDK.

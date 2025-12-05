@@ -1,18 +1,26 @@
 # Security Center Developer Documentation
 
-## Platform SDK (.NET)
-Build custom plugins and integrations with Security Center using C#.
+## .NET SDK
+Build integrations and automations with Security Center using C#.
 
-**Getting Started:** [Entity Guide](SDK-Entity-Guide) • [Transactions](SDK-Transactions) • [SDK Certificates](SDK-Certificates-for-Security-Center-Integrations)
+**Platform SDK:** [Entity Guide](SDK-Entity-Guide) • [Transactions](SDK-Transactions) • [Entity Cache](SDK-Engine-Entity-Cache-Guide) • [SDK Certificates](SDK-Certificates-for-Security-Center-Integrations) • [Logging](Logging-with-the-Genetec-SDK) • [Compatibility](SDK-Compatibility-Guide)
+
+**Macro SDK:** [Macro Developer Guide](Macro-SDK-Developer-Guide) - Create server-side automation scripts in C#
+
+**Plugin SDK:** [Deploying Plugins](Deploying-Plugins-and-Workspace-Modules-in-Security-Center) • [Entity Ownership](Plugin-Entity-Ownership) • [Custom Privileges](Implementing-Custom-Privileges-using-the-SDK) • [Resolving Assemblies](Resolving-Non‐SDK-Assemblies-in-Plugins-and-Workspace-Modules) • [Referencing SDK Assemblies](Referencing-Security-Center-SDK-Assemblies) • [Role EntityMappings](Role-EntityMappings)
 
 ## Web SDK (HTTP API)
 Access Security Center features via HTTP - any language, any platform.
 
-**Getting Started:** [Quick Start](Web-SDK-Getting-Started) • [Entity Operations](Web-SDK-Entity-Operations) • [Partitions](Web-SDK-Partitions) • [Performance Guide](Web-SDK-Performance-Guide)
+**Getting Started:** [Quick Start](Web-SDK-Getting-Started) • [Entity Operations](Web-SDK-Entity-Operations) • [Referencing Entities](Web-SDK-Referencing-Entities) • [Partitions](Web-SDK-Partitions) • [Performance Guide](Web-SDK-Performance-Guide)
 
-**Key Features:** [Actions](Web-SDK-Actions) • [Events & Alarms](Web-SDK-Events-and-Alarms) • [Reports](Web-SDK-Reports) • [Custom Fields](Web-SDK-Custom-Fields)
+**Features:** [Actions](Web-SDK-Actions) • [Events & Alarms](Web-SDK-Events-and-Alarms) • [Reports](Web-SDK-Reports) • [Custom Fields](Web-SDK-Custom-Fields) • [Custom Card Formats](Web-SDK-Custom-Card-Formats) • [Incidents](Web-SDK-Incidents)
 
-## Web Player & Media Gateway (Video Streaming)
+**Reference & Troubleshooting:** [API Reference](Web-SDK-Reference) • [Under the Hood](Web-SDK-Under-the-Hood) • [Troubleshooting](Web-SDK-Troubleshooting)
+
+## Video Streaming
 Embed live and playback video in web applications using TypeScript/JavaScript.
 
-**Getting Started:** [Media Gateway](Media-Gateway-Developer-Guide) • [Web Player Guide](Genetec-Web-Player-Developer-Guide) • [API Reference](GWP-API-Reference) • [Sample App](GWP-Sample-Application)
+**Media Gateway:** [Developer Guide](Media-Gateway-Developer-Guide)
+
+**Web Player:** [Developer Guide](Genetec-Web-Player-Developer-Guide) • [API Reference](GWP-API-Reference) • [Sample App](GWP-Sample-Application) • [Multiplexing Sample](GWP-Multiplexing-Sample)

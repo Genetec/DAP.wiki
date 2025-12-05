@@ -1,0 +1,1462 @@
+## What Are Macros?
+
+Macros are C# scripts that run within Security Center to automate tasks and implement custom business logic. A macro is a class that inherits from `UserMacro` and uses the Platform SDK to interact with Security Center.
+
+**Key characteristics:**
+- Written in C#
+- **Run server-side** on the Security Center server (not on client machines)
+- Have full access to the Platform SDK with admin-level authentication
+- Can respond to events, process entities, and automate workflows
+- Executed on-demand, by schedule, or triggered by system events
+
+**Important: Server-Side Execution**
+
+Macros execute on the **Security Center server**, not on the client machine running Config Tool or Security Desk. This means:
+
+- Macros have access to server resources
+- File paths in macros refer to the server's file system, not the client's
+- The SDK is pre-authenticated with admin-level credentials (no login required in macro code)
+- Macros continue running even if the client disconnects
+
+## UserMacro Base Class
+
+All macros inherit from `Genetec.Sdk.Scripting.UserMacro`, which provides access to Security Center and the macro runtime.
+
+### Macro Execution Lifecycle
+
+Understanding the complete lifecycle of a macro execution:
+
+```
+1. User/System triggers macro execution
+   ↓
+2. Macro Agent creates instance via parameterless constructor
+   ⚠️  Sdk, MacroLogger, parameters are NULL here
+   ↓
+3. Framework initializes base class properties
+   • Sets Sdk, MacroLogger, InstanceGuid, MacroGuid, etc.
+   ↓
+4. Framework sets macro parameter properties
+   • Your public properties are populated
+   ↓
+5. Started event is raised
+   ↓
+6. Execute() method is called
+   • All properties are now initialized and ready
+   • Your macro logic runs here
+   ↓
+7. Execute() completes or throws exception
+   ↓
+   ┌─────────────────┴─────────────────┐
+   │                                   │
+   ▼ Normal completion                 ▼ Exception thrown
+   │                                   │
+   │ If KeepRunningAfterExecute:       │ Macro marked as failed
+   │   - false: Go to cleanup          │ Exception logged
+   │   - true: Wait for Exit() call    │
+   │                                   │
+   └─────────────────┬─────────────────┘
+                     ↓
+8. CleanUp() is called (ALWAYS)
+   • Guaranteed execution even on exception
+   • Active transactions are auto-rolled back
+   • Unsubscribe events and dispose resources
+   ↓
+9. Completed or Aborted event is raised
+   ↓
+10. Macro instance is disposed
+```
+
+**Key Points:**
+- The constructor runs **before** any initialization
+- `Execute()` is where your main logic lives
+- `CleanUp()` **always** executes, even on exceptions
+- Events let you track lifecycle stages
+- Long-running macros need `KeepRunningAfterExecute = true` and `Exit()`
+
+### Essential Properties
+
+The `UserMacro` base class provides these key properties:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Sdk` | `Engine` | Access to the Platform SDK Engine for interacting with Security Center |
+| `MacroLogger` | `Logger` | Logger instance for tracing macro execution |
+| `MacroAbortToken` | `CancellationToken` | Token signaled when the macro should stop |
+| `InstanceGuid` | `Guid` | Unique identifier for this execution instance |
+| `MacroGuid` | `Guid` | The macro entity GUID |
+| `InstigatorGuid` | `Guid` | GUID of the user or application that triggered execution |
+| `TriggeringEvent` | `Event` | The event that triggered execution (if applicable) |
+| `UtcStartTimestamp` | `DateTime` | When the macro started (UTC) |
+
+### Protected Virtual Properties
+
+You can override these properties in your macro class to customize behavior:
+
+| Property | Type | Default Value | Description |
+|----------|------|---------------|-------------|
+| `LoggerName` | `string` | `InstanceGuid.ToString("n")` | Name used for the logger instance |
+| `TracePrefix` | `string` | `"Macro {MacroGuid} - "` | Prefix added to trace messages |
+
+```csharp
+[MacroParameters(SingleInstance = true)]
+public class CustomLogMacro : UserMacro
+{
+    protected override string LoggerName 
+    { 
+        get { return "MyCustomLogger"; }
+    }
+    
+    protected override string TracePrefix 
+    { 
+        get { return string.Format("[{0}] ", MacroGuid); }
+    }
+    
+    public override void Execute()
+    {
+        MacroLogger.TraceInformation("This uses custom logger name and prefix");
+    }
+    
+    protected override void CleanUp()
+    {
+    }
+}
+```
+
+### Required Methods
+
+Every macro must implement these two methods:
+
+#### Constructor
+
+Your macro class is instantiated using the parameterless constructor. **Important limitations:**
+
+- The constructor is called **before** any macro properties are initialized
+- `Sdk`, `MacroLogger`, `InstanceGuid`, `MacroGuid`, and all other base class properties are **NULL or empty** in the constructor
+- Macro parameters (your public properties) are **not yet set**
+- You should **not** perform any work in the constructor
+- Keep the constructor empty or use it only for initializing your own private fields
+
+```csharp
+[MacroParameters(SingleInstance = true)]
+public class MyMacro : UserMacro
+{
+    private readonly List<string> m_myData = new List<string>(); // OK - initializing your own fields
+    
+    public MyMacro()
+    {
+        // DON'T do this - Sdk is null here!
+        // var cameras = Sdk.GetEntities(EntityType.Camera); // WILL FAIL!
+        
+        // DON'T do this - MacroLogger is null here!
+        // MacroLogger.TraceInformation("Starting"); // WILL FAIL!
+        
+        // OK - initializing your own state
+        m_myData.Add("initialized");
+    }
+    
+    public override void Execute()
+    {
+        // NOW everything is initialized - do your work here
+        MacroLogger.TraceInformation("Macro started");
+        var cameras = Sdk.GetEntities(EntityType.Camera);
+    }
+    
+    protected override void CleanUp()
+    {
+    }
+}
+```
+
+**Initialization order:**
+1. Constructor called (nothing initialized yet)
+2. Macro framework sets `Sdk`, `MacroLogger`, `InstanceGuid`, etc.
+3. Macro framework sets your parameter properties
+4. `Execute()` is called (everything is now initialized)
+
+#### Execute()
+
+The entry point for your macro logic. Called when the macro starts.
+
+```csharp
+public override void Execute()
+{
+    MacroLogger.TraceInformation("Macro started");
+    
+    // Your automation logic here
+}
+```
+
+#### CleanUp()
+
+Called when the macro completes or is aborted. Use this to release resources and unsubscribe from events.
+
+```csharp
+protected override void CleanUp()
+{
+    // Unsubscribe from events
+    Sdk.AlarmTriggered -= OnAlarmTriggered;
+    
+    // Dispose resources
+    MacroLogger.TraceInformation("Cleanup completed");
+}
+```
+
+**Important:** Always clean up in `CleanUp()`, not in `Execute()`. The runtime guarantees `CleanUp()` will be called even if `Execute()` throws an exception.
+
+## MacroParameters Attribute
+
+Configure macro behavior with the `[MacroParameters]` attribute applied to your macro class.
+
+```csharp
+[MacroParameters(
+    SingleInstance = true, 
+    KeepRunningAfterExecute = true,
+    Run64Bit = false,
+    RequestAdminRights = false,
+    MacroGroup = "MyGroup")]
+public class MyMacro : UserMacro
+{
+    public override void Execute()
+    {
+        // Your macro logic
+    }
+    
+    protected override void CleanUp()
+    {
+    }
+}
+```
+
+### SingleInstance
+
+**Type:** `bool` (default: `false`)
+
+When `true`, only one instance of this specific macro can run at a time. If another execution request is made while an instance is already running, the new request will be rejected with an `InvalidOperationException`.
+
+**Important:** This applies per-macro, not globally. Other macros can still run concurrently.
+
+**Use when:**
+- The macro modifies shared state or resources specific to its purpose
+- Multiple instances of the same macro would conflict with each other
+- The macro performs resource-intensive operations that shouldn't run concurrently
+
+```csharp
+[MacroParameters(SingleInstance = true)]
+public class ConfigUpdateMacro : UserMacro
+{
+    // Only one instance of ConfigUpdateMacro at a time
+    // Other macros can still run
+    
+    public override void Execute()
+    {
+        // Your logic
+    }
+    
+    protected override void CleanUp()
+    {
+    }
+}
+```
+
+### KeepRunningAfterExecute
+
+**Type:** `bool` (default: `false`)
+
+When `true`, the macro continues running after the `Execute()` method completes. This is essential for event-driven macros that need to respond to ongoing system events.
+
+- The macro stays active until manually aborted by a user or until it calls `Exit()`
+- Typically used with event subscriptions in the `Execute()` method
+- The macro waits indefinitely after `Execute()` returns
+- Call `Exit()` from within the macro to terminate gracefully
+
+When `false` (default), the macro terminates automatically when `Execute()` returns.
+
+```csharp
+[MacroParameters(KeepRunningAfterExecute = true, SingleInstance = true)]
+public class AlarmMonitorMacro : UserMacro
+{
+    public override void Execute()
+    {
+        // Subscribe to events
+        Sdk.AlarmTriggered += OnAlarm;
+        
+        // Execute() returns but macro keeps running
+        // waiting for alarm events
+    }
+    
+    void OnAlarm(object sender, AlarmTriggeredEventArgs e)
+    {
+        // Handle alarm
+        if (MacroAbortToken.IsCancellationRequested)
+        {
+            Exit(); // Cleanly terminate the macro
+        }
+    }
+    
+    protected override void CleanUp()
+    {
+        Sdk.AlarmTriggered -= OnAlarm;
+    }
+}
+```
+
+### Run64Bit
+
+**Type:** `bool` (default: `false`)
+
+Controls whether the macro runs in a 64-bit or 32-bit process.
+
+- When `true`, the macro runs in a 64-bit process
+- When `false` (default), the macro runs in a 32-bit process
+
+**Use `Run64Bit = true` when:**
+- The macro needs more than 2GB of memory
+- The macro uses 64-bit native libraries or COM components
+- The macro performs memory-intensive operations (large datasets, image processing, etc.)
+
+**Note:** Most macros don't need this. Keep the default unless you have specific requirements.
+
+```csharp
+[MacroParameters(Run64Bit = true)]
+public class LargeDataProcessingMacro : UserMacro
+{
+    // Processes large amounts of data
+    
+    public override void Execute()
+    {
+        // Your logic
+    }
+    
+    protected override void CleanUp()
+    {
+    }
+}
+```
+
+### RequestAdminRights
+
+**Type:** `bool` (default: `false`)
+
+When `true`, the macro requests elevated privileges to run with administrative rights.
+
+- Required when the macro needs to perform privileged operations
+- The macro process will run with elevated permissions
+
+**Use when:**
+- The macro needs to access protected system resources
+- The macro performs operations that require administrative privileges
+- The macro interacts with Windows services or system-level components
+
+**Security Note:** Only use this when absolutely necessary. Running with admin rights increases security risks.
+
+```csharp
+[MacroParameters(RequestAdminRights = true)]
+public class SystemConfigMacro : UserMacro
+{
+    // Modifies system-level configuration
+    
+    public override void Execute()
+    {
+        // Your logic
+    }
+    
+    protected override void CleanUp()
+    {
+    }
+}
+```
+
+### MacroGroup
+
+**Type:** `string` (default: empty/null)
+
+Defines which application domain (AppDomain) the macro runs in. All macros with the same `MacroGroup` value share the same AppDomain and SDK Engine instance.
+
+- By default (null or empty), all macros run in the same AppDomain
+- Each AppDomain has a single shared SDK Engine instance
+- Macros in the same group share resources but are isolated from other groups
+- Different groups run in separate processes, providing isolation
+
+**Use when:**
+- You need to isolate macros from each other
+- Different macros have conflicting dependencies or assemblies
+- You want to prevent one macro's failures from affecting another
+- You need to control resource allocation per group
+
+```csharp
+[MacroParameters(MacroGroup = "VideoProcessing")]
+public class VideoAnalysisMacro : UserMacro
+{
+    // Runs in "VideoProcessing" AppDomain with other video macros
+    
+    public override void Execute()
+    {
+        // Your logic
+    }
+    
+    protected override void CleanUp()
+    {
+    }
+}
+
+[MacroParameters(MacroGroup = "AccessControl")]
+public class DoorControlMacro : UserMacro
+{
+    // Runs in "AccessControl" AppDomain, isolated from video macros
+    
+    public override void Execute()
+    {
+        // Your logic
+    }
+    
+    protected override void CleanUp()
+    {
+    }
+}
+```
+
+**Performance Consideration:** Creating separate AppDomains has overhead. Group related macros together when possible.
+
+## Macro Parameters
+
+Macros can accept typed parameters that are set before execution. Parameters are defined as public auto-implemented properties in your macro class.
+
+### Defining Parameters
+
+Parameters are automatically discovered by the compiler through reflection. Any public property with a supported type becomes a parameter.
+
+```csharp
+[MacroParameters(SingleInstance = true)]
+public class ParameterizedMacro : UserMacro
+{
+    // These properties automatically become macro parameters
+    public Guid CameraGuid { get; set; }
+    public bool IsEnabled { get; set; }
+    public string Message { get; set; }
+    public int RetryCount { get; set; }
+    public DateTime StartTime { get; set; }
+    public double Threshold { get; set; }
+
+    public override void Execute()
+    {
+        if (CameraGuid == Guid.Empty)
+        {
+            MacroLogger.TraceWarning("CameraGuid not set");
+            return;
+        }
+        
+        MacroLogger.TraceInformation(string.Format("Processing camera: {0}", CameraGuid));
+        MacroLogger.TraceInformation(string.Format("Message: {0}", Message));
+        MacroLogger.TraceInformation(string.Format("RetryCount: {0}", RetryCount));
+    }
+
+    protected override void CleanUp()
+    {
+    }
+}
+```
+
+### Supported Parameter Types
+
+Only these types are supported as macro parameters:
+
+| Type | Default Value | Description |
+|------|---------------|-------------|
+| `int` | `0` | 32-bit signed integer |
+| `uint` | `0` | 32-bit unsigned integer |
+| `long` | `0` | 64-bit signed integer |
+| `float` | `0.0f` | Single-precision floating point |
+| `double` | `0.0` | Double-precision floating point |
+| `bool` | `false` | Boolean value |
+| `string` | `""` (empty) | Text string |
+| `Guid` | `Guid.Empty` | Globally unique identifier |
+| `DateTime` | `DateTime.MinValue` | Date and time |
+
+**Important:** Using any other type will cause the property to be ignored as a parameter.
+
+### Parameter Requirements
+
+For a property to be recognized as a macro parameter, it must meet ALL of these conditions:
+
+1. **Must be a property** (not a field)
+2. **Must have a public setter** - `{ get; set; }` with public accessibility
+3. **Must be writable** - Read-only properties are ignored
+4. **Must have a supported type** - One of the types listed above
+5. **Must not be named "PermissionSet"** - This name is reserved
+
+```csharp
+// ✅ VALID parameters
+public int Count { get; set; }                    // Public auto-property
+public string Name { get; set; }                  // Public auto-property
+
+// ❌ INVALID - will be IGNORED
+private int privateCount { get; set; }            // Private - ignored
+public int ReadOnlyCount { get; }                 // No setter - ignored
+public int ReadOnlyCount { get; private set; }    // Private setter - ignored
+public TimeSpan Duration { get; set; }            // Unsupported type - ignored
+public int myField;                               // Field, not property - ignored
+```
+
+## Logging
+
+Use `MacroLogger` for all macro logging. Do not use `Console.WriteLine()`.
+
+```csharp
+public override void Execute()
+{
+    MacroLogger.TraceInformation("Macro started");
+    MacroLogger.TraceDebug("Debug information");
+    MacroLogger.TraceWarning("Warning message");
+    
+    try
+    {
+        // Do work
+    }
+    catch (Exception ex)
+    {
+        MacroLogger.TraceError(ex, "Operation failed");
+        throw; // Re-throw to mark macro as failed
+    }
+}
+```
+
+**Log Levels:**
+- `TraceInformation()` - General information
+- `TraceDebug()` - Detailed debugging information
+- `TraceWarning()` - Warning messages
+- `TraceError()` - Error messages (with optional exception)
+
+### Alternative: Trace() Method
+
+The `UserMacro` base class provides a simpler `Trace(string)` protected method that automatically prepends the `TracePrefix`:
+
+```csharp
+public override void Execute()
+{
+    Trace("Starting processing"); // Automatically includes TracePrefix
+    
+    // Equivalent to:
+    // MacroLogger.TraceInformation(TracePrefix + "Starting processing");
+}
+```
+
+This is convenient for quick logging, but `MacroLogger` methods offer more control with different log levels and exception handling.
+
+## Accessing the Platform SDK
+
+The `Sdk` property gives you full access to the Platform SDK Engine:
+
+```csharp
+public override void Execute()
+{
+    // Get entities
+    var cameras = Sdk.GetEntities(EntityType.Camera);
+    var camera = Sdk.GetEntity<Camera>(cameraGuid);
+    
+    // Subscribe to events
+    Sdk.AlarmTriggered += OnAlarmTriggered;
+    Sdk.EntityAdded += OnEntityAdded;
+    
+    // Use managers
+    Sdk.AlarmManager.AcknowledgeAlarm(instanceId, alarmGuid, AcknowledgementType.Ack);
+    Sdk.VideoUnitManager.GetVideoUnit(cameraGuid);
+    
+    // Run queries
+    var query = (EntityConfigurationQuery)Sdk.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+    
+    // Transactions (synchronous version)
+    Sdk.TransactionManager.ExecuteTransaction(() =>
+    {
+        // Modify entities atomically
+    });
+    
+    // Or use async version with helper method (see Async Operations section)
+    ExecuteAsync().GetAwaiter().GetResult();
+}
+
+private async Task ExecuteAsync()
+{
+    await Sdk.TransactionManager.ExecuteTransactionAsync(() =>
+    {
+        // Modify entities atomically
+    });
+}
+```
+
+See [SDK Entity Guide](SDK-Entity-Guide) for more details on working with entities.
+
+## Async Operations
+
+The `Execute()` method is synchronous, but you can use async/await internally:
+
+```csharp
+public override void Execute()
+{
+    ExecuteAsync().GetAwaiter().GetResult();
+}
+
+private async Task ExecuteAsync()
+{
+    await LoadEntities();
+    
+    var entities = Sdk.GetEntities(EntityType.VideoUnit);
+    await ProcessEntities(entities);
+}
+
+private async Task LoadEntities()
+{
+    var query = (EntityConfigurationQuery)Sdk.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+    query.EntityTypeFilter.Add(EntityType.VideoUnit);
+    
+    await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+}
+```
+
+## Handling Abort Requests
+
+Check `MacroAbortToken` for long-running operations:
+
+```csharp
+public override void Execute()
+{
+    for (int i = 0; i < 1000; i++)
+    {
+        if (MacroAbortToken.IsCancellationRequested)
+        {
+            MacroLogger.TraceInformation("Abort requested, stopping");
+            return;
+        }
+        
+        ProcessItem(i);
+    }
+}
+```
+
+## Gracefully Stopping Long-Running Macros
+
+For macros with `KeepRunningAfterExecute = true`, use the `Exit()` method to cleanly terminate the macro from within your code:
+
+```csharp
+[MacroParameters(KeepRunningAfterExecute = true, SingleInstance = true)]
+public class MonitoringMacro : UserMacro
+{
+    private int eventCount = 0;
+    
+    public override void Execute()
+    {
+        Sdk.AlarmTriggered += OnAlarm;
+        
+        // Execute() returns but macro keeps running
+    }
+    
+    void OnAlarm(object sender, AlarmTriggeredEventArgs e)
+    {
+        eventCount++;
+        MacroLogger.TraceInformation(string.Format("Alarm #{0}", eventCount));
+        
+        // Stop after processing 100 alarms
+        if (eventCount >= 100)
+        {
+            MacroLogger.TraceInformation("Limit reached, exiting");
+            Exit(); // Cleanly stops the macro
+        }
+    }
+    
+    protected override void CleanUp()
+    {
+        Sdk.AlarmTriggered -= OnAlarm;
+    }
+}
+```
+
+**Important:**
+- `Exit()` can **only** be called in macros with `KeepRunningAfterExecute = true`
+- Calling it on other macros throws `InvalidOperationException`
+- After calling `Exit()`, `CleanUp()` will be called automatically
+- This is the proper way to stop a long-running macro from within (rather than external abort)
+
+## Macro Instance Events
+
+The `UserMacro` class provides three instance-level events that you can subscribe to within your macro code:
+
+```csharp
+[MacroParameters(SingleInstance = true)]
+public class EventAwareMacro : UserMacro
+{
+    public EventAwareMacro()
+    {
+        // Subscribe to macro lifecycle events
+        Started += OnMacroStarted;
+        Completed += OnMacroCompleted;
+        Aborted += OnMacroAborted;
+    }
+    
+    private void OnMacroStarted(object sender, MacroEventArgs e)
+    {
+        // Called when this macro instance starts
+        MacroLogger.TraceInformation(string.Format("Macro {0} started, instance {1}", e.MacroGuid, e.InstanceGuid));
+    }
+    
+    private void OnMacroCompleted(object sender, MacroEventArgs e)
+    {
+        // Called when this macro instance completes successfully
+        MacroLogger.TraceInformation("Macro completed successfully");
+    }
+    
+    private void OnMacroAborted(object sender, MacroEventArgs e)
+    {
+        // Called when this macro instance is aborted
+        if (e.RuntimeException != null)
+        {
+            MacroLogger.TraceError(e.RuntimeException, "Macro aborted due to exception");
+        }
+        else
+        {
+            MacroLogger.TraceWarning("Macro was aborted");
+        }
+    }
+    
+    public override void Execute()
+    {
+        // Your macro logic
+    }
+    
+    protected override void CleanUp()
+    {
+        // Unsubscribe from events
+        Started -= OnMacroStarted;
+        Completed -= OnMacroCompleted;
+        Aborted -= OnMacroAborted;
+    }
+}
+```
+
+**Events:**
+- `Started` - Raised when the macro execution begins
+- `Completed` - Raised when the macro completes normally
+- `Aborted` - Raised when the macro is aborted or fails
+
+**MacroEventArgs Properties:**
+- `InstanceGuid` - The unique execution instance ID
+- `MacroGuid` - The macro entity GUID
+- `RuntimeException` - The exception that caused failure (if any)
+
+**Note:** These are instance events for this specific macro execution. They're different from the static events on the `Macro` entity class used for external monitoring.
+
+## Exception Handling and Macro Lifecycle
+
+Understanding how exceptions affect macro execution:
+
+### Normal Completion
+
+When `Execute()` completes without throwing an exception:
+1. If `KeepRunningAfterExecute = false`: Macro stops and is marked as completed
+2. If `KeepRunningAfterExecute = true`: Macro continues running until `Exit()` is called or it's aborted
+3. `CleanUp()` is called
+4. The `Completed` event is raised
+
+### Exception in Execute()
+
+When `Execute()` throws an exception:
+1. The exception is caught by the macro framework
+2. The macro is marked as failed
+3. The exception is logged via `MacroLogger.TraceError()`
+4. `CleanUp()` is still called (guaranteed)
+5. The `Aborted` event is raised with `RuntimeException` set
+
+```csharp
+public override void Execute()
+{
+    try
+    {
+        // Your logic
+        if (somethingWentWrong)
+        {
+            throw new InvalidOperationException("Something went wrong");
+        }
+    }
+    catch (Exception ex)
+    {
+        MacroLogger.TraceError(ex, "Failed to process");
+        throw; // Re-throw to mark macro as failed
+    }
+    // CleanUp() is guaranteed to be called even if exception is thrown
+}
+```
+
+### ThreadAbortException
+
+`ThreadAbortException` is treated specially - it's considered an abort rather than a failure. This happens when:
+- The macro is manually aborted by a user
+- The Security Center service is shutting down
+
+### Transaction Rollback
+
+If a transaction is active when the macro ends (normally or abnormally), it's automatically rolled back in `CleanUp()`.
+
+**Important:** Since `Execute()` is `void` (not async), you must use the sync-over-async pattern to call async transaction methods:
+
+```csharp
+public override void Execute()
+{
+    // Pattern 1: Using GetAwaiter().GetResult() for async methods
+    ExecuteAsync().GetAwaiter().GetResult();
+}
+
+private async Task ExecuteAsync()
+{
+    await Sdk.TransactionManager.ExecuteTransactionAsync(() =>
+    {
+        // Modify entities
+        var cardholder = (Cardholder)Sdk.CreateEntity("John Doe", EntityType.Cardholder);
+        cardholder.FirstName = "John";
+        
+        if (someError)
+        {
+            // Exception here rolls back the transaction automatically
+            throw new InvalidOperationException("Cannot proceed");
+        }
+    });
+    
+    // Transaction is committed when ExecuteTransactionAsync completes successfully
+}
+
+protected override void CleanUp()
+{
+    // If a transaction is still active here (unusual case), it will be rolled back automatically
+    // This is a safety net - you should normally commit or rollback explicitly
+}
+```
+
+**Alternative Pattern:** Use synchronous `ExecuteTransaction()` directly:
+
+```csharp
+public override void Execute()
+{
+    Sdk.TransactionManager.ExecuteTransaction(() =>
+    {
+        // Modify entities
+        var cardholder = (Cardholder)Sdk.CreateEntity("John Doe", EntityType.Cardholder);
+        cardholder.FirstName = "John";
+        
+        if (someError)
+        {
+            throw new InvalidOperationException("Cannot proceed");
+        }
+    });
+    // Transaction is committed when ExecuteTransaction completes successfully
+}
+```
+
+**Automatic Rollback Scenarios:**
+
+1. **Exception during transaction:** Transaction is automatically rolled back by `ExecuteTransaction()` or `ExecuteTransactionAsync()`
+2. **Uncommitted transaction at macro end:** If you manually create a transaction but don't commit it before the macro ends, `CleanUp()` automatically rolls it back
+3. **Manual transaction with exception:** If using `CreateTransaction()` / `CommitTransaction()` and an exception occurs, you must handle rollback explicitly (unless using the `rollBackOnFailure: true` parameter)
+
+**Best Practice:** Always complete transactions explicitly using `ExecuteTransaction()` / `ExecuteTransactionAsync()` or by calling `CommitTransaction()` after `CreateTransaction()`. The automatic rollback in `CleanUp()` is a safety mechanism, not the primary way to manage transactions.
+
+## Design-Time vs Runtime Detection
+
+The static property `Macro.InExecutionEnvironment` indicates whether the macro is being executed or just inspected:
+
+```csharp
+using Genetec.Sdk.Scripting;
+using Genetec.Sdk.Scripting.Interfaces;
+
+public class DesignAwareMacro : UserMacro
+{
+    public DesignAwareMacro()
+    {
+        // Avoid expensive initialization during design-time
+        if (!Genetec.Sdk.Scripting.Interfaces.Macro.InExecutionEnvironment)
+        {
+            return; // Being instantiated for inspection only
+        }
+        
+        // Safe to perform initialization that has side effects
+    }
+    
+    public override void Execute()
+    {
+        // This is only called during actual execution
+        // InExecutionEnvironment is always true here
+    }
+    
+    protected override void CleanUp()
+    {
+    }
+}
+```
+
+**When is InExecutionEnvironment false?**
+- When the Macro Compiler inspects your macro to discover parameters
+- During compilation and validation
+
+**When is InExecutionEnvironment true?**
+- During actual macro execution
+- Inside `Execute()` and `CleanUp()` methods
+
+**Use this to:**
+- Avoid expensive initialization during design-time
+- Prevent side effects when the macro is being inspected
+- Skip resource allocation that's only needed at runtime
+
+**Important:** Properties like `Sdk`, `MacroLogger`, and parameters are **NULL** when `InExecutionEnvironment` is false. Only use this flag in the constructor to control initialization logic.
+
+## Debugging Macros
+
+**Important:** Macros run **server-side** on the Security Center server, not on the client machine. This means:
+- Visual Studio must be running **on the server** for local debugging
+- Alternatively, use **Visual Studio Remote Debugging** from your development machine to connect to the server
+- You cannot debug macros by running Visual Studio only on the client without remote debugging configured
+
+### Using Debugger.Launch()
+
+The most effective way to debug your macro code is to use `System.Diagnostics.Debugger.Launch()` to attach a debugger when the macro executes:
+
+```csharp
+using System.Diagnostics;
+using Genetec.Sdk.Scripting;
+using Genetec.Sdk.Scripting.Interfaces.Attributes;
+
+[MacroParameters(SingleInstance = true)]
+public class MyDebuggableMacro : UserMacro
+{
+    public override void Execute()
+    {
+        // Launch debugger at the start of execution
+        if (!Debugger.IsAttached)
+        {
+            Debugger.Launch();
+        }
+        
+        // Your macro logic here - you can now set breakpoints
+        MacroLogger.TraceInformation("Starting macro execution");
+        
+        // ... rest of your code
+    }
+    
+    protected override void CleanUp()
+    {
+    }
+}
+```
+
+**How it works:**
+
+1. Add `Debugger.Launch()` at the beginning of your `Execute()` method
+2. Run the macro from Config Tool (manually or via Event-to-Action)
+3. A dialog will appear asking you to choose a debugger
+4. Select your running Visual Studio instance
+5. Visual Studio will attach and break at the `Debugger.Launch()` call
+6. Set breakpoints and debug normally
+
+**Tips:**
+
+- Use `if (!Debugger.IsAttached)` to avoid re-launching if already debugging
+- Remove or comment out `Debugger.Launch()` before deploying to production
+- You can also add it conditionally based on a macro parameter:
+
+```csharp
+public bool EnableDebugging { get; set; }
+
+public override void Execute()
+{
+    if (EnableDebugging && !Debugger.IsAttached)
+    {
+        Debugger.Launch();
+    }
+    
+    // Your code
+}
+```
+
+### Alternative: Manual Attach to Process
+
+If you prefer not to modify your macro code, you can manually attach Visual Studio to the macro process:
+
+**Steps:**
+
+1. **On the Security Center server**, open Visual Studio
+2. Go to **Debug** > **Attach to Process...** (or press `Ctrl+Alt+P`)
+3. Look for one of these processes:
+   - **MacroAgent.exe** - The main macro execution service
+   - **GenetecMacroSubprocess32.exe** - 32-bit macro subprocess
+   - **GenetecMacroSubprocess64.exe** - 64-bit macro subprocess (if using `Run64Bit = true`)
+4. Select the appropriate process and click **Attach**
+5. Set breakpoints in your macro code
+6. Trigger the macro execution from Config Tool
+
+**Tips:**
+
+- If your macro uses `Run64Bit = false` (default), attach to **GenetecMacroSubprocess32.exe**
+- If your macro uses `Run64Bit = true`, attach to **GenetecMacroSubprocess64.exe**
+- You may need to attach **before** the macro runs, or ensure it's a long-running macro
+- For first-time execution, the subprocess may not exist until the macro starts
+- Consider using `Debugger.Launch()` for easier one-time debugging, and manual attach for production troubleshooting
+
+**Debugging Managed Code:**
+
+When attaching, ensure you select **Managed (.NET Framework)** as the code type in the "Attach to Process" dialog.
+
+**Remote Debugging:**
+
+If Visual Studio is running on your development machine (not the server), you can use **Visual Studio Remote Debugging**:
+
+1. Install **Remote Tools for Visual Studio** on the Security Center server
+2. Run **Remote Debugger** (msvsmon.exe) on the server
+3. In Visual Studio on your dev machine, use **Debug** > **Attach to Process...**
+4. Set **Connection type** to **Remote (no authentication)** or **Remote (Windows Authentication)**
+5. Enter the server name or IP address
+6. Select the macro process and attach
+
+This allows you to debug from your development workstation without running Visual Studio on the server.
+
+### Alternative: SendMessage for Quick Diagnostics
+
+For quick state inspection without a full debugger, you can send messages to Config Tool:
+
+```csharp
+public override void Execute()
+{
+    // Send diagnostic messages visible in Config Tool
+    Sdk.ActionManager.SendMessage(
+        SdkGuids.Administrator, 
+        $"Processing {entityCount} entities"
+    );
+    
+    // Continue with your logic
+}
+```
+
+This is useful for:
+- Checking if the macro is executing
+- Viewing variable values without stopping execution
+- Confirming logic flow in production environments
+
+**Note:** Use this sparingly as it can create notification noise in Config Tool.
+
+## Best Practices
+
+### Remember: Macros Run Server-Side
+
+Always keep in mind that your macro executes on the **Security Center server**:
+
+```csharp
+public override void Execute()
+{
+    // ❌ WRONG - This reads from the CLIENT's C:\ drive? No! 
+    // It reads from the SERVER's C:\ drive
+    string data = File.ReadAllText(@"C:\temp\config.txt");
+    
+    // ✅ CORRECT - Use UNC paths if accessing network resources
+    string data = File.ReadAllText(@"\\fileserver\share\config.txt");
+    
+    // ✅ CORRECT - Or use server-local paths that exist on the server
+    string serverPath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+        "Genetec", "MacroData", "config.txt"
+    );
+}
+```
+
+**Common pitfalls:**
+- File paths refer to the server's file system, not the client's
+- Network resources must be accessible from the server (check server account permissions)
+- Environment variables are from the server context
+- Time zones, regional settings, and installed applications are the server's
+
+### Always Clean Up Resources
+
+```csharp
+protected override void CleanUp()
+{
+    // Unsubscribe from ALL events
+    Sdk.AlarmTriggered -= OnAlarmTriggered;
+    Sdk.EntityAdded -= OnEntityAdded;
+    
+    // Dispose resources
+    someDisposableResource?.Dispose();
+    
+    MacroLogger.TraceInformation("Cleanup completed");
+}
+```
+
+### Validate Parameters
+
+```csharp
+public Guid CameraGuid { get; set; }
+public int RetryCount { get; set; }
+
+public override void Execute()
+{
+    if (CameraGuid == Guid.Empty)
+    {
+        MacroLogger.TraceWarning("CameraGuid parameter not set");
+        return;
+    }
+    
+    if (RetryCount <= 0)
+    {
+        MacroLogger.TraceWarning("RetryCount must be positive");
+        return;
+    }
+    
+    // Use parameters...
+}
+```
+
+### Handle Exceptions Properly
+
+```csharp
+public override void Execute()
+{
+    try
+    {
+        // Your logic
+    }
+    catch (Exception ex)
+    {
+        MacroLogger.TraceError(ex, "Macro execution failed");
+        throw; // Re-throw to mark macro as failed
+    }
+}
+```
+
+**Remember:**
+- `CleanUp()` is always called, even if `Execute()` throws an exception
+- Re-throwing the exception marks the macro as failed
+- Active transactions are automatically rolled back if the macro fails
+
+## Advanced Topics
+
+### SDK Authentication
+
+The `Sdk` property in your macro provides an authenticated connection to Security Center. The macro framework automatically logs on using admin-level credentials provided by the Directory server.
+
+**Key points:**
+- Your macro code does **not** need to handle login or credentials
+- The SDK connection is pre-authenticated when `Execute()` is called
+- All SDK operations run with the privileges of the authenticated admin context
+- You don't need to call `engine.LogOn()` or manage connections
+
+This authentication happens automatically in the macro runtime before your macro instance is created.
+
+### UserMacroWithSetup Class
+
+For advanced scenarios requiring custom application domain configuration, inherit from `UserMacroWithSetup` instead of `UserMacro`.
+
+**Purpose:** Control which application domain your macro runs in.
+
+```csharp
+using Genetec.Sdk.Scripting;
+using Genetec.Sdk.Scripting.Interfaces.Attributes;
+
+[MacroParameters(SingleInstance = true)]
+public class MyAdvancedMacro : UserMacroWithSetup
+{
+    // Set in Config Tool under "Default execution context"
+    // All macros with same ApplicationDomain share one app domain and SDK Engine
+    
+    public override void Execute()
+    {
+        // Your macro logic
+        MacroLogger.TraceInformation(string.Format("Running in domain: {0}", MacroGroup));
+    }
+    
+    protected override void CleanUp()
+    {
+    }
+}
+```
+
+**When to use `UserMacroWithSetup`:**
+- You need to isolate macros in separate application domains
+- One macro triggers events that another macro handles (avoid cross-domain issues)
+- Performance optimization by grouping related macros (see Performance Optimization section)
+
+**Configuration:**
+1. Create your macro inheriting from `UserMacroWithSetup`
+2. In Config Tool, open the macro's **Default execution context** tab
+3. Set the **ApplicationDomain** field (e.g., "MyMacroGroup")
+4. All macros with the same ApplicationDomain value share one app domain and one SDK Engine instance
+
+**Note:** `UserMacro.MacroGroup` property reflects the configured ApplicationDomain value. The obsolete `ApplicationDomain` property in `UserMacro` maps to `MacroGroup`.
+
+### Using External Assemblies
+
+By default, macros have access to a limited set of assemblies (see [Available Assemblies](#available-assemblies) section). To use additional .NET assemblies or third-party libraries, you must configure them via Server Admin.
+
+**Important:** This procedure is manual and cannot be automated programmatically. It must be performed by a Security Center administrator.
+
+#### Adding .NET Framework Assemblies
+
+To use additional .NET assemblies like `System.Drawing`:
+
+1. On the **Directory server**, open **Server Admin**
+2. Go to **Commands**
+3. **Uncheck** "User commands only"
+4. Select **MacroAssembly** command
+5. Enter the assembly name: `System.Drawing.dll`
+6. **Stop the Macro Agent process** on the Directory server
+7. Restart **Config Tool**
+8. Your macro can now use the assembly
+
+```csharp
+using System.Drawing;
+using Genetec.Sdk.Scripting;
+
+public class ImageProcessingMacro : UserMacro
+{
+    public override void Execute()
+    {
+        // Now you can use System.Drawing
+        using (var bitmap = new Bitmap(640, 480))
+        {
+            // Process image
+        }
+    }
+    
+    protected override void CleanUp()
+    {
+    }
+}
+```
+
+#### Adding Third-Party Libraries
+
+To use external DLLs like custom libraries or additional third-party packages:
+
+1. **Copy the DLL** to the Security Center installation folder (e.g., `C:\Program Files (x86)\Genetec Security Center\`)
+2. On the **Directory server**, open **Server Admin**
+3. Go to **Commands** → **MacroAssembly**
+4. Enter the DLL name with path:
+   - Relative path: `MyLibrary.dll` (if in installation folder)
+   - Absolute path: `C:\CustomLibs\MyLibrary.dll`
+5. **Stop the Macro Agent process**
+6. Restart **Config Tool**
+
+**Important deployment considerations:**
+- Copy the DLL to **both main and failover** Directory servers (if failover is configured)
+- Copy the DLL to **client workstations** in the same path if you want to edit or check syntax from Config Tool on those clients
+- The DLL must be present on the server for macros to execute successfully
+
+#### Removing Assembly References
+
+To remove an assembly reference:
+
+1. In Server Admin, use the **MacroAssembly** command
+2. Prefix the assembly name with a **minus sign**: `-System.Drawing.dll`
+3. Restart the Macro Agent
+
+#### Example: Complete Workflow
+
+Here's a complete example showing how to add and use `System.Drawing`:
+
+**Step 1: Add the assembly via Server Admin**
+```
+MacroAssembly command: System.Drawing.dll
+```
+
+**Step 2: Restart Macro Agent and Config Tool**
+
+**Step 3: Use in your macro**
+```csharp
+using System.Drawing;
+using System.Drawing.Imaging;
+using Genetec.Sdk.Scripting;
+
+public class ImageProcessingMacro : UserMacro
+{
+    public string OutputPath { get; set; }
+    
+    public override void Execute()
+    {
+        // Create a simple image
+        using (var bitmap = new Bitmap(800, 600))
+        using (var graphics = Graphics.FromImage(bitmap))
+        {
+            graphics.Clear(Color.White);
+            graphics.DrawString("Generated by Macro", 
+                new Font("Arial", 24), 
+                Brushes.Black, 
+                new PointF(50, 50));
+            
+            bitmap.Save(OutputPath, ImageFormat.Png);
+            MacroLogger.TraceInformation(string.Format("Image saved to {0}", OutputPath));
+        }
+    }
+    
+    protected override void CleanUp()
+    {
+    }
+}
+```
+
+**Note:** The `OutputPath` would need to be a path accessible on the server (e.g., `C:\Temp\output.png` or a UNC path).
+
+### Performance Optimization with ApplicationDomains
+
+You can improve macro startup performance by grouping macros in the same ApplicationDomain and keeping the domain "warm" with a persistent macro.
+
+**Strategy:** Keep one macro running continuously to prevent the application domain from unloading, which keeps compiled binaries cached in memory.
+
+#### Step 1: Create a StayAlive Macro
+
+```csharp
+using Genetec.Sdk.Scripting;
+using Genetec.Sdk.Scripting.Interfaces.Attributes;
+
+[MacroParameters(KeepRunningAfterExecute = true, SingleInstance = true)]
+public class StayAliveMacro : UserMacroWithSetup
+{
+    public override void Execute()
+    {
+        // Execute returns immediately but macro stays running
+        // This keeps the application domain alive
+        MacroLogger.TraceInformation("StayAlive macro started - keeping domain warm");
+    }
+    
+    protected override void CleanUp()
+    {
+        MacroLogger.TraceInformation("StayAlive macro terminated");
+    }
+}
+```
+
+#### Step 2: Configure ApplicationDomain
+
+1. In Config Tool, open the StayAlive macro
+2. Go to **Default execution context** tab
+3. Set **ApplicationDomain**: `MyMacroGroup` (choose any name)
+4. Save the macro
+
+#### Step 3: Configure Other Macros
+
+For all macros that should benefit from the performance boost:
+
+1. Inherit from `UserMacroWithSetup`
+2. Set the same **ApplicationDomain** value: `MyMacroGroup`
+3. All these macros will share the same app domain and SDK Engine instance
+
+#### Step 4: Auto-Start StayAlive Macro
+
+Create a Scheduled Task to start the StayAlive macro automatically:
+
+1. In Config Tool, go to **System** task → **Scheduled tasks**
+2. Create new scheduled task
+3. **Recurrence**: On startup
+4. **Action**: Run a macro
+5. **Macro**: Select your StayAlive macro
+6. Save
+
+**Result:** When the Directory starts, the StayAlive macro launches and keeps the application domain alive. All macros in `MyMacroGroup` will start faster because the domain is already loaded and warmed up.
+
+**Benefits:**
+- Reduced cold-start time for macros in the group
+- Compiled macro binaries remain cached in memory
+- Shared SDK Engine instance reduces memory overhead
+- Ideal for frequently-executed macros
+
+### Server Admin Logging for Production Debugging
+
+When debugging macros in production environments without attaching a debugger, use Server Admin to view macro logs in real-time.
+
+#### Viewing Macro Logs
+
+1. On the **Directory server**, open **Server Admin**
+2. In the **Console** window, look for log entries from your macro
+3. Macro logs appear with the macro class name as the logger name
+
+#### Adding a Macro Logger
+
+If you don't see your macro's logs:
+
+1. In Server Admin, click the **Add logger** button
+2. Look for your macro by its **class name** (e.g., `MyNamespace.MyMacro`)
+3. Select the logger and add it
+4. Choose the log level (Info, Debug, Warning, Error)
+
+**If your macro doesn't appear in the logger list:**
+1. Add a `MacroLogger.TraceInformation()` call in your macro's `Execute()` method
+2. Run the macro **at least once**
+3. Reload or restart **Server Admin**
+4. The logger should now appear in the list
+
+#### Example: Production Logging
+
+```csharp
+using Genetec.Sdk.Scripting;
+
+public class ProductionMacro : UserMacro
+{
+    public override void Execute()
+    {
+        MacroLogger.TraceInformation("Macro started");
+        
+        int entityCount = Sdk.GetEntities(EntityType.Camera).Count;
+        MacroLogger.TraceDebug(string.Format("Processing {0} entities", entityCount));
+        
+        try
+        {
+            // Your logic
+            MacroLogger.TraceInformation("Operation completed successfully");
+        }
+        catch (Exception ex)
+        {
+            MacroLogger.TraceError(ex, "Operation failed");
+            throw;
+        }
+    }
+    
+    protected override void CleanUp()
+    {
+        MacroLogger.TraceInformation("Cleanup completed");
+    }
+}
+```
+
+**Log Levels:**
+- **TraceInformation()** - General operational messages
+- **TraceDebug()** - Detailed diagnostic information
+- **TraceWarning()** - Warning messages
+- **TraceError()** - Error messages with optional exception details
+
+**Tips:**
+- Use meaningful log messages that help diagnose issues
+- Include relevant context (entity GUIDs, parameter values, etc.)
+- Log at appropriate levels (avoid excessive Debug logging in production)
+- Server Admin logs persist and can be reviewed after macro execution
+
+## See Also
+
+- [SDK Entity Guide](SDK-Entity-Guide) - Working with entities
+- [SDK Transactions](SDK-Transactions) - Transaction management
+
+## Available Assemblies
+
+Macros automatically have access to these assemblies without needing to add references:
+
+**.NET Framework Assemblies:**
+- mscorlib.dll
+- System.dll
+- System.Core.dll
+- System.Xml.dll
+- System.Xml.Linq.dll
+- System.Data.dll
+- System.Runtime.dll
+- System.Runtime.Serialization.dll
+- System.Net.dll
+- System.Net.Http.dll
+- System.Drawing.dll
+- WindowsBase.dll
+- PresentationCore.dll
+- PresentationFramework.dll
+
+**Genetec SDK Assemblies:**
+- Genetec.Sdk.dll - Platform SDK
+- Genetec.Sdk.Scripting.Interfaces.dll - Macro interfaces
+
+**Third-Party Assemblies:**
+- Newtonsoft.Json.dll - JSON serialization
