@@ -5,7 +5,7 @@ Macros are C# scripts that run within Security Center to automate tasks and impl
 **Key characteristics:**
 - Written in C#
 - **Run server-side** on the Security Center server (not on client machines)
-- Have full access to the Platform SDK with admin-level authentication
+- Have full access to the Platform SDK
 - Can respond to events, process entities, and automate workflows
 - Executed on-demand, by schedule, or triggered by system events
 
@@ -15,7 +15,7 @@ Macros execute on the **Security Center server**, not on the client machine runn
 
 - Macros have access to server resources
 - File paths in macros refer to the server's file system, not the client's
-- The SDK is pre-authenticated with admin-level credentials (no login required in macro code)
+- The SDK context is pre-authenticated by the macro runtime. All SDK calls run under a Security Center service context rather than the interactive user who triggered the macro.
 - Macros continue running even if the client disconnects
 
 ## UserMacro Base Class
@@ -122,13 +122,9 @@ public class CustomLogMacro : UserMacro
 }
 ```
 
-### Required Methods
+### Constructor (Optional)
 
-Every macro must implement these two methods:
-
-#### Constructor
-
-Your macro class is instantiated using the parameterless constructor. **Important limitations:**
+Your macro class can optionally define a parameterless constructor.
 
 - The framework calls the constructor **before** any macro properties are initialized
 - `Sdk`, `MacroLogger`, `InstanceGuid`, `MacroGuid`, and all other base class properties are **NULL or empty** in the constructor
@@ -173,9 +169,13 @@ public class MyMacro : UserMacro
 3. Macro framework sets your parameter properties
 4. Framework calls `Execute()` (everything is now initialized)
 
+### Required Methods
+
+Every macro must override these two abstract methods:
+
 #### Execute()
 
-The entry point for your macro logic. Called when the macro starts.
+The entry point for your macro logic. **You must override this method.** The framework calls it when the macro starts.
 
 ```csharp
 public override void Execute()
@@ -188,7 +188,7 @@ public override void Execute()
 
 #### CleanUp()
 
-Called when the macro completes or is aborted. Use this to release resources and unsubscribe from events.
+Called when the macro completes or is aborted. **You must override this method.** Use it to release resources and unsubscribe from events.
 
 ```csharp
 protected override void CleanUp()
@@ -324,7 +324,7 @@ Controls whether the macro runs in a 64-bit or 32-bit process.
 - The macro uses 64-bit native libraries or COM components
 - The macro performs memory-intensive operations (large datasets, image processing, etc.)
 
-**Note:** Most macros don't need this. Keep the default unless you have specific requirements.
+**Note:** Most macros don't need this. Keep the default unless you have specific requirements. The `Run64Bit` parameter availability depends on your Security Center version.
 
 ```csharp
 [MacroParameters(Run64Bit = true)]
@@ -955,12 +955,12 @@ public class MyDebuggableMacro : UserMacro
 
 **How it works:**
 
-- [ ] Add `Debugger.Launch()` at the beginning of your `Execute()` method
-- [ ] Run the macro from Config Tool (manually or via Event-to-Action)
-- [ ] When the dialog appears, select your running Visual Studio instance
-- [ ] Visual Studio will attach and break at the `Debugger.Launch()` call
-- [ ] Set breakpoints in your code and step through execution
-- [ ] Debug normally using Visual Studio's debugging tools
+1. Add `Debugger.Launch()` at the beginning of your `Execute()` method
+2. Run the macro from Config Tool (manually or via Event-to-Action)
+3. When the dialog appears, select your running Visual Studio instance
+4. Visual Studio will attach and break at the `Debugger.Launch()` call
+5. Set breakpoints in your code and step through execution
+6. Debug normally using Visual Studio's debugging tools
 
 **Tips:**
 
@@ -988,15 +988,15 @@ If you prefer not to modify your macro code, you can manually attach Visual Stud
 
 **Steps:**
 
-- [ ] **On the Security Center server**, open Visual Studio
-- [ ] Go to **Debug** > **Attach to Process...** (or press `Ctrl+Alt+P`)
-- [ ] Look for one of these processes:
+1. **On the Security Center server**, open Visual Studio
+2. Go to **Debug** > **Attach to Process...** (or press `Ctrl+Alt+P`)
+3. Look for one of these processes:
    - **MacroAgent.exe** - The main macro execution service
    - **GenetecMacroSubprocess32.exe** - 32-bit macro subprocess
    - **GenetecMacroSubprocess64.exe** - 64-bit macro subprocess (if using `Run64Bit = true`)
-- [ ] Select the appropriate process and click **Attach**
-- [ ] Set breakpoints in your macro code
-- [ ] Trigger the macro execution from Config Tool
+4. Select the appropriate process and click **Attach**
+5. Set breakpoints in your macro code
+6. Trigger the macro execution from Config Tool
 
 **Tips:**
 
@@ -1196,22 +1196,23 @@ public class MyAdvancedMacro : UserMacroWithSetup
 
 ### Using External Assemblies
 
-By default, macros have access to a limited set of assemblies (see [Available Assemblies](#available-assemblies) section). To use additional .NET assemblies or third-party libraries, you must configure them via Server Admin.
+By default, macros have access to a limited set of assemblies (see [Available Assemblies](#available-assemblies) section). To use additional .NET assemblies or third-party libraries, you must configure them using the `MacroAssembly` command in Server Admin.
 
-**Important:** This procedure is manual and cannot be automated programmatically. It must be performed by a Security Center administrator.
+**Important:** This procedure is manual and must be performed by a Security Center administrator with access to the Directory server. It cannot be automated from macro code.
 
 #### Adding .NET Framework Assemblies
 
-To use additional .NET assemblies like `System.Drawing`:
+To reference additional .NET Framework assemblies (e.g., `System.Drawing.dll`):
 
-- [ ] On the **Directory server**, open **Server Admin**
-- [ ] Go to **Commands**
-- [ ] **Uncheck** "User commands only"
-- [ ] Select **MacroAssembly** command
-- [ ] Enter the assembly name: `System.Drawing.dll`
-- [ ] **Stop the Macro Agent process** on the Directory server
-- [ ] Restart **Config Tool**
-- [ ] Your macro can now use the assembly
+1. On the **Directory server**, open Server Admin in a browser: `http://localhost/genetec/console`
+2. Navigate to **Commands**
+3. Select **All commands** (or uncheck **User commands only**)
+4. Find and select the **MacroAssembly** command
+5. When prompted, enter the full assembly name: `System.Drawing.dll`
+6. Restart the Macro Agent:
+   - **Option A:** Restart the Directory service
+   - **Option B:** Kill `GenetecMacroAgent32.exe` in Task Manager (it will restart automatically)
+7. Your macro can now use the assembly
 
 ```csharp
 using System.Drawing;
@@ -1236,28 +1237,33 @@ public class ImageProcessingMacro : UserMacro
 
 #### Adding Third-Party Libraries
 
-To use external DLLs like custom libraries or additional third-party packages:
+To use external DLLs (e.g., custom libraries, NuGet packages):
 
-- [ ] **Copy the DLL** to the Security Center installation folder (e.g., `C:\Program Files (x86)\Genetec Security Center\`)
-- [ ] On the **Directory server**, open **Server Admin**
-- [ ] Go to **Commands** → **MacroAssembly**
-- [ ] Enter the DLL name with path:
-   - Relative path: `MyLibrary.dll` (if in installation folder)
-   - Absolute path: `C:\CustomLibs\MyLibrary.dll`
-- [ ] **Stop the Macro Agent process**
-- [ ] Restart **Config Tool**
-- [ ] Verify the DLL is accessible in your macro code
+1. **Copy the DLL** to the Directory server:
+   - Recommended location: `C:\Program Files (x86)\Genetec Security Center\[YourDLL].dll`
+   - Or any accessible folder on the server
+2. If you have a **failover Directory**, copy the DLL there too (same path)
+3. Open Server Admin: `http://localhost/genetec/console`
+4. Go to **Commands** → **MacroAssembly**
+5. Enter the DLL path:
+   - **Relative path** (from SC installation folder): `.\SharpSnmpLib.dll`
+   - **Absolute path**: `C:\Program Files (x86)\Genetec Security Center\SharpSnmpLib.dll`
+6. Restart the Macro Agent:
+   - **Option A:** Restart the Directory service
+   - **Option B:** Kill `GenetecMacroAgent32.exe` in Task Manager
 
-**Important deployment considerations:**
-- Copy the DLL to **both main and failover** Directory servers (if failover is configured)
-- Copy the DLL to **client workstations** in the same path if you want to edit or check syntax from Config Tool on those clients
-- The DLL must be present on the server for macros to execute successfully
+After this, you can reference the library in your macro code normally.
+
+**Deployment considerations:**
+- The DLL must be copied to **all Directory servers** (primary + failover)
+- Re-run the `MacroAssembly` command after Security Center upgrades
+- If a new Directory server is added, copy the DLL and re-run the command
 
 #### Removing Assembly References
 
 To remove an assembly reference:
 
-1. In Server Admin, use the **MacroAssembly** command
+1. In Server Admin, run the **MacroAssembly** command
 2. Prefix the assembly name with a **minus sign**: `-System.Drawing.dll`
 3. Restart the Macro Agent
 
@@ -1338,31 +1344,33 @@ public class StayAliveMacro : UserMacroWithSetup
 
 #### Step 2: Configure ApplicationDomain
 
-- [ ] In Config Tool, open the StayAlive macro
-- [ ] Go to **Default execution context** tab
-- [ ] Set **ApplicationDomain**: `MyMacroGroup` (choose any name)
-- [ ] Save the macro
+1. In Config Tool, open the StayAlive macro
+2. Go to **Default execution context** tab
+3. Set **ApplicationDomain**: `MyMacroGroup` (choose any name)
+4. Save the macro
 
 #### Step 3: Configure Other Macros
 
 For all macros that should benefit from the performance boost:
 
-- [ ] Inherit from `UserMacroWithSetup`
-- [ ] Set the same **ApplicationDomain** value: `MyMacroGroup`
-- [ ] All these macros will share the same app domain and SDK Engine instance
+1. Inherit from `UserMacroWithSetup`
+2. Set the same **ApplicationDomain** value: `MyMacroGroup`
+3. All these macros will share the same app domain and SDK Engine instance
 
 #### Step 4: Auto-Start StayAlive Macro
 
 Create a Scheduled Task to start the StayAlive macro automatically:
 
-- [ ] In Config Tool, go to **System** task → **Scheduled tasks**
-- [ ] Create new scheduled task
-- [ ] Set **Recurrence**: On startup
-- [ ] Set **Action**: Run a macro
-- [ ] Select **Macro**: Your StayAlive macro
-- [ ] Save the scheduled task
+1. In Config Tool, go to **System** task → **Scheduled tasks**
+2. Create new scheduled task
+3. Set **Recurrence**: On startup
+4. Set **Action**: Run a macro
+5. Select **Macro**: Your StayAlive macro
+6. Save the scheduled task
 
 **Result:** When the Directory starts, the StayAlive macro launches and keeps the application domain alive. All macros in `MyMacroGroup` will start faster because the domain is already loaded and warmed up.
+
+**Important:** The StayAlive pattern is an advanced optimization technique. Only use it when you have a clear performance need and understand how to monitor and stop the macro if necessary. Ensure your StayAlive macro has no resource leaks.
 
 **Benefits:**
 - Reduced cold-start time for macros in the group
@@ -1384,17 +1392,17 @@ When debugging macros in production environments without attaching a debugger, u
 
 If you don't see your macro's logs:
 
-- [ ] In Server Admin, click the **Add logger** button
-- [ ] Look for your macro by its **class name** (e.g., `MyNamespace.MyMacro`)
-- [ ] Select the logger and add it
-- [ ] Choose the log level (Info, Debug, Warning, Error)
+1. In Server Admin, click the **Add logger** button
+2. Look for your macro by its **class name** (e.g., `MyNamespace.MyMacro`)
+3. Select the logger and add it
+4. Choose the log level (Info, Debug, Warning, Error)
 
 **If your macro doesn't appear in the logger list:**
 
-- [ ] Add a `MacroLogger.TraceInformation()` call in your macro's `Execute()` method
-- [ ] Run the macro **at least once**
-- [ ] Reload or restart **Server Admin**
-- [ ] The logger should now appear in the list
+1. Add a `MacroLogger.TraceInformation()` call in your macro's `Execute()` method
+2. Run the macro **at least once**
+3. Reload or restart **Server Admin**
+4. The logger should now appear in the list
 
 #### Example: Production Logging
 
@@ -1443,6 +1451,21 @@ public class ProductionMacro : UserMacro
 - Include relevant context (entity GUIDs, parameter values, etc.)
 - Log at appropriate levels (avoid excessive Debug logging in production)
 - Server Admin logs persist and can be reviewed after macro execution
+
+## Security Constraints & Best Practices
+
+Before deploying macros to production, review these security constraints and best practices.
+
+### Security Constraints
+
+Macros run server-side under the Macro Agent process. For security, macros **must not**:
+
+- Open inbound network listeners (web servers, TCP sockets, etc.)
+- Access Security Center databases directly (use SDK only)
+- Execute arbitrary shell commands from untrusted input
+- Store or transmit sensitive credentials
+
+Always interact with Security Center through the SDK APIs provided.
 
 ## See Also
 
