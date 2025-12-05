@@ -38,9 +38,9 @@ Understanding the complete lifecycle of a macro execution:
 4. Framework sets macro parameter properties
    • Your public properties are populated
    ↓
-5. Started event is raised
+5. Framework raises Started event
    ↓
-6. Execute() method is called
+6. Framework calls your Execute() method
    • All properties are now initialized and ready
    • Your macro logic runs here
    ↓
@@ -56,14 +56,14 @@ Understanding the complete lifecycle of a macro execution:
    │                                   │
    └─────────────────┬─────────────────┘
                      ↓
-8. CleanUp() is called (ALWAYS)
+8. Framework calls CleanUp() (ALWAYS)
    • Guaranteed execution even on exception
    • Active transactions are auto-rolled back
    • Unsubscribe events and dispose resources
    ↓
-9. Completed or Aborted event is raised
+9. Framework raises Completed or Aborted event
    ↓
-10. Macro instance is disposed
+10. Framework disposes macro instance
 ```
 
 **Key Points:**
@@ -130,7 +130,7 @@ Every macro must implement these two methods:
 
 Your macro class is instantiated using the parameterless constructor. **Important limitations:**
 
-- The constructor is called **before** any macro properties are initialized
+- The framework calls the constructor **before** any macro properties are initialized
 - `Sdk`, `MacroLogger`, `InstanceGuid`, `MacroGuid`, and all other base class properties are **NULL or empty** in the constructor
 - Macro parameters (your public properties) are **not yet set**
 - You should **not** perform any work in the constructor
@@ -171,7 +171,7 @@ public class MyMacro : UserMacro
 1. Constructor called (nothing initialized yet)
 2. Macro framework sets `Sdk`, `MacroLogger`, `InstanceGuid`, etc.
 3. Macro framework sets your parameter properties
-4. `Execute()` is called (everything is now initialized)
+4. Framework calls `Execute()` (everything is now initialized)
 
 #### Execute()
 
@@ -226,6 +226,16 @@ public class MyMacro : UserMacro
     }
 }
 ```
+
+### Quick Reference
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `SingleInstance` | `bool` | `false` | Only one instance of this macro can run at a time |
+| `KeepRunningAfterExecute` | `bool` | `false` | Macro stays active after `Execute()` returns |
+| `Run64Bit` | `bool` | `false` | Force macro to run in 64-bit process |
+| `RequestAdminRights` | `bool` | `false` | Request elevated Windows privileges |
+| `MacroGroup` | `string` | `null` | Group macros in same application domain |
 
 ### SingleInstance
 
@@ -751,9 +761,9 @@ Understanding how exceptions affect macro execution:
 
 When `Execute()` completes without throwing an exception:
 1. If `KeepRunningAfterExecute = false`: Macro stops and is marked as completed
-2. If `KeepRunningAfterExecute = true`: Macro continues running until `Exit()` is called or it's aborted
-3. `CleanUp()` is called
-4. The `Completed` event is raised
+2. If `KeepRunningAfterExecute = true`: Macro continues running until you call `Exit()` or Security Center aborts it
+3. Framework calls `CleanUp()`
+4. Framework raises the `Completed` event
 
 ### Exception in Execute()
 
@@ -762,7 +772,7 @@ When `Execute()` throws an exception:
 2. The macro is marked as failed
 3. The exception is logged via `MacroLogger.TraceError()`
 4. `CleanUp()` is still called (guaranteed)
-5. The `Aborted` event is raised with `RuntimeException` set
+5. Framework raises the `Aborted` event with `RuntimeException` set
 
 ```csharp
 public override void Execute()
@@ -858,7 +868,7 @@ public override void Execute()
 
 ## Design-Time vs Runtime Detection
 
-The static property `Macro.InExecutionEnvironment` indicates whether the macro is being executed or just inspected:
+The static property `Macro.InExecutionEnvironment` indicates whether Security Center is executing the macro or just inspecting it:
 
 ```csharp
 using Genetec.Sdk.Scripting;
@@ -899,7 +909,7 @@ public class DesignAwareMacro : UserMacro
 
 **Use this to:**
 - Avoid expensive initialization during design-time
-- Prevent side effects when the macro is being inspected
+- Prevent side effects when Config Tool inspects the macro
 - Skip resource allocation that's only needed at runtime
 
 **Important:** Properties like `Sdk`, `MacroLogger`, and parameters are **NULL** when `InExecutionEnvironment` is false. Only use this flag in the constructor to control initialization logic.
@@ -945,12 +955,12 @@ public class MyDebuggableMacro : UserMacro
 
 **How it works:**
 
-1. Add `Debugger.Launch()` at the beginning of your `Execute()` method
-2. Run the macro from Config Tool (manually or via Event-to-Action)
-3. A dialog will appear asking you to choose a debugger
-4. Select your running Visual Studio instance
-5. Visual Studio will attach and break at the `Debugger.Launch()` call
-6. Set breakpoints and debug normally
+- [ ] Add `Debugger.Launch()` at the beginning of your `Execute()` method
+- [ ] Run the macro from Config Tool (manually or via Event-to-Action)
+- [ ] When the dialog appears, select your running Visual Studio instance
+- [ ] Visual Studio will attach and break at the `Debugger.Launch()` call
+- [ ] Set breakpoints in your code and step through execution
+- [ ] Debug normally using Visual Studio's debugging tools
 
 **Tips:**
 
@@ -978,15 +988,15 @@ If you prefer not to modify your macro code, you can manually attach Visual Stud
 
 **Steps:**
 
-1. **On the Security Center server**, open Visual Studio
-2. Go to **Debug** > **Attach to Process...** (or press `Ctrl+Alt+P`)
-3. Look for one of these processes:
+- [ ] **On the Security Center server**, open Visual Studio
+- [ ] Go to **Debug** > **Attach to Process...** (or press `Ctrl+Alt+P`)
+- [ ] Look for one of these processes:
    - **MacroAgent.exe** - The main macro execution service
    - **GenetecMacroSubprocess32.exe** - 32-bit macro subprocess
    - **GenetecMacroSubprocess64.exe** - 64-bit macro subprocess (if using `Run64Bit = true`)
-4. Select the appropriate process and click **Attach**
-5. Set breakpoints in your macro code
-6. Trigger the macro execution from Config Tool
+- [ ] Select the appropriate process and click **Attach**
+- [ ] Set breakpoints in your macro code
+- [ ] Trigger the macro execution from Config Tool
 
 **Tips:**
 
@@ -1137,7 +1147,7 @@ The `Sdk` property in your macro provides an authenticated connection to Securit
 
 **Key points:**
 - Your macro code does **not** need to handle login or credentials
-- The SDK connection is pre-authenticated when `Execute()` is called
+- The SDK connection authenticates automatically when the framework calls `Execute()`
 - All SDK operations run with the privileges of the authenticated admin context
 - You don't need to call `engine.LogOn()` or manage connections
 
@@ -1194,14 +1204,14 @@ By default, macros have access to a limited set of assemblies (see [Available As
 
 To use additional .NET assemblies like `System.Drawing`:
 
-1. On the **Directory server**, open **Server Admin**
-2. Go to **Commands**
-3. **Uncheck** "User commands only"
-4. Select **MacroAssembly** command
-5. Enter the assembly name: `System.Drawing.dll`
-6. **Stop the Macro Agent process** on the Directory server
-7. Restart **Config Tool**
-8. Your macro can now use the assembly
+- [ ] On the **Directory server**, open **Server Admin**
+- [ ] Go to **Commands**
+- [ ] **Uncheck** "User commands only"
+- [ ] Select **MacroAssembly** command
+- [ ] Enter the assembly name: `System.Drawing.dll`
+- [ ] **Stop the Macro Agent process** on the Directory server
+- [ ] Restart **Config Tool**
+- [ ] Your macro can now use the assembly
 
 ```csharp
 using System.Drawing;
@@ -1228,14 +1238,15 @@ public class ImageProcessingMacro : UserMacro
 
 To use external DLLs like custom libraries or additional third-party packages:
 
-1. **Copy the DLL** to the Security Center installation folder (e.g., `C:\Program Files (x86)\Genetec Security Center\`)
-2. On the **Directory server**, open **Server Admin**
-3. Go to **Commands** → **MacroAssembly**
-4. Enter the DLL name with path:
+- [ ] **Copy the DLL** to the Security Center installation folder (e.g., `C:\Program Files (x86)\Genetec Security Center\`)
+- [ ] On the **Directory server**, open **Server Admin**
+- [ ] Go to **Commands** → **MacroAssembly**
+- [ ] Enter the DLL name with path:
    - Relative path: `MyLibrary.dll` (if in installation folder)
    - Absolute path: `C:\CustomLibs\MyLibrary.dll`
-5. **Stop the Macro Agent process**
-6. Restart **Config Tool**
+- [ ] **Stop the Macro Agent process**
+- [ ] Restart **Config Tool**
+- [ ] Verify the DLL is accessible in your macro code
 
 **Important deployment considerations:**
 - Copy the DLL to **both main and failover** Directory servers (if failover is configured)
@@ -1327,29 +1338,29 @@ public class StayAliveMacro : UserMacroWithSetup
 
 #### Step 2: Configure ApplicationDomain
 
-1. In Config Tool, open the StayAlive macro
-2. Go to **Default execution context** tab
-3. Set **ApplicationDomain**: `MyMacroGroup` (choose any name)
-4. Save the macro
+- [ ] In Config Tool, open the StayAlive macro
+- [ ] Go to **Default execution context** tab
+- [ ] Set **ApplicationDomain**: `MyMacroGroup` (choose any name)
+- [ ] Save the macro
 
 #### Step 3: Configure Other Macros
 
 For all macros that should benefit from the performance boost:
 
-1. Inherit from `UserMacroWithSetup`
-2. Set the same **ApplicationDomain** value: `MyMacroGroup`
-3. All these macros will share the same app domain and SDK Engine instance
+- [ ] Inherit from `UserMacroWithSetup`
+- [ ] Set the same **ApplicationDomain** value: `MyMacroGroup`
+- [ ] All these macros will share the same app domain and SDK Engine instance
 
 #### Step 4: Auto-Start StayAlive Macro
 
 Create a Scheduled Task to start the StayAlive macro automatically:
 
-1. In Config Tool, go to **System** task → **Scheduled tasks**
-2. Create new scheduled task
-3. **Recurrence**: On startup
-4. **Action**: Run a macro
-5. **Macro**: Select your StayAlive macro
-6. Save
+- [ ] In Config Tool, go to **System** task → **Scheduled tasks**
+- [ ] Create new scheduled task
+- [ ] Set **Recurrence**: On startup
+- [ ] Set **Action**: Run a macro
+- [ ] Select **Macro**: Your StayAlive macro
+- [ ] Save the scheduled task
 
 **Result:** When the Directory starts, the StayAlive macro launches and keeps the application domain alive. All macros in `MyMacroGroup` will start faster because the domain is already loaded and warmed up.
 
@@ -1373,16 +1384,17 @@ When debugging macros in production environments without attaching a debugger, u
 
 If you don't see your macro's logs:
 
-1. In Server Admin, click the **Add logger** button
-2. Look for your macro by its **class name** (e.g., `MyNamespace.MyMacro`)
-3. Select the logger and add it
-4. Choose the log level (Info, Debug, Warning, Error)
+- [ ] In Server Admin, click the **Add logger** button
+- [ ] Look for your macro by its **class name** (e.g., `MyNamespace.MyMacro`)
+- [ ] Select the logger and add it
+- [ ] Choose the log level (Info, Debug, Warning, Error)
 
 **If your macro doesn't appear in the logger list:**
-1. Add a `MacroLogger.TraceInformation()` call in your macro's `Execute()` method
-2. Run the macro **at least once**
-3. Reload or restart **Server Admin**
-4. The logger should now appear in the list
+
+- [ ] Add a `MacroLogger.TraceInformation()` call in your macro's `Execute()` method
+- [ ] Run the macro **at least once**
+- [ ] Reload or restart **Server Admin**
+- [ ] The logger should now appear in the list
 
 #### Example: Production Logging
 
@@ -1418,10 +1430,13 @@ public class ProductionMacro : UserMacro
 ```
 
 **Log Levels:**
-- **TraceInformation()** - General operational messages
-- **TraceDebug()** - Detailed diagnostic information
-- **TraceWarning()** - Warning messages
-- **TraceError()** - Error messages with optional exception details
+
+| Method | Level | Use For |
+|--------|-------|---------|
+| `TraceInformation()` | Info | General operational messages (start, complete, key milestones) |
+| `TraceDebug()` | Debug | Detailed diagnostic information (loop iterations, variable values) |
+| `TraceWarning()` | Warning | Recoverable issues or unexpected conditions |
+| `TraceError()` | Error | Errors and exceptions that prevent normal operation |
 
 **Tips:**
 - Use meaningful log messages that help diagnose issues
