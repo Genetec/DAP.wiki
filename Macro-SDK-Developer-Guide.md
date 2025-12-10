@@ -241,7 +241,7 @@ public class MyMacro : UserMacro
 
 **Type:** `bool` (default: `false`)
 
-When `true`, only one instance of this specific macro can run at a time. If another execution request is made while an instance is already running, the new request will be rejected with an `InvalidOperationException`.
+When `true`, only one instance of this specific macro can run at a time. If another execution request is made while an instance is already running, the new request will be ignored.
 
 **Important:** This applies per-macro, not globally. Other macros can still run concurrently.
 

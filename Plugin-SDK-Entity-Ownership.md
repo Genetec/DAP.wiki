@@ -1,4 +1,4 @@
-# Plugin Entity Ownership in the Genetec SDK
+# About plugin entity ownership
 
 When a plugin creates entities in Security Center using the SDK, those entities are **owned by the plugin** and marked with special properties that distinguish them from entities created by Config Tool or external applications. Understanding plugin entity ownership is crucial for proper plugin development.
 
@@ -203,32 +203,16 @@ A plugin can **release ownership** of entities it created, transferring control 
 - The entity is removed from the plugin's root area
 - The plugin is no longer responsible for managing the entity
 
-**Basic Release:**
 ```csharp
 engine.TransactionManager.ExecuteTransaction(() =>
 {
     var userGroup = (UserGroup)engine.CreateEntity("Shared User Group", EntityType.UserGroup);
     userGroup.Description = "This will be managed by administrators";
     userGroup.RunningState = State.Running;
-    
-    // Release ownership to allow Config Tool management
-    userGroup.ReleaseOwnership();
-    
-    // After this, the entity is no longer plugin-owned
-});
-```
 
-**Using ReleaseOwnership():**
-```csharp
-engine.TransactionManager.ExecuteTransaction(() =>
-{
-    var userGroup = (UserGroup)engine.CreateEntity("Shared User Group", EntityType.UserGroup);
-    userGroup.Description = "This will be managed by administrators";
-    userGroup.RunningState = State.Running;
-    
     // Release ownership to allow Config Tool management
     userGroup.ReleaseOwnership();
-    
+
     // After this, the entity is no longer plugin-owned
 });
 ```
@@ -279,222 +263,12 @@ engine.TransactionManager.ExecuteTransaction(() =>
 });
 ```
 
-### Scenario 2: Cannot Delete Entity from Config Tool
+**Explanation:** Plugin-owned entities default to `State.NotRunning` which appears red/offline in Config Tool. Always set `RunningState = State.Running` when creating entities.
 
-**Problem:**
-Administrator tries to delete a plugin-created entity from Config Tool but the delete option is disabled or fails.
+## Related Guides
 
-**Explanation:**
-Plugin-owned synchronized entities can only be deleted by the owning plugin. This is by design to maintain data integrity.
-
-**Solutions:**
-
-**Option 1: Delete from the plugin code (recommended):**
-```csharp
-engine.TransactionManager.ExecuteTransaction(() =>
-{
-    engine.DeleteEntity(myEntity);
-});
-```
-
-**Option 2: Release ownership first, then delete from Config Tool:**
-```csharp
-engine.TransactionManager.ExecuteTransaction(() =>
-{
-    myEntity.ReleaseOwnership();
-    // Now administrators can delete it from Config Tool
-});
-```
-
-### Scenario 3: Creating Entities for Shared Use
-
-**Problem:**
-Your plugin creates entities that should be managed by administrators after creation (e.g., reference data, configuration entities).
-
-**Solution:**
-Release ownership immediately after creation:
-```csharp
-engine.TransactionManager.ExecuteTransaction(() =>
-{
-    var userGroup = (UserGroup)engine.CreateEntity("Engineering", EntityType.UserGroup);
-    userGroup.Description = "Engineering team members";
-    userGroup.RunningState = State.Running;
-    
-    // Release ownership so administrators can manage it
-    userGroup.ReleaseOwnership();
-});
-```
-
-### Scenario 4: Updating Running State Dynamically
-
-**Problem:**
-Your plugin's operational state changes and you need to reflect that in the entity's running state.
-
-**Solution:**
-```csharp
-// Update running state based on plugin health
-public void UpdateEntityHealth()
-{
-    State newState = DeterminePluginHealth();
-    
-    engine.TransactionManager.ExecuteTransaction(() =>
-    {
-        foreach (var entity in GetPluginOwnedEntities())
-        {
-            entity.RunningState = newState;
-        }
-    });
-}
-
-private State DeterminePluginHealth()
-{
-    if (HasCriticalErrors())
-        return State.NotRunning;
-    else if (HasWarnings())
-        return State.Warning;
-    else
-        return State.Running;
-}
-```
-
-### Scenario 5: Checking Entity Ownership
-
-**Problem:**
-You need to determine if an entity is owned by your plugin before modifying it.
-
-**Solution:**
-```csharp
-var entity = engine.GetEntity(entityGuid);
-
-if (entity.IsOwnedByPlugin)
-{
-    // Entity is owned by a plugin
-    // Check if it's THIS plugin by attempting to modify
-    try
-    {
-        engine.TransactionManager.ExecuteTransaction(() =>
-        {
-            entity.Name = "Updated Name";
-        });
-        // Success - this plugin owns it
-    }
-    catch (SdkException ex) when (ex.ErrorCode == SdkError.ReadonlyField)
-    {
-        // Owned by a different plugin - cannot modify
-        Console.WriteLine("Entity is owned by a different plugin");
-    }
-}
-else
-{
-    // Not plugin-owned - safe to modify if you have privileges
-    engine.TransactionManager.ExecuteTransaction(() =>
-    {
-        entity.Name = "Updated Name";
-    });
-}
-```
-
-## Best Practices
-
-### 1. Always Set Running State
-
-```csharp
-// GOOD - Set running state when creating entities
-engine.TransactionManager.ExecuteTransaction(() =>
-{
-    var entity = (MyEntityType)engine.CreateEntity("Name", EntityType.MyType);
-    entity.RunningState = State.Running;
-});
-
-// BAD - Entity will appear offline/red
-var entity = (MyEntityType)engine.CreateEntity("Name", EntityType.MyType);
-// Missing: entity.RunningState = State.Running;
-```
-
-### 2. Release Ownership for Shared Entities
-
-```csharp
-// GOOD - Release ownership if administrators should manage the entity
-engine.TransactionManager.ExecuteTransaction(() =>
-{
-    var userGroup = (UserGroup)engine.CreateEntity("Shared Group", EntityType.UserGroup);
-    userGroup.RunningState = State.Running;
-    userGroup.ReleaseOwnership();  // Allow Config Tool management
-});
-
-// BAD - Entity remains plugin-owned and cannot be managed from Config Tool
-var userGroup = (UserGroup)engine.CreateEntity("Shared Group", EntityType.UserGroup);
-userGroup.RunningState = State.Running;
-// Missing: userGroup.ReleaseOwnership();
-```
-
-### 3. Update Running State on Plugin State Changes
-
-```csharp
-// GOOD - Update running state when plugin health changes
-private void OnPluginHealthChanged(State newState)
-{
-    engine.TransactionManager.ExecuteTransaction(() =>
-    {
-        foreach (var entity in pluginOwnedEntities)
-        {
-            entity.RunningState = newState;
-        }
-    });
-}
-
-// BAD - Running state never updates, doesn't reflect actual state
-// No mechanism to update running state when plugin health changes
-```
-
-### 4. Handle Hierarchical Entities Properly
-
-```csharp
-// GOOD - Let SDK handle root area management automatically
-var area = (Area)engine.CreateEntity("My Plugin Area", EntityType.Area);
-area.RunningState = State.Running;
-// SDK automatically adds it to plugin root area
-
-// BAD - Don't try to manually manage plugin root area
-// The SDK handles this automatically
-```
-
-### 5. Document Ownership in Comments
-
-```csharp
-// GOOD - Document ownership intentions
-// Creates a shared user group that administrators can manage
-engine.TransactionManager.ExecuteTransaction(() =>
-{
-    var group = (UserGroup)engine.CreateEntity("Engineering", EntityType.UserGroup);
-    group.RunningState = State.Running;
-    group.ReleaseOwnership();  // Released for Config Tool management
-});
-
-// Creates a plugin-managed configuration entity
-engine.TransactionManager.ExecuteTransaction(() =>
-{
-    var config = (MyConfigEntity)engine.CreateEntity("Plugin Config", EntityType.MyType);
-    config.RunningState = State.Running;
-    // Ownership retained - plugin manages lifecycle
-});
-```
-
-## Summary
-
-Plugin entity ownership is a powerful mechanism that:
-
-✅ **Automatically tracks** which plugin created which entities  
-✅ **Prevents unauthorized modifications** to plugin-managed entities  
-✅ **Organizes hierarchical entities** in plugin root areas  
-✅ **Allows flexible ownership transfer** through `ReleaseOwnership()`  
-
-**Key Takeaways:**
-1. Entities created by plugins are automatically owned and synchronized
-2. Plugin must set `RunningState` to avoid entities appearing red/offline
-3. Plugin-owned entities can only be deleted by the owning plugin
-4. Use `ReleaseOwnership()` to transfer control to Config Tool
-5. Plugin root area automatically manages hierarchical entities
-6. Areas recursively release ownership of all children
-
-Understanding and properly managing entity ownership is essential for building robust and user-friendly Security Center plugins.
+- **[Plugin SDK Overview](Plugin-SDK-Overview)** - Plugin architecture
+- **[Plugin SDK Lifecycle](Plugin-SDK-Lifecycle)** - Entity creation during lifecycle events
+- **[Plugin SDK Threading](Plugin-SDK-Threading)** - Threading for entity operations
+- **[Plugin SDK State Management](Plugin-SDK-State-Management)** - Reporting plugin and entity health
+- **[SDK Transactions](SDK-Transactions)** - Transaction requirements for entity operations

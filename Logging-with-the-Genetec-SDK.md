@@ -1,21 +1,15 @@
-This guide describes how to set up and use the logger class in a Genetec Security Center SDK integration.
-The logger class allows developers to track events and execution details in their application, providing insights for debugging, performance monitoring, and error tracking.
-It also explains how to expose and use debug methods through the Diagnostic Console.
-
-## Overview
+# About SDK logging
 
 The Genetec SDK provides a flexible logging framework and an optional diagnostic interface.
 
-* **Basic logging** allows your application to write trace messages at configurable severity levels to destinations such as files, console, Event Viewer, SQL Server, and others. This is configured through `.gconfig` files and uses the `Logger` class at runtime.
+**Basic logging** allows your application to write trace messages at configurable severity levels to destinations such as files, console, Event Viewer, SQL Server, and others. This is configured through `.gconfig` files and uses the `Logger` class at runtime.
 
-* **DiagnosticServer** is an optional component you can initialize in your application. It hosts a web-based Diagnostic Console where you can view logs in real time and execute specially annotated application methods called *debug methods*. Debug methods are useful for interactive testing and diagnostics while the application is running.
+**DiagnosticServer** is an optional component you can initialize in your application. It hosts a web-based Diagnostic Console where you can view logs in real time and execute specially annotated application methods called *debug methods*. Debug methods are useful for interactive testing and diagnostics while the application is running.
 
 If you only need your application to generate logs, you can configure and use the logging facilities without enabling the `DiagnosticServer`.
 You only need to initialize the `DiagnosticServer` if you want to expose the Diagnostic Console and enable debug methods.
 
----
-
-## Basic Logging
+## Basic logging
 
 Basic logging in the SDK uses `.gconfig` files and `Logger` instances.
 This does not require the `DiagnosticServer`.
@@ -58,9 +52,256 @@ This does not require the `DiagnosticServer`.
 </logTarget>
 ```
 
+## Available log targets
+
+The SDK provides the following log targets:
+
+| Target | Type Name | Description |
+|--------|-----------|-------------|
+| Console | `Genetec.Diagnostics.Logging.Targets.ConsoleTarget, Genetec` | Outputs to console window |
+| Log File | `Genetec.Diagnostics.Logging.Targets.LogFileTarget, Genetec` | Writes to flat text files |
+| Event Log | `Genetec.Diagnostics.Logging.Targets.EventLogTarget, Genetec` | Writes to Windows Event Log |
+| SQL Server | `Genetec.Diagnostics.Logging.Targets.SqlServerLogTarget, Genetec` | Writes to SQL Server database |
+| XML | `Genetec.Diagnostics.Logging.Targets.XmlLogTarget, Genetec` | Writes to XML files (.gtrace) |
+| Debug | `Genetec.Diagnostics.Logging.Targets.DebugTarget, Genetec` | Outputs to debug window (Visual Studio) |
+| ETW | `Genetec.Diagnostics.Logging.Targets.EtwLogTarget, Genetec` | Event Tracing for Windows |
+| OTLP | `Genetec.Diagnostics.Logging.Targets.OtlpTarget, Genetec` | OpenTelemetry Protocol exporter |
+
+### ConsoleTarget
+
+Outputs log messages to the console window.
+
+**Settings:**
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `TraceExceptionStacks` | bool | `true` | Include full exception stack traces |
+| `IncludeThreadId` | bool | `true` | Include thread ID in output |
+
+**Example:**
+
+```xml
+<logTarget type="Genetec.Diagnostics.Logging.Targets.ConsoleTarget, Genetec">
+  <settings>
+    <add key="TraceExceptionStacks" value="true" />
+    <add key="IncludeThreadId" value="true" />
+  </settings>
+  <traces>
+    <add loggerName="MyCompany.*" severity="All" />
+  </traces>
+</logTarget>
+```
+
+### LogFileTarget
+
+Writes log messages to flat text files. Files are created in a `Logs` folder by default.
+
+**Settings:**
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `prefix` | string | (empty) | Prefix for log file names |
+| `logFolder` | string | `Logs` | Folder path for log files. Use `%EXE%` pattern for path relative to executable |
+| `deleteOlderThanNDays` | int | `14` | Delete log files older than this many days |
+| `logMaxLine` | int | (unlimited) | Maximum lines per file before creating a new file |
+| `maxDiskUsage` | string | (unlimited) | Maximum total disk usage (e.g., `500MB`, `1GB`) |
+| `minDiskSpace` | string | (none) | Minimum free disk space to maintain |
+| `maxFileSize` | string | (unlimited) | Maximum size per file (e.g., `100MB`) |
+| `zipFiles` | bool | `false` | Compress old log files |
+| `detailedHeader` | bool | `true` | Write detailed header at file start |
+| `format` | string | `Text` | Log format: `Text` or `Json` |
+| `reuseFiles` | bool | `true` | Reuse existing log files (vs. always create new) |
+| `prefixWithMachineName` | bool | `false` | Prefix file names with machine name |
+
+**Example:**
+
+```xml
+<logTarget type="Genetec.Diagnostics.Logging.Targets.LogFileTarget, Genetec">
+  <settings>
+    <add key="prefix" value="MyApp" />
+    <add key="logFolder" value="C:\Logs\MyApp" />
+    <add key="deleteOlderThanNDays" value="30" />
+    <add key="maxFileSize" value="50MB" />
+  </settings>
+  <traces>
+    <add loggerName="MyCompany.*" severity="All" />
+  </traces>
+</logTarget>
+```
+
+### EventLogTarget
+
+Writes log messages to the Windows Event Log.
+
+**Settings:**
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `EventViewerLoggerName` | string | (system default) | Custom event log source name |
+
+**Severity mapping:**
+- `Error`, `Fatal` → Windows Event Log Error
+- `Information`, `Performance`, `Debug` → Windows Event Log Information
+- `Warning` → Windows Event Log Warning
+
+**Example:**
+
+```xml
+<logTarget type="Genetec.Diagnostics.Logging.Targets.EventLogTarget, Genetec">
+  <settings>
+    <add key="EventViewerLoggerName" value="MyApplication" />
+  </settings>
+  <traces>
+    <add loggerName="MyCompany.*" severity="Error | Fatal" />
+  </traces>
+</logTarget>
+```
+
+### SqlServerLogTarget
+
+Writes log messages to a SQL Server database. Automatically creates the required `LogEntry` table.
+
+**Settings:**
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `Server` | string | (required) | SQL Server instance name |
+| `Database` | string | (required) | Database name |
+| `MaxLogEntries` | int | `10000` | Maximum entries to keep in database |
+| `CleanupTime` | TimeSpan | `00:00` | Time of day to run cleanup (e.g., `02:30` for 2:30 AM) |
+| `MaxNumberOfErrors` | int | `10` | Max connection errors before disabling target |
+| `MaxWorkItems` | int | `2000` | Max queued log entries |
+
+**Example:**
+
+```xml
+<logTarget type="Genetec.Diagnostics.Logging.Targets.SqlServerLogTarget, Genetec">
+  <settings>
+    <add key="Server" value="localhost\SQLEXPRESS" />
+    <add key="Database" value="ApplicationLogs" />
+    <add key="MaxLogEntries" value="50000" />
+    <add key="CleanupTime" value="03:00" />
+  </settings>
+  <traces>
+    <add loggerName="MyCompany.*" severity="Warning | Error | Fatal" />
+  </traces>
+</logTarget>
+```
+
+### XmlLogTarget
+
+Writes log messages to XML files with `.gtrace` extension.
+
+**Settings:**
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `prefix` | string | (empty) | Prefix for file names |
+| `logFolder` | string | `Logs` | Folder path for log files |
+| `maximumFileSizeInMegabytes` | int | `100` | Maximum file size in MB before rotation |
+| `totalMaximumFileSizeInMegabytes` | int | `1024` | Maximum total size of all log files |
+| `retentionPeriodInDays` | int | `-1` (disabled) | Delete files older than this many days |
+
+**Example:**
+
+```xml
+<logTarget type="Genetec.Diagnostics.Logging.Targets.XmlLogTarget, Genetec">
+  <settings>
+    <add key="prefix" value="MyApp" />
+    <add key="logFolder" value="C:\Logs\Traces" />
+    <add key="maximumFileSizeInMegabytes" value="50" />
+    <add key="retentionPeriodInDays" value="7" />
+  </settings>
+  <traces>
+    <add loggerName="MyCompany.*" severity="Full" />
+  </traces>
+</logTarget>
+```
+
+### DebugTarget
+
+Outputs log messages to the debug output window (visible in Visual Studio when debugging).
+
+**Settings:**
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `TraceWithoutDebugger` | bool | `false` | Output even when no debugger is attached |
+| `HideExceptionStack` | bool | `false` | Show only exception messages without stack traces |
+
+**Example:**
+
+```xml
+<logTarget type="Genetec.Diagnostics.Logging.Targets.DebugTarget, Genetec">
+  <settings>
+    <add key="TraceWithoutDebugger" value="false" />
+    <add key="HideExceptionStack" value="false" />
+  </settings>
+  <traces>
+    <add loggerName="MyCompany.*" severity="Full" />
+  </traces>
+</logTarget>
+```
+
+### EtwLogTarget
+
+Writes log messages using Event Tracing for Windows (ETW).
+
+**Settings:**
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `providerName` | string | (required) | ETW provider name |
+| `autoRegisterEventLog` | bool | `false` | Automatically register the event log provider |
+| `eventLogMaxSizeInMegabyte` | int | `100` | Maximum event log size in MB |
+
+**Example:**
+
+```xml
+<logTarget type="Genetec.Diagnostics.Logging.Targets.EtwLogTarget, Genetec">
+  <settings>
+    <add key="providerName" value="MyCompany-MyApp" />
+    <add key="autoRegisterEventLog" value="true" />
+    <add key="eventLogMaxSizeInMegabyte" value="200" />
+  </settings>
+  <traces>
+    <add loggerName="MyCompany.*" severity="All" />
+  </traces>
+</logTarget>
+```
+
+### OtlpTarget
+
+Exports log messages using the OpenTelemetry Protocol (OTLP). Requires an OTLP-compatible collector endpoint.
+
+**Settings:**
+
+This target uses the standard OpenTelemetry OTLP exporter configuration through environment variables:
+- `OTEL_EXPORTER_OTLP_ENDPOINT` - The OTLP collector endpoint
+- `OTEL_EXPORTER_OTLP_HEADERS` - Headers for authentication
+
+**Example:**
+
+```xml
+<logTarget type="Genetec.Diagnostics.Logging.Targets.OtlpTarget, Genetec">
+  <traces>
+    <add loggerName="MyCompany.*" severity="All" />
+  </traces>
+</logTarget>
+```
+
+## Common settings
+
+These settings are available on all log targets:
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `summarize` | int | (disabled) | Summarize repeated messages within this time window (milliseconds) |
+| `domainFilter` | string | (all) | Wildcard filter to enable target only for specific AppDomain names |
+
 ---
 
-### Traces Element
+## Traces element
 
 Each `<logTarget>` contains a `<traces>` element, which defines which loggers and severity levels this log target listens to.
 

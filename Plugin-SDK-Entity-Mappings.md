@@ -1,8 +1,6 @@
-# EntityMappings Property
+# About plugin entity mappings
 
-## Overview
-
-The `EntityMappings` property is a `List<EntityMapping>` collection found on Role entities in the Genetec SDK. It provides a mechanism to store custom configuration data or metadata associated with specific entities within the context of a particular role. 
+The `EntityMappings` property is a `List<EntityMapping>` collection on the Role entity that allows plugins to store custom configuration data or metadata associated with specific entities. This is a plugin-specific feature for maintaining private data relationships between your plugin role and other entities in Security Center.
 
 Think of EntityMappings as private custom fields that belong to your role. While Security Center's custom fields are system-wide and visible to all applications, EntityMappings allow your role to maintain its own private data associated with any entity. This data is only accessible through your role and won't interfere with other applications or system-wide configurations.
 
@@ -165,27 +163,6 @@ To remove an EntityMapping from a role:
 role.RemoveMapping(mapping);
 ```
 
-## Best Practices
-
-### Data Storage Format
-
-While the `XmlInfo` property can store any string data, consider using structured formats like JSON or XML for complex configuration data to ensure maintainability and parsing reliability.
-
-### Data Size Guidelines
-
-Keep the `XmlInfo` content small for optimal performance. The recommended maximum size is a few kilobytes per mapping.
-
-### Thread Safety
-
-EntityMappings collections are not thread-safe. When accessing or modifying EntityMappings from multiple threads, implement proper synchronization mechanisms such as locks or other thread-safe patterns.
-
-### Performance Considerations
-
-- EntityMappings are loaded as part of the role entity
-- Use `DownloadAllRelatedData = true` when querying roles if you need immediate access to EntityMappings
-- For roles with very large numbers of mappings (100,000+), query performance may be impacted depending on XmlInfo size
-- Consider caching frequently accessed mappings in memory for better performance
-
 ## Event Notifications
 
 When EntityMappings are modified, the system raises the following events:
@@ -198,4 +175,26 @@ These events allow applications to respond to changes in EntityMappings and upda
 
 ## Data Persistence
 
-Changes to EntityMappings are automatically persisted to the Security Center database as part of the role entity. No explicit save operation is required. The changes are committed when the role entity is updated through the normal SDK mechanisms.
+Changes to EntityMappings are automatically persisted to the Security Center database when you set the `EntityMappings` property or call `AddMapping()` or `RemoveMapping()`.
+
+For bulk operations, prefer using the `EntityMappings` property setter as shown in the performance considerations section above. This is a single operation regardless of how many mappings are in the list.
+
+If you must use `AddMapping()` or `RemoveMapping()` in a loop, wrap the operations in a transaction to batch them:
+
+```csharp
+engine.TransactionManager.ExecuteTransaction(() =>
+{
+    foreach (var mapping in mappingsToAdd)
+    {
+        role.AddMapping(mapping.LocalEntityId, mapping.XmlInfo);
+    }
+});
+```
+
+## Related Guides
+
+- **[Plugin SDK Overview](Plugin-SDK-Overview)** - Plugin architecture
+- **[Plugin SDK Configuration](Plugin-SDK-Configuration)** - Role-level configuration storage
+- **[Plugin SDK Entity Ownership](Plugin-SDK-Entity-Ownership)** - Plugin-owned entities
+- **[SDK Entity Guide](SDK-Entity-Guide)** - Working with entities
+- **[SDK Transactions](SDK-Transactions)** - Transaction requirements

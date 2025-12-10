@@ -7,7 +7,7 @@ Build integrations and automations with Security Center using C#.
 
 **Macro SDK:** [Macro Developer Guide](Macro-SDK-Developer-Guide) - Create server-side automation scripts in C#
 
-**Plugin SDK:** [Deploying Plugins](Deploying-Plugins-and-Workspace-Modules-in-Security-Center) • [Entity Ownership](Plugin-Entity-Ownership) • [Custom Privileges](Implementing-Custom-Privileges-using-the-SDK) • [Resolving Assemblies](Resolving-Non‐SDK-Assemblies-in-Plugins-and-Workspace-Modules) • [Referencing SDK Assemblies](Referencing-Security-Center-SDK-Assemblies) • [Role EntityMappings](Role-EntityMappings)
+**Plugin SDK:** [Overview](Plugin-SDK-Overview) • [Lifecycle](Plugin-SDK-Lifecycle) • [Threading](Plugin-SDK-Threading) • [Events](Plugin-SDK-Events) • [Queries](Plugin-SDK-Queries) • [Configuration](Plugin-SDK-Configuration) • [Restricted Configuration](Plugin-SDK-Restricted-Configuration) • [State Management](Plugin-SDK-State-Management) • [Request Manager](Plugin-SDK-Request-Manager) • [Database](Plugin-SDK-Database) • [Server Management](Plugin-SDK-Server-Management) • [Entity Ownership](Plugin-SDK-Entity-Ownership) • [Deploying Plugins](Deploying-Plugins-and-Workspace-Modules-in-Security-Center)
 
 ## Web SDK (HTTP API)
 Access Security Center features via HTTP - any language, any platform.

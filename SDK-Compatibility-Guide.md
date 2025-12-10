@@ -1,10 +1,8 @@
-## SDK Compatibility Guide
-
-### Introduction
+# About SDK compatibility
 
 Understanding backward compatibility is essential for developing, deploying, and maintaining reliable integrations with Genetec Security Center. This guide clarifies foundational concepts, explains how versioning and compatibility interact in practice, and sets expectations for developers creating either external applications or internal integrations with the SDK.
 
-### Compiled Version, Runtime Version, and Security Center Version
+## Compiled version, runtime version, and Security Center version
 
 There are three distinct versioning concepts that every developer must understand when working with the Security Center SDK.
 
@@ -14,7 +12,7 @@ The runtime version is the actual version of the SDK assemblies that are present
 
 The Security Center version is the installed version of the Security Center platform, which ultimately determines the available SDK runtime and the set of supported features.
 
-### Application Types and Deployment Scenarios
+## Application types and deployment scenarios
 
 Integrations using the Security Center SDK fall into two categories: external integrations and internal integrations. 
 
@@ -24,11 +22,11 @@ These require the Security Center SDK to be installed on the server running the 
 
 Internal integrations refer to plugins (custom Roles) and workspace modules (Security Desk and Config Tool) that are deployed directly onto the Security Center server. These run within the same process as Security Center itself, using the exact SDK assemblies bundled with the installed Security Center version. There is no requirement to install a separate SDK for these integrations. Instead, internal integrations simply load against the runtime SDK provided by the Security Center environment.
 
-### Backward Compatibility: Definition and Scope
+## Backward compatibility definition and scope
 
 In the context of the Security Center SDK, backward compatibility refers strictly to the ability of a Security Center server to accept client connections from external applications using earlier runtime SDK versions. This feature only applies to the scenario where an external application is connecting to Security Center as a client. It is not relevant to plugins or workspace modules. Security Center typically allows backward compatibility for up to three major SDK runtime versions prior to the current system version, but this feature must be explicitly enabled in the Security Center Admin Console. If backward compatibility is not enabled, only clients using the exact same SDK version as the server will be allowed to connect.
 
-### Practical Example: External Application
+### External application example
 
 Consider an external application that was compiled using SDK 5.8. The compatibility with a Security Center 5.13 server does not depend on the version used at compile time, but entirely on the SDK version available at runtime when the application is executed. 
 
@@ -38,11 +36,11 @@ A client using the 5.8 runtime SDK will be refused. If you update the applicatio
 
 As long as there are no breaking changes affecting the APIs used, the application will function correctly with Security Center 5.13. For external applications, it is always the runtime SDK version that determines compatibility, not the compile-time version.
 
-### Practical Example: Workspace Module or Backend Plugin
+### Workspace module or plugin example
 
 If a workspace module or plugin is compiled with version 5.8 and then deployed to a Security Center 5.13 system, it is loaded with the SDK assemblies provided by Security Center 5.13. As long as the APIs relied upon by the plugin or module remain present and unchanged in the newer SDK, the integration will run successfully. If there are breaking changes in the SDK, such as removed or modified methods or classes, the plugin or module may fail to load or produce runtime errors. This behavior is governed entirely by the .NET assembly binding model and is not subject to Security Center’s backward compatibility window, which applies only to external client connections.
 
-### Frequently Asked Questions (FAQ)
+## Common questions
 
 **Do I need to recompile my external application every time Security Center is upgraded?**  
 Not necessarily. If there are no breaking changes in the APIs your application uses and if the application is executed with a compatible runtime SDK version (within the backward compatibility window), it can continue to work. However, thorough testing after each Security Center upgrade is always recommended.
@@ -68,10 +66,11 @@ You can, as long as there are no breaking changes in the SDK APIs your code reli
 **Can I copy the SDK DLLs with my application or integration?**  
 No. Copying SDK DLLs with your application is not supported and may not work. You must install the official Security Center SDK on each target machine, use the provided environment variables and registry keys for resolution, and load the assemblies dynamically at runtime as described above.
 
-**What should I do after a Security Center upgrade to ensure my integrations still work?**  
+**What should I do after a Security Center upgrade to ensure my integrations still work?**
 Confirm the runtime SDK versions, review the Security Center release notes for breaking changes, test all integration features, and, for external applications, ensure backward compatibility is enabled if you are using a supported older runtime SDK.
 
-### Key Takeaways
+## Related Guides
 
-Backward compatibility in Security Center is a runtime feature for external SDK applications, allowing connection from clients up to three major versions behind, provided the feature is enabled in the Admin Console. Compatibility is determined by the runtime SDK version, not the version used at compile time. For plugins and workspace modules, there is no backward compatibility window. Your integration will work as long as there are no breaking changes in the SDK features your code uses. If a Security Center update introduces breaking changes to those features, your integration may stop working.
-Careful version management, verification of runtime environments, and thorough testing remain essential for reliable Security Center integrations.
+- **[Referencing SDK Assemblies](Referencing-Security-Center-SDK-Assemblies)** - Assembly resolution and runtime loading
+- **[SDK Certificates](SDK-Certificates-for-Security-Center-Integrations)** - Certificate requirements for SDK connections
+- **[Deploying Plugins](Deploying-Plugins-and-Workspace-Modules-in-Security-Center)** - Deploying internal integrations

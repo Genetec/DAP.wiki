@@ -1,8 +1,8 @@
-## What Are Entities?
+# About entities
 
 Entities are the fundamental building blocks in Security Center that represent all physical and logical objects. Every component in your system, from cameras and doors to users and access rules, is represented as an entity.
 
-### Entity Base Class Architecture
+## Entity base class architecture
 
 All entities in the SDK inherit from the abstract `Entity` base class, creating a unified object model:
 
@@ -11,7 +11,7 @@ All entities in the SDK inherit from the abstract `Entity` base class, creating 
 public abstract class Entity
 {
     public Guid Guid { get; }
-    public int LogicalID { get; }
+    public int? LogicalId { get; set; }
     public string Name { get; set; }
     public string Description { get; set; }
     public DateTime CreatedOn { get; }
@@ -26,7 +26,7 @@ public class Door : Entity { /* Door-specific properties */ }
 public class AccessRule : Entity { /* AccessRule-specific properties */ }
 ```
 
-### Working with Entity Inheritance
+## Working with entity inheritance
 
 Since all entities inherit from the base `Entity` class, you can work with them polymorphically:
 
@@ -55,18 +55,18 @@ Cardholder cardholder = (Cardholder)engine.GetEntity(cardholderGuid);
 Cardholder cardholder = engine.GetEntity<Cardholder>(cardholderGuid);
 ```
 
-### Common Entity Properties
+## Common entity properties
 
 All entities share common properties inherited from the base `Entity` class:
 
 - **Name**: User-friendly display name (not unique - multiple entities can have the same name)
 - **Description**: Optional detailed description
 - **GUID**: Globally unique identifier (explained below)
-- **LogicalID**: System-specific numeric identifier (explained below)
+- **LogicalId**: System-specific numeric identifier (explained below)
 - **CreatedOn**: When the entity was created
 - **EntityType**: Enumeration indicating the specific entity type
 
-### Key Characteristics
+## Key characteristics
 
 **Unified Architecture**: All entities share common properties and behaviors through inheritance, providing consistency across different types of objects.
 
@@ -145,19 +145,19 @@ The Logical ID is a unique identifier that you can assign to entities to help re
 Camera camera = engine.GetEntity<Camera>(cameraGuid);
 Door door = engine.GetEntity<Door>(doorGuid);
 
-Console.WriteLine($"Camera Logical ID: {camera.LogicalID?.ToString() ?? "Not assigned"}");
-Console.WriteLine($"Door Logical ID: {door.LogicalID?.ToString() ?? "Not assigned"}");
+Console.WriteLine($"Camera Logical ID: {camera.LogicalId?.ToString() ?? "Not assigned"}");
+Console.WriteLine($"Door Logical ID: {door.LogicalId?.ToString() ?? "Not assigned"}");
 
 // Logical IDs are type-specific within the same system
-if (camera.LogicalID.HasValue)
+if (camera.LogicalId.HasValue)
 {
-    Camera cameraByLogicalId = engine.GetEntity(EntityType.Camera, camera.LogicalID.Value);
+    Camera cameraByLogicalId = engine.GetEntity(EntityType.Camera, camera.LogicalId.Value);
 }
 
 // Use Logical ID for human-friendly references when available
-if (camera.LogicalID.HasValue)
+if (camera.LogicalId.HasValue)
 {
-    Console.WriteLine($"Processing Camera #{camera.LogicalID}: {camera.Name}");
+    Console.WriteLine($"Processing Camera #{camera.LogicalId}: {camera.Name}");
 }
 else
 {
@@ -168,9 +168,9 @@ var accessRule = engine.GetEntity<AccessRule>(accessRuleGuid);
 accessRule.Doors.Add(doorGuid); // Use GUID for relationships
 
 // Logical ID for user display when available
-if (door.LogicalID.HasValue)
+if (door.LogicalId.HasValue)
 {
-    Console.WriteLine($"Door #{door.LogicalID} - {door.Name}"); // User-friendly display
+    Console.WriteLine($"Door #{door.LogicalId} - {door.Name}"); // User-friendly display
 }
 ```
 
@@ -255,10 +255,10 @@ The `EntityConfigurationQuery` class is use for querying entities:
 | `MaximumResultCount` | `int` | Limit total number of results |
 | `Page` | `int` | Page number for pagination (starts at 1) |
 | `PageSize` | `int` | Number of results per page |
-| `GuidsOnly` | `bool` | Return only GUIDs without loading entities |
-| `DownloadAllRelatedData` | `bool` | Load related entities and properties |
+| `GuidsOnly` | `bool` | Return only GUIDs without loading entity data |
+| `DownloadAllRelatedData` | `bool` | Download all related data for returned entities (may include non-matching entities in results) |
 | `DownloadCustomFields` | `bool` | Include custom field data |
-| `StrictResults` | `bool` | Enforce strict result matching |
+| `StrictResults` | `bool` | When `true`, results contain only entities matching the query criteria (use with `DownloadAllRelatedData`) |
 
 ```csharp
 async IAsyncEnumerable<Camera> QueryCameras()
@@ -657,14 +657,24 @@ Once you have entity GUIDs (from queries or other sources), you can retrieve the
 // Get entity by GUID - returns base Entity type
 Entity entity = engine.GetEntity(entityGuid);
 
-// Get entity by GUID with generic type. returns specific type
+// Get entity by GUID with query parameter - control server querying
+Entity entity = engine.GetEntity(entityGuid, query: true);
+
+// Get entity by GUID with generic type - returns specific type
 Camera camera = engine.GetEntity<Camera>(cameraGuid);
 Cardholder cardholder = engine.GetEntity<Cardholder>(cardholderGuid);
 
-// Get entity by EntityType and LogicalID
+// Get entity by GUID with generic type and query parameter
+Camera camera = engine.GetEntity<Camera>(cameraGuid, query: true);
+
+// Get entity by EntityType and LogicalId
 Camera entity = (Camera)engine.GetEntity(EntityType.Camera, logicalId);
 Camera camera = engine.GetEntity<Camera>(EntityType.Camera, logicalId);
 ```
+
+The `query` parameter determines whether to query the server if the entity is not present in the local cache:
+- `true`: Query the server if the entity is not in cache (default behavior when parameter is omitted)
+- `false`: Only return the entity if it's already in the local cache
 
 ### Usage Examples
 
@@ -676,11 +686,11 @@ if (camera != null)
     Console.WriteLine($"Camera: {camera.Name}");
 }
 
-// Using LogicalID (when available)
-if (camera.LogicalID.HasValue)
+// Using LogicalId (when available)
+if (camera.LogicalId.HasValue)
 {
-    // Retrieve same camera using LogicalID
-    Camera sameCamera = engine.GetEntity<Camera>(EntityType.Camera, camera.LogicalID.Value);
+    // Retrieve same camera using LogicalId
+    Camera sameCamera = engine.GetEntity<Camera>(EntityType.Camera, camera.LogicalId.Value);
 }
 ```
 
@@ -698,10 +708,22 @@ var cardholder = (Cardholder)engine.CreateEntity("John Doe", EntityType.Cardhold
 var camera = (Camera)engine.CreateEntity("Lobby Camera", EntityType.Camera);
 var area = (Area)engine.CreateEntity("Building A", EntityType.Area);
 
-// Create with parent relationship
+// Create with parent relationship (applicable to Device, AccessPoint, and IntrusionArea)
 var parentArea = engine.GetEntity<Area>(parentAreaGuid);
 var childArea = (Area)engine.CreateEntity("Floor 1", EntityType.Area, parentArea.Guid);
+
+// Create with parent and pre-specified GUID
+var predefinedGuid = Guid.NewGuid();
+var device = (Device)engine.CreateEntity("Custom Device", EntityType.Device, parentGuid, predefinedGuid);
 ```
+
+The `CreateEntity` method has three overloads:
+- `CreateEntity(name, entityType)`: Creates an entity with an auto-generated GUID
+- `CreateEntity(name, entityType, parent)`: Creates an entity with a parent relationship
+- `CreateEntity(name, entityType, parent, entityGuid)`: Creates an entity with a pre-specified GUID
+
+> [!NOTE]
+> The parent parameter is applicable to Device, AccessPoint, and IntrusionArea entity types. To place other entity types under an Area, create the entity first and then use the Area's Add methods.
 
 ### CreateAccessRule Method
 

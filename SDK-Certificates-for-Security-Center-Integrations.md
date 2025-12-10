@@ -1,4 +1,4 @@
-## Overview
+# About SDK certificates
 
 An **SDK certificate** is a file with the `.cert` extension issued by Genetec. It is required for any SDK-based integration to connect to a Security Center Directory. The certificate ensures that only authorized and properly licensed integrations can establish a connection.
 
@@ -117,106 +117,9 @@ In **Security Desk**:
 
 This allows you to verify which SDK integrations are currently connected and consuming one of the licensed connections.
 
-## Best Practices
+## Using SDK certificates with workspace integrations
 
-* Place the certificate in the correct `Certificates` folder and follow the exact naming convention
-* Do not modify the `.cert` file. Any changes invalidate the certificate
-* Avoid hardcoding the ApplicationId in your application code. Use the `.cert` file instead for better maintainability
-* Make sure the correct part number is included in the Security Center license before deploying the integration
-* Monitor the number of concurrent connections to stay within the licensed limit
-
-## FAQ
-
-**Q: Do SDK certificates expire?**
-No. SDK certificates have no expiration date and do not need to be renewed.
-
-**Q: Are SDK certificates tied to a specific Security Center version?**
-No. SDK certificates are version-independent and can be used with any supported version of Security Center.
-
-**Q: Can I reuse the same SDK certificate for different applications?**
-No. Each certificate is issued for a specific integration and cannot be reused for a different application.
-
-**Q: Is it okay to hardcode the ApplicationId into my application?**
-This is not recommended. While the ApplicationId is not sensitive, hardcoding it makes the application harder to maintain if the certificate changes. Use the `.cert` file instead.
-
-**Q: How can I tell how many SDK connections my license allows?**
-Go to **About > Certificates** in Security Desk or Config Tool. Look for the SDK-related part number and check the allowed connections.
-
-**Q: How can I see which SDK clients are connected?**
-Go to **System Status > Applications** in Security Desk. SDK connections appear in the list as **SDK**.
-
-**Q: What happens if I run multiple instances of my SDK client on the same machine?**
-Each running instance of your SDK client consumes one connection from the concurrent connection pool defined by your license part number. If you exceed the number of licensed connections, additional instances will fail to connect and you may see the error:
-*CertificateRegistrationError: The specified client certificate registration exceeded the limit allowed by your Security Center license.*
-
-**Q: How do I know what part number corresponds to my certificate?**
-The part number associated with your certificate is communicated to you by Genetec when the certificate is issued. This part number must be added to the Security Center license by the administrator. You can verify it in Security Desk or Config Tool under **About > Certificates**, where it will show the SDK-related part number and the number of allowed connections.
-
-**Q: How can I programmatically check how many connections I am using and what the limit is?**
-The SDK does not expose APIs to directly query license limits or usage. To monitor active connections, use Security Desk’s **System Status > Applications** task. Licensed connection limits can also be viewed in **About > Certificates**. For automated monitoring, you can develop a Security Center plugin to query this information through the Directory API.
-
-**Q: Can I have more than one certificate in the Certificates folder for different applications?**
-Yes. The `Certificates` folder may contain multiple `.cert` files as long as each one matches the name of its corresponding `.exe` file. For example:
-
-* `MyApp.exe` with `Certificates/MyApp.exe.cert`
-* `OtherApp.exe` with `Certificates/OtherApp.exe.cert`
-  Each application loads the certificate with its own name and uses it to establish its connections.
-
-## Troubleshooting Checklist
-
-* Ensure the `.cert` file is placed in a `Certificates` folder next to your `.exe`
-* Verify the `.cert` file has the same name as your `.exe` with `.cert` appended
-* Confirm the `.cert` file content is valid XML and has not been modified
-* Make sure the correct part number for your ApplicationId is present in the Security Center license
-* Check that the number of concurrent SDK connections does not exceed the licensed limit
-* Use the System Status and About screens in Security Desk to diagnose active connections and license information
-* Review any `CertificateRegistrationError` messages and refer to the Common Errors section above
-* Subscribe to the `LogonFailed` event in your code to capture error messages and codes for troubleshooting
-
----
-
-## Using SDK Certificates with Plugins and Workspace Integrations
-
-### Plugin Roles
-
-SDK certificates are required for **all plugin roles**.  
-The certificate file must be named after the **fully qualified class name** of the plugin, followed by `.cert`.  
-It must be placed in a folder named `Certificates` alongside the plugin DLL.
-
-#### Example
-
-Given the plugin class:
-
-```csharp
-namespace Genetec.Dap.CodeSamples
-{
-    [PluginProperty(typeof(MyPluginDescriptor))]
-    public class MyPlugin : Plugin
-    {
-    }
-}
-```
-
-The required certificate file must be named:
-
-```
-Genetec.Dap.CodeSamples.MyPlugin.cert
-```
-
-And located at:
-
-```
-/Certificates/Genetec.Dap.CodeSamples.MyPlugin.cert
-```
-
-This naming is required for the Plugin SDK to locate and validate the certificate.
-
-> **Note:** In plugin roles, you cannot set the ApplicationId programmatically.  
-> The certificate filename must follow the naming convention and be placed in the `Certificates` folder.
-
----
-
-### Workspace SDK Integrations
+### Workspace SDK Components
 
 Workspace SDK integrations may include multiple components. Some of these components require a certificate, while others do not.
 
@@ -254,9 +157,7 @@ Must be located at:
 > **Note:** In Workspace integrations, you cannot set the certificate using `Engine.ClientCertificate`.
 > Each required component must have its `.cert` file named and placed correctly.
 
----
-
-### Visibility of Certificate Usage
+### Visibility of certificate usage
 
 SDK certificate usage behaves differently depending on the integration type.
 
@@ -266,12 +167,6 @@ SDK certificate usage behaves differently depending on the integration type.
   Only the hosting client application (such as Security Desk or Config Tool) appears in the list.  
   There is no UI that displays which specific Workspace components are actively consuming SDK certificate connections.  
   Workspace usage is tracked **per component**, not per `.exe`. A single user session may activate multiple components, each consuming a separate connection.
-
-- **Plugin Roles**  
-  Plugin roles also consume one connection per instance, but these are **not listed** under the **Applications** section.  
-  Instead, you can view plugin roles under **System Status > Roles** in Config Tool.  
-  Each plugin role that is online and initialized represents an active SDK certificate connection.  
-  Even if multiple plugin roles use the same ApplicationId, each role instance still counts as one connection from the license.
 
 ### Certificate Requirements by Component Type
 
@@ -289,23 +184,16 @@ SDK certificate usage behaves differently depending on the integration type.
 | `Genetec.Sdk.Workspace.Services.IService`                                     | No                   |
 | `Genetec.Sdk.Workspace.Monitors.Notifications.Notification`                   | No                   |
 
----
-
-## FAQ
-
-**Q: Does a Workspace component or plugin consume a connection even if it is not in use?**  
-No. A connection is only counted when the component or plugin is activated. For Workspace components, this occurs when the user opens the task, page, or control. For plugin roles, this happens at activation time. Once deactivated, the connection is released.
-
-**Q: Can multiple plugins or Workspace components use the same certificate?**  
-Yes. You may reuse the same certificate content across multiple components or plugins by copying the file and renaming it. However, each class that requires a certificate must have a separate `.cert` file named after its fully qualified class name.
-
-**Q: Can a plugin and a Workspace component share the same ApplicationId?**  
-Yes. The ApplicationId can be reused across multiple `.cert` files. However, each active plugin or Workspace component will still count as a separate connection against the Security Center license, even if the ApplicationId is the same.
-
-## Obtaining a Certificate
+## Obtaining a certificate
 
 To obtain an SDK certificate, you must be enrolled in the **Genetec Development Acceleration Program (DAP)**.
-As part of the DAP process, you will specify your company and integration details. Genetec will issue a `.cert` file and indicate which part number must be included in the customer’s Security Center license.
+As part of the DAP process, you will specify your company and integration details. Genetec will issue a `.cert` file and indicate which part number must be included in the customer's Security Center license.
 
 More information on the DAP can be found here:
 [https://www.genetec.com/partners/sdk-dap](https://www.genetec.com/partners/sdk-dap)
+
+## Related Guides
+
+- **[SDK Entity Guide](SDK-Entity-Guide)** - Working with Security Center entities
+- **[Logging with the Genetec SDK](Logging-with-the-Genetec-SDK)** - Diagnosing connection issues
+- **[Plugin SDK Certificates](Plugin-SDK-Certificates)** - Certificate requirements for plugin roles
