@@ -238,16 +238,13 @@ All lifecycle methods run on the plugin's dedicated engine thread. The Engine is
 - Use `Engine.QueueUpdate()` to marshal work from external threads to the engine thread
 
 ```csharp
-// External thread callback - queue work to engine thread
-private void OnHardwareEvent(HardwareEventData data)
+// Timer callback runs on a ThreadPool thread - queue work to engine thread
+private void OnTimerElapsed(object sender, ElapsedEventArgs e)
 {
     Engine.QueueUpdate(() =>
     {
-        Engine.TransactionManager.ExecuteTransaction(() =>
-        {
-            var device = Engine.GetEntity<CustomEntity>(data.DeviceId);
-            device.RunningState = data.State;
-        });
+        var entity = Engine.GetEntity<CustomEntity>(m_entityGuid);
+        entity.RunningState = State.Running;
     });
 }
 ```

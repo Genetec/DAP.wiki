@@ -215,7 +215,7 @@ protected override void Dispose(bool disposing)
 
 ## Threading Considerations
 
-Event handlers are called on the engine thread, which is safe for Engine operations:
+Event handlers are called on the engine thread, making it safe to perform Engine operations directly:
 
 ```csharp
 private void OnEventReceived(object sender, EventReceivedEventArgs e)
@@ -223,11 +223,7 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
     // Safe to access Engine directly - we're on the engine thread
     var entity = Engine.GetEntity(e.SourceGuid);
 
-    // Safe to modify entities
-    Engine.TransactionManager.ExecuteTransaction(() =>
-    {
-        entity.CustomFields["LastEventTime"] = DateTime.UtcNow;
-    });
+    Logger.TraceDebug($"Event {e.EventType} from {entity.Name}");
 }
 ```
 
