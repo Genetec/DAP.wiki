@@ -24,7 +24,6 @@ External threads must queue work to engine thread
 **GetEntity and I/O:**
 - `GetEntity(guid)` or `GetEntity(guid, query: true)` - May query the server if entity is not cached (I/O operation)
 - `GetEntity(guid, query: false)` - Returns only from cache, no I/O, returns null if not cached
-- Use `query: false` when you need guaranteed non-blocking behavior on the engine thread
 
 ## The Engine Thread
 
