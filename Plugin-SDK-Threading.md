@@ -16,7 +16,6 @@ External threads must queue work to engine thread
 
 **Key principles:**
 - Write operations (create, update, delete entities) must run on the engine thread
-- Calling write operations from other threads causes undefined behavior
 - Entity cache reads are thread-safe but have I/O considerations (see below)
 - Queries (ReportManager) are I/O bound and should run on background threads, not the engine thread
 - Lifecycle methods (OnPluginLoaded, OnQueryReceived, etc.) run on the engine thread
