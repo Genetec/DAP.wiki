@@ -19,7 +19,8 @@ The Media Gateway requires a valid Security Center license with the **"Number of
 
 ### **Deployment**
 
-* **Single Role Instance:** Only one Media Gateway Role instance is permitted per Security Center system.
+* **Multiple Role Instances (Security Center 5.10+):**
+Starting with Security Center 5.10, it is possible to create more than one Media Gateway Role within the same system, including on the same server. Each Media Gateway Role must be configured to use unique ports or application paths to avoid conflicts. This allows for flexible deployment scenarios, such as segregating access for different network segments or use cases.
 * **Multi-Server Support:** The Role can be assigned to multiple servers for load balancing and redundancy.
 * **Default Port:** The default RTSP port is **654** (different from the standard Media Router port 554). This can be configured in the Config Tool.
 
