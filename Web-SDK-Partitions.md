@@ -523,7 +523,7 @@ if len(partitions) > 1:
 
 ## System Partitions
 
-Security Center automatically creates two special partitions (see [Well-Known Entity GUIDs](Web-SDK-Reference#well-known-entity-guids) for complete list):
+Security Center automatically creates two special partitions (see [Well-Known Entity GUIDs](web-sdk-reference#well-known-entity-guids) for complete list):
 
 ### Root Partition
 
@@ -599,7 +599,7 @@ The system partition contains essential system entities and cannot be modified.
 
 ## See Also
 
-- [Getting Started](Web-SDK-Getting-Started) - Session management and authentication
-- [Entity Operations](Web-SDK-Entity-Operations) - Creating and managing entities
-- [Referencing Entities](Web-SDK-Referencing-Entities) - Entity discovery and querying
-- [Performance Guide](Web-SDK-Performance-Guide) - Session keep-alive and optimization
+- [Getting Started](web-sdk-getting-started) - Session management and authentication
+- [Entity Operations](web-sdk-entity-operations) - Creating and managing entities
+- [Referencing Entities](web-sdk-referencing-entities) - Entity discovery and querying
+- [Performance Guide](web-sdk-performance-guide) - Session keep-alive and optimization

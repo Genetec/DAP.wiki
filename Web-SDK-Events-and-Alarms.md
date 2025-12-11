@@ -799,7 +799,7 @@ POST /events/RaiseEvent/CameraMotion/LogicalID(Camera,5)
 
 ## EventType Reference
 
-For a complete list of all available system events with their IDs and descriptions, see the [EventType Enumeration](Web-SDK-Reference#eventtype-enumeration) in the Web SDK Reference.
+For a complete list of all available system events with their IDs and descriptions, see the [EventType Enumeration](web-sdk-reference#eventtype-enumeration) in the Web SDK Reference.
 
 ## Discovering Entity Events
 

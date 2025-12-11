@@ -308,8 +308,8 @@ for (int i = 0; i < allResults.Count; i += ChunkSize)
 
 ## Related Guides
 
-- **[Plugin SDK Overview](Plugin-SDK-Overview)** - Plugin architecture
-- **[Plugin SDK Threading](Plugin-SDK-Threading)** - Threading considerations for query handlers
-- **[Plugin SDK Lifecycle](Plugin-SDK-Lifecycle)** - When queries are processed
-- **[SDK Transactions](SDK-Transactions)** - Entity operations in query processing
-- **[Logging](Logging-with-the-Genetec-SDK)** - Query logging
+- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
+- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading considerations for query handlers
+- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - When queries are processed
+- **[SDK Transactions](platform-sdk-transactions)** - Entity operations in query processing
+- **[Logging](platform-sdk-logging)** - Query logging

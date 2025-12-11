@@ -34,16 +34,16 @@ Before building plugins, you should be familiar with:
 Plugins are built **on top of** the Platform SDK. The Plugin SDK provides the hosting infrastructure and lifecycle management, but all entity operations, queries, events, and transactions use the Platform SDK through the `Engine` property.
 
 **Essential Platform SDK guides:**
-- **[Entity Guide](SDK-Entity-Guide)** - Core entity model and operations
-- **[Entity Cache Guide](SDK-Engine-Entity-Cache-Guide)** - Understanding the Engine cache
-- **[SDK Transactions](SDK-Transactions)** - Batching entity operations
+- **[Entity Guide](platform-sdk-entities)** - Core entity model and operations
+- **[Entity Cache Guide](platform-sdk-entity-cache)** - Understanding the Engine cache
+- **[SDK Transactions](platform-sdk-transactions)** - Batching entity operations
 
 **All Platform SDK concepts apply to plugins** - entities, transactions, queries, events, and caching all work the same way through the `Engine` property.
 
 ### Certificates and Licensing
 Plugins require an SDK certificate to authenticate with Security Center. See:
-- **[Plugin SDK Certificates](Plugin-SDK-Certificates)** - Certificate requirements for plugin roles
-- **[SDK Certificates for Integrations](SDK-Certificates-for-Security-Center-Integrations)** - General certificate and licensing information
+- **[Plugin SDK Certificates](plugin-sdk-certificates)** - Certificate requirements for plugin roles
+- **[SDK Certificates for Integrations](platform-sdk-certificates)** - General certificate and licensing information
 
 ### Development Requirements
 - **Security Center SDK** installed
@@ -115,7 +115,7 @@ A plugin consists of three essential parts:
 - Must be named `{Namespace}.{ClassName}.cert` (e.g., `Genetec.Dap.MyPlugin.cert`)
 - Placed in a `Certificates` folder next to the plugin DLL
 - Contains ApplicationId that validates against license
-- See [Plugin SDK Certificates](Plugin-SDK-Certificates) for details
+- See [Plugin SDK Certificates](plugin-sdk-certificates) for details
 
 ## Understanding Plugin GUIDs and Role Instances
 
@@ -284,18 +284,18 @@ For all entity operations, queries, events, and transactions, refer to the Platf
 Plugins can implement various capabilities by overriding methods and implementing interfaces:
 
 ### Core Capabilities
-- **[Lifecycle Management](Plugin-SDK-Lifecycle)** - Initialize, start, and clean up resources
-- **[Query Processing](Plugin-SDK-Queries)** - Respond to report queries from clients
-- **[Event Handling](Platform-SDK-Events-and-Actions)** - Subscribe to and process system events
-- **Entity Management** - Create and manage entities (see [Plugin SDK Entity Ownership](Plugin-SDK-Entity-Ownership))
+- **[Lifecycle Management](plugin-sdk-lifecycle)** - Initialize, start, and clean up resources
+- **[Query Processing](plugin-sdk-queries)** - Respond to report queries from clients
+- **[Event Handling](platform-sdk-events-and-actions)** - Subscribe to and process system events
+- **Entity Management** - Create and manage entities (see [Plugin SDK Entity Ownership](plugin-sdk-entity-ownership))
 
 ### Optional Capabilities
-- **[Database Integration](Plugin-SDK-Database)** - Persistent storage with SQL Server
-- **[Configuration Management](Plugin-SDK-Configuration)** - Store and manage plugin settings
-- **[Restricted Configuration](Plugin-SDK-Restricted-Configuration)** - Secure credential storage and admin-only configuration
-- **[State Reporting](Plugin-SDK-State-Management)** - Report health and diagnostics
-- **[Request Handling](Plugin-SDK-Request-Manager)** - Handle custom client requests
-- **[Server Management](Plugin-SDK-Server-Management)** - Control high availability and failover
+- **[Database Integration](plugin-sdk-database)** - Persistent storage with SQL Server
+- **[Configuration Management](plugin-sdk-configuration)** - Store and manage plugin settings
+- **[Restricted Configuration](plugin-sdk-restricted-configuration)** - Secure credential storage and admin-only configuration
+- **[State Reporting](plugin-sdk-state-management)** - Report health and diagnostics
+- **[Request Handling](plugin-sdk-request-manager)** - Handle custom client requests
+- **[Server Management](plugin-sdk-server-management)** - Control high availability and failover
 
 Each capability is covered in detail in its dedicated guide.
 
@@ -310,31 +310,31 @@ Each capability is covered in detail in its dedicated guide.
 7. **Handle Queries/Events** - Implement business logic
 8. **Deploy to Production** - Register on production servers with production certificate
 
-See [Deploying Plugins](Deploying-Plugins-and-Workspace-Modules-in-Security-Center) for deployment details.
+See [Deploying Plugins](plugin-sdk-deployment) for deployment details.
 
 ## Related Guides
 
 ### Plugin SDK Guides
-- **[Plugin SDK Lifecycle](Plugin-SDK-Lifecycle)** - Initialization and disposal
-- **[Plugin SDK Threading](Plugin-SDK-Threading)** - Threading model, QueueUpdate, async patterns
-- **[Plugin SDK Events](Plugin-SDK-Events)** - Event subscription and handling
-- **[Plugin SDK Queries](Plugin-SDK-Queries)** - Query processing model
-- **[Plugin SDK Database](Plugin-SDK-Database)** - Database integration
-- **[Plugin SDK Configuration](Plugin-SDK-Configuration)** - Configuration management
-- **[Plugin SDK Restricted Configuration](Plugin-SDK-Restricted-Configuration)** - Secure credentials and admin config
-- **[Plugin SDK State Management](Plugin-SDK-State-Management)** - State reporting and diagnostics
-- **[Plugin SDK Request Manager](Plugin-SDK-Request-Manager)** - Request/response communication
-- **[Plugin SDK Server Management](Plugin-SDK-Server-Management)** - High availability and failover
-- **[Plugin SDK Entity Ownership](Plugin-SDK-Entity-Ownership)** - Entity ownership and management
-- **[Deploying Plugins](Deploying-Plugins-and-Workspace-Modules-in-Security-Center)** - Registration and deployment
+- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Initialization and disposal
+- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading model, QueueUpdate, async patterns
+- **[Plugin SDK Events](plugin-sdk-events)** - Event subscription and handling
+- **[Plugin SDK Queries](plugin-sdk-queries)** - Query processing model
+- **[Plugin SDK Database](plugin-sdk-database)** - Database integration
+- **[Plugin SDK Configuration](plugin-sdk-configuration)** - Configuration management
+- **[Plugin SDK Restricted Configuration](plugin-sdk-restricted-configuration)** - Secure credentials and admin config
+- **[Plugin SDK State Management](plugin-sdk-state-management)** - State reporting and diagnostics
+- **[Plugin SDK Request Manager](plugin-sdk-request-manager)** - Request/response communication
+- **[Plugin SDK Server Management](plugin-sdk-server-management)** - High availability and failover
+- **[Plugin SDK Entity Ownership](plugin-sdk-entity-ownership)** - Entity ownership and management
+- **[Deploying Plugins](plugin-sdk-deployment)** - Registration and deployment
 
 ### Platform SDK Guides
-- **[Entity Guide](SDK-Entity-Guide)** - Working with entities
-- **[Entity Cache Guide](SDK-Engine-Entity-Cache-Guide)** - Cache management
-- **[SDK Transactions](SDK-Transactions)** - Transaction patterns
-- **[Logging](Logging-with-the-Genetec-SDK)** - Diagnostics and logging
+- **[Entity Guide](platform-sdk-entities)** - Working with entities
+- **[Entity Cache Guide](platform-sdk-entity-cache)** - Cache management
+- **[SDK Transactions](platform-sdk-transactions)** - Transaction patterns
+- **[Logging](platform-sdk-logging)** - Diagnostics and logging
 
 ### Additional Resources
-- **[Plugin SDK Entity Mappings](Plugin-SDK-Entity-Mappings)** - External system integration
-- **[Custom Privileges](Implementing-Custom-Privileges-using-the-SDK)** - Access control
-- **[Resolving Non-SDK Assemblies](Resolving-Non‐SDK-Assemblies-in-Plugins-and-Workspace-Modules)** - Dependencies
+- **[Plugin SDK Entity Mappings](plugin-sdk-entity-mappings)** - External system integration
+- **[Custom Privileges](plugin-sdk-custom-privileges)** - Access control
+- **[Resolving Non-SDK Assemblies](plugin-sdk-assembly-resolution)** - Dependencies

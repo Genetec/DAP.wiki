@@ -137,7 +137,7 @@ PUT /incident?q=Title=Access Denied Event,Event=10,Source={door-guid},EventEntit
 - `EventEntities` - Collection of entities involved in the event
 - `Source` - Entity that raised the event
 
-**Note:** Event values must be numeric. See [Events and Alarms Guide](Web-SDK-Events-and-Alarms.md#event-reference-table) for EventType values.
+**Note:** Event values must be numeric. See [Events and Alarms Guide](web-sdk-events-and-alarms#event-reference-table) for EventType values.
 
 ## Reading Incidents
 
@@ -349,7 +349,7 @@ PUT /incident?q=Title=Access Violation,Event=11,Source={door-guid},EventEntities
 - 3 = AlarmTriggered
 - 4 = AlarmAcknowledged
 
-See [Events and Alarms Guide](Web-SDK-Events-and-Alarms.md#event-reference-table) for complete list.
+See [Events and Alarms Guide](web-sdk-events-and-alarms#event-reference-table) for complete list.
 
 ### Complete Alarm-to-Incident Workflow
 
@@ -558,7 +558,7 @@ SetAttachedData(metadata,{{department,Security},{shift,Night},{severity,High}})
 
 ## Incident Category Management
 
-Incident categories must exist in the system before they can be assigned to incidents. Category management is performed through the **SystemConfiguration entity** (see [Well-Known Entity GUIDs](Web-SDK-Reference#well-known-entity-guids)), not the `/incident` endpoint.
+Incident categories must exist in the system before they can be assigned to incidents. Category management is performed through the **SystemConfiguration entity** (see [Well-Known Entity GUIDs](web-sdk-reference#well-known-entity-guids)), not the `/incident` endpoint.
 
 **SystemConfiguration GUID:** `00000000-0000-0000-0000-000000000007`
 
@@ -1032,9 +1032,9 @@ For complete incident operation examples and integration patterns, see the [Post
 
 ## Additional Resources
 
-- **[Getting Started Guide](Web-SDK-Getting-Started.md)** - Authentication and session basics
-- **[Entity Operations Guide](Web-SDK-Entity-Operations.md)** - Understanding q= syntax and data types
-- **[Events and Alarms Guide](Web-SDK-Events-and-Alarms.md)** - Event monitoring and alarm operations
-- **[Actions Guide](Web-SDK-Actions.md)** - Action endpoint for operational commands
-- **[Entity Reference](Web-SDK-Entity-Reference.md)** - Data types and formats
+- **[Getting Started Guide](web-sdk-getting-started)** - Authentication and session basics
+- **[Entity Operations Guide](web-sdk-entity-operations)** - Understanding q= syntax and data types
+- **[Events and Alarms Guide](web-sdk-events-and-alarms)** - Event monitoring and alarm operations
+- **[Actions Guide](web-sdk-actions)** - Action endpoint for operational commands
+- **[Entity Reference](web-sdk-reference)** - Data types and formats
 - **[Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN)** - Complete incident examples

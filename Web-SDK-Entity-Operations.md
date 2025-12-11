@@ -79,7 +79,7 @@ GET /entity?q=entity={guid},BuildingCode
 -   Custom fields must be referenced using their exact configured name
 -   Custom field names containing spaces or special characters are not supported
 
-For comprehensive custom field documentation including creation, deletion, filtering, and data types, see [Working with Custom Fields](Web-SDK-Custom-Fields).
+For comprehensive custom field documentation including creation, deletion, filtering, and data types, see [Working with Custom Fields](web-sdk-custom-fields).
 
 ## Update Operations
 
@@ -240,7 +240,7 @@ POST /entity?q=entity={doorGuid},SetBuzzerState(true)
 POST /entity?q=entity=NewEntity(Credential),Name=Test Card,Guid
 ```
 
--   Use `NewEntity(EntityType)` to create a new entity (see [EntityType Enumeration](Web-SDK-Reference#entitytype-enumeration) for all available types)
+-   Use `NewEntity(EntityType)` to create a new entity (see [EntityType Enumeration](web-sdk-reference#entitytype-enumeration) for all available types)
 -   Additional attributes can be initialized inline
 -   **Creatable entity types**: Cardholder, Credential, CardholderGroup, Alarm, Schedule, Visitor, AccessRule, CustomEntity
 -   If no `Name` is specified, an auto-generated name will be assigned
@@ -288,7 +288,7 @@ POST /entity?q=entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,Las
 -   You can combine creation, updates, and field projections for multiple entities, including different entity types in a single `POST` request
 -   It is valid to create one entity, update another, and retrieve fields from others, all in the same request
 
-**Performance tip:** For best practices on batch operations and optimizing multi-entity requests, see the [Performance Guide](Web-SDK-Performance-Guide).
+**Performance tip:** For best practices on batch operations and optimizing multi-entity requests, see the [Performance Guide](web-sdk-performance-guide).
 
 ## Examples
 
@@ -531,8 +531,8 @@ The following endpoints provide **read-only** convenience access:
 
 ## See Also
 
-- [Referencing Entities](Web-SDK-Referencing-Entities) - Entity discovery, search, and GUID formats
-- [Custom Fields](Web-SDK-Custom-Fields) - Working with custom entity properties
-- [Performance Guide](Web-SDK-Performance-Guide) - Optimization tips for entity operations
-- [Under the Hood](Web-SDK-Under-the-Hood) - Technical architecture and reflection-based endpoints
+- [Referencing Entities](web-sdk-referencing-entities) - Entity discovery, search, and GUID formats
+- [Custom Fields](web-sdk-custom-fields) - Working with custom entity properties
+- [Performance Guide](web-sdk-performance-guide) - Optimization tips for entity operations
+- [Under the Hood](web-sdk-under-the-hood) - Technical architecture and reflection-based endpoints
 

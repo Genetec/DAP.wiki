@@ -177,6 +177,6 @@ To obtain an SDK certificate for your plugin:
 
 ## Related Topics
 
-- [Plugin SDK: Overview](Plugin-SDK-Overview) - Plugin architecture and lifecycle
-- [Deploying Plugins and Workspace Modules in Security Center](Deploying-Plugins-and-Workspace-Modules-in-Security-Center) - Deployment procedures
-- [SDK Certificates for Security Center Integrations](SDK-Certificates-for-Security-Center-Integrations) - Platform SDK certificate usage
+- [Plugin SDK: Overview](plugin-sdk-overview) - Plugin architecture and lifecycle
+- [Deploying Plugins and Workspace Modules in Security Center](plugin-sdk-deployment) - Deployment procedures
+- [SDK Certificates for Security Center Integrations](platform-sdk-certificates) - Platform SDK certificate usage

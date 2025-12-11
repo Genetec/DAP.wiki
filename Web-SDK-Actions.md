@@ -99,7 +99,7 @@ Temporarily unlocks (`true`) or locks (`false`) a door during the specified time
 - `startTime` (DateTime): The start time for the override (UTC)
 - `endTime` (DateTime): The end time for the override (UTC)
 
-**Monitoring action results:** To monitor door state changes and access events in real-time after executing door actions, see the [Events and Alarms Guide](Web-SDK-Events-and-Alarms) for event subscription details.
+**Monitoring action results:** To monitor door state changes and access events in real-time after executing door actions, see the [Events and Alarms Guide](web-sdk-events-and-alarms) for event subscription details.
 
 ### Emergency Door Operations
 
@@ -996,7 +996,7 @@ Action methods use the same data type formats as entity operations:
 - **String**: Plain text (URL encode if contains special characters)
 - **Integer**: Numeric value
 
-**See also:** [Parameter Types and Formats](Web-SDK-Entity-Reference.md#parameter-types-and-formats) for complete data type documentation.
+**See also:** [Parameter Types and Formats](web-sdk-reference#parameter-types-and-formats) for complete data type documentation.
 
 ## Common Error Scenarios
 
@@ -1057,9 +1057,9 @@ Action methods use the same data type formats as entity operations:
 
 ## Additional Resources
 
-- **[Getting Started Guide](Web-SDK-Getting-Started.md)** - Authentication and session basics
-- **[Entity Operations Guide](Web-SDK-Entity-Operations.md)** - Entity management and q= syntax
-- **[Events and Alarms Guide](Web-SDK-Events-and-Alarms.md)** - Event monitoring and alarm operations
-- **[Entity Reference](Web-SDK-Entity-Reference.md)** - Data types and entity properties
-- **[Under the Hood](Web-SDK-Under-the-Hood)** - Technical architecture and method reflection
+- **[Getting Started Guide](web-sdk-getting-started)** - Authentication and session basics
+- **[Entity Operations Guide](web-sdk-entity-operations)** - Entity management and q= syntax
+- **[Events and Alarms Guide](web-sdk-events-and-alarms)** - Event monitoring and alarm operations
+- **[Entity Reference](web-sdk-reference)** - Data types and entity properties
+- **[Under the Hood](web-sdk-under-the-hood)** - Technical architecture and method reflection
 - **[Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN)** - Complete action examples

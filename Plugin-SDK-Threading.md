@@ -180,7 +180,7 @@ protected override void OnPluginLoaded()
 
 ## Related Guides
 
-- **[Plugin SDK Lifecycle](Plugin-SDK-Lifecycle)** - When lifecycle methods are called
-- **[Plugin SDK Events](Plugin-SDK-Events)** - Event handler threading
-- **[Plugin SDK Request Manager](Plugin-SDK-Request-Manager)** - Request handler threading
-- **[SDK Transactions](SDK-Transactions)** - Transaction usage with threading
+- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - When lifecycle methods are called
+- **[Plugin SDK Events](plugin-sdk-events)** - Event handler threading
+- **[Plugin SDK Request Manager](plugin-sdk-request-manager)** - Request handler threading
+- **[SDK Transactions](platform-sdk-transactions)** - Transaction usage with threading

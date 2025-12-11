@@ -380,7 +380,7 @@ Complete list of all system event types. Use these IDs when subscribing to event
 
 ## See Also
 
-- [Events and Alarms Guide](Web-SDK-Events-and-Alarms) - Complete guide to event monitoring and alarm management
-- [Entity Operations](Web-SDK-Entity-Operations) - Working with entities using EntityType filters
-- [Partitions](Web-SDK-Partitions) - Understanding partition GUIDs and entity membership
-- [Getting Started](Web-SDK-Getting-Started) - Basic Web SDK setup and configuration
+- [Events and Alarms Guide](web-sdk-events-and-alarms) - Complete guide to event monitoring and alarm management
+- [Entity Operations](web-sdk-entity-operations) - Working with entities using EntityType filters
+- [Partitions](web-sdk-partitions) - Understanding partition GUIDs and entity membership
+- [Getting Started](web-sdk-getting-started) - Basic Web SDK setup and configuration

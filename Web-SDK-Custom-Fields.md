@@ -385,5 +385,5 @@ When retrieving entity data, each custom field includes the following properties
 
 ## See Also
 
-- [Entity Operations](Web-SDK-Entity-Operations) - General entity CRUD operations
-- [Referencing Entities](Web-SDK-Referencing-Entities) - Entity queries and filtering
+- [Entity Operations](web-sdk-entity-operations) - General entity CRUD operations
+- [Referencing Entities](web-sdk-referencing-entities) - Entity queries and filtering

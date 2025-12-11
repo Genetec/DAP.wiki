@@ -250,7 +250,7 @@ curl -X GET "https://your-server:4590/WebSdk/" \
 - **HTTP 401**: Invalid credentials or incorrect Base64 encoding
 - **HTTP 403**: User lacks "Log on using the SDK" privilege, or certificate type mismatch
 
-**Having connection or authentication issues?** See the [Troubleshooting Guide](Web-SDK-Troubleshooting) for detailed solutions.
+**Having connection or authentication issues?** See the [Troubleshooting Guide](web-sdk-troubleshooting) for detailed solutions.
 
 ### Step 2: Query an Entity
 
@@ -632,11 +632,11 @@ The collection includes:
 
 Now that you understand the basics, explore these topics:
 
-- **[Entity Operations](Web-SDK-Entity-Operations.md)** - CRUD operations, batch updates, multi-value fields
-- **[Events and Alarms](Web-SDK-Events-and-Alarms.md)** - Real-time event streaming and alarm monitoring
-- **[Referencing Entities](Web-SDK-Referencing-Entities.md)** - Entity discovery, search capabilities, and parameter formats
-- **[Performance Guide](Web-SDK-Performance-Guide.md)** - Optimization strategies and caching
-- **[Troubleshooting](Web-SDK-Troubleshooting.md)** - Common issues and solutions
+- **[Entity Operations](web-sdk-entity-operations)** - CRUD operations, batch updates, multi-value fields
+- **[Events and Alarms](web-sdk-events-and-alarms)** - Real-time event streaming and alarm monitoring
+- **[Referencing Entities](web-sdk-referencing-entities)** - Entity discovery, search capabilities, and parameter formats
+- **[Performance Guide](web-sdk-performance-guide)** - Optimization strategies and caching
+- **[Troubleshooting](web-sdk-troubleshooting)** - Common issues and solutions
 
 ## Web SDK Endpoint Reference
 

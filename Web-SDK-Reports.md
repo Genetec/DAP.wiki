@@ -59,7 +59,7 @@ Understanding the distinction between reports and entity searches is critical:
 - `UserConfiguration` - Search for user accounts
 - `UserGroupConfiguration` - Search for user groups
 
-**See:** **[Web SDK Entity Reference](Web-SDK-Entity-Reference.md)** for complete entity search documentation.
+**See:** **[Web SDK Entity Reference](web-sdk-reference)** for complete entity search documentation.
 
 ---
 
@@ -3090,10 +3090,10 @@ GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excl
 
 ## Additional Resources
 
-- **[Web SDK Getting Started](Web-SDK-Getting-Started.md)** - Authentication and setup
-- **[Web SDK Entity Reference](Web-SDK-Entity-Reference.md)** - Entity configuration report documentation
-- **[Web SDK Under the Hood](Web-SDK-Under-the-Hood.md)** - Technical deep-dive on Web SDK architecture
-- **[Web SDK Performance Guide](Web-SDK-Performance-Guide.md)** - Optimization strategies
+- **[Web SDK Getting Started](web-sdk-getting-started)** - Authentication and setup
+- **[Web SDK Entity Reference](web-sdk-reference)** - Entity configuration report documentation
+- **[Web SDK Under the Hood](web-sdk-under-the-hood)** - Technical deep-dive on Web SDK architecture
+- **[Web SDK Performance Guide](web-sdk-performance-guide)** - Optimization strategies
 - **[Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN)** - Ready-to-use example requests for all report types
 
 ---

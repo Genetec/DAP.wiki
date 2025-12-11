@@ -555,7 +555,7 @@ protected override void OnPluginLoaded()
 
 ## Related Guides
 
-- **[Plugin SDK Configuration](Plugin-SDK-Configuration)** - General plugin configuration
-- **[Plugin SDK Overview](Plugin-SDK-Overview)** - Plugin fundamentals
-- **[Plugin SDK Lifecycle](Plugin-SDK-Lifecycle)** - Plugin initialization and disposal
-- **[Plugin SDK Request Manager](Plugin-SDK-Request-Manager)** - Handling configuration requests from clients
+- **[Plugin SDK Configuration](plugin-sdk-configuration)** - General plugin configuration
+- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin fundamentals
+- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Plugin initialization and disposal
+- **[Plugin SDK Request Manager](plugin-sdk-request-manager)** - Handling configuration requests from clients

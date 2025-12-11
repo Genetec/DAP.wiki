@@ -3,24 +3,24 @@
 ## .NET SDK
 Build integrations and automations with Security Center using C#.
 
-**Platform SDK:** [Entity Guide](SDK-Entity-Guide) • [Transactions](SDK-Transactions) • [Entity Cache](SDK-Engine-Entity-Cache-Guide) • [SDK Certificates](SDK-Certificates-for-Security-Center-Integrations) • [Logging](Logging-with-the-Genetec-SDK) • [Compatibility](SDK-Compatibility-Guide)
+**Platform SDK:** [Entity Guide](platform-sdk-entities) • [Transactions](platform-sdk-transactions) • [Entity Cache](platform-sdk-entity-cache) • [SDK Certificates](platform-sdk-certificates) • [Logging](platform-sdk-logging) • [Compatibility](platform-sdk-compatibility)
 
-**Macro SDK:** [Macro Developer Guide](Macro-SDK-Developer-Guide) - Create server-side automation scripts in C#
+**Macro SDK:** [Macro Developer Guide](macro-sdk-developer-guide) - Create server-side automation scripts in C#
 
-**Plugin SDK:** [Overview](Plugin-SDK-Overview) • [Lifecycle](Plugin-SDK-Lifecycle) • [Threading](Plugin-SDK-Threading) • [Events](Plugin-SDK-Events) • [Queries](Plugin-SDK-Queries) • [Configuration](Plugin-SDK-Configuration) • [Restricted Configuration](Plugin-SDK-Restricted-Configuration) • [State Management](Plugin-SDK-State-Management) • [Request Manager](Plugin-SDK-Request-Manager) • [Database](Plugin-SDK-Database) • [Server Management](Plugin-SDK-Server-Management) • [Entity Ownership](Plugin-SDK-Entity-Ownership) • [Deploying Plugins](Deploying-Plugins-and-Workspace-Modules-in-Security-Center)
+**Plugin SDK:** [Overview](plugin-sdk-overview) • [Lifecycle](plugin-sdk-lifecycle) • [Threading](plugin-sdk-threading) • [Events](plugin-sdk-events) • [Queries](plugin-sdk-queries) • [Configuration](plugin-sdk-configuration) • [Restricted Configuration](plugin-sdk-restricted-configuration) • [State Management](plugin-sdk-state-management) • [Request Manager](plugin-sdk-request-manager) • [Database](plugin-sdk-database) • [Server Management](plugin-sdk-server-management) • [Entity Ownership](plugin-sdk-entity-ownership) • [Deploying Plugins](plugin-sdk-deployment)
 
 ## Web SDK (HTTP API)
 Access Security Center features via HTTP - any language, any platform.
 
-**Getting Started:** [Quick Start](Web-SDK-Getting-Started) • [Entity Operations](Web-SDK-Entity-Operations) • [Referencing Entities](Web-SDK-Referencing-Entities) • [Partitions](Web-SDK-Partitions) • [Performance Guide](Web-SDK-Performance-Guide)
+**Getting Started:** [Quick Start](web-sdk-getting-started) • [Entity Operations](web-sdk-entity-operations) • [Referencing Entities](web-sdk-referencing-entities) • [Partitions](web-sdk-partitions) • [Performance Guide](web-sdk-performance-guide)
 
-**Features:** [Actions](Web-SDK-Actions) • [Events & Alarms](Web-SDK-Events-and-Alarms) • [Reports](Web-SDK-Reports) • [Custom Fields](Web-SDK-Custom-Fields) • [Custom Card Formats](Web-SDK-Custom-Card-Formats) • [Incidents](Web-SDK-Incidents)
+**Features:** [Actions](web-sdk-actions) • [Events & Alarms](web-sdk-events-and-alarms) • [Reports](web-sdk-reports) • [Custom Fields](web-sdk-custom-fields) • [Custom Card Formats](web-sdk-custom-card-formats) • [Incidents](web-sdk-incidents)
 
-**Reference & Troubleshooting:** [API Reference](Web-SDK-Reference) • [Under the Hood](Web-SDK-Under-the-Hood) • [Troubleshooting](Web-SDK-Troubleshooting)
+**Reference & Troubleshooting:** [API Reference](web-sdk-reference) • [Under the Hood](web-sdk-under-the-hood) • [Troubleshooting](web-sdk-troubleshooting)
 
 ## Video Streaming
 Embed live and playback video in web applications using TypeScript/JavaScript.
 
-**Media Gateway:** [Developer Guide](Media-Gateway-Developer-Guide)
+**Media Gateway:** [Developer Guide](media-gateway-developer-guide)
 
-**Web Player:** [Developer Guide](Genetec-Web-Player-Developer-Guide) • [API Reference](GWP-API-Reference) • [Sample App](GWP-Sample-Application) • [Multiplexing Sample](GWP-Multiplexing-Sample)
+**Web Player:** [Developer Guide](gwp-developer-guide) • [API Reference](gwp-api-reference) • [Sample App](gwp-sample-application) • [Multiplexing Sample](gwp-multiplexing-sample)

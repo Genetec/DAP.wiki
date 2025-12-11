@@ -193,8 +193,8 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 ## Related Guides
 
-- **[Plugin SDK Overview](Plugin-SDK-Overview)** - Plugin architecture
-- **[Plugin SDK Configuration](Plugin-SDK-Configuration)** - Role-level configuration storage
-- **[Plugin SDK Entity Ownership](Plugin-SDK-Entity-Ownership)** - Plugin-owned entities
-- **[SDK Entity Guide](SDK-Entity-Guide)** - Working with entities
-- **[SDK Transactions](SDK-Transactions)** - Transaction requirements
+- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
+- **[Plugin SDK Configuration](plugin-sdk-configuration)** - Role-level configuration storage
+- **[Plugin SDK Entity Ownership](plugin-sdk-entity-ownership)** - Plugin-owned entities
+- **[SDK Entity Guide](platform-sdk-entities)** - Working with entities
+- **[SDK Transactions](platform-sdk-transactions)** - Transaction requirements

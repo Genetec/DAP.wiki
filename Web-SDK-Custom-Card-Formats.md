@@ -433,5 +433,5 @@ Custom card formats support three types of identifiers:
 
 ## See Also
 
-- [Entity Operations](Web-SDK-Entity-Operations) - General entity CRUD operations
-- [Custom Fields](Web-SDK-Custom-Fields) - Custom entity properties
+- [Entity Operations](web-sdk-entity-operations) - General entity CRUD operations
+- [Custom Fields](web-sdk-custom-fields) - Custom entity properties

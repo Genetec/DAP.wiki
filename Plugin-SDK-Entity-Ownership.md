@@ -267,8 +267,8 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 ## Related Guides
 
-- **[Plugin SDK Overview](Plugin-SDK-Overview)** - Plugin architecture
-- **[Plugin SDK Lifecycle](Plugin-SDK-Lifecycle)** - Entity creation during lifecycle events
-- **[Plugin SDK Threading](Plugin-SDK-Threading)** - Threading for entity operations
-- **[Plugin SDK State Management](Plugin-SDK-State-Management)** - Reporting plugin and entity health
-- **[SDK Transactions](SDK-Transactions)** - Transaction requirements for entity operations
+- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
+- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Entity creation during lifecycle events
+- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading for entity operations
+- **[Plugin SDK State Management](plugin-sdk-state-management)** - Reporting plugin and entity health
+- **[SDK Transactions](platform-sdk-transactions)** - Transaction requirements for entity operations

@@ -225,7 +225,7 @@ When plugin implements `IPluginDatabaseSupport`, initialization happens in this 
 - Use `OnPluginStart()` for operations requiring database
 - Database state changes trigger `DatabaseManager.OnDatabaseStateChanged()` notifications
 
-See [Plugin SDK Database](Plugin-SDK-Database) for details.
+See [Plugin SDK Database](plugin-sdk-database) for details.
 
 ## Threading Considerations
 
@@ -249,13 +249,13 @@ private void OnTimerElapsed(object sender, ElapsedEventArgs e)
 }
 ```
 
-See [Plugin SDK Threading](Plugin-SDK-Threading) for detailed threading patterns, QueueUpdate usage, async/await considerations, and background worker examples.
+See [Plugin SDK Threading](plugin-sdk-threading) for detailed threading patterns, QueueUpdate usage, async/await considerations, and background worker examples.
 
 ## Related Guides
 
-- **[Plugin SDK Overview](Plugin-SDK-Overview)** - Plugin architecture and components
-- **[Plugin SDK Threading](Plugin-SDK-Threading)** - Threading model, QueueUpdate, async patterns
-- **[Plugin SDK Events](Plugin-SDK-Events)** - Event subscription and handling
-- **[Plugin SDK Queries](Plugin-SDK-Queries)** - Query processing called during runtime
-- **[Plugin SDK Database](Plugin-SDK-Database)** - Database initialization timing
-- **[Plugin SDK State Management](Plugin-SDK-State-Management)** - Reporting state during lifecycle
+- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture and components
+- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading model, QueueUpdate, async patterns
+- **[Plugin SDK Events](plugin-sdk-events)** - Event subscription and handling
+- **[Plugin SDK Queries](plugin-sdk-queries)** - Query processing called during runtime
+- **[Plugin SDK Database](plugin-sdk-database)** - Database initialization timing
+- **[Plugin SDK State Management](plugin-sdk-state-management)** - Reporting state during lifecycle

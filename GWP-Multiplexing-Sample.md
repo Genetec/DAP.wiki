@@ -834,6 +834,6 @@ player.onErrorStateRaised.register((error) => {
 
 ## See Also
 
-- [Genetec Web Player Developer Guide](Genetec-Web-Player-Developer-Guide) - Complete GWP documentation
-- [Web Player Sample Application](GWP-Sample-Application) - Comprehensive single-player demo
-- [GWP API Reference](GWP-API-Reference) - Full API documentation
+- [Genetec Web Player Developer Guide](gwp-developer-guide) - Complete GWP documentation
+- [Web Player Sample Application](gwp-sample-application) - Comprehensive single-player demo
+- [GWP API Reference](gwp-api-reference) - Full API documentation

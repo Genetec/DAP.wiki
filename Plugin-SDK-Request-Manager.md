@@ -560,8 +560,8 @@ private void HandleLongOperation(
 
 ## Related Guides
 
-- **[Plugin SDK Overview](Plugin-SDK-Overview)** - Plugin architecture
-- **[Plugin SDK Threading](Plugin-SDK-Threading)** - Threading for async request handlers
-- **[Plugin SDK Lifecycle](Plugin-SDK-Lifecycle)** - When to register handlers
-- **[Plugin SDK Configuration](Plugin-SDK-Configuration)** - Configuration request pattern
-- **[Logging](Logging-with-the-Genetec-SDK)** - Request logging
+- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
+- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading for async request handlers
+- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - When to register handlers
+- **[Plugin SDK Configuration](plugin-sdk-configuration)** - Configuration request pattern
+- **[Logging](platform-sdk-logging)** - Request logging

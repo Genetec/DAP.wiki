@@ -3,8 +3,8 @@ The **Genetec Web Player (GWP)** is a JavaScript/TypeScript library designed to 
 This guide provides detailed instructions for integrating the GWP into your application, including setup, authentication, and usage examples for advanced features like PTZ control, timeline management, and diagnostics.
 
 **Additional Documentation:**
-- **[GWP API Reference](GWP-API-Reference)** - Complete technical API reference with all interfaces, methods, properties, events, and enumerations
-- **[Sample Application](GWP-Sample-Application)** - Comprehensive working example demonstrating all GWP features, perfect for testing and debugging
+- **[GWP API Reference](gwp-api-reference)** - Complete technical API reference with all interfaces, methods, properties, events, and enumerations
+- **[Sample Application](gwp-sample-application)** - Comprehensive working example demonstrating all GWP features, perfect for testing and debugging
 
 ----------
 
@@ -46,7 +46,7 @@ This guide provides detailed instructions for integrating the GWP into your appl
 
 1.  **Media Gateway Role:**
 
-    -   The Media Gateway Role must be configured in Security Center. See the [Media Gateway Developer Guide](Media-Gateway-Developer-Guide) for setup instructions.
+    -   The Media Gateway Role must be configured in Security Center. See the [Media Gateway Developer Guide](media-gateway-developer-guide) for setup instructions.
     -   Open ports 80 and 443 for public access.
     -   Ensure the Media Gateway and GWP library versions are compatible.
 2.  **Authentication:**

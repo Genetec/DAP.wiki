@@ -88,7 +88,7 @@ The database initialization happens **between** `OnPluginLoaded()` and `OnPlugin
 - Use `OnPluginStart()` for operations requiring database
 - Database state changes trigger `OnDatabaseStateChanged()` notifications
 
-See [Plugin SDK Lifecycle](Plugin-SDK-Lifecycle) for lifecycle details.
+See [Plugin SDK Lifecycle](plugin-sdk-lifecycle) for lifecycle details.
 
 ## DatabaseManager Methods
 
@@ -446,8 +446,8 @@ Administrators configure database settings in Config Tool:
 
 ## Related Guides
 
-- **[Plugin SDK Overview](Plugin-SDK-Overview)** - Plugin architecture
-- **[Plugin SDK Threading](Plugin-SDK-Threading)** - Threading for database operations
-- **[Plugin SDK Lifecycle](Plugin-SDK-Lifecycle)** - Database initialization timing
-- **[Plugin SDK State Management](Plugin-SDK-State-Management)** - Reporting database state
-- **[Logging](Logging-with-the-Genetec-SDK)** - Database operation logging
+- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
+- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading for database operations
+- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Database initialization timing
+- **[Plugin SDK State Management](plugin-sdk-state-management)** - Reporting database state
+- **[Logging](platform-sdk-logging)** - Database operation logging

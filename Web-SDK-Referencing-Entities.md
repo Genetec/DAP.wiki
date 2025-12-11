@@ -55,7 +55,7 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Page=1,PageSize=2
 ```
 
 **Parameters:**
-- **`EntityTypes@Cardholder`**: Specifies the type of entities to retrieve (see [EntityType Enumeration](Web-SDK-Reference#entitytype-enumeration) for all available types). You can specify multiple types separated by semicolons, such as `Cardholder;Credential`.
+- **`EntityTypes@Cardholder`**: Specifies the type of entities to retrieve (see [EntityType Enumeration](web-sdk-reference#entitytype-enumeration) for all available types). You can specify multiple types separated by semicolons, such as `Cardholder;Credential`.
 - **`Page=1`** *(optional)*: Specifies the page number to retrieve. Defaults to `1` if not specified.
 - **`PageSize=2`** *(optional)*: Specifies the number of results to include per page. Defaults to `0` if not provided. A value of `0` means no results will be returned.
 
@@ -929,7 +929,7 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 
 ## See Also
 
-- [Entity Operations](Web-SDK-Entity-Operations) - Creating, reading, updating entities
-- [Reports](Web-SDK-Reports) - Activity reports and entity configuration queries
-- [Custom Fields](Web-SDK-Custom-Fields) - Working with custom entity properties
-- [Under the Hood](Web-SDK-Under-the-Hood) - Technical architecture and query reflection
+- [Entity Operations](web-sdk-entity-operations) - Creating, reading, updating entities
+- [Reports](web-sdk-reports) - Activity reports and entity configuration queries
+- [Custom Fields](web-sdk-custom-fields) - Working with custom entity properties
+- [Under the Hood](web-sdk-under-the-hood) - Technical architecture and query reflection

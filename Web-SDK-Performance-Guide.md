@@ -177,7 +177,7 @@ POST /entity?q=entity={cardholder1},EmailAddress=new1@example.com,entity={cardho
 
 ## Session Management
 
-Understanding and optimizing session management is critical for Web SDK performance. For detailed session architecture and authentication, see the [Getting Started Guide](Web-SDK-Getting-Started#session-management).
+Understanding and optimizing session management is critical for Web SDK performance. For detailed session architecture and authentication, see the [Getting Started Guide](web-sdk-getting-started#session-management).
 
 ### How Sessions Work
 
@@ -774,7 +774,7 @@ Apply these optimizations for maximum performance:
 
 ## Additional Resources
 
-- **[Getting Started Guide](Web-SDK-Getting-Started.md)** - Session lifecycle details
-- **[Entity Operations Guide](Web-SDK-Entity-Operations.md)** - Batch operation syntax
-- **[Troubleshooting Guide](Web-SDK-Troubleshooting.md)** - Performance issue diagnosis
+- **[Getting Started Guide](web-sdk-getting-started)** - Session lifecycle details
+- **[Entity Operations Guide](web-sdk-entity-operations)** - Batch operation syntax
+- **[Troubleshooting Guide](web-sdk-troubleshooting)** - Performance issue diagnosis
 - **[Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN)** - Example requests

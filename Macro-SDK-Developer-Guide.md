@@ -593,7 +593,7 @@ private async Task ExecuteAsync()
 }
 ```
 
-See [SDK Entity Guide](SDK-Entity-Guide) for more details on working with entities.
+See [SDK Entity Guide](platform-sdk-entities) for more details on working with entities.
 
 ## Async Operations
 
@@ -1469,8 +1469,8 @@ Always interact with Security Center through the SDK APIs provided.
 
 ## See Also
 
-- [SDK Entity Guide](SDK-Entity-Guide) - Working with entities
-- [SDK Transactions](SDK-Transactions) - Transaction management
+- [SDK Entity Guide](platform-sdk-entities) - Working with entities
+- [SDK Transactions](platform-sdk-transactions) - Transaction management
 
 ## Available Assemblies
 

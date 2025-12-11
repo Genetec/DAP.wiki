@@ -437,7 +437,7 @@ private void MonitorPerformance()
 
 ## Related Guides
 
-- **[Plugin SDK Overview](Plugin-SDK-Overview)** - Plugin architecture
-- **[Plugin SDK Lifecycle](Plugin-SDK-Lifecycle)** - When to report states
-- **[Plugin SDK Database](Plugin-SDK-Database)** - Database state reporting
-- **[Logging](Logging-with-the-Genetec-SDK)** - Complementary logging
+- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
+- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - When to report states
+- **[Plugin SDK Database](plugin-sdk-database)** - Database state reporting
+- **[Logging](platform-sdk-logging)** - Complementary logging

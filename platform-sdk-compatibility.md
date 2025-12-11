@@ -72,5 +72,5 @@ Confirm the runtime SDK versions, review the Security Center release notes for b
 ## Related Guides
 
 - **[Referencing SDK Assemblies](Referencing-Security-Center-SDK-Assemblies)** - Assembly resolution and runtime loading
-- **[SDK Certificates](SDK-Certificates-for-Security-Center-Integrations)** - Certificate requirements for SDK connections
+- **[SDK Certificates](platform-sdk-certificates)** - Certificate requirements for SDK connections
 - **[Deploying Plugins](Deploying-Plugins-and-Workspace-Modules-in-Security-Center)** - Deploying internal integrations

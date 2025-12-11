@@ -710,7 +710,7 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 - **Inside method call parentheses**: Use URL encoding for special characters
 - **Binary data**: Always use Base64 encoding
 
-**See also:** [Character Escaping](Web-SDK-Entity-Operations.md#character-escaping) in the Entity Operations guide for complete escaping rules and examples.
+**See also:** [Character Escaping](web-sdk-entity-operations#character-escaping) in the Entity Operations guide for complete escaping rules and examples.
 
 ### GUID Resolution
 
@@ -1166,10 +1166,10 @@ GET /entity?q=entity={cam-1},IsOnline,RecordingState,entity={cam-2},IsOnline,Rec
 
 ## Additional Resources
 
-- **[Web SDK Getting Started](Web-SDK-Getting-Started.md)** - Initial setup and authentication
-- **[Web SDK Entity Operations](Web-SDK-Entity-Operations.md)** - Complete query syntax reference
-- **[Web SDK Entity Reference](Web-SDK-Entity-Reference.md)** - Entity-specific documentation
-- **[Web SDK Performance Guide](Web-SDK-Performance-Guide.md)** - Optimization strategies
+- **[Web SDK Getting Started](web-sdk-getting-started)** - Initial setup and authentication
+- **[Web SDK Entity Operations](web-sdk-entity-operations)** - Complete query syntax reference
+- **[Web SDK Entity Reference](web-sdk-reference)** - Entity-specific documentation
+- **[Web SDK Performance Guide](web-sdk-performance-guide)** - Optimization strategies
 - **[Genetec SDK Class Reference](https://developer.genetec.com)** - Complete SDK entity documentation
 - **[Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN)** - Ready-to-use example requests
 

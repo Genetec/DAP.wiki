@@ -2,7 +2,7 @@
 
 Plugins can subscribe to and receive events from Security Center entities. This guide covers plugin-specific event handling patterns.
 
-For general event and action concepts, see [Platform SDK Events and Actions](Platform-SDK-Events-and-Actions).
+For general event and action concepts, see [Platform SDK Events and Actions](platform-sdk-events-and-actions).
 
 ## Event Subscription Methods
 
@@ -360,7 +360,7 @@ public class AccessEvent
 
 ## Related Guides
 
-- **[Platform SDK Events and Actions](Platform-SDK-Events-and-Actions)** - Core event and action concepts
-- **[Plugin SDK Threading](Plugin-SDK-Threading)** - Threading patterns for event handlers
-- **[Plugin SDK Lifecycle](Plugin-SDK-Lifecycle)** - Event handler registration timing
-- **[Plugin SDK Overview](Plugin-SDK-Overview)** - Plugin architecture
+- **[Platform SDK Events and Actions](platform-sdk-events-and-actions)** - Core event and action concepts
+- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading patterns for event handlers
+- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Event handler registration timing
+- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture

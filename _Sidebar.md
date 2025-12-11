@@ -1,115 +1,115 @@
 ## Security Center SDK
-- **Security Center SDK Developer Guide**  
+- **Security Center SDK Developer Guide**
   Overview of the SDK framework and how to build integrations with Security Center.
 
   - **Platform SDK**
-    - [SDK Certificates](SDK-Certificates-for-Security-Center-Integrations)
+    - [SDK Certificates](platform-sdk-certificates)
       Details certificates, licensing, and connection validation.
-    - [Entity Guide](SDK-Entity-Guide)
+    - [Entity Guide](platform-sdk-entities)
       Explains the core entity model, inheritance, and how to work with entities.
-    - [Entity Cache Guide](SDK-Engine-Entity-Cache-Guide)
+    - [Entity Cache Guide](platform-sdk-entity-cache)
       Describes the engine's local entity cache and synchronization.
-    - [SDK Transactions](SDK-Transactions)
+    - [SDK Transactions](platform-sdk-transactions)
       Covers batching operations for performance and consistency.
-    - [ReportManager](Platform-SDK-ReportManager)
+    - [ReportManager](platform-sdk-report-manager)
       Querying entities and activity data from Security Center.
-    - [Events and Actions](Platform-SDK-Events-and-Actions)
+    - [Events and Actions](platform-sdk-events-and-actions)
       Subscribing to events and handling actions.
-    - [Logging with the Genetec SDK](Logging-with-the-Genetec-SDK)
+    - [Logging with the Genetec SDK](platform-sdk-logging)
       How to configure logging, diagnostics, and debug methods.
-    - [Referencing SDK Assemblies](Referencing-Security-Center-SDK-Assemblies)
+    - [Referencing SDK Assemblies](platform-sdk-referencing-assemblies)
       Best practices for referencing assemblies and resolving them at runtime.
-    - [SDK Compatibility Guide](SDK-Compatibility-Guide)
-      Understanding backward compatibility and versioning in the SDK.  
+    - [SDK Compatibility Guide](platform-sdk-compatibility)
+      Understanding backward compatibility and versioning in the SDK.
 
   - **Plugin SDK**
-    - **[Plugin SDK Overview](Plugin-SDK-Overview)**
+    - **[Plugin SDK Overview](plugin-sdk-overview)**
       Introduction to plugin architecture and capabilities.
-    - [Plugin SDK Certificates](Plugin-SDK-Certificates)
+    - [Plugin SDK Certificates](plugin-sdk-certificates)
       SDK certificate requirements for plugin roles.
-    - [Plugin SDK Lifecycle](Plugin-SDK-Lifecycle)
+    - [Plugin SDK Lifecycle](plugin-sdk-lifecycle)
       Initialization and disposal patterns.
-    - [Plugin SDK Threading](Plugin-SDK-Threading)
+    - [Plugin SDK Threading](plugin-sdk-threading)
       Threading model, QueueUpdate, and async patterns.
-    - [Plugin SDK Configuration](Plugin-SDK-Configuration)
+    - [Plugin SDK Configuration](plugin-sdk-configuration)
       Configuration storage and monitoring.
-    - [Plugin SDK Restricted Configuration](Plugin-SDK-Restricted-Configuration)
+    - [Plugin SDK Restricted Configuration](plugin-sdk-restricted-configuration)
       Secure credential storage and admin-only configuration.
-    - [Plugin SDK Database](Plugin-SDK-Database)
+    - [Plugin SDK Database](plugin-sdk-database)
       Database integration and schema management.
-    - [Plugin SDK Events](Plugin-SDK-Events)
+    - [Plugin SDK Events](plugin-sdk-events)
       Event subscription and handling.
-    - [Plugin SDK Queries](Plugin-SDK-Queries)
+    - [Plugin SDK Queries](plugin-sdk-queries)
       Query processing and response handling.
-    - [Plugin SDK Request Manager](Plugin-SDK-Request-Manager)
+    - [Plugin SDK Request Manager](plugin-sdk-request-manager)
       Request/response communication with clients.
-    - [Plugin SDK Entity Ownership](Plugin-SDK-Entity-Ownership)
+    - [Plugin SDK Entity Ownership](plugin-sdk-entity-ownership)
       Understanding plugin-owned entities, running state management, and ownership release.
-    - [Plugin SDK Entity Mappings](Plugin-SDK-Entity-Mappings)
+    - [Plugin SDK Entity Mappings](plugin-sdk-entity-mappings)
       Using EntityMappings for plugin-specific configuration and external system integration.
-    - [Plugin SDK State Management](Plugin-SDK-State-Management)
+    - [Plugin SDK State Management](plugin-sdk-state-management)
       Reporting plugin health and diagnostics.
-    - [Plugin SDK Server Management](Plugin-SDK-Server-Management)
+    - [Plugin SDK Server Management](plugin-sdk-server-management)
       High availability and server failover.
-    - [Custom Privileges](Implementing-Custom-Privileges-using-the-SDK)
+    - [Custom Privileges](plugin-sdk-custom-privileges)
       Defining and enforcing custom privileges.
-    - [Resolving Non-SDK Assemblies](Resolving-Non‐SDK-Assemblies-in-Plugins-and-Workspace-Modules)
+    - [Resolving Non-SDK Assemblies](plugin-sdk-assembly-resolution)
       Handling third-party dependencies in plugins and workspace modules.
-    - [Deploying Plugins](Deploying-Plugins-and-Workspace-Modules-in-Security-Center)
+    - [Deploying Plugins](plugin-sdk-deployment)
       Registering and deploying plugins and workspace modules.
 ---
 
 ## Macro SDK Developer Guide
-- **[Macro SDK Developer Guide](Macro-SDK-Developer-Guide)**  
+- **[Macro SDK Developer Guide](macro-sdk-developer-guide)**
   Complete guide to creating server-side automation scripts in Security Center using C#.
 
 ---
 
 ## Web SDK Developer Guide
-- **[Getting Started](Web-SDK-Getting-Started)**
+- **[Getting Started](web-sdk-getting-started)**
   Setup, authentication, and basic configuration for the Web SDK.
-- **[Referencing Entities](Web-SDK-Referencing-Entities)**
+- **[Referencing Entities](web-sdk-referencing-entities)**
   Entity discovery, search capabilities, and parameter formats.
-- **[Entity Operations](Web-SDK-Entity-Operations)**
+- **[Entity Operations](web-sdk-entity-operations)**
   CRUD operations, multi-value fields, and method execution.
-- **[Partitions](Web-SDK-Partitions)**
+- **[Partitions](web-sdk-partitions)**
   Managing partitions, entity membership, and user access control.
-- **[Custom Fields](Web-SDK-Custom-Fields)**
+- **[Custom Fields](web-sdk-custom-fields)**
   Creating, reading, writing, and filtering custom entity fields.
-- **[Custom Card Formats](Web-SDK-Custom-Card-Formats)**
+- **[Custom Card Formats](web-sdk-custom-card-formats)**
   Managing custom credential card format definitions.
-- **[Actions](Web-SDK-Actions)**
+- **[Actions](web-sdk-actions)**
   Control operations for doors, cameras, macros, and notifications.
-- **[Events and Alarms](Web-SDK-Events-and-Alarms)**
+- **[Events and Alarms](web-sdk-events-and-alarms)**
   Real-time event monitoring, alarm monitoring, and custom events.
-- **[Incidents](Web-SDK-Incidents)**
+- **[Incidents](web-sdk-incidents)**
   Incident management, creation, and attachment handling.
-- **[Reports](Web-SDK-Reports)**
+- **[Reports](web-sdk-reports)**
   Activity reports, entity queries, and historical data retrieval.
-- **[Performance Guide](Web-SDK-Performance-Guide)**
+- **[Performance Guide](web-sdk-performance-guide)**
   Optimization tips and best practices for efficient API usage.
-- **[Reference](Web-SDK-Reference)**
+- **[Reference](web-sdk-reference)**
   Entity GUIDs, EntityType enumeration, and EventType enumeration.
-- **[Under the Hood](Web-SDK-Under-the-Hood)**
+- **[Under the Hood](web-sdk-under-the-hood)**
   Technical architecture, query reflection, and SDK internals.
-- **[Troubleshooting](Web-SDK-Troubleshooting)**
+- **[Troubleshooting](web-sdk-troubleshooting)**
   Common error resolution and debugging techniques.
 
 ---
 
 ## Media Gateway Developer Guide
-- **[Media Gateway Guide](Media-Gateway-Developer-Guide)**
+- **[Media Gateway Guide](media-gateway-developer-guide)**
   Setup and configuration of the Media Gateway role for video streaming.
 
 ---
 
 ## Web Player Developer Guide
-- **[Web Player Guide](Genetec-Web-Player-Developer-Guide)**
+- **[Web Player Guide](gwp-developer-guide)**
   Complete guide to integrating GWP for live and playback video streaming.
-- **[Web Player API Reference](GWP-API-Reference)**
+- **[Web Player API Reference](gwp-api-reference)**
   Full API documentation with interfaces, methods, properties, and events.
-- **[Web Player Sample Application](GWP-Sample-Application)**
+- **[Web Player Sample Application](gwp-sample-application)**
   Comprehensive demo showcasing all GWP features with timeline and PTZ controls.
-- **[Web Player Multiplexing Sample](GWP-Multiplexing-Sample)**
+- **[Web Player Multiplexing Sample](gwp-multiplexing-sample)**
   Multi-camera grid demo using a shared WebSocket connection.
 
