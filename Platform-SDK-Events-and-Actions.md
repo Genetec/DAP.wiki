@@ -32,7 +32,7 @@ public class MyApplication
         }
         else if (e is AlarmTriggeredRoutableEventArgs alarmEvent)
         {
-            Console.WriteLine($"Alarm triggered: {alarmEvent.AlarmTriggeredEvent.Alarm}");
+            Console.WriteLine($"Alarm triggered: {alarmEvent.AlarmEvent.AlarmGuid}");
         }
     }
 }
@@ -43,13 +43,10 @@ public class MyApplication
 The `EventReceivedEventArgs` can be cast to specialized types for specific events:
 
 - **CustomEventReceivedEventArgs** - Custom plugin-defined events (includes `CustomEventId` and `Message`)
-- **AlarmTriggeredRoutableEventArgs** - Alarm trigger events (includes `AlarmTriggeredEvent`)
-- **AccessRequestedEventArgs** - Access request events (includes `AccessPointGuid`, `CredentialGuid`)
-- **CardholderAccessRequestedEventArgs** - Cardholder access events (includes `Cardholder`, `AccessPointGuid`)
+- **AlarmTriggeredRoutableEventArgs** - Alarm trigger events (includes `AlarmEvent`)
 - **LicensePlateReadEventArgs** - LPR read events
 - **LicensePlateHitEventArgs** - LPR hit events
 - **VideoAnalyticsEventArgs** - Video analytics events
-- **HealthMonitoringEventEventArgs** - Health monitoring events
 - And many others
 
 The `EventReceivedEventArgs.Event` property provides access to the underlying `Event` object which contains additional data like `SourceEntity`, `Timestamp`, `Coordinates`, and `RelatedEntities`.
