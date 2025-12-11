@@ -191,7 +191,6 @@ public override void OnDatabaseStateChanged(DatabaseNotification notification)
 
 **DatabaseNotification properties:**
 - `State` - Current database state
-- `Details` - Additional information or error messages
 
 ## Database Cleanup
 

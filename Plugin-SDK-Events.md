@@ -187,7 +187,7 @@ protected override void OnPluginLoaded()
 
 private void OnActionReceived(object sender, ActionReceivedEventArgs e)
 {
-    Logger.TraceDebug($"Action received: {e.ActionType} on {e.TargetGuid}");
+    Logger.TraceDebug($"Action received: {e.ActionType}");
 
     switch (e.ActionType)
     {

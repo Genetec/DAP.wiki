@@ -1,25 +1,34 @@
 # About the Plugin SDK
 
-The Plugin SDK enables you to create **server-side extensions** for Genetec Security Center called **plugins**. Plugins are custom roles that run on Security Center servers and can integrate external systems, implement business logic, manage custom entities, and respond to queries and events.
+The Plugin SDK enables you to create advanced, fully embedded integrations that function as custom roles within Security Center.
 
-## What is a Plugin?
+## Understanding Roles in Security Center
 
-A **plugin** is a server-side role that:
-- Runs as part of the Security Center infrastructure on servers
-- Has full access to the Platform SDK through the `Engine` property
-- Can create and manage entities
-- Responds to queries from clients (Security Desk, Config Tool, Web SDK)
-- Receives and processes events from the system
-- Can integrate with external systems and databases
+Before diving into plugin development, it's important to understand the concept of Roles in Security Center, as plugins function as custom roles within the system.
 
-**Key characteristics:**
-- **Server-hosted**: Runs on Security Center servers, not client machines
-- **Always-on**: Runs continuously as a background service
-- **Managed lifecycle**: Security Center handles starting, stopping, and failover
-- **Role-based**: Plugins are roles that can be assigned to multiple servers for high availability
-- **Licensed**: Requires a plugin SDK license and certificate
+### What are Roles?
 
-**Important: Server-Side Execution**
+In Security Center, Roles are components that perform specific tasks within the system. Each role is associated with one or more servers, which host and execute the role's functions. Roles are essential for various operations such as managing video units, archiving data, or synchronizing users with corporate directories.
+
+### Core features of Roles
+
+- **Role type**: Each role has a defined type that determines its specific functions. For example, a role could be responsible for managing video units and their associated archives.
+- **Role settings**: These settings specify the parameters within which the role operates, such as data retention periods or database configurations.
+- **Server assignment**: Roles can be assigned to one or multiple servers. This allows for load balancing and failover capabilities.
+- **Failover support**: Roles support failover, meaning they can automatically switch to a secondary server if the primary server fails, ensuring continuous operation of critical system functions.
+
+### Plugins as custom Roles
+
+When you develop a plugin using the Plugin SDK, you're creating a custom role within Security Center. Your plugin inherits many of the core features of roles, including:
+
+- The ability to define a specific role type with custom functionality
+- Configurable settings for your plugin's operation
+- Automatic server assignment and failover support
+- Built-in health monitoring and database support
+
+This architecture allows your plugin to seamlessly integrate with Security Center's existing infrastructure and benefit from its robust server-side capabilities.
+
+### Server-side execution
 
 Plugins execute on **Security Center servers**, not on client machines running Config Tool or Security Desk. This means:
 - Plugins have access to server resources and file systems
