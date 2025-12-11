@@ -292,12 +292,42 @@ This target uses the standard OpenTelemetry OTLP exporter configuration through 
 
 ## Common settings
 
-These settings are available on all log targets:
+These settings are available on all log targets and are configured in the `<settings>` element:
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `summarize` | int | (disabled) | Summarize repeated messages within this time window (milliseconds) |
 | `domainFilter` | string | (all) | Wildcard filter to enable target only for specific AppDomain names |
+
+### summarize
+
+When the same log message is written repeatedly in a short time (for example, in a loop or during rapid event processing), the log file can become flooded with duplicate entries. The `summarize` setting collapses these repeated messages into a single entry within the specified time window.
+
+Set the value in milliseconds. For example, `5000` means repeated messages within 5 seconds are summarized.
+
+### domainFilter
+
+Security Center runs multiple processes, each with its own AppDomain name. The `domainFilter` setting restricts a log target to only write logs from processes whose AppDomain name matches the wildcard pattern.
+
+Use standard wildcard characters: `*` matches any characters, `?` matches a single character.
+
+### Example
+
+```xml
+<logTarget type="Genetec.Diagnostics.Logging.Targets.LogFileTarget, Genetec">
+  <settings>
+    <add key="summarize" value="5000" />
+    <add key="domainFilter" value="MyPlugin*" />
+  </settings>
+  <traces>
+    <add loggerName="MyCompany.*" severity="All" />
+  </traces>
+</logTarget>
+```
+
+This configuration:
+- Summarizes repeated log messages that occur within 5 seconds
+- Only writes logs from AppDomains whose name starts with "MyPlugin"
 
 ---
 
