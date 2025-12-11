@@ -385,7 +385,7 @@ engine.TransactionManager.QueueUpdate(() =>
 - Any operation that could block indefinitely
 
 **Query Operations:**
-- Never execute queries inside transactions - there is no point in doing so
+- Never execute queries inside transactions, there is no point in doing so
 - Queries should be executed before starting transactions or after committing them
 
 ### Why These Restrictions Exist
@@ -461,31 +461,6 @@ engine.TransactionManager.ExecuteTransaction(() =>
     }
 });
 ```
-
-## Plugin Entity Ownership Considerations
-
-When creating entities from plugins, be aware that those entities are automatically owned by the plugin and have special properties. Key considerations:
-
-- **Running State**: Plugin-owned entities don't automatically have their running state managed. Set `entity.RunningState = State.Running` to avoid entities appearing offline (red) in Config Tool.
-- **Deletion Restrictions**: Plugin-owned entities can only be deleted by the owning plugin, not from Config Tool.
-- **Ownership Release**: Use `entity.ReleaseOwnership()` to transfer control to Config Tool administrators.
-
-**Example:**
-```csharp
-engine.TransactionManager.ExecuteTransaction(() =>
-{
-    var userGroup = (UserGroup)engine.CreateEntity("My Group", EntityType.UserGroup);
-    userGroup.Description = "Created by plugin";
-    
-    // Set running state so it doesn't appear red in Config Tool
-    userGroup.RunningState = State.Running;
-    
-    // Optional: Release ownership if Config Tool should manage it
-    userGroup.ReleaseOwnership();
-});
-```
-
-For complete details on plugin entity ownership, see [Plugin SDK Entity Ownership](Plugin-SDK-Entity-Ownership).
 
 ## Error Handling
 
