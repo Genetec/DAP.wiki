@@ -1,4 +1,4 @@
-# About plugin request handling
+﻿# About plugin request handling
 
 Plugins can handle custom requests from client applications (custom tasks, config pages, other plugins) using the `RequestManager`.
 
@@ -281,8 +281,8 @@ protected override void Dispose(bool disposing)
 }
 ```
 
-**Important:**
-- Register handlers in `OnPluginLoaded()`
+> [!IMPORTANT]
+> - Register handlers in `OnPluginLoaded()`
 - Remove handlers in `Dispose()`
 - Match handler type when removing (sync vs async)
 

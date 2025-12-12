@@ -1,4 +1,4 @@
-The `/incident` endpoint provides programmatic control over Security Center incidents. Incidents are records used to document and track events, investigations, and operational activities within your security environment.
+﻿The `/incident` endpoint provides programmatic control over Security Center incidents. Incidents are records used to document and track events, investigations, and operational activities within your security environment.
 
 ## Table of Contents
 
@@ -41,7 +41,8 @@ The incident endpoint provides operations for creating and reading incidents.
 | **PUT** | Create incidents | Creating new incidents |
 | **GET** | Read incidents | Retrieving incident data |
 
-**Note:** DELETE and POST methods are not supported on the `/incident` endpoint.
+> [!NOTE]
+> DELETE and POST methods are not supported on the `/incident` endpoint.
 
 ## Creating Incidents
 
@@ -65,7 +66,8 @@ PUT /incident?q=Title=Security Breach,Notes=Unauthorized access detected,Guid
 }
 ```
 
-**Important:** Always request the `Guid` field to get the newly created incident's identifier.
+> [!IMPORTANT]
+> Always request the `Guid` field to get the newly created incident's identifier.
 
 ### Setting Incident Properties During Creation
 
@@ -90,7 +92,8 @@ PUT /incident?q=Title=Perimeter Breach,Notes=Motion detected in restricted area,
 
 ### Creating Incident with Category
 
-**Important:** Categories must exist in the system before assignment.
+> [!IMPORTANT]
+> Categories must exist in the system before assignment.
 
 ```http
 PUT /incident?q=Title=Door Forced Open,Notes=Maintenance required,Category=Security,Guid
@@ -137,7 +140,8 @@ PUT /incident?q=Title=Access Denied Event,Event=10,Source={door-guid},EventEntit
 - `EventEntities` - Collection of entities involved in the event
 - `Source` - Entity that raised the event
 
-**Note:** Event values must be numeric. See [Events and Alarms Guide](web-sdk-events-and-alarms#event-reference-table) for EventType values.
+> [!NOTE]
+> Event values must be numeric. See [Events and Alarms Guide](web-sdk-events-and-alarms#event-reference-table) for EventType values.
 
 ## Reading Incidents
 
@@ -165,7 +169,8 @@ GET /incident?q=incident({incident-guid}),Title,Notes,Category,CreatedBy,Creatio
 }
 ```
 
-**Note:** Using `incident({guid})` requires GET method for reading properties.
+> [!NOTE]
+> Using `incident({guid})` requires GET method for reading properties.
 
 ### Get Complete Incident Data
 
@@ -295,7 +300,8 @@ GET /incident?q=incident({incident-guid}),CreatedBy,CreationTime,LastModifiedBy,
 **Writable properties** (can be set during creation):
 - All others listed in table above
 
-**Important:** Incidents cannot be updated after creation via the Web SDK. All writable properties must be set during incident creation.
+> [!IMPORTANT]
+> Incidents cannot be updated after creation via the Web SDK. All writable properties must be set during incident creation.
 
 ## Linking Incidents to Alarms and Events
 
@@ -391,7 +397,8 @@ GeoCoordinate(longitude,latitude)
 - Longitude: -180 to 180
 - Latitude: -90 to 90
 
-**Important:** The input order is `(longitude, latitude)`, but the response swaps them!
+> [!IMPORTANT]
+> The input order is `(longitude, latitude)`, but the response swaps them!
 
 ### Reading Location
 
@@ -416,7 +423,8 @@ GET /incident?q=incident({incident-guid}),Location
 }
 ```
 
-**Note:** In the response, `Latitude` contains the longitude value and `Longitude` contains the latitude value. This is a known API behavior.
+> [!NOTE]
+> In the response, `Latitude` contains the longitude value and `Longitude` contains the latitude value. This is a known API behavior.
 
 ### Use Cases for Location
 
@@ -488,7 +496,8 @@ GET /incident?q=incident({incident-guid}),GetAttachedData(investigation)
 }
 ```
 
-**Note:** `SetAttachedData` **replaces** all data for the specified attachment kind. To add items, retrieve existing data first, merge, then set all together.
+> [!NOTE]
+> `SetAttachedData` **replaces** all data for the specified attachment kind. To add items, retrieve existing data first, merge, then set all together.
 
 ### Attached Recordings
 
@@ -645,7 +654,8 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,EditIncidentCategory(
 - `true` - Category renamed successfully
 - `false` - Original category not found or new name already exists
 
-**Important:** Renaming a category updates all incidents using that category to the new name.
+> [!IMPORTANT]
+> Renaming a category updates all incidents using that category to the new name.
 
 ### Remove Category
 
@@ -669,8 +679,8 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,RemoveIncidentCategor
 - `true` - Category removed successfully
 - `false` - Category not found
 
-**Important:**
-- Removing a category does **not** delete incidents using that category
+> [!IMPORTANT]
+> - Removing a category does **not** delete incidents using that category
 - Incidents with removed category will retain the category value
 - Removed category will not appear in category dropdown/autocomplete
 
@@ -1024,7 +1034,8 @@ Configure privileges in **Config Tool**:
 4. Find "Incidents" section
 5. Enable required privileges
 
-**Note:** There is no `ModifyIncidents` privilege for updating incidents via Web SDK because incident updates are not supported through this interface.
+> [!NOTE]
+> There is no `ModifyIncidents` privilege for updating incidents via Web SDK because incident updates are not supported through this interface.
 
 ## Complete Examples Reference
 

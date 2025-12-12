@@ -1,4 +1,4 @@
-# Monitoring Events and Alarms
+﻿# Monitoring Events and Alarms
 
 The Web SDK provides comprehensive real-time event monitoring capabilities, allowing applications to subscribe to and receive notifications about events and alarms as they occur in Security Center.
 
@@ -280,7 +280,8 @@ Content-type: */*
 --GENETECBOUNDARY
 ```
 
-**Important:** Monitoring specific individual alarms is not supported. When alarm monitoring is enabled, all triggered alarms are sent to the stream.
+> [!IMPORTANT]
+> Monitoring specific individual alarms is not supported. When alarm monitoring is enabled, all triggered alarms are sent to the stream.
 
 ## Alarm Operations
 
@@ -344,7 +345,8 @@ GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Server
 - `ForwardedRecipients@{user-guid1}@{user-guid2}` - Users/groups to receive alarm
 - `Urls@https://example.com/ticket` - Additional context links
 
-**Note:** All attributes must be inside the `DynamicAlarmContent(...){...}` block.
+> [!NOTE]
+> All attributes must be inside the `DynamicAlarmContent(...){...}` block.
 
 #### Advanced Triggering Options
 
@@ -747,7 +749,8 @@ GET /alarm?q=ClearSourceCondition({source-entity-guid},{acknowledgement-conditio
 }
 ```
 
-**Note:** Required for alarms triggered with acknowledgement conditions before they can be acknowledged.
+> [!NOTE]
+> Required for alarms triggered with acknowledgement conditions before they can be acknowledged.
 
 ### Alarm Operation Examples
 
@@ -795,7 +798,8 @@ POST /events/RaiseEvent/CameraMotion/LogicalID(Camera,5)
 }
 ```
 
-**Note:** Custom event timestamps cannot be specified when raising events.
+> [!NOTE]
+> Custom event timestamps cannot be specified when raising events.
 
 ## EventType Reference
 
@@ -845,7 +849,8 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents.Add({eve
 - `{name}`: Name of the custom event (**URL encode if it contains spaces or special characters**)
 - `{entityType}`: Entity type that can raise this custom event (e.g., Camera, Door, Cardholder)
 
-**Important:** Both `eventId` and `name` must be unique across all custom events.
+> [!IMPORTANT]
+> Both `eventId` and `name` must be unique across all custom events.
 
 **Example (simple name):**
 ```http
@@ -952,7 +957,8 @@ POST /events/RaiseCustomEvent/12345/LogicalID(Camera,1)/Test%20message
 }
 ```
 
-**Note:** "Test message" is URL encoded as "Test%20message"
+> [!NOTE]
+> "Test message" is URL encoded as "Test%20message"
 
 ## Best Practices
 

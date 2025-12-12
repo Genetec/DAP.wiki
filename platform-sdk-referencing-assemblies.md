@@ -1,4 +1,4 @@
-When building a .NET application that integrates with **Genetec Security Center**, it is important to reference the **Security Center SDK assemblies** properly at compile time and ensure they are correctly resolved at runtime. This section explains best practices for referencing the assemblies, why `CopyLocal` must be disabled, and how to configure your application to load the assemblies dynamically at runtime.
+﻿When building a .NET application that integrates with **Genetec Security Center**, it is important to reference the **Security Center SDK assemblies** properly at compile time and ensure they are correctly resolved at runtime. This section explains best practices for referencing the assemblies, why `CopyLocal` must be disabled, and how to configure your application to load the assemblies dynamically at runtime.
 
 ---
 
@@ -80,7 +80,8 @@ Genetec provides sample implementations of these resolvers for both supported fr
 
 You must call the appropriate `Initialize()` method early in your application’s startup sequence, **before any SDK APIs are used**, to ensure the correct assemblies are loaded.
 
-> **Note:** Internal integrations such as plugins and workspace modules run inside the Security Center process and automatically use the SDK assemblies already included with Security Center. They do not require a separate SDK installation or a custom assembly resolver.
+> [!NOTE]
+> Internal integrations such as plugins and workspace modules run inside the Security Center process and automatically use the SDK assemblies already included with Security Center. They do not require a separate SDK installation or a custom assembly resolver.
 
 ---
 

@@ -1,4 +1,4 @@
-# About plugin queries
+﻿# About plugin queries
 
 Plugins respond to queries from clients (Security Desk, Config Tool, Web SDK). Understanding the query flow is essential for proper implementation.
 
@@ -45,8 +45,8 @@ public override List<ReportQueryType> SupportedQueries =>
     };
 ```
 
-**Important:**
-- Only queries in `SupportedQueries` are routed to your plugin
+> [!IMPORTANT]
+> - Only queries in `SupportedQueries` are routed to your plugin
 - The Plugin Host automatically filters queries before calling `OnQueryReceived()`
 - If `SupportedQueries` is empty or not overridden, plugin receives no queries
 - Custom queries require additional filtering by `CustomReportId`
@@ -84,7 +84,8 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 | `QuerySource` | `Guid` | Unique identifier of the `Application` that sent the query. Combined with `MessageId` to uniquely identify the request. |
 | `DispatchedSystems` | `List<Guid>` | Systems the query has been dispatched to. |
 
-**Note:** `MessageId` alone is not unique across multiple clients. Always use both `MessageId` and `QuerySource` together to identify a specific query request.
+> [!NOTE]
+> `MessageId` alone is not unique across multiple clients. Always use both `MessageId` and `QuerySource` together to identify a specific query request.
 
 ## Query Processing Requirements
 

@@ -1,4 +1,4 @@
-# Web SDK Actions
+﻿# Web SDK Actions
 
 The `/action` endpoint provides programmatic control over Security Center operations through method calls. Actions allow you to perform real-time operations like unlocking doors, starting recordings, sending notifications, controlling PTZ cameras, and managing intrusion areas.
 
@@ -43,7 +43,8 @@ POST /action?q=UnlockDoor({door-guid}),StartRecording({camera-guid},00:05:00)
 - Actions execute sequentially in the order specified
 - All methods execute independently (no transaction rollback)
 
-**Note:** If one method fails, subsequent methods still execute. Check individual results if methods return values.
+> [!NOTE]
+> If one method fails, subsequent methods still execute. Check individual results if methods return values.
 
 ## Access Control Actions
 

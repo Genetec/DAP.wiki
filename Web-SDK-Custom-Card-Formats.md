@@ -1,4 +1,4 @@
-# Custom Card Formats
+﻿# Custom Card Formats
 
 Custom card formats define how credential cards are read and decoded by card readers in Security Center. This guide covers retrieving, creating, updating, deleting, and exporting custom card format definitions.
 
@@ -107,7 +107,8 @@ GET /customCardFormats/getByName/Demo Format With Fields_Imported
 
 **Response:** Same structure as individual format.
 
-**Note:** URL-encode names with spaces (e.g., `Demo%20Format%20With%20Fields_Imported`).
+> [!NOTE]
+> URL-encode names with spaces (e.g., `Demo%20Format%20With%20Fields_Imported`).
 
 ## Custom Card Format Properties
 
@@ -286,13 +287,15 @@ DELETE /customCardFormats/deleteByName/My Custom Format
 }
 ```
 
-**Important:** Deleting a card format may affect existing credentials that use it.
+> [!IMPORTANT]
+> Deleting a card format may affect existing credentials that use it.
 
 ## Exporting Custom Card Formats
 
 Export card format definitions to XML files for backup or sharing.
 
-**Important:** Export operations write files **on the Web SDK server**, not the client machine. The file path in the request body must be accessible to the Web SDK service account on the server.
+> [!IMPORTANT]
+> Export operations write files **on the Web SDK server**, not the client machine. The file path in the request body must be accessible to the Web SDK service account on the server.
 
 ### POST /customCardFormats/exportById/{id}
 

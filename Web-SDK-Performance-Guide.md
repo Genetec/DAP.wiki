@@ -1,4 +1,4 @@
-# Web SDK Performance Optimization Guide
+﻿# Web SDK Performance Optimization Guide
 
 This guide provides comprehensive strategies for optimizing your Web SDK integration. Following these recommendations will improve response times, reduce server load, and create a more efficient application.
 
@@ -687,7 +687,8 @@ GET /entity?q=entity=12345678-1234-1234-1234-123456789abc,Name
 GET /entity?q=entity=LogicalID(Cardholder,42),Name
 ```
 
-**Note:** LogicalID queries may be marginally faster, but the difference is minimal. Use what's most convenient for your application.
+> [!NOTE]
+> LogicalID queries may be marginally faster, but the difference is minimal. Use what's most convenient for your application.
 
 ## Performance Monitoring
 

@@ -1,4 +1,4 @@
-# About the ReportManager
+﻿# About the ReportManager
 
 The `ReportManager` is the primary API for querying data from Security Center. Access it through the Engine:
 
@@ -31,7 +31,8 @@ if (results.Success)
 }
 ```
 
-> **Note:** While `query.Query()` (synchronous) exists, the asynchronous pattern using `BeginQuery`/`EndQuery` is recommended to avoid blocking the calling thread.
+> [!NOTE]
+> While `query.Query()` (synchronous) exists, the asynchronous pattern using `BeginQuery`/`EndQuery` is recommended to avoid blocking the calling thread.
 
 ## Filter Behavior
 
@@ -61,7 +62,8 @@ query.LastName = "Smith";  // AND with AccessStatus filter above
 // Result: (Active OR Inactive) AND LastName="Smith"
 ```
 
-> **Important:** If you need OR logic across different filter properties, you must execute separate queries and combine the results yourself.
+> [!IMPORTANT]
+> If you need OR logic across different filter properties, you must execute separate queries and combine the results yourself.
 
 ## Pagination
 
@@ -91,7 +93,8 @@ The pagination mechanism uses an **overlap pattern** to detect additional pages:
 7. Check if `results.Data.Rows.Count > query.PageSize` to determine if more pages exist
 8. Increment `Page` and repeat
 
-**Important:** You must handle the overlapping result to avoid duplicates in your final result set.
+> [!IMPORTANT]
+> You must handle the overlapping result to avoid duplicates in your final result set.
 
 ```csharp
 var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
@@ -166,7 +169,8 @@ if (results.Error == ReportError.TooManyResults)
 }
 ```
 
-> **Important:** When `TooManyResults` is returned, your result set is incomplete. You should either increase `MaximumResultCount` or break down the query into smaller time ranges to retrieve all data.
+> [!IMPORTANT]
+> When `TooManyResults` is returned, your result set is incomplete. You should either increase `MaximumResultCount` or break down the query into smaller time ranges to retrieve all data.
 
 ## Query Result Properties
 
@@ -199,7 +203,8 @@ All queries inherit from `ReportQuery`:
 
 These queries search for entities and load them into the Engine's entity cache. Results return entity GUIDs; use `Engine.GetEntity()` to access the entity objects.
 
-> **Note:** All Entity Configuration queries support pagination using the `Page` and `PageSize` properties.
+> [!NOTE]
+> All Entity Configuration queries support pagination using the `Page` and `PageSize` properties.
 
 ### Result Schema (All Configuration Queries)
 
@@ -340,7 +345,8 @@ Search for custom entities. Inherits from `EntityConfigurationQuery`.
 | `StatusFlagFilters` | `List<int>` | Status flag filters to apply |
 | `LastCustomEntityUpdateTimeRange` | `TimeRange` | Filter by last update time |
 
-> **Note:** Supports pagination like other configuration queries.
+> [!NOTE]
+> Supports pagination like other configuration queries.
 
 ---
 
@@ -511,7 +517,8 @@ Additional tables: `DynamicAttachedEntities`, `DynamicUrls`, `Forwards`, `Forwar
 | `DynamicContext` | `string` | Dynamic context filter |
 | `User` | `Guid` | Recipient user |
 
-**Note:** `AlarmActivityQuery` does not support custom field filtering.
+> [!NOTE]
+> `AlarmActivityQuery` does not support custom field filtering.
 
 ---
 
@@ -533,7 +540,8 @@ All video queries inherit from `VideoQuery` and share common properties.
 
 Query video recording sequences.
 
-> **Note:** Sequence query results are not influenced by the security level of the user, meaning it will include results when the camera was blocked. To query blocking video events, see `BlockingVideoEventQuery`.
+> [!NOTE]
+> Sequence query results are not influenced by the security level of the user, meaning it will include results when the camera was blocked. To query blocking video events, see `BlockingVideoEventQuery`.
 
 #### Result Schema
 
@@ -770,7 +778,8 @@ Query detailed transfer collection attempts for a specific transfer group.
 
 Query audit trail records for entity modifications.
 
-**Note:** Does not support custom field filtering. Cannot query by both `QueryEntities` and `EntityTypes` simultaneously.
+> [!NOTE]
+> Does not support custom field filtering. Cannot query by both `QueryEntities` and `EntityTypes` simultaneously.
 
 #### Filters
 
@@ -871,7 +880,8 @@ Query visitor records.
 
 Query if cardholders were in specific areas during a time range.
 
-**Note:** `MaximumResultCount` is not supported for this query (always returns -1).
+> [!NOTE]
+> `MaximumResultCount` is not supported for this query (always returns -1).
 
 #### Filters
 
@@ -901,7 +911,8 @@ Query if cardholders were in specific areas during a time range.
 
 Query incidents.
 
-**Note:** Does not support custom field filtering.
+> [!NOTE]
+> Does not support custom field filtering.
 
 #### Filters
 
@@ -1068,7 +1079,8 @@ Execute custom queries (used by plugins and custom reports).
 | `TimeRange` | `TimeRange` | Time range filter |
 | `MaximumResultCount` | `int` | Maximum results |
 
-**Note:** To propagate custom queries to federated systems, include the Federation role in `QueryEntities`. Result schema is defined by the custom report implementation.
+> [!NOTE]
+> To propagate custom queries to federated systems, include the Federation role in `QueryEntities`. Result schema is defined by the custom report implementation.
 
 ### UnusedCardholderQuery
 

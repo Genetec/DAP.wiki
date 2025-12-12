@@ -1,4 +1,4 @@
-# About SDK certificates
+﻿# About SDK certificates
 
 An **SDK certificate** is a file with the `.cert` extension issued by Genetec. It is required for any SDK-based integration to connect to a Security Center Directory. The certificate ensures that only authorized and properly licensed integrations can establish a connection.
 
@@ -154,7 +154,8 @@ Must be located at:
 /Certificates/Genetec.Dap.CodeSamples.CameraTilePropertiesBuilder.cert
 ```
 
-> **Note:** In Workspace integrations, you cannot set the certificate using `Engine.ClientCertificate`.
+> [!NOTE]
+> In Workspace integrations, you cannot set the certificate using `Engine.ClientCertificate`.
 > Each required component must have its `.cert` file named and placed correctly.
 
 ### Visibility of certificate usage

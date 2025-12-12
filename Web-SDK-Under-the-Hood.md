@@ -1,4 +1,4 @@
-For developers who want to understand how the Web SDK architecture works and how to leverage its full capabilities.
+﻿For developers who want to understand how the Web SDK architecture works and how to leverage its full capabilities.
 
 ## Table of Contents
 
@@ -269,7 +269,8 @@ When you reference a property name, the Web SDK resolves it in this order:
 2. **SDK properties** - Checked if no custom field matches
 3. **Error** - If neither custom field nor SDK property found
 
-**Important:** Custom fields take precedence over SDK properties. If a custom field name matches an SDK property name, the custom field wins.
+> [!IMPORTANT]
+> Custom fields take precedence over SDK properties. If a custom field name matches an SDK property name, the custom field wins.
 
 **Example:**
 ```http
@@ -301,7 +302,8 @@ Custom field names can only contain: **letters, digits, underscores, and dots** 
 - ✅ Valid: `BuildingCode`, `Employee_ID`, `Group.SubField`
 - ❌ Invalid: `Building Code` (space), `Cost-Center` (hyphen), `Field@Name` (@ symbol)
 
-**Note:** The dedicated `/customField/` API endpoints support any character via URL encoding, but the `q=` query syntax is limited by regex pattern matching.
+> [!NOTE]
+> The dedicated `/customField/` API endpoints support any character via URL encoding, but the `q=` query syntax is limited by regex pattern matching.
 
 ### Dot Notation for Nested Properties
 
@@ -578,7 +580,8 @@ POST /entity?q=entity={guid},PropertyName=ClassName(arg1,arg2){PropertyName1=val
 2. Properties set: `PropertyName1 = value1`, `PropertyName2 = value2`
 3. Object assigned to entity property
 
-**Note:** This pattern is rarely needed because most SDK objects use constructor-only syntax.
+> [!NOTE]
+> This pattern is rarely needed because most SDK objects use constructor-only syntax.
 
 ### Nested Type Syntax
 
@@ -982,7 +985,8 @@ POST /incident?q=entity=NewIncident,Title=Security Breach,Priority=1
   }
 }
 ```
-**Important:** NO changes from the request are saved. The entire request is rolled back.
+> [!IMPORTANT]
+> NO changes from the request are saved. The entire request is rolled back.
 
 **Non-transactional endpoints:**
 ```json
@@ -993,7 +997,8 @@ POST /incident?q=entity=NewIncident,Title=Security Breach,Priority=1
   }
 }
 ```
-**Important:** Previous operations in the request may have already executed successfully.
+> [!IMPORTANT]
+> Previous operations in the request may have already executed successfully.
 
 ### Best Practices
 

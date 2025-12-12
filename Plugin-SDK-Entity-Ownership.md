@@ -1,4 +1,4 @@
-# About plugin entity ownership
+﻿# About plugin entity ownership
 
 When a plugin creates entities in Security Center using the SDK, those entities are **owned by the plugin** and marked with special properties that distinguish them from entities created by Config Tool or external applications. Understanding plugin entity ownership is crucial for proper plugin development.
 
@@ -99,7 +99,8 @@ if (entity.Synchronised)
 }
 ```
 
-**Important:** Synchronized entities can **only be modified by their owner**. If you try to modify a synchronized entity that your plugin doesn't own, you'll get a `SdkException(SdkError.ReadonlyField)`.
+> [!IMPORTANT]
+> Synchronized entities can **only be modified by their owner**. If you try to modify a synchronized entity that your plugin doesn't own, you'll get a `SdkException(SdkError.ReadonlyField)`.
 
 ## Plugin Responsibilities for Owned Entities
 

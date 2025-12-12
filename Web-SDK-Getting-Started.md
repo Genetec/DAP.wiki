@@ -1,4 +1,4 @@
-# Getting Started with Security Center Web SDK
+﻿# Getting Started with Security Center Web SDK
 
 The Security Center Web SDK is an HTTP-based API that allows applications to interact with Security Center over HTTP. It provides a language-agnostic interface for managing entities, monitoring events, and executing operations within your Security Center system.
 
@@ -33,7 +33,8 @@ Understanding how the Web SDK works will help you build robust integrations.
 3. **Session** maintains a connection to Security Center and caches data for performance
 4. **Security Center** processes operations and returns results through the Web SDK
 
-**Important:** Your application connects only to the Web SDK Role, not directly to the Security Center Directory server. The Web SDK handles all communication with Security Center on your behalf.
+> [!IMPORTANT]
+> Your application connects only to the Web SDK Role, not directly to the Security Center Directory server. The Web SDK handles all communication with Security Center on your behalf.
 
 ### Sessions Explained
 
@@ -47,7 +48,8 @@ When you make your first authenticated request, the Web SDK creates a **session*
 
 Sessions are tied to the unique combination of **(username + Application ID + Web SDK instance)**.
 
-**Important:** Multiple client applications using the same username and Application ID connecting to the **same Web SDK instance** will **share the same session**.
+> [!IMPORTANT]
+> Multiple client applications using the same username and Application ID connecting to the **same Web SDK instance** will **share the same session**.
 
 **Shared session example:**
 
@@ -359,7 +361,8 @@ The Web SDK uses standard HTTP status codes:
 | **414 URI Too Long** | Query string exceeds maximum URL length |
 | **500 Internal Server Error** | Unexpected server error (check Web SDK role logs) |
 
-**Important:** Operational errors return HTTP 200 with `Rsp.Status = "Fail"`. Always check the response body, not just HTTP status.
+> [!IMPORTANT]
+> Operational errors return HTTP 200 with `Rsp.Status = "Fail"`. Always check the response body, not just HTTP status.
 
 ## Web SDK Role Setup
 
@@ -429,7 +432,8 @@ Your Security Center license specifies the number of concurrent SDK connections 
 
 Each **unique combination of (username + Application ID + Web SDK instance)** counts as **one concurrent connection** against your license.
 
-**Important:** The same user + Application ID connecting to different Web SDK instances counts as multiple connections.
+> [!IMPORTANT]
+> The same user + Application ID connecting to different Web SDK instances counts as multiple connections.
 
 **Example scenarios:**
 

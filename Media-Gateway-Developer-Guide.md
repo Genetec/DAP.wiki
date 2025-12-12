@@ -1,4 +1,4 @@
-The Media Gateway Role is a core component of Security Center that exposes live and playback video streams to external applications using standard RTSP URLs. It acts as a bridge between Security Center's video management and third-party systems, enabling secure, scalable, and standards-based video access.
+﻿The Media Gateway Role is a core component of Security Center that exposes live and playback video streams to external applications using standard RTSP URLs. It acts as a bridge between Security Center's video management and third-party systems, enabling secure, scalable, and standards-based video access.
 
 ---
 
@@ -99,7 +99,8 @@ If no `range` or `Range` is provided, playback defaults to the **last 5 minutes*
 
 > Note: The URL-based `range` parameter accepts **only a single start time** in `YYYY-MM-DDTHH:MM:SS` format. For specifying a full-time range (start and end), use the `Range` header instead.
 
-> **Note:** The default playback duration is 5 minutes but can be configured using the `RelativeSequenceLength` parameter in `MediaGateway.gconfig`. See the **Configuration Options** section for details.
+> [!NOTE]
+> The default playback duration is 5 minutes but can be configured using the `RelativeSequenceLength` parameter in `MediaGateway.gconfig`. See the **Configuration Options** section for details.
 
 #### **Playback Examples:**
 
@@ -145,7 +146,8 @@ Some cameras support multiple video streams with different resolutions or purpos
   rtsp://<authority>/<cameraId>/lowres
   ```
 
-**Note:** These stream types are only available if the camera supports multiple streams and they are configured in Security Center. Check your camera documentation and Security Center configuration to determine which streams are available for each camera. Attempting to access an unsupported stream type will result in a connection error.
+> [!NOTE]
+> These stream types are only available if the camera supports multiple streams and they are configured in Security Center. Check your camera documentation and Security Center configuration to determine which streams are available for each camera. Attempting to access an unsupported stream type will result in a connection error.
 
 ---
 
@@ -277,7 +279,8 @@ RTSPS provides secure, encrypted RTSP connections using TLS.
 * **Encryption:** RTSPS provides TLS encryption for secure transmission.
 * **Protocol:** Use `rtsps://` instead of `rtsp://` in the connection URI.
 
-**Important:** The Media Gateway can operate in either RTSP or RTSPS mode, but not both simultaneously. If you need to support both protocols, you must create two separate Media Gateway Role instances.
+> [!IMPORTANT]
+> The Media Gateway can operate in either RTSP or RTSPS mode, but not both simultaneously. If you need to support both protocols, you must create two separate Media Gateway Role instances.
 
 ---
 

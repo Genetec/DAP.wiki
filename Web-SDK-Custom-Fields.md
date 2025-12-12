@@ -1,4 +1,4 @@
-# Working with Custom Fields
+﻿# Working with Custom Fields
 
 Custom fields allow you to extend Security Center entities with additional properties specific to your business needs. This guide covers creating custom fields, reading/writing values, filtering by custom fields, and important limitations.
 
@@ -235,7 +235,8 @@ DELETE /customField/Cardholder/OldFieldName
 }
 ```
 
-**Important:** Deleting a custom field removes it from all entities. This operation cannot be undone.
+> [!IMPORTANT]
+> Deleting a custom field removes it from all entities. This operation cannot be undone.
 
 ## Filtering by Custom Fields
 
@@ -251,7 +252,8 @@ GET /report/{EntityType}Configuration?q=CustomFields@CustomField(customFieldGuid
 - `customFieldGuid` - GUID of the custom field (not the field name)
 - `value` - Value to filter by
 
-**Important:** You must use the custom field's GUID, not its name. Custom field GUIDs can be obtained by querying an entity with the custom field set (see example below).
+> [!IMPORTANT]
+> You must use the custom field's GUID, not its name. Custom field GUIDs can be obtained by querying an entity with the custom field set (see example below).
 
 ### Examples
 

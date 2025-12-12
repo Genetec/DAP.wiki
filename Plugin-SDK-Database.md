@@ -1,4 +1,4 @@
-# About plugin database integration
+﻿# About plugin database integration
 
 Plugins can integrate with SQL Server for persistent storage. The database infrastructure is managed by Security Center through a state machine.
 
@@ -119,8 +119,8 @@ public override string GetSpecificCreationScript(string databaseName)
 }
 ```
 
-**Important:**
-- Database name is parameterized by Security Center
+> [!IMPORTANT]
+> - Database name is parameterized by Security Center
 - Always use the `databaseName` parameter in your SQL
 - Script runs in a transaction managed by Security Center
 - If script fails, database creation fails
@@ -273,8 +273,8 @@ private void CleanupEventLog(int retentionDays)
 }
 ```
 
-**Important:**
-- Cleanup runs on a background thread
+> [!IMPORTANT]
+> - Cleanup runs on a background thread
 - Can be long-running without blocking plugin
 - Should handle errors gracefully
 - Log progress and results

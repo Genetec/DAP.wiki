@@ -1,4 +1,4 @@
-# About plugin state management
+﻿# About plugin state management
 
 Plugins report their health and operational status to Config Tool using `ModifyPluginState()`.
 
@@ -257,8 +257,8 @@ ModifyPluginState(new PluginStateEntry("Connection", string.Empty));
 - Subsystem recovered
 - Error no longer applicable
 
-**Important:**
-- Must use same context string to clear
+> [!IMPORTANT]
+> - Must use same context string to clear
 - Empty message clears the state
 - Cleared states don't appear in diagnostics
 - All states cleared on plugin restart

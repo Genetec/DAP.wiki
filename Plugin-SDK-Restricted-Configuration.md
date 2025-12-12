@@ -1,4 +1,4 @@
-# About plugin restricted configuration
+﻿# About plugin restricted configuration
 
 The `RestrictedConfiguration` API provides secure storage for plugin credentials and admin-only configuration. This is separate from `SpecificConfiguration` and has stronger access controls.
 
@@ -150,7 +150,8 @@ UpdateAdminConfiguration(adminConfig);
 
 Private values store credentials as `SecureString` with restricted access.
 
-**Important:** The returned `SecureString` is read-only. Always dispose it after use to clear sensitive data from memory.
+> [!IMPORTANT]
+> The returned `SecureString` is read-only. Always dispose it after use to clear sensitive data from memory.
 
 ### Access Control
 

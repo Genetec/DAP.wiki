@@ -1,4 +1,4 @@
-## What Are Macros?
+﻿## What Are Macros?
 
 Macros are C# scripts that run within Security Center to automate tasks and implement custom business logic. A macro is a class that inherits from `UserMacro` and uses the Platform SDK to interact with Security Center.
 
@@ -201,7 +201,8 @@ protected override void CleanUp()
 }
 ```
 
-**Important:** Always clean up in `CleanUp()`, not in `Execute()`. The runtime guarantees `CleanUp()` will be called even if `Execute()` throws an exception.
+> [!IMPORTANT]
+> Always clean up in `CleanUp()`, not in `Execute()`. The runtime guarantees `CleanUp()` will be called even if `Execute()` throws an exception.
 
 ## MacroParameters Attribute
 
@@ -243,7 +244,8 @@ public class MyMacro : UserMacro
 
 When `true`, only one instance of this specific macro can run at a time. If another execution request is made while an instance is already running, the new request will be ignored.
 
-**Important:** This applies per-macro, not globally. Other macros can still run concurrently.
+> [!IMPORTANT]
+> This applies per-macro, not globally. Other macros can still run concurrently.
 
 **Use when:**
 - The macro modifies shared state or resources specific to its purpose
@@ -324,7 +326,8 @@ Controls whether the macro runs in a 64-bit or 32-bit process.
 - The macro uses 64-bit native libraries or COM components
 - The macro performs memory-intensive operations (large datasets, image processing, etc.)
 
-**Note:** Most macros don't need this. Keep the default unless you have specific requirements. The `Run64Bit` parameter availability depends on your Security Center version.
+> [!NOTE]
+> Most macros don't need this. Keep the default unless you have specific requirements. The `Run64Bit` parameter availability depends on your Security Center version.
 
 ```csharp
 [MacroParameters(Run64Bit = true)]
@@ -482,7 +485,8 @@ Only these types are supported as macro parameters:
 | `Guid` | `Guid.Empty` | Globally unique identifier |
 | `DateTime` | `DateTime.MinValue` | Date and time |
 
-**Important:** Using any other type will cause the property to be ignored as a parameter.
+> [!IMPORTANT]
+> Using any other type will cause the property to be ignored as a parameter.
 
 ### Parameter Requirements
 
@@ -679,8 +683,8 @@ public class MonitoringMacro : UserMacro
 }
 ```
 
-**Important:**
-- `Exit()` can **only** be called in macros with `KeepRunningAfterExecute = true`
+> [!IMPORTANT]
+> - `Exit()` can **only** be called in macros with `KeepRunningAfterExecute = true`
 - Calling it on other macros throws `InvalidOperationException`
 - After calling `Exit()`, `CleanUp()` will be called automatically
 - This is the proper way to stop a long-running macro from within (rather than external abort)
@@ -751,7 +755,8 @@ public class EventAwareMacro : UserMacro
 - `MacroGuid` - The macro entity GUID
 - `RuntimeException` - The exception that caused failure (if any)
 
-**Note:** These are instance events for this specific macro execution. They're different from the static events on the `Macro` entity class used for external monitoring.
+> [!NOTE]
+> These are instance events for this specific macro execution. They're different from the static events on the `Macro` entity class used for external monitoring.
 
 ## Exception Handling and Macro Lifecycle
 
@@ -804,7 +809,8 @@ public override void Execute()
 
 If a transaction is active when the macro ends (normally or abnormally), it's automatically rolled back in `CleanUp()`.
 
-**Important:** Since `Execute()` is `void` (not async), you must use the sync-over-async pattern to call async transaction methods:
+> [!IMPORTANT]
+> Since `Execute()` is `void` (not async), you must use the sync-over-async pattern to call async transaction methods:
 
 ```csharp
 public override void Execute()
@@ -912,11 +918,13 @@ public class DesignAwareMacro : UserMacro
 - Prevent side effects when Config Tool inspects the macro
 - Skip resource allocation that's only needed at runtime
 
-**Important:** Properties like `Sdk`, `MacroLogger`, and parameters are **NULL** when `InExecutionEnvironment` is false. Only use this flag in the constructor to control initialization logic.
+> [!IMPORTANT]
+> Properties like `Sdk`, `MacroLogger`, and parameters are **NULL** when `InExecutionEnvironment` is false. Only use this flag in the constructor to control initialization logic.
 
 ## Debugging Macros
 
-**Important:** Macros run **server-side** on the Security Center server, not on the client machine. This means:
+> [!IMPORTANT]
+> Macros run **server-side** on the Security Center server, not on the client machine. This means:
 - Visual Studio must be running **on the server** for local debugging
 - Alternatively, use **Visual Studio Remote Debugging** from your development machine to connect to the server
 - You cannot debug macros by running Visual Studio only on the client without remote debugging configured
@@ -1045,7 +1053,8 @@ This is useful for:
 - Viewing variable values without stopping execution
 - Confirming logic flow in production environments
 
-**Note:** Use this sparingly as it can create notification noise in Config Tool.
+> [!NOTE]
+> Use this sparingly as it can create notification noise in Config Tool.
 
 ## Best Practices
 
@@ -1192,13 +1201,15 @@ public class MyAdvancedMacro : UserMacroWithSetup
 3. Set the **ApplicationDomain** field (e.g., "MyMacroGroup")
 4. All macros with the same ApplicationDomain value share one app domain and one SDK Engine instance
 
-**Note:** `UserMacro.MacroGroup` property reflects the configured ApplicationDomain value. The obsolete `ApplicationDomain` property in `UserMacro` maps to `MacroGroup`.
+> [!NOTE]
+> `UserMacro.MacroGroup` property reflects the configured ApplicationDomain value. The obsolete `ApplicationDomain` property in `UserMacro` maps to `MacroGroup`.
 
 ### Using External Assemblies
 
 By default, macros have access to a limited set of assemblies (see [Available Assemblies](#available-assemblies) section). To use additional .NET assemblies or third-party libraries, you must configure them using the `MacroAssembly` command in Server Admin.
 
-**Important:** This procedure is manual and must be performed by a Security Center administrator with access to the Directory server. It cannot be automated from macro code.
+> [!IMPORTANT]
+> This procedure is manual and must be performed by a Security Center administrator with access to the Directory server. It cannot be automated from macro code.
 
 #### Adding .NET Framework Assemblies
 
@@ -1311,7 +1322,8 @@ public class ImageProcessingMacro : UserMacro
 }
 ```
 
-**Note:** The `OutputPath` would need to be a path accessible on the server (e.g., `C:\Temp\output.png` or a UNC path).
+> [!NOTE]
+> The `OutputPath` would need to be a path accessible on the server (e.g., `C:\Temp\output.png` or a UNC path).
 
 ### Performance Optimization with ApplicationDomains
 
@@ -1370,7 +1382,8 @@ Create a Scheduled Task to start the StayAlive macro automatically:
 
 **Result:** When the Directory starts, the StayAlive macro launches and keeps the application domain alive. All macros in `MyMacroGroup` will start faster because the domain is already loaded and warmed up.
 
-**Important:** The StayAlive pattern is an advanced optimization technique. Only use it when you have a clear performance need and understand how to monitor and stop the macro if necessary. Ensure your StayAlive macro has no resource leaks.
+> [!IMPORTANT]
+> The StayAlive pattern is an advanced optimization technique. Only use it when you have a clear performance need and understand how to monitor and stop the macro if necessary. Ensure your StayAlive macro has no resource leaks.
 
 **Benefits:**
 - Reduced cold-start time for macros in the group

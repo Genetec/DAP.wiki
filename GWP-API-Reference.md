@@ -1,4 +1,4 @@
-This document provides practical examples and explanations for the Genetec Web Player (GWP) API. For conceptual information and getting started guides, see the [Genetec Web Player Developer Guide](gwp-developer-guide).
+﻿This document provides practical examples and explanations for the Genetec Web Player (GWP) API. For conceptual information and getting started guides, see the [Genetec Web Player Developer Guide](gwp-developer-guide).
 
 **GWP Version:** 1.12.41
 **Security Center Compatibility:** 5.10+ (dewarping requires 5.10.2+)
@@ -20,7 +20,8 @@ https://<MediaGatewayAddress>/media/v2/files/gwp.d.ts
 import type { IWebPlayer, IPtzControl } from './gwp.d.ts';
 ```
 
-**Important:** Always use the `gwp.d.ts` file from your Media Gateway to ensure version compatibility. The TypeScript file contains:
+> [!IMPORTANT]
+> Always use the `gwp.d.ts` file from your Media Gateway to ensure version compatibility. The TypeScript file contains:
 - Complete interface definitions
 - All method signatures with parameter types
 - Inline documentation comments
@@ -770,7 +771,8 @@ webPlayer.onTimelineContentUpdated.register((event) => {
 
 Represents a connection to a Media Gateway server for multiplexing multiple players.
 
-**Note:** This is an advanced feature. Most applications should use `webPlayer.start()` directly.
+> [!NOTE]
+> This is an advanced feature. Most applications should use `webPlayer.start()` directly.
 
 ----------
 

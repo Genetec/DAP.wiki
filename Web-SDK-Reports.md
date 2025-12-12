@@ -1,4 +1,4 @@
-# Web SDK Reports Guide
+﻿# Web SDK Reports Guide
 
 The Security Center Web SDK provides reporting capabilities for querying historical activity data, events, and analytics. Reports allow you to retrieve audit trails, activity logs, and time-based data with filtering and time range support.
 
@@ -77,7 +77,8 @@ GET /report/{reportType}?q={filters}
 
 ### Filter Syntax
 
-**IMPORTANT:** All activity reports require at least one filter.
+> [!IMPORTANT]
+> All activity reports require at least one filter.
 
 Activity reports use specialized filters for time ranges and event filtering:
 
@@ -123,7 +124,8 @@ GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},TimeRange.SetTime
 }
 ```
 
-**Note:** This is an actual response from the Web SDK. The Result array contains JSON objects with named properties matching the column names in the Response Format table.
+> [!NOTE]
+> This is an actual response from the Web SDK. The Result array contains JSON objects with named properties matching the column names in the Response Format table.
 
 ---
 
@@ -348,7 +350,8 @@ This section documents filters and response formats for all report types. Report
 
 ### ⚠️ Filter Requirements for Activity Reports
 
-**IMPORTANT:** All activity reports require **at least one filter**. The **entity collection filter requirement varies by report type**:
+> [!IMPORTANT]
+> All activity reports require **at least one filter**. The **entity collection filter requirement varies by report type**:
 
 #### Reports Where Entity Collection Filter is OPTIONAL
 
@@ -386,7 +389,8 @@ These reports **REQUIRE** the entity collection filter (other filters alone will
 - **Optional** for Cardholder and Credential activity reports
 - **Mandatory** for all other activity reports (Door, Area, Zone, Elevator, Visitor, Intrusion, LPR, Archiver, Video, Asset)
 
-**Note:** Some reports like HardwareInventoryReport, UnusedCredentials, and UnusedCardholders are not time-based and do not use TimeRange.
+> [!NOTE]
+> Some reports like HardwareInventoryReport, UnusedCredentials, and UnusedCardholders are not time-based and do not use TimeRange.
 
 ---
 
@@ -419,8 +423,8 @@ All reports in this group share the same filters and return the same 13-column r
 - **CardholderActivity, CredentialActivity**: Entity filter is **OPTIONAL** - you can query with other filters only
 - **DoorActivity, AreaActivity, ZoneActivity, ElevatorActivity, AccessControlUnitActivity, VisitorActivity**: Entity filter is **MANDATORY**
 
-**IMPORTANT:**
-- **At least one filter is REQUIRED** for all reports to work
+> [!IMPORTANT]
+> - **At least one filter is REQUIRED** for all reports to work
 
 **Valid query examples:**
 
@@ -524,7 +528,8 @@ GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},Events@AccessGran
 
 **Purpose:** Query zone activity events including zone violations, arming/disarming, and zone status changes.
 
-**Note:** ZoneActivity has a unique 19-column response format that extends the standard Access Control format with additional zone-specific fields (EventId, TimeStampUtc, TimeStampLocal, TimeZoneId, ZoneId, OfflinePeriod).
+> [!NOTE]
+> ZoneActivity has a unique 19-column response format that extends the standard Access Control format with additional zone-specific fields (EventId, TimeStampUtc, TimeStampLocal, TimeZoneId, ZoneId, OfflinePeriod).
 
 ### Filters
 
@@ -570,7 +575,8 @@ GET /report/ZoneActivity?q=Zones@{zone-guid},TimeRange.SetTimeRange(2025-01-01T0
 
 **Purpose:** Calculate time spent in areas for time & attendance tracking. Reports if a cardholder was in a desired area during a specific time.
 
-**Important:** Both `Areas` and `Cardholders` filters are required for this report type.
+> [!IMPORTANT]
+> Both `Areas` and `Cardholders` filters are required for this report type.
 
 #### Available Filters
 
@@ -584,7 +590,8 @@ GET /report/ZoneActivity?q=Zones@{zone-guid},TimeRange.SetTimeRange(2025-01-01T0
 | `QueryTimeout` | int | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
 | `CustomFields` | string | Custom field filters to apply to the query. | `CustomFields.Add(fieldId,value)` |
 
-**Note:** `MaximumResultCount` is not supported for this report type.
+> [!NOTE]
+> `MaximumResultCount` is not supported for this report type.
 
 #### Response Format
 
@@ -627,13 +634,15 @@ GET /report/TimeAttendanceActivity?q=Areas@{area-guid},Cardholders@{cardholder-g
 
 ## Video Management Reports
 
-**Important:** Video reports require an Archiver role to be configured and running in the Security Center system. If video functionality is not available, video report queries will return `"Message": "Query unsuccessful: DispatchFailed"` errors.
+> [!IMPORTANT]
+> Video reports require an Archiver role to be configured and running in the Security Center system. If video functionality is not available, video report queries will return `"Message": "Query unsuccessful: DispatchFailed"` errors.
 
 ### VideoSequence
 
 **Purpose:** Query video sequences from cameras. Returns time periods when video is available, including start and end times for each sequence.
 
-**Note:** Sequence query results are not influenced by the security level of the user, meaning it will include results when the camera was blocked. To query blocking video events, see BlockingVideoEvent.
+> [!NOTE]
+> Sequence query results are not influenced by the security level of the user, meaning it will include results when the camera was blocked. To query blocking video events, see BlockingVideoEvent.
 
 #### Filters
 
@@ -1177,7 +1186,8 @@ GET /report/BlockingVideoEvent?q=Cameras@{camera-guid-1}@{camera-guid-2},TimeRan
 
 **Purpose:** Query video thumbnails for cameras. Returns thumbnail images for specified timestamps or time ranges. This is useful for generating thumbnail strips or retrieving thumbnails at specific points in time.
 
-**Note:** This query uses method calls rather than simple filters for specifying search criteria.
+> [!NOTE]
+> This query uses method calls rather than simple filters for specifying search criteria.
 
 #### Filters
 
@@ -1313,7 +1323,8 @@ GET /report/ArchiverEvent?q=Archivers@{archiver-role-guid},TimeRange.SetTimeRang
 
 **Purpose:** Query camera integrity checks. This query returns events from the Camera Integrity Monitor Analysis Module when camera integrity changes are detected (such as tampering, obstruction, or scene changes).
 
-**Note:** This query will not return any results unless the Camera Integrity Monitor Analysis Module is enabled and one or more cameras are being monitored.
+> [!NOTE]
+> This query will not return any results unless the Camera Integrity Monitor Analysis Module is enabled and one or more cameras are being monitored.
 
 #### Filters
 
@@ -1488,7 +1499,8 @@ GET /report/TransferHistoryDetails?q=TransferAttemptIds@{row-id1}@{row-id2}
 
 **Purpose:** Query audit trails on entities. Returns a history of all modifications made to entities including who made the change, when it was made, what was changed, and the old/new values.
 
-**Note:** This query does not support custom field filtering. Custom fields filtering only properly works on specific queries - AuditTrailQuery is one of the queries that does NOT support this feature.
+> [!NOTE]
+> This query does not support custom field filtering. Custom fields filtering only properly works on specific queries - AuditTrailQuery is one of the queries that does NOT support this feature.
 
 #### Filters
 
@@ -1872,7 +1884,8 @@ GET /report/LpmDailyUsage?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-
 | `PatrollerSource` | Guid | The GUID of the patroller (required if UnitSource not set). | `PatrollerSource={patroller-guid}` |
 | `TimeRange` | string | Time range where the read occurred. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 
-**Note:** Either `UnitSource` or `PatrollerSource` must be specified.
+> [!NOTE]
+> Either `UnitSource` or `PatrollerSource` must be specified.
 
 #### Response Format
 
@@ -1936,7 +1949,8 @@ GET /report/LprReadById?q=ReadId={read-guid},UnitSource={lpr-unit-guid},TimeRang
 | `PatrollerSource` | Guid | The GUID of the patroller (required if UnitSource not set). | `PatrollerSource={patroller-guid}` |
 | `TimeRange` | string | Time range where the hit occurred. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 
-**Note:** Either `UnitSource` or `PatrollerSource` must be specified.
+> [!NOTE]
+> Either `UnitSource` or `PatrollerSource` must be specified.
 
 #### Response Format
 
@@ -2338,7 +2352,8 @@ GET /report/LpmImage?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23
 | `TimeRange` | string | Time range for health events. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 
-**Note:** Sources can be Application, Camera, IntrusionUnit, LprUnit, Patroller, Role, Server, SystemConfiguration, Unit, or VideoUnit entities.
+> [!NOTE]
+> Sources can be Application, Camera, IntrusionUnit, LprUnit, Patroller, Role, Server, SystemConfiguration, Unit, or VideoUnit entities.
 
 #### Response Format
 
@@ -2396,7 +2411,8 @@ GET /report/HealthEvents?q=Sources@{entity-guid},TimeRange.SetTimeRange(2025-01-
 | `TimeRange` | string | Time range for statistics calculation. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 
-**Note:** Sources can be Application, IntrusionUnit, LprUnit, Role, Server, SystemConfiguration, Unit, or VideoUnit entities.
+> [!NOTE]
+> Sources can be Application, IntrusionUnit, LprUnit, Role, Server, SystemConfiguration, Unit, or VideoUnit entities.
 
 #### Response Format
 
@@ -2448,7 +2464,8 @@ GET /report/HealthStatistics?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-
 | `QueryReaders` | bool | If true, include readers in results. | `QueryReaders=true` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 
-**Note:** If no SourceTypes are specified, all available unit types will be queried. The QueryControllers, QueryExpanders, QueryLocksets, and QueryReaders flags only apply to AccessControl unit types.
+> [!NOTE]
+> If no SourceTypes are specified, all available unit types will be queried. The QueryControllers, QueryExpanders, QueryLocksets, and QueryReaders flags only apply to AccessControl unit types.
 
 #### Response Format
 
@@ -2556,7 +2573,8 @@ GET /report/UnusedCardholders?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 
 **Purpose:** Query alarm events including triggers, acknowledgments, and investigations. This query returns multiple tables: main alarm data, dynamic attached entities, dynamic URLs, forwards, and forward recipients.
 
-**Note:** This report does NOT support custom field filtering.
+> [!NOTE]
+> This report does NOT support custom field filtering.
 
 #### Filters
 
@@ -2680,7 +2698,8 @@ GET /report/AlarmActivity?q=MaximumResultCount=10
 
 **Purpose:** Query incident records created in Security Center. Incidents can be created from alarms, manually by operators, or from other sources. Returns comprehensive incident information including description, timestamps, references, and attached data.
 
-**Note:** This query does not support custom field filtering.
+> [!NOTE]
+> This query does not support custom field filtering.
 
 #### Filters
 

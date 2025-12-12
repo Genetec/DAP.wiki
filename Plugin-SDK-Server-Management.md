@@ -1,4 +1,4 @@
-# About plugin server management
+﻿# About plugin server management
 
 Plugins run as roles that can be assigned to multiple servers for high availability and failover.
 
@@ -358,8 +358,8 @@ Server A fails or priority changes
 Plugin running on Server B
 ```
 
-**Important:**
-- Complete lifecycle executes on each server
+> [!IMPORTANT]
+> - Complete lifecycle executes on each server
 - No state automatically transferred between servers
 - Must persist state externally (database, file share)
 - Each instance is independent

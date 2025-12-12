@@ -1,4 +1,4 @@
-# General Information
+﻿# General Information
 
 ## Referencing Entities
 
@@ -388,7 +388,8 @@ This returns entities that are:
 - Name starts with "John" **AND**
 - CustomField with guid1 equals "IT"
 
-**Important:** There is no way to create OR logic between different filter types. You cannot express "Name=John OR Description=Manager" in a single query.
+> [!IMPORTANT]
+> There is no way to create OR logic between different filter types. You cannot express "Name=John OR Description=Manager" in a single query.
 
 ## Specific endpoints
 

@@ -1,4 +1,4 @@
-The **Genetec Web Player (GWP)** is a JavaScript/TypeScript library designed to embed live and playback video streams from Genetec Security Center™ into custom web applications. It offers advanced video streaming capabilities using WebSockets and Media Source Extensions, providing an easy-to-use API while abstracting the complexities of managing streams, codecs, and security.
+﻿The **Genetec Web Player (GWP)** is a JavaScript/TypeScript library designed to embed live and playback video streams from Genetec Security Center™ into custom web applications. It offers advanced video streaming capabilities using WebSockets and Media Source Extensions, providing an easy-to-use API while abstracting the complexities of managing streams, codecs, and security.
 
 This guide provides detailed instructions for integrating the GWP into your application, including setup, authentication, and usage examples for advanced features like PTZ control, timeline management, and diagnostics.
 
@@ -64,7 +64,8 @@ This guide provides detailed instructions for integrating the GWP into your appl
 
 To use the Genetec Web Player, users must have the appropriate Security Center privileges configured.
 
-**Important:** A local user account with the necessary privileges listed below will work. The user must also have access rights to the partition where the camera is located.
+> [!IMPORTANT]
+> A local user account with the necessary privileges listed below will work. The user must also have access rights to the partition where the camera is located.
 
 ### Required Privileges
 
@@ -103,7 +104,8 @@ For PTZ camera control functionality, the following table maps GWP PTZ methods t
 | `lock()`, `unlock()` | **Lock PTZ** | Allows the user to lock and unlock PTZ controls |
 | `startFocus()`, `stopFocus()`, `startIris()`, `stopIris()` | **Change focus and iris settings** | Allows the user to adjust camera focus and iris settings |
 
-**Note:** PTZ privileges are hierarchical. The parent privilege "View live video" must be granted before any PTZ motor privileges can take effect.
+> [!NOTE]
+> PTZ privileges are hierarchical. The parent privilege "View live video" must be granted before any PTZ motor privileges can take effect.
 
 ----------
 
@@ -211,7 +213,8 @@ The GWP library can be included in two ways:
 const gwp = require('<MediaGatewayAddress>/media/v2/files/gwp');
 ```
 
-**Important:** It is strongly recommended to load the GWP library directly from your Media Gateway server using the URLs shown above. Each Security Center version includes a specific `gwp.js` file designed for that version. While you can download and cache the `gwp.js` file separately, this approach is not recommended as using a mismatched GWP version (e.g., an older `gwp.js` with a newer Security Center version) may result in compatibility issues, broken functionality, or unexpected behavior. Always ensure the GWP library version matches your Media Gateway version.
+> [!IMPORTANT]
+> It is strongly recommended to load the GWP library directly from your Media Gateway server using the URLs shown above. Each Security Center version includes a specific `gwp.js` file designed for that version. While you can download and cache the `gwp.js` file separately, this approach is not recommended as using a mismatched GWP version (e.g., an older `gwp.js` with a newer Security Center version) may result in compatibility issues, broken functionality, or unexpected behavior. Always ensure the GWP library version matches your Media Gateway version.
 
 ### 2. Verify Version Compatibility
 
@@ -428,8 +431,8 @@ Disposing will free all resources and remove everything from the HTML `div` elem
 webPlayer.dispose();
 ```
 
-**Important:**
-- The player instance becomes completely unusable after disposal
+> [!IMPORTANT]
+> - The player instance becomes completely unusable after disposal
 - Unregister all event handlers before disposing
 - The DOM container is cleared
 
@@ -720,7 +723,8 @@ const endTime = new Date('2023-12-25T00:00:00Z');
 webPlayer.setTimelineRange(startTime, endTime);
 ```
 
-**Important:** Register your event handler BEFORE calling `setTimelineRange()` to avoid missing initial data.
+> [!IMPORTANT]
+> Register your event handler BEFORE calling `setTimelineRange()` to avoid missing initial data.
 
 **Handling Timeline Updates:**
 
@@ -1107,7 +1111,8 @@ webPlayer.onPrivacyProtectionChanged.register(() => {
 });
 ```
 
-**Note:** Privacy protection availability depends on camera configuration and user privileges in Security Center.
+> [!NOTE]
+> Privacy protection availability depends on camera configuration and user privileges in Security Center.
 
 ### Audio Playback
 
@@ -1137,7 +1142,8 @@ webPlayer.onAudioAvailabilityChanged.register((event) => {
 });
 ```
 
-**Note:** `isAudioAvailable` checks camera capabilities and user privileges, but it doesn't guarantee audio is present at the current moment.
+> [!NOTE]
+> `isAudioAvailable` checks camera capabilities and user privileges, but it doesn't guarantee audio is present at the current moment.
 
 **Enabling Audio Playback:**
 
@@ -1254,7 +1260,8 @@ ptz.startPanTilt(0.5, 0);
 webPlayer.setPtzMode(false);
 ```
 
-**Note:** Transcoding is computationally expensive for the Media Gateway server. Configure maximum output resolution and frame rate limits in Media Gateway settings to control resource usage.
+> [!NOTE]
+> Transcoding is computationally expensive for the Media Gateway server. Configure maximum output resolution and frame rate limits in Media Gateway settings to control resource usage.
 
 ### Diagnostic Overlay
 
@@ -1281,7 +1288,8 @@ webPlayer.showDebugOverlay(false);
 - Media time and timestamps
 - Bitrate and key frame interval
 
-**Important:** The diagnostic overlay's appearance and content may change in future versions. It is intended for troubleshooting only, not for production use.
+> [!IMPORTANT]
+> The diagnostic overlay's appearance and content may change in future versions. It is intended for troubleshooting only, not for production use.
 
 **Enable GWP Console Logs:**
 
@@ -1305,13 +1313,15 @@ All GWP logs are prefixed with the 🐹 emoji for easy filtering in the browser 
 - **Chrome:** GWP logs appear as "Info" level
 - **Firefox:** GWP logs appear as "Logs" and "Info" levels
 
-**Warning:** Intense logging (`gwp.enableLogs(true)`) generates a large volume of output and can impact performance. Use it only when necessary for troubleshooting, and disable it when done.
+> [!WARNING]
+> Intense logging (`gwp.enableLogs(true)`) generates a large volume of output and can impact performance. Use it only when necessary for troubleshooting, and disable it when done.
 
 ### Advanced: Multiplexing Multiple Players
 
 By default, each player creates its own WebSocket connection to the Media Gateway. If you need to display many players simultaneously, you can multiplex them over a single WebSocket connection for better performance and resource efficiency.
 
-**Note:** This is an advanced feature. A communication failure of the shared socket will impact all players using it.
+> [!NOTE]
+> This is an advanced feature. A communication failure of the shared socket will impact all players using it.
 
 #### Creating a Media Gateway Service
 
@@ -1509,7 +1519,8 @@ The following are the most frequently encountered issues by developers:
    - Restart browser after installation
    - More permanent than browser exceptions but still not recommended for production
 
-**Important:** Self-signed certificates should only be used in development/testing environments. Production environments should always use certificates from trusted Certificate Authorities.
+> [!IMPORTANT]
+> Self-signed certificates should only be used in development/testing environments. Production environments should always use certificates from trusted Certificate Authorities.
 
 ---
 
