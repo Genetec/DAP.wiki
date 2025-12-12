@@ -56,8 +56,8 @@ Understanding the distinction between reports and entity searches is critical:
 - `CardholderConfiguration` - Search for cardholders with specific criteria
 - `CredentialConfiguration` - Search for credentials
 - `AccessRuleConfiguration` - Search for access rules
-- `UserConfiguration` - Search for user accounts
-- `UserGroupConfiguration` - Search for user groups
+- `UserReport` - Search for user accounts
+- `UserGroupReport` - Search for user groups
 
 **See:** **[Web SDK Entity Reference](web-sdk-reference)** for complete entity search documentation.
 

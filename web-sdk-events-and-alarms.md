@@ -960,11 +960,6 @@ POST /events/RaiseCustomEvent/12345/LogicalID(Camera,1)/Test%20message
 > [!NOTE]
 > "Test message" is URL encoded as "Test%20message"
 
-## Best Practices
-
- **Connection Management**: Always use `/events/closeconnection/{connectionId}` to properly close streaming connections
- **Event Filtering**: Subscribe only to the events you need to reduce network traffic and processing overhead
-
 ## Limitations
 
 - **Custom Event Subscriptions**: Subscribing to specific custom events only is not supported

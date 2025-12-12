@@ -108,13 +108,13 @@ Engine.AlarmManager.TriggerAlarm(alarmGuid, sourceEntityGuid);
 **Example: Action Endpoint**
 
 ```http
-POST /action?q=ExecuteAction({action-guid})
+POST /action?q=StartMacro({macro-guid})
 ```
 
 This maps to:
 ```csharp
 // SDK equivalent
-Engine.ActionManager.ExecuteAction(actionGuid);
+Engine.ActionManager.StartMacro(macroGuid);
 ```
 
 **Example: Report Endpoint**
@@ -152,7 +152,7 @@ QueryCompletedEventArgs args = await Task.Factory.FromAsync(query.BeginQuery, qu
 
 **Limited Exposure:**
 - **NOT all SDK managers are exposed** - only `AlarmManager`, `ActionManager`, `IncidentManager`, and `ReportManager`
-- Other managers (like `UserManager`, `PartitionManager`, etc.) are not directly accessible via reflection endpoints
+- Other managers (like `LoginManager`, `TransactionManager`, `SecurityManager`, etc.) are not directly accessible via reflection endpoints
 - Entity operations provide the primary interface to the SDK - manager endpoints supplement specific workflows
 
 ### Discovering Available Operations
@@ -162,21 +162,21 @@ QueryCompletedEventArgs args = await Task.Factory.FromAsync(query.BeginQuery, qu
 1. **Entity operations** - Refer to individual entity class documentation
    - Example: `Genetec.Sdk.Entities.Cardholder` class
 
-2. **Alarm operations** - Refer to `Genetec.Sdk.IAlarmManager` interface
-   - Example: `TriggerAlarm()`, `AcknowledgeAlarm()`, `GetAlarmStatus()`
+2. **Alarm operations** - Refer to `Genetec.Sdk.Workflows.AlarmManager` class
+   - Example: `TriggerAlarm()`, `AcknowledgeAlarm()`, `ForceAlarm()`
 
-3. **Action operations** - Refer to `Genetec.Sdk.IActionManager` interface
-   - Example: `ExecuteAction()`, `ExecuteMacro()`
+3. **Action operations** - Refer to `Genetec.Sdk.Workflows.ActionManager` class
+   - Example: `StartMacro()`, `StopMacro()`, `ExecuteActionPlan()`, `UnlockDoor()`
 
-4. **Incident operations** - Refer to `Genetec.Sdk.IIncidentManager` interface
-   - Example: `CreateIncident()`, `UpdateIncident()`, `GetIncident()`
+4. **Incident operations** - Refer to `Genetec.Sdk.Workflows.IncidentManager` class
+   - Example: `CreateIncident()`, `GetIncident()`, `SendIncident()`
 
-5. **Report operations** - Refer to `Genetec.Sdk.IReportManager` interface
+5. **Report operations** - Refer to `Genetec.Sdk.Workflows.IReportManager` interface
    - Example: `CreateReportQuery()`, report types and filter parameters
 
 **Access the SDK documentation:**
 - Navigate to [Genetec SDK Class Reference](https://developer.genetec.com)
-- Search for the interface or class name
+- Search for the class or interface name
 - Review available methods, parameters, and return types
 
 ---
@@ -684,7 +684,7 @@ Recommendation: use the encoded backslash method for values intended to display 
 
 **Important escaping rules:**
 
-1. **Backslash escaping only works outside parentheses** - Inside method call parentheses, use URL encoding instead
+1. **Backslash escaping works everywhere** - Including inside method call parentheses (e.g., `SetValue(Hello\,World)` passes `Hello,World` as the argument)
 2. **Commas must always be escaped** - Even inside collection braces or complex values
 3. **URL encoding for non-Latin characters** - Use percent-encoded Unicode (e.g., `%C2%B0` for degree symbol)
 4. **Base64 for binary data** - Images and byte arrays must be Base64-encoded
@@ -1079,45 +1079,6 @@ GET /entity?q=entity={guid},PropertyName
 
 ---
 
-## Best Practices
-
-### 1. Use the SDK Class Reference
-
-Always refer to the [Genetec SDK Class Reference](https://developer.genetec.com) to:
-- Verify property names and types
-- Understand method parameters
-- Identify read-only vs. writable properties
-- Discover available collections
-
-### 2. Follow Naming Conventions
-
-Use exact property casing from the SDK:
-- ✅ `FirstName` (as defined in SDK)
-- ⚠️ `firstname` (works, but inconsistent)
-
-### 3. Understand Collection Types
-
-Before manipulating collections:
-- Check if the collection is read-only
-- Verify the collection item type (Guid, object, etc.)
-- Test with small datasets first
-
-### 4. Leverage Named Parameters
-
-For complex method calls, use named parameters:
-```http
-# Clearer intent
-POST /entity?q=entity={guid},ConfigureSettings(timeout=30,enabled=true,mode=Automatic)
-```
-
-### 5. Handle Errors Gracefully
-
-- Invalid property names return error responses
-- Type mismatches are reported clearly
-- Read-only property updates are silently ignored (no error)
-
----
-
 ## Example Workflows
 
 ### Workflow 1: Creating and Configuring a Cardholder
@@ -1209,7 +1170,7 @@ The Web SDK provides HTTP/REST access to select parts of the Genetec SDK entity 
 
 5. **Type conversions are automatic** - The Web SDK handles string-to-type conversion
 
-6. **Transactions ensure atomicity** - All operations in a request succeed or all fail
+6. **Transactions on entity endpoint** - The `/entity` endpoint is transactional (all operations succeed or all fail); other endpoints are not
 
 7. **SDK Class Reference is your guide** - Use [developer.genetec.com](https://developer.genetec.com) to discover capabilities
 

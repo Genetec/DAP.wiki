@@ -244,8 +244,8 @@ ReturnFields works with all configuration report types:
 - `EntityConfiguration` - General entity queries
 - `CardholderConfiguration` - Cardholder-specific queries
 - `CredentialConfiguration` - Credential-specific queries
-- `UserConfiguration` - User-specific queries
-- `UserGroupConfiguration` - User group-specific queries
+- `UserReport` - User-specific queries
+- `UserGroupReport` - User group-specific queries
 - `AccessRuleConfiguration` - Access rule-specific queries
 - And other entity-specific configuration report types
 

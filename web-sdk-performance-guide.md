@@ -577,8 +577,8 @@ GET /report/CardholderConfiguration?q=Page=1,PageSize=1000,DownloadAllRelatedDat
 - `/report/EntityConfiguration`
 - `/report/CardholderConfiguration`
 - `/report/CredentialConfiguration`
-- `/report/UserConfiguration`
-- `/report/UserGroupConfiguration`
+- `/report/UserReport`
+- `/report/UserGroupReport`
 - `/report/AccessRuleConfiguration`
 
 ## Connection Pooling
