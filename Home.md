@@ -23,4 +23,4 @@ Embed live and playback video in web applications using TypeScript/JavaScript.
 
 **Media Gateway:** [Developer Guide](media-gateway-developer-guide)
 
-**Web Player:** [Developer Guide](gwp-developer-guide) • [API Reference](gwp-api-reference) • [Sample App](gwp-sample-application) • [Multiplexing Sample](gwp-multiplexing-sample)
+**Genetec Web Player:** [Developer Guide](gwp-developer-guide) • [API Reference](gwp-api-reference) • [Sample App](gwp-sample-application) • [Multiplexing Sample](gwp-multiplexing-sample)
