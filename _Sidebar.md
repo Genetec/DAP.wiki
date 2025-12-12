@@ -112,6 +112,6 @@
   Full API documentation with interfaces, methods, properties, and events.
 - **[Web Player Sample Application](gwp-sample-application)**
   Comprehensive demo showcasing all GWP features with timeline and PTZ controls.
-- **[Web Player Multiplexing Sample](gwp-multiplexing-sample)**
+- **[Genetec Web Player Multiplexing Sample](gwp-multiplexing-sample)**
   Multi-camera grid demo using a shared WebSocket connection.
 
