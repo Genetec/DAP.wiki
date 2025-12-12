@@ -196,4 +196,4 @@ More information on the DAP can be found here:
 
 - **[SDK Entity Guide](platform-sdk-entities)** - Working with Security Center entities
 - **[Logging with the Genetec SDK](platform-sdk-logging)** - Diagnosing connection issues
-- **[Plugin SDK Certificates](Plugin-SDK-Certificates)** - Certificate requirements for plugin roles
+- **[Plugin SDK Certificates](plugin-sdk-certificates)** - Certificate requirements for plugin roles
