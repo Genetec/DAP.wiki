@@ -3,6 +3,8 @@
   Overview of the SDK framework and how to build integrations with Security Center.
 
   - **Platform SDK**
+    - **[Platform SDK Overview](platform-sdk-overview)**
+      Introduction to the Platform SDK and core concepts.
     - [SDK Certificates](platform-sdk-certificates)
       Details certificates, licensing, and connection validation.
     - [Entity Guide](platform-sdk-entities)

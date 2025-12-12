@@ -3,7 +3,7 @@
 ## .NET SDK
 Build integrations and automations with Security Center using C#.
 
-**Platform SDK:** [Entity Guide](platform-sdk-entities) • [Transactions](platform-sdk-transactions) • [Entity Cache](platform-sdk-entity-cache) • [SDK Certificates](platform-sdk-certificates) • [Logging](platform-sdk-logging) • [Compatibility](platform-sdk-compatibility)
+**Platform SDK:** [Overview](platform-sdk-overview) • [Entities](platform-sdk-entities) • [Transactions](platform-sdk-transactions) • [Entity Cache](platform-sdk-entity-cache) • [Certificates](platform-sdk-certificates) • [Logging](platform-sdk-logging) • [Compatibility](platform-sdk-compatibility)
 
 **Macro SDK:** [Macro Developer Guide](macro-sdk-developer-guide) - Create server-side automation scripts in C#
 
