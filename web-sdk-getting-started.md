@@ -1,10 +1,10 @@
 ﻿# Getting Started with Security Center Web SDK
 
-The Security Center Web SDK is an HTTP-based API that allows applications to interact with Security Center over HTTP. It provides a language-agnostic interface for managing entities, monitoring events, and executing operations within your Security Center system.
+The Security Center Web SDK is an HTTP-based API that allows applications to interact with Security Center over HTTP. It provides an interface for managing entities, monitoring events, and executing operations within your Security Center system.
 
 ## What is the Web SDK?
 
-The Web SDK is a specialized Security Center role that acts as an HTTP API gateway. It allows http clients to interact with Security Center using standard HTTP requests.
+The Web SDK is a specialized Security Center role that acts as an HTTP API gateway. It allows HTTP clients to interact with Security Center using standard HTTP requests.
 
 **Key capabilities:**
 - **Entity management**: Create, read, update, and delete Security Center entities (cameras, doors, cardholders, etc.)
