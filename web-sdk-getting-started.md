@@ -87,14 +87,8 @@ Result: Two separate sessions
 | **Any request** | Resets the 5-minute inactivity timer |
 | **Event subscription active** | Automatic keep-alive every 1 minute (session never expires) |
 
-**Critical concept:** Settings like `/creationpartition` are session-specific. When your session expires, these settings are lost. Always call `/creationpartition` before operations if your session may have expired.
-
-**Best practices:**
-- Keep sessions alive with periodic requests (e.g., `GET /` every 4 minutes)
-- Subscribe to events for automatic keep-alive
-- Use separate user accounts for different applications when session isolation is needed
-- Understand that shared credentials on the same instance = shared session and cache
-- Handle session expiration gracefully in your code
+> [!IMPORTANT]
+> Settings like `/creationpartition` are session-specific. When your session expires, these settings are lost. Always call `/creationpartition` before operations if your session may have expired.
 
 ## Authentication
 
@@ -165,57 +159,11 @@ curl -X GET "https://server:4590/WebSdk/" \
   -H "Accept: text/json"
 ```
 
-**Using Python:**
-```python
-import requests
-import base64
-
-# Your credentials
-username = "apiuser"
-app_id = "KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv"
-password = "mypassword"
-
-# Combine and encode
-credentials = f"{username};{app_id}:{password}"
-encoded = base64.b64encode(credentials.encode()).decode()
-
-# Make request
-headers = {
-    "Authorization": f"Basic {encoded}",
-    "Accept": "text/json"
-}
-
-response = requests.get("https://server:4590/WebSdk/", headers=headers)
-print(response.status_code)  # Should be 200
-```
-
-**Using JavaScript (Node.js):**
-```javascript
-const axios = require('axios');
-
-const username = 'apiuser';
-const appId = 'KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv';
-const password = 'mypassword';
-
-const credentials = Buffer.from(`${username};${appId}:${password}`).toString('base64');
-
-axios.get('https://server:4590/WebSdk/', {
-  headers: {
-    'Authorization': `Basic ${credentials}`,
-    'Accept': 'text/json'
-  }
-}).then(response => {
-  console.log(response.status); // Should be 200
-});
-```
-
 ### Security Considerations
 
 **Credential protection:**
 - Basic Authentication only Base64-encodes credentials (not encrypted)
 - **Always use HTTPS** in production to protect credentials in transit
-- Never log or expose credentials in client-side code
-- Store credentials securely (environment variables, secret management systems)
 
 **Session security:**
 - Sessions are tied to (username + Application ID + Web SDK instance) combination
@@ -248,7 +196,7 @@ curl -X GET "https://your-server:4590/WebSdk/" \
 ```
 
 **Common errors:**
-- **Connection refused**: Web SDK role is not running or firewall blocking port 4590
+- **Connection refused**: Web SDK role is not running, or the firewall is blocking port 4590
 - **HTTP 401**: Invalid credentials or incorrect Base64 encoding
 - **HTTP 403**: User lacks "Log on using the SDK" privilege, or certificate type mismatch
 
@@ -394,7 +342,7 @@ Click the **Properties** tab to configure the web API server settings.
 * **Port:** This port is used for API requests. The default value is 4590.
 * **Streaming port:** This port is used to stream real-time events. The default value is 4591.
 * **Base URI:** The base URL used for API requests. The default value is `WebSdk`.
-* **Use SSL connection:** When enabled, the web service address uses HTTPS instead of HTTP. Although the label mentions SSL, the Web-based SDK role only supports TLS 1.2 and 1.3.
+* **Use SSL connection:** When enabled, the web service address uses HTTPS instead of HTTP. Although the label mentions SSL, the Web-based SDK role only supports TLS 1.2 and newer.
 
 ### Endpoint format
 
@@ -456,7 +404,7 @@ Each **unique combination of (username + Application ID + Web SDK instance)** co
    ```
    Even though you're using the same credentials, each Web SDK instance has its own session.
 
-3. **Different users on same instance:**
+3. **Different users on the same instance:**
    ```
    user1 + appID1 → http://server:4590/WebSdk/ = 1 connection
    user2 + appID1 → http://server:4590/WebSdk/ = 1 connection
@@ -464,7 +412,7 @@ Each **unique combination of (username + Application ID + Web SDK instance)** co
    Total = 2 connections (separate sessions)
    ```
 
-4. **Different Application IDs on same instance:**
+4. **Different Application IDs on the same instance:**
    ```
    user1 + appID1 → http://server:4590/WebSdk/ = 1 connection
    user1 + appID2 → http://server:4590/WebSdk/ = 1 connection
@@ -523,14 +471,14 @@ Role failover is a backup operating mode managed by the Security Center Director
 2. **Secondary servers** - Standby servers that can take over if the primary fails
 3. **Automatic switchover** - When the primary server goes down (failure or maintenance), the Directory automatically transfers the role to the next available secondary server in the failover list
 
-**Important: Client responsibility**
+> [!IMPORTANT]
 
-Security Center does **NOT** automatically redirect your API requests to the failover server. When failover occurs:
+> Security Center does **NOT** automatically redirect your API requests to the failover server. When failover occurs:
 
-- The Directory switches the role to a secondary server
-- **Your client application must detect the connection failure**
-- **Your client application must reconnect to the new active server**
-- There is no automatic request redirection
+> - The Directory switches the role to a secondary server
+> - **Your client application must detect the connection failure**
+> - **Your client application must reconnect to the new active server**
+> - There is no automatic request redirection
 
 **Implementation requirements:**
 
@@ -583,13 +531,6 @@ Security Center does **NOT** automatically distribute or load balance requests a
 - **Functional separation:** Use different roles for different API operations
 - **User-based routing:** Assign different user groups to different instances
 - **Round-robin:** Distribute requests evenly across all available instances
-
-**Best practices:**
-- Use multiple Web SDK roles when you need to handle higher volumes of API requests
-- Each role instance operates independently with its own sessions
-- Implement health checks to detect unavailable instances
-- Consider using a reverse proxy or API gateway for centralized load balancing
-- Monitor resource usage on each Web SDK server
 
 ### Summary
 
