@@ -513,28 +513,19 @@ For scalability, you can create multiple independent Web-based SDK roles in the 
   - Role 2: `http://server1:4591/WebSdk/`
   - Role 3: `http://server2:4590/WebSdk/`
 
-**Important: Client responsibility**
-
-Security Center does **NOT** automatically distribute or load balance requests across multiple Web SDK roles. Each role is completely independent.
-
-**Your client application must:**
-- Decide which Web SDK role instance to connect to
-- Distribute requests across multiple instances (if desired)
-- Implement your own load balancing strategy (round-robin, least-connections, etc.)
-- Manage separate sessions for each role instance
-
-**Example scenarios:**
-
-- **Geographic distribution:** Route clients to nearest Web SDK instance
-- **Functional separation:** Use different roles for different API operations
-- **User-based routing:** Assign different user groups to different instances
-- **Round-robin:** Distribute requests evenly across all available instances
+> [!IMPORTANT]
+> Security Center does **NOT** automatically distribute or load balance requests across multiple Web SDK roles. Each role is completely independent.
+> **Your client application must:**
+> - Decide which Web SDK role instance to connect to
+> - Distribute requests across multiple instances (if desired)
+> - Implement your own load balancing strategy (round-robin, least-connections, etc.)
+> - Manage separate sessions for each role instance
 
 ### Summary
 
 | Feature | What Security Center Does | What Your Client Must Do |
 |---------|--------------------------|--------------------------|
-| **Failover** | Directory automatically switches role to secondary server when primary fails | Detect connection failure, discover new active server, reconnect and re-authenticate |
+| **Failover** | Directory automatically switches role to secondary server when primary fails | Detect connection failure, discover new active server, reconnect, and re-authenticate |
 | **Load Balancing** | Nothing - each Web SDK role is independent | Choose which role instance to connect to, distribute requests, implement load balancing strategy |
 
 **Key takeaway:** Security Center provides the infrastructure (failover mechanism, multiple role support), but **your client application is responsible for all connection management and request distribution logic**.
@@ -545,11 +536,6 @@ The Web SDK does not implement rate limiting. Your request throughput is limited
 - Network bandwidth
 - Web SDK server resources (CPU, memory)
 - Security Center Directory capacity
-
-**Recommendations:**
-- Use batch operations to reduce request count
-- Monitor server resource usage
-- Scale horizontally with multiple Web SDK roles if needed
 
 ## Tools and Resources
 
