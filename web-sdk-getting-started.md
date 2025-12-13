@@ -472,9 +472,7 @@ Role failover is a backup operating mode managed by the Security Center Director
 3. **Automatic switchover** - When the primary server goes down (failure or maintenance), the Directory automatically transfers the role to the next available secondary server in the failover list
 
 > [!IMPORTANT]
-
 > Security Center does **NOT** automatically redirect your API requests to the failover server. When failover occurs:
-
 > - The Directory switches the role to a secondary server
 > - **Your client application must detect the connection failure**
 > - **Your client application must reconnect to the new active server**
