@@ -513,20 +513,6 @@ GET /entity?q=entity={cardholder-guid},Credentials[0].Name
 
 **SDK mapping:** Accesses collection indexer `Credentials[0]`, then navigates to properties.
 
-### Collection Initialization
-
-Replace entire collection contents:
-
-```http
-# Set Door.UnlockSchedules to specific set of schedules
-POST /entity?q=entity={door-guid},UnlockSchedules={guid1,guid2,guid3}
-
-# Set empty collection
-POST /entity?q=entity={door-guid},UnlockSchedules={}
-```
-
-**SDK mapping:** Clears collection, then adds all specified items.
-
 ### Read-Only Collections
 
 Some collections are read-only and provide specialized methods:
@@ -658,7 +644,6 @@ POST /entity?q=entity={guid},State=5
 | `TimeSpan` | hh:mm:ss or days.hh:mm:ss | `Duration=01:30:00` or `Duration=2.00:00:00` |
 | `Enum` | Enum name or numeric value | `State=Active` or `State=5` |
 | `Image` | Base64 or multipart | `Picture=$ImageData` |
-| `Collections` | Comma-separated in braces | `UnlockSchedules={guid1,guid2,guid3}` |
 
 ### Character Escaping in Values
 

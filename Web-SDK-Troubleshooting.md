@@ -28,19 +28,18 @@ If you cannot connect to the Web SDK server, verify these points in order:
 
 ## How to Fix HTTP 401 Unauthorized Errors
 
-A 401 error means the server rejected your credentials. This usually happens when they are missing, invalid, or not formatted correctly.
+A 401 error means the Authorization header is missing or malformed.
 
-**Problem**: Invalid or missing credentials
+**Problem**: Missing or malformed Authorization header
 
-* Username or password is wrong
-* Authorization header format is incorrect
-* Base64 encoding not applied properly
-* User must be a local Security Center account, not Active Directory
+* Authorization header is not included in the request
+* Authorization header does not start with "Basic "
+* Base64 encoding is invalid
 
 **Solution**:
 
-1. Verify the username and password are correct
-2. Ensure the account is a **Security Center local user** (not Active Directory)
+1. Include the Authorization header in every request
+2. Ensure the header starts with "Basic " followed by the encoded credentials
 3. Check the Authorization header format:
 
    ```
@@ -50,13 +49,6 @@ A 401 error means the server rejected your credentials. This usually happens whe
 **Authentication format details:**
 
 The Web SDK uses HTTP Basic Authentication with the Application ID included.
-
-**Requirements**:
-
-* Security Center local user account
-* "Log on using the SDK" privilege
-* Valid SDK certificate with matching Application ID
-* Certificate type must match the system environment
 
 **Example**:
 
@@ -70,7 +62,26 @@ The Web SDK uses HTTP Basic Authentication with the Application ID included.
 
 ## How to Fix HTTP 403 Forbidden Errors
 
-A 403 error means authentication succeeded but access was denied. The two most common causes are missing privileges or a certificate mismatch.
+A 403 error means authentication failed or access was denied. Common causes include invalid credentials, missing privileges, or a certificate mismatch.
+
+### Verify credentials
+
+**Problem**: Username or password is incorrect.
+
+**Solution**:
+
+1. Verify the username and password are correct
+2. Ensure the account is a **Security Center local user** (Active Directory users cannot authenticate)
+3. Confirm the Application ID matches your SDK certificate
+
+**Requirements**:
+
+* Security Center local user account
+* "Log on using the SDK" privilege
+* Valid SDK certificate with matching Application ID
+* Certificate type must match the system environment
+
+---
 
 ### Check user privileges
 
