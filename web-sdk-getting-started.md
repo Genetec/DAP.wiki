@@ -197,8 +197,8 @@ curl -X GET "https://your-server:4590/WebSdk/" \
 
 **Common errors:**
 - **Connection refused**: Web SDK role is not running, or the firewall is blocking port 4590
-- **HTTP 401**: Invalid credentials or incorrect Base64 encoding
-- **HTTP 403**: User lacks "Log on using the SDK" privilege, or certificate type mismatch
+- **HTTP 401**: Missing or malformed Authorization header
+- **HTTP 403**: Invalid credentials, user lacks "Log on using the SDK" privilege, or certificate type mismatch
 
 **Having connection or authentication issues?** See the [Troubleshooting Guide](web-sdk-troubleshooting) for detailed solutions.
 
