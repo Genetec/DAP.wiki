@@ -354,8 +354,6 @@ private PluginConfig MigrateConfiguration(PluginConfig config)
 - Include schema version in configuration
 - Support migrating from any previous version
 - Log migrations
-- Keep old configuration as backup
-- Test migrations thoroughly
 
 ## Configuration UI
 
