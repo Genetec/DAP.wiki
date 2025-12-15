@@ -1,18 +1,6 @@
-﻿# Web SDK Performance Optimization Guide
+﻿# Optimizing Web SDK performance
 
-This guide provides comprehensive strategies for optimizing your Web SDK integration. Following these recommendations will improve response times, reduce server load, and create a more efficient application.
-
-## Table of Contents
-
-1. [Response Format Optimization](#response-format-optimization)
-2. [Field Projection](#field-projection)
-3. [Batch Operations](#batch-operations)
-4. [Session Management](#session-management)
-5. [Cache Strategies](#cache-strategies)
-6. [Pagination Best Practices](#pagination-best-practices)
-7. [Connection Pooling](#connection-pooling)
-8. [Query Optimization](#query-optimization)
-9. [Performance Monitoring](#performance-monitoring)
+This guide provides strategies for optimizing your Web SDK integration. Following these recommendations will improve response times, reduce server load, and create a more efficient application.
 
 ## Response Format Optimization
 
@@ -220,71 +208,6 @@ GET /
 Accept: text/json
 ```
 
-**Implementation example (Python):**
-```python
-import requests
-import threading
-import time
-
-class SessionKeepAlive:
-    def __init__(self, base_url, headers):
-        self.base_url = base_url
-        self.headers = headers
-        self.running = False
-        self.thread = None
-
-    def start(self):
-        self.running = True
-        self.thread = threading.Thread(target=self._keep_alive_loop)
-        self.thread.daemon = True
-        self.thread.start()
-
-    def stop(self):
-        self.running = False
-
-    def _keep_alive_loop(self):
-        while self.running:
-            time.sleep(240)  # 4 minutes
-            try:
-                requests.get(f"{self.base_url}/", headers=self.headers, timeout=5)
-            except Exception as e:
-                print(f"Keep-alive failed: {e}")
-
-# Usage
-keep_alive = SessionKeepAlive("https://server:4590/WebSdk", auth_headers)
-keep_alive.start()
-```
-
-**Implementation example (JavaScript):**
-```javascript
-class SessionKeepAlive {
-  constructor(baseUrl, headers) {
-    this.baseUrl = baseUrl;
-    this.headers = headers;
-    this.intervalId = null;
-  }
-
-  start() {
-    // Send keep-alive every 4 minutes (240000ms)
-    this.intervalId = setInterval(() => {
-      fetch(`${this.baseUrl}/`, { headers: this.headers })
-        .catch(err => console.error('Keep-alive failed:', err));
-    }, 240000);
-  }
-
-  stop() {
-    if (this.intervalId) {
-      clearInterval(this.intervalId);
-      this.intervalId = null;
-    }
-  }
-}
-
-// Usage
-const keepAlive = new SessionKeepAlive('https://server:4590/WebSdk', authHeaders);
-keepAlive.start();
-```
-
 **Pros:**
 - Simple to implement
 - Works for any application
@@ -484,69 +407,6 @@ The Web SDK uses a **PageSize + 1** pattern to indicate more results:
 }
 ```
 
-### Efficient Pagination Loop
-
-**Python example:**
-```python
-def fetch_all_cardholders(base_url, headers):
-    page = 1
-    page_size = 1000
-    all_cardholders = []
-
-    while True:
-        response = requests.get(
-            f"{base_url}/report/CardholderConfiguration",
-            params={"q": f"Page={page},PageSize={page_size}"},
-            headers=headers
-        ).json()
-
-        results = response["Rsp"]["Result"]
-
-        # Take only PageSize items (exclude the +1 indicator)
-        cardholders = results[:page_size]
-        all_cardholders.extend(cardholders)
-
-        # Check if more pages exist
-        if response["Rsp"]["Status"] != "TooManyResults":
-            break
-
-        page += 1
-
-    return all_cardholders
-```
-
-**JavaScript example:**
-```javascript
-async function fetchAllCardholders(baseUrl, headers) {
-  let page = 1;
-  const pageSize = 1000;
-  const allCardholders = [];
-
-  while (true) {
-    const response = await fetch(
-      `${baseUrl}/report/CardholderConfiguration?q=Page=${page},PageSize=${pageSize}`,
-      { headers }
-    );
-    const data = await response.json();
-
-    const results = data.Rsp.Result;
-
-    // Take only PageSize items
-    const cardholders = results.slice(0, pageSize);
-    allCardholders.push(...cardholders);
-
-    // Check if more pages exist
-    if (data.Rsp.Status !== "TooManyResults") {
-      break;
-    }
-
-    page++;
-  }
-
-  return allCardholders;
-}
-```
-
 ### Optimal Page Size
 
 **Recommended page sizes:**
@@ -587,64 +447,13 @@ GET /report/CardholderConfiguration?q=Page=1,PageSize=1000,DownloadAllRelatedDat
 
 **Problem:** Creating new HTTP connections for each request adds overhead.
 
-**Solution:** Use HTTP connection pooling in your client.
+**Solution:** Use HTTP connection pooling in your client. Most HTTP client libraries support connection pooling and keep-alive connections.
 
-**Python example (using requests):**
-```python
-import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
-
-# Create session with connection pooling
-session = requests.Session()
-
-# Configure connection pool
-adapter = HTTPAdapter(
-    pool_connections=10,  # Number of connection pools
-    pool_maxsize=20,      # Connections per pool
-    max_retries=Retry(
-        total=3,
-        backoff_factor=0.3,
-        status_forcelist=[500, 502, 503, 504]
-    )
-)
-
-session.mount('http://', adapter)
-session.mount('https://', adapter)
-
-# Set authentication once
-session.headers.update({
-    'Authorization': f'Basic {encoded_credentials}',
-    'Accept': 'text/json'
-})
-
-# Reuse session for all requests
-response = session.get('https://server:4590/WebSdk/entity?q=...')
-```
-
-**JavaScript example (Node.js with axios):**
-```javascript
-const axios = require('axios');
-const https = require('https');
-
-// Create axios instance with connection pooling
-const client = axios.create({
-  baseURL: 'https://server:4590/WebSdk',
-  headers: {
-    'Authorization': `Basic ${encodedCredentials}`,
-    'Accept': 'text/json'
-  },
-  httpsAgent: new https.Agent({
-    keepAlive: true,
-    maxSockets: 20,
-    maxFreeSockets: 10,
-    timeout: 60000,
-  })
-});
-
-// Reuse client for all requests
-const response = await client.get('/entity?q=...');
-```
+**Key configuration options:**
+- Enable keep-alive connections
+- Set appropriate pool size (10-20 connections typical)
+- Configure retry logic for transient failures
+- Set reasonable timeouts
 
 **Performance gain:** Reduces request overhead by 20-50ms per request.
 
@@ -674,63 +483,6 @@ GET /report/CardholderConfiguration?q=FirstName=John,FirstNameSearchMode=Contain
 ```
 
 **Result:** Only active cardholders with "John" in first name.
-
-### Use LogicalID When Available
-
-**Slower (GUID-based):**
-```http
-GET /entity?q=entity=12345678-1234-1234-1234-123456789abc,Name
-```
-
-**Faster (LogicalID-based, if available):**
-```http
-GET /entity?q=entity=LogicalID(Cardholder,42),Name
-```
-
-> [!NOTE]
-> LogicalID queries may be marginally faster, but the difference is minimal. Use what's most convenient for your application.
-
-## Performance Monitoring
-
-### Performance Issues Checklist
-
-If experiencing slow response times:
-
-**Session and Cache:**
-- [ ] Is keep-alive strategy implemented?
-- [ ] Are you running too many concurrent connections?
-- [ ] Using DownloadAllRelatedData for cache warming before bulk operations?
-
-**Query-related:**
-- [ ] Using field projection (specify only needed fields)?
-- [ ] Using batch operations?
-- [ ] Using server-side filtering?
-- [ ] Appropriate page size?
-- [ ] Using `Accept: text/json` header?
-
-### Measuring Performance
-
-**Add timing to your requests:**
-
-**Python example:**
-```python
-import time
-
-start = time.time()
-response = session.get(f"{base_url}/entity?q=...")
-elapsed = time.time() - start
-
-print(f"Request took {elapsed*1000:.2f}ms")
-```
-
-**JavaScript example:**
-```javascript
-const start = Date.now();
-const response = await client.get('/entity?q=...');
-const elapsed = Date.now() - start;
-
-console.log(`Request took ${elapsed}ms`);
-```
 
 ## Summary: Performance Optimization Checklist
 
