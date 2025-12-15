@@ -1,6 +1,4 @@
-﻿# General Information
-
-## Referencing Entities
+﻿# Referencing entities
 
 Entities in Security Center are the foundational components that represent physical devices, users, credentials, or abstract concepts like alarms and schedules. The Web SDK provides two primary methods to reference an entity: by its **Entity GUID** or its **Logical ID**.
 
@@ -136,30 +134,6 @@ This response shows that there are no additional pages. The status "Ok" indicate
 ### Iterating through all pages
 
 To retrieve all results, iterate through pages until the status changes from `"TooManyResults"` to `"Ok"`.
-
-**Example algorithm:**
-
-```javascript
-let page = 1;
-let allResults = [];
-let hasMorePages = true;
-
-while (hasMorePages) {
-    const response = await fetch(
-        `/report/EntityConfiguration?q=EntityTypes@Cardholder,Page=${page},PageSize=100`
-    );
-    const data = await response.json();
-
-    // Add results (excluding the last one if more pages exist)
-    if (data.Rsp.Status === "TooManyResults") {
-        allResults.push(...data.Rsp.Result.slice(0, -1)); // Remove last duplicate
-        page++;
-    } else {
-        allResults.push(...data.Rsp.Result); // Add all results on last page
-        hasMorePages = false;
-    }
-}
-```
 
 **Important notes:**
 - When `Status` is `"TooManyResults"`, the last result is duplicated on the next page

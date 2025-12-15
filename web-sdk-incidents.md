@@ -1,19 +1,6 @@
-﻿The `/incident` endpoint provides programmatic control over Security Center incidents. Incidents are records used to document and track events, investigations, and operational activities within your security environment.
+﻿# The /incident Endpoint
 
-## Table of Contents
-
-1. [Overview](#overview)
-2. [HTTP Methods](#http-methods)
-3. [Creating Incidents](#creating-incidents)
-4. [Reading Incidents](#reading-incidents)
-5. [Incident Properties Reference](#incident-properties-reference)
-6. [Linking Incidents to Alarms and Events](#linking-incidents-to-alarms-and-events)
-7. [Geographic Location Support](#geographic-location-support)
-8. [Incident Attachments](#incident-attachments)
-9. [Incident Category Management](#incident-category-management)
-10. [Batch Operations](#batch-operations)
-11. [Error Handling](#error-handling)
-12. [Permissions](#permissions)
+The `/incident` endpoint provides programmatic control over Security Center incidents. Incidents are records used to document and track events, investigations, and operational activities within your security environment.
 
 ## Overview
 

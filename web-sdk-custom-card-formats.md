@@ -1,4 +1,4 @@
-﻿# Custom Card Formats
+﻿# The /customCardFormats Endpoint
 
 Custom card formats define how credential cards are read and decoded by card readers in Security Center. This guide covers retrieving, creating, updating, deleting, and exporting custom card format definitions.
 

@@ -1,19 +1,6 @@
-﻿For developers who want to understand how the Web SDK architecture works and how to leverage its full capabilities.
+﻿# Understanding Web SDK internals
 
-## Table of Contents
-
-1. [How the Web SDK Works](#how-the-web-sdk-works)
-2. [Web SDK Endpoints Map to SDK Classes](#web-sdk-endpoints-map-to-sdk-classes)
-3. [Understanding the Genetec SDK Entity Model](#understanding-the-genetec-sdk-entity-model)
-4. [Dynamic Property and Method Access](#dynamic-property-and-method-access)
-5. [Working with Collections](#working-with-collections)
-6. [Advanced Query Features](#advanced-query-features)
-7. [Type System and Conversions](#type-system-and-conversions)
-8. [Response Serialization Formats](#response-serialization-formats)
-9. [Transactional Behavior](#transactional-behavior)
-10. [Discovering Entity Capabilities](#discovering-entity-capabilities)
-
----
+For developers who want to understand how the Web SDK architecture works and how to leverage its full capabilities.
 
 ## How the Web SDK Works
 

@@ -1,4 +1,4 @@
-﻿# Web SDK Actions
+﻿# The /action Endpoint
 
 The `/action` endpoint provides programmatic control over Security Center operations through method calls. Actions allow you to perform real-time operations like unlocking doors, starting recordings, sending notifications, controlling PTZ cameras, and managing intrusion areas.
 

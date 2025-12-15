@@ -1,16 +1,6 @@
-﻿# Web SDK Reports Guide
+﻿# The /report Endpoint
 
 The Security Center Web SDK provides reporting capabilities for querying historical activity data, events, and analytics. Reports allow you to retrieve audit trails, activity logs, and time-based data with filtering and time range support.
-
-## Table of Contents
-
-1. [Reports vs Entity Searches](#reports-vs-entity-searches)
-2. [Report Endpoint Structure](#report-endpoint-structure)
-3. [Time Range Filtering](#time-range-filtering)
-4. [Available Activity Reports](#available-activity-reports)
-5. [Report-Specific Filters](#report-specific-filters)
-
----
 
 ## Reports vs Entity Searches
 
