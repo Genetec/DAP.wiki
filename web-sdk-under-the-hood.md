@@ -641,18 +641,13 @@ Certain characters have special meaning in the query syntax and must be backslas
 | Character | Purpose | When to Escape | Example |
 |-----------|---------|----------------|---------|
 | `,` (comma) | Parameter separator | Always in values | `Description=fun\,crazy\,cool` |
-
-## Notes on escaping commas and URL decoding
-- The HTTP layer URL-decodes query parameters before the Web SDK parses them, and the action parser splits arguments on literal commas. This means an unencoded comma (`%2C` decoded to `,`) will be treated as an argument separator.
-- To include a literal comma in a parameter value:
-  - Encode a backslash before the comma and URL-encode the backslash so it survives server decoding: `Incident%5C%2C%20text` → server receives `Incident\, text` which the parser interprets as an escaped comma and stores `Incident, text`.
-  - Alternatively, double-URL-encode the comma as `%252C` so the server's first decode yields `%2C` (not a comma); note this stores the literal `%2C` in the value and requires a decode step when displaying.
-
-Recommendation: use the encoded backslash method for values intended to display a real comma, or ensure stored notes are URL-decoded before rendering in the UI.
 | `@` (at sign) | Add to collection operator | When used as literal | `Email=user\@example.com` |
 | `-` (minus) | Remove from collection operator | When used as literal | `Name=John\-Paul` |
 | `*` (asterisk) | Clear collection operator | When used as literal | `Note=Price is 10\*2` |
 | `(` `)` (parentheses) | Method call delimiters | When used as literal | `Formula=\(a+b\)*c` |
+
+> [!NOTE]
+> **Escaping commas and URL decoding:** The HTTP layer URL-decodes query parameters before the Web SDK parses them. To include a literal comma in a value, encode a backslash before the comma: `Incident%5C%2C%20text` → server receives `Incident\, text` which stores `Incident, text`.
 
 **Important escaping rules:**
 
