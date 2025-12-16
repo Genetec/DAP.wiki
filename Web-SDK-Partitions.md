@@ -68,7 +68,7 @@ Use the `/creationpartition` endpoint to set where new entities will be created.
 POST /creationpartition/201c7625-97b6-4ea6-a4d6-ff5cf279cdb4
 ```
 
-**Set multiple partitions (up to 3):**
+**Set multiple partitions:**
 ```http
 POST /creationpartition/201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,a8a69df6-2ba5-4434-bf7f-4a4d911d56b2,fdc60e2e-5c02-41fc-9ea2-5aa57f30cfb1
 ```
@@ -83,7 +83,7 @@ POST /creationpartition/201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,a8a69df6-2ba5-4434-
 ```
 
 **Notes:**
-- You can set up to 3 default partitions
+- You can set multiple default partitions
 - Entities created after this call will be placed in these partitions
 - This setting persists only for the duration of your session
 - Setting applies to all creation operations until changed or session expires
@@ -524,7 +524,6 @@ The system partition contains essential system entities and cannot be modified.
 
 ## Limitations
 
-- Maximum 3 default creation partitions can be set
 - Partition settings are session-specific and reset on session expiration
 - Entities must belong to at least one partition
 - Partition hierarchy depth is not limited by the API but may have practical system limits

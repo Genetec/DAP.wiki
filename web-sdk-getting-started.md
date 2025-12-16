@@ -85,7 +85,7 @@ Result: Two separate sessions
 | **Subsequent requests** | Session reused, cached data returned when available |
 | **5 minutes of inactivity** | Session expires and is cleaned up |
 | **Any request** | Resets the 5-minute inactivity timer |
-| **Event subscription active** | Automatic keep-alive every 1 minute (session never expires) |
+| **Event subscription with open stream** | Automatic keep-alive every 1 minute (session never expires) |
 
 > [!IMPORTANT]
 > Settings like `/creationpartition` are session-specific. When your session expires, these settings are lost. Always call `/creationpartition` before operations if your session may have expired.

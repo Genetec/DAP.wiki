@@ -177,7 +177,7 @@ POST /events/closeconnection/{connectionId}
 - Events are only sent for subscriptions made BEFORE opening the stream
 - The ConnectionId in the response header is used to close the connection
 - Client must support HTTP redirects and persistent connections
-- Session keep-alive is automatic while the stream is open (1 minute intervals)
+- Session keep-alive is automatic when you have both an active subscription and an open stream (1 minute intervals)
 
 ### Event Stream Format
 
