@@ -326,7 +326,6 @@ The Web SDK uses HTTP status codes primarily for transport-level errors. Busines
 |------------|---------------|
 | **200 OK** | All successful requests and most business logic failures. Check `Rsp.Status` for actual result |
 | **206 Partial Content** | Partial results returned (used with streaming) |
-| **400 Bad Request** | Invalid query parameters, malformed GUID, or invalid integer value |
 | **401 Unauthorized** | Missing or malformed Authorization header |
 | **403 Forbidden** | Invalid credentials, user lacks required privileges, certificate type mismatch, or license connection limit exceeded |
 | **414 URI Too Long** | Query string exceeds maximum URL length |
@@ -503,13 +502,6 @@ When the license connection limit is reached, new connection attempts will fail 
 - 5 connections are currently active
 - A 6th connection attempt returns HTTP 403
 
-**Best practices:**
-- Monitor active SDK connections using the `/licenseItemUsage` endpoint
-- Account for all Web SDK instances when calculating required license capacity
-- Consider the multiplication factor when load balancing (N instances = N connections per credential pair)
-- Review license usage regularly to ensure compliance
-- Implement proper error handling for HTTP 403 responses to detect license limit issues
-
 
 ## High Availability and Load Balancing
 
@@ -539,12 +531,6 @@ Your client application must implement:
 - Discovery mechanism to identify which server is currently hosting the active role
 - Automatic reconnection to the new active server
 - Session re-establishment (re-authentication, re-subscribe to events, etc.)
-
-**Best practices:**
-- Use failover when you need resilience against server outages
-- Implement robust retry and reconnection logic in your client
-- Monitor server health to detect failover events
-- Test failover scenarios during development
 
 ### Load Balancing
 
