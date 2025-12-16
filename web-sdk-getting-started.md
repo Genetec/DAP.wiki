@@ -285,7 +285,7 @@ All Web SDK responses follow a consistent structure.
 | `Ok` | Request completed successfully |
 | `Partial` | Request partially succeeded (e.g., in a federated system, one server did not respond) |
 | `Fail` | Request failed. Check the `Error` object for details |
-| `TooManyResults` | Query returned more results than `PageSize`. Use pagination to retrieve remaining results |
+| `TooManyResults` | Query exceeded the result limit. For entity configuration queries, use pagination to retrieve remaining results. For activity reports, refine your search criteria (narrower time range, more specific filters) or increase `MaximumResultCount` |
 
 > [!IMPORTANT]
 > The Web SDK returns HTTP 200 for most requests, including failures. Always check `Rsp.Status` in the response body to determine the actual result of your request. Do not rely solely on the HTTP status code.

@@ -816,7 +816,7 @@ All JSON responses follow this structure:
 **Status values:**
 - `Ok` - Operation succeeded
 - `Fail` - Operation failed (see `Message` field)
-- `TooManyResults` - Report query exceeded page size (pagination available)
+- `TooManyResults` - Query exceeded result limit (entity configuration queries support pagination; activity reports require query refinement)
 
 ### XML Response Structure
 
