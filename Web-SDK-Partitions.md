@@ -85,8 +85,26 @@ POST /creationpartition/201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,a8a69df6-2ba5-4434-
 **Notes:**
 - You can set multiple default partitions
 - Entities created after this call will be placed in these partitions
-- This setting persists only for the duration of your session
-- Setting applies to all creation operations until changed or session expires
+- This setting persists only for the duration of your session (5 minutes of inactivity ends the session; start a new session and set creation partitions again)
+- If you do not set creation partitions, new entities follow the default partition assignment
+- Applies only to entity types that support partitions; other entity types ignore this setting
+- When you create a partition while this is set, that new partition is inserted into the partitions you specified
+- If a listed partition is not accessible to the logged-on user, the call returns `Rsp.Status = "Fail"` with `SdkErrorCode = "UnsufficientPrivilege"` (HTTP 200). See the example below.
+
+**Failure response (partition not accessible):**
+```json
+{
+  "Rsp": {
+    "Status": "Fail",
+    "Result": {
+      "SdkErrorCode": "UnsufficientPrivilege",
+      "Message": "The current user doesn't have access to the specified partition: 201c7625-97b6-4ea6-a4d6-ff5cf279cdb4"
+    }
+  }
+}
+```
+HTTP status is 200; rely on `Rsp.Status` and `SdkErrorCode` to detect the failure.
+
 
 ## Querying Partitions
 
@@ -495,6 +513,8 @@ The system partition contains essential system entities and cannot be modified.
   }
 }
 ```
+This response also occurs when the entity exists but the caller has no partition access to it.
+
 
 **Insufficient privileges:**
 ```json
