@@ -88,7 +88,7 @@ Result: Two separate sessions
 | **Event subscription with open stream** | Automatic keep-alive every 1 minute (session never expires) |
 
 > [!IMPORTANT]
-> Settings like `/creationpartition` are session-specific. When your session expires, these settings are lost. Always call `/creationpartition` before operations if your session may have expired.
+> Settings like `/creationpartition` are session-specific. After 5 minutes of inactivity the session ends and these settings are cleared. Always call `/creationpartition` before operations if your session may have expired.
 
 ## Authentication
 
@@ -366,6 +366,37 @@ Click the **Properties** tab to configure the web API server settings.
 * **Streaming port:** This port is used to stream real-time events. The default value is 4591.
 * **Base URI:** The base URL used for API requests. The default value is `WebSdk`.
 * **Use SSL connection:** When enabled, the web service address uses HTTPS instead of HTTP. Although the label mentions SSL, the Web-based SDK role only supports TLS 1.2 and newer.
+
+#### TLS certificate
+
+The Web SDK uses the same TLS certificate as the Security Center server hosting the role. By default, Security Center installs with a self-signed certificate.
+
+**TLS version requirements:**
+
+- **Minimum version:** TLS 1.2
+- **Not supported:** TLS 1.0, TLS 1.1
+
+Clients must support TLS 1.2 or newer to connect to the Web SDK over HTTPS.
+
+**Self-signed certificate implications:**
+
+When connecting to a Web SDK instance using HTTPS with the default self-signed certificate, clients will encounter certificate validation errors because the certificate is not trusted by a Certificate Authority.
+
+Common error messages:
+- "Your connection is not private"
+- `NET::ERR_CERT_AUTHORITY_INVALID`
+- `SSL certificate problem: self-signed certificate`
+- `The remote certificate is invalid according to the validation procedure`
+
+**Handling certificate errors:**
+
+| Environment | Recommended Approach |
+|-------------|---------------------|
+| Development | Bypass certificate validation in your client code, or trust the certificate locally |
+| Production | Install a CA-signed certificate on the Security Center server |
+
+> [!WARNING]
+> Bypassing certificate validation on public networks is a security risk as it exposes your application to man-in-the-middle attacks. On isolated private networks, self-signed certificates may be acceptable.
 
 ### Endpoint format
 
