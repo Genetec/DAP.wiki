@@ -271,17 +271,38 @@ All Web SDK responses follow a consistent structure.
 ```json
 {
   "Rsp": {
-    "Status": "Ok|Fail|TooManyResults",
+    "Status": "Ok|Partial|Fail|TooManyResults",
     "Result": { /* response data */ },
-    "Message": "Optional error description"
+    "Error": { /* error details when Status is Fail */ }
   }
 }
 ```
 
 **Status values:**
-- `Ok` - Request succeeded
-- `Fail` - Request failed (check ErrorMessage)
-- `TooManyResults` - Query returned more than PageSize results (pagination available)
+
+| Status | Description |
+|--------|-------------|
+| `Ok` | Request completed successfully |
+| `Partial` | Request partially succeeded (e.g., in a federated system, one server did not respond) |
+| `Fail` | Request failed. Check the `Error` object for details |
+| `TooManyResults` | Query returned more results than `PageSize`. Use pagination to retrieve remaining results |
+
+> [!IMPORTANT]
+> The Web SDK returns HTTP 200 for most requests, including failures. Always check `Rsp.Status` in the response body to determine the actual result of your request. Do not rely solely on the HTTP status code.
+
+**Failure response example:**
+
+```json
+{
+  "Rsp": {
+    "Status": "Fail",
+    "Error": {
+      "Message": "Unable to retrieve the entity",
+      "SdkErrorCode": "UnableToRetrieveEntity"
+    }
+  }
+}
+```
 
 ### Content Types
 
@@ -299,18 +320,20 @@ The Web SDK supports both JSON and XML responses. Control the format using the A
 
 ## HTTP Status Codes
 
-The Web SDK uses standard HTTP status codes:
+The Web SDK uses HTTP status codes primarily for transport-level errors. Business logic errors return HTTP 200 with failure details in the response body.
 
-| Status Code | Description |
-|------------|-------------|
-| **200 OK** | Request succeeded. Note: Even if the operation encounters an error, HTTP status is 200; check `Rsp.Status` field |
-| **401 Unauthorized** | Invalid credentials, missing Authorization header, or incorrect format |
-| **403 Forbidden** | Authentication succeeded but user lacks required privileges, certificate type mismatch, or license connection limit exceeded |
+| Status Code | When Returned |
+|------------|---------------|
+| **200 OK** | All successful requests and most business logic failures. Check `Rsp.Status` for actual result |
+| **206 Partial Content** | Partial results returned (used with streaming) |
+| **400 Bad Request** | Invalid query parameters, malformed GUID, or invalid integer value |
+| **401 Unauthorized** | Missing or malformed Authorization header |
+| **403 Forbidden** | Invalid credentials, user lacks required privileges, certificate type mismatch, or license connection limit exceeded |
 | **414 URI Too Long** | Query string exceeds maximum URL length |
-| **500 Internal Server Error** | Unexpected server error (check Web SDK role logs) |
+| **500 Internal Server Error** | Catastrophic server error (check Web SDK role logs) |
 
 > [!IMPORTANT]
-> Operational errors return HTTP 200 with `Rsp.Status = "Fail"`. Always check the response body, not just HTTP status.
+> The Web SDK intentionally returns HTTP 200 for most operations, even failures. This design ensures clients always receive a parseable response body with error details. Always check `Rsp.Status` in the response body to determine success or failure.
 
 ## Web SDK Role Setup
 
