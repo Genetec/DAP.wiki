@@ -59,13 +59,13 @@ The certificate file is an XML document containing:
 
 ```xml
 <ClientCertificate>
-    <CompanyName>your-company-name</CompanyName>
-    <ApplicationId>your-application-id</ApplicationId>
-    <Certificate>base64-encoded-certificate-data</Certificate>
+	<CompanyName>your-company-name</CompanyName>
+	<ApplicationName>your-application-name</ApplicationName>
+	<ApplicationId>your-application-id</ApplicationId>
 </ClientCertificate>
 ```
 
-You receive this file from Genetec as part of the **Development Acceleration Program (DAP)**.
+This file is provided by Genetec as part of the **Development Acceleration Program (DAP)**.
 
 ## License Consumption
 
