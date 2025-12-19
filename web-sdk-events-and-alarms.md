@@ -938,14 +938,40 @@ POST /events/RaiseCustomEvent/{customEventId}/{entityId}
 POST /events/RaiseCustomEvent/{customEventId}/{entityId}/{message}
 ```
 
+**With hidden payload:**
+
+To include metadata that is not visible to operators in the Monitoring task, send a multipart form request with a `payload` field:
+
+```http
+POST /events/RaiseCustomEvent/{customEventId}/{entityId}/{message}
+Content-Type: multipart/form-data; boundary=----FormBoundary
+
+------FormBoundary
+Content-Disposition: form-data; name="payload"; filename="payload"
+
+{"orderId": "12345", "customerId": "67890"}
+------FormBoundary--
+```
+
+The `payload` field content maps to `CustomEventInstance.ExtraHiddenPayload` in the Platform SDK. This data can be accessed by:
+- SDK applications receiving the event via `CustomEventReceivedEventArgs`
+- Workspace SDK Event Extenders to populate custom fields in the Monitoring task
+
 **Parameters:**
 - `{customEventId}` - Custom event ID
 - `{entityId}` - GUID or Logical ID of the source entity
-- `{message}` - Custom message (URL encode if it contains spaces or special characters)
+- `{message}` - Visible message displayed in the Monitoring task (URL encode if it contains spaces)
 
 **Example:**
 ```http
 POST /events/RaiseCustomEvent/12345/LogicalID(Camera,1)/Test%20message
+```
+
+**Example with hidden payload using curl:**
+```bash
+curl -X POST "https://SERVER:4590/WebSdk/events/RaiseCustomEvent/1000/ENTITY-GUID/Visible%20message" \
+  -H "Authorization: Basic CREDENTIALS" \
+  -F 'payload={"orderId": "12345"};filename=payload'
 ```
 
 **Response:**
@@ -956,9 +982,6 @@ POST /events/RaiseCustomEvent/12345/LogicalID(Camera,1)/Test%20message
   }
 }
 ```
-
-> [!NOTE]
-> "Test message" is URL encoded as "Test%20message"
 
 ## Limitations
 
