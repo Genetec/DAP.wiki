@@ -60,7 +60,7 @@ The certificate file is an XML document containing:
 ```xml
 <ClientCertificate>
     <CompanyName>your-company-name</CompanyName>
-    <ApplicationId>your-application-id-guid</ApplicationId>
+    <ApplicationId>your-application-id</ApplicationId>
     <Certificate>base64-encoded-certificate-data</Certificate>
 </ClientCertificate>
 ```
