@@ -643,7 +643,7 @@ private async Task ExecuteAsync()
 }
 ```
 
-See [SDK Entity Guide](platform-sdk-entities) for more details on working with entities.
+For more details on working with the Platform SDK, see the [Platform SDK overview](platform-sdk-overview).
 
 ## Async Operations
 
@@ -1591,7 +1591,15 @@ Macros automatically have access to these assemblies without needing to add refe
 **Third-Party Assemblies:**
 - Newtonsoft.Json.dll - JSON serialization
 
+## Licensing Requirements
+
+To use macros, the Security Center system requires the **Macro SDK** license feature. Macros do not require SDK development certificates.
+
+**What you need:**
+- Security Center system with the "Macro SDK" license feature enabled
+- No SDK development certificate required
+
 ## See Also
 
-- [SDK Entity Guide](platform-sdk-entities) - Working with entities
+- [Platform SDK overview](platform-sdk-overview) - Working with the Platform SDK
 - [SDK Transactions](platform-sdk-transactions) - Transaction management
