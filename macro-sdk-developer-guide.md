@@ -9,14 +9,12 @@ Macros are C# scripts that run within Security Center to automate tasks and impl
 - Can respond to events, process entities, and automate workflows
 - Executed on-demand, by schedule, or triggered by system events
 
-**Important: Server-Side Execution**
-
-Macros execute on the **Security Center server**, not on the client machine running Config Tool or Security Desk. This means:
-
-- Macros have access to server resources
-- File paths in macros refer to the server's file system, not the client's
-- The SDK context is pre-authenticated by the macro runtime. All SDK calls run under a Security Center service context rather than the interactive user who triggered the macro.
-- Macros continue running even if the client disconnects
+> [!IMPORTANT]
+> Macros execute on the **Security Center server**, not on the client machine running Config Tool or Security Desk. This means:
+> - Macros have access to server resources
+> - File paths in macros refer to the server's file system, not the client's
+> - The SDK context is pre-authenticated by the macro runtime. All SDK calls run under a Security Center service context rather than the interactive user who triggered the macro.
+> - Macros continue running even if the client disconnects
 
 ## UserMacro Base Class
 
@@ -126,8 +124,9 @@ public class CustomLogMacro : UserMacro
 
 Your macro class can optionally define a parameterless constructor.
 
-- The framework calls the constructor **before** any macro properties are initialized
-- `Sdk`, `MacroLogger`, `InstanceGuid`, `MacroGuid`, and all other base class properties are **NULL or empty** in the constructor
+> [!IMPORTANT]
+> The framework calls the constructor **before** any macro properties are initialized. `Sdk`, `MacroLogger`, `InstanceGuid`, `MacroGuid`, and all other base class properties are **NULL or empty** in the constructor.
+
 - Macro parameters (your public properties) are **not yet set**
 - You should **not** perform any work in the constructor
 - Keep the constructor empty or use it only for initializing your own private fields
@@ -136,27 +135,29 @@ Your macro class can optionally define a parameterless constructor.
 [MacroParameters(SingleInstance = true)]
 public class MyMacro : UserMacro
 {
+    public Guid CameraGuid { get; set; }
+
     private readonly List<string> m_myData = new List<string>(); // OK - initializing your own fields
-    
+
     public MyMacro()
     {
         // DON'T do this - Sdk is null here!
-        // var cameras = Sdk.GetEntities(EntityType.Camera); // WILL FAIL!
-        
+        // var camera = Sdk.GetEntity(CameraGuid); // WILL FAIL!
+
         // DON'T do this - MacroLogger is null here!
         // MacroLogger.TraceInformation("Starting"); // WILL FAIL!
-        
+
         // OK - initializing your own state
         m_myData.Add("initialized");
     }
-    
+
     public override void Execute()
     {
         // NOW everything is initialized - do your work here
         MacroLogger.TraceInformation("Macro started");
-        var cameras = Sdk.GetEntities(EntityType.Camera);
+        var camera = Sdk.GetEntity(CameraGuid);
     }
-    
+
     protected override void CleanUp()
     {
     }
@@ -399,7 +400,8 @@ When `true`, the macro requests elevated privileges to run with administrative r
 - The macro performs operations that require administrative privileges
 - The macro interacts with Windows services or system-level components
 
-**Security Note:** Only use this when absolutely necessary. Running with admin rights increases security risks.
+> [!CAUTION]
+> Only use this when absolutely necessary. Running with admin rights increases security risks.
 
 ```csharp
 [MacroParameters(RequestAdminRights = true)]
@@ -455,19 +457,20 @@ public class VideoAnalysisMacro : UserMacro
 public class DoorControlMacro : UserMacro
 {
     // Runs in "AccessControl" AppDomain, isolated from video macros
-    
+
     public override void Execute()
     {
         // Your logic
     }
-    
+
     protected override void CleanUp()
     {
     }
 }
 ```
 
-**Performance Consideration:** Creating separate AppDomains has overhead. Group related macros together when possible.
+> [!TIP]
+> Creating separate AppDomains has overhead. Group related macros together when possible to minimize resource usage.
 
 ## Macro Parameters
 
@@ -603,29 +606,30 @@ The `Sdk` property gives you full access to the Platform SDK Engine. The macro f
 > Never instantiate your own `Engine` class, call `LogOn()`/`LogOff()` methods, or dispose the `Sdk` or `MacroLogger` instances. The macro runtime manages these shared resources across all macros in the application domain.
 
 ```csharp
+public Guid CameraGuid { get; set; }
+public Guid AlarmGuid { get; set; }
+
 public override void Execute()
 {
-    // Get entities
-    var cameras = Sdk.GetEntities(EntityType.Camera);
-    var camera = Sdk.GetEntity<Camera>(cameraGuid);
-    
+    // Get entity by GUID
+    var camera = Sdk.GetEntity(CameraGuid);
+
     // Subscribe to events
     Sdk.AlarmTriggered += OnAlarmTriggered;
     Sdk.EntityAdded += OnEntityAdded;
-    
+
     // Use managers
-    Sdk.AlarmManager.AcknowledgeAlarm(instanceId, alarmGuid, AcknowledgementType.Ack);
-    Sdk.VideoUnitManager.GetVideoUnit(cameraGuid);
-    
+    Sdk.AlarmManager.AcknowledgeAlarm(InstanceGuid, AlarmGuid, AcknowledgementType.Ack);
+
     // Run queries
     var query = (EntityConfigurationQuery)Sdk.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
-    
+
     // Transactions (synchronous version)
     Sdk.TransactionManager.ExecuteTransaction(() =>
     {
         // Modify entities atomically
     });
-    
+
     // Or use async version with helper method (see Async Operations section)
     ExecuteAsync().GetAwaiter().GetResult();
 }
@@ -646,6 +650,8 @@ See [SDK Entity Guide](platform-sdk-entities) for more details on working with e
 The `Execute()` method is synchronous, but you can use async/await internally:
 
 ```csharp
+public Guid TargetGuid { get; set; }
+
 public override void Execute()
 {
     ExecuteAsync().GetAwaiter().GetResult();
@@ -653,18 +659,15 @@ public override void Execute()
 
 private async Task ExecuteAsync()
 {
-    await LoadEntities();
-    
-    var entities = Sdk.GetEntities(EntityType.VideoUnit);
-    await ProcessEntities(entities);
+    var entity = Sdk.GetEntity(TargetGuid);
+    await ProcessEntityAsync(entity);
 }
 
-private async Task LoadEntities()
+private async Task ProcessEntityAsync(Entity entity)
 {
-    var query = (EntityConfigurationQuery)Sdk.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
-    query.EntityTypeFilter.Add(EntityType.VideoUnit);
-    
-    await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+    // Async processing logic
+    await Task.Delay(100); // Example async operation
+    MacroLogger.TraceInformation(string.Format("Processed: {0}", entity.Name));
 }
 ```
 
@@ -1107,13 +1110,13 @@ Always keep in mind that your macro executes on the **Security Center server**:
 ```csharp
 public override void Execute()
 {
-    // ❌ WRONG - This reads from the CLIENT's C:\ drive? No! 
+    // ❌ WRONG - This reads from the CLIENT's C:\ drive? No!
     // It reads from the SERVER's C:\ drive
     string data = File.ReadAllText(@"C:\temp\config.txt");
-    
+
     // ✅ CORRECT - Use UNC paths if accessing network resources
     string data = File.ReadAllText(@"\\fileserver\share\config.txt");
-    
+
     // ✅ CORRECT - Or use server-local paths that exist on the server
     string serverPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
@@ -1122,11 +1125,12 @@ public override void Execute()
 }
 ```
 
-**Common pitfalls:**
-- File paths refer to the server's file system, not the client's
-- Network resources must be accessible from the server (check server account permissions)
-- Environment variables are from the server context
-- Time zones, regional settings, and installed applications are the server's
+> [!WARNING]
+> **Common pitfalls:**
+> - File paths refer to the server's file system, not the client's
+> - Network resources must be accessible from the server (check server account permissions)
+> - Environment variables are from the server context
+> - Time zones, regional settings, and installed applications are the server's
 
 ### Always Clean Up Resources
 
@@ -1295,10 +1299,11 @@ To use external DLLs (e.g., custom libraries, NuGet packages):
 
 After this, you can reference the library in your macro code normally.
 
-**Deployment considerations:**
-- The DLL must be copied to **all Directory servers** (primary + failover)
-- Re-run the `MacroAssembly` command after Security Center upgrades
-- If a new Directory server is added, copy the DLL and re-run the command
+> [!IMPORTANT]
+> **Deployment considerations:**
+> - The DLL must be copied to **all Directory servers** (primary + failover)
+> - Re-run the `MacroAssembly` command after Security Center upgrades
+> - If a new Directory server is added, copy the DLL and re-run the command
 
 #### Removing Assembly References
 
@@ -1357,11 +1362,13 @@ public class ImageProcessingMacro : UserMacro
 
 ### Compilation and Caching
 
-When a macro runs for the first time, the runtime compiles the C# source code into an assembly. This compiled assembly is cached and reused for subsequent executions. Recompilation occurs when:
+When a macro runs for the first time, the runtime compiles the C# source code into an assembly. This compiled assembly is cached and reused for subsequent executions.
 
-- The macro source code is modified
-- The referenced assemblies change
-- The Genetec Server service restarts
+> [!IMPORTANT]
+> Recompilation adds significant startup delay. It occurs when:
+> - The macro source code is modified
+> - The referenced assemblies change
+> - The Genetec Server service restarts
 
 The application domain also requires initialization on first use. The runtime creates the domain, initializes a shared SDK Engine, and authenticates with the Directory server. Once initialized, all macros in the same domain reuse this Engine.
 
@@ -1371,7 +1378,8 @@ The application domain also requires initialization on first use. The runtime cr
 | First execution after server restart | Slow (domain initialization only) |
 | Subsequent executions | Fast (everything cached) |
 
-For time-critical macros, use the StayAlive pattern described below to keep the application domain initialized.
+> [!TIP]
+> For time-critical macros, use the StayAlive pattern described below to keep the application domain initialized.
 
 ### Performance Optimization with ApplicationDomains
 
@@ -1472,13 +1480,13 @@ using Genetec.Sdk.Scripting;
 
 public class ProductionMacro : UserMacro
 {
+    public Guid TargetEntity { get; set; }
+
     public override void Execute()
     {
         MacroLogger.TraceInformation("Macro started");
-        
-        int entityCount = Sdk.GetEntities(EntityType.Camera).Count;
-        MacroLogger.TraceDebug(string.Format("Processing {0} entities", entityCount));
-        
+        MacroLogger.TraceDebug(string.Format("Processing entity: {0}", TargetEntity));
+
         try
         {
             // Your logic
@@ -1515,12 +1523,14 @@ public class ProductionMacro : UserMacro
 
 ## Security Constraints
 
-Macros run server-side under the Macro Agent process. For security, macros **must not**:
+Macros run server-side under the Macro Agent process.
 
-- Open inbound network listeners (web servers, TCP sockets, etc.)
-- Access Security Center databases directly (use SDK only)
-- Execute arbitrary shell commands from untrusted input
-- Store or transmit sensitive credentials
+> [!WARNING]
+> For security, macros **must not**:
+> - Open inbound network listeners (web servers, TCP sockets, etc.)
+> - Access Security Center databases directly (use SDK only)
+> - Execute arbitrary shell commands from untrusted input
+> - Store or transmit sensitive credentials
 
 Always interact with Security Center through the SDK APIs provided.
 
