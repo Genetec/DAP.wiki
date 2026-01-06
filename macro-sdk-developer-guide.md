@@ -599,6 +599,9 @@ This is convenient for quick logging, but `MacroLogger` methods offer more contr
 
 The `Sdk` property gives you full access to the Platform SDK Engine. The macro framework automatically handles authentication using credentials provided by the Directory server, so you don't need to call `engine.LogOn()` or manage connections.
 
+> [!WARNING]
+> Never instantiate your own `Engine` class, call `LogOn()`/`LogOff()` methods, or dispose the `Sdk` or `MacroLogger` instances. The macro runtime manages these shared resources across all macros in the application domain.
+
 ```csharp
 public override void Execute()
 {
