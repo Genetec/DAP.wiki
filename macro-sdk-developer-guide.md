@@ -169,6 +169,63 @@ public class MyMacro : UserMacro
 3. Macro framework sets your parameter properties
 4. Framework calls `Execute()` (everything is now initialized)
 
+### Using multiple classes in a macro
+
+A macro file can contain multiple classes to organize complex logic. However, the macro runtime requires exactly one entry point class.
+
+**Requirements:**
+- Exactly one class must inherit from `UserMacro` (or `UserMacroWithSetup`)
+- Additional classes must be regular C# classes that do not inherit from `UserMacro`
+- Helper classes can be static classes, utility classes, data models, or extension methods
+
+```csharp
+using Genetec.Sdk.Scripting;
+
+// Helper class - does NOT inherit from UserMacro
+public static class CardholderHelper
+{
+    public static bool IsActive(Cardholder ch)
+    {
+        return ch != null && ch.State == CardholderState.Active;
+    }
+}
+
+// Data model class
+public class ProcessingResult
+{
+    public int Processed { get; set; }
+    public int Failed { get; set; }
+}
+
+// Entry point - the ONLY class that inherits from UserMacro
+public class MyMacro : UserMacro
+{
+    private ProcessingResult _result = new ProcessingResult();
+
+    public override void Execute()
+    {
+        foreach (var entity in Sdk.GetEntities(EntityType.Cardholder))
+        {
+            var ch = entity as Cardholder;
+            if (CardholderHelper.IsActive(ch))
+            {
+                _result.Processed++;
+            }
+        }
+
+        MacroLogger.TraceInformation(
+            string.Format("Processed: {0}", _result.Processed));
+    }
+
+    protected override void CleanUp()
+    {
+    }
+}
+```
+
+> [!IMPORTANT]
+> If multiple classes inherit from `UserMacro`, the macro will fail to execute because the runtime cannot determine which class is the entry point.
+
 ### Required Methods
 
 Every macro must override these two abstract methods:
