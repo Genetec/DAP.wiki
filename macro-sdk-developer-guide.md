@@ -1355,9 +1355,27 @@ public class ImageProcessingMacro : UserMacro
 > [!NOTE]
 > The `OutputPath` would need to be a path accessible on the server (e.g., `C:\Temp\output.png` or a UNC path).
 
+### Compilation and Caching
+
+When a macro runs for the first time, the runtime compiles the C# source code into an assembly. This compiled assembly is cached and reused for subsequent executions. Recompilation occurs when:
+
+- The macro source code is modified
+- The referenced assemblies change
+- The Genetec Server service restarts
+
+The application domain also requires initialization on first use. The runtime creates the domain, initializes a shared SDK Engine, and authenticates with the Directory server. Once initialized, all macros in the same domain reuse this Engine.
+
+| Scenario | Expected Startup Time |
+|----------|----------------------|
+| First execution after code change | Slowest (compilation + domain initialization) |
+| First execution after server restart | Slow (domain initialization only) |
+| Subsequent executions | Fast (everything cached) |
+
+For time-critical macros, use the StayAlive pattern described below to keep the application domain initialized.
+
 ### Performance Optimization with ApplicationDomains
 
-You can improve macro startup performance by grouping macros in the same ApplicationDomain and keeping the domain "warm" with a persistent macro.
+You can improve macro startup performance by grouping macros in the same ApplicationDomain and keeping the domain initialized with a persistent macro.
 
 **Strategy:** Keep one macro running continuously to prevent the application domain from unloading, which keeps compiled binaries cached in memory.
 
