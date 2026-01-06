@@ -1492,7 +1492,7 @@ When debugging macros in production environments without attaching a debugger, u
 If you don't see your macro's logs:
 
 1. In Server Admin, click the **Add logger** button
-2. Look for your macro by its **class name** (e.g., `MyNamespace.MyMacro`)
+2. Look for your macro by its **class name** (e.g., `myMacro`)
 3. Select the logger and add it
 4. Choose the log level (Info, Debug, Warning, Error)
 
@@ -1566,30 +1566,9 @@ Always interact with Security Center through the SDK APIs provided.
 
 ## Available Assemblies
 
-Macros automatically have access to these assemblies without needing to add references:
+Macros are compiled and executed by the Directory using a limited set of preconfigured assemblies (a subset of the .NET Framework plus key Genetec SDK assemblies such as `Genetec.Sdk.dll` and `Genetec.Sdk.Scripting.Interfaces.dll`).
 
-**.NET Framework Assemblies:**
-- mscorlib.dll
-- System.dll
-- System.Core.dll
-- System.Xml.dll
-- System.Xml.Linq.dll
-- System.Data.dll
-- System.Runtime.dll
-- System.Runtime.Serialization.dll
-- System.Net.dll
-- System.Net.Http.dll
-- System.Drawing.dll
-- WindowsBase.dll
-- PresentationCore.dll
-- PresentationFramework.dll
-
-**Genetec SDK Assemblies:**
-- Genetec.Sdk.dll - Platform SDK
-- Genetec.Sdk.Scripting.Interfaces.dll - Macro interfaces
-
-**Third-Party Assemblies:**
-- Newtonsoft.Json.dll - JSON serialization
+The exact list of loaded assemblies depends on the Security Center version and on any assemblies added by an administrator using the `MacroAssembly` command. If your macro fails to compile due to a missing assembly reference, you must ask an administrator to add that assembly via `MacroAssembly` in Server Admin.
 
 ## Licensing Requirements
 
