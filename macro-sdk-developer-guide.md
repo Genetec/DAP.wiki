@@ -212,24 +212,22 @@ public class MyMacro : UserMacro
 
 ### Required Methods
 
-Every macro must override these two abstract methods:
-
 #### Execute()
 
-The entry point for your macro logic. **You must override this method.** The framework calls it when the macro starts.
+The entry point for your macro logic. **You must override this abstract method.** The framework calls it when the macro starts.
 
 ```csharp
 public override void Execute()
 {
     MacroLogger.TraceInformation("Macro started");
-    
+
     // Your automation logic here
 }
 ```
 
 #### CleanUp()
 
-Called when the macro completes or is aborted. **You must override this method.** Use it to release resources and unsubscribe from events.
+Called when the macro completes or is aborted. Override this method to release resources and unsubscribe from events.
 
 ```csharp
 protected override void CleanUp()
