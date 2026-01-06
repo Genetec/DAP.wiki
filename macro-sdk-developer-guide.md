@@ -597,7 +597,7 @@ This is convenient for quick logging, but `MacroLogger` methods offer more contr
 
 ## Accessing the Platform SDK
 
-The `Sdk` property gives you full access to the Platform SDK Engine:
+The `Sdk` property gives you full access to the Platform SDK Engine. The macro framework automatically handles authentication using credentials provided by the Directory server, so you don't need to call `engine.LogOn()` or manage connections.
 
 ```csharp
 public override void Execute()
@@ -1188,18 +1188,6 @@ public override void Execute()
 - Active transactions are automatically rolled back if the macro fails
 
 ## Advanced Topics
-
-### SDK Authentication
-
-The `Sdk` property in your macro provides an authenticated connection to Security Center. The macro framework automatically logs on using admin-level credentials provided by the Directory server.
-
-**Key points:**
-- Your macro code does **not** need to handle login or credentials
-- The SDK connection authenticates automatically when the framework calls `Execute()`
-- All SDK operations run with the privileges of the authenticated admin context
-- You don't need to call `engine.LogOn()` or manage connections
-
-This authentication happens automatically in the macro runtime before your macro instance is created.
 
 ### UserMacroWithSetup Class
 
