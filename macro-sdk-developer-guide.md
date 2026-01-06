@@ -179,6 +179,9 @@ A macro file can contain multiple classes to organize complex logic. However, th
 - Additional classes must be regular C# classes that do not inherit from `UserMacro`
 - Helper classes can be static classes, utility classes, data models, or extension methods
 
+> [!TIP]
+> Use a unique, descriptive class name for your macro entry point class (e.g., `SendEmailOnAlarmMacro` instead of the default `myMacro`). While the system supports multiple macros with the same class name (each compiles to a separate assembly), unique names make logs, stack traces, and debugging much clearer.
+
 ```csharp
 using Genetec.Sdk.Scripting;
 
@@ -535,7 +538,7 @@ For a property to be recognized as a macro parameter, it must meet ALL of these 
 2. **Must have a public setter** - `{ get; set; }` with public accessibility
 3. **Must be writable** - Read-only properties are ignored
 4. **Must have a supported type** - One of the types listed above
-5. **Must not conflict with base class properties** - Property names like `Sdk`, `MacroLogger`, `InstanceGuid`, `MacroGuid`, `PermissionSet`, etc. are already defined in the `UserMacro` base class and cannot be used as parameter names
+5. **Must not conflict with base class property names** - Read-only base class properties like `Sdk`, `MacroLogger`, `InstanceGuid`, `MacroGuid`, etc. will cause compilation errors if redeclared. Additionally, avoid using the property name `PermissionSet`, which is reserved by the base class (though it won't cause compilation errors, it may be ignored during parameter discovery)
 
 ```csharp
 // ✅ VALID parameters
@@ -1100,21 +1103,50 @@ This is useful for:
 
 ## Best Practices
 
+### Use Unique, Descriptive Class Names
+
+Change the default macro class name from `myMacro` to something descriptive and unique. Log messages show the class name, making it easier to identify which macro is executing. Stack traces and error messages become clearer when class names are unique. While the system supports multiple macros with identical class names (each compiles to a separate assembly), unique names improve maintainability.
+
+**Poor example - default name, not descriptive:**
+
+```csharp
+public class myMacro : UserMacro
+{
+    // ...
+}
+```
+
+**Better example - descriptive and unique:**
+
+```csharp
+public class SendEmailOnAlarmMacro : UserMacro
+{
+    // ...
+}
+```
+
 ### Remember: Macros Run Server-Side
 
-Always keep in mind that your macro executes on the **Security Center server**:
+Always keep in mind that your macro executes on the **Security Center server**. File paths refer to the server's file system, not the client's. Network resources must be accessible from the server.
+
+**Incorrect approach - assumes client file system:**
 
 ```csharp
 public override void Execute()
 {
-    // ❌ WRONG - This reads from the CLIENT's C:\ drive? No!
-    // It reads from the SERVER's C:\ drive
     string data = File.ReadAllText(@"C:\temp\config.txt");
+}
+```
 
-    // ✅ CORRECT - Use UNC paths if accessing network resources
+**Correct approaches:**
+
+```csharp
+public override void Execute()
+{
+    // Use UNC paths if accessing network resources
     string data = File.ReadAllText(@"\\fileserver\share\config.txt");
 
-    // ✅ CORRECT - Or use server-local paths that exist on the server
+    // Or use server-local paths that exist on the server
     string serverPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
         "Genetec", "MacroData", "config.txt"
