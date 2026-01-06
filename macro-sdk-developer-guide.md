@@ -182,39 +182,23 @@ A macro file can contain multiple classes to organize complex logic. However, th
 using Genetec.Sdk.Scripting;
 
 // Helper class - does NOT inherit from UserMacro
-public static class CardholderHelper
+public class MessageFormatter
 {
-    public static bool IsActive(Cardholder ch)
+    public string Format(string name, int count)
     {
-        return ch != null && ch.State == CardholderState.Active;
+        return string.Format("{0}: {1} items", name, count);
     }
-}
-
-// Data model class
-public class ProcessingResult
-{
-    public int Processed { get; set; }
-    public int Failed { get; set; }
 }
 
 // Entry point - the ONLY class that inherits from UserMacro
 public class MyMacro : UserMacro
 {
-    private ProcessingResult _result = new ProcessingResult();
+    private MessageFormatter _formatter = new MessageFormatter();
 
     public override void Execute()
     {
-        foreach (var entity in Sdk.GetEntities(EntityType.Cardholder))
-        {
-            var ch = entity as Cardholder;
-            if (CardholderHelper.IsActive(ch))
-            {
-                _result.Processed++;
-            }
-        }
-
-        MacroLogger.TraceInformation(
-            string.Format("Processed: {0}", _result.Processed));
+        string message = _formatter.Format("Result", 42);
+        MacroLogger.TraceInformation(message);
     }
 
     protected override void CleanUp()
