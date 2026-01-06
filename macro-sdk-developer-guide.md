@@ -1504,11 +1504,7 @@ public class ProductionMacro : UserMacro
 - Log at appropriate levels (avoid excessive Debug logging in production)
 - Server Admin logs persist and can be reviewed after macro execution
 
-## Security Constraints & Best Practices
-
-Before deploying macros to production, review these security constraints and best practices.
-
-### Security Constraints
+## Security Constraints
 
 Macros run server-side under the Macro Agent process. For security, macros **must not**:
 
@@ -1518,11 +1514,6 @@ Macros run server-side under the Macro Agent process. For security, macros **mus
 - Store or transmit sensitive credentials
 
 Always interact with Security Center through the SDK APIs provided.
-
-## See Also
-
-- [SDK Entity Guide](platform-sdk-entities) - Working with entities
-- [SDK Transactions](platform-sdk-transactions) - Transaction management
 
 ## Available Assemblies
 
@@ -1550,3 +1541,8 @@ Macros automatically have access to these assemblies without needing to add refe
 
 **Third-Party Assemblies:**
 - Newtonsoft.Json.dll - JSON serialization
+
+## See Also
+
+- [SDK Entity Guide](platform-sdk-entities) - Working with entities
+- [SDK Transactions](platform-sdk-transactions) - Transaction management
