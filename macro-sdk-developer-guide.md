@@ -228,7 +228,7 @@ public override void Execute()
 
 #### CleanUp()
 
-Called when the macro completes or is aborted. Override this method to release resources and unsubscribe from events.
+Called when the macro completes or is aborted. This is a **virtual** method with an empty default implementation, so overriding it is optional. Override this method when you need to release resources, unsubscribe from events, or perform cleanup operations.
 
 ```csharp
 protected override void CleanUp()
@@ -363,7 +363,7 @@ Controls whether the macro runs in a 64-bit or 32-bit process.
 
 **Use `Run64Bit = true` when:**
 - The macro needs more than 2GB of memory
-- The macro uses 64-bit native libraries or COM components
+- The macro uses 64-bit native libraries
 - The macro performs memory-intensive operations (large datasets, image processing, etc.)
 
 > [!NOTE]
@@ -518,17 +518,14 @@ Only these types are supported as macro parameters:
 | Type | Default Value | Description |
 |------|---------------|-------------|
 | `int` | `0` | 32-bit signed integer |
-| `uint` | `0` | 32-bit unsigned integer |
-| `long` | `0` | 64-bit signed integer |
-| `float` | `0.0f` | Single-precision floating point |
-| `double` | `0.0` | Double-precision floating point |
+| `Guid` | `Guid.Empty` | Globally unique identifier |
 | `bool` | `false` | Boolean value |
 | `string` | `""` (empty) | Text string |
-| `Guid` | `Guid.Empty` | Globally unique identifier |
 | `DateTime` | `DateTime.MinValue` | Date and time |
+| `double` | `0.0` | Double-precision floating point |
 
 > [!IMPORTANT]
-> Using any other type will cause the property to be ignored as a parameter.
+> Using any other type will cause the property to be ignored as a parameter. Notably, `uint`, `long`, and `float` are **not** supported.
 
 ### Parameter Requirements
 
@@ -538,7 +535,7 @@ For a property to be recognized as a macro parameter, it must meet ALL of these 
 2. **Must have a public setter** - `{ get; set; }` with public accessibility
 3. **Must be writable** - Read-only properties are ignored
 4. **Must have a supported type** - One of the types listed above
-5. **Must not be named "PermissionSet"** - This name is reserved
+5. **Must not conflict with base class properties** - Property names like `Sdk`, `MacroLogger`, `InstanceGuid`, `MacroGuid`, `PermissionSet`, etc. are already defined in the `UserMacro` base class and cannot be used as parameter names
 
 ```csharp
 // ✅ VALID parameters
@@ -1209,12 +1206,13 @@ using Genetec.Sdk.Scripting.Interfaces.Attributes;
 [MacroParameters(SingleInstance = true)]
 public class MyAdvancedMacro : UserMacroWithSetup
 {
-    // Set in Config Tool under "Default execution context"
+    // ApplicationDomain is configured in Config Tool under "Default execution context"
     // All macros with same ApplicationDomain share one app domain and SDK Engine
     
     public override void Execute()
     {
         // Your macro logic
+        // Access the configured domain via MacroGroup or ApplicationDomain (both return the same value)
         MacroLogger.TraceInformation(string.Format("Running in domain: {0}", MacroGroup));
     }
     
@@ -1236,7 +1234,7 @@ public class MyAdvancedMacro : UserMacroWithSetup
 4. All macros with the same ApplicationDomain value share one app domain and one SDK Engine instance
 
 > [!NOTE]
-> `UserMacro.MacroGroup` property reflects the configured ApplicationDomain value. The obsolete `ApplicationDomain` property in `UserMacro` maps to `MacroGroup`.
+> The `ApplicationDomain` property in `UserMacroWithSetup` is read-only and returns the same value as `MacroGroup`. The actual configuration is done in Config Tool, not by setting this property in code. The setter exists for backwards compatibility but does nothing.
 
 ### Using External Assemblies
 
