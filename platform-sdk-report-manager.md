@@ -93,7 +93,8 @@ The pagination mechanism uses an **overlap pattern** to detect additional pages:
 7. Check if `results.Data.Rows.Count > query.PageSize` to determine if more pages exist
 8. Increment `Page` and repeat
 
-**Important:** You must handle the overlapping result to avoid duplicates in your final result set.
+> [!IMPORTANT]
+> You must handle the overlapping result to avoid duplicates in your final result set.
 
 ```csharp
 var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
@@ -195,6 +196,36 @@ All queries inherit from `ReportQuery`:
 | `TimeRange` | `TimeRange` | Time-based filtering |
 | `CustomFields` | `ICollection<CustomFieldFilter>` | Custom field filters |
 | `SortOrder` | `OrderByType` | Result ordering |
+| `IncludedExpansionEntities` | `Collection<Guid>` | Area GUIDs to include (expands hierarchy) |
+| `ExcludedExpansionEntities` | `Collection<Guid>` | Area GUIDs to exclude from results |
+
+### About entity expansion
+
+Entity expansion filters query results based on area membership. When you add an Area GUID to `IncludedExpansionEntities`, the query returns results only for entities that belong to that area or its sub-areas. Use `ExcludedExpansionEntities` to exclude specific areas from the results.
+
+```csharp
+var query = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity);
+query.TimeRange.SetTimeRange(DateTime.Now.AddDays(-7), DateTime.Now);
+
+// Include only doors in Building A and its sub-areas
+query.IncludedExpansionEntities.Add(buildingAAreaGuid);
+
+// Exclude the Maintenance area
+query.ExcludedExpansionEntities.Add(maintenanceAreaGuid);
+
+QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+```
+
+To query all entities in the system, add `SystemConfiguration.SystemConfigurationGuid` to `IncludedExpansionEntities`. The expansion mechanism respects partition and privilege filtering.
+
+Not all queries support entity expansion. The following query types support `IncludedExpansionEntities` and `ExcludedExpansionEntities`:
+
+- Access Control Activity queries (`DoorActivityQuery`, `AreaActivityQuery`, `ElevatorActivityQuery`, `ZoneActivityQuery`, `CardholderActivityQuery`, `CredentialActivityQuery`, `VisitorActivityQuery`)
+
+The following query types use `IncludedAreas` and `ExcludedAreas` for similar functionality:
+
+- `ActivityTrailsQuery`
+- `AuditTrailQuery`
 
 ---
 
@@ -214,7 +245,6 @@ These queries search for entities and load them into the Engine's entity cache. 
 ### EntityConfigurationQuery
 
 **ReportType:** `EntityConfiguration`
-
 General-purpose entity search.
 
 | Filter Property | Type | Description |
@@ -353,6 +383,40 @@ Search for custom entities. Inherits from `EntityConfigurationQuery`.
 
 These queries retrieve historical access control events. They share a common result schema.
 
+### Querying all entities
+
+Several query types support querying all entities of a specific type by using the `SystemConfiguration.SystemConfigurationGuid` constant. Add this GUID to the query's entity collection to retrieve activity for all entities of that type.
+
+```csharp
+var query = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity);
+query.TimeRange.SetTimeRange(DateTime.Now.AddDays(-7), DateTime.Now);
+
+// Query all doors in the system
+query.Doors.Add(SystemConfiguration.SystemConfigurationGuid);
+
+QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+```
+
+This pattern works with the following query types:
+
+| Query Type | Property | Effect |
+|------------|----------|--------|
+| `DoorActivityQuery` | `Doors` | Query all doors |
+| `AreaActivityQuery` | `Areas` | Query all areas |
+| `ElevatorActivityQuery` | `Elevators` | Query all elevators |
+| `ZoneActivityQuery` | `Zones` | Query all zones |
+| `CardholderActivityQuery` | `Cardholders` | Query all cardholders |
+| `CredentialActivityQuery` | `Credentials` | Query all credentials |
+| `VisitorActivityQuery` | `Visitors` | Query all visitors |
+| `IntrusionAreaActivityQuery` | `IntrusionAreas` | Query all intrusion areas |
+| `AssetAreaPresenceQuery` | `Areas` | Query all areas for asset presence |
+
+For `DoorActivityQuery`, you can also add an Area GUID to the `Doors` collection to query all doors within that area. Similarly, `IntrusionAreaActivityQuery` accepts Area GUIDs to query all intrusion areas attached to that area.
+
+### Filtering by area
+
+Access control activity queries support entity expansion using `IncludedExpansionEntities` and `ExcludedExpansionEntities`. See [About entity expansion](#about-entity-expansion) for details on how entity expansion works.
+
 ### Result Schema (Access Control Activity)
 
 | Column | Type | Description |
@@ -388,7 +452,7 @@ These queries retrieve historical access control events. They share a common res
 
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
-| `Doors` | `Collection<Guid>` | Door or area GUIDs |
+| `Doors` | `Collection<Guid>` | Door GUIDs, Area GUIDs (to query doors in that area), or `SystemConfiguration.SystemConfigurationGuid` (all doors) |
 
 ### AreaActivityQuery
 
@@ -396,7 +460,7 @@ These queries retrieve historical access control events. They share a common res
 
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
-| `Areas` | `Collection<Guid>` | Area GUIDs |
+| `Areas` | `Collection<Guid>` | Area GUIDs or `SystemConfiguration.SystemConfigurationGuid` (all areas) |
 
 ### CardholderActivityQuery
 
@@ -420,7 +484,7 @@ These queries retrieve historical access control events. They share a common res
 
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
-| `Elevators` | `Collection<Guid>` | Elevator GUIDs |
+| `Elevators` | `Collection<Guid>` | Elevator GUIDs or `SystemConfiguration.SystemConfigurationGuid` (all elevators) |
 
 ### ZoneActivityQuery
 
@@ -428,7 +492,7 @@ These queries retrieve historical access control events. They share a common res
 
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
-| `Zones` | `Collection<Guid>` | Zone GUIDs |
+| `Zones` | `Collection<Guid>` | Zone GUIDs or `SystemConfiguration.SystemConfigurationGuid` (all zones) |
 
 #### Additional Result Columns
 
@@ -788,11 +852,13 @@ Query audit trail records for entity modifications.
 | `EntityTypes` | `Collection<EntityType>` | Entity types to query (mutually exclusive with QueryEntities) |
 | `Users` | `Collection<Guid>` | Filter by users/roles who made modifications |
 | `Applications` | `Collection<ApplicationType>` | Filter by source application type |
-| `IncludedAreas` | `Collection<Guid>` | Area GUIDs to include |
-| `ExcludedAreas` | `Collection<Guid>` | Area GUIDs to exclude |
+| `IncludedAreas` | `Collection<Guid>` | Area GUIDs to include (expands area hierarchy) |
+| `ExcludedAreas` | `Collection<Guid>` | Area GUIDs to exclude from results |
 | `AuditAttributes` | `Collection<Guid>` | Audit attribute (property) GUIDs to filter |
 | `MaximumResultCount` | `int` | Maximum results |
 | `TimeRange` | `TimeRange` | Time range filter |
+
+Use `IncludedAreas` and `ExcludedAreas` to filter audit trails by area membership, similar to [entity expansion](#about-entity-expansion). Add `SystemConfiguration.SystemConfigurationGuid` to `IncludedAreas` to query audit trails for all entities.
 
 #### Result Schema
 
@@ -836,10 +902,12 @@ Query activity trails with detailed information about who performed actions and 
 | `Applications` | `Collection<ApplicationType>` | Filter by source application type |
 | `Events` | `Collection<EventType>` | Event types (PTZ events only) |
 | `Description` | `string` | Description filter |
-| `IncludedAreas` | `Collection<Guid>` | Area GUIDs to include |
-| `ExcludedAreas` | `Collection<Guid>` | Area GUIDs to exclude |
+| `IncludedAreas` | `Collection<Guid>` | Area GUIDs to include (expands area hierarchy) |
+| `ExcludedAreas` | `Collection<Guid>` | Area GUIDs to exclude from results |
 | `MaximumResultCount` | `int` | Maximum results |
 | `TimeRange` | `TimeRange` | Time range filter |
+
+Use `IncludedAreas` and `ExcludedAreas` to filter activity trails by area membership, similar to [entity expansion](#about-entity-expansion). Add `SystemConfiguration.SystemConfigurationGuid` to `IncludedAreas` to query activity trails for all entities.
 
 #### Result Schema
 
