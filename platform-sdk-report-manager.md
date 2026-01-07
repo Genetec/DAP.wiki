@@ -6,6 +6,244 @@ The `ReportManager` is the primary API for querying data from Security Center. A
 ReportManager reportManager = engine.ReportManager;
 ```
 
+## Understanding query types
+
+The ReportManager supports two distinct categories of queries with different purposes and behavior.
+
+### Entity search queries
+
+Entity search queries locate entities in the Directory and load them into the engine's local cache.
+
+When you execute an `EntityConfigurationQuery`, the SDK:
+1. Searches the Directory based on your filters (entity type, name, custom fields, etc.)
+2. Returns matching entity GUIDs in the query results
+3. Loads the matching entities into the engine's local cache, so subsequent `engine.GetEntity(guid)` calls do not contact the Directory
+
+> [!IMPORTANT]
+> After the query completes, calling `engine.GetEntity()` or `engine.GetEntities()` returns the cached entities without additional Directory queries. This makes entity search queries ideal for bulk operations where you need to work with entity objects.
+
+**Query results:** DataTable with a single "Guid" column  
+**Cached data:** Use `engine.GetEntities(...)` to return entities currently in the engine cache (no Directory queries). `engine.GetEntity(guid)` returns from cache if available; otherwise it issues a Directory request and then caches the entity.
+
+> [!NOTE]
+> `engine.GetEntities(type)` enumerates only entities already cached locally. `engine.GetEntity(guid)` returns a cache hit after an `EntityConfigurationQuery` prefetch; on a cache miss it queries the Directory and then caches that entity.
+
+```csharp
+var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+query.EntityTypeFilter.Add(EntityType.Camera);
+query.Name = "Lobby";
+query.MaximumResultCount = 100;
+
+QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+
+// Results contain GUIDs
+foreach (DataRow row in results.Data.Rows)
+{
+    Guid cameraGuid = (Guid)row["Guid"];
+    
+    // GetEntity is a cache hit here because the entity was prefetched above
+    Camera camera = engine.GetEntity<Camera>(cameraGuid);
+    Console.WriteLine($"{camera.Name} - State: {camera.State}");
+}
+```
+
+**When to use entity search queries:**
+- Loading entities to read or modify properties
+- Building entity pickers, dropdowns, or lists in UIs
+- Bulk entity operations (iterate through cameras, cardholders, doors, etc.)
+- Pre-loading entities before working with them
+
+**Available query types:**
+- `EntityConfigurationQuery` (general purpose)
+- `CardholderConfigurationQuery`
+- `CredentialConfigurationQuery`
+- `UserConfigurationQuery`
+- `UserGroupConfigurationQuery`
+- `AccessRuleConfigurationQuery`
+- `CameraConfigurationQuery`
+- `CustomEntityConfigurationQuery`
+
+**Result sizing:** Use `Page`, `PageSize`, and `MaximumResultCount`. See [Pagination](#pagination) for overlap handling.
+
+**Filtering:** Entity type, name, description, custom fields, logical ID, owner. No event-based time filtering.
+
+**Cache scope:** Set `DownloadAllRelatedData = true` to cache entities and their relationships (slower query, more complete cache). Use `DownloadAllRelatedData = false` (default) to cache basic entity data only (faster query, but accessing some properties may trigger additional queries).
+
+> [!NOTE]
+> For details on cache behavior and management, see [About the entity cache](platform-sdk-entity-cache.md). For query examples and filter options, see [Searching and Querying Entities](platform-sdk-entities.md#searching-and-querying-entities).
+
+### Activity and event queries
+
+Activity queries retrieve historical or real-time event data without loading entities into the cache.
+
+When you execute an activity query, the SDK returns event rows with detailed columns (timestamp, event type, source, device, etc.). Results are pure event data and do **not** populate the entity cache.
+
+**Query results:** DataTable with event-specific columns (varies by query type)  
+**No caching:** Event data only; entity objects are not loaded
+
+```csharp
+var query = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity);
+query.Doors.Add(doorGuid);
+query.TimeRange.SetTimeRange(DateTime.UtcNow.AddHours(-24), TimeSpan.FromHours(24));
+query.MaximumResultCount = 5000;
+
+QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+
+// Results contain event rows
+foreach (DataRow row in results.Data.Rows)
+{
+    DateTime timestamp = (DateTime)row["Timestamp"];
+    int eventType = (int)row["EventType"];
+    Guid cardholderGuid = (Guid)row["CardholderGuid"];
+    
+    Console.WriteLine($"{timestamp}: Event {eventType} by cardholder {cardholderGuid}");
+}
+```
+
+> [!WARNING]
+> Activity query results contain entity GUIDs (for example, "CardholderGuid", "DeviceGuid"), but they do not load those entities into the engine cache.
+> - Calling `engine.GetEntity(guid)` for each row will fetch from the Directory and then cache per call. On large result sets this creates many network round-trips and hurts performance.
+> - Prefer preloading the needed entities first with an `EntityConfigurationQuery` scoped to your target set (for example, doors or cardholders). After that, `GetEntity(guid)` is a cache hit. See [Entity search queries](platform-sdk-report-manager.md#entity-search-queries).
+> - If you only need identifiers or event fields, read the values directly from the result rows and avoid resolving entities.
+
+#### Resolving entities from activity results
+
+Activity results contain entity GUIDs but don't load entities into cache. To efficiently resolve entities from large activity result sets, use one of these patterns:
+
+**Inefficient pattern (avoid):**
+
+```csharp
+// ❌ Fetches from Directory per row
+foreach (DataRow row in activityResults.Data.Rows)
+{
+    Guid cardholderGuid = (Guid)row["CardholderGuid"];
+    Cardholder ch = engine.GetEntity<Cardholder>(cardholderGuid); // Directory query if not cached
+    Console.WriteLine($"{ch.FirstName} {ch.LastName}");
+}
+```
+
+**Efficient pattern: Batch-load specific entities**
+
+Extract unique GUIDs from activity results and use `EntityConfigurationQuery` with `EntityGuids` to load only those entities into cache:
+
+```csharp
+// Step 1: Get activity results
+var activityQuery = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity);
+activityQuery.Doors.Add(doorGuid);
+activityQuery.TimeRange.SetTimeRange(DateTime.UtcNow.AddHours(-24), TimeSpan.FromHours(24));
+activityQuery.MaximumResultCount = 5000;
+
+QueryCompletedEventArgs activityResults = await Task.Factory.FromAsync(
+    activityQuery.BeginQuery, 
+    activityQuery.EndQuery, 
+    null);
+
+// Step 2: Extract unique cardholder GUIDs
+var uniqueCardholderGuids = activityResults.Data.Rows
+    .OfType<DataRow>()
+    .Select(r => (Guid)r["CardholderGuid"])
+    .Where(g => g != Guid.Empty)
+    .Distinct()
+    .ToList();
+
+// Step 3: Batch-load entities into cache
+var entityQuery = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+entityQuery.EntityGuids.AddRange(uniqueCardholderGuids);
+
+await Task.Factory.FromAsync(entityQuery.BeginQuery, entityQuery.EndQuery, null);
+
+// Step 4: Now GetEntity is a cache hit
+foreach (DataRow row in activityResults.Data.Rows)
+{
+    Guid cardholderGuid = (Guid)row["CardholderGuid"];
+    if (cardholderGuid != Guid.Empty)
+    {
+        Cardholder ch = engine.GetEntity<Cardholder>(cardholderGuid); // From cache
+        Console.WriteLine($"{ch.FirstName} {ch.LastName}");
+    }
+}
+```
+
+> [!IMPORTANT]
+> When using `EntityGuids`, pagination is bypassed and the query uses a direct prefetch path. For large GUID sets (thousands), batch into multiple queries to avoid overloading the request.
+
+**Batching large GUID sets:**
+
+```csharp
+const int batchSize = 500;
+
+for (int i = 0; i < uniqueCardholderGuids.Count; i += batchSize)
+{
+    var batch = uniqueCardholderGuids.Skip(i).Take(batchSize).ToList();
+    
+    var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+    query.EntityGuids.AddRange(batch);
+    
+    await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+}
+
+// All entities now cached; process activity results
+```
+
+**Using GuidsOnly for counting or GUID collection**
+
+Set `GuidsOnly = true` when you only need entity identifiers without loading entity data into cache:
+
+```csharp
+// Count active cardholders without loading entity data
+var query = (CardholderConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.CardholderConfiguration);
+query.AccessStatus.Add(CardholderState.Active);
+query.GuidsOnly = true; // No cache load
+query.MaximumResultCount = int.MaxValue;
+
+QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+
+int activeCount = results.Data.Rows.Count; // Fast count, no entities cached
+Console.WriteLine($"Active cardholders: {activeCount}");
+
+// Collect GUIDs for later targeted query
+var cardholderGuids = results.Data.Rows
+    .OfType<DataRow>()
+    .Select(r => (Guid)r["Guid"])
+    .ToList();
+```
+
+> [!NOTE]
+> When `GuidsOnly = true`, no entities are loaded into cache. The query returns only the "Guid" column with minimal Directory load. Use this for counting entities, collecting GUIDs for later queries, or reducing load when entity properties aren't needed.
+
+**When to use activity queries:**
+- Generating activity reports (door access, alarm history, intrusion events)
+- Auditing and compliance reporting
+
+**Available query types:**
+- Access Control: `DoorActivityQuery`, `AreaActivityQuery`, `ZoneActivityQuery`, `CardholderActivityQuery`, `CredentialActivityQuery`, `VisitorActivityQuery`, `ElevatorActivityQuery`
+- Intrusion: `IntrusionAreaActivityQuery`, `IntrusionInputActivityQuery`
+- Alarms: `AlarmActivityQuery`
+- Video and LPM: Various query types
+
+**Result sizing:** Use `MaximumResultCount` only. Server returns `TooManyResults` if data exceeds limit. See [MaximumResultCount and TooManyResults](#maximumresultcount-and-toomanyresults).
+
+**Filtering:** `TimeRange` (required), entity targets (e.g., doors, cardholders), event types, and query-specific filters. Supports hierarchy expansion via `IncludedExpansionEntities` to resolve areas and children.
+
+### Key differences
+
+| Aspect | Entity Search Queries | Activity/Event Queries |
+|--------|----------------------|------------------------|
+| **Purpose** | Search for entities | Retrieve event history |
+| **Returns** | Entity GUIDs (single column) | Event rows (multi-column) |
+| **Caching** | Loads entities into SDK cache | No caching |
+| **After query** | Call `engine.GetEntity()` to access cached entities | Process event rows directly |
+| **Pagination** | `Page` and `PageSize` with overlap | No pagination |
+| **Result limits** | `MaximumResultCount` (also controls page size) | `MaximumResultCount` with `TooManyResults` detection |
+| **Time filtering** | Not used | `TimeRange` required |
+| **Typical workflow** | Query GUIDs → GetEntity from cache | Query events → process rows |
+
+### Choosing the right query type
+
+Use **entity search queries** when you need entity objects to work with (read properties, modify, create relationships).
+
+Use **activity queries** when you need event data (who accessed which door when, alarm history, audit trails).
+
 ## Creating and Executing Queries
 
 Always use the **asynchronous pattern** when executing queries:
@@ -94,7 +332,9 @@ The pagination mechanism uses an **overlap pattern** to detect additional pages:
 8. Increment `Page` and repeat
 
 > [!IMPORTANT]
-> You must handle the overlapping result to avoid duplicates in your final result set.
+> The pagination mechanism returns `PageSize + 1` results when more pages exist. The last result overlaps with the first result of the next page.
+> - Handle overlap by using `Take(query.PageSize)` to exclude the boundary row, or aggregate into a `HashSet<Guid>` to deduplicate across pages
+> - When you receive `PageSize` or fewer results, you've reached the last page
 
 ```csharp
 var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
@@ -102,43 +342,24 @@ query.EntityTypeFilter.Add(EntityType.Cardholder);
 query.PageSize = 1000;  // Results per page
 query.Page = 1;         // Start at page 1
 
-var allGuids = new HashSet<Guid>();  // Use HashSet to handle overlapping results
-QueryCompletedEventArgs results;
-bool hasMorePages;
+var allGuids = new List<Guid>();
+QueryCompletedEventArgs args;
 
 do
 {
-    results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
-    
-    if (results.Success)
-    {
-        // Check for more pages BEFORE processing (PageSize + 1 indicates more pages)
-        hasMorePages = results.Data.Rows.Count > query.PageSize;
-        
-        // Process results (exclude the extra overlapping result if there are more pages)
-        int rowsToProcess = hasMorePages ? query.PageSize : results.Data.Rows.Count;
-        
-        for (int i = 0; i < rowsToProcess; i++)
-        {
-            Guid guid = (Guid)results.Data.Rows[i]["Guid"];
-            allGuids.Add(guid);  // HashSet automatically handles duplicates
-        }
-    }
-    else
-    {
-        hasMorePages = false;
-    }
-    
-    query.Page++;  // Move to next page
-    
-} while (hasMorePages);
-```
+    args = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
 
-> **Key Points:**
-> - When you receive `PageSize + 1` results, more pages exist
-> - The last result in each page overlaps with the first result of the next page
-> - Use a `HashSet<Guid>` or similar to deduplicate overlapping results
-> - When you receive `PageSize` or fewer results, you've reached the last page
+    var pageGuids = args.Data.Rows
+                          .OfType<DataRow>()
+                          .Take(query.PageSize) // Exclude the overlapping last row when present
+                          .Select(r => (Guid)r["Guid"]) 
+                          .ToList();
+    allGuids.AddRange(pageGuids);
+
+    query.Page++;
+}
+while (args.Data.Rows.Count > query.PageSize);
+```
 
 ## MaximumResultCount and TooManyResults
 
@@ -217,6 +438,25 @@ QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery,
 ```
 
 To query all entities in the system, add `SystemConfiguration.SystemConfigurationGuid` to `IncludedExpansionEntities`. The expansion mechanism respects partition and privilege filtering.
+
+```csharp
+// Query all entities via System Configuration
+query.IncludedExpansionEntities.Add(SystemConfiguration.SystemConfigurationGuid);
+```
+
+#### What entities are expanded
+
+Each query type expands to specific entity types:
+
+- `DoorActivityQuery` expands to Door entities
+- `AreaActivityQuery` expands to Area entities
+- `ElevatorActivityQuery` expands to Elevator entities
+- `ZoneActivityQuery` expands to Zone entities
+- `CardholderActivityQuery` expands to Cardholder, Door, Elevator, and Area entities
+- `CredentialActivityQuery` expands to Credential, Door, Elevator, and Area entities
+- `IntrusionAreaActivityQuery` expands to Area and IntrusionArea entities
+
+When you add an Area GUID to `IncludedExpansionEntities`, the expansion traverses the entity hierarchy to find all matching entities of the query's target types within that area.
 
 Not all queries support entity expansion. The following query types support `IncludedExpansionEntities` and `ExcludedExpansionEntities`:
 
@@ -385,7 +625,11 @@ These queries retrieve historical access control events. They share a common res
 
 ### Querying all entities
 
-Several query types support querying all entities of a specific type by using the `SystemConfiguration.SystemConfigurationGuid` constant. Add this GUID to the query's entity collection to retrieve activity for all entities of that type.
+Several query types support querying all entities of a specific type using the `SystemConfiguration.SystemConfigurationGuid` constant. There are two ways to use this:
+
+**Method 1: Add to the entity collection directly**
+
+Add `SystemConfiguration.SystemConfigurationGuid` to the query's entity collection (like `Doors`, `Areas`, `Elevators`):
 
 ```csharp
 var query = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity);
@@ -396,6 +640,24 @@ query.Doors.Add(SystemConfiguration.SystemConfigurationGuid);
 
 QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
 ```
+
+**Method 2: Add to IncludedExpansionEntities**
+
+Alternatively, add it to `IncludedExpansionEntities` for the same effect:
+
+```csharp
+var query = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity);
+query.TimeRange.SetTimeRange(DateTime.Now.AddDays(-7), DateTime.Now);
+
+// Query all doors using expansion
+query.IncludedExpansionEntities.Add(SystemConfiguration.SystemConfigurationGuid);
+
+QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+```
+
+Both methods produce the same results. Use Method 1 when querying all entities of a type, and use Method 2 when combining with area-based filtering.
+
+#### Supported query types
 
 This pattern works with the following query types:
 
@@ -415,7 +677,7 @@ For `DoorActivityQuery`, you can also add an Area GUID to the `Doors` collection
 
 ### Filtering by area
 
-Access control activity queries support entity expansion using `IncludedExpansionEntities` and `ExcludedExpansionEntities`. See [About entity expansion](#about-entity-expansion) for details on how entity expansion works.
+Access control and intrusion detection activity queries support entity expansion using `IncludedExpansionEntities` and `ExcludedExpansionEntities`. See [About entity expansion](#about-entity-expansion) for details on how entity expansion works.
 
 ### Result Schema (Access Control Activity)
 
@@ -525,13 +787,46 @@ Query events from access control units.
 
 **ReportType:** `IntrusionAreaActivity`
 
-Query intrusion area events.
+Query intrusion area activity events.
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `IntrusionAreas` | `Collection<Guid>` | IntrusionArea GUIDs, Area GUIDs (to query intrusion areas in that area), or `SystemConfiguration.SystemConfigurationGuid` (all intrusion areas) |
+
+```csharp
+var query = (IntrusionAreaActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.IntrusionAreaActivity);
+query.TimeRange.SetTimeRange(DateTime.Now.AddDays(-1), DateTime.Now);
+
+// Query all intrusion areas in the system
+query.IntrusionAreas.Add(SystemConfiguration.SystemConfigurationGuid);
+
+// Or query intrusion areas within a specific area
+query.IntrusionAreas.Add(buildingAreaGuid);
+
+QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+```
+
+#### Result Schema
+
+In addition to the common Access Control result schema, IntrusionAreaActivityQuery includes:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| Timestamp | `DateTime` | Event time (UTC) |
+| EventType | `int` | Event type code |
+| IntrusionAreaId | `Guid` | Intrusion area GUID |
+| IntrusionUnitId | `Guid` | Intrusion unit GUID |
+| DeviceId | `Guid` | Device GUID |
+| SourceGuid | `Guid` | Source entity |
+| TimeZoneId | `string` | Timezone ID |
+| OccurrencePeriod | `int` | Offline period type |
+| InitiatorId | `Guid` | User or cardholder who initiated the event |
 
 ### IntrusionUnitQuery
 
 **ReportType:** `IntrusionUnitActivity`
 
-Query intrusion unit events.
+Query intrusion unit activity events.
 
 ---
 

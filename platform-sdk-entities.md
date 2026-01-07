@@ -178,6 +178,9 @@ if (door.LogicalId.HasValue)
 
 To work with entities, you need to query them from the Directory Server using `EntityConfigurationQuery` and its specialized subtypes.
 
+> [!NOTE]
+> For a complete guide to query types, pagination, cache behavior, and result limits, see [About the ReportManager](platform-sdk-report-manager.md).
+
 ### Understanding Query Results
 
 All `EntityConfigurationQuery` and its specialized subtypes return query results in a standard format:
