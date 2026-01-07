@@ -93,8 +93,7 @@ The pagination mechanism uses an **overlap pattern** to detect additional pages:
 7. Check if `results.Data.Rows.Count > query.PageSize` to determine if more pages exist
 8. Increment `Page` and repeat
 
-> [!IMPORTANT]
-> You must handle the overlapping result to avoid duplicates in your final result set.
+**Important:** You must handle the overlapping result to avoid duplicates in your final result set.
 
 ```csharp
 var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
