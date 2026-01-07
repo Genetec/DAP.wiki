@@ -39,9 +39,9 @@ QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery,
 // Results contain GUIDs
 foreach (DataRow row in results.Data.Rows)
 {
-    Guid cameraGuid = (Guid)row["Guid"];
+    Guid cameraGuid = row.Field<Guid>(nameof(Guid));
     
-    // GetEntity is a cache hit here because the entity was prefetched above
+    // GetEntity retrieves from cache after prefetch
     Camera camera = engine.GetEntity<Camera>(cameraGuid);
     Console.WriteLine($"{camera.Name} - State: {camera.State}");
 }
@@ -91,9 +91,9 @@ QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery,
 // Results contain event rows
 foreach (DataRow row in results.Data.Rows)
 {
-    DateTime timestamp = (DateTime)row["Timestamp"];
-    int eventType = (int)row["EventType"];
-    Guid cardholderGuid = (Guid)row["CardholderGuid"];
+    DateTime timestamp = row.Field<DateTime>(AccessControlReportQuery.TimestampColumnName);
+    int eventType = row.Field<int>(AccessControlReportQuery.EventTypeColumnName);
+    Guid cardholderGuid = row.Field<Guid>(AccessControlReportQuery.CardholderGuidColumnName);
     
     Console.WriteLine($"{timestamp}: Event {eventType} by cardholder {cardholderGuid}");
 }
@@ -115,7 +115,7 @@ Activity results contain entity GUIDs but don't load entities into cache. To eff
 // ❌ Fetches from Directory per row
 foreach (DataRow row in activityResults.Data.Rows)
 {
-    Guid cardholderGuid = (Guid)row["CardholderGuid"];
+    Guid cardholderGuid = row.Field<Guid>(AccessControlReportQuery.CardholderGuidColumnName);
     Cardholder ch = engine.GetEntity<Cardholder>(cardholderGuid); // Directory query if not cached
     Console.WriteLine($"{ch.FirstName} {ch.LastName}");
 }
@@ -140,7 +140,7 @@ QueryCompletedEventArgs activityResults = await Task.Factory.FromAsync(
 // Step 2: Extract unique cardholder GUIDs
 var uniqueCardholderGuids = activityResults.Data.Rows
     .OfType<DataRow>()
-    .Select(r => (Guid)r["CardholderGuid"])
+    .Select(r => r.Field<Guid>(AccessControlReportQuery.CardholderGuidColumnName))
     .Where(g => g != Guid.Empty)
     .Distinct()
     .ToList();
@@ -154,7 +154,7 @@ await Task.Factory.FromAsync(entityQuery.BeginQuery, entityQuery.EndQuery, null)
 // Step 4: Now GetEntity is a cache hit
 foreach (DataRow row in activityResults.Data.Rows)
 {
-    Guid cardholderGuid = (Guid)row["CardholderGuid"];
+    Guid cardholderGuid = row.Field<Guid>(AccessControlReportQuery.CardholderGuidColumnName);
     if (cardholderGuid != Guid.Empty)
     {
         Cardholder ch = engine.GetEntity<Cardholder>(cardholderGuid); // From cache
@@ -262,7 +262,7 @@ if (results.Success)
 {
     foreach (DataRow row in results.Data.Rows)
     {
-        Guid entityGuid = (Guid)row["Guid"];
+        Guid entityGuid = row.Field<Guid>(nameof(Guid));
         Entity entity = engine.GetEntity(entityGuid);
     }
 }
