@@ -22,8 +22,8 @@ When you execute an `EntityConfigurationQuery`, the SDK:
 > [!IMPORTANT]
 > After the query completes, calling `engine.GetEntity()` or `engine.GetEntities()` returns the cached entities without additional Directory queries. This makes entity search queries ideal for bulk operations where you need to work with entity objects.
 
-**Query results:** DataTable with a single "Guid" column  
-**Cached data:** Use `engine.GetEntities(...)` to return entities currently in the engine cache (no Directory queries). `engine.GetEntity(guid)` returns from cache if available; otherwise it issues a Directory request and then caches the entity.
+**Query results:** DataTable with a single "Guid" column
+**Cached data:** `engine.GetEntities(EntityType)` returns only entities currently in the local cache without issuing Directory queries. `engine.GetEntity(guid)` queries the Directory if the entity is not cached and then caches it. Use `engine.GetEntity(guid, query: false)` to check the cache only without triggering a Directory request.
 
 > [!NOTE]
 > `engine.GetEntities(type)` enumerates only entities already cached locally. `engine.GetEntity(guid)` returns a cache hit after an `EntityConfigurationQuery` prefetch; on a cache miss it queries the Directory and then caches that entity.
@@ -60,7 +60,6 @@ foreach (DataRow row in results.Data.Rows)
 - `UserConfigurationQuery`
 - `UserGroupConfigurationQuery`
 - `AccessRuleConfigurationQuery`
-- `CameraConfigurationQuery`
 - `CustomEntityConfigurationQuery`
 
 **Result sizing:** Use `Page`, `PageSize`, and `MaximumResultCount`. See [Pagination](#pagination) for overlap handling.
@@ -165,7 +164,7 @@ foreach (DataRow row in activityResults.Data.Rows)
 ```
 
 > [!IMPORTANT]
-> When using `EntityGuids`, pagination is bypassed and the query uses a direct prefetch path. For large GUID sets (thousands), batch into multiple queries to avoid overloading the request.
+> When using `EntityGuids` with no other filters (no `EntityTypeFilter`, `Name`, `Description`, `LogicalId`, `Owner`, or `CustomFields`), the query bypasses the Directory search and uses a direct prefetch path. This optimization requires either `DownloadAllRelatedData = false` or both `DownloadAllRelatedData = true` and `StrictResults = true`. The optimization does not apply when `GuidsOnly = true`. For large GUID sets (over 500-1000), batch into multiple queries to avoid overloading the request.
 
 **Batching large GUID sets:**
 
@@ -325,16 +324,14 @@ The pagination mechanism uses an **overlap pattern** to detect additional pages:
 1. Set `PageSize` to the number of results you want per page
 2. Set `Page` starting at 1
 3. Execute the query
-4. **If more results exist**, the server returns `PageSize + 1` results
-5. The extra result (the last one) is the **first result of the next page**
-6. When you query the next page, that same result will appear again as the first result
-7. Check if `results.Data.Rows.Count > query.PageSize` to determine if more pages exist
-8. Increment `Page` and repeat
+4. Check `results.Data.Rows.Count` to determine if more pages exist
+5. Increment `Page` and repeat until results are exhausted
 
 > [!IMPORTANT]
-> The pagination mechanism returns `PageSize + 1` results when more pages exist. The last result overlaps with the first result of the next page.
-> - Handle overlap by using `Take(query.PageSize)` to exclude the boundary row, or aggregate into a `HashSet<Guid>` to deduplicate across pages
+> When more pages exist, the query may return up to `PageSize + 1` results. The boundary row can overlap with the next page.
+> - Handle potential overlap by using `Take(query.PageSize)` to limit each page, or aggregate into a `HashSet<Guid>` to deduplicate across pages
 > - When you receive `PageSize` or fewer results, you've reached the last page
+> - Use `results.Data.Rows.Count > query.PageSize` or `results.Data.Rows.Count >= query.PageSize` as your loop condition depending on whether you want to handle overlap explicitly
 
 ```csharp
 var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
