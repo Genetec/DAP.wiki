@@ -464,7 +464,7 @@ var cardholderGuids = results.Data.Rows
 
 Activity and event queries use `MaximumResultCount` to limit results. The server returns a `TooManyResults` error if the data exceeds this limit. See [MaximumResultCount and TooManyResults](#maximumresultcount-and-toomanyresults) for handling incomplete result sets.
 
-Filtering options vary by query type (for example, `TimeRange` for time-based queries, entity targets, event types, and query-specific properties). See the Query Reference for per-query filter properties. Use `IncludedExpansionEntities` to filter by area membership and traverse the entity hierarchy.
+Filtering options vary by query type (for example, `TimeRange` for time-based queries, entity targets, event types, and query-specific properties). See the Query Reference for per-query filter properties. Use `IncludedExpansionEntities` to filter by area membership and traverse the entity hierarchy; see [About entity expansion](#about-entity-expansion).
 
 ## Creating and Executing Queries
 
