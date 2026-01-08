@@ -310,12 +310,6 @@ foreach (DataRow row in results.Data.Rows)
 > [!IMPORTANT]
 > Result timestamps are provided in UTC. Queries that include additional local columns (for example, `ZoneActivityQuery` with `TimeStampUtc`/`TimeStampLocal`) will state so explicitly in their result schema.
 
-##### Why `ConvertTimeFromUtc(...)` and not `ToLocalTime()`?
-
-- Explicit zone: `TimeZoneInfo.ConvertTimeFromUtc(utc, TimeZoneInfo.Local)` lets you choose any target zone; `DateTime.ToLocalTime()` always uses the machine's local zone.
-- `DateTime.Kind` semantics: `ToLocalTime()` depends on `DateTime.Kind`. If `Kind` is `Unspecified` (common when reading from `DataTable`), it assumes the value is already local and does not perform the expected UTC→local conversion. With `ConvertTimeFromUtc`, first tag the value as UTC using `DateTime.SpecifyKind(value, DateTimeKind.Utc)`, then convert deterministically.
-- Validation: `ConvertTimeFromUtc` enforces that the input represents UTC, which helps catch incorrect or untagged values during development.
-
 ##### Queries that ignore `sourceTimeZone`
 
 These query types do not use the `sourceTimeZone` parameter because they either don't have `TimeRange` filters or use different time handling:
