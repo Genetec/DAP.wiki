@@ -500,7 +500,7 @@ if (results.Success)
 
 #### Understanding ReportQueryAsyncResult
 
-`QueryAsync` returns a `ReportQueryAsyncResult` object that contains all query results and completion metadata. Unlike `BeginQuery`/`EndQuery` which streams results through callbacks, `QueryAsync` collects all results and returns them together when the query completes.
+`QueryAsync` returns a `ReportQueryAsyncResult` object that contains all query results and completion metadata when the query completes.
 
 **ReportQueryAsyncResult structure:**
 
@@ -526,11 +526,8 @@ public class ReportQueryAsyncResult
 
 **Results** is a list of result chunks. Each chunk (`IReportQueryResultReceivedEventArgs`) contains:
 - `ResultContainer`: Contains the actual data (`ResultContainer.DataSet.Tables[0]`)
-- `Progress`: Progress percentage for this source (0-100)
 - `ProgressState`: State of this chunk (`Success`, `Error`, or `Timeout`)
 - `QueryResultSource`: GUID identifying the source that produced this chunk
-- `MessageId`: Internal message identifier
-- `QueryId`: Query identifier
 
 **ResultContainer** holds the actual query data:
 - `DataSet`: ADO.NET DataSet containing result tables
