@@ -29,22 +29,22 @@ Each `ReportType` enum value creates a specific query class. Cast the returned `
 
 | Category | ReportType | Query Class | Description |
 |----------|------------|-------------|-------------|
-| Entity configuration | `AccessRuleConfiguration` | `AccessRuleConfigurationQuery` | Searches for access rules |
-| Entity configuration | `CardholderConfiguration` | `CardholderConfigurationQuery` | Searches for cardholders |
-| Entity configuration | `CredentialConfiguration` | `CredentialConfigurationQuery` | Searches for credentials |
-| Entity configuration | `CustomEntityConfiguration` | `CustomEntityConfigurationQuery` | Searches for custom entities |
-| Entity configuration | `EntityConfiguration` | `EntityConfigurationQuery` | Searches for entities |
-| Entity configuration | `UserGroupReport` | `UserGroupConfigurationQuery` | Searches for user groups (requires feature flag) |
-| Entity configuration | `UserReport` | `UserConfigurationQuery` | Searches for users (requires feature flag) |
-| Access control activity | `AccessControlRawEvent` | `AccessControlRawEventQuery` | Shows low-level events from access control hardware |
-| Access control activity | `AccessControlUnitActivity` | `AccessControlUnitQuery` | Shows unit status changes (online, offline, errors) |
-| Access control activity | `AreaActivity` | `AreaActivityQuery` | Shows entries and exits for areas |
-| Access control activity | `CardholderActivity` | `CardholderActivityQuery` | Shows where and when cardholders accessed doors, elevators, and zones |
-| Access control activity | `CredentialActivity` | `CredentialActivityQuery` | Shows where and when credentials were used |
-| Access control activity | `DoorActivity` | `DoorActivityQuery` | Shows access attempts (granted, denied, forced open, held open) |
-| Access control activity | `ElevatorActivity` | `ElevatorActivityQuery` | Shows elevator access attempts and floor requests |
-| Access control activity | `VisitorActivity` | `VisitorActivityQuery` | Shows visitor access attempts and check-ins |
-| Access control activity | `ZoneActivity` | `ZoneActivityQuery` | Shows zone state changes (armed, disarmed, violations) |
+| Entity | `AccessRuleConfiguration` | `AccessRuleConfigurationQuery` | Searches for access rules |
+| Entity | `CardholderConfiguration` | `CardholderConfigurationQuery` | Searches for cardholders |
+| Entity | `CredentialConfiguration` | `CredentialConfigurationQuery` | Searches for credentials |
+| Entity | `CustomEntityConfiguration` | `CustomEntityConfigurationQuery` | Searches for custom entities |
+| Entity | `EntityConfiguration` | `EntityConfigurationQuery` | Searches for entities |
+| Entity | `UserGroupReport` | `UserGroupConfigurationQuery` | Searches for user groups (requires feature flag) |
+| Entity | `UserReport` | `UserConfigurationQuery` | Searches for users (requires feature flag) |
+| Access control | `AccessControlRawEvent` | `AccessControlRawEventQuery` | Shows low-level events from access control hardware |
+| Access control | `AccessControlUnitActivity` | `AccessControlUnitQuery` | Shows unit status changes (online, offline, errors) |
+| Access control | `AreaActivity` | `AreaActivityQuery` | Shows entries and exits for areas |
+| Access control | `CardholderActivity` | `CardholderActivityQuery` | Shows where and when cardholders accessed doors, elevators, and zones |
+| Access control | `CredentialActivity` | `CredentialActivityQuery` | Shows where and when credentials were used |
+| Access control | `DoorActivity` | `DoorActivityQuery` | Shows access attempts (granted, denied, forced open, held open) |
+| Access control | `ElevatorActivity` | `ElevatorActivityQuery` | Shows elevator access attempts and floor requests |
+| Access control | `VisitorActivity` | `VisitorActivityQuery` | Shows visitor access attempts and check-ins |
+| Access control | `ZoneActivity` | `ZoneActivityQuery` | Shows zone state changes (armed, disarmed, violations) |
 | Video | `ArchiveTransferReport` | `ArchiveTransferQuery` | Shows which transfers are scheduled, running, or completed |
 | Video | `ArchiverEvent` | `ArchiverEventQuery` | Shows archiver status changes and errors |
 | Video | `ArchiverStatisticsReport` | `ArchiverStatisticsQuery` | Shows storage usage, recording rates, and archiver performance |
@@ -76,9 +76,9 @@ Each `ReportType` enum value creates a specific query class. Cast the returned `
 | Parking/ALPR | `ParkingZoneActivity` | `ParkingZoneActivityQuery` | Shows vehicles entering and leaving parking zones |
 | Parking/ALPR | `ParkingZoneOccupancy` | `ParkingOccupancyQuery` | Shows how many vehicles were in each zone over time |
 | Parking/ALPR | `PatrollerPositions` | `PatrollerPositionQuery` | Shows GPS locations of mobile patrollers |
-| Intrusion activity | `IntrusionAreaActivity` | `IntrusionAreaActivityQuery` | Shows area armed/disarmed state and alarm triggers |
-| Intrusion activity | `IntrusionUnitActivity` | `IntrusionUnitQuery` | Shows unit status changes and communication errors |
-| Activity trails | `ActivityTrailsReport` | `ActivityTrailsQuery` | Shows who performed actions in Config Tool (logins, entity modifications) |
+| Intrusion | `IntrusionAreaActivity` | `IntrusionAreaActivityQuery` | Shows area armed/disarmed state and alarm triggers |
+| Intrusion | `IntrusionUnitActivity` | `IntrusionUnitQuery` | Shows unit status changes and communication errors |
+| Trails | `ActivityTrailsReport` | `ActivityTrailsQuery` | Shows who performed actions in Config Tool (logins, entity modifications) |
 | Audit trails | `AuditTrailsReport` | `AuditTrailQuery` | Shows who created, modified, or deleted entities with before/after values |
 | Alarms | `AlarmActivity` | `AlarmActivityQuery` | Shows when alarms triggered, who acknowledged them, and investigation notes |
 | Incidents | `Incident` | `IncidentSdkQuery` | Shows incident reports with titles, categories, and notes |
