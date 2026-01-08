@@ -6,10 +6,6 @@ The `ReportManager` is the primary API for querying data from Security Center. A
 ReportManager reportManager = engine.ReportManager;
 ```
 
-## Understanding query types
-
-The ReportManager supports three distinct categories of queries based on output type.
-
 ## Creating queries with CreateReportQuery
 
 Use `ReportManager.CreateReportQuery(ReportType)` to instantiate query objects. The method returns a specific query class based on the `ReportType` enum value you provide.
@@ -310,9 +306,9 @@ foreach (DataRow row in results.Data.Rows)
 > [!IMPORTANT]
 > Result timestamps are provided in UTC. Queries that include additional local columns (for example, `ZoneActivityQuery` with `TimeStampUtc`/`TimeStampLocal`) will state so explicitly in their result schema.
 
-##### Queries that ignore `sourceTimeZone`
+##### Queries that don't support `sourceTimeZone`
 
-These query types do not use the `sourceTimeZone` parameter because they either don't have `TimeRange` filters or use different time handling:
+These query types do not support the `sourceTimeZone` parameter because they either don't have `TimeRange` filters or use different time handling:
 
 - Entity configuration queries: `EntityConfiguration`, `CardholderConfiguration`, `CredentialConfiguration`, `UserReport`, `UserGroupReport`, `AccessRuleConfiguration`, `CustomEntityConfiguration`
 - Special queries: `AlarmActivity`, `Visitor`, `Incident`, `AuditTrailsReport`, `ActivityTrailsReport`, `LprReadById`, `LprHitById`, `ParkingSessionById`, `ArchiverStatisticsReport`, `ArchiveTransferReport`, `TransferHistoryReport`, `TransferHistoryDetailsReport`, `RecordFusion`, `RecordFusionExtendedField`, `RecordFusionTextSearch`, `RecordsById`, `ExecuteSavedTask`
@@ -471,30 +467,6 @@ var cardholderGuids = results.Data.Rows
 **Result sizing:** Use `MaximumResultCount` only. Server returns `TooManyResults` if data exceeds limit. See [MaximumResultCount and TooManyResults](#maximumresultcount-and-toomanyresults).
 
 **Filtering:** `TimeRange` (required), entity targets (e.g., doors, cardholders), event types, and query-specific filters. Supports hierarchy expansion via `IncludedExpansionEntities` to resolve areas and children.
-
-### Other report queries
-
-Other report queries retrieve specialized data including incidents, statistics, record lookups, video sequences, and inventory. These queries do not load entities into the cache.
-
-Returns a DataTable with query-specific columns. Structure varies by query type.
-
-#### Available query types
-
-| Category | Query Types |
-|----------|-------------|
-| **Incidents** | `IncidentSdkQuery` |
-| **Visitors** | `VisitorQuery` |
-| **Unused Entities** | `UnusedCardholderQuery`, `UnusedCredentialQuery` |
-| **Health Statistics** | `HealthStatisticsQuery` |
-| **Hardware** | `HardwareInventoryQuery` |
-| **Assets** | `AssetAreaPresenceQuery` |
-| **Records** | `RecordFusionQuery`, `RecordExtendedFieldQuery`, `RecordFusionTextQuery`, `RecordFusionRecordByIdQuery` |
-| **Video Sequences and Files** | `SequenceQuery`, `MotionQuery`, `VideoFileQuery`, `VideoThumbnailQuery` |
-| **Video Administration** | `CameraConfigurationQuery`, `CameraIntegrityQuery`, `ArchiverStatisticsQuery`, `ArchiveTransferQuery` |
-| **LPM Reports and Lookups** | `ReadByIdQuery`, `HitByIdQuery`, `ParkingSessionByIdQuery`, `LpmDailyUsageQuery`, `LpmReadsHitsStatsPerDayQuery`, `ParkingOccupancyQuery`, `InventoryQuery` |
-| **Custom** | `CustomQuery`, `ExecuteSavedTaskReportQuery` |
-
-**Result sizing:** Use `MaximumResultCount` where supported. Query-specific properties control result limits and pagination behavior.
 
 ## Creating and Executing Queries
 
