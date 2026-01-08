@@ -252,10 +252,10 @@ The pagination mechanism uses an **overlap pattern** to detect additional pages:
 5. Increment `Page` and repeat until results are exhausted
 
 > [!IMPORTANT]
-> When more pages exist, the query may return up to `PageSize + 1` results. The boundary row can overlap with the next page.
-> - Handle potential overlap by using `Take(query.PageSize)` to limit each page, or aggregate into a `HashSet<Guid>` to deduplicate across pages
-> - When you receive `PageSize` or fewer results, you've reached the last page
-> - Use `results.Data.Rows.Count > query.PageSize` or `results.Data.Rows.Count >= query.PageSize` as your loop condition depending on whether you want to handle overlap explicitly
+> When more pages exist, the query returns `PageSize + 1` rows. The extra row signals more data is available and also appears as the first row of the next page.
+> - Use `Take(query.PageSize)` to exclude the overlap row from your result set
+> - Or collect all GUIDs into a `HashSet<Guid>` to automatically deduplicate across pages
+> - When you receive `PageSize` or fewer rows, you've reached the last page
 
 ```csharp
 var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
