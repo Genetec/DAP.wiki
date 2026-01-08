@@ -496,7 +496,85 @@ if (results.Success)
 
 ### QueryAsync for Custom and LPM queries
 
-For Custom reports and LPM queries, use `ReportManager.QueryAsync()` with modern async/await and cancellation support:
+For Custom reports and LPM queries, use `ReportManager.QueryAsync()` with modern async/await and cancellation support.
+
+#### Understanding ReportQueryAsyncResult
+
+`QueryAsync` returns a `ReportQueryAsyncResult` object that contains all query results and completion metadata. Unlike `BeginQuery`/`EndQuery` which streams results through callbacks, `QueryAsync` collects all results and returns them together when the query completes.
+
+**ReportQueryAsyncResult structure:**
+
+```csharp
+public class ReportQueryAsyncResult
+{
+    // Query completion metadata
+    public IReportQueryCompletedEventArgs CompletionResult { get; }
+    
+    // List of result chunks (usually contains one chunk)
+    public List<IReportQueryResultReceivedEventArgs> Results { get; }
+}
+```
+
+**CompletionResult** contains query metadata:
+- `IsSuccessful`: Whether the query completed successfully
+- `Error`: Error code if the query failed (`ReportError` enum)
+- `ErrorSeverity`: Severity level of the error (`Severity` enum)
+- `TotalQueryResult`: Total number of result rows across all chunks
+- `MessageId`: Internal message identifier
+- `QueryGuid`: Unique identifier for this query execution
+- `SubResults`: Results from federated sub-queries if querying across multiple systems
+
+**Results** is a list of result chunks. Each chunk (`IReportQueryResultReceivedEventArgs`) contains:
+- `ResultContainer`: Contains the actual data (`ResultContainer.DataSet.Tables[0]`)
+- `Progress`: Progress percentage for this source (0-100)
+- `ProgressState`: State of this chunk (`Success`, `Error`, or `Timeout`)
+- `QueryResultSource`: GUID identifying the source that produced this chunk
+- `MessageId`: Internal message identifier
+- `QueryId`: Query identifier
+
+**ResultContainer** holds the actual query data:
+- `DataSet`: ADO.NET DataSet containing result tables
+- `Count`: Number of rows in this result chunk
+
+#### Why Results is a list
+
+The `Results` property is a list because federated queries can return results from multiple systems. Each system sends its results as a separate chunk. However, for most queries against a single Security Center system, `Results` contains only one chunk.
+
+**Single system (typical case):**
+```csharp
+ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, token);
+
+// Results typically contains one chunk
+if (result.Results.Any())
+{
+    DataTable table = result.Results[0].ResultContainer.DataSet.Tables[0];
+    foreach (DataRow row in table.Rows)
+    {
+        // Process each result row
+    }
+}
+```
+
+**Multiple systems (federated):**
+```csharp
+ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, token);
+
+// Each system returns a separate result chunk
+foreach (var chunk in result.Results)
+{
+    Guid sourceSystem = chunk.QueryResultSource;
+    DataTable table = chunk.ResultContainer.DataSet.Tables[0];
+    
+    Console.WriteLine($"Results from {sourceSystem}: {table.Rows.Count} rows");
+    
+    foreach (DataRow row in table.Rows)
+    {
+        // Process results from this system
+    }
+}
+```
+
+#### Complete example
 
 ```csharp
 var query = (CustomQuery)engine.ReportManager.CreateReportQuery(ReportType.Custom);
@@ -505,15 +583,52 @@ query.MaximumResultCount = 1000;
 
 using var cts = new CancellationTokenSource();
 
-ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, cts.Token);
-
-if (result.Results.Any())
+try
 {
-    DataTable table = result.Results[0].ResultContainer.DataSet.Tables[0];
-    foreach (DataRow row in table.Rows)
+    ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, cts.Token);
+    
+    // Check completion status
+    if (!result.CompletionResult.IsSuccessful)
     {
-        // Process results
+        Console.WriteLine($"Query failed: {result.CompletionResult.Error}");
+        return;
     }
+    
+    // Process results
+    if (result.Results.Any())
+    {
+        foreach (var chunk in result.Results)
+        {
+            if (chunk.ProgressState == ReportQueryResultProgressState.Error)
+            {
+                Console.WriteLine($"Error from source {chunk.QueryResultSource}");
+                continue;
+            }
+            
+            DataTable table = chunk.ResultContainer.DataSet.Tables[0];
+            Console.WriteLine($"Received {table.Rows.Count} rows from {chunk.QueryResultSource}");
+            
+            foreach (DataRow row in table.Rows)
+            {
+                // Access columns by name or index
+                Guid entityId = row.Field<Guid>("EntityGuid");
+                string name = row.Field<string>("Name");
+                DateTime timestamp = row.Field<DateTime>("Timestamp");
+            }
+        }
+    }
+    else
+    {
+        Console.WriteLine("Query returned no results");
+    }
+}
+catch (OperationCanceledException)
+{
+    Console.WriteLine("Query cancelled");
+}
+catch (SdkException ex) when (ex.Error == SdkError.InvalidOperation)
+{
+    Console.WriteLine("QueryAsync not supported for this query type");
 }
 ```
 
