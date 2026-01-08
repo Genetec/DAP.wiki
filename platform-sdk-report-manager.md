@@ -235,7 +235,7 @@ foreach (DataRow row in results.Data.Rows)
 **Cache scope:** Set `DownloadAllRelatedData = true` to cache entities and their relationships (slower query, more complete cache). Use `DownloadAllRelatedData = false` (default) to cache basic entity data only (faster query, but accessing some properties may trigger additional queries).
 
 > [!NOTE]
-> For details on cache behavior and management, see [About the entity cache](platform-sdk-entity-cache.md). For query examples and filter options, see [Searching and Querying Entities](platform-sdk-entities.md#searching-and-querying-entities).
+> For details on cache behavior and management, see [About the entity cache](platform-sdk-entity-cache). For query examples and filter options, see [Searching and Querying Entities](platform-sdk-entities#searching-and-querying-entities).
 
 ### Activity and event queries
 
@@ -637,4 +637,4 @@ The following query types use `IncludedAreas` and `ExcludedAreas` for similar fu
 
 ## Query Reference
 
-For detailed documentation of all query types, filters, and result schemas, see [ReportManager Query Reference](platform-sdk-report-manager-query-reference.md).
+For detailed documentation of all query types, filters, and result schemas, see [ReportManager Query Reference](platform-sdk-report-manager-query-reference).
