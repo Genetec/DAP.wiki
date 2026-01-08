@@ -21,7 +21,7 @@ ReportQuery CreateReportQuery(ReportType type)
 ReportQuery CreateReportQuery(ReportType type, TimeZoneInfo sourceTimeZone)
 ```
 
-The `sourceTimeZone` overload applies only to time‑range queries. Use `null` to interpret your `TimeRange` as UTC, or provide a `TimeZoneInfo` to interpret it as device‑local time. See Time zone handling for details and examples.
+The `sourceTimeZone` overload applies only to time‑range queries. Use `null` to interpret your `TimeRange` as UTC, or provide a `TimeZoneInfo` to interpret it as device‑local time. See [Time zone handling](#time-zone-handling) for details and examples.
 
 ### ReportType to query class mapping
 
@@ -230,7 +230,7 @@ foreach (DataRow row in results.Data.Rows)
 
 Entity configuration queries support pagination through the `Page` and `PageSize` properties, along with `MaximumResultCount` to limit total results. See [Pagination](#pagination) for details on handling the overlap pattern.
 
-Entity configuration queries filter by entity attributes (for example, name, description, logical ID, owner, and custom fields). See the Query Reference for per-query filter properties. Entity configuration queries do not support time-based filtering.
+See the Query Reference for per-query filter properties. Entity configuration queries do not support time-based filtering.
 
 Set `DownloadAllRelatedData = true` to cache entities and their relationships (slower query, more complete cache). Use `DownloadAllRelatedData = false` (default) to cache basic entity data only (faster query, but accessing some properties may trigger additional queries).
 
@@ -464,7 +464,7 @@ var cardholderGuids = results.Data.Rows
 
 Activity and event queries use `MaximumResultCount` to limit results. The server returns a `TooManyResults` error if the data exceeds this limit. See [MaximumResultCount and TooManyResults](#maximumresultcount-and-toomanyresults) for handling incomplete result sets.
 
-Filtering options vary by query type (for example, `TimeRange` for time-based queries, entity targets, event types, and query-specific properties). See the Query Reference for per-query filter properties. Use `IncludedExpansionEntities` to filter by area membership and traverse the entity hierarchy; see [About entity expansion](#about-entity-expansion).
+See the Query Reference for per-query filter properties. Use `IncludedExpansionEntities` to filter by area membership and traverse the entity hierarchy; see [About entity expansion](#about-entity-expansion).
 
 ## Creating and Executing Queries
 
@@ -494,206 +494,624 @@ if (results.Success)
 > [!NOTE]
 > While `query.Query()` (synchronous) exists, the asynchronous pattern using `BeginQuery`/`EndQuery` is recommended to avoid blocking the calling thread.
 
+### Choosing a query execution pattern
+
+The SDK provides three ways to execute queries. Choose based on your query type and requirements:
+
+| Pattern | Supported Query Types | Blocking | Cancellation | Result Format |
+|---------|----------------------|----------|--------------|---------------|
+| `Query()` | All | Yes | No | Merged DataTable |
+| `BeginQuery`/`EndQuery` | All | No | No | Merged DataTable |
+| `QueryAsync` | Report + LPM workflows only | No | Yes (CancellationToken) | Separate chunks per role |
+
+**Use `QueryAsync` when:**
+- You need `CancellationToken` support
+- Your query type is supported (access control, LPM, health, audit trails, custom reports)
+- You want to handle results from each role separately
+
+**Use `BeginQuery`/`EndQuery` when:**
+- Your query type is not supported by `QueryAsync` (video, alarm, entity configuration, visitor, incident)
+- You need streaming results via `callbackPerQuery`
+- You want results merged into a single DataTable automatically
+
+**Use `Query()` only when:**
+- You explicitly need synchronous execution
+- You understand it blocks the calling thread
+
+#### Understanding callbackPerQuery
+
+The `BeginQuery` overload with `callbackPerQuery` enables streaming results:
+
+```csharp
+query.BeginQuery(
+    callback: ar => { /* Called when query completes */ },
+    callbackPerQuery: ar =>
+    {
+        // Called each time a result chunk arrives from any role
+        var partialResult = query.EndPageQuery(ar);
+        ProcessChunk(partialResult.Data);
+    },
+    state: null);
+```
+
+The `callbackPerQuery` fires each time a result chunk arrives, allowing you to process data as it streams in rather than waiting for all results. Each invocation receives that chunk's data, not a progress percentage.
+
+> [!NOTE]
+> Without `callbackPerQuery`, results accumulate silently and you receive everything merged when calling `EndQuery`. With `callbackPerQuery`, use `EndPageQuery` to retrieve each chunk as it arrives.
+
 ### Using QueryAsync
 
-`ReportManager.QueryAsync()` provides modern async/await and cancellation support for specific query types (see supported query types list below).
+`ReportManager.QueryAsync()` provides modern async/await and cancellation support for executing report queries. This method waits for the query to complete and returns all results in a single `ReportQueryAsyncResult` object.
+
+```csharp
+var query = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity);
+query.Doors.Add(doorGuid);
+query.TimeRange.SetTimeRange(DateTime.UtcNow.AddHours(-24), TimeSpan.FromHours(24));
+
+using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+
+ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, cts.Token);
+```
+
+#### How query dispatch works
+
+When you execute a query, Security Center dispatches it to one or more **roles** that can fulfill the request. Each role processes its portion of the query independently and returns results separately. Understanding this architecture explains why `QueryAsync` returns a list of result chunks rather than a single result set.
+
+**Query dispatch flow:**
+
+1. The client SDK sends the query to the Directory
+2. The Directory identifies which roles can handle this query type
+3. The Directory dispatches the query to all applicable roles
+4. Each role processes the query against its managed entities
+5. Each role sends its results back independently
+6. The client SDK collects results from all roles
+7. `QueryAsync` returns when all roles have responded (or timed out)
+
+**Which roles receive a query depends on the query type and target entities:**
+
+| Query Type | Dispatched To |
+|------------|---------------|
+| Door/Area/Zone activity | Access Manager roles managing the target doors, areas, or zones |
+| LPR reads/hits | LPM Manager roles managing the target LPR cameras |
+| Intrusion activity | Access Manager roles managing the intrusion areas |
+| Health events | All roles that report health status |
+| Audit/Activity trails | Directory (single source) |
+| Custom reports | Roles registered for the custom report type |
+
+**Example: Door activity across multiple Access Managers**
+
+If your system has three Access Manager roles, each managing different doors:
+- Access Manager 1: Doors A, B, C
+- Access Manager 2: Doors D, E, F
+- Access Manager 3: Doors G, H, I
+
+A door activity query for doors A, D, and G is dispatched to all three Access Managers. Each returns its results as a separate chunk. The `Results` list contains three items, one from each Access Manager.
+
+```
+┌─────────────┐     Query: Doors A, D, G      ┌──────────────────┐
+│             │ ─────────────────────────────▶│    Directory     │
+│   Client    │                               └────────┬─────────┘
+│     SDK     │                                        │
+│             │                         ┌──────────────┼──────────────┐
+└─────────────┘                         │              │              │
+       ▲                                ▼              ▼              ▼
+       │                         ┌──────────┐  ┌──────────┐  ┌──────────┐
+       │                         │ Access   │  │ Access   │  │ Access   │
+       │                         │ Manager 1│  │ Manager 2│  │ Manager 3│
+       │                         │ (Door A) │  │ (Door D) │  │ (Door G) │
+       │                         └────┬─────┘  └────┬─────┘  └────┬─────┘
+       │                              │             │             │
+       │         Results chunk 1      │             │             │
+       │◀─────────────────────────────┘             │             │
+       │         Results chunk 2                    │             │
+       │◀───────────────────────────────────────────┘             │
+       │         Results chunk 3                                  │
+       │◀─────────────────────────────────────────────────────────┘
+       │
+  ┌────┴────┐
+  │ Results │  Contains 3 chunks, one per Access Manager
+  │  List   │
+  └─────────┘
+```
 
 #### Understanding ReportQueryAsyncResult
 
-`QueryAsync` returns a `ReportQueryAsyncResult` object that contains all query results and completion metadata when the query completes.
-
-**ReportQueryAsyncResult structure:**
+`QueryAsync` returns a `ReportQueryAsyncResult` containing completion metadata and all result chunks received from the dispatched roles.
 
 ```csharp
 public class ReportQueryAsyncResult
 {
     // Query completion metadata
     public IReportQueryCompletedEventArgs CompletionResult { get; }
-    
-    // List of result chunks (usually contains one chunk)
+
+    // Result chunks from each role that responded
     public List<IReportQueryResultReceivedEventArgs> Results { get; }
 }
 ```
 
-**CompletionResult** contains query metadata:
-- `IsSuccessful`: Whether the query completed successfully
-- `Error`: Error code if the query failed (`ReportError` enum)
-- `ErrorSeverity`: Severity level of the error (`Severity` enum)
-- `TotalQueryResult`: Total number of result rows across all chunks
-- `MessageId`: Internal message identifier
-- `QueryGuid`: Unique identifier for this query execution
-- `SubResults`: Results from federated sub-queries if querying across multiple systems
+#### CompletionResult properties
 
-**Results** is a list of result chunks. Each chunk (`IReportQueryResultReceivedEventArgs`) contains:
-- `ResultContainer`: Contains the actual data (`ResultContainer.DataSet.Tables[0]`)
-- `ProgressState`: State of this chunk (`Success`, `Error`, or `Timeout`)
-- `QueryResultSource`: GUID identifying the source that produced this chunk
+The `CompletionResult` provides overall query status and metadata:
 
-**ResultContainer** holds the actual query data:
-- `DataSet`: ADO.NET DataSet containing result tables
-- `Count`: Number of rows in this result chunk
+| Property | Type | Description |
+|----------|------|-------------|
+| `IsSuccessful` | `bool` | `true` if the query completed without errors |
+| `Error` | `ReportError` | Error code if the query failed (see [ReportError values](#reporterror-values)) |
+| `ErrorSeverity` | `Severity` | Severity level: `Information`, `Warning`, or `Error` |
+| `TotalQueryResult` | `int` | Total row count across all result chunks |
+| `MessageId` | `int` | Internal message identifier for this query |
+| `QueryGuid` | `Guid` | Unique identifier for this query execution |
+| `SubResults` | `IList<SubQueryDetail>` | Per-role completion status (see [Handling partial failures](#handling-partial-failures)) |
 
-#### Why Results is a list
+#### Results list structure
 
-The `Results` property is a list because federated queries can return results from multiple systems. Each system sends its results as a separate chunk. However, for most queries against a single Security Center system, `Results` contains only one chunk.
+The `Results` property contains one entry for each role that returned results. Each entry (`IReportQueryResultReceivedEventArgs`) represents a chunk of data from a specific role:
 
-**Single system (typical case):**
+| Property | Type | Description |
+|----------|------|-------------|
+| `ResultContainer` | `ResultContainer` | Contains the actual data rows |
+| `QueryResultSource` | `Guid` | GUID of the role that produced this chunk |
+| `ProgressState` | `ReportQueryResultProgressState` | State of this chunk: `Success`, `Error`, `Timeout`, or `WaitingForResults` |
+| `Progress` | `int` | Percentage (0-100) of data received when this chunk was generated |
+| `MessageId` | `int` | Internal message identifier |
+| `QueryId` | `Guid` | Query identifier |
+
+**ResultContainer** provides access to the data:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `DataSet` | `DataSet` | ADO.NET DataSet containing result tables |
+| `Count` | `int` | Number of rows in this chunk |
+
+#### Understanding QueryResultSource
+
+The `QueryResultSource` property is the **entity GUID of the role** that produced the result chunk. This is a role entity (for example, Access Manager, Archiver, LPM Manager), not a server or system identifier.
+
+You can resolve the role entity to get more information:
+
+```csharp
+foreach (var chunk in result.Results)
+{
+    // QueryResultSource is the role's entity GUID
+    Guid roleGuid = chunk.QueryResultSource;
+
+    // Resolve to get the role entity (if needed)
+    Role role = engine.GetEntity<Role>(roleGuid);
+    Console.WriteLine($"Results from role: {role?.Name ?? roleGuid.ToString()}");
+    Console.WriteLine($"  Rows: {chunk.ResultContainer.Count}");
+}
+```
+
+For queries handled by the Directory (such as audit trails), `QueryResultSource` may be `Guid.Empty` or the Directory's system GUID.
+
+#### Understanding Progress and ProgressState
+
+Each result chunk includes `Progress` and `ProgressState` properties that indicate the delivery status of that chunk.
+
+**ProgressState values:**
+
+| Value | Description |
+|-------|-------------|
+| `Success` | The chunk was received and contains valid data |
+| `Error` | The role encountered an error processing this portion of the query |
+| `Timeout` | The role did not respond within the timeout period |
+| `WaitingForResults` | Internal state indicating the query is still processing (not normally seen in final results) |
+
+**Progress property:**
+
+The `Progress` property is an integer (0-100) representing the percentage of data that had been received from that role when the chunk was generated.
+
+For most queries, each role sends all its results in a single chunk, so `Progress` is `100`. For large result sets that arrive in multiple batches from the same role, earlier chunks show incremental progress values (for example, 25, 50, 75, 100).
+
+```csharp
+foreach (var chunk in result.Results)
+{
+    Console.WriteLine($"Source: {chunk.QueryResultSource}");
+    Console.WriteLine($"  State: {chunk.ProgressState}");
+    Console.WriteLine($"  Progress: {chunk.Progress}%");
+    Console.WriteLine($"  Rows: {chunk.ResultContainer?.Count ?? 0}");
+}
+```
+
+> [!NOTE]
+> Because `QueryAsync` waits for the query to complete before returning, the `Progress` values in the results are historical. They show what the progress was when each chunk arrived, not real-time progress during execution. For most queries, you see a single chunk with `Progress = 100`.
+
+#### When Results contains multiple chunks
+
+The `Results` list contains multiple entries when:
+
+**1. Multiple roles handle the query**
+
+If your query targets entities managed by different roles, each role returns its results separately.
+
+```csharp
+// Query doors managed by different Access Managers
+var query = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity);
+query.Doors.Add(doorFromAccessManager1);
+query.Doors.Add(doorFromAccessManager2);
+query.Doors.Add(doorFromAccessManager3);
+
+ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, token);
+
+// Results contains one chunk per Access Manager
+Console.WriteLine($"Received {result.Results.Count} result chunks");
+
+foreach (var chunk in result.Results)
+{
+    Role sourceRole = engine.GetEntity<Role>(chunk.QueryResultSource);
+    Console.WriteLine($"  {sourceRole?.Name}: {chunk.ResultContainer.Count} rows");
+}
+```
+
+**2. Federated systems**
+
+When connected to a Security Center Federation, queries can be forwarded to child systems. Each federated system returns its results as a separate chunk.
+
+```csharp
+// Query across federated systems
+ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, token);
+
+foreach (var chunk in result.Results)
+{
+    // Each chunk comes from a different federated system
+    Console.WriteLine($"System {chunk.QueryResultSource}: {chunk.ResultContainer.Count} rows");
+
+    if (chunk.ProgressState == ReportQueryResultProgressState.Timeout)
+    {
+        Console.WriteLine($"  Warning: This system timed out");
+    }
+}
+```
+
+**3. Large result sets (batched delivery)**
+
+For very large result sets, a single role may send results in multiple batches. Each batch appears as a separate entry in the `Results` list with the same `QueryResultSource` but different `Progress` values.
+
+```csharp
+// Group chunks by source role
+var chunksBySource = result.Results.GroupBy(r => r.QueryResultSource);
+
+foreach (var group in chunksBySource)
+{
+    Console.WriteLine($"Role {group.Key}:");
+    Console.WriteLine($"  Chunks received: {group.Count()}");
+    Console.WriteLine($"  Progress values: {string.Join(", ", group.Select(c => c.Progress))}");
+    Console.WriteLine($"  Total rows: {group.Sum(c => c.ResultContainer?.Count ?? 0)}");
+}
+```
+
+#### Processing results
+
+**Simple case: Single chunk expected**
+
+For queries targeting entities managed by a single role:
+
 ```csharp
 ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, token);
 
-// Results typically contains one chunk
+if (!result.CompletionResult.IsSuccessful)
+{
+    Console.WriteLine($"Query failed: {result.CompletionResult.Error}");
+    return;
+}
+
 if (result.Results.Any())
 {
     DataTable table = result.Results[0].ResultContainer.DataSet.Tables[0];
+
     foreach (DataRow row in table.Rows)
     {
-        // Process each result row
+        DateTime timestamp = row.Field<DateTime>("Timestamp");
+        Guid entityGuid = row.Field<Guid>("EntityGuid");
+        // Process row...
     }
 }
 ```
 
-**Multiple systems (federated):**
+**General case: Handle multiple chunks**
+
+For queries that may return results from multiple sources:
+
 ```csharp
 ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, token);
 
-// Each system returns a separate result chunk
-foreach (var chunk in result.Results)
+if (!result.CompletionResult.IsSuccessful)
 {
-    Guid sourceSystem = chunk.QueryResultSource;
-    DataTable table = chunk.ResultContainer.DataSet.Tables[0];
-    
-    Console.WriteLine($"Results from {sourceSystem}: {table.Rows.Count} rows");
-    
-    foreach (DataRow row in table.Rows)
+    Console.WriteLine($"Query failed: {result.CompletionResult.Error}");
+
+    // Check for partial failures
+    foreach (var subResult in result.CompletionResult.SubResults)
     {
-        // Process results from this system
-    }
-}
-```
-
-#### Complete example
-
-```csharp
-var query = (CustomQuery)engine.ReportManager.CreateReportQuery(ReportType.Custom);
-query.CustomReportGuid = customReportId;
-query.MaximumResultCount = 1000;
-
-using var cts = new CancellationTokenSource();
-
-try
-{
-    ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, cts.Token);
-    
-    // Check completion status
-    if (!result.CompletionResult.IsSuccessful)
-    {
-        Console.WriteLine($"Query failed: {result.CompletionResult.Error}");
-        return;
-    }
-    
-    // Process results
-    if (result.Results.Any())
-    {
-        foreach (var chunk in result.Results)
+        if (!subResult.IsSuccessful)
         {
-            if (chunk.ProgressState == ReportQueryResultProgressState.Error)
-            {
-                Console.WriteLine($"Error from source {chunk.QueryResultSource}");
-                continue;
-            }
-            
-            DataTable table = chunk.ResultContainer.DataSet.Tables[0];
-            Console.WriteLine($"Received {table.Rows.Count} rows from {chunk.QueryResultSource}");
-            
-            foreach (DataRow row in table.Rows)
-            {
-                // Access columns by name or index
-                Guid entityId = row.Field<Guid>("EntityGuid");
-                string name = row.Field<string>("Name");
-                DateTime timestamp = row.Field<DateTime>("Timestamp");
-            }
+            Console.WriteLine($"  Role {subResult.SystemGuid}: {subResult.Error}");
         }
     }
-    else
+    return;
+}
+
+// Process all chunks
+int totalRows = 0;
+
+foreach (var chunk in result.Results)
+{
+    // Skip chunks with errors
+    if (chunk.ProgressState != ReportQueryResultProgressState.Success)
     {
-        Console.WriteLine("Query returned no results");
+        Console.WriteLine($"Skipping chunk from {chunk.QueryResultSource}: {chunk.ProgressState}");
+        continue;
+    }
+
+    DataTable table = chunk.ResultContainer.DataSet.Tables[0];
+    totalRows += table.Rows.Count;
+
+    foreach (DataRow row in table.Rows)
+    {
+        // Process row...
     }
 }
-catch (OperationCanceledException)
+
+Console.WriteLine($"Processed {totalRows} total rows from {result.Results.Count} sources");
+```
+
+**Merging results from multiple chunks**
+
+If you need a unified view of all results:
+
+```csharp
+ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, token);
+
+// Create a merged DataTable
+DataTable mergedTable = null;
+
+foreach (var chunk in result.Results)
 {
-    Console.WriteLine("Query cancelled");
+    if (chunk.ProgressState != ReportQueryResultProgressState.Success)
+        continue;
+
+    DataTable chunkTable = chunk.ResultContainer.DataSet.Tables[0];
+
+    if (mergedTable == null)
+    {
+        // Clone schema from first chunk
+        mergedTable = chunkTable.Clone();
+    }
+
+    // Merge rows
+    foreach (DataRow row in chunkTable.Rows)
+    {
+        mergedTable.ImportRow(row);
+    }
 }
-catch (SdkException ex) when (ex.Error == SdkError.InvalidOperation)
+
+Console.WriteLine($"Merged table contains {mergedTable?.Rows.Count ?? 0} rows");
+```
+
+#### Handling partial failures
+
+When a query is dispatched to multiple roles, some roles may succeed while others fail or timeout. The `CompletionResult.SubResults` property provides per-role status:
+
+```csharp
+ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, token);
+
+// Check overall status
+if (!result.CompletionResult.IsSuccessful)
 {
-    Console.WriteLine("QueryAsync not supported for this query type");
+    // Examine per-role results
+    foreach (var subResult in result.CompletionResult.SubResults)
+    {
+        Role role = engine.GetEntity<Role>(subResult.SystemGuid);
+        string roleName = role?.Name ?? subResult.SystemGuid.ToString();
+
+        if (subResult.IsSuccessful)
+        {
+            Console.WriteLine($"  {roleName}: Success ({subResult.QueryCount} rows)");
+        }
+        else
+        {
+            Console.WriteLine($"  {roleName}: {subResult.Error} - {subResult.ErrorDetail}");
+        }
+    }
+}
+
+// You may still have partial results from roles that succeeded
+int successfulChunks = result.Results.Count(c => c.ProgressState == ReportQueryResultProgressState.Success);
+Console.WriteLine($"Received {successfulChunks} successful result chunks");
+```
+
+**SubQueryDetail properties:**
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `SystemGuid` | `Guid` | Role entity GUID |
+| `IsSuccessful` | `bool` | Whether this role completed successfully |
+| `Error` | `ReportError` | Error code if failed |
+| `ErrorSeverity` | `Severity` | Severity level |
+| `ErrorDetail` | `string` | Detailed error message |
+| `QueryCount` | `int` | Number of results from this role |
+
+#### ReportError values
+
+The `ReportError` enum indicates why a query or sub-query failed:
+
+| Value | Description |
+|-------|-------------|
+| `None` | No error |
+| `TimeoutExpired` | The query exceeded its timeout |
+| `TooManyResults` | Results exceeded `MaximumResultCount` |
+| `DispatchFailed` | No roles available to handle the query |
+| `SystemNotRunning` | The target role is not running |
+| `InsufficientPrivileges` | User lacks permissions for this query |
+| `PartialResult` | Some roles succeeded, others failed |
+| `EmptyQuery` | Query filters matched no data |
+| `Unknown` | An unexpected error occurred |
+| `ExportFailed` | Report export operation failed |
+| `MaxQueuedQueriesReached` | Server query queue is full |
+| `NotSupportedOnTargetVersion` | Role version does not support this query |
+
+#### Complete example with error handling
+
+```csharp
+public async Task<List<DoorActivityRecord>> GetDoorActivityAsync(
+    Engine engine,
+    IEnumerable<Guid> doorGuids,
+    DateTime startTime,
+    TimeSpan duration,
+    CancellationToken cancellationToken)
+{
+    var query = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity);
+
+    foreach (var doorGuid in doorGuids)
+    {
+        query.Doors.Add(doorGuid);
+    }
+
+    query.TimeRange.SetTimeRange(startTime, duration);
+    query.MaximumResultCount = 10000;
+
+    ReportQueryAsyncResult result;
+
+    try
+    {
+        result = await engine.ReportManager.QueryAsync(query, cancellationToken);
+    }
+    catch (OperationCanceledException)
+    {
+        Console.WriteLine("Query was cancelled");
+        return new List<DoorActivityRecord>();
+    }
+
+    // Check for complete failure
+    if (result.CompletionResult.Error == ReportError.DispatchFailed)
+    {
+        throw new InvalidOperationException("No Access Manager roles available to process the query");
+    }
+
+    // Check for too many results
+    if (result.CompletionResult.Error == ReportError.TooManyResults)
+    {
+        Console.WriteLine($"Warning: Results truncated. Total available: {result.CompletionResult.TotalQueryResult}");
+    }
+
+    // Log any partial failures
+    if (!result.CompletionResult.IsSuccessful)
+    {
+        foreach (var subResult in result.CompletionResult.SubResults.Where(s => !s.IsSuccessful))
+        {
+            Console.WriteLine($"Warning: Role {subResult.SystemGuid} failed: {subResult.Error}");
+        }
+    }
+
+    // Process successful results
+    var records = new List<DoorActivityRecord>();
+
+    foreach (var chunk in result.Results)
+    {
+        if (chunk.ProgressState != ReportQueryResultProgressState.Success)
+        {
+            Console.WriteLine($"Skipping failed chunk from {chunk.QueryResultSource}");
+            continue;
+        }
+
+        DataTable table = chunk.ResultContainer.DataSet.Tables[0];
+
+        foreach (DataRow row in table.Rows)
+        {
+            records.Add(new DoorActivityRecord
+            {
+                Timestamp = row.Field<DateTime>(AccessControlReportQuery.TimestampColumnName),
+                DoorGuid = row.Field<Guid>(AccessControlReportQuery.DeviceGuidColumnName),
+                CardholderGuid = row.Field<Guid>(AccessControlReportQuery.CardholderGuidColumnName),
+                EventType = row.Field<int>(AccessControlReportQuery.EventTypeColumnName),
+                SourceRole = chunk.QueryResultSource
+            });
+        }
+    }
+
+    Console.WriteLine($"Retrieved {records.Count} records from {result.Results.Count} Access Manager(s)");
+
+    return records;
+}
+
+public class DoorActivityRecord
+{
+    public DateTime Timestamp { get; set; }
+    public Guid DoorGuid { get; set; }
+    public Guid CardholderGuid { get; set; }
+    public int EventType { get; set; }
+    public Guid SourceRole { get; set; }
 }
 ```
 
-**Supported query types:**
+#### Supported query types for QueryAsync
 
-**Activity and event queries:**
-- `DoorActivityQuery` (`DoorActivity`)
-- `AreaActivityQuery` (`AreaActivity`)
-- `ZoneActivityQuery` (`ZoneActivity`)
-- `CardholderActivityQuery` (`CardholderActivity`)
-- `CredentialActivityQuery` (`CredentialActivity`)
-- `TimeAttendanceQuery` (`TimeAttendanceActivity`)
-- `IntrusionAreaActivityQuery` (`IntrusionAreaActivity`)
-- `AssetEventQuery` (`AssetEvent`)
-- `AssetAreaPresenceQuery` (`AssetAreaPresence`)
-- `HealthEventQuery` (`HealthEvents`)
-- `VisitorActivityQuery` (`VisitorActivity`)
-- `HealthStatisticsQuery` (`HealthStatistics`)
-- `ElevatorActivityQuery` (`ElevatorActivity`)
-- `AccessControlUnitQuery` (`AccessControlUnitActivity`)
-- `IntrusionUnitQuery` (`IntrusionUnitActivity`)
-- `AccessControlRawEventQuery` (`AccessControlRawEvent`)
+`QueryAsync` supports the following query types. Using it with unsupported types throws a `SdkException` with `SdkError.InvalidOperation`.
+
+**Access control activity:**
+- `DoorActivityQuery` (`ReportType.DoorActivity`)
+- `AreaActivityQuery` (`ReportType.AreaActivity`)
+- `ZoneActivityQuery` (`ReportType.ZoneActivity`)
+- `CardholderActivityQuery` (`ReportType.CardholderActivity`)
+- `CredentialActivityQuery` (`ReportType.CredentialActivity`)
+- `VisitorActivityQuery` (`ReportType.VisitorActivity`)
+- `ElevatorActivityQuery` (`ReportType.ElevatorActivity`)
+- `AccessControlUnitQuery` (`ReportType.AccessControlUnitActivity`)
+- `AccessControlRawEventQuery` (`ReportType.AccessControlRawEvent`)
+- `TimeAttendanceQuery` (`ReportType.TimeAttendanceActivity`)
+
+**Intrusion:**
+- `IntrusionAreaActivityQuery` (`ReportType.IntrusionAreaActivity`)
+- `IntrusionUnitQuery` (`ReportType.IntrusionUnitActivity`)
 
 **Audit and activity trails:**
-- `AuditTrailQuery` (`AuditTrailsReport`)
-- `ActivityTrailsQuery` (`ActivityTrailsReport`)
-
-**Configuration and inventory:**
-- `CameraConfigurationQuery` (`CameraConfiguration`)
-- `UnusedCardholderQuery` (`UnusedCardholders`)
-- `UnusedCredentialQuery` (`UnusedCredentials`)
-- `UsedCardholderQuery` (`UsedCardholders`)
-- `UsedCredentialQuery` (`UsedCredentials`)
-- `HardwareInventoryQuery` (`HardwareInventoryReport`)
-
-**Custom and saved reports:**
-- `CustomQuery` (`Custom`)
-- `ExecuteSavedTaskReportQuery` (`ExecuteSavedTask`)
-
-**Record fusion:**
-- `RecordFusionQuery` (`RecordFusion`)
-- `ListRecordFusionProvidersQuery` (`ListRecordFusionProviders`)
-- `RecordExtendedFieldQuery` (`RecordFusionExtendedField`)
-- `RecordFusionTextQuery` (`RecordFusionTextSearch`)
-- `RecordFusionRecordByIdQuery` (`RecordsById`)
+- `AuditTrailQuery` (`ReportType.AuditTrailsReport`)
+- `ActivityTrailsQuery` (`ReportType.ActivityTrailsReport`)
 
 **LPM (parking/ALPR):**
-- `ReadQuery` (`LprRead`)
-- `HitQuery` (`LprHit`)
-- `PatrollerPositionQuery` (`PatrollerPositions`)
-- `LpmDailyUsageQuery` (`LpmDailyUsage`)
-- `LpmLoginRecorderPerPatrollerQuery` (`LpmLoginRecorderPerPatroller`)
-- `LpmReadsHitsStatsPerDayQuery` (`LpmReadsHitsStatsPerDay`)
-- `ReadByIdQuery` (`LprReadById`)
-- `HitByIdQuery` (`LprHitById`)
-- `ParkingOccupancyQuery` (`ParkingZoneOccupancy`)
-- `InventoryQuery` (`Inventory`)
-- `ParkingSessionQuery` (`ParkingSession`)
-- `ParkingSessionByIdQuery` (`ParkingSessionById`)
-- `ParkingZoneActivityQuery` (`ParkingZoneActivity`)
-- `LpmImageReportQuery` (`LpmImage`)
+- `ReadQuery` (`ReportType.LprRead`)
+- `HitQuery` (`ReportType.LprHit`)
+- `ReadByIdQuery` (`ReportType.LprReadById`)
+- `HitByIdQuery` (`ReportType.LprHitById`)
+- `PatrollerPositionQuery` (`ReportType.PatrollerPositions`)
+- `LpmDailyUsageQuery` (`ReportType.LpmDailyUsage`)
+- `LpmLoginRecorderPerPatrollerQuery` (`ReportType.LpmLoginRecorderPerPatroller`)
+- `LpmReadsHitsStatsPerDayQuery` (`ReportType.LpmReadsHitsStatsPerDay`)
+- `ParkingOccupancyQuery` (`ReportType.ParkingZoneOccupancy`)
+- `InventoryQuery` (`ReportType.Inventory`)
+- `ParkingSessionQuery` (`ReportType.ParkingSession`)
+- `ParkingSessionByIdQuery` (`ReportType.ParkingSessionById`)
+- `ParkingZoneActivityQuery` (`ReportType.ParkingZoneActivity`)
+- `LpmImageReportQuery` (`ReportType.LpmImage`)
 
-`QueryAsync` returns a `ReportQueryAsyncResult` containing:
-- `CompletionResult`: Query completion status and metadata
-- `Results`: List of result chunks received from the server
+**Health monitoring:**
+- `HealthEventQuery` (`ReportType.HealthEvents`)
+- `HealthStatisticsQuery` (`ReportType.HealthStatistics`)
+
+**Assets:**
+- `AssetEventQuery` (`ReportType.AssetEvent`)
+- `AssetAreaPresenceQuery` (`ReportType.AssetAreaPresence`)
+
+**Configuration:**
+- `CameraConfigurationQuery` (`ReportType.CameraConfiguration`)
+- `UnusedCardholderQuery` (`ReportType.UnusedCardholders`)
+- `UnusedCredentialQuery` (`ReportType.UnusedCredentials`)
+- `HardwareInventoryQuery` (`ReportType.HardwareInventoryReport`)
+
+**Records:**
+- `RecordFusionQuery` (`ReportType.RecordFusion`)
+- `RecordExtendedFieldQuery` (`ReportType.RecordFusionExtendedField`)
+- `RecordFusionTextQuery` (`ReportType.RecordFusionTextSearch`)
+- `RecordFusionRecordByIdQuery` (`ReportType.RecordsById`)
+
+**Custom:**
+- `CustomQuery` (`ReportType.Custom`)
+- `ExecuteSavedTaskReportQuery` (`ReportType.ExecuteSavedTask`)
 
 > [!IMPORTANT]
-> `QueryAsync` only supports the query types listed above. Using it with other query types throws a `SdkException` with `SdkError.InvalidOperation`. For all other queries, use the `BeginQuery`/`EndQuery` pattern.
+> For query types not listed above, use the `BeginQuery`/`EndQuery` pattern instead. Unsupported query types include:
+> - **Entity queries**: `EntityConfigurationQuery`, `CardholderConfigurationQuery`, `CredentialConfigurationQuery`, `AccessRuleConfigurationQuery`
+> - **Video queries**: `SequenceQuery`, `VideoFileQuery`, `MotionQuery`, `BookmarkEventQuery`, `MotionEventQuery`, `RecordingEventQuery`, `CameraEventQuery`, `BlockingVideoEventQuery`, `FileDeletionEventQuery`, `ArchiverEventQuery`, `CameraIntegrityQuery`, `VideoThumbnailQuery`, `ArchiverStatisticsQuery`, `ArchiveTransferQuery`, `TransferHistoryQuery`, `TransferHistoryDetailsQuery`
+> - **Other queries**: `AlarmActivityQuery`, `VisitorQuery`, `IncidentSdkQuery`
 
 ## Filter Behavior
 
