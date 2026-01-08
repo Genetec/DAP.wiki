@@ -230,7 +230,7 @@ foreach (DataRow row in results.Data.Rows)
 
 Entity configuration queries support pagination through the `Page` and `PageSize` properties, along with `MaximumResultCount` to limit total results. See [Pagination](#pagination) for details on handling the overlap pattern.
 
-Filter by entity type, name, description, custom fields, logical ID, or owner. Entity configuration queries do not support time-based filtering.
+Entity configuration queries filter by entity attributes (for example, name, description, logical ID, owner, and custom fields). See the Query Reference for per-query filter properties. Entity configuration queries do not support time-based filtering.
 
 Set `DownloadAllRelatedData = true` to cache entities and their relationships (slower query, more complete cache). Use `DownloadAllRelatedData = false` (default) to cache basic entity data only (faster query, but accessing some properties may trigger additional queries).
 
@@ -464,7 +464,7 @@ var cardholderGuids = results.Data.Rows
 
 Activity and event queries use `MaximumResultCount` to limit results. The server returns a `TooManyResults` error if the data exceeds this limit. See [MaximumResultCount and TooManyResults](#maximumresultcount-and-toomanyresults) for handling incomplete result sets.
 
-Common filters include `TimeRange` for time-based queries, entity targets (doors, cardholders), event types, and query-specific properties. Use `IncludedExpansionEntities` to filter by area membership and traverse the entity hierarchy.
+Filtering options vary by query type (for example, `TimeRange` for time-based queries, entity targets, event types, and query-specific properties). See the Query Reference for per-query filter properties. Use `IncludedExpansionEntities` to filter by area membership and traverse the entity hierarchy.
 
 ## Creating and Executing Queries
 
