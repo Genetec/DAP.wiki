@@ -494,9 +494,9 @@ if (results.Success)
 > [!NOTE]
 > While `query.Query()` (synchronous) exists, the asynchronous pattern using `BeginQuery`/`EndQuery` is recommended to avoid blocking the calling thread.
 
-### QueryAsync for Custom and LPM queries
+### Using QueryAsync
 
-For Custom reports and LPM queries, use `ReportManager.QueryAsync()` with modern async/await and cancellation support.
+For queries with `ReportWorkflow.Report` or `ReportWorkflow.LicensePlateManagement` workflows, use `ReportManager.QueryAsync()` with modern async/await and cancellation support.
 
 #### Understanding ReportQueryAsyncResult
 
@@ -688,7 +688,7 @@ Queries with `ReportWorkflow.LicensePlateManagement`:
 - `Results`: List of result chunks received from the server
 
 > [!IMPORTANT]
-> `QueryAsync` only works with Custom and LPM query types. Using it with other query types throws a `SdkException` with `SdkError.InvalidOperation`. For all other queries, use the `BeginQuery`/`EndQuery` pattern.
+> `QueryAsync` only supports queries with `ReportWorkflow.Report` or `ReportWorkflow.LicensePlateManagement` workflows. Using it with other query types throws a `SdkException` with `SdkError.InvalidOperation`. For all other queries, use the `BeginQuery`/`EndQuery` pattern.
 
 ## Filter Behavior
 
