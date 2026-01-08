@@ -29,7 +29,7 @@ Each `ReportType` enum value creates a specific query class. Cast the returned `
 
 #### Unified mapping (grouped by Category)
 
-Categories: Entity configuration, Access control activity, Video, LPM (parking/ALPR), Intrusion activity, Activity trails, Audit trails, Alarms, Incidents, Visitors, Time attendance, Unused entities, Health monitoring, Hardware, Assets, Records, Saved tasks, Custom.
+Categories: Entity configuration, Access control activity, Video, Parking/ALPR, Intrusion activity, Activity trails, Audit trails, Alarms, Incidents, Visitors, Time attendance, Unused entities, Health monitoring, Hardware, Assets, Records, Reports, Custom.
 
 | Category | ReportType | Query Class | Description |
 |----------|------------|-------------|-------------|
@@ -66,20 +66,20 @@ Categories: Entity configuration, Access control activity, Video, LPM (parking/A
 | Video | `VideoFile` | `VideoFileQuery` | Lists recorded files with size and duration |
 | Video | `VideoMotion` | `VideoMotionQuery` | Lists time ranges with detected motion |
 | Video | `VideoSequence` | `SequenceQuery` | Lists available recording time ranges |
-| LPM (parking/ALPR) | `Inventory` | `InventoryQuery` | Shows current permit and vehicle inventory |
-| LPM (parking/ALPR) | `LpmDailyUsage` | `LpmDailyUsageQuery` | Shows how many reads and hits each patroller recorded per day |
-| LPM (parking/ALPR) | `LpmImage` | `LpmImageReportQuery` | Provides license plate images captured during reads and hits |
-| LPM (parking/ALPR) | `LpmLoginRecorderPerPatroller` | `LpmLoginRecorderPerPatrollerQuery` | Shows when patrollers logged in and out |
-| LPM (parking/ALPR) | `LpmReadsHitsStatsPerDay` | `LpmReadsHitsStatsPerDayQuery` | Shows daily totals of license plate reads and permit matches |
-| LPM (parking/ALPR) | `LprHit` | `HitQuery` | Shows when license plates matched a hotlist or permit |
-| LPM (parking/ALPR) | `LprHitById` | `HitByIdQuery` | Looks up details of a specific hotlist or permit match |
-| LPM (parking/ALPR) | `LprRead` | `ReadQuery` | Shows all license plates captured by LPR cameras |
-| LPM (parking/ALPR) | `LprReadById` | `ReadByIdQuery` | Looks up details of a specific license plate capture |
-| LPM (parking/ALPR) | `ParkingSession` | `ParkingSessionQuery` | Shows vehicle entry and exit times in parking zones |
-| LPM (parking/ALPR) | `ParkingSessionById` | `ParkingSessionByIdQuery` | Looks up a specific parking session with entry/exit details |
-| LPM (parking/ALPR) | `ParkingZoneActivity` | `ParkingZoneActivityQuery` | Shows vehicles entering and leaving parking zones |
-| LPM (parking/ALPR) | `ParkingZoneOccupancy` | `ParkingOccupancyQuery` | Shows how many vehicles were in each zone over time |
-| LPM (parking/ALPR) | `PatrollerPositions` | `PatrollerPositionQuery` | Shows GPS locations of mobile patrollers |
+| Parking/ALPR | `Inventory` | `InventoryQuery` | Shows current permit and vehicle inventory |
+| Parking/ALPR | `LpmDailyUsage` | `LpmDailyUsageQuery` | Shows how many reads and hits each patroller recorded per day |
+| Parking/ALPR | `LpmImage` | `LpmImageReportQuery` | Provides license plate images captured during reads and hits |
+| Parking/ALPR | `LpmLoginRecorderPerPatroller` | `LpmLoginRecorderPerPatrollerQuery` | Shows when patrollers logged in and out |
+| Parking/ALPR | `LpmReadsHitsStatsPerDay` | `LpmReadsHitsStatsPerDayQuery` | Shows daily totals of license plate reads and permit matches |
+| Parking/ALPR | `LprHit` | `HitQuery` | Shows when license plates matched a hotlist or permit |
+| Parking/ALPR | `LprHitById` | `HitByIdQuery` | Looks up details of a specific hotlist or permit match |
+| Parking/ALPR | `LprRead` | `ReadQuery` | Shows all license plates captured by LPR cameras |
+| Parking/ALPR | `LprReadById` | `ReadByIdQuery` | Looks up details of a specific license plate capture |
+| Parking/ALPR | `ParkingSession` | `ParkingSessionQuery` | Shows vehicle entry and exit times in parking zones |
+| Parking/ALPR | `ParkingSessionById` | `ParkingSessionByIdQuery` | Looks up a specific parking session with entry/exit details |
+| Parking/ALPR | `ParkingZoneActivity` | `ParkingZoneActivityQuery` | Shows vehicles entering and leaving parking zones |
+| Parking/ALPR | `ParkingZoneOccupancy` | `ParkingOccupancyQuery` | Shows how many vehicles were in each zone over time |
+| Parking/ALPR | `PatrollerPositions` | `PatrollerPositionQuery` | Shows GPS locations of mobile patrollers |
 | Intrusion activity | `IntrusionAreaActivity` | `IntrusionAreaActivityQuery` | Shows area armed/disarmed state and alarm triggers |
 | Intrusion activity | `IntrusionUnitActivity` | `IntrusionUnitQuery` | Shows unit status changes and communication errors |
 | Activity trails | `ActivityTrailsReport` | `ActivityTrailsQuery` | Shows who performed actions in Config Tool (logins, entity modifications) |
@@ -100,7 +100,7 @@ Categories: Entity configuration, Access control activity, Video, LPM (parking/A
 | Records | `RecordFusionTextSearch` | `RecordFusionTextQuery` | Searches record content using keywords |
 | Records | `RecordsById` | `RecordFusionRecordByIdQuery` | Looks up a specific record by its identifier |
 | Custom | `Custom` | `CustomQuery` | Executes a custom server-defined query |
-| Saved tasks | `ExecuteSavedTask` | `ExecuteSavedTaskReportQuery` | Runs a saved report task configured in Config Tool (requires feature flag) |
+| Reports | `ExecuteSavedTask` | `ExecuteSavedTaskReportQuery` | Runs a saved report task configured in Config Tool (requires feature flag) |
 
 > [!NOTE]
 > Some query types require specific feature flags or licenses. If a query type is not available, `CreateReportQuery` throws a `SdkException` with `SdkError.InvalidOperation`.
