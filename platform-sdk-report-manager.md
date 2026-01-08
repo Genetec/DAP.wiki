@@ -27,10 +27,6 @@ The `sourceTimeZone` overload applies only to time‑range queries. Use `null` t
 
 Each `ReportType` enum value creates a specific query class. Cast the returned `ReportQuery` to the appropriate type to access query-specific properties and filters.
 
-#### Unified mapping (grouped by Category)
-
-Categories: Entity configuration, Access control activity, Video, Parking/ALPR, Intrusion activity, Activity trails, Audit trails, Alarms, Incidents, Visitors, Time attendance, Unused entities, Health monitoring, Hardware, Assets, Records, Reports, Custom.
-
 | Category | ReportType | Query Class | Description |
 |----------|------------|-------------|-------------|
 | Entity configuration | `AccessRuleConfiguration` | `AccessRuleConfigurationQuery` | Searches for access rules |
