@@ -494,6 +494,41 @@ if (results.Success)
 > [!NOTE]
 > While `query.Query()` (synchronous) exists, the asynchronous pattern using `BeginQuery`/`EndQuery` is recommended to avoid blocking the calling thread.
 
+### QueryAsync for Custom and LPM queries
+
+For Custom reports and LPM queries, use `ReportManager.QueryAsync()` with modern async/await and cancellation support:
+
+```csharp
+var query = (CustomQuery)engine.ReportManager.CreateReportQuery(ReportType.Custom);
+query.CustomReportGuid = customReportId;
+query.MaximumResultCount = 1000;
+
+using var cts = new CancellationTokenSource();
+
+ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, cts.Token);
+
+if (result.Results.Any())
+{
+    DataTable table = result.Results[0].ResultContainer.DataSet.Tables[0];
+    foreach (DataRow row in table.Rows)
+    {
+        // Process results
+    }
+}
+```
+
+**Supported query types:**
+
+- Custom reports (`CustomQuery`)
+- LPM queries (`ReadQuery`, `HitQuery`, `PatrollerPositionQuery`, `ParkingSessionQuery`, `ParkingZoneActivityQuery`, `LpmImageReportQuery`, `InventoryQuery`, `LpmDailyUsageQuery`, `LpmReadsHitsStatsPerDayQuery`, `LpmLoginRecorderPerPatrollerQuery`, `ParkingOccupancyQuery`)
+
+`QueryAsync` returns a `ReportQueryAsyncResult` containing:
+- `CompletionResult`: Query completion status and metadata
+- `Results`: List of result chunks received from the server
+
+> [!IMPORTANT]
+> `QueryAsync` only works with Custom and LPM query types. Using it with other query types throws a `SdkException` with `SdkError.InvalidOperation`. For all other queries, use the `BeginQuery`/`EndQuery` pattern.
+
 ## Filter Behavior
 
 **All query filters are combined using AND logic.** When you set multiple filter properties, the query returns only results that match ALL specified criteria.
