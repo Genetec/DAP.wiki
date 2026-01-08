@@ -8,13 +8,192 @@ ReportManager reportManager = engine.ReportManager;
 
 ## Understanding query types
 
-The ReportManager supports two distinct categories of queries with different purposes and behavior.
+The ReportManager supports three distinct categories of queries based on output type.
 
-### Entity search queries
+## Creating queries with CreateReportQuery
 
-Entity search queries locate entities in the Directory and load them into the engine's local cache.
+Use `ReportManager.CreateReportQuery(ReportType)` to instantiate query objects. The method returns a specific query class based on the `ReportType` enum value you provide.
 
-When you execute an `EntityConfigurationQuery`, the SDK:
+```csharp
+var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+```
+
+The method signature:
+
+```csharp
+ReportQuery CreateReportQuery(ReportType type)
+ReportQuery CreateReportQuery(ReportType type, TimeZoneInfo sourceTimeZone)
+```
+
+The `sourceTimeZone` overload applies only to time‑range queries. Quick rule of thumb: `null` = interpret your `TimeRange` as UTC; non‑null = interpret as device‑local time. See Time zone handling for details and examples.
+
+### ReportType to query class mapping
+
+Each `ReportType` enum value creates a specific query class. Cast the returned `ReportQuery` to the appropriate type to access query-specific properties and filters.
+
+#### Entity configuration
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `AccessRuleConfiguration` | `AccessRuleConfigurationQuery` | Searches for access rules |
+| `CardholderConfiguration` | `CardholderConfigurationQuery` | Searches for cardholders |
+| `CredentialConfiguration` | `CredentialConfigurationQuery` | Searches for credentials |
+| `CustomEntityConfiguration` | `CustomEntityConfigurationQuery` | Searches for custom entities |
+| `EntityConfiguration` | `EntityConfigurationQuery` | Searches for entities |
+| `UserGroupReport` | `UserGroupConfigurationQuery` | Searches for user groups (requires feature flag) |
+| `UserReport` | `UserConfigurationQuery` | Searches for users (requires feature flag) |
+
+#### Access control activity
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `AccessControlRawEvent` | `AccessControlRawEventQuery` | Shows low-level events from access control hardware |
+| `AccessControlUnitActivity` | `AccessControlUnitQuery` | Shows unit status changes (online, offline, errors) |
+| `AreaActivity` | `AreaActivityQuery` | Shows entries and exits for areas |
+| `CardholderActivity` | `CardholderActivityQuery` | Shows where and when cardholders accessed doors, elevators, and zones |
+| `CredentialActivity` | `CredentialActivityQuery` | Shows where and when credentials were used |
+| `DoorActivity` | `DoorActivityQuery` | Shows access attempts (granted, denied, forced open, held open) |
+| `ElevatorActivity` | `ElevatorActivityQuery` | Shows elevator access attempts and floor requests |
+| `VisitorActivity` | `VisitorActivityQuery` | Shows visitor access attempts and check-ins |
+| `ZoneActivity` | `ZoneActivityQuery` | Shows zone state changes (armed, disarmed, violations) |
+
+#### Video
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `ArchiveTransferReport` | `ArchiveTransferQuery` | Shows which transfers are scheduled, running, or completed |
+| `ArchiverEvent` | `ArchiverEventQuery` | Shows archiver status changes and errors |
+| `ArchiverStatisticsReport` | `ArchiverStatisticsQuery` | Shows storage usage, recording rates, and archiver performance |
+| `BlockingVideoEvent` | `BlockingVideoEventQuery` | Shows when cameras were blocked based on user security level |
+| `Bookmark` | `BookmarkEventQuery` | Shows user-created bookmarks with descriptions and timestamps |
+| `CameraConfiguration` | `CameraConfigurationQuery` | Searches for cameras |
+| `CameraEvent` | `CameraEventQuery` | Shows camera status changes (online, offline, motion detected) |
+| `CameraIntegrity` | `CameraIntegrityQuery` | Shows video tampering detection results |
+| `FileDeletionEvent` | `FileDeletionEventQuery` | Shows when video files were deleted |
+| `MotionEvent` | `MotionEventQuery` | Shows when motion was detected |
+| `RecordingEvent` | `RecordingEventQuery` | Shows when recording started or stopped |
+| `Thumbnail` | `VideoThumbnailQuery` | Provides snapshot images at specific times |
+| `TransferHistoryDetailsReport` | `TransferHistoryDetailsQuery` | Shows individual file transfers with success or failure details |
+| `TransferHistoryReport` | `TransferHistoryQuery` | Shows transfer job attempts and completion status |
+| `VideoFile` | `VideoFileQuery` | Lists recorded files with size and duration |
+| `VideoMotion` | `VideoMotionQuery` | Lists time ranges with detected motion |
+| `VideoSequence` | `SequenceQuery` | Lists available recording time ranges |
+
+#### LPM (parking/ALPR)
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `Inventory` | `InventoryQuery` | Shows current permit and vehicle inventory |
+| `LpmDailyUsage` | `LpmDailyUsageQuery` | Shows how many reads and hits each patroller recorded per day |
+| `LpmImage` | `LpmImageReportQuery` | Provides license plate images captured during reads and hits |
+| `LpmLoginRecorderPerPatroller` | `LpmLoginRecorderPerPatrollerQuery` | Shows when patrollers logged in and out |
+| `LpmReadsHitsStatsPerDay` | `LpmReadsHitsStatsPerDayQuery` | Shows daily totals of license plate reads and permit matches |
+| `LprHit` | `HitQuery` | Shows when license plates matched a hotlist or permit |
+| `LprHitById` | `HitByIdQuery` | Looks up details of a specific hotlist or permit match |
+| `LprRead` | `ReadQuery` | Shows all license plates captured by LPR cameras |
+| `LprReadById` | `ReadByIdQuery` | Looks up details of a specific license plate capture |
+| `ParkingSession` | `ParkingSessionQuery` | Shows vehicle entry and exit times in parking zones |
+| `ParkingSessionById` | `ParkingSessionByIdQuery` | Looks up a specific parking session with entry/exit details |
+| `ParkingZoneActivity` | `ParkingZoneActivityQuery` | Shows vehicles entering and leaving parking zones |
+| `ParkingZoneOccupancy` | `ParkingOccupancyQuery` | Shows how many vehicles were in each zone over time |
+| `PatrollerPositions` | `PatrollerPositionQuery` | Shows GPS locations of mobile patrollers |
+
+#### Intrusion activity
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `IntrusionAreaActivity` | `IntrusionAreaActivityQuery` | Shows area armed/disarmed state and alarm triggers |
+| `IntrusionUnitActivity` | `IntrusionUnitQuery` | Shows unit status changes and communication errors |
+
+#### Activity trails
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `ActivityTrailsReport` | `ActivityTrailsQuery` | Shows who performed actions in Config Tool (logins, entity modifications) |
+
+#### Audit trails
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `AuditTrailsReport` | `AuditTrailQuery` | Shows who created, modified, or deleted entities with before/after values |
+
+#### Alarms
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `AlarmActivity` | `AlarmActivityQuery` | Shows when alarms triggered, who acknowledged them, and investigation notes |
+
+#### Incidents
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `Incident` | `IncidentSdkQuery` | Shows incident reports with titles, categories, and notes |
+
+#### Visitors
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `Visitor` | `VisitorQuery` | Searches for visitors |
+
+#### Time attendance
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `TimeAttendanceActivity` | `TimeAttendanceQuery` | Shows cardholder clock-ins and clock-outs |
+
+#### Unused entities
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `UnusedCardholders` | `UnusedCardholderQuery` | Reports on inactive or unreferenced cardholders |
+| `UnusedCredentials` | `UnusedCredentialQuery` | Reports on unassigned or unused credentials |
+
+#### Health monitoring
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `HealthEvents` | `HealthEventQuery` | Shows system warnings and errors from roles and servers |
+| `HealthStatistics` | `HealthStatisticsQuery` | Shows CPU, memory, and disk usage across roles |
+
+#### Hardware
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `HardwareInventoryReport` | `HardwareInventoryQuery` | Lists connected hardware with model numbers and firmware versions |
+
+#### Assets
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `AssetAreaPresence` | `AssetAreaPresenceQuery` | Shows which assets are currently in each area |
+| `AssetEvent` | `AssetEventQuery` | Shows asset movement and detection events |
+
+#### Records
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `RecordFusion` | `RecordFusionQuery` | Searches for records across multiple sources |
+| `RecordFusionExtendedField` | `RecordExtendedFieldQuery` | Shows custom field data for records |
+| `RecordFusionTextSearch` | `RecordFusionTextQuery` | Searches record content using keywords |
+| `RecordsById` | `RecordFusionRecordByIdQuery` | Looks up a specific record by its identifier |
+
+#### Custom
+
+| ReportType | Query Class | Description |
+|-----------|-------------|-------------|
+| `Custom` | `CustomQuery` | Executes a custom server-defined query |
+| `ExecuteSavedTask` | `ExecuteSavedTaskReportQuery` | Runs a saved report task configured in Config Tool (requires feature flag) |
+
+> [!NOTE]
+> Some query types require specific feature flags or licenses. If a query type is not available, `CreateReportQuery` throws a `SdkException` with `SdkError.InvalidOperation`.
+
+### Entity configuration queries
+
+Entity configuration queries locate entities in the Directory and load them into the engine's local cache. All entity configuration queries inherit from `EntityConfigurationQuery` and share common behavior and filter properties.
+
+Returns a DataTable with a single "Guid" column containing entity identifiers. The query also loads those entities into the engine cache.
+
+When you execute any entity configuration query, the SDK:
 1. Searches the Directory based on your filters (entity type, name, custom fields, etc.)
 2. Returns matching entity GUIDs in the query results
 3. Loads the matching entities into the engine's local cache, so subsequent `engine.GetEntity(guid)` calls do not contact the Directory
@@ -53,15 +232,6 @@ foreach (DataRow row in results.Data.Rows)
 - Bulk entity operations (iterate through cameras, cardholders, doors, etc.)
 - Pre-loading entities before working with them
 
-**Available query types:**
-- `EntityConfigurationQuery` (general purpose)
-- `CardholderConfigurationQuery`
-- `CredentialConfigurationQuery`
-- `UserConfigurationQuery`
-- `UserGroupConfigurationQuery`
-- `AccessRuleConfigurationQuery`
-- `CustomEntityConfigurationQuery`
-
 **Result sizing:** Use `Page`, `PageSize`, and `MaximumResultCount`. See [Pagination](#pagination) for overlap handling.
 
 **Filtering:** Entity type, name, description, custom fields, logical ID, owner. No event-based time filtering.
@@ -73,9 +243,87 @@ foreach (DataRow row in results.Data.Rows)
 
 ### Activity and event queries
 
-Activity queries retrieve historical or real-time event data without loading entities into the cache.
+Activity and event queries retrieve historical timestamped event data from a specified time range. These queries do not load entities into the cache.
+
+Returns a DataTable with multiple columns including timestamps and event-specific data. Results are historical event records.
+
+**Required filter:** All activity and event queries require a `TimeRange` filter.
 
 When you execute an activity query, the SDK returns event rows with detailed columns (timestamp, event type, source, device, etc.). Results are pure event data and do **not** populate the entity cache.
+
+#### Time zone handling
+
+The `sourceTimeZone` parameter on `CreateReportQuery(ReportType, TimeZoneInfo sourceTimeZone)` controls how your `TimeRange` is interpreted. **This applies only to queries that support `TimeRange` filtering.**
+
+- `null` (default): Interpret your `TimeRange` as UTC. No timezone conversion is applied on the server.
+- Any `TimeZoneInfo` (for example, `TimeZoneInfo.Local`): Interpret your `TimeRange` as a wall‑clock range and query using each device's local timezone. The server converts from your source zone to each device's zone.
+
+> [!NOTE]
+> Use a non‑null `sourceTimeZone` when you want "yesterday" or similar wall‑clock ranges to align with each device's local day across timezones. With `null`, the server uses UTC directly.
+
+##### Examples: UTC vs device‑local time
+
+UTC filtering (no device conversion):
+
+```csharp
+// Uses UTC directly: CreateReportQuery(ReportType) or (ReportType, null)
+var q = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity);
+q.Doors.Add(doorGuid);
+q.TimeRange.SetTimeRange(DateTime.UtcNow.AddHours(-24), TimeSpan.FromHours(24));
+
+var results = await Task.Factory.FromAsync(q.BeginQuery, q.EndQuery, null);
+
+foreach (DataRow row in results.Data.Rows)
+{
+    // Activity timestamps are returned in UTC
+    var utc = row.Field<DateTime>(AccessControlReportQuery.TimestampColumnName);
+
+    // If the DataTable stores Kind=Unspecified, tag it as UTC before converting
+    var utcWithKind = DateTime.SpecifyKind(utc, DateTimeKind.Utc);
+    var local = TimeZoneInfo.ConvertTimeFromUtc(utcWithKind, TimeZoneInfo.Local);
+}
+```
+
+Device‑local filtering (same wall‑clock per device):
+
+```csharp
+// Provide a source zone to enable device-local querying
+var sourceZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
+var q = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity, sourceZone);
+
+q.Doors.Add(doorGuid);
+// Wall‑clock range based on sourceZone; server converts per device timezone
+q.TimeRange.SetTimeRange(DateTime.Today.AddDays(-1), TimeSpan.FromDays(1));
+
+var results = await Task.Factory.FromAsync(q.BeginQuery, q.EndQuery, null);
+
+foreach (DataRow row in results.Data.Rows)
+{
+    // Results are still UTC; convert for display as needed
+    var utc = DateTime.SpecifyKind(
+        row.Field<DateTime>(AccessControlReportQuery.TimestampColumnName),
+        DateTimeKind.Utc);
+    var local = TimeZoneInfo.ConvertTimeFromUtc(utc, TimeZoneInfo.Local);
+}
+```
+
+> [!IMPORTANT]
+> Result timestamps are provided in UTC. Queries that include additional local columns (for example, `ZoneActivityQuery` with `TimeStampUtc`/`TimeStampLocal`) will state so explicitly in their result schema.
+
+##### Why `ConvertTimeFromUtc(...)` and not `ToLocalTime()`?
+
+- Explicit zone: `TimeZoneInfo.ConvertTimeFromUtc(utc, TimeZoneInfo.Local)` lets you choose any target zone; `DateTime.ToLocalTime()` always uses the machine's local zone.
+- `DateTime.Kind` semantics: `ToLocalTime()` depends on `DateTime.Kind`. If `Kind` is `Unspecified` (common when reading from `DataTable`), it assumes the value is already local and does not perform the expected UTC→local conversion. With `ConvertTimeFromUtc`, first tag the value as UTC using `DateTime.SpecifyKind(value, DateTimeKind.Utc)`, then convert deterministically.
+- Validation: `ConvertTimeFromUtc` enforces that the input represents UTC, which helps catch incorrect or untagged values during development.
+
+##### Queries that ignore `sourceTimeZone`
+
+These query types do not use the `sourceTimeZone` parameter because they either don't have `TimeRange` filters or use different time handling:
+
+- Entity configuration queries: `EntityConfiguration`, `CardholderConfiguration`, `CredentialConfiguration`, `UserReport`, `UserGroupReport`, `AccessRuleConfiguration`, `CustomEntityConfiguration`
+- Special queries: `AlarmActivity`, `Visitor`, `Incident`, `AuditTrailsReport`, `ActivityTrailsReport`, `LprReadById`, `LprHitById`, `ParkingSessionById`, `ArchiverStatisticsReport`, `ArchiveTransferReport`, `TransferHistoryReport`, `TransferHistoryDetailsReport`, `RecordFusion`, `RecordFusionExtendedField`, `RecordFusionTextSearch`, `RecordsById`, `ExecuteSavedTask`
+
+For these queries, the `sourceTimeZone` parameter is ignored even if provided.
 
 **Query results:** DataTable with event-specific columns (varies by query type)  
 **No caching:** Event data only; entity objects are not loaded
@@ -215,33 +463,72 @@ var cardholderGuids = results.Data.Rows
 - Auditing and compliance reporting
 
 **Available query types:**
-- Access Control: `DoorActivityQuery`, `AreaActivityQuery`, `ZoneActivityQuery`, `CardholderActivityQuery`, `CredentialActivityQuery`, `VisitorActivityQuery`, `ElevatorActivityQuery`
-- Intrusion: `IntrusionAreaActivityQuery`, `IntrusionInputActivityQuery`
+- Access Control: `DoorActivityQuery`, `AreaActivityQuery`, `ZoneActivityQuery`, `CardholderActivityQuery`, `CredentialActivityQuery`, `VisitorActivityQuery`, `ElevatorActivityQuery`, `AccessControlUnitQuery`, `AccessControlRawEventQuery`
+- Intrusion: `IntrusionAreaActivityQuery`, `IntrusionUnitQuery`
 - Alarms: `AlarmActivityQuery`
-- Video and LPM: Various query types
+- Activity Trails: `ActivityTrailsQuery`
+- Audit Trails: `AuditTrailQuery`
+- Time Attendance: `TimeAttendanceQuery`
+- Video Events: `BookmarkEventQuery`, `MotionEventQuery`, `RecordingEventQuery`, `CameraEventQuery`, `BlockingVideoEventQuery`, `FileDeletionEventQuery`, `ArchiverEventQuery`
+- Video Transfer History: `TransferHistoryQuery`, `TransferHistoryDetailsQuery`
+- LPM (parking/ALPR): `ReadQuery`, `HitQuery`, `PatrollerPositionQuery`, `ParkingSessionQuery`, `ParkingZoneActivityQuery`, `LpmImageReportQuery`, `LpmLoginRecorderPerPatrollerQuery`
+- Health Events: `HealthEventQuery`
+- Asset Events: `AssetEventQuery`
 
 **Result sizing:** Use `MaximumResultCount` only. Server returns `TooManyResults` if data exceeds limit. See [MaximumResultCount and TooManyResults](#maximumresultcount-and-toomanyresults).
 
 **Filtering:** `TimeRange` (required), entity targets (e.g., doors, cardholders), event types, and query-specific filters. Supports hierarchy expansion via `IncludedExpansionEntities` to resolve areas and children.
 
+### Report and lookup queries
+
+Report and lookup queries retrieve non-event data such as reports, statistics, current state snapshots, ID-based record lookups, and specialized data. These queries do not load entities into the cache and typically do not require time ranges.
+
+Returns a DataTable with query-specific columns. Structure varies by query type.
+
+**Available query types:**
+- Incidents: `IncidentSdkQuery` (incident reports)
+- Visitors: `VisitorQuery` (visitor entity search without caching)
+- Unused Entities: `UnusedCardholderQuery`, `UnusedCredentialQuery` (unused entity reports)
+- Health Statistics: `HealthStatisticsQuery` (health statistics and metrics)
+- Hardware: `HardwareInventoryQuery` (hardware inventory snapshot)
+- Assets: `AssetAreaPresenceQuery` (asset location snapshot)
+- Records: `RecordFusionQuery`, `RecordExtendedFieldQuery`, `RecordFusionTextQuery`, `RecordFusionRecordByIdQuery` (record fusion queries and lookups)
+- Video Sequences and Files: `SequenceQuery`, `MotionQuery`, `VideoFileQuery`, `VideoThumbnailQuery` (sequence lookups, motion detection, file queries, thumbnails)
+- Video Administration: `CameraConfigurationQuery`, `CameraIntegrityQuery`, `ArchiverStatisticsQuery`, `ArchiveTransferQuery` (camera entities, integrity reports, archiver stats, transfer status)
+- LPM reports and lookups: `ReadByIdQuery`, `HitByIdQuery`, `ParkingSessionByIdQuery`, `LpmDailyUsageQuery`, `LpmReadsHitsStatsPerDayQuery`, `ParkingOccupancyQuery`, `InventoryQuery`
+- Custom: `CustomQuery`, `ExecuteSavedTaskReportQuery` (custom data and saved task execution)
+
+**When to use report and lookup queries:**
+- Generating summary reports or statistics
+- Looking up specific records by ID
+- Querying current system state or inventory
+- Retrieving video sequences or files
+- Searching visitor records
+- Finding unused entities
+- Executing custom or saved queries
+
+**Result sizing:** Use `MaximumResultCount` where supported. Query-specific properties control result limits and pagination behavior.
+
 ### Key differences
 
-| Aspect | Entity Search Queries | Activity/Event Queries |
-|--------|----------------------|------------------------|
-| **Purpose** | Search for entities | Retrieve event history |
-| **Returns** | Entity GUIDs (single column) | Event rows (multi-column) |
-| **Caching** | Loads entities into SDK cache | No caching |
-| **After query** | Call `engine.GetEntity()` to access cached entities | Process event rows directly |
-| **Pagination** | `Page` and `PageSize` with overlap | No pagination |
-| **Result limits** | `MaximumResultCount` (also controls page size) | `MaximumResultCount` with `TooManyResults` detection |
-| **Time filtering** | Not used | `TimeRange` required |
-| **Typical workflow** | Query GUIDs → GetEntity from cache | Query events → process rows |
+| Aspect | Entity Configuration | Activity/Event Queries | Report/Lookup Queries |
+|--------|---------------------|------------------------|----------------------|
+| **Purpose** | Search for entities | Retrieve historical events | Retrieve reports, statistics, lookups |
+| **Returns** | Entity GUIDs (single column) | Timestamped event rows | Query-specific data |
+| **Caching** | Loads entities into SDK cache | No caching | No caching |
+| **After query** | Call `engine.GetEntity()` to access cached entities | Process event rows directly | Process data rows directly |
+| **Pagination** | `Page` and `PageSize` with overlap | No pagination | Varies by query |
+| **Result limits** | `MaximumResultCount` | `MaximumResultCount` with `TooManyResults` | Varies by query |
+| **Time filtering** | Not used | `TimeRange` required | Optional or not applicable |
+| **Typical workflow** | Query GUIDs → GetEntity from cache | Query events → process rows | Query data → process results |
 
 ### Choosing the right query type
 
-Use **entity search queries** when you need entity objects to work with (read properties, modify, create relationships).
+Use **entity configuration queries** when you need entity objects to work with (read properties, modify, create relationships).
 
-Use **activity queries** when you need event data (who accessed which door when, alarm history, audit trails).
+Use **activity and event queries** when you need historical timestamped event data (who accessed which door when, alarm history, video events, LPM reads).
+
+Use **report and lookup queries** when you need reports, statistics, current state snapshots, or specialized lookups (incidents, visitor records, hardware inventory, video sequences).
 
 ## Creating and Executing Queries
 
