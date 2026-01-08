@@ -496,7 +496,7 @@ if (results.Success)
 
 ### Using QueryAsync
 
-For queries with `ReportWorkflow.Report` or `ReportWorkflow.LicensePlateManagement` workflows, use `ReportManager.QueryAsync()` with modern async/await and cancellation support.
+`ReportManager.QueryAsync()` provides modern async/await and cancellation support for specific query types (see supported query types list below).
 
 #### Understanding ReportQueryAsyncResult
 
@@ -634,7 +634,7 @@ catch (SdkException ex) when (ex.Error == SdkError.InvalidOperation)
 
 **Supported query types:**
 
-Queries with `ReportWorkflow.Report`:
+**Activity and event queries:**
 - `DoorActivityQuery` (`DoorActivity`)
 - `AreaActivityQuery` (`AreaActivity`)
 - `ZoneActivityQuery` (`ZoneActivity`)
@@ -642,32 +642,40 @@ Queries with `ReportWorkflow.Report`:
 - `CredentialActivityQuery` (`CredentialActivity`)
 - `TimeAttendanceQuery` (`TimeAttendanceActivity`)
 - `IntrusionAreaActivityQuery` (`IntrusionAreaActivity`)
-- `CustomQuery` (`Custom`)
 - `AssetEventQuery` (`AssetEvent`)
 - `AssetAreaPresenceQuery` (`AssetAreaPresence`)
 - `HealthEventQuery` (`HealthEvents`)
 - `VisitorActivityQuery` (`VisitorActivity`)
 - `HealthStatisticsQuery` (`HealthStatistics`)
 - `ElevatorActivityQuery` (`ElevatorActivity`)
-- `CameraConfigurationQuery` (`CameraConfiguration`)
 - `AccessControlUnitQuery` (`AccessControlUnitActivity`)
 - `IntrusionUnitQuery` (`IntrusionUnitActivity`)
-- `UnusedCardholderQuery` (`UnusedCardholders`)
-- `UnusedCredentialQuery` (`UnusedCredentials`)
+- `AccessControlRawEventQuery` (`AccessControlRawEvent`)
+
+**Audit and activity trails:**
 - `AuditTrailQuery` (`AuditTrailsReport`)
 - `ActivityTrailsQuery` (`ActivityTrailsReport`)
+
+**Configuration and inventory:**
+- `CameraConfigurationQuery` (`CameraConfiguration`)
+- `UnusedCardholderQuery` (`UnusedCardholders`)
+- `UnusedCredentialQuery` (`UnusedCredentials`)
+- `UsedCardholderQuery` (`UsedCardholders`)
+- `UsedCredentialQuery` (`UsedCredentials`)
+- `HardwareInventoryQuery` (`HardwareInventoryReport`)
+
+**Custom and saved reports:**
+- `CustomQuery` (`Custom`)
+- `ExecuteSavedTaskReportQuery` (`ExecuteSavedTask`)
+
+**Record fusion:**
 - `RecordFusionQuery` (`RecordFusion`)
 - `ListRecordFusionProvidersQuery` (`ListRecordFusionProviders`)
 - `RecordExtendedFieldQuery` (`RecordFusionExtendedField`)
 - `RecordFusionTextQuery` (`RecordFusionTextSearch`)
 - `RecordFusionRecordByIdQuery` (`RecordsById`)
-- `HardwareInventoryQuery` (`HardwareInventoryReport`)
-- `AccessControlRawEventQuery` (`AccessControlRawEvent`)
-- `ExecuteSavedTaskReportQuery` (`ExecuteSavedTask`)
-- `UsedCardholderQuery` (`UsedCardholders`)
-- `UsedCredentialQuery` (`UsedCredentials`)
 
-Queries with `ReportWorkflow.LicensePlateManagement`:
+**LPM (parking/ALPR):**
 - `ReadQuery` (`LprRead`)
 - `HitQuery` (`LprHit`)
 - `PatrollerPositionQuery` (`PatrollerPositions`)
@@ -688,7 +696,7 @@ Queries with `ReportWorkflow.LicensePlateManagement`:
 - `Results`: List of result chunks received from the server
 
 > [!IMPORTANT]
-> `QueryAsync` only supports queries with `ReportWorkflow.Report` or `ReportWorkflow.LicensePlateManagement` workflows. Using it with other query types throws a `SdkException` with `SdkError.InvalidOperation`. For all other queries, use the `BeginQuery`/`EndQuery` pattern.
+> `QueryAsync` only supports the query types listed above. Using it with other query types throws a `SdkException` with `SdkError.InvalidOperation`. For all other queries, use the `BeginQuery`/`EndQuery` pattern.
 
 ## Filter Behavior
 
