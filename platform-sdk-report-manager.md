@@ -239,7 +239,7 @@ Set `DownloadAllRelatedData = true` to cache entities and their relationships (s
 
 ### Pagination
 
-Entity configuration queries support pagination through `Page` and `PageSize`. Activity and event queries do not support pagination - use `MaximumResultCount` and `TimeRange` instead.
+Entity configuration queries support pagination through `Page` and `PageSize`.
 
 #### Pagination pattern
 
