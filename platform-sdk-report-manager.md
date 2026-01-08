@@ -960,53 +960,155 @@ Access control and intrusion detection activity queries support entity expansion
 
 **ReportType:** `DoorActivity`
 
+#### Filters
+
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
 | `Doors` | `Collection<Guid>` | Door GUIDs, Area GUIDs (to query doors in that area), or `SystemConfiguration.SystemConfigurationGuid` (all doors) |
+
+#### Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `Timestamp` | `DateTime` | Event timestamp (UTC) |
+| `EventType` | `int` | Event type code |
+| `UnitGuid` | `Guid` | Access control unit GUID |
+| `DeviceGuid` | `Guid` | Device GUID |
+| `APGuid` | `Guid` | Access point (door) GUID |
+| `SourceGuid` | `Guid` | Source entity GUID |
+| `CredentialGuid` | `Guid` | Credential GUID |
+| `CardholderGuid` | `Guid` | Cardholder GUID |
+| `Credential2Guid` | `Guid` | Second credential GUID (for dual card readers) |
+| `AccessPointGroupGuid` | `Guid` | Access point group GUID |
+| `TimeZone` | `string` | Timezone identifier |
+| `OccurrencePeriod` | `int` | Offline period type |
+| `CustomEventMessage` | `string` | Custom event message text |
 
 ### AreaActivityQuery
 
 **ReportType:** `AreaActivity`
 
+#### Filters
+
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
 | `Areas` | `Collection<Guid>` | Area GUIDs or `SystemConfiguration.SystemConfigurationGuid` (all areas) |
+
+#### Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `Timestamp` | `DateTime` | Event timestamp (UTC) |
+| `EventType` | `int` | Event type code |
+| `UnitGuid` | `Guid` | Access control unit GUID |
+| `DeviceGuid` | `Guid` | Device GUID |
+| `APGuid` | `Guid` | Access point GUID |
+| `SourceGuid` | `Guid` | Source entity GUID |
+| `CredentialGuid` | `Guid` | Credential GUID |
+| `CardholderGuid` | `Guid` | Cardholder GUID |
+| `Credential2Guid` | `Guid` | Second credential GUID |
+| `AccessPointGroupGuid` | `Guid` | Access point group GUID |
+| `TimeZone` | `string` | Timezone identifier |
+| `OccurrencePeriod` | `int` | Offline period type |
+| `CustomEventMessage` | `string` | Custom event message text |
 
 ### CardholderActivityQuery
 
 **ReportType:** `CardholderActivity`
 
+#### Filters
+
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
 | `Cardholders` | `Collection<Guid>` | Cardholder GUIDs |
+
+#### Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `Timestamp` | `DateTime` | Event timestamp (UTC) |
+| `EventType` | `int` | Event type code |
+| `UnitGuid` | `Guid` | Access control unit GUID |
+| `DeviceGuid` | `Guid` | Device GUID |
+| `APGuid` | `Guid` | Access point GUID |
+| `SourceGuid` | `Guid` | Source entity GUID |
+| `CredentialGuid` | `Guid` | Credential GUID |
+| `CardholderGuid` | `Guid` | Cardholder GUID |
+| `Credential2Guid` | `Guid` | Second credential GUID |
+| `AccessPointGroupGuid` | `Guid` | Access point group GUID |
+| `TimeZone` | `string` | Timezone identifier |
+| `OccurrencePeriod` | `int` | Offline period type |
+| `CustomEventMessage` | `string` | Custom event message text |
 
 ### CredentialActivityQuery
 
 **ReportType:** `CredentialActivity`
 
+#### Filters
+
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
 | `Credentials` | `Collection<Guid>` | Credential GUIDs |
+
+#### Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `Timestamp` | `DateTime` | Event timestamp (UTC) |
+| `EventType` | `int` | Event type code |
+| `UnitGuid` | `Guid` | Access control unit GUID |
+| `DeviceGuid` | `Guid` | Device GUID |
+| `APGuid` | `Guid` | Access point GUID |
+| `SourceGuid` | `Guid` | Source entity GUID |
+| `CredentialGuid` | `Guid` | Credential GUID |
+| `CardholderGuid` | `Guid` | Cardholder GUID |
+| `Credential2Guid` | `Guid` | Second credential GUID |
+| `AccessPointGroupGuid` | `Guid` | Access point group GUID |
+| `TimeZone` | `string` | Timezone identifier |
+| `OccurrencePeriod` | `int` | Offline period type |
+| `CustomEventMessage` | `string` | Custom event message text |
 
 ### ElevatorActivityQuery
 
 **ReportType:** `ElevatorActivity`
 
+#### Filters
+
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
 | `Elevators` | `Collection<Guid>` | Elevator GUIDs or `SystemConfiguration.SystemConfigurationGuid` (all elevators) |
+
+#### Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `Timestamp` | `DateTime` | Event timestamp (UTC) |
+| `EventType` | `int` | Event type code |
+| `UnitGuid` | `Guid` | Access control unit GUID |
+| `DeviceGuid` | `Guid` | Device GUID |
+| `APGuid` | `Guid` | Access point GUID |
+| `SourceGuid` | `Guid` | Source entity GUID |
+| `CredentialGuid` | `Guid` | Credential GUID |
+| `CardholderGuid` | `Guid` | Cardholder GUID |
+| `Credential2Guid` | `Guid` | Second credential GUID |
+| `AccessPointGroupGuid` | `Guid` | Access point group GUID |
+| `TimeZone` | `string` | Timezone identifier |
+| `OccurrencePeriod` | `int` | Offline period type |
+| `CustomEventMessage` | `string` | Custom event message text |
 
 ### ZoneActivityQuery
 
 **ReportType:** `ZoneActivity`
 
+#### Filters
+
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
 | `Zones` | `Collection<Guid>` | Zone GUIDs or `SystemConfiguration.SystemConfigurationGuid` (all zones) |
 
-#### Additional Result Columns
+#### Result Columns
 
-In addition to the common Access Control result schema, ZoneActivityQuery includes:
+Includes the common Access Control result schema plus:
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -1021,15 +1123,59 @@ In addition to the common Access Control result schema, ZoneActivityQuery includ
 
 **ReportType:** `VisitorActivity`
 
+#### Filters
+
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
-| `Visitors` | `Collection<Guid>` | Visitor GUIDs |
+| `Visitor` | `Guid` | Visitor entity GUID |
+
+#### Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `Timestamp` | `DateTime` | Event timestamp (UTC) |
+| `EventType` | `int` | Event type code |
+| `UnitGuid` | `Guid` | Access control unit GUID |
+| `DeviceGuid` | `Guid` | Device GUID |
+| `APGuid` | `Guid` | Access point GUID |
+| `SourceGuid` | `Guid` | Source entity GUID |
+| `CredentialGuid` | `Guid` | Credential GUID |
+| `CardholderGuid` | `Guid` | Cardholder GUID |
+| `Credential2Guid` | `Guid` | Second credential GUID |
+| `AccessPointGroupGuid` | `Guid` | Access point group GUID |
+| `TimeZone` | `string` | Timezone identifier |
+| `OccurrencePeriod` | `int` | Offline period type |
+| `CustomEventMessage` | `string` | Custom event message text |
 
 ### AccessControlUnitQuery
 
 **ReportType:** `AccessControlUnitActivity`
 
-Query events from access control units.
+Query events from access control units such as unit connected/disconnected and hardware tamper events.
+
+#### Filters
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `Units` | `Collection<Guid>` | Access control unit GUIDs |
+
+#### Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `Timestamp` | `DateTime` | Event timestamp (UTC) |
+| `EventType` | `int` | Event type code |
+| `UnitGuid` | `Guid` | Access control unit GUID |
+| `DeviceGuid` | `Guid` | Device GUID |
+| `APGuid` | `Guid` | Access point GUID |
+| `SourceGuid` | `Guid` | Source entity GUID |
+| `CredentialGuid` | `Guid` | Credential GUID |
+| `CardholderGuid` | `Guid` | Cardholder GUID |
+| `Credential2Guid` | `Guid` | Second credential GUID |
+| `AccessPointGroupGuid` | `Guid` | Access point group GUID |
+| `TimeZone` | `string` | Timezone identifier |
+| `OccurrencePeriod` | `int` | Offline period type |
+| `CustomEventMessage` | `string` | Custom event message text |
 
 ### IntrusionAreaActivityQuery
 
