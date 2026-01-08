@@ -197,8 +197,6 @@ When you execute any entity configuration query, the SDK:
 > [!IMPORTANT]
 > After the query completes, calling `engine.GetEntity()` or `engine.GetEntities()` returns the cached entities without additional Directory queries. This makes entity search queries ideal for bulk operations where you need to work with entity objects.
 
-**Query results:** DataTable with a single "Guid" column
-**Cached data:** `engine.GetEntities(EntityType)` returns only entities currently in the local cache without issuing Directory queries. `engine.GetEntity(guid)` queries the Directory if the entity is not cached and then caches it. Use `engine.GetEntity(guid, query: false)` to check the cache only without triggering a Directory request.
 
 > [!NOTE]
 > `engine.GetEntities(type)` enumerates only entities already cached locally. `engine.GetEntity(guid)` returns a cache hit after an `EntityConfigurationQuery` prefetch; on a cache miss it queries the Directory and then caches that entity.
@@ -358,8 +356,6 @@ These query types do not support the `sourceTimeZone` parameter because they eit
 
 For these queries, the `sourceTimeZone` parameter is ignored even if provided.
 
-**Query results:** DataTable with event-specific columns (varies by query type)  
-**No caching:** Event data only; entity objects are not loaded
 
 ```csharp
 var query = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity);
