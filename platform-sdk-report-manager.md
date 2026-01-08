@@ -27,158 +27,80 @@ The `sourceTimeZone` overload applies only to time‑range queries. Use `null` t
 
 Each `ReportType` enum value creates a specific query class. Cast the returned `ReportQuery` to the appropriate type to access query-specific properties and filters.
 
-#### Entity configuration
+#### Unified mapping (grouped by Category)
 
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `AccessRuleConfiguration` | `AccessRuleConfigurationQuery` | Searches for access rules |
-| `CardholderConfiguration` | `CardholderConfigurationQuery` | Searches for cardholders |
-| `CredentialConfiguration` | `CredentialConfigurationQuery` | Searches for credentials |
-| `CustomEntityConfiguration` | `CustomEntityConfigurationQuery` | Searches for custom entities |
-| `EntityConfiguration` | `EntityConfigurationQuery` | Searches for entities |
-| `UserGroupReport` | `UserGroupConfigurationQuery` | Searches for user groups (requires feature flag) |
-| `UserReport` | `UserConfigurationQuery` | Searches for users (requires feature flag) |
+Categories: Entity configuration, Access control activity, Video, LPM (parking/ALPR), Intrusion activity, Activity trails, Audit trails, Alarms, Incidents, Visitors, Time attendance, Unused entities, Health monitoring, Hardware, Assets, Records, Custom.
 
-#### Access control activity
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `AccessControlRawEvent` | `AccessControlRawEventQuery` | Shows low-level events from access control hardware |
-| `AccessControlUnitActivity` | `AccessControlUnitQuery` | Shows unit status changes (online, offline, errors) |
-| `AreaActivity` | `AreaActivityQuery` | Shows entries and exits for areas |
-| `CardholderActivity` | `CardholderActivityQuery` | Shows where and when cardholders accessed doors, elevators, and zones |
-| `CredentialActivity` | `CredentialActivityQuery` | Shows where and when credentials were used |
-| `DoorActivity` | `DoorActivityQuery` | Shows access attempts (granted, denied, forced open, held open) |
-| `ElevatorActivity` | `ElevatorActivityQuery` | Shows elevator access attempts and floor requests |
-| `VisitorActivity` | `VisitorActivityQuery` | Shows visitor access attempts and check-ins |
-| `ZoneActivity` | `ZoneActivityQuery` | Shows zone state changes (armed, disarmed, violations) |
-
-#### Video
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `ArchiveTransferReport` | `ArchiveTransferQuery` | Shows which transfers are scheduled, running, or completed |
-| `ArchiverEvent` | `ArchiverEventQuery` | Shows archiver status changes and errors |
-| `ArchiverStatisticsReport` | `ArchiverStatisticsQuery` | Shows storage usage, recording rates, and archiver performance |
-| `BlockingVideoEvent` | `BlockingVideoEventQuery` | Shows when cameras were blocked based on user security level |
-| `Bookmark` | `BookmarkEventQuery` | Shows user-created bookmarks with descriptions and timestamps |
-| `CameraConfiguration` | `CameraConfigurationQuery` | Searches for cameras |
-| `CameraEvent` | `CameraEventQuery` | Shows camera status changes (online, offline, motion detected) |
-| `CameraIntegrity` | `CameraIntegrityQuery` | Shows video tampering detection results |
-| `FileDeletionEvent` | `FileDeletionEventQuery` | Shows when video files were deleted |
-| `MotionEvent` | `MotionEventQuery` | Shows when motion was detected |
-| `RecordingEvent` | `RecordingEventQuery` | Shows when recording started or stopped |
-| `Thumbnail` | `VideoThumbnailQuery` | Provides snapshot images at specific times |
-| `TransferHistoryDetailsReport` | `TransferHistoryDetailsQuery` | Shows individual file transfers with success or failure details |
-| `TransferHistoryReport` | `TransferHistoryQuery` | Shows transfer job attempts and completion status |
-| `VideoFile` | `VideoFileQuery` | Lists recorded files with size and duration |
-| `VideoMotion` | `VideoMotionQuery` | Lists time ranges with detected motion |
-| `VideoSequence` | `SequenceQuery` | Lists available recording time ranges |
-
-#### LPM (parking/ALPR)
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `Inventory` | `InventoryQuery` | Shows current permit and vehicle inventory |
-| `LpmDailyUsage` | `LpmDailyUsageQuery` | Shows how many reads and hits each patroller recorded per day |
-| `LpmImage` | `LpmImageReportQuery` | Provides license plate images captured during reads and hits |
-| `LpmLoginRecorderPerPatroller` | `LpmLoginRecorderPerPatrollerQuery` | Shows when patrollers logged in and out |
-| `LpmReadsHitsStatsPerDay` | `LpmReadsHitsStatsPerDayQuery` | Shows daily totals of license plate reads and permit matches |
-| `LprHit` | `HitQuery` | Shows when license plates matched a hotlist or permit |
-| `LprHitById` | `HitByIdQuery` | Looks up details of a specific hotlist or permit match |
-| `LprRead` | `ReadQuery` | Shows all license plates captured by LPR cameras |
-| `LprReadById` | `ReadByIdQuery` | Looks up details of a specific license plate capture |
-| `ParkingSession` | `ParkingSessionQuery` | Shows vehicle entry and exit times in parking zones |
-| `ParkingSessionById` | `ParkingSessionByIdQuery` | Looks up a specific parking session with entry/exit details |
-| `ParkingZoneActivity` | `ParkingZoneActivityQuery` | Shows vehicles entering and leaving parking zones |
-| `ParkingZoneOccupancy` | `ParkingOccupancyQuery` | Shows how many vehicles were in each zone over time |
-| `PatrollerPositions` | `PatrollerPositionQuery` | Shows GPS locations of mobile patrollers |
-
-#### Intrusion activity
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `IntrusionAreaActivity` | `IntrusionAreaActivityQuery` | Shows area armed/disarmed state and alarm triggers |
-| `IntrusionUnitActivity` | `IntrusionUnitQuery` | Shows unit status changes and communication errors |
-
-#### Activity trails
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `ActivityTrailsReport` | `ActivityTrailsQuery` | Shows who performed actions in Config Tool (logins, entity modifications) |
-
-#### Audit trails
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `AuditTrailsReport` | `AuditTrailQuery` | Shows who created, modified, or deleted entities with before/after values |
-
-#### Alarms
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `AlarmActivity` | `AlarmActivityQuery` | Shows when alarms triggered, who acknowledged them, and investigation notes |
-
-#### Incidents
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `Incident` | `IncidentSdkQuery` | Shows incident reports with titles, categories, and notes |
-
-#### Visitors
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `Visitor` | `VisitorQuery` | Searches for visitors |
-
-#### Time attendance
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `TimeAttendanceActivity` | `TimeAttendanceQuery` | Shows cardholder clock-ins and clock-outs |
-
-#### Unused entities
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `UnusedCardholders` | `UnusedCardholderQuery` | Reports on inactive or unreferenced cardholders |
-| `UnusedCredentials` | `UnusedCredentialQuery` | Reports on unassigned or unused credentials |
-
-#### Health monitoring
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `HealthEvents` | `HealthEventQuery` | Shows system warnings and errors from roles and servers |
-| `HealthStatistics` | `HealthStatisticsQuery` | Shows CPU, memory, and disk usage across roles |
-
-#### Hardware
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `HardwareInventoryReport` | `HardwareInventoryQuery` | Lists connected hardware with model numbers and firmware versions |
-
-#### Assets
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `AssetAreaPresence` | `AssetAreaPresenceQuery` | Shows which assets are currently in each area |
-| `AssetEvent` | `AssetEventQuery` | Shows asset movement and detection events |
-
-#### Records
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `RecordFusion` | `RecordFusionQuery` | Searches for records across multiple sources |
-| `RecordFusionExtendedField` | `RecordExtendedFieldQuery` | Shows custom field data for records |
-| `RecordFusionTextSearch` | `RecordFusionTextQuery` | Searches record content using keywords |
-| `RecordsById` | `RecordFusionRecordByIdQuery` | Looks up a specific record by its identifier |
-
-#### Custom
-
-| ReportType | Query Class | Description |
-|-----------|-------------|-------------|
-| `Custom` | `CustomQuery` | Executes a custom server-defined query |
-| `ExecuteSavedTask` | `ExecuteSavedTaskReportQuery` | Runs a saved report task configured in Config Tool (requires feature flag) |
+| Category | ReportType | Query Class | Description |
+|----------|------------|-------------|-------------|
+| Entity configuration | `AccessRuleConfiguration` | `AccessRuleConfigurationQuery` | Searches for access rules |
+| Entity configuration | `CardholderConfiguration` | `CardholderConfigurationQuery` | Searches for cardholders |
+| Entity configuration | `CredentialConfiguration` | `CredentialConfigurationQuery` | Searches for credentials |
+| Entity configuration | `CustomEntityConfiguration` | `CustomEntityConfigurationQuery` | Searches for custom entities |
+| Entity configuration | `EntityConfiguration` | `EntityConfigurationQuery` | Searches for entities |
+| Entity configuration | `UserGroupReport` | `UserGroupConfigurationQuery` | Searches for user groups (requires feature flag) |
+| Entity configuration | `UserReport` | `UserConfigurationQuery` | Searches for users (requires feature flag) |
+| Access control activity | `AccessControlRawEvent` | `AccessControlRawEventQuery` | Shows low-level events from access control hardware |
+| Access control activity | `AccessControlUnitActivity` | `AccessControlUnitQuery` | Shows unit status changes (online, offline, errors) |
+| Access control activity | `AreaActivity` | `AreaActivityQuery` | Shows entries and exits for areas |
+| Access control activity | `CardholderActivity` | `CardholderActivityQuery` | Shows where and when cardholders accessed doors, elevators, and zones |
+| Access control activity | `CredentialActivity` | `CredentialActivityQuery` | Shows where and when credentials were used |
+| Access control activity | `DoorActivity` | `DoorActivityQuery` | Shows access attempts (granted, denied, forced open, held open) |
+| Access control activity | `ElevatorActivity` | `ElevatorActivityQuery` | Shows elevator access attempts and floor requests |
+| Access control activity | `VisitorActivity` | `VisitorActivityQuery` | Shows visitor access attempts and check-ins |
+| Access control activity | `ZoneActivity` | `ZoneActivityQuery` | Shows zone state changes (armed, disarmed, violations) |
+| Video | `ArchiveTransferReport` | `ArchiveTransferQuery` | Shows which transfers are scheduled, running, or completed |
+| Video | `ArchiverEvent` | `ArchiverEventQuery` | Shows archiver status changes and errors |
+| Video | `ArchiverStatisticsReport` | `ArchiverStatisticsQuery` | Shows storage usage, recording rates, and archiver performance |
+| Video | `BlockingVideoEvent` | `BlockingVideoEventQuery` | Shows when cameras were blocked based on user security level |
+| Video | `Bookmark` | `BookmarkEventQuery` | Shows user-created bookmarks with descriptions and timestamps |
+| Video | `CameraConfiguration` | `CameraConfigurationQuery` | Searches for cameras |
+| Video | `CameraEvent` | `CameraEventQuery` | Shows camera status changes (online, offline, motion detected) |
+| Video | `CameraIntegrity` | `CameraIntegrityQuery` | Shows video tampering detection results |
+| Video | `FileDeletionEvent` | `FileDeletionEventQuery` | Shows when video files were deleted |
+| Video | `MotionEvent` | `MotionEventQuery` | Shows when motion was detected |
+| Video | `RecordingEvent` | `RecordingEventQuery` | Shows when recording started or stopped |
+| Video | `Thumbnail` | `VideoThumbnailQuery` | Provides snapshot images at specific times |
+| Video | `TransferHistoryDetailsReport` | `TransferHistoryDetailsQuery` | Shows individual file transfers with success or failure details |
+| Video | `TransferHistoryReport` | `TransferHistoryQuery` | Shows transfer job attempts and completion status |
+| Video | `VideoFile` | `VideoFileQuery` | Lists recorded files with size and duration |
+| Video | `VideoMotion` | `VideoMotionQuery` | Lists time ranges with detected motion |
+| Video | `VideoSequence` | `SequenceQuery` | Lists available recording time ranges |
+| LPM (parking/ALPR) | `Inventory` | `InventoryQuery` | Shows current permit and vehicle inventory |
+| LPM (parking/ALPR) | `LpmDailyUsage` | `LpmDailyUsageQuery` | Shows how many reads and hits each patroller recorded per day |
+| LPM (parking/ALPR) | `LpmImage` | `LpmImageReportQuery` | Provides license plate images captured during reads and hits |
+| LPM (parking/ALPR) | `LpmLoginRecorderPerPatroller` | `LpmLoginRecorderPerPatrollerQuery` | Shows when patrollers logged in and out |
+| LPM (parking/ALPR) | `LpmReadsHitsStatsPerDay` | `LpmReadsHitsStatsPerDayQuery` | Shows daily totals of license plate reads and permit matches |
+| LPM (parking/ALPR) | `LprHit` | `HitQuery` | Shows when license plates matched a hotlist or permit |
+| LPM (parking/ALPR) | `LprHitById` | `HitByIdQuery` | Looks up details of a specific hotlist or permit match |
+| LPM (parking/ALPR) | `LprRead` | `ReadQuery` | Shows all license plates captured by LPR cameras |
+| LPM (parking/ALPR) | `LprReadById` | `ReadByIdQuery` | Looks up details of a specific license plate capture |
+| LPM (parking/ALPR) | `ParkingSession` | `ParkingSessionQuery` | Shows vehicle entry and exit times in parking zones |
+| LPM (parking/ALPR) | `ParkingSessionById` | `ParkingSessionByIdQuery` | Looks up a specific parking session with entry/exit details |
+| LPM (parking/ALPR) | `ParkingZoneActivity` | `ParkingZoneActivityQuery` | Shows vehicles entering and leaving parking zones |
+| LPM (parking/ALPR) | `ParkingZoneOccupancy` | `ParkingOccupancyQuery` | Shows how many vehicles were in each zone over time |
+| LPM (parking/ALPR) | `PatrollerPositions` | `PatrollerPositionQuery` | Shows GPS locations of mobile patrollers |
+| Intrusion activity | `IntrusionAreaActivity` | `IntrusionAreaActivityQuery` | Shows area armed/disarmed state and alarm triggers |
+| Intrusion activity | `IntrusionUnitActivity` | `IntrusionUnitQuery` | Shows unit status changes and communication errors |
+| Activity trails | `ActivityTrailsReport` | `ActivityTrailsQuery` | Shows who performed actions in Config Tool (logins, entity modifications) |
+| Audit trails | `AuditTrailsReport` | `AuditTrailQuery` | Shows who created, modified, or deleted entities with before/after values |
+| Alarms | `AlarmActivity` | `AlarmActivityQuery` | Shows when alarms triggered, who acknowledged them, and investigation notes |
+| Incidents | `Incident` | `IncidentSdkQuery` | Shows incident reports with titles, categories, and notes |
+| Visitors | `Visitor` | `VisitorQuery` | Searches for visitors |
+| Time attendance | `TimeAttendanceActivity` | `TimeAttendanceQuery` | Shows cardholder clock-ins and clock-outs |
+| Unused entities | `UnusedCardholders` | `UnusedCardholderQuery` | Reports on inactive or unreferenced cardholders |
+| Unused entities | `UnusedCredentials` | `UnusedCredentialQuery` | Reports on unassigned or unused credentials |
+| Health monitoring | `HealthEvents` | `HealthEventQuery` | Shows system warnings and errors from roles and servers |
+| Health monitoring | `HealthStatistics` | `HealthStatisticsQuery` | Shows CPU, memory, and disk usage across roles |
+| Hardware | `HardwareInventoryReport` | `HardwareInventoryQuery` | Lists connected hardware with model numbers and firmware versions |
+| Assets | `AssetAreaPresence` | `AssetAreaPresenceQuery` | Shows which assets are currently in each area |
+| Assets | `AssetEvent` | `AssetEventQuery` | Shows asset movement and detection events |
+| Records | `RecordFusion` | `RecordFusionQuery` | Searches for records across multiple sources |
+| Records | `RecordFusionExtendedField` | `RecordExtendedFieldQuery` | Shows custom field data for records |
+| Records | `RecordFusionTextSearch` | `RecordFusionTextQuery` | Searches record content using keywords |
+| Records | `RecordsById` | `RecordFusionRecordByIdQuery` | Looks up a specific record by its identifier |
+| Custom | `Custom` | `CustomQuery` | Executes a custom server-defined query |
+| Custom | `ExecuteSavedTask` | `ExecuteSavedTaskReportQuery` | Runs a saved report task configured in Config Tool (requires feature flag) |
 
 > [!NOTE]
 > Some query types require specific feature flags or licenses. If a query type is not available, `CreateReportQuery` throws a `SdkException` with `SdkError.InvalidOperation`.
