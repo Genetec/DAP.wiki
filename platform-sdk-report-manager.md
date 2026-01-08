@@ -458,69 +458,49 @@ var cardholderGuids = results.Data.Rows
 > [!NOTE]
 > When `GuidsOnly = true`, no entities are loaded into cache. The query returns only the "Guid" column with minimal Directory load. Use this for counting entities, collecting GUIDs for later queries, or reducing load when entity properties aren't needed.
 
-**When to use activity queries:**
-- Generating activity reports (door access, alarm history, intrusion events)
-- Auditing and compliance reporting
+#### Available query types
 
-**Available query types:**
-- Access Control: `DoorActivityQuery`, `AreaActivityQuery`, `ZoneActivityQuery`, `CardholderActivityQuery`, `CredentialActivityQuery`, `VisitorActivityQuery`, `ElevatorActivityQuery`, `AccessControlUnitQuery`, `AccessControlRawEventQuery`
-- Intrusion: `IntrusionAreaActivityQuery`, `IntrusionUnitQuery`
-- Alarms: `AlarmActivityQuery`
-- Activity Trails: `ActivityTrailsQuery`
-- Audit Trails: `AuditTrailQuery`
-- Time Attendance: `TimeAttendanceQuery`
-- Video Events: `BookmarkEventQuery`, `MotionEventQuery`, `RecordingEventQuery`, `CameraEventQuery`, `BlockingVideoEventQuery`, `FileDeletionEventQuery`, `ArchiverEventQuery`
-- Video Transfer History: `TransferHistoryQuery`, `TransferHistoryDetailsQuery`
-- LPM (parking/ALPR): `ReadQuery`, `HitQuery`, `PatrollerPositionQuery`, `ParkingSessionQuery`, `ParkingZoneActivityQuery`, `LpmImageReportQuery`, `LpmLoginRecorderPerPatrollerQuery`
-- Health Events: `HealthEventQuery`
-- Asset Events: `AssetEventQuery`
+| Category | Query Types |
+|----------|-------------|
+| **Access Control** | `DoorActivityQuery`, `AreaActivityQuery`, `ZoneActivityQuery`, `CardholderActivityQuery`, `CredentialActivityQuery`, `VisitorActivityQuery`, `ElevatorActivityQuery`, `AccessControlUnitQuery`, `AccessControlRawEventQuery` |
+| **Intrusion** | `IntrusionAreaActivityQuery`, `IntrusionUnitQuery` |
+| **Alarms** | `AlarmActivityQuery` |
+| **Activity Trails** | `ActivityTrailsQuery` |
+| **Audit Trails** | `AuditTrailQuery` |
+| **Time Attendance** | `TimeAttendanceQuery` |
+| **Video Events** | `BookmarkEventQuery`, `MotionEventQuery`, `RecordingEventQuery`, `CameraEventQuery`, `BlockingVideoEventQuery`, `FileDeletionEventQuery`, `ArchiverEventQuery` |
+| **Video Transfer History** | `TransferHistoryQuery`, `TransferHistoryDetailsQuery` |
+| **LPM (parking/ALPR)** | `ReadQuery`, `HitQuery`, `PatrollerPositionQuery`, `ParkingSessionQuery`, `ParkingZoneActivityQuery`, `LpmImageReportQuery`, `LpmLoginRecorderPerPatrollerQuery` |
+| **Health Events** | `HealthEventQuery` |
+| **Asset Events** | `AssetEventQuery` |
 
 **Result sizing:** Use `MaximumResultCount` only. Server returns `TooManyResults` if data exceeds limit. See [MaximumResultCount and TooManyResults](#maximumresultcount-and-toomanyresults).
 
 **Filtering:** `TimeRange` (required), entity targets (e.g., doors, cardholders), event types, and query-specific filters. Supports hierarchy expansion via `IncludedExpansionEntities` to resolve areas and children.
 
-### Report and lookup queries
+### Other report queries
 
-Report and lookup queries retrieve non-event data such as reports, statistics, current state snapshots, ID-based record lookups, and specialized data. These queries do not load entities into the cache and typically do not require time ranges.
+Other report queries retrieve specialized data including incidents, statistics, record lookups, video sequences, and inventory. These queries do not load entities into the cache.
 
 Returns a DataTable with query-specific columns. Structure varies by query type.
 
-**Available query types:**
-- Incidents: `IncidentSdkQuery` (incident reports)
-- Visitors: `VisitorQuery` (visitor entity search without caching)
-- Unused Entities: `UnusedCardholderQuery`, `UnusedCredentialQuery` (unused entity reports)
-- Health Statistics: `HealthStatisticsQuery` (health statistics and metrics)
-- Hardware: `HardwareInventoryQuery` (hardware inventory snapshot)
-- Assets: `AssetAreaPresenceQuery` (asset location snapshot)
-- Records: `RecordFusionQuery`, `RecordExtendedFieldQuery`, `RecordFusionTextQuery`, `RecordFusionRecordByIdQuery` (record fusion queries and lookups)
-- Video Sequences and Files: `SequenceQuery`, `MotionQuery`, `VideoFileQuery`, `VideoThumbnailQuery` (sequence lookups, motion detection, file queries, thumbnails)
-- Video Administration: `CameraConfigurationQuery`, `CameraIntegrityQuery`, `ArchiverStatisticsQuery`, `ArchiveTransferQuery` (camera entities, integrity reports, archiver stats, transfer status)
-- LPM reports and lookups: `ReadByIdQuery`, `HitByIdQuery`, `ParkingSessionByIdQuery`, `LpmDailyUsageQuery`, `LpmReadsHitsStatsPerDayQuery`, `ParkingOccupancyQuery`, `InventoryQuery`
-- Custom: `CustomQuery`, `ExecuteSavedTaskReportQuery` (custom data and saved task execution)
+#### Available query types
 
-**When to use report and lookup queries:**
-- Generating summary reports or statistics
-- Looking up specific records by ID
-- Querying current system state or inventory
-- Retrieving video sequences or files
-- Searching visitor records
-- Finding unused entities
-- Executing custom or saved queries
+| Category | Query Types |
+|----------|-------------|
+| **Incidents** | `IncidentSdkQuery` |
+| **Visitors** | `VisitorQuery` |
+| **Unused Entities** | `UnusedCardholderQuery`, `UnusedCredentialQuery` |
+| **Health Statistics** | `HealthStatisticsQuery` |
+| **Hardware** | `HardwareInventoryQuery` |
+| **Assets** | `AssetAreaPresenceQuery` |
+| **Records** | `RecordFusionQuery`, `RecordExtendedFieldQuery`, `RecordFusionTextQuery`, `RecordFusionRecordByIdQuery` |
+| **Video Sequences and Files** | `SequenceQuery`, `MotionQuery`, `VideoFileQuery`, `VideoThumbnailQuery` |
+| **Video Administration** | `CameraConfigurationQuery`, `CameraIntegrityQuery`, `ArchiverStatisticsQuery`, `ArchiveTransferQuery` |
+| **LPM Reports and Lookups** | `ReadByIdQuery`, `HitByIdQuery`, `ParkingSessionByIdQuery`, `LpmDailyUsageQuery`, `LpmReadsHitsStatsPerDayQuery`, `ParkingOccupancyQuery`, `InventoryQuery` |
+| **Custom** | `CustomQuery`, `ExecuteSavedTaskReportQuery` |
 
 **Result sizing:** Use `MaximumResultCount` where supported. Query-specific properties control result limits and pagination behavior.
-
-### Key differences
-
-| Aspect | Entity Configuration | Activity/Event Queries | Report/Lookup Queries |
-|--------|---------------------|------------------------|----------------------|
-| **Purpose** | Search for entities | Retrieve historical events | Retrieve reports, statistics, lookups |
-| **Returns** | Entity GUIDs (single column) | Timestamped event rows | Query-specific data |
-| **Caching** | Loads entities into SDK cache | No caching | No caching |
-| **After query** | Call `engine.GetEntity()` to access cached entities | Process event rows directly | Process data rows directly |
-| **Pagination** | `Page` and `PageSize` with overlap | No pagination | Varies by query |
-| **Result limits** | `MaximumResultCount` | `MaximumResultCount` with `TooManyResults` | Varies by query |
-| **Time filtering** | Not used | `TimeRange` required | Optional or not applicable |
-| **Typical workflow** | Query GUIDs → GetEntity from cache | Query events → process rows | Query data → process results |
 
 ## Creating and Executing Queries
 
