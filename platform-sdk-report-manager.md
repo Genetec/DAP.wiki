@@ -1,4 +1,4 @@
-﻿# About the ReportManager
+# About the ReportManager
 
 The `ReportManager` is the primary API for querying data from Security Center. Access it through the Engine:
 
@@ -1849,7 +1849,7 @@ Query license plate reads.
 | `MaximumResultCount` | `int` | Maximum results |
 | `SortOrder` | `OrderByType` | Sort order by timestamp |
 
-#### Key Result Columns
+#### Result Columns
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -1902,7 +1902,7 @@ Query license plate hits (when reads match hotlists, overtime rules, or permits)
 | `TimeRange` | `TimeRange` | Hit time range |
 | `MaximumResultCount` | `int` | Maximum results |
 
-#### Key Result Columns
+#### Result Columns
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -1939,7 +1939,7 @@ Query patroller GPS position history.
 | `MaximumResultCount` | `int` | Maximum results |
 | `SortOrder` | `OrderByType` | Sort order by timestamp |
 
-#### Key Result Columns
+#### Result Columns
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -1970,7 +1970,7 @@ Query parking zone occupancy statistics.
 | `MaximumResultCount` | `int` | Maximum results |
 | `RetrieveImagesOptions` | `RetrieveImagesOptions` | Which images to include |
 
-#### Key Result Columns
+#### Result Columns
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -2005,7 +2005,7 @@ Query parking sessions.
 | `MaximumResultCount` | `int` | Maximum results |
 | `RetrieveImagesOptions` | `RetrieveImagesOptions` | Which images to include |
 
-#### Key Result Columns
+#### Result Columns
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -2052,7 +2052,7 @@ Query a specific parking session by ID.
 | `MaximumResultCount` | `int` | Maximum results |
 | `RetrieveImagesOptions` | `RetrieveImagesOptions` | Which images to include |
 
-#### Key Result Columns
+#### Result Columns
 
 Same columns as ParkingSessionQuery.
 
@@ -2074,7 +2074,7 @@ Query parking zone entry/exit activity.
 | `MaximumResultCount` | `int` | Maximum results |
 | `RetrieveImagesOptions` | `RetrieveImagesOptions` | Which images to include |
 
-#### Key Result Columns
+#### Result Columns
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -2117,7 +2117,7 @@ Query daily usage statistics for patrollers.
 | `TimeRange` | `TimeRange` | Time range for statistics |
 | `MaximumResultCount` | `int` | Maximum results |
 
-#### Key Result Columns
+#### Result Columns
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -2148,7 +2148,7 @@ Query login records per patroller.
 | `TimeRange` | `TimeRange` | Time range for login records |
 | `MaximumResultCount` | `int` | Maximum results |
 
-#### Key Result Columns
+#### Result Columns
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -2178,7 +2178,7 @@ Query reads/hits statistics aggregated by day.
 | `TimeRange` | `TimeRange` | Time range for statistics |
 | `MaximumResultCount` | `int` | Maximum results |
 
-#### Key Result Columns
+#### Result Columns
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -2208,7 +2208,7 @@ void Add(Guid eventId, Guid entityId, EntityType entityType, DateTime utcTimesta
 |-----------------|------|-------------|
 | `RetrieveImagesOptions` | `RetrieveImagesOptions` | Which images to retrieve |
 
-#### Key Result Columns
+#### Result Columns
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -2260,7 +2260,7 @@ Query asset events.
 | `TimeRange` | `TimeRange` | Event time range |
 | `MaximumResultCount` | `int` | Maximum results |
 
-#### Key Result Columns
+#### Result Columns
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -2284,7 +2284,7 @@ Query asset area presence data.
 | `TimeRange` | `TimeRange` | Presence time range |
 | `MaximumResultCount` | `int` | Maximum results |
 
-#### Key Result Columns
+#### Result Columns
 
 | Column | Type | Description |
 |--------|------|-------------|
