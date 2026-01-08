@@ -239,16 +239,7 @@ Set `DownloadAllRelatedData = true` to cache entities and their relationships (s
 
 ### Pagination
 
-**Pagination is only available for Entity configuration queries:**
-- `EntityConfigurationQuery`
-- `CardholderConfigurationQuery`
-- `CredentialConfigurationQuery`
-- `UserConfigurationQuery`
-- `UserGroupConfigurationQuery`
-- `AccessRuleConfigurationQuery`
-- `CustomEntityConfigurationQuery`
-
-**Activity/Event queries do NOT support pagination.** For these queries, use `MaximumResultCount` and `TimeRange` to limit results.
+Entity configuration queries support pagination through `Page` and `PageSize`. Activity and event queries do not support pagination - use `MaximumResultCount` and `TimeRange` instead.
 
 #### Pagination pattern
 
