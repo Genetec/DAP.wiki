@@ -78,7 +78,7 @@ Each `ReportType` enum value creates a specific query class. Cast the returned `
 | Parking/ALPR | `PatrollerPositions` | `PatrollerPositionQuery` | Shows GPS locations of mobile patrollers |
 | Intrusion | `IntrusionAreaActivity` | `IntrusionAreaActivityQuery` | Shows area armed/disarmed state and alarm triggers |
 | Intrusion | `IntrusionUnitActivity` | `IntrusionUnitQuery` | Shows unit status changes and communication errors |
-| Trails | `ActivityTrailsReport` | `ActivityTrailsQuery` | Shows who performed actions in Config Tool (logins, entity modifications) |
+| Activity Trails | `ActivityTrailsReport` | `ActivityTrailsQuery` | Shows who performed actions in Config Tool (logins, entity modifications) |
 | Audit trails | `AuditTrailsReport` | `AuditTrailQuery` | Shows who created, modified, or deleted entities with before/after values |
 | Alarms | `AlarmActivity` | `AlarmActivityQuery` | Shows when alarms triggered, who acknowledged them, and investigation notes |
 | Incidents | `Incident` | `IncidentSdkQuery` | Shows incident reports with titles, categories, and notes |
