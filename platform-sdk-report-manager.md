@@ -237,6 +237,60 @@ Set `DownloadAllRelatedData = true` to cache entities and their relationships (s
 > [!NOTE]
 > For details on cache behavior and management, see [About the entity cache](platform-sdk-entity-cache). For query examples and filter options, see [Searching and Querying Entities](platform-sdk-entities#searching-and-querying-entities).
 
+### Pagination
+
+**Pagination is only available for Entity configuration queries:**
+- `EntityConfigurationQuery`
+- `CardholderConfigurationQuery`
+- `CredentialConfigurationQuery`
+- `UserConfigurationQuery`
+- `UserGroupConfigurationQuery`
+- `AccessRuleConfigurationQuery`
+- `CustomEntityConfigurationQuery`
+
+**Activity/Event queries do NOT support pagination.** For these queries, use `MaximumResultCount` and `TimeRange` to limit results.
+
+#### Pagination pattern
+
+The pagination mechanism uses an **overlap pattern** to detect additional pages:
+
+1. Set `PageSize` to the number of results you want per page
+2. Set `Page` starting at 1
+3. Execute the query
+4. Check `results.Data.Rows.Count` to determine if more pages exist
+5. Increment `Page` and repeat until results are exhausted
+
+> [!IMPORTANT]
+> When more pages exist, the query may return up to `PageSize + 1` results. The boundary row can overlap with the next page.
+> - Handle potential overlap by using `Take(query.PageSize)` to limit each page, or aggregate into a `HashSet<Guid>` to deduplicate across pages
+> - When you receive `PageSize` or fewer results, you've reached the last page
+> - Use `results.Data.Rows.Count > query.PageSize` or `results.Data.Rows.Count >= query.PageSize` as your loop condition depending on whether you want to handle overlap explicitly
+
+```csharp
+var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+query.EntityTypeFilter.Add(EntityType.Cardholder);
+query.PageSize = 1000;  // Results per page
+query.Page = 1;         // Start at page 1
+
+var allGuids = new List<Guid>();
+QueryCompletedEventArgs args;
+
+do
+{
+    args = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+    
+    var pageGuids = args.Data.Rows
+                          .OfType<DataRow>()
+                          .Take(query.PageSize) // Exclude the overlapping last row when present
+                          .Select(r => (Guid)r["Guid"])
+                          .ToList();
+    allGuids.AddRange(pageGuids);
+
+    query.Page++;
+}
+while (args.Data.Rows.Count > query.PageSize);
+```
+
 ### Activity and event queries
 
 Activity and event queries retrieve historical timestamped event data from a specified time range. These queries do not load entities into the cache.
@@ -338,7 +392,7 @@ foreach (DataRow row in results.Data.Rows)
 > [!WARNING]
 > Activity query results contain entity GUIDs (for example, "CardholderGuid", "DeviceGuid"), but they do not load those entities into the engine cache.
 > - Calling `engine.GetEntity(guid)` for each row will fetch from the Directory and then cache per call. On large result sets this creates many network round-trips and hurts performance.
-> - Prefer preloading the needed entities first with an `EntityConfigurationQuery` scoped to your target set (for example, doors or cardholders). After that, `GetEntity(guid)` is a cache hit. See [Entity search queries](platform-sdk-report-manager.md#entity-search-queries).
+> - Prefer preloading the needed entities first with an `EntityConfigurationQuery` scoped to your target set (for example, doors or cardholders). After that, `GetEntity(guid)` is a cache hit. See [Entity configuration queries](#entity-configuration-queries).
 > - If you only need identifiers or event fields, read the values directly from the result rows and avoid resolving entities.
 
 #### Resolving entities from activity results
