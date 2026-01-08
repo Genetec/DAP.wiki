@@ -522,14 +522,6 @@ Returns a DataTable with query-specific columns. Structure varies by query type.
 | **Time filtering** | Not used | `TimeRange` required | Optional or not applicable |
 | **Typical workflow** | Query GUIDs → GetEntity from cache | Query events → process rows | Query data → process results |
 
-### Choosing the right query type
-
-Use **entity configuration queries** when you need entity objects to work with (read properties, modify, create relationships).
-
-Use **activity and event queries** when you need historical timestamped event data (who accessed which door when, alarm history, video events, LPM reads).
-
-Use **report and lookup queries** when you need reports, statistics, current state snapshots, or specialized lookups (incidents, visitor records, hardware inventory, video sequences).
-
 ## Creating and Executing Queries
 
 Always use the **asynchronous pattern** when executing queries:
