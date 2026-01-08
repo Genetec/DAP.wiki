@@ -1929,11 +1929,60 @@ Query a specific hit by its ID. Same result schema as HitQuery.
 
 Query patroller GPS position history.
 
+#### Filters
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `Patrollers` | `Collection<Guid>` | Patroller GUIDs to query |
+| `MapTypes` | `Collection<int>` | Map type filter |
+| `TimeRange` | `TimeRange` | Time range for positions |
+| `MaximumResultCount` | `int` | Maximum results |
+| `SortOrder` | `OrderByType` | Sort order by timestamp |
+
+#### Key Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| PatrollerPositionId | `Guid` | Position record GUID |
+| PatrollerId | `Guid` | Patroller GUID |
+| Timestamp | `DateTime` | Position time (local) |
+| TimestampUtc | `DateTime` | Position time (UTC) |
+| TimeZoneId | `string` | Timezone identifier |
+| X | `double` | GPS X coordinate |
+| Y | `double` | GPS Y coordinate |
+| Speed | `double` | Vehicle speed |
+| Heading | `double` | Vehicle heading |
+| MapType | `int` | Map type identifier |
+
 ### ParkingOccupancyQuery
 
 **ReportType:** `ParkingZoneOccupancy`
 
 Query parking zone occupancy statistics.
+
+#### Filters
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `ParkingZones` | `ICollection<Guid>` | Parking zone GUIDs to query |
+| `Granularity` | `ParkingOccupancyGranularity` | Data zoom level (Minute, Hour, Day) |
+| `TimeRange` | `TimeRange` | Time range for occupancy data |
+| `MaximumResultCount` | `int` | Maximum results |
+| `RetrieveImagesOptions` | `RetrieveImagesOptions` | Which images to include |
+
+#### Key Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| ZoneName | `string` | Parking zone name |
+| ZoneId | `Guid` | Parking zone GUID |
+| Capacity | `int` | Zone capacity |
+| Vehicles | `int` | Number of vehicles |
+| Violations | `int` | Number of violations |
+| ViolationsEnforced | `int` | Enforced violations |
+| Timestamp | `DateTime` | Measurement time (local) |
+| TimestampUtc | `DateTime` | Measurement time (UTC) |
+| TimeZoneId | `string` | Timezone identifier |
 
 ### ParkingSessionQuery
 
@@ -1941,17 +1990,110 @@ Query parking zone occupancy statistics.
 
 Query parking sessions.
 
+#### Filters
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `ParkingZones` | `Collection<Guid>` | Parking zone GUIDs |
+| `MinimumDurationOfStay` | `TimeSpan` | Minimum session duration |
+| `MaximumDurationOfStay` | `TimeSpan` | Maximum session duration |
+| `PermitIds` | `ICollection<Guid>` | Permit GUIDs |
+| `Plates` | `Collection<string>` | License plates to search |
+| `PartialMatchPlates` | `bool` | Partial vs exact matching |
+| `SessionStates` | `ICollection<SessionState>` | Session state filter |
+| `TimeRange` | `TimeRange` | Session time range |
+| `MaximumResultCount` | `int` | Maximum results |
+| `RetrieveImagesOptions` | `RetrieveImagesOptions` | Which images to include |
+
+#### Key Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| ParkingZoneId | `Guid` | Parking zone GUID |
+| ParkingZoneRuleId | `Guid` | Parking rule GUID |
+| ParkingSessionId | `Guid` | Session GUID |
+| ParkingEntryReadId | `Guid` | Entry read GUID |
+| ParkingExitReadId | `Guid` | Exit read GUID |
+| EntryPlateNumber | `string` | Entry plate |
+| EntryContextImage | `byte[]` | Entry context image |
+| EntryLPRImage | `byte[]` | Entry LPR image |
+| ExitPlateNumber | `string` | Exit plate |
+| ExitContextImage | `byte[]` | Exit context image |
+| ExitLPRImage | `byte[]` | Exit LPR image |
+| StartTimestamp | `DateTime` | Session start |
+| ViolationTimestamp | `DateTime` | Violation time |
+| CompletedTimestamp | `DateTime` | Session completion |
+| TotalDuration | `TimeSpan` | Total duration |
+| SessionState | `int` | Session state (SessionState enum) |
+| StateReason | `int` | State reason |
+| ConvenienceTimeDuration | `TimeSpan` | Convenience time |
+| ConvenienceTimeTimestamp | `DateTime` | Convenience timestamp |
+| EnforcedDuration | `TimeSpan` | Enforced duration |
+| EnforcedTimestamp | `DateTime` | Enforcement timestamp |
+| GracePeriodDuration | `TimeSpan` | Grace period |
+| GracePeriodTimestamp | `DateTime` | Grace period timestamp |
+| PaidDuration | `TimeSpan` | Paid duration |
+| PaidTimestamp | `DateTime` | Payment timestamp |
+| ViolationDuration | `TimeSpan` | Violation duration |
+| PermitId | `Guid` | Associated permit |
+
 ### ParkingSessionByIdQuery
 
 **ReportType:** `ParkingSessionById`
 
 Query a specific parking session by ID.
 
+#### Filters
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `ParkingZone` | `Guid` | Parking zone GUID |
+| `ParkingSession` | `Guid` | Session GUID to query |
+| `MaximumResultCount` | `int` | Maximum results |
+| `RetrieveImagesOptions` | `RetrieveImagesOptions` | Which images to include |
+
+#### Key Result Columns
+
+Same columns as ParkingSessionQuery.
+
 ### ParkingZoneActivityQuery
 
 **ReportType:** `ParkingZoneActivity`
 
 Query parking zone entry/exit activity.
+
+#### Filters
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `ParkingZones` | `ICollection<Guid>` | Parking zone GUIDs |
+| `Plates` | `Collection<string>` | License plates to search |
+| `PartialMatchPlates` | `bool` | Partial vs exact matching |
+| `EventsSelected` | `ICollection<EventType>` | Event types to filter |
+| `TimeRange` | `TimeRange` | Activity time range |
+| `MaximumResultCount` | `int` | Maximum results |
+| `RetrieveImagesOptions` | `RetrieveImagesOptions` | Which images to include |
+
+#### Key Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| EventId | `Guid` | Event unique identifier |
+| EventTimestamp | `DateTime` | Event time |
+| EventType | `EventType` | Event type |
+| ParkingZoneId | `Guid` | Parking zone GUID |
+| PlateRead | `string` | License plate |
+| PlateImage | `byte[]` | Plate image |
+| ContextImage | `byte[]` | Context image |
+| ReadId | `Guid` | Read GUID |
+| SessionId | `Guid` | Session GUID |
+| LprPlateState | `string` | Plate state/region |
+| ReadSourceId | `Guid` | Read source GUID |
+| ReadTimestamp | `DateTime` | Read timestamp |
+| ExpirationUtc | `DateTime` | Expiration time |
+| IsProtected | `bool` | Protected flag |
+| TimeZoneId | `string` | Timezone identifier |
+| AttributesXml | `string` | Additional attributes |
 
 ### InventoryQuery
 
@@ -1963,7 +2105,33 @@ Query LPR inventory (vehicles in zones).
 
 **ReportType:** `LpmDailyUsage`
 
-Query daily usage statistics.
+Query daily usage statistics for patrollers.
+
+#### Filters
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `PatrollerId` | `Guid` | Patroller GUID to query |
+| `RefTimeZone` | `TimeZoneInfo` | Reference timezone for day calculation (default: GMT) |
+| `RelativeTimeRange` | `bool` | Whether query uses relative time range |
+| `TimeRange` | `TimeRange` | Time range for statistics |
+| `MaximumResultCount` | `int` | Maximum results |
+
+#### Key Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| Date | `DateTime` | Date of statistics |
+| MaxShutdownTime | `double` | Maximum shutdown time |
+| MaxShutdownTimePercent | `double` | Max shutdown as percentage |
+| MaxStopTime | `double` | Maximum stop time |
+| MaxStopTimePercent | `double` | Max stop as percentage |
+| OperatingTime | `double` | Total operating time |
+| TotalShutdownTime | `double` | Total shutdown time |
+| TotalShutdownTimePercent | `double` | Total shutdown as percentage |
+| TotalStopTime | `double` | Total stop time |
+| TotalStopTimePercent | `double` | Total stop as percentage |
+| Instances | `int` | Number of instances |
 
 ### LpmLoginRecorderPerPatrollerQuery
 
@@ -1971,21 +2139,111 @@ Query daily usage statistics.
 
 Query login records per patroller.
 
+#### Filters
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `PatrollerId` | `Guid` | Patroller GUID to query |
+| `UserIds` | `HashSet<Guid>` | Filter by specific user GUIDs |
+| `TimeRange` | `TimeRange` | Time range for login records |
+| `MaximumResultCount` | `int` | Maximum results |
+
+#### Key Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| Date | `DateTime` | Login date |
+| UserId | `Guid` | User GUID |
+| LoginTimestamp | `DateTime` | Login time |
+| LogoutTimestamp | `DateTime` | Logout time |
+
 ### LpmReadsHitsStatsPerDayQuery
 
 **ReportType:** `LpmReadsHitsStatsPerDay`
 
 Query reads/hits statistics aggregated by day.
 
+#### Filters
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `SourceIds` | `ICollection<Guid>` | LPR units, Patrollers, or Devices |
+| `ExcludedSourceIds` | `ICollection<Guid>` | Sources to exclude |
+| `LprRuleIds` | `IEnumerable<Guid>` | HotlistRule, OvertimeRule, Permit, ParkingFacility GUIDs |
+| `HitTypes` | `IEnumerable<HitType>` | Hit types to include |
+| `UserIds` | `IEnumerable<Guid>` | User GUIDs |
+| `UserGroupIds` | `IEnumerable<Guid>` | User group GUIDs |
+| `RejectReason` | `string` | Rejection reason filter |
+| `RelativeTimeRange` | `bool` | Whether using relative time range |
+| `TimeRange` | `TimeRange` | Time range for statistics |
+| `MaximumResultCount` | `int` | Maximum results |
+
+#### Key Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| Date | `DateTime` | Statistics date |
+| NbHits | `int` | Total number of hits |
+| NbHitsEnforced | `int` | Enforced hits count |
+| NbHitsNotEnforced | `int` | Not enforced hits count |
+| NbHitsRejected | `int` | Rejected hits count |
+| NbReads | `int` | Total reads count |
+
 ### LpmImageReportQuery
 
 **ReportType:** `LpmImage`
 
-Query LPR images.
+Query full-size LPR images.
 
----
+#### Filters
 
-## Asset Queries
+Use the `Add` method to add specific read or hit events to query:
+
+```csharp
+void Add(Guid eventId, Guid entityId, EntityType entityType, DateTime utcTimestamp, 
+         bool isRead, bool isProtected, params Guid[] roles)
+```
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `RetrieveImagesOptions` | `RetrieveImagesOptions` | Which images to retrieve |
+
+#### Key Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| ReadId | `Guid` | Read event GUID |
+| HitId | `Guid` | Hit event GUID |
+| LprImage | `byte[]` | License plate image |
+| ContextImage | `byte[]` | Context image |
+| OverviewOrTireImage | `byte[]` | Overview or tire image |
+| LprThumbnailImage | `byte[]` | Plate thumbnail |
+| ContextThumbnailImage | `byte[]` | Context thumbnail |
+| OverviewOrTireImageThumbnailImage | `byte[]` | Overview/tire thumbnail |
+| AdditionalMediaContent | `byte[]` | Additional media data |
+| AdditionalMediaThumbnailContent | `byte[]` | Additional media thumbnails |
+
+### InventoryQuery
+
+**ReportType:** `Inventory`
+
+Query LPR inventory (vehicles in zones).
+
+> [!NOTE]
+> Inventory queries use complex filter criteria objects (`InventorySourceCriteria`, `InventoryComparisonCriteria`, `InventoryAdvancedSearchCriteria`) and support comparing two inventory snapshots to track vehicle movements.
+
+#### Filters
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `SourceCriteria` | `InventorySourceCriteria` | Source filter (mandatory) |
+| `Comparison` | `InventoryComparisonCriteria` | Comparison filter for two inventories |
+| `AdvancedSearchCriteria` | `InventoryAdvancedSearchCriteria` | Advanced search values |
+| `Locations` | `List<Guid>` | Location GUIDs |
+| `Plates` | `List<string>` | License plates to filter |
+| `PartialMatchPlates` | `bool` | Partial vs exact matching |
+| `RetrieveImagesOptions` | `RetrieveImagesOptions` | Which images to include |
+| `MaximumResultCount` | `int` | Maximum results |
 
 ### AssetEventQuery
 
@@ -1993,11 +2251,46 @@ Query LPR images.
 
 Query asset events.
 
+#### Filters
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `Assets` | `Collection<Guid>` | Asset GUIDs to query |
+| `Events` | `Collection<EventType>` | Event types to filter |
+| `TimeRange` | `TimeRange` | Event time range |
+| `MaximumResultCount` | `int` | Maximum results |
+
+#### Key Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| AssetGuid | `Guid` | Asset GUID |
+| EventType | `int` | Event type (EventType enum) |
+| EventTimestamp | `DateTime` | Event time |
+| AccessPointGroupGuidFrom | `Guid` | Source door/area GUID |
+| AccessPointGroupGuid | `Guid` | Destination door/area GUID |
+
 ### AssetAreaPresenceQuery
 
 **ReportType:** `AssetAreaPresence`
 
 Query asset area presence data.
+
+#### Filters
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `Areas` | `Collection<Guid>` | Area GUIDs to query |
+| `TimeRange` | `TimeRange` | Presence time range |
+| `MaximumResultCount` | `int` | Maximum results |
+
+#### Key Result Columns
+
+| Column | Type | Description |
+|--------|------|-------------|
+| AccessPointGroupGuid | `Guid` | Door/area GUID |
+| AssetGuid | `Guid` | Asset GUID |
+| EventTimestamp | `DateTime` | Presence event time |
 
 ---
 
