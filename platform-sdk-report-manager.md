@@ -228,11 +228,11 @@ foreach (DataRow row in results.Data.Rows)
 - Bulk entity operations (iterate through cameras, cardholders, doors, etc.)
 - Pre-loading entities before working with them
 
-**Result sizing:** Use `Page`, `PageSize`, and `MaximumResultCount`. See [Pagination](#pagination) for overlap handling.
+Entity configuration queries support pagination through the `Page` and `PageSize` properties, along with `MaximumResultCount` to limit total results. See [Pagination](#pagination) for details on handling the overlap pattern.
 
-**Filtering:** Entity type, name, description, custom fields, logical ID, owner. No event-based time filtering.
+Filter by entity type, name, description, custom fields, logical ID, or owner. Entity configuration queries do not support time-based filtering.
 
-**Cache scope:** Set `DownloadAllRelatedData = true` to cache entities and their relationships (slower query, more complete cache). Use `DownloadAllRelatedData = false` (default) to cache basic entity data only (faster query, but accessing some properties may trigger additional queries).
+Set `DownloadAllRelatedData = true` to cache entities and their relationships (slower query, more complete cache). Use `DownloadAllRelatedData = false` (default) to cache basic entity data only (faster query, but accessing some properties may trigger additional queries).
 
 > [!NOTE]
 > For details on cache behavior and management, see [About the entity cache](platform-sdk-entity-cache). For query examples and filter options, see [Searching and Querying Entities](platform-sdk-entities#searching-and-querying-entities).
@@ -242,8 +242,6 @@ foreach (DataRow row in results.Data.Rows)
 Activity and event queries retrieve historical timestamped event data from a specified time range. These queries do not load entities into the cache.
 
 Returns a DataTable with multiple columns including timestamps and event-specific data. Results are historical event records.
-
-**Required filter:** All activity and event queries require a `TimeRange` filter.
 
 When you execute an activity query, the SDK returns event rows with detailed columns (timestamp, event type, source, device, etc.). Results are pure event data and do **not** populate the entity cache.
 
@@ -464,9 +462,9 @@ var cardholderGuids = results.Data.Rows
 | **Health Events** | `HealthEventQuery` |
 | **Asset Events** | `AssetEventQuery` |
 
-**Result sizing:** Use `MaximumResultCount` only. Server returns `TooManyResults` if data exceeds limit. See [MaximumResultCount and TooManyResults](#maximumresultcount-and-toomanyresults).
+Activity and event queries use `MaximumResultCount` to limit results. The server returns a `TooManyResults` error if the data exceeds this limit. See [MaximumResultCount and TooManyResults](#maximumresultcount-and-toomanyresults) for handling incomplete result sets.
 
-**Filtering:** `TimeRange` (required), entity targets (e.g., doors, cardholders), event types, and query-specific filters. Supports hierarchy expansion via `IncludedExpansionEntities` to resolve areas and children.
+Common filters include `TimeRange` for time-based queries, entity targets (doors, cardholders), event types, and query-specific properties. Use `IncludedExpansionEntities` to filter by area membership and traverse the entity hierarchy.
 
 ## Creating and Executing Queries
 
