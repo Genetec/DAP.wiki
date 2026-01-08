@@ -589,62 +589,6 @@ query.LastName = "Smith";  // AND with AccessStatus filter above
 > [!IMPORTANT]
 > If you need OR logic across different filter properties, you must execute separate queries and combine the results yourself.
 
-## Pagination
-
-### Which Queries Support Pagination?
-
-**Pagination is only available for Entity Configuration queries:**
-- `EntityConfigurationQuery`
-- `CardholderConfigurationQuery`
-- `CredentialConfigurationQuery`
-- `UserConfigurationQuery`
-- `UserGroupConfigurationQuery`
-- `AccessRuleConfigurationQuery`
-- `CustomEntityConfigurationQuery`
-
-**Activity/Event queries do NOT support pagination.** For these queries, use `MaximumResultCount` and `TimeRange` to limit results.
-
-### Pagination Pattern
-
-The pagination mechanism uses an **overlap pattern** to detect additional pages:
-
-1. Set `PageSize` to the number of results you want per page
-2. Set `Page` starting at 1
-3. Execute the query
-4. Check `results.Data.Rows.Count` to determine if more pages exist
-5. Increment `Page` and repeat until results are exhausted
-
-> [!IMPORTANT]
-> When more pages exist, the query may return up to `PageSize + 1` results. The boundary row can overlap with the next page.
-> - Handle potential overlap by using `Take(query.PageSize)` to limit each page, or aggregate into a `HashSet<Guid>` to deduplicate across pages
-> - When you receive `PageSize` or fewer results, you've reached the last page
-> - Use `results.Data.Rows.Count > query.PageSize` or `results.Data.Rows.Count >= query.PageSize` as your loop condition depending on whether you want to handle overlap explicitly
-
-```csharp
-var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
-query.EntityTypeFilter.Add(EntityType.Cardholder);
-query.PageSize = 1000;  // Results per page
-query.Page = 1;         // Start at page 1
-
-var allGuids = new List<Guid>();
-QueryCompletedEventArgs args;
-
-do
-{
-    args = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
-
-    var pageGuids = args.Data.Rows
-                          .OfType<DataRow>()
-                          .Take(query.PageSize) // Exclude the overlapping last row when present
-                          .Select(r => (Guid)r["Guid"]) 
-                          .ToList();
-    allGuids.AddRange(pageGuids);
-
-    query.Page++;
-}
-while (args.Data.Rows.Count > query.PageSize);
-```
-
 ## MaximumResultCount and TooManyResults
 
 For non-paginated queries (activity/event queries), `MaximumResultCount` controls the maximum number of results returned. 
@@ -759,6 +703,60 @@ These queries search for entities and load them into the Engine's entity cache. 
 
 > [!NOTE]
 > All Entity Configuration queries support pagination using the `Page` and `PageSize` properties.
+
+### Pagination
+
+**Pagination is only available for Entity Configuration queries:**
+- `EntityConfigurationQuery`
+- `CardholderConfigurationQuery`
+- `CredentialConfigurationQuery`
+- `UserConfigurationQuery`
+- `UserGroupConfigurationQuery`
+- `AccessRuleConfigurationQuery`
+- `CustomEntityConfigurationQuery`
+
+**Activity/Event queries do NOT support pagination.** For these queries, use `MaximumResultCount` and `TimeRange` to limit results.
+
+#### Pagination Pattern
+
+The pagination mechanism uses an **overlap pattern** to detect additional pages:
+
+1. Set `PageSize` to the number of results you want per page
+2. Set `Page` starting at 1
+3. Execute the query
+4. Check `results.Data.Rows.Count` to determine if more pages exist
+5. Increment `Page` and repeat until results are exhausted
+
+> [!IMPORTANT]
+> When more pages exist, the query may return up to `PageSize + 1` results. The boundary row can overlap with the next page.
+> - Handle potential overlap by using `Take(query.PageSize)` to limit each page, or aggregate into a `HashSet<Guid>` to deduplicate across pages
+> - When you receive `PageSize` or fewer results, you've reached the last page
+> - Use `results.Data.Rows.Count > query.PageSize` or `results.Data.Rows.Count >= query.PageSize` as your loop condition depending on whether you want to handle overlap explicitly
+
+```csharp
+var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+query.EntityTypeFilter.Add(EntityType.Cardholder);
+query.PageSize = 1000;  // Results per page
+query.Page = 1;         // Start at page 1
+
+var allGuids = new List<Guid>();
+QueryCompletedEventArgs args;
+
+do
+{
+    args = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+
+    var pageGuids = args.Data.Rows
+                          .OfType<DataRow>()
+                          .Take(query.PageSize) // Exclude the overlapping last row when present
+                          .Select(r => (Guid)r["Guid"]) 
+                          .ToList();
+    allGuids.AddRange(pageGuids);
+
+    query.Page++;
+}
+while (args.Data.Rows.Count > query.PageSize);
+```
 
 ### Result Schema (All Configuration Queries)
 
