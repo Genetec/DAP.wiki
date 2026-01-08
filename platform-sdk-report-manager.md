@@ -29,7 +29,7 @@ Each `ReportType` enum value creates a specific query class. Cast the returned `
 
 #### Unified mapping (grouped by Category)
 
-Categories: Entity configuration, Access control activity, Video, LPM (parking/ALPR), Intrusion activity, Activity trails, Audit trails, Alarms, Incidents, Visitors, Time attendance, Unused entities, Health monitoring, Hardware, Assets, Records, Custom.
+Categories: Entity configuration, Access control activity, Video, LPM (parking/ALPR), Intrusion activity, Activity trails, Audit trails, Alarms, Incidents, Visitors, Time attendance, Unused entities, Health monitoring, Hardware, Assets, Records, Saved tasks, Custom.
 
 | Category | ReportType | Query Class | Description |
 |----------|------------|-------------|-------------|
@@ -100,7 +100,7 @@ Categories: Entity configuration, Access control activity, Video, LPM (parking/A
 | Records | `RecordFusionTextSearch` | `RecordFusionTextQuery` | Searches record content using keywords |
 | Records | `RecordsById` | `RecordFusionRecordByIdQuery` | Looks up a specific record by its identifier |
 | Custom | `Custom` | `CustomQuery` | Executes a custom server-defined query |
-| Custom | `ExecuteSavedTask` | `ExecuteSavedTaskReportQuery` | Runs a saved report task configured in Config Tool (requires feature flag) |
+| Saved tasks | `ExecuteSavedTask` | `ExecuteSavedTaskReportQuery` | Runs a saved report task configured in Config Tool (requires feature flag) |
 
 > [!NOTE]
 > Some query types require specific feature flags or licenses. If a query type is not available, `CreateReportQuery` throws a `SdkException` with `SdkError.InvalidOperation`.
