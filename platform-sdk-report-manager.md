@@ -21,7 +21,7 @@ ReportQuery CreateReportQuery(ReportType type)
 ReportQuery CreateReportQuery(ReportType type, TimeZoneInfo sourceTimeZone)
 ```
 
-The `sourceTimeZone` overload applies only to time‑range queries. Quick rule of thumb: `null` = interpret your `TimeRange` as UTC; non‑null = interpret as device‑local time. See Time zone handling for details and examples.
+The `sourceTimeZone` overload applies only to time‑range queries. Use `null` to interpret your `TimeRange` as UTC, or provide a `TimeZoneInfo` to interpret it as device‑local time. See Time zone handling for details and examples.
 
 ### ReportType to query class mapping
 
@@ -306,9 +306,9 @@ foreach (DataRow row in results.Data.Rows)
 > [!IMPORTANT]
 > Result timestamps are provided in UTC. Queries that include additional local columns (for example, `ZoneActivityQuery` with `TimeStampUtc`/`TimeStampLocal`) will state so explicitly in their result schema.
 
-##### Queries that don't support `sourceTimeZone`
+##### Queries that do not support `sourceTimeZone`
 
-These query types do not support the `sourceTimeZone` parameter because they either don't have `TimeRange` filters or use different time handling:
+These query types do not support the `sourceTimeZone` parameter because they either do not have `TimeRange` filters or use different time handling:
 
 - Entity configuration queries: `EntityConfiguration`, `CardholderConfiguration`, `CredentialConfiguration`, `UserReport`, `UserGroupReport`, `AccessRuleConfiguration`, `CustomEntityConfiguration`
 - Special queries: `AlarmActivity`, `Visitor`, `Incident`, `AuditTrailsReport`, `ActivityTrailsReport`, `LprReadById`, `LprHitById`, `ParkingSessionById`, `ArchiverStatisticsReport`, `ArchiveTransferReport`, `TransferHistoryReport`, `TransferHistoryDetailsReport`, `RecordFusion`, `RecordFusionExtendedField`, `RecordFusionTextSearch`, `RecordsById`, `ExecuteSavedTask`
@@ -345,7 +345,7 @@ foreach (DataRow row in results.Data.Rows)
 
 #### Resolving entities from activity results
 
-Activity results contain entity GUIDs but don't load entities into cache. To efficiently resolve entities from large activity result sets, use one of these patterns:
+Activity results contain entity GUIDs but do not load entities into cache. To efficiently resolve entities from large activity result sets, use one of these patterns:
 
 **Inefficient pattern (avoid):**
 
