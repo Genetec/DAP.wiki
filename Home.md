@@ -9,6 +9,8 @@ Build integrations and automations with Security Center using C#.
 
 **Plugin SDK:** [Overview](plugin-sdk-overview) • [Lifecycle](plugin-sdk-lifecycle) • [Threading](plugin-sdk-threading) • [Events](plugin-sdk-events) • [Queries](plugin-sdk-queries) • [Configuration](plugin-sdk-configuration) • [Restricted Configuration](plugin-sdk-restricted-configuration) • [State Management](plugin-sdk-state-management) • [Request Manager](plugin-sdk-request-manager) • [Database](plugin-sdk-database) • [Server Management](plugin-sdk-server-management) • [Entity Ownership](plugin-sdk-entity-ownership) • [Deploying Plugins](plugin-sdk-deployment)
 
+**Workspace SDK:** [Overview](workspace-sdk-overview) • [Modules](workspace-sdk-modules) • [Tasks & Pages](workspace-sdk-tasks-and-pages) • [Components](workspace-sdk-components) • [Services](workspace-sdk-services) • [Contextual Actions](workspace-sdk-contextual-actions) • [Options](workspace-sdk-options) • [Monitors](workspace-sdk-monitors) • [Commands](workspace-sdk-commands) • [Events](workspace-sdk-events) • [Map Extensions](workspace-sdk-map-extensions) • [Timeline Providers](workspace-sdk-timeline-providers)
+
 ## Web SDK (HTTP API)
 Access Security Center features via HTTP - any language, any platform.
 

@@ -1,0 +1,185 @@
+# Creating options extensions
+
+Options extensions add custom settings pages to Security Desk and Config Tool preferences. They allow users to configure your module's behavior through the standard options interface.
+
+## OptionsExtension base class
+
+Create an options extension by inheriting from `Genetec.Sdk.Workspace.Options.OptionsExtension`:
+
+```csharp
+public class MyOptions : OptionsExtension
+{
+    public override string Name => "MyModule";
+    public override string Title => "My Module Settings";
+    public override ImageSource Icon => _icon;
+
+    protected override void Load() { /* Load settings */ }
+    protected override void Save() { /* Save settings */ }
+}
+```
+
+### OptionsExtension API
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `Name` | string (abstract) | Extension identifier |
+| `Title` | string (abstract) | Display title |
+| `Icon` | ImageSource (abstract) | Extension icon |
+| `PageTitle` | string (virtual) | Page title (defaults to Title) |
+| `Priority` | uint (virtual) | Sort priority (default 0) |
+| `IsInitialized` | bool | Initialization status |
+| `Workspace` | Workspace | Workspace instance |
+
+### Abstract methods
+
+| Method | Description |
+|--------|-------------|
+| `Load()` | Load settings from storage |
+| `Save()` | Save settings to storage |
+
+### Virtual methods
+
+| Method | Description |
+|--------|-------------|
+| `Initialize()` | Called after Workspace is set |
+| `RestoreToDefault()` | Reset to default values |
+
+## Registering options extensions
+
+Register options extensions in your module's `Load` method:
+
+```csharp
+public override void Load()
+{
+    if (Workspace.ApplicationType == ApplicationType.SecurityDesk)
+    {
+        var options = new MyOptions();
+        options.Initialize(Workspace);
+        Workspace.Options.Register(options);
+    }
+}
+```
+
+## OptionsCollection
+
+The `Workspace.Options` collection manages registered extensions:
+
+| Method | Description |
+|--------|-------------|
+| `Register(OptionsExtension)` | Register extension |
+| `Unregister(OptionsExtension)` | Unregister extension |
+| `Contains(string)` | Check if registered by name |
+| `Load()` | Load all options |
+| `Save()` | Save all options |
+| `Validate()` | Validate modified options |
+| `this[string]` | Get extension by name |
+| `Count` | Number of extensions |
+
+## Property registration
+
+Register properties to track settings values with automatic persistence:
+
+```csharp
+protected override void Initialize()
+{
+    RegisterProperty("EnableFeature", typeof(bool), defaultValue: true);
+    RegisterProperty("RefreshInterval", typeof(int), defaultValue: 30);
+}
+```
+
+Access properties using the indexer:
+
+```csharp
+public bool EnableFeature
+{
+    get => (bool)this["EnableFeature"];
+    set => this["EnableFeature"] = value;
+}
+```
+
+Unregister properties when no longer needed:
+
+```csharp
+UnregisterDependency("OldProperty");
+```
+
+## Option pages
+
+Add visual UI pages using `OptionPage`:
+
+```csharp
+protected override void Initialize()
+{
+    var page = new OptionPage
+    {
+        Title = "General",
+        Content = new MyOptionsPageView()
+    };
+    AddOptionPage(page);
+}
+```
+
+Add pages to a specific extension:
+
+```csharp
+AddOptionPage(page, "ParentExtensionName");
+```
+
+### OptionPage properties
+
+| Property | Description |
+|----------|-------------|
+| `Title` | Page title in navigation |
+| `Content` | WPF UIElement for the page |
+
+## Loading and saving
+
+Implement `Load` to read settings from your storage mechanism:
+
+```csharp
+protected override void Load()
+{
+    // Read from file, registry, or other storage
+    this["EnableFeature"] = ReadSetting("EnableFeature", true);
+    this["RefreshInterval"] = ReadSetting("RefreshInterval", 30);
+}
+```
+
+Implement `Save` to persist settings:
+
+```csharp
+protected override void Save()
+{
+    WriteSetting("EnableFeature", this["EnableFeature"]);
+    WriteSetting("RefreshInterval", this["RefreshInterval"]);
+}
+```
+
+The framework calls `Load` when the options dialog opens and `Save` when the user confirms changes.
+
+## Restoring defaults
+
+Override `RestoreToDefault` to reset settings:
+
+```csharp
+protected override void RestoreToDefault()
+{
+    this["EnableFeature"] = true;
+    this["RefreshInterval"] = 30;
+}
+```
+
+## Data binding
+
+Bind the options page UI to extension properties. The indexer supports two-way binding when properties are registered:
+
+```xml
+<CheckBox IsChecked="{Binding [EnableFeature], Mode=TwoWay}"
+          Content="Enable feature" />
+<Slider Value="{Binding [RefreshInterval], Mode=TwoWay}"
+        Minimum="10" Maximum="120" />
+```
+
+Set the page's DataContext to the options extension instance.
+
+> For a complete example, see OptionsExtensionSample in the SDK samples.

@@ -59,11 +59,40 @@
       Handling third-party dependencies in plugins and workspace modules.
     - [Deploying Plugins](plugin-sdk-deployment)
       Registering and deploying plugins and workspace modules.
----
 
-## Macro SDK Developer Guide
-- **[Macro SDK Developer Guide](macro-sdk-developer-guide)**
-  Complete guide to creating server-side automation scripts in Security Center using C#.
+  - **Workspace SDK**
+    - **[Workspace SDK Overview](workspace-sdk-overview)**
+      Introduction to client-side UI extensions for Security Desk and Config Tool.
+    - [Creating Modules](workspace-sdk-modules)
+      Module lifecycle, registration patterns, and assembly resolution.
+    - [Tasks and Pages](workspace-sdk-tasks-and-pages)
+      Menu items, page content, and navigation.
+    - [Components](workspace-sdk-components)
+      Dashboard widgets, tiles, maps, credentials, and content builders.
+    - [Tile Extensions](workspace-sdk-tiles)
+      Custom tile widgets, views, and properties panels.
+    - [Services](workspace-sdk-services)
+      Built-in services for dialogs, maps, alarms, badges, and more.
+    - [Contextual Actions](workspace-sdk-contextual-actions)
+      Right-click context menu extensions.
+    - [Options Extensions](workspace-sdk-options)
+      Custom settings pages in application preferences.
+    - [Monitors](workspace-sdk-monitors)
+      Multi-monitor support and shared components.
+    - [Commands](workspace-sdk-commands)
+      Command execution, evaluation, and interception.
+    - [Extending Events](workspace-sdk-events)
+      Adding custom fields to Security Center events.
+    - [Map Extensions](workspace-sdk-map-extensions)
+      Custom map objects, layers, and providers.
+    - [Timeline Providers](workspace-sdk-timeline-providers)
+      Custom timeline event sources for video playback.
+
+  - **Macro SDK**
+    - **[Macro SDK Overview](macro-sdk-overview)**
+      How macros work, creating and configuring macro entities, automation, and monitoring.
+    - **[Macro SDK Developer Guide](macro-sdk-developer-guide)**
+      Developing macro code with the UserMacro class and Security Center SDK.
 
 ---
 

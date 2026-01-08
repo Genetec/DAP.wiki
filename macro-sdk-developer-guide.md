@@ -1,13 +1,36 @@
-﻿## What Are Macros?
+﻿# Macro SDK Developer Guide
 
-Macros are C# scripts that run within Security Center to automate tasks and implement custom business logic. A macro is a class that inherits from `UserMacro` and uses the Platform SDK to interact with Security Center.
+This guide covers developing macro code using the Security Center SDK. For information on creating and configuring macro entities, execution contexts, automation, and monitoring, see the [Macro SDK Overview](macro-sdk-overview.md).
+
+## About macro development
+
+Macros consist of two parts: the **macro entity** and your **C# class**.
+
+### Macro entity
+
+The macro entity is a Security Center entity stored in the Directory (like cameras, doors, or users). It contains:
+- The C# source code
+- Configuration (name, description, partitions)
+- Default execution context (parameter values)
+- Permissions and access control
+
+Macro entities can be created in:
+- **Config Tool**: Manually through the graphical interface
+- **Platform SDK**: Programmatically using `Engine.CreateEntity(EntityType.Macro)`
+
+### UserMacro class
+
+The `UserMacro` class is the C# code you write that inherits from `Genetec.Sdk.Scripting.UserMacro`. It contains:
+- The `Execute()` method with your logic
+- Parameter properties (input values)
+- SDK access for interacting with Security Center
 
 **Key characteristics:**
 - Written in C#
 - **Run server-side** on the Security Center server (not on client machines)
 - Have full access to the Platform SDK
 - Can respond to events, process entities, and automate workflows
-- Executed on-demand, by schedule, or triggered by system events
+- One macro entity can spawn multiple `UserMacro` instances (unless `SingleInstance = true`)
 
 > [!IMPORTANT]
 > Macros execute on the **Security Center server**, not on the client machine running Config Tool or Security Desk. This means:
@@ -15,6 +38,45 @@ Macros are C# scripts that run within Security Center to automate tasks and impl
 > - File paths in macros refer to the server's file system, not the client's
 > - The SDK context is pre-authenticated by the macro runtime. All SDK calls run under a Security Center service context rather than the interactive user who triggered the macro.
 > - Macros continue running even if the client disconnects
+
+## Creating macros with the Platform SDK
+
+You can create macro entities programmatically using the Platform SDK. This is useful for automated macro deployment, testing, or management scenarios.
+
+```csharp
+using Genetec.Sdk;
+using Genetec.Sdk.Entities;
+using Genetec.Sdk.Scripting.Compiler;
+using Genetec.Sdk.Scripting.Compiler.CodeBuilder;
+
+// Create a macro source code builder
+IMacroSourceCodeBuilder builder = CodeBuilderFactory.Create();
+builder.AddProperty(typeof(Guid), "CameraEntity");
+builder.AddProperty(typeof(string), "Message");
+builder.SetClassAttributeParameters(singleInstance: true);
+builder.SetExecuteMethodContent(@"
+    MacroLogger.TraceInformation($""Camera: {CameraEntity}, Message: {Message}"");
+");
+
+string macroSourceCode = builder.Build();
+
+// Create the macro entity within a transaction
+Macro macro = await engine.TransactionManager.ExecuteTransactionAsync(() =>
+{
+    var newMacro = (Macro)engine.CreateEntity("Camera Alert Macro", EntityType.Macro);
+    newMacro.SetSourceCode(macroSourceCode);
+    newMacro.Description = "Logs camera alert messages";
+    return newMacro;
+});
+
+// Execute the macro
+var parameters = macro.DefaultParameters;
+parameters["CameraEntity"].Value = someCameraGuid;
+parameters["Message"].Value = "Motion detected";
+Guid instanceId = macro.Execute(parameters);
+```
+
+For more details on working with macro entities, see [MacroSample.cs](../DAP/Samples/Platform%20SDK/MacroSample/MacroSample.cs) in the Platform SDK samples.
 
 ## UserMacro Base Class
 
@@ -1551,9 +1613,191 @@ public class ProductionMacro : UserMacro
 - Log at appropriate levels (avoid excessive Debug logging in production)
 - Server Admin logs persist and can be reviewed after macro execution
 
+## Debugging macros
+
+Debugging macros is more challenging than debugging regular applications because they run inside the Security Center server environment. Use these strategies to diagnose and troubleshoot macro issues.
+
+### Logging strategies
+
+Use extensive logging in your macro code to follow execution flow and diagnose issues.
+
+```csharp
+public override void Execute()
+{
+    MacroLogger.TraceInformation("Execute started");
+    MacroLogger.TraceDebug($"Parameter value: {MyParameter}");
+    
+    try
+    {
+        // Your logic
+        MacroLogger.TraceDebug("Reached checkpoint A");
+        
+        var entity = Sdk.GetEntity(EntityGuid);
+        if (entity == null)
+        {
+            MacroLogger.TraceWarning($"Entity not found: {EntityGuid}");
+            return;
+        }
+        
+        MacroLogger.TraceDebug($"Processing entity: {entity.Name}");
+        
+        // More logic
+        MacroLogger.TraceInformation("Operation completed successfully");
+    }
+    catch (Exception ex)
+    {
+        MacroLogger.TraceError(ex, "Execute failed");
+        throw; // Re-throw to trigger macro aborted event
+    }
+}
+```
+
+**Best practices:**
+- Log at the start of `Execute()` to confirm the macro was triggered
+- Log major decision points and branches in your logic
+- Log entity GUIDs, parameter values, and other relevant context
+- Log exceptions with full details before re-throwing
+- Remove or reduce verbose logging once the macro is stable
+
+### Console output
+
+Use `Console.WriteLine()` for quick diagnostic output during development:
+
+```csharp
+public override void Execute()
+{
+    Console.WriteLine("Macro started");
+    Console.WriteLine($"Parameter: {MyParameter}");
+    
+    // Your logic
+    
+    Console.WriteLine("Macro completed");
+}
+```
+
+Console output may appear in the server's console if running interactively, or can be captured in debug logs. This is useful for quick debugging but `MacroLogger` is preferred for production code.
+
+### Compile-time vs runtime errors
+
+**Compile-time errors** are caught when you save the macro in Config Tool:
+- Click **Check syntax** to validate code before saving
+- Syntax errors show in a dialog with line numbers and descriptions
+- Fix all compilation errors before attempting to run the macro
+
+**Runtime errors** occur during execution:
+- Check macro events (started/completed/aborted) in Security Desk
+- If a macro aborts, check the event details for exception information
+- Review Directory logs for full stack traces and error messages
+
+### Debug console
+
+Enable the debug console to capture runtime messages and traces:
+
+**For Security Desk:**
+1. Open Security Desk
+2. Go to **About > Debug Console > Enable**
+3. Restart Security Desk
+4. Navigate to `http://localhost:6020/console/` in a web browser
+
+**For server-side macros:**
+- Use **Genetec Server Admin > Logs** to access Directory logs
+- Enable trace levels for more detailed logging
+- Look for macro-related entries around the time of execution
+
+### Error handling patterns
+
+Always handle exceptions gracefully to prevent abrupt macro failures:
+
+```csharp
+public override void Execute()
+{
+    try
+    {
+        // Risky operation (network call, file access, etc.)
+        PerformExternalOperation();
+    }
+    catch (IOException ioEx)
+    {
+        MacroLogger.TraceError(ioEx, "File operation failed");
+        // Handle file-specific error
+    }
+    catch (Exception ex)
+    {
+        MacroLogger.TraceError(ex, "Unexpected error");
+        throw; // Re-throw if recovery isn't possible
+    }
+}
+```
+
+**Error handling guidelines:**
+- Catch specific exceptions first, then general exceptions
+- Log all exceptions with context before handling or re-throwing
+- Consider whether to absorb the error (return) or propagate it (throw)
+- For critical macros, implement retry logic or fallback behavior
+- Validate inputs and check for null references before use
+
+### Testing strategies
+
+**Test in isolation:**
+- If possible, test macro logic outside Security Center first
+- Use unit tests for complex algorithms or business logic
+- Validate parameter handling with edge cases (null, empty, invalid values)
+
+**Test in staging:**
+- Always run new macros in a test/staging environment first
+- Test with realistic data and conditions
+- Verify that the macro completes successfully and produces expected results
+- Check for resource leaks (memory, file handles, connections)
+
+**Test automation triggers:**
+- If using event-to-action, test both manual execution and automatic triggers
+- Verify that context parameters are passed correctly from events
+- Test edge cases (what if the triggering entity doesn't exist?)
+
+**Load testing:**
+- For macros that run frequently, test under load
+- Verify performance with multiple concurrent instances
+- Monitor server resource usage (CPU, memory) during execution
+
+### Activity trails
+
+If your macro makes changes to the system (creates entities, changes door states, triggers alarms), those actions are recorded in Security Center Audit Trails. Run an audit report to confirm the macro's effects and troubleshoot unexpected behavior.
+
+### Common issues
+
+**Macro doesn't start:**
+- Check if macro is in Draft mode (toggle off in Config Tool)
+- Verify user has "Execute macros" privilege
+- Check if macro entity is in an accessible partition
+- Review event logs for "Macro aborted" events with error details
+
+**Macro hangs or runs too long:**
+- Check for infinite loops without delays
+- Verify that blocking operations (network calls, file I/O) complete
+- Use System Status > Macros to stop the macro manually
+- Add timeouts to long-running operations
+
+**SDK operations fail:**
+- Verify entities exist before accessing them
+- Check that the macro has appropriate permissions (limited access rights may restrict certain operations)
+- Ensure entity types match expected types (cast safely)
+
+**Parameters are null or wrong:**
+- Verify default execution context is configured in Config Tool
+- Check if event-to-action or scheduled task overrides context correctly
+- Initialize properties with default values in code as a fallback
+
 ## Security Constraints
 
-Macros run server-side under the Macro Agent process.
+Macros run server-side under the Macro Agent process. Starting in Security Center 5.8, macros can run with **limited access rights** to prevent security risks. On new installations, this is enabled by default. If you upgraded from a pre-5.8 system, ensure this setting is enabled in Genetec Server Admin under Directory settings ("Run macros with limited access rights").
+
+**With limited access rights enabled:**
+- Macros run in a restricted context
+- Cannot create Admin user accounts
+- Cannot perform certain high-risk configuration changes
+- Some SDK operations may be denied or require special permissions
+
+When developing macros, be aware that certain operations may not be available if limited access rights are enabled. Test your macro in an environment that matches your production security settings.
 
 > [!WARNING]
 > For security, macros **must not**:
