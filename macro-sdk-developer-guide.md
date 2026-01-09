@@ -1,6 +1,6 @@
 ﻿# Macro SDK Developer Guide
 
-This guide covers developing macro code using the Security Center SDK. For information on creating and configuring macro entities, execution contexts, automation, and monitoring, see the [Macro SDK Overview](macro-sdk-overview.md).
+This guide covers developing macro code using the Security Center SDK. For information on creating and configuring macro entities, execution contexts, automation, and monitoring, see the [Macro SDK Overview](macro-sdk-overview).
 
 ## About macro development
 

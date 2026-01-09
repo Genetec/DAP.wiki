@@ -1,6 +1,6 @@
 # Macro SDK Overview
 
-This guide explains how macros work in Genetec Security Center, how to create and configure them, and how to monitor their execution. For developing custom macro code, see the [Macro SDK Developer Guide](macro-sdk-developer-guide.md).
+This guide explains how macros work in Genetec Security Center, how to create and configure them, and how to monitor their execution. For developing custom macro code, see the [Macro SDK Developer Guide](macro-sdk-developer-guide).
 
 ## About macros
 
@@ -17,7 +17,7 @@ Macros can be created in two ways:
 - **Config Tool**: Manually create and configure macro entities through the graphical interface
 - **Platform SDK**: Programmatically create macros using the `Engine.CreateEntity()` API
 
-For details on programmatic macro creation, see [Creating macros with the Platform SDK](macro-sdk-developer-guide.md#creating-macros-with-the-platform-sdk) in the developer guide.
+For details on programmatic macro creation, see [Creating macros with the Platform SDK](macro-sdk-developer-guide#creating-macros-with-the-platform-sdk) in the developer guide.
 
 ### Creating macros in Config Tool
 
@@ -79,7 +79,7 @@ If a macro is placed on a map, you can override its context for that map object 
 > [!IMPORTANT]
 > If no context is provided at runtime, the default context values are used. Ensure default values are set to something safe. Initialize public properties with default values in code or check for null to avoid runtime errors.
 
-For detailed information on defining parameters in code, see [Defining macro parameters](macro-sdk-developer-guide.md#defining-macro-parameters) in the developer guide.
+For detailed information on defining parameters in code, see [Defining macro parameters](macro-sdk-developer-guide#defining-macro-parameters) in the developer guide.
 
 ## Automating macros
 
@@ -173,7 +173,7 @@ If a macro goes into an infinite loop or hangs, use System Status to **Stop** th
 > [!IMPORTANT]
 > Always test macros carefully before deploying them in production to avoid runaway processes.
 
-For detailed debugging techniques and logging strategies, see [Debugging macros](macro-sdk-developer-guide.md#debugging-macros) in the developer guide.
+For detailed debugging techniques and logging strategies, see [Debugging macros](macro-sdk-developer-guide#debugging-macros) in the developer guide.
 
 ## Use cases
 
@@ -264,4 +264,4 @@ Genetec 5.13 introduced an Automation engine that can do complex event handling 
 
 ## Next steps
 
-To learn how to develop macro code, see the [Macro SDK Developer Guide](macro-sdk-developer-guide.md).
+To learn how to develop macro code, see the [Macro SDK Developer Guide](macro-sdk-developer-guide).
