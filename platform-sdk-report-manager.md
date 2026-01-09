@@ -600,7 +600,7 @@ The `CompletionResult` provides overall query status and metadata:
 | `TotalQueryResult` | `int` | Total row count across all result chunks |
 | `MessageId` | `int` | Internal message identifier for this query |
 | `QueryGuid` | `Guid` | Unique identifier for this query execution |
-| `SubResults` | `IList<SubQueryDetail>` | Per-role completion status (see [Handling partial failures](#handling-partial-failures)) |
+| `SubResults` | `List<SubReportQueryResult>` | Per-role completion status (see [Handling partial failures](#handling-partial-failures)) |
 
 #### Results list structure
 
@@ -878,11 +878,12 @@ int successfulChunks = result.Results.Count(c => c.ProgressState == ReportQueryR
 Console.WriteLine($"Received {successfulChunks} successful result chunks");
 ```
 
-**SubQueryDetail properties:**
+**SubReportQueryResult properties:**
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `SystemGuid` | `Guid` | Role entity GUID |
+| `HasReceivedResult` | `bool` | Whether any results were received from this role before completion |
 | `IsSuccessful` | `bool` | Whether this role completed successfully |
 | `Error` | `ReportError` | Error code if failed |
 | `ErrorSeverity` | `Severity` | Severity level |
@@ -896,17 +897,20 @@ The `ReportError` enum indicates why a query or sub-query failed:
 | Value | Description |
 |-------|-------------|
 | `None` | No error |
+| `Unknown` | The exact cause of the error is unknown |
 | `TimeoutExpired` | The query exceeded its timeout |
-| `TooManyResults` | Results exceeded `MaximumResultCount` |
+| `PartialResult` | Some data sources failed to return results |
 | `DispatchFailed` | No roles available to handle the query |
 | `SystemNotRunning` | The target role is not running |
-| `InsufficientPrivileges` | User lacks permissions for this query |
-| `PartialResult` | Some roles succeeded, others failed |
 | `EmptyQuery` | Query filters matched no data |
-| `Unknown` | An unexpected error occurred |
-| `ExportFailed` | Report export operation failed |
-| `MaxQueuedQueriesReached` | Server query queue is full |
+| `TooManyResults` | Results exceeded `MaximumResultCount` |
+| `InsufficientPrivileges` | User lacks permissions for this query |
 | `NotSupportedOnTargetVersion` | Role version does not support this query |
+| `ExportFailed` | Report export operation failed |
+| `IncompleteResults` | The results returned are incomplete |
+| `MissingEvents` | Some access control results might be missing |
+| `ManagedApplianceUnreachable` | Managed appliance is unreachable |
+| `MaxQueuedQueriesReached` | Maximum number of pending queries reached |
 
 #### Complete example with error handling
 
@@ -1159,10 +1163,15 @@ All queries inherit from `ReportQuery`:
 | `TimeRange` | `TimeRange` | Time-based filtering |
 | `CustomFields` | `ICollection<CustomFieldFilter>` | Custom field filters |
 | `SortOrder` | `OrderByType` | Result ordering |
-| `IncludedExpansionEntities` | `Collection<Guid>` | Area GUIDs to include (expands hierarchy) |
-| `ExcludedExpansionEntities` | `Collection<Guid>` | Area GUIDs to exclude from results |
 
 ### About entity expansion
+
+Access control activity queries inherit from `AccessControlReportQuery` and support entity expansion through these additional properties:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `IncludedExpansionEntities` | `ICollection<Guid>` | Area GUIDs to include (expands hierarchy) |
+| `ExcludedExpansionEntities` | `ICollection<Guid>` | Area GUIDs to exclude from results |
 
 Entity expansion filters query results based on area membership. When you add an Area GUID to `IncludedExpansionEntities`, the query returns results only for entities that belong to that area or its sub-areas. Use `ExcludedExpansionEntities` to exclude specific areas from the results.
 
