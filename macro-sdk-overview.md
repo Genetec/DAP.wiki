@@ -17,8 +17,6 @@ Macros can be created in two ways:
 - **Config Tool**: Manually create and configure macro entities through the graphical interface
 - **Platform SDK**: Programmatically create macros using the `Engine.CreateEntity()` API
 
-For details on programmatic macro creation, see [Creating macros with the Platform SDK](macro-sdk-developer-guide#creating-macros-with-the-platform-sdk) in the developer guide.
-
 ### Creating macros in Config Tool
 
 To create a macro in Config Tool:
