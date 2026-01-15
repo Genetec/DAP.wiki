@@ -39,45 +39,6 @@ The `UserMacro` class is the C# code you write that inherits from `Genetec.Sdk.S
 > - The SDK context is pre-authenticated by the macro runtime. All SDK calls run under a Security Center service context rather than the interactive user who triggered the macro.
 > - Macros continue running even if the client disconnects
 
-## Creating macros with the Platform SDK
-
-You can create macro entities programmatically using the Platform SDK. This is useful for automated macro deployment, testing, or management scenarios.
-
-```csharp
-using Genetec.Sdk;
-using Genetec.Sdk.Entities;
-using Genetec.Sdk.Scripting.Compiler;
-using Genetec.Sdk.Scripting.Compiler.CodeBuilder;
-
-// Create a macro source code builder
-IMacroSourceCodeBuilder builder = CodeBuilderFactory.Create();
-builder.AddProperty(typeof(Guid), "CameraEntity");
-builder.AddProperty(typeof(string), "Message");
-builder.SetClassAttributeParameters(singleInstance: true);
-builder.SetExecuteMethodContent(@"
-    MacroLogger.TraceInformation($""Camera: {CameraEntity}, Message: {Message}"");
-");
-
-string macroSourceCode = builder.Build();
-
-// Create the macro entity within a transaction
-Macro macro = await engine.TransactionManager.ExecuteTransactionAsync(() =>
-{
-    var newMacro = (Macro)engine.CreateEntity("Camera Alert Macro", EntityType.Macro);
-    newMacro.SetSourceCode(macroSourceCode);
-    newMacro.Description = "Logs camera alert messages";
-    return newMacro;
-});
-
-// Execute the macro
-var parameters = macro.DefaultParameters;
-parameters["CameraEntity"].Value = someCameraGuid;
-parameters["Message"].Value = "Motion detected";
-Guid instanceId = macro.Execute(parameters);
-```
-
-For more details on working with macro entities, see [MacroSample.cs](../DAP/Samples/Platform%20SDK/MacroSample/MacroSample.cs) in the Platform SDK samples.
-
 ## UserMacro Base Class
 
 All macros inherit from `Genetec.Sdk.Scripting.UserMacro`, which provides access to Security Center and the macro runtime.
