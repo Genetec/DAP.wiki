@@ -61,6 +61,8 @@ Macros can accept input parameters, allowing the same script to be reused with d
 - `System.String`
 - `System.Int32`
 - `System.Guid`
+- `System.DateTime`
+- `System.Double`
 
 For each public property of these types, Security Center exposes a parameter in the macro's execution context.
 
