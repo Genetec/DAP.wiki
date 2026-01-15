@@ -603,11 +603,11 @@ For a property to be recognized as a macro parameter, it must meet ALL of these 
 5. **Must not conflict with base class property names** - Read-only base class properties like `Sdk`, `MacroLogger`, `InstanceGuid`, `MacroGuid`, etc. will cause compilation errors if redeclared. Additionally, avoid using the property name `PermissionSet`, which is reserved by the base class (though it won't cause compilation errors, it may be ignored during parameter discovery)
 
 ```csharp
-// ✅ VALID parameters
+// VALID parameters
 public int Count { get; set; }                    // Public auto-property
 public string Name { get; set; }                  // Public auto-property
 
-// ❌ INVALID - will be IGNORED
+// INVALID - will be IGNORED
 private int privateCount { get; set; }            // Private - ignored
 public int ReadOnlyCount { get; }                 // No setter - ignored
 public int ReadOnlyCount { get; private set; }    // Private setter - ignored
@@ -1163,6 +1163,44 @@ This is useful for:
 > [!NOTE]
 > Use this sparingly as it can create notification noise in Config Tool.
 
+### Compile-time vs runtime errors
+
+**Compile-time errors** are caught when you save the macro in Config Tool:
+- Click **Check syntax** to validate code before saving
+- Syntax errors show in a dialog with line numbers and descriptions
+- Fix all compilation errors before attempting to run the macro
+
+**Runtime errors** occur during execution:
+- Check macro events (started/completed/aborted) in Security Desk
+- If a macro aborts, check the event details for exception information
+- Review Directory logs for full stack traces and error messages
+
+### Activity trails
+
+If your macro makes changes to the system (creates entities, changes door states, triggers alarms), those actions are recorded in Security Center Audit Trails. Run an audit report to confirm the macro's effects and troubleshoot unexpected behavior.
+
+### Common issues
+
+**Macro does not start:**
+- Check if macro is in Draft mode (toggle off in Config Tool)
+- Verify user has "Execute macros" privilege
+- Review event logs for "Macro aborted" events with error details
+
+**Macro hangs or runs too long:**
+- Check for infinite loops without delays
+- Verify that blocking operations (network calls, file I/O) complete
+- Use System Status > Macros to stop the macro manually
+- Add timeouts to long-running operations
+
+**SDK operations fail:**
+- Verify entities exist before accessing them
+- Ensure entity types match expected types (cast safely)
+
+**Parameters are null or incorrect:**
+- Verify default execution context is configured in Config Tool
+- Check if event-to-action or scheduled task overrides context correctly
+- Initialize properties with default values in code as a fallback
+
 ## Best Practices
 
 ### Use Unique, Descriptive Class Names
@@ -1612,180 +1650,6 @@ public class ProductionMacro : UserMacro
 - Include relevant context (entity GUIDs, parameter values, etc.)
 - Log at appropriate levels (avoid excessive Debug logging in production)
 - Server Admin logs persist and can be reviewed after macro execution
-
-## Debugging macros
-
-Debugging macros is more challenging than debugging regular applications because they run inside the Security Center server environment. Use these strategies to diagnose and troubleshoot macro issues.
-
-### Logging strategies
-
-Use extensive logging in your macro code to follow execution flow and diagnose issues.
-
-```csharp
-public override void Execute()
-{
-    MacroLogger.TraceInformation("Execute started");
-    MacroLogger.TraceDebug($"Parameter value: {MyParameter}");
-    
-    try
-    {
-        // Your logic
-        MacroLogger.TraceDebug("Reached checkpoint A");
-        
-        var entity = Sdk.GetEntity(EntityGuid);
-        if (entity == null)
-        {
-            MacroLogger.TraceWarning($"Entity not found: {EntityGuid}");
-            return;
-        }
-        
-        MacroLogger.TraceDebug($"Processing entity: {entity.Name}");
-        
-        // More logic
-        MacroLogger.TraceInformation("Operation completed successfully");
-    }
-    catch (Exception ex)
-    {
-        MacroLogger.TraceError(ex, "Execute failed");
-        throw; // Re-throw to trigger macro aborted event
-    }
-}
-```
-
-**Best practices:**
-- Log at the start of `Execute()` to confirm the macro was triggered
-- Log major decision points and branches in your logic
-- Log entity GUIDs, parameter values, and other relevant context
-- Log exceptions with full details before re-throwing
-- Remove or reduce verbose logging once the macro is stable
-
-### Console output
-
-Use `Console.WriteLine()` for quick diagnostic output during development:
-
-```csharp
-public override void Execute()
-{
-    Console.WriteLine("Macro started");
-    Console.WriteLine($"Parameter: {MyParameter}");
-    
-    // Your logic
-    
-    Console.WriteLine("Macro completed");
-}
-```
-
-Console output may appear in the server's console if running interactively, or can be captured in debug logs. This is useful for quick debugging but `MacroLogger` is preferred for production code.
-
-### Compile-time vs runtime errors
-
-**Compile-time errors** are caught when you save the macro in Config Tool:
-- Click **Check syntax** to validate code before saving
-- Syntax errors show in a dialog with line numbers and descriptions
-- Fix all compilation errors before attempting to run the macro
-
-**Runtime errors** occur during execution:
-- Check macro events (started/completed/aborted) in Security Desk
-- If a macro aborts, check the event details for exception information
-- Review Directory logs for full stack traces and error messages
-
-### Debug console
-
-Enable the debug console to capture runtime messages and traces:
-
-**For Security Desk:**
-1. Open Security Desk
-2. Go to **About > Debug Console > Enable**
-3. Restart Security Desk
-4. Navigate to `http://localhost:6020/console/` in a web browser
-
-**For server-side macros:**
-- Use **Genetec Server Admin > Logs** to access Directory logs
-- Enable trace levels for more detailed logging
-- Look for macro-related entries around the time of execution
-
-### Error handling patterns
-
-Always handle exceptions gracefully to prevent abrupt macro failures:
-
-```csharp
-public override void Execute()
-{
-    try
-    {
-        // Risky operation (network call, file access, etc.)
-        PerformExternalOperation();
-    }
-    catch (IOException ioEx)
-    {
-        MacroLogger.TraceError(ioEx, "File operation failed");
-        // Handle file-specific error
-    }
-    catch (Exception ex)
-    {
-        MacroLogger.TraceError(ex, "Unexpected error");
-        throw; // Re-throw if recovery isn't possible
-    }
-}
-```
-
-**Error handling guidelines:**
-- Catch specific exceptions first, then general exceptions
-- Log all exceptions with context before handling or re-throwing
-- Consider whether to absorb the error (return) or propagate it (throw)
-- For critical macros, implement retry logic or fallback behavior
-- Validate inputs and check for null references before use
-
-### Testing strategies
-
-**Test in isolation:**
-- If possible, test macro logic outside Security Center first
-- Use unit tests for complex algorithms or business logic
-- Validate parameter handling with edge cases (null, empty, invalid values)
-
-**Test in staging:**
-- Always run new macros in a test/staging environment first
-- Test with realistic data and conditions
-- Verify that the macro completes successfully and produces expected results
-- Check for resource leaks (memory, file handles, connections)
-
-**Test automation triggers:**
-- If using event-to-action, test both manual execution and automatic triggers
-- Verify that context parameters are passed correctly from events
-- Test edge cases (what if the triggering entity doesn't exist?)
-
-**Load testing:**
-- For macros that run frequently, test under load
-- Verify performance with multiple concurrent instances
-- Monitor server resource usage (CPU, memory) during execution
-
-### Activity trails
-
-If your macro makes changes to the system (creates entities, changes door states, triggers alarms), those actions are recorded in Security Center Audit Trails. Run an audit report to confirm the macro's effects and troubleshoot unexpected behavior.
-
-### Common issues
-
-**Macro doesn't start:**
-- Check if macro is in Draft mode (toggle off in Config Tool)
-- Verify user has "Execute macros" privilege
-- Check if macro entity is in an accessible partition
-- Review event logs for "Macro aborted" events with error details
-
-**Macro hangs or runs too long:**
-- Check for infinite loops without delays
-- Verify that blocking operations (network calls, file I/O) complete
-- Use System Status > Macros to stop the macro manually
-- Add timeouts to long-running operations
-
-**SDK operations fail:**
-- Verify entities exist before accessing them
-- Check that the macro has appropriate permissions (limited access rights may restrict certain operations)
-- Ensure entity types match expected types (cast safely)
-
-**Parameters are null or wrong:**
-- Verify default execution context is configured in Config Tool
-- Check if event-to-action or scheduled task overrides context correctly
-- Initialize properties with default values in code as a fallback
 
 ## Security Constraints
 
