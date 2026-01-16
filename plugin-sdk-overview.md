@@ -147,6 +147,81 @@ public class MyPluginDescriptor : PluginDescriptor
 }
 ```
 
+### Supports64Bits property
+
+Controls whether the plugin runs in a 64-bit or 32-bit process.
+
+| Value | Effect |
+|-------|--------|
+| `true` (default) | Plugin runs in a 64-bit process |
+| `false` | Plugin runs in a 32-bit process |
+
+**Set to `false` when:**
+- Plugin uses 32-bit native DLLs that have no 64-bit version
+- Plugin depends on 32-bit COM components
+- Plugin integrates with legacy hardware SDKs that are 32-bit only
+
+**Keep as `true` (default) when:**
+- Plugin has no native dependencies
+- Plugin uses 64-bit native libraries
+- Plugin can run in 64-bit mode (recommended for performance and memory)
+
+### ServiceDomain property
+
+Groups plugin roles into process hosting containers. Roles with the same ServiceDomain value share a single RoleController process and a single Directory proxy connection.
+
+**Default:** Returns `Name` property value
+
+**How it affects hosting:**
+
+| Same ServiceDomain | Different ServiceDomain |
+|-------------------|------------------------|
+| Roles share same process | Roles run in separate processes |
+| Roles share same Directory proxy | Each role has its own proxy |
+| Lower resource usage | Higher isolation |
+| Failure affects all roles in domain | Failure isolated to single role |
+
+**When to customize:**
+- Use the same value across related plugin types if they should share resources
+- Use unique values if plugins should be completely isolated
+- Keep the default for most cases
+
+> [!NOTE]
+> Spaces are automatically stripped from ServiceDomain values.
+
+### ApplicationId property
+
+Provides certificate-based authentication by specifying which certificate ApplicationIds are valid for this plugin. Acts as a whitelist for certificate validation during plugin initialization.
+
+**Default:** Empty list (validation skipped for backward compatibility)
+
+**How it works:**
+1. When the plugin starts, Security Center reads the ApplicationId from the plugin's `.cert` file
+2. The certificate's ApplicationId is compared against each entry in this list
+3. If a match is found, the plugin continues to license validation
+4. If no match is found, the plugin fails with `IllegitimateCertificate` error
+
+**When ApplicationId is empty (default):**
+- Certificate legitimacy check is skipped
+- Only license registration is validated
+- Provides backward compatibility for older plugins
+
+**When ApplicationId contains values:**
+- Certificate must have a matching ApplicationId
+- Prevents certificate tampering or unauthorized reuse
+- Recommended for production plugins
+
+**Why it is a list:**
+The list structure supports certificate rotation scenarios. During a certificate migration, both old and new ApplicationIds can be included, allowing either certificate to be valid:
+
+```csharp
+public override List<string> ApplicationId => new List<string>
+{
+    "original-certificate-id",  // Still valid during transition
+    "new-certificate-id"        // Also valid after rotation
+};
+```
+
 **3. Certificate File** - Authentication and licensing
 - Must be named `{Namespace}.{ClassName}.cert` (e.g., `Genetec.Dap.MyPlugin.cert`)
 - Placed in a `Certificates` folder next to the plugin DLL
