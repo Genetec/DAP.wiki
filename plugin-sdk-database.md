@@ -94,7 +94,7 @@ flowchart TB
     A[1. Plugin constructed] --> B["2. Plugin.Initialize(engine, roleGuid, culture)<br/>OnPluginLoaded() runs"]
     B --> C{Implements IPluginDatabaseSupport?}
     C -->|No| H1[3. OnPluginStart called]
-    C -->|Yes| D[3. DatabaseManager.SetDatabaseInformation(config)]
+    C -->|Yes| D[3. DatabaseManager.SetDatabaseInformation]
     D --> E["4. Database layer created<br/>reads GetDatabaseUpgradeItems()"]
     E --> F[5. Database state machine starts]
     F --> G["6. Creating state calls GetSpecificCreationScript()<br/>when database is missing"]

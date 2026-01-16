@@ -69,24 +69,14 @@ Unlike client applications that create their own `Engine` and call `LogOnAsync()
 
 ```mermaid
 flowchart TB
-    subgraph Server[Security Center server]
-        subgraph Host[Plugin role host]
-            direction TB
-            S1[1. Load plugin assembly]
-            S2[2. Instantiate Plugin class]
-            S3[3. Validate SDK certificate]
-            S4[4. Create Engine instance]
-            S5["5. Call Plugin.Initialize(engine, roleGuid, culture)<br/>OnPluginLoaded() runs"]
-            S6[6. Start database layer if supported]
-            S7[7. Call OnPluginStart and manage lifecycle]
-
-            subgraph Plugin[Your plugin]
-                P1[IEngine Engine set in Initialize]
-                P2[Use Engine for entities, queries, events]
-                P3[Process queries and events]
-                P4[Create and manage entities]
-            end
-        end
+    subgraph Host[Plugin role host]
+        direction TB
+        S1[Load plugin assembly] --> S2[Create plugin instance]
+        S2 --> S3[Validate SDK certificate]
+        S3 --> S4[Create Engine]
+        S4 --> S5[Initialize plugin]
+        S5 --> S6[Start database layer if supported]
+        S6 --> S7[Start plugin]
     end
 ```
 
