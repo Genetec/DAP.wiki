@@ -347,8 +347,11 @@ DatabaseUpgradeItem(int sourceVersion, int targerVersion, string upgradeScript)
 ```
 
 - `sourceVersion` - The version to upgrade from
-- `targerVersion` - The version to upgrade to
+- `targerVersion` - The version to upgrade to (note: parameter name contains a typo in the API)
 - `upgradeScript` - SQL script to run for this upgrade
+
+> [!NOTE]
+> The parameter name `targerVersion` contains a typo in the SDK API. Use this exact spelling when using named parameters.
 
 
 **How upgrades work:**

@@ -39,6 +39,7 @@ public class PluginStateEntry
     public Exception Exception { get; set; }
     public bool IsWarning { get; set; }
     public bool IsError { get; set; }
+    public DiagnosticLogMessageParsingMode GuidParsingMode { get; set; }
 }
 ```
 
@@ -51,6 +52,60 @@ public class PluginStateEntry
 - `IsError` - Indicates error state (red). When true, `IsWarning` is ignored.
 - `Exception` - Optional exception details
 - `Details` - Additional detailed message
+- `GuidParsingMode` - Controls how GUIDs in the message and details are parsed and displayed as clickable entity links in Config Tool diagnostics. Defaults to `ParseAnyGuid`.
+
+### GUID parsing mode
+
+The `GuidParsingMode` property controls how GUIDs embedded in state messages are detected and converted to clickable entity links in Config Tool's diagnostics view.
+
+```csharp
+public enum DiagnosticLogMessageParsingMode
+{
+    ParseAnyGuid,           // Default - parses GUIDs with or without brackets
+    ParseGuidsWithBrackets, // Only parses GUIDs wrapped in curly brackets
+    NoParsing               // No GUID parsing, text displayed as plain text
+}
+```
+
+**ParseAnyGuid (default):**
+
+Detects GUIDs in any format, with or without curly brackets. Both formats become clickable entity links.
+
+```csharp
+// GUID becomes a clickable link to the camera entity
+ModifyPluginState(new PluginStateEntry("Status", $"Camera {cameraGuid} is offline"));
+```
+
+**ParseGuidsWithBrackets:**
+
+Only detects GUIDs explicitly wrapped in curly brackets `{...}`. Use this when your message contains text that resembles a GUID but is not an entity reference.
+
+```csharp
+// Only the bracketed GUID becomes a clickable link
+// "ABC-12345678-DEF" is not parsed as a GUID
+var state = new PluginStateEntry("Status",
+    $"Camera {{{cameraGuid}}} linked to zone ABC-12345678-DEF")
+{
+    GuidParsingMode = DiagnosticLogMessageParsingMode.ParseGuidsWithBrackets
+};
+ModifyPluginState(state);
+```
+
+**NoParsing:**
+
+Disables all GUID parsing. All text displays as plain text with no clickable links.
+
+```csharp
+// No GUIDs become clickable
+var state = new PluginStateEntry("Debug",
+    "Transaction ID: 12345678-1234-5678-1234-567812345678")
+{
+    GuidParsingMode = DiagnosticLogMessageParsingMode.NoParsing
+};
+ModifyPluginState(state);
+```
+
+When a GUID is parsed, Config Tool resolves it to the entity name and displays it as a clickable link that navigates to that entity.
 
 ## Reporting Plugin State
 
