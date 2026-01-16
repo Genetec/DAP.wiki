@@ -12,12 +12,12 @@ sequenceDiagram
     participant PluginRM as SDK RequestManager (plugin)
     participant Handler as Request handler
 
-    Client->>ClientRM: SendRequest&lt;TRequest, TResponse&gt;(...)
+    Client->>ClientRM: SendRequest TRequest to TResponse
     ClientRM->>ClientRM: Resolve recipient to role owner
     ClientRM->>Directory: Send request
     Directory->>PluginRM: Dispatch request to role
     PluginRM->>Handler: Invoke registered handler
-    Handler-->>PluginRM: RequestCompletion&lt;TResponse&gt;
+    Handler-->>PluginRM: RequestCompletion TResponse
     PluginRM-->>Directory: Send response
     Directory-->>ClientRM: Return response
     ClientRM-->>Client: TResponse

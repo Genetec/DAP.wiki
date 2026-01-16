@@ -81,7 +81,7 @@ flowchart TB
             S7[7. Call OnPluginStart and manage lifecycle]
 
             subgraph Plugin[Your plugin]
-                P1[IEngine Engine (set in Initialize)]
+                P1[IEngine Engine set in Initialize]
                 P2[Use Engine for entities, queries, events]
                 P3[Process queries and events]
                 P4[Create and manage entities]
@@ -171,20 +171,25 @@ public class MyPlugin : Plugin
 
 ```mermaid
 flowchart TB
-    A["PluginDescriptor.PluginGuid = {AAAA-AAAA...}<br/>(Plugin Type)"]
+    A["PluginDescriptor.PluginGuid = AAAA-AAAA
+    (Plugin Type)"]
 
     A --> B[Administrator adds plugin role in Config Tool]
     B --> C[Security Center creates Role entity]
-    C --> D["Role.Guid = {BBBB-BBBB...}<br/>(Instance 1)"]
+    C --> D["Role.Guid = BBBB-BBBB
+    (Instance 1)"]
     D --> E[Plugin host creates Plugin instance]
-    E --> F["Calls Initialize(engine, roleGuid=BBBB-BBBB, culture)"]
-    F --> G["Plugin.PluginGuid = {BBBB-BBBB...}<br/>(Role instance GUID)"]
+    E --> F["Calls Initialize engine, roleGuid, culture"]
+    F --> G["Plugin.PluginGuid = BBBB-BBBB
+    (Role instance GUID)"]
 
     A --> H[Administrator adds ANOTHER instance of SAME plugin]
     H --> I[Security Center creates ANOTHER Role entity]
-    I --> J["Role.Guid = {CCCC-CCCC...}<br/>(Instance 2)"]
+    I --> J["Role.Guid = CCCC-CCCC
+    (Instance 2)"]
     J --> K[Plugin host creates ANOTHER Plugin instance]
-    K --> L["Plugin.PluginGuid = {CCCC-CCCC...}<br/>(Different role instance GUID)"]
+    K --> L["Plugin.PluginGuid = CCCC-CCCC
+    (Different role instance GUID)"]
 ```
 
 ### Practical Usage

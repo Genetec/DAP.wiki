@@ -303,4 +303,3 @@ for (int i = 0; i < allResults.Count; i += ChunkSize)
 - **[Plugin SDK Threading](plugin-sdk-threading)** - Threading considerations for query handlers
 - **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - When queries are processed
 - **[SDK Transactions](platform-sdk-transactions)** - Entity operations in query processing
-- **[Logging](platform-sdk-logging)** - Query logging
