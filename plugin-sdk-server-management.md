@@ -211,6 +211,104 @@ protected override void OnPluginLoaded()
 - `true` - Auto-failover to highest priority available server
 - `false` - Stay on current server until failure
 
+### GetServerCertificate()
+
+Returns the X509 certificate used by the server hosting the plugin:
+
+```csharp
+protected override void OnPluginLoaded()
+{
+    X509Certificate2 cert = GetServerCertificate();
+
+    if (cert != null)
+    {
+        Logger.TraceInformation($"Server certificate subject: {cert.Subject}");
+        Logger.TraceInformation($"Certificate expires: {cert.NotAfter}");
+    }
+}
+```
+
+**Returns:**
+- `X509Certificate2` - A clone of the server's certificate
+- `null` - If no certificate is available
+
+**Usage notes:**
+- Returns a cloned certificate to prevent disposal of the original
+- Use for validating server identity or establishing secure connections
+- The certificate belongs to the Security Center server hosting the plugin
+
+### GetAvailableNetworkCards()
+
+Returns network cards available on each server assigned to the role:
+
+```csharp
+protected override void OnPluginLoaded()
+{
+    Dictionary<Guid, List<NetworkCard>> networkCards = GetAvailableNetworkCards();
+
+    foreach (var kvp in networkCards)
+    {
+        Guid serverGuid = kvp.Key;
+        List<NetworkCard> cards = kvp.Value;
+
+        var server = Engine.GetEntity<Server>(serverGuid);
+        Logger.TraceInformation($"Server {server.Name} has {cards.Count} network cards:");
+
+        foreach (var card in cards)
+        {
+            Logger.TraceInformation($"  MAC: {card.MacAddress}, IP: {card.IpAddress}");
+        }
+    }
+}
+```
+
+**Returns:**
+- `Dictionary<Guid, List<NetworkCard>>` - Server GUID mapped to list of network cards
+- `null` - If the role entity cannot be found
+
+**NetworkCard properties:**
+- `MacAddress` - The MAC address of the network card (or "Any" for default binding)
+- `IpAddress` - The IPv4 address of the network card
+
+**Usage notes:**
+- Always includes an "Any" option with empty IP address for default network binding
+- Use to allow administrators to select specific network interfaces
+- Useful for plugins that need to bind to specific network adapters
+
+### SetNetworkCard()
+
+Sets the network card binding for a specific server:
+
+```csharp
+private void ConfigureNetworkBinding(Guid serverGuid, NetworkCard selectedCard)
+{
+    bool success = SetNetworkCard(serverGuid, selectedCard);
+
+    if (success)
+    {
+        Logger.TraceInformation($"Network card set to {selectedCard.MacAddress}");
+    }
+    else
+    {
+        Logger.TraceError("Failed to set network card");
+    }
+}
+```
+
+**Parameters:**
+- `serverId` - The GUID of the server to configure
+- `networkCard` - The network card to bind to
+
+**Returns:**
+- `true` - Network card was set successfully
+- `false` - Role entity not found
+
+**Usage notes:**
+- Setting MAC address to "Any" clears the network binding (uses default)
+- Changes are persisted to the role configuration
+- The server must be in the role's server list
+- Use with `GetAvailableNetworkCards()` to present valid options
+
 ## Server Rejection
 
 Plugins can reject servers that don't meet requirements:

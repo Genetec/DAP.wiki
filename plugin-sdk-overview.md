@@ -103,6 +103,49 @@ A plugin consists of three essential parts:
 - Specifies default configuration
 - Optional: Defines images for UI representation
 - Optional: Specifies if plugin is single-instance
+- Optional: Specifies 64-bit execution requirement
+- Optional: Defines plugin category (ServiceDomain)
+- Optional: Lists certificate application IDs
+
+**PluginDescriptor properties:**
+
+| Property | Type | Required | Description |
+|----------|------|----------|-------------|
+| `Name` | `string` | Yes | Plugin display name shown in Config Tool |
+| `Description` | `string` | Yes | Plugin description |
+| `PluginGuid` | `Guid` | Yes | Unique identifier for the plugin type |
+| `SpecificDefaultConfig` | `string` | Yes | Default XML configuration for new instances |
+| `ServiceDomain` | `string` | No | Plugin category for grouping. Defaults to `Name` |
+| `Supports64Bits` | `bool` | No | Whether plugin requires 64-bit process. Defaults to `true` |
+| `IsSingleInstance` | `bool` | No | Whether only one instance can exist. Defaults to `false` |
+| `SmallImage` | `Bitmap` | No | 64x64 PNG icon for entity browsers |
+| `LargeImage` | `Bitmap` | No | 256x256 PNG icon for configuration pages |
+| `ApplicationId` | `List<string>` | No | Certificate application IDs for authentication |
+
+```csharp
+public class MyPluginDescriptor : PluginDescriptor
+{
+    public override string Name => "My Integration Plugin";
+    public override string Description => "Integrates with external system";
+    public override Guid PluginGuid => new Guid("{12345678-1234-1234-1234-123456789012}");
+    public override string SpecificDefaultConfig => "<Config />";
+
+    // Optional: Group plugins under a category in Config Tool
+    public override string ServiceDomain => "External Integrations";
+
+    // Optional: Set to false if plugin must run in 32-bit process
+    public override bool Supports64Bits => true;
+
+    // Optional: Prevent multiple instances
+    public override bool IsSingleInstance => true;
+
+    // Optional: Specify certificate application IDs
+    public override List<string> ApplicationId => new List<string>
+    {
+        "MyCompany.MyPlugin"
+    };
+}
+```
 
 **3. Certificate File** - Authentication and licensing
 - Must be named `{Namespace}.{ClassName}.cert` (e.g., `Genetec.Dap.MyPlugin.cert`)

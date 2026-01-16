@@ -100,6 +100,60 @@ Engine.RemoveFromEventFilter(EventType.DoorOpenTooLong);
 List<EventType> currentFilter = Engine.GetEventFilter();
 ```
 
+### SupportedEventSubscription vs SetEventFilter
+
+Understanding when to use each approach:
+
+**SupportedEventSubscription (property override):**
+- Read by the plugin host at initialization time
+- Sets the initial event filter before `OnPluginLoaded()` runs
+- Cannot be changed at runtime
+- Returns an empty list by default (no events)
+- Best for static, known event types
+
+**SetEventFilter (Engine method):**
+- Called at runtime, typically in `OnPluginLoaded()`
+- Replaces any events set by `SupportedEventSubscription`
+- Can be modified throughout plugin lifetime
+- Best for dynamic, configuration-driven subscriptions
+
+**How they interact:**
+
+```csharp
+public class MyPlugin : Plugin
+{
+    // 1. Plugin host reads this at initialization
+    //    Sets initial filter to AccessGranted, AccessDenied
+    public override List<EventType> SupportedEventSubscription => new List<EventType>
+    {
+        EventType.AccessGranted,
+        EventType.AccessDenied
+    };
+
+    protected override void OnPluginLoaded()
+    {
+        // 2. This REPLACES the initial filter (not adds to it)
+        //    Now only receiving DoorOpenTooLong events
+        Engine.SetEventFilter(new List<EventType>
+        {
+            EventType.DoorOpenTooLong
+        });
+
+        // 3. Use AddToEventFilter to ADD to current filter
+        Engine.AddToEventFilter(EventType.DoorForcedOpen);
+        // Now receiving: DoorOpenTooLong, DoorForcedOpen
+
+        Engine.EventReceived += OnEventReceived;
+    }
+}
+```
+
+**Recommendations:**
+- Use `SupportedEventSubscription` when event types are fixed and known at compile time
+- Use `SetEventFilter()` when event types depend on configuration or change at runtime
+- Do not use both unless you intend for `SetEventFilter()` to override `SupportedEventSubscription`
+- Use `AddToEventFilter()` to extend the current filter without replacing it
+
 ## Receiving Events
 
 ### EventReceived Handler

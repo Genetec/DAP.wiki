@@ -552,6 +552,106 @@ private void HandleLongOperation(
 }
 ```
 
+## Federated Action Requests
+
+Plugins can receive requests that cross Security Center federation boundaries using `OnSdkFederationActionRequestReceived()`.
+
+### Overview
+
+Federated action requests allow communication between plugins across federated Security Center systems. The request and response use serialized string payloads, giving you flexibility in the data format.
+
+```csharp
+protected virtual SdkFederationActionResponse OnSdkFederationActionRequestReceived(
+    SdkFederationActionRequest request)
+```
+
+**Returns:** `null` by default. Override to handle requests.
+
+### SdkFederationActionRequest
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Request` | `string` | Serialized request payload |
+| `RequestId` | `Guid` | Unique identifier for this request |
+
+### SdkFederationActionResponse
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Response` | `string` | Serialized response payload |
+
+### Implementation Example
+
+```csharp
+[Serializable]
+public class MyFederatedRequest
+{
+    public string Command { get; set; }
+    public Dictionary<string, string> Parameters { get; set; }
+}
+
+[Serializable]
+public class MyFederatedResponse
+{
+    public bool Success { get; set; }
+    public string Result { get; set; }
+    public string Error { get; set; }
+}
+
+public class MyPlugin : Plugin
+{
+    protected override SdkFederationActionResponse OnSdkFederationActionRequestReceived(
+        SdkFederationActionRequest request)
+    {
+        try
+        {
+            // Deserialize the request
+            var federatedRequest = JsonConvert.DeserializeObject<MyFederatedRequest>(
+                request.Request);
+
+            Logger.TraceInformation(
+                $"Received federated request {request.RequestId}: {federatedRequest.Command}");
+
+            // Process the request
+            string result = ProcessCommand(federatedRequest.Command, federatedRequest.Parameters);
+
+            // Create and serialize response
+            var response = new MyFederatedResponse
+            {
+                Success = true,
+                Result = result
+            };
+
+            return new SdkFederationActionResponse(JsonConvert.SerializeObject(response));
+        }
+        catch (Exception ex)
+        {
+            Logger.TraceError(ex, "Failed to process federated request");
+
+            var errorResponse = new MyFederatedResponse
+            {
+                Success = false,
+                Error = ex.Message
+            };
+
+            return new SdkFederationActionResponse(JsonConvert.SerializeObject(errorResponse));
+        }
+    }
+
+    private string ProcessCommand(string command, Dictionary<string, string> parameters)
+    {
+        // Implement command processing logic
+        return $"Processed: {command}";
+    }
+}
+```
+
+**Usage notes:**
+- Use JSON or another serialization format for request/response payloads
+- Return `null` if your plugin does not handle federated requests
+- Handle exceptions and return error responses rather than throwing
+- Works for both federated and non-federated Security Center deployments
+
 ## Related Guides
 
 - **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture

@@ -73,7 +73,7 @@ Create a class inheriting from `DatabaseManager`:
 public class MyDatabaseManager : DatabaseManager
 {
     private DatabaseConfiguration m_config;
-    
+
     public override string GetSpecificCreationScript(string databaseName) { }
     public override void SetDatabaseInformation(DatabaseConfiguration config) { }
     public override void OnDatabaseStateChanged(DatabaseNotification notification) { }
@@ -82,6 +82,31 @@ public class MyDatabaseManager : DatabaseManager
     public override IEnumerable<DatabaseUpgradeItem> GetDatabaseUpgradeItems() { }
 }
 ```
+
+### UseSingleUserDatabaseCreation property
+
+Controls whether the database is created in single-user mode:
+
+```csharp
+public class MyDatabaseManager : DatabaseManager
+{
+    // Override to disable single-user mode during database creation
+    public override bool UseSingleUserDatabaseCreation => false;
+}
+```
+
+**Default value:** `true`
+
+**When `true` (default):**
+- Database is created in single-user mode
+- Prevents other connections during creation
+- Provides exclusive access for schema setup
+- Recommended for most scenarios
+
+**When `false`:**
+- Database is created in multi-user mode
+- Other connections may access the database during creation
+- Use when single-user mode causes issues with your database setup
 
 ## Database Lifecycle
 
