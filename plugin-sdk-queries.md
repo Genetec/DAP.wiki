@@ -4,32 +4,27 @@ Plugins respond to queries from clients (Security Desk, Config Tool, Web SDK). U
 
 ## Query Flow Architecture
 
-```
-Client (Security Desk)
-    ↓
-Sends ReportQuery
-    ↓
-Directory
-    ↓
-Distributes to roles based on SupportedQueries
-    ↓
-Plugin Host receives query
-    ↓
-Filters based on SupportedQueries
-    ↓
-Calls Plugin.OnQueryReceived()
-    ↓
-Plugin processes and sends results
-    ↓
-Results flow back through Directory to Client
+```mermaid
+sequenceDiagram
+    participant Client as Client (Security Desk)
+    participant Directory
+    participant Host as Plugin Host
+    participant Plugin
+
+    Client->>Directory: Send ReportQuery
+    Directory->>Host: Distribute to roles with supported report types
+    Host->>Host: Filter based on SupportedQueries and SupportedCustomReports
+    Host->>Plugin: OnQueryReceived()
+    Plugin->>Plugin: Process query
+    Plugin-->>Directory: Send results
+    Directory-->>Client: Return results
 ```
 
 **Key points:**
-- Directory broadcasts queries to all roles
-- Plugin Host filters based on `SupportedQueries`
-- Plugin receives only queries it supports
-- Plugin must send results and completion
-- Queries are processed on a dedicated thread
+* Directory distributes queries to roles that registered supported report types
+* SDK filters queries using `SupportedQueries` and `SupportedCustomReports`
+* Plugin receives only queries it supports
+* Plugin must send results and completion
 
 ## Declaring Query Support
 
@@ -46,10 +41,10 @@ public override List<ReportQueryType> SupportedQueries =>
 ```
 
 > [!IMPORTANT]
-> - Only queries in `SupportedQueries` are routed to your plugin
-- The Plugin Host automatically filters queries before calling `OnQueryReceived()`
-- If `SupportedQueries` is empty or not overridden, plugin receives no queries
-- Custom queries require additional filtering by `CustomReportId`
+> * Only queries in `SupportedQueries` are routed to your plugin
+> * The SDK filters queries before calling `OnQueryReceived()`
+> * If `SupportedQueries` is empty or not overridden, the plugin receives no queries
+> * Custom queries require filtering by `CustomReportId`
 
 ## Processing Queries
 
@@ -60,20 +55,18 @@ This abstract method must be implemented by all plugins:
 ```csharp
 protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 {
-    // Called on query thread
     // Process query and send results
 }
 ```
 
 **Method is called when:**
-- A query matching `SupportedQueries` is received
-- Query has been filtered by the Plugin Host
-- Client is waiting for response
+* A query matching `SupportedQueries` is received
+* For `Custom` queries, `CustomReportId` matches `SupportedCustomReports`
+* Client is waiting for response
 
-**Query thread context:**
-- Called on a dedicated query processing thread
-- Must not block for long periods
-- Should process quickly or delegate to async task
+**Query execution considerations:**
+* Return quickly or offload long-running work
+* Use async work for long-running queries
 
 ### ReportQueryReceivedEventArgs Properties
 
@@ -126,16 +119,13 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 
 ### Result Flow
 
-```
-OnQueryReceived called
-    ↓
-Process query (may take time)
-    ↓
-For each batch of results:
-    SendQueryResult(messageId, results)
-    ↓
-When all results sent:
-    SendQueryCompleted(messageId, ...)
+```mermaid
+flowchart TB
+    A[OnQueryReceived called] --> B[Process query]
+    B --> C{More results?}
+    C -->|Yes| D[SendQueryResult<br/>messageId, results]
+    D --> C
+    C -->|No| E[SendQueryCompleted<br/>messageId, ...]
 ```
 
 ### SendQueryResult()

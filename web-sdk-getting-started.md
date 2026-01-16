@@ -19,11 +19,24 @@ Understanding how the Web SDK works will help you build robust integrations.
 
 ### Connection Flow
 
-```
-[Your Application] → HTTP/HTTPS → [Web SDK Role] → [Security Center Directory]
-       ↓                              ↓                        ↓
-  HTTP API calls              Session Management          Entity Storage
-  JSON/XML responses          Query Processing            Event System
+```mermaid
+flowchart LR
+    subgraph App[Your Application]
+        A1[HTTP API calls]
+        A2[JSON/XML responses]
+    end
+
+    subgraph WebSDK[Web SDK Role]
+        W1[Session Management]
+        W2[Query Processing]
+    end
+
+    subgraph SC[Security Center Directory]
+        S1[Entity Storage]
+        S2[Event System]
+    end
+
+    App -->|HTTP/HTTPS| WebSDK --> SC
 ```
 
 **How it works:**

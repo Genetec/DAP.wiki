@@ -8,14 +8,11 @@ The Web SDK is an **HTTP API** that exposes Security Center entities and operati
 
 ### Architecture Overview
 
-```
-HTTP Client
-    ↓
-Web SDK REST API
-    ↓
-Platform SDK (Genetec.Sdk.dll)
-    ↓
-Security Center Directory
+```mermaid
+flowchart TB
+    A[HTTP Client] --> B[Web SDK REST API]
+    B --> C[Platform SDK<br/>Genetec.Sdk.dll]
+    C --> D[Security Center Directory]
 ```
 
 **Key principle:** Any property or method available on a Genetec SDK entity can be accessed through the Web SDK using the `q=` query syntax.
@@ -176,16 +173,17 @@ All Security Center entities (Cardholder, Door, Camera, Alarm, etc.) are represe
 
 All entities inherit from a common base `Entity` class:
 
-```
-Entity (base class)
-├── Cardholder
-├── Door
-├── Camera
-├── Credential
-├── Schedule
-├── Alarm
-├── Area
-└── ... (50+ entity types)
+```mermaid
+flowchart TB
+    Entity[Entity<br/>base class]
+    Entity --> Cardholder
+    Entity --> Door
+    Entity --> Camera
+    Entity --> Credential
+    Entity --> Schedule
+    Entity --> Alarm
+    Entity --> Area
+    Entity --> More[... 50+ entity types]
 ```
 
 ### Entity Components
@@ -862,17 +860,14 @@ The `/entity` endpoint wraps all operations in a Platform SDK transaction.
 
 **Request lifecycle:**
 
-```
-1. HTTP Request received
-   ↓
-2. Transaction started
-   ↓
-3. Parse query string
-   ↓
-4. Execute all operations sequentially
-   ↓
-5. If all succeed → Commit transaction
-   If any fails → Rollback transaction
+```mermaid
+flowchart TB
+    A[1. HTTP Request received] --> B[2. Transaction started]
+    B --> C[3. Parse query string]
+    C --> D[4. Execute all operations sequentially]
+    D --> E{All succeed?}
+    E -->|Yes| F[Commit transaction]
+    E -->|No| G[Rollback transaction]
 ```
 
 ### Atomicity Guarantees (Entity Endpoint Only)

@@ -67,42 +67,36 @@ Plugins require an SDK certificate to authenticate with Security Center. See:
 
 Unlike client applications that create their own `Engine` and call `LogOnAsync()`, plugins are **hosted by Security Center's plugin infrastructure**:
 
-```
-┌─────────────────────────────────────────────────┐
-│          Security Center Server                 │
-│                                                 │
-│  ┌───────────────────────────────────────────┐ │
-│  │         Plugin Host Service               │ │
-│  │                                           │ │
-│  │  1. Loads Plugin DLL                      │ │
-│  │  2. Validates Certificate                 │ │
-│  │  3. Creates Engine instance               │ │
-│  │  4. Instantiates Plugin class             │ │
-│  │  5. Calls Initialize(engine)              │ │
-│  │  6. Manages lifecycle                     │ │
-│  │                                           │ │
-│  │  ┌─────────────────────────────────────┐ │ │
-│  │  │      Your Plugin                    │ │ │
-│  │  │                                     │ │ │
-│  │  │  protected IEngine Engine { get; }  │ │ │
-│  │  │                                     │ │ │
-│  │  │  - Uses Engine to interact with     │ │ │
-│  │  │    Security Center                  │ │ │
-│  │  │  - Processes queries and events     │ │ │
-│  │  │  - Creates/manages entities         │ │ │
-│  │  └─────────────────────────────────────┘ │ │
-│  └───────────────────────────────────────────┘ │
-└─────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph Server[Security Center server]
+        subgraph Host[Plugin role host]
+            direction TB
+            S1[1. Load plugin assembly]
+            S2[2. Instantiate Plugin class]
+            S3[3. Validate SDK certificate]
+            S4[4. Create Engine instance]
+            S5["5. Call Plugin.Initialize(engine, roleGuid, culture)<br/>OnPluginLoaded() runs"]
+            S6[6. Start database layer if supported]
+            S7[7. Call OnPluginStart and manage lifecycle]
+
+            subgraph Plugin[Your plugin]
+                P1[IEngine Engine (set in Initialize)]
+                P2[Use Engine for entities, queries, events]
+                P3[Process queries and events]
+                P4[Create and manage entities]
+            end
+        end
+    end
 ```
 
 **The plugin host handles:**
-- Certificate validation against license
-- Engine creation and authentication
-- Plugin instantiation and initialization
-- Lifecycle management (start, stop, restart)
-- Database initialization (if supported)
-- Server failover and high availability
-- State reporting to Config Tool
+* Plugin assembly loading and instantiation
+* Certificate validation against license
+* Engine creation and initialization
+* Lifecycle management (start, stop, restart)
+* Database initialization (if supported)
+* State reporting to Config Tool
 
 ### Plugin Components
 
@@ -175,30 +169,22 @@ public class MyPlugin : Plugin
 
 ### The Relationship
 
-```
-PluginDescriptor.PluginGuid = {AAAA-AAAA...}  (Plugin Type)
-    ↓
-Administrator adds plugin role in Config Tool
-    ↓
-Security Center creates Role entity
-    ↓
-Role.Guid = {BBBB-BBBB...}  (Instance 1)
-    ↓
-Plugin host creates Plugin instance
-    ↓
-Calls Initialize(engine, roleGuid=BBBB-BBBB, culture)
-    ↓
-Plugin.PluginGuid = {BBBB-BBBB...}  (Role instance GUID)
+```mermaid
+flowchart TB
+    A["PluginDescriptor.PluginGuid = {AAAA-AAAA...}<br/>(Plugin Type)"]
 
-Administrator adds ANOTHER instance of SAME plugin
-    ↓
-Security Center creates ANOTHER Role entity
-    ↓
-Role.Guid = {CCCC-CCCC...}  (Instance 2)
-    ↓
-Plugin host creates ANOTHER Plugin instance
-    ↓
-Plugin.PluginGuid = {CCCC-CCCC...}  (Different role instance GUID)
+    A --> B[Administrator adds plugin role in Config Tool]
+    B --> C[Security Center creates Role entity]
+    C --> D["Role.Guid = {BBBB-BBBB...}<br/>(Instance 1)"]
+    D --> E[Plugin host creates Plugin instance]
+    E --> F["Calls Initialize(engine, roleGuid=BBBB-BBBB, culture)"]
+    F --> G["Plugin.PluginGuid = {BBBB-BBBB...}<br/>(Role instance GUID)"]
+
+    A --> H[Administrator adds ANOTHER instance of SAME plugin]
+    H --> I[Security Center creates ANOTHER Role entity]
+    I --> J["Role.Guid = {CCCC-CCCC...}<br/>(Instance 2)"]
+    J --> K[Plugin host creates ANOTHER Plugin instance]
+    K --> L["Plugin.PluginGuid = {CCCC-CCCC...}<br/>(Different role instance GUID)"]
 ```
 
 ### Practical Usage
@@ -247,23 +233,21 @@ var myPluginTypeGuid = new Guid("{12345678-1234-1234-1234-123456789012}");
 
 ### Plugin Discovery and Loading
 
-When Security Center starts or reloads roles:
+When a plugin role starts:
 
-1. **Discovery** - Security Center scans registry/XML for registered plugins
-2. **Certificate Validation** - Verifies certificate exists and matches license
-3. **Assembly Loading** - Loads plugin DLL and dependencies
-4. **Descriptor Instantiation** - Creates PluginDescriptor to read metadata
-5. **Role Creation** - Administrator can add plugin role in Config Tool
-6. **Plugin Instantiation** - When role starts, plugin host creates Plugin instance
-7. **Initialization** - Calls `Initialize()` with Engine, PluginGuid, Culture
-8. **Database Setup** - If `IPluginDatabaseSupport`, initializes database
-9. **Plugin Start** - Calls `OnPluginLoaded()`, then `OnPluginStart()`
+1. **Descriptor resolution** - Loads the plugin descriptor for the role subtype
+2. **Assembly loading** - Loads the plugin assembly and dependencies
+3. **Plugin instantiation** - Creates the plugin class instance
+4. **Certificate validation** - Validates the SDK certificate against the license
+5. **Engine creation** - Creates the Engine instance
+6. **Initialization** - Calls `Initialize(engine, roleGuid, culture)` and runs `OnPluginLoaded()`
+7. **Database setup** - If `IPluginDatabaseSupport`, starts the database layer
+8. **Plugin start** - Calls `OnPluginStart()`
 
 **Key Points:**
-- Plugin runs on a dedicated engine thread
-- Engine is pre-authenticated - no `LogOnAsync()` needed
-- Multiple instances of the same plugin can run if `IsSingleInstance = false`
-- Each plugin role instance gets its own Engine and Plugin instance
+* Engine is pre-authenticated - no `LogOnAsync()` needed
+* Multiple instances of the same plugin can run if `IsSingleInstance = false`
+* Each plugin role instance gets its own Engine and Plugin instance
 
 ### The Engine Property
 

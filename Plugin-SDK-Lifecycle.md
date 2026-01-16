@@ -4,114 +4,102 @@ Understanding the plugin lifecycle is crucial for proper initialization, operati
 
 ## Lifecycle Overview
 
-```
-Plugin starts
-    ↓
-1. Constructor called
-   ⚠️ Engine, Logger, PluginGuid are NULL
-   • Initialize member variables only
-    ↓
-2. Initialize(engine, roleGuid, culture) called
-   • Engine property populated
-   • PluginGuid property populated  
-   • Logger property populated
-   • Culture property populated
-   • Report filters applied automatically
-   • Event handlers registered automatically (for queries, events)
-    ↓
-3. Database initialization (if IPluginDatabaseSupport)
-   • DatabaseManager.GetSpecificCreationScript() called if database doesn't exist
-   • DatabaseManager.SetDatabaseInformation() called with connection string
-   • Database state notifications begin
-    ↓
-4. OnPluginLoaded() called
-   • First opportunity to use Engine
-   • Set up event filters with SetEventFilter()
-   • Subscribe to Engine events (EventReceived, ActionReceived)
-   • Register request handlers
-   • Initialize services and connections
-   • Report initial state with ModifyPluginState()
-    ↓
-5. OnPluginStart() called (after all interfaces initialized)
-   • Database is connected (if applicable)
-   • All services ready
-   • Start background workers
-   • Begin processing data
-    ↓
-6. Plugin runs
-   • Process queries via OnQueryReceived()
-   • Handle events via EventReceived handler
-   • Handle actions via ActionReceived handler
-   • Update entity states
-   • Report state changes
-    ↓
-7. Plugin shutdown initiated
-    ↓
-8. Dispose(disposing = true) called
-   • Unsubscribe from all events
-   • Stop background workers
-   • Dispose managed resources
-   • Close external connections
-    ↓
-9. Plugin instance destroyed
+```mermaid
+flowchart TB
+    Start[Plugin starts] --> Constructor
+    subgraph Phase1[" "]
+        Constructor["1. Constructor called<br/>Engine, Logger, Culture are NULL<br/>PluginGuid is Guid.Empty"]
+    end
+
+    Constructor --> Initialize
+    subgraph Phase2[" "]
+        Initialize["2. Initialize(engine, roleGuid, culture) called<br/>Engine, PluginGuid, Logger, Culture populated<br/>Report filters set and handlers registered"]
+    end
+
+    Initialize --> Loaded
+    subgraph Phase3[" "]
+        Loaded["3. OnPluginLoaded() called<br/>Called by Initialize()"]
+    end
+
+    Loaded --> Database
+    subgraph Phase4[" "]
+        Database["4. Database layer initialized (if IPluginDatabaseSupport)<br/>SetDatabaseInformation and start state machine"]
+    end
+
+    Database --> Started
+    subgraph Phase5[" "]
+        Started["5. OnPluginStart() called<br/>Database state may still be connecting"]
+    end
+
+    Started --> Running
+    subgraph Phase6[" "]
+        Running["6. Plugin runs<br/>Process queries, handle events/actions<br/>Update entity states"]
+    end
+
+    Running --> Shutdown[7. Plugin shutdown initiated]
+    Shutdown --> Dispose
+
+    subgraph Phase7[" "]
+        Dispose["8. Dispose() called<br/>Unsubscribe events, stop workers<br/>Dispose resources"]
+    end
+
+    Dispose --> Destroyed[9. Plugin instance destroyed]
 ```
 
 ## Lifecycle Methods
 
-| Method | When Called | Purpose |
+| Method | When called | Purpose |
 |--------|-------------|---------|
 | `Constructor` | Plugin instantiation | Initialize member variables only |
-| `Initialize()` | After construction | Receives Engine, PluginGuid, Culture - called by base class |
-| `OnPluginLoaded()` | After Initialize() | Set up event handlers, filters, services |
-| `OnPluginStart()` | After all interfaces ready | Start background work, final initialization |
-| `Dispose()` | Plugin shutdown | Clean up resources, unsubscribe events |
+| `Initialize()` | Called by the plugin host | Set base properties and run `OnPluginLoaded()` |
+| `OnPluginLoaded()` | End of `Initialize()` | Register handlers, filters, and services |
+| `OnPluginStart()` | After database layer starts (if supported) | Start background work and runtime processing |
+| `Dispose()` | Plugin shutdown | Clean up resources and unsubscribe events |
 
 ## Constructor
 
-**What's Available:**
-- ❌ Engine - NULL
-- ❌ Logger - NULL
-- ❌ PluginGuid - Empty
-- ❌ Culture - NULL
+**What's available:**
+* Engine - null
+* Logger - null
+* PluginGuid - Guid.Empty
+* Culture - null
 
-**What to Do:**
+Initialize member variables only.
+
 ```csharp
 public MyPlugin()
 {
-    // ✅ Initialize member variables
     m_httpClient = new HttpClient();
     m_cancellation = new CancellationTokenSource();
-    
-    // ❌ DON'T access Engine, Logger, or PluginGuid
 }
 ```
 
+Do not access `Engine`, `Logger`, or `PluginGuid` in the constructor.
+
 ## Initialize()
 
-Called automatically by the Plugin base class. You don't override this method - it sets up the base class properties.
+Called by the plugin host. Do not override this method.
 
-**What Happens:**
-- Engine property is set
-- PluginGuid property is set
-- Logger property is set
-- Culture property is set
-- Query filters are registered based on `SupportedQueries`
-- Event subscriptions are set up internally
+**What happens:**
+* `Engine`, `PluginGuid`, `Logger`, and `Culture` are set
+* Report filters are applied from `SupportedQueries` and `SupportedCustomReports`
+* Query and entity event handlers are registered
+* `OnPluginLoaded()` is called
 
-**You don't need to do anything** - this is handled by the base Plugin class.
+This work is handled by the base `Plugin` class.
 
 ## OnPluginLoaded()
 
 First lifecycle method where you can use the Engine.
 
-**What's Available:**
-- ✅ Engine - Fully initialized
-- ✅ Logger - Ready to use
-- ✅ PluginGuid - Your role GUID
-- ✅ Culture - Current culture
-- ⚠️ Database - May not be ready yet (if using database support)
+**What's available:**
+* Engine - fully initialized
+* Logger - ready to use
+* PluginGuid - your role GUID
+* Culture - current culture
+* Database - may not be ready (if using database support)
 
-**What to Do:**
+**What to do:**
 ```csharp
 protected override void OnPluginLoaded()
 {
@@ -121,63 +109,64 @@ protected override void OnPluginLoaded()
         EventType.AccessGranted,
         EventType.DoorOpenedTooLong 
     });
-    
+
     // Subscribe to events
     Engine.EventReceived += OnEventReceived;
     Engine.ActionReceived += OnActionReceived;
     Engine.EntitiesInvalidated += OnEntitiesInvalidated;
-    
+
     // Register request handlers using Plugin's protected helper methods
     AddRequestHandler<MyRequest, MyResponse>(HandleRequest);
-    
+
     // Initialize services (but don't start long-running work yet)
     InitializeExternalConnection();
-    
+
     // Report initial state
     ModifyPluginState(new PluginStateEntry("Startup", "Plugin loaded"));
 }
 ```
 
-**What NOT to Do:**
-- ❌ Don't start background workers yet
-- ❌ Don't access database yet (if using database support)
-- ❌ Don't perform long-running initialization
+**What not to do:**
+* Do not start background workers yet
+* Do not access the database yet (if using database support)
+* Do not perform long-running initialization
 
 ## OnPluginStart()
 
-Called after all interfaces are initialized and database is connected (if applicable).
+Called after the database layer starts (if supported). The database state can still be connecting.
 
-**What's Available:**
-- ✅ Engine - Fully initialized
-- ✅ Database - Connected (if IPluginDatabaseSupport)
-- ✅ All services - Ready
+**What's available:**
+* Engine - fully initialized
+* Database state - may still be connecting (if using database support)
 
-**What to Do:**
+**What to do:**
 ```csharp
 protected override void OnPluginStart()
 {
     // Start background workers
     m_backgroundWorker = Task.Run(() => BackgroundWork(m_cancellation.Token));
-    
+
     // Begin data processing
     StartDataProcessing();
-    
+
     // Report ready state
     ModifyPluginState(new PluginStateEntry("Running", "Plugin started"));
 }
 ```
 
 **This is the right place to:**
-- Start background workers
-- Begin periodic tasks
-- Start data processing
-- Perform database-dependent initialization
+* Start background workers
+* Begin periodic tasks
+* Start data processing
+* Perform initialization that does not require a connected database
+
+For database-dependent work, wait for `DatabaseState.Connected` in `OnDatabaseStateChanged()`.
 
 ## Dispose()
 
-Called when plugin is shutting down. **Always called**, even if exceptions occur during initialization.
+Called when the plugin is shutting down.
 
-**What to Do:**
+**What to do:**
 ```csharp
 protected override void Dispose(bool disposing)
 {
@@ -187,13 +176,13 @@ protected override void Dispose(bool disposing)
         Engine.EventReceived -= OnEventReceived;
         Engine.ActionReceived -= OnActionReceived;
         Engine.EntitiesInvalidated -= OnEntitiesInvalidated;
-        
+
         // Stop background workers
         m_cancellation?.Cancel();
-        
+
         // Remove request handlers
         RemoveRequestHandler<MyRequest, MyResponse>(HandleRequest);
-        
+
         // Dispose managed resources
         m_httpClient?.Dispose();
         m_databaseConnection?.Dispose();
@@ -201,44 +190,44 @@ protected override void Dispose(bool disposing)
 }
 ```
 
-**Critical Rules:**
-- ✅ Always unsubscribe from events
-- ✅ Always stop background workers
-- ✅ Always dispose managed resources
-- ⚠️ May be called from different thread
-- ⚠️ Must handle partially initialized state (if constructor/OnPluginLoaded threw exception)
+**Critical rules:**
+* Unsubscribe from events
+* Stop background workers
+* Dispose managed resources
+* Handle partially initialized state
 
 ## Database Lifecycle Integration
 
-When plugin implements `IPluginDatabaseSupport`, initialization happens in this order:
+When a plugin implements `IPluginDatabaseSupport`, initialization happens in this order:
 
 1. Constructor
-2. Initialize() - base initialization
-3. **DatabaseManager.GetSpecificCreationScript()** - if database doesn't exist
-4. **DatabaseManager.SetDatabaseInformation()** - connection string provided
-5. OnPluginLoaded() - ⚠️ database may be connecting
-6. **Database state transitions** - Creating → Upgrading → Connected
-7. OnPluginStart() - ✅ database is Connected
+2. Initialize() - base initialization and `OnPluginLoaded()` runs
+3. DatabaseManager.SetDatabaseInformation() - connection info provided
+4. Database layer created - reads `GetDatabaseUpgradeItems()`
+5. Database state machine starts
+6. Creating state calls `GetSpecificCreationScript()` when database is missing
+7. Upgrading state runs upgrade items when version is behind
+8. OnDatabaseStateChanged() notifications for database state changes
+9. OnPluginStart() is called
 
 **This means:**
-- In `OnPluginLoaded()`, database may not be ready
-- Use `OnPluginStart()` for operations requiring database
-- Database state changes trigger `DatabaseManager.OnDatabaseStateChanged()` notifications
+* In `OnPluginLoaded()`, database may not be ready
+* `OnPluginStart()` does not guarantee `DatabaseState.Connected`
+* Use `OnDatabaseStateChanged()` to wait for `DatabaseState.Connected`
 
 See [Plugin SDK Database](plugin-sdk-database) for details.
 
 ## Threading Considerations
 
-All lifecycle methods run on the plugin's dedicated engine thread. The Engine is not thread-safe for write operations.
+Lifecycle methods are called by the plugin host. Callbacks from timers and task
+continuations run on background threads.
 
 **Key points:**
-- Lifecycle methods (OnPluginLoaded, OnPluginStart, Dispose) run on the engine thread
-- Write operations (create, update, delete entities) must run on the engine thread
-- External callbacks (System.Timers.Timer, Task continuations, ThreadPool work items) run on different threads
-- Use `Engine.QueueUpdate()` to marshal work from external threads to the engine thread
+* Use `Engine.QueueUpdate()` or `Engine.QueueUpdateAndWait()` to update entities from background work
+
+Example: queue an entity update from a timer callback.
 
 ```csharp
-// Timer callback runs on a ThreadPool thread - queue work to engine thread
 private void OnTimerElapsed(object sender, ElapsedEventArgs e)
 {
     Engine.QueueUpdate(() =>
@@ -259,3 +248,4 @@ See [Plugin SDK Threading](plugin-sdk-threading) for detailed threading patterns
 - **[Plugin SDK Queries](plugin-sdk-queries)** - Query processing called during runtime
 - **[Plugin SDK Database](plugin-sdk-database)** - Database initialization timing
 - **[Plugin SDK State Management](plugin-sdk-state-management)** - Reporting state during lifecycle
+

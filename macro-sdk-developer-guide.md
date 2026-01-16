@@ -47,44 +47,27 @@ All macros inherit from `Genetec.Sdk.Scripting.UserMacro`, which provides access
 
 Understanding the complete lifecycle of a macro execution:
 
-```
-1. User/System triggers macro execution
-   ↓
-2. Macro Agent creates instance via parameterless constructor
-   ⚠️  Sdk, MacroLogger, parameters are NULL here
-   ↓
-3. Framework initializes base class properties
-   • Sets Sdk, MacroLogger, InstanceGuid, MacroGuid, etc.
-   ↓
-4. Framework sets macro parameter properties
-   • Your public properties are populated
-   ↓
-5. Framework raises Started event
-   ↓
-6. Framework calls your Execute() method
-   • All properties are now initialized and ready
-   • Your macro logic runs here
-   ↓
-7. Execute() completes or throws exception
-   ↓
-   ┌─────────────────┴─────────────────┐
-   │                                   │
-   ▼ Normal completion                 ▼ Exception thrown
-   │                                   │
-   │ If KeepRunningAfterExecute:       │ Macro marked as failed
-   │   - false: Go to cleanup          │ Exception logged
-   │   - true: Wait for Exit() call    │
-   │                                   │
-   └─────────────────┬─────────────────┘
-                     ↓
-8. Framework calls CleanUp() (ALWAYS)
-   • Guaranteed execution even on exception
-   • Active transactions are auto-rolled back
-   • Unsubscribe events and dispose resources
-   ↓
-9. Framework raises Completed or Aborted event
-   ↓
-10. Framework disposes macro instance
+```mermaid
+flowchart TB
+    A[1. User/System triggers macro execution] --> B["2. Macro Agent creates instance<br/>⚠️ Sdk, MacroLogger, parameters are NULL"]
+    B --> C[3. Framework initializes base class properties]
+    C --> D[4. Framework sets macro parameter properties]
+    D --> E[5. Framework raises Started event]
+    E --> F["6. Framework calls Execute()<br/>All properties initialized"]
+    F --> G{7. Execute completes?}
+
+    G -->|Normal completion| H{KeepRunningAfterExecute?}
+    G -->|Exception thrown| I[Macro marked as failed<br/>Exception logged]
+
+    H -->|false| J[Go to cleanup]
+    H -->|true| K[Wait for Exit call]
+    K --> J
+
+    I --> J
+
+    J --> L["8. CleanUp() called<br/>Always executes, transactions rolled back"]
+    L --> M[9. Completed or Aborted event raised]
+    M --> N[10. Framework disposes macro instance]
 ```
 
 **Key Points:**

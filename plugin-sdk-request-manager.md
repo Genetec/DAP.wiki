@@ -4,26 +4,31 @@ Plugins can handle custom requests from client applications (custom tasks, confi
 
 ## Request/Response Architecture
 
-```
-Client Application
-    ↓
-Sends Request<TRequest>
-    ↓
-Directory routes to plugin based on PluginGuid
-    ↓
-RequestManager calls registered handler
-    ↓
-Handler returns Response<TResponse>
-    ↓
-Response flows back to client
+```mermaid
+sequenceDiagram
+    participant Client as Client application
+    participant ClientRM as SDK RequestManager (client)
+    participant Directory
+    participant PluginRM as SDK RequestManager (plugin)
+    participant Handler as Request handler
+
+    Client->>ClientRM: SendRequest&lt;TRequest, TResponse&gt;(...)
+    ClientRM->>ClientRM: Resolve recipient to role owner
+    ClientRM->>Directory: Send request
+    Directory->>PluginRM: Dispatch request to role
+    PluginRM->>Handler: Invoke registered handler
+    Handler-->>PluginRM: RequestCompletion&lt;TResponse&gt;
+    PluginRM-->>Directory: Send response
+    Directory-->>ClientRM: Return response
+    ClientRM-->>Client: TResponse
 ```
 
 **Key concepts:**
-- Request/response communication pattern (RPC-style)
-- Type-safe request and response classes
-- Requests routed by plugin GUID
-- Multiple handlers for different request types
-- Synchronous and asynchronous handlers supported
+* Request/response communication pattern (RPC-style)
+* Type-safe request and response classes
+* Requests target a recipient entity GUID
+* Multiple handlers for different request types
+* Synchronous, asynchronous, and completion-based handlers
 
 ## Use Cases
 
@@ -234,11 +239,11 @@ private void HandleComplexRequest(
         try
         {
             var result = await ProcessComplexOperationAsync(request);
-            completion.SetResult(new ComplexResponse { Result = result });
+            completion.SetResponse(new ComplexResponse { Result = result });
         }
         catch (Exception ex)
         {
-            completion.SetException(ex);
+            completion.SetError(ex);
         }
     });
 }
@@ -282,9 +287,9 @@ protected override void Dispose(bool disposing)
 ```
 
 > [!IMPORTANT]
-> - Register handlers in `OnPluginLoaded()`
-- Remove handlers in `Dispose()`
-- Match handler type when removing (sync vs async)
+> * Register handlers in `OnPluginLoaded()`
+> * Remove handlers in `Dispose()`
+> * Match handler type when removing (sync vs async)
 
 ## Request Routing
 
@@ -292,10 +297,11 @@ protected override void Dispose(bool disposing)
 
 Requests are routed by:
 1. **Request type** - The generic type `TRequest`
-2. **Plugin GUID** - Specified in client request
+2. **Recipient entity** - The GUID passed to `SendRequest`
 3. **Handler registration** - Plugin must register handler for type
 
-**Multiple plugins can handle the same request type** - routing is by PluginGuid.
+If the recipient entity is owned by a plugin role, the RequestManager routes the request to the owner role.
+Multiple plugins can handle the same request type as long as the recipient entity differs.
 
 ### Request Classes
 
@@ -514,28 +520,16 @@ private StatusResponse HandleGetStatus(GetStatusRequest request)
 ```
 
 **Exception handling:**
-- Exceptions are serialized and sent to client
-- Client receives exception details
-- Use for unexpected errors only
-- Prefer returning error in response for expected errors
+* Exceptions are serialized and sent to client
+* Client receives exception details
+* Use exceptions for unexpected errors
+* Prefer returning error in response for expected errors
 
 ## Thread Safety
 
-Request handlers are called on the engine thread:
-
-```csharp
-private StatusResponse HandleGetStatus(GetStatusRequest request)
-{
-    // Safe to access Engine and plugin state
-    var role = Engine.GetEntity<Role>(PluginGuid);
-
-    return new StatusResponse
-    {
-        IsConnected = m_isConnected,
-        Configuration = LoadConfiguration()
-    };
-}
-```
+Request handlers run on a background thread, not the engine thread.
+Use `Engine.QueueUpdate()` or `Engine.QueueUpdateAndWait()` when work
+needs to update entities or other Engine state.
 
 **If handler spawns async work:**
 
@@ -552,7 +546,7 @@ private void HandleLongOperation(
         Engine.QueueUpdate(() =>
         {
             UpdateEntityState(result);
-            completion.SetResult(new LongOperationResponse { ... });
+            completion.SetResponse(new LongOperationResponse { ... });
         });
     });
 }
