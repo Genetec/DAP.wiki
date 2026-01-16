@@ -179,7 +179,17 @@ Groups plugin roles into process hosting containers. Roles with the same Service
 | Roles share same process | Roles run in separate processes |
 | Roles share same Directory proxy | Each role has its own proxy |
 | Lower resource usage | Higher isolation |
-| Failure affects all roles in domain | Failure isolated to single role |
+
+**Impact of failures:**
+
+| Failure Type | Impact on Other Plugins in Same ServiceDomain |
+|-------------|----------------------------------------------|
+| Process crash | All plugins stop and restart together |
+| Deactivate plugin (Config Tool) | Only that plugin stops, others continue |
+| Plugin throws exception | Usually isolated, others continue |
+| Delete plugin role | Only that plugin stops, others continue |
+
+The host process manages each plugin role independently. Administrative actions like deactivation or deletion only affect the targeted plugin. However, if the host process itself crashes, all plugins sharing that ServiceDomain are affected since they run in the same process.
 
 **When to customize:**
 - Use the same value across related plugin types if they should share resources
