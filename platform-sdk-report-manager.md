@@ -91,10 +91,6 @@ Each `ReportType` enum value creates a specific query class. Cast the returned `
 | Hardware | `HardwareInventoryReport` | `HardwareInventoryQuery` | Lists connected hardware with model numbers and firmware versions |
 | Assets | `AssetAreaPresence` | `AssetAreaPresenceQuery` | Shows which assets are currently in each area |
 | Assets | `AssetEvent` | `AssetEventQuery` | Shows asset movement and detection events |
-| Records | `RecordFusion` | `RecordFusionQuery` | Searches for records across multiple sources |
-| Records | `RecordFusionExtendedField` | `RecordExtendedFieldQuery` | Shows custom field data for records |
-| Records | `RecordFusionTextSearch` | `RecordFusionTextQuery` | Searches record content using keywords |
-| Records | `RecordsById` | `RecordFusionRecordByIdQuery` | Looks up a specific record by its identifier |
 | Custom | `Custom` | `CustomQuery` | Executes a custom server-defined query |
 | Reports | `ExecuteSavedTask` | `ExecuteSavedTaskReportQuery` | Runs a saved report task configured in Config Tool (requires feature flag) |
 
@@ -270,7 +266,7 @@ foreach (DataRow row in results.Data.Rows)
 These query types do not support the `sourceTimeZone` parameter because they either do not have `TimeRange` filters or use different time handling:
 
 - Entity configuration queries: `EntityConfiguration`, `CardholderConfiguration`, `CredentialConfiguration`, `UserReport`, `UserGroupReport`, `AccessRuleConfiguration`, `CustomEntityConfiguration`
-- Special queries: `AlarmActivity`, `Visitor`, `Incident`, `AuditTrailsReport`, `ActivityTrailsReport`, `LprReadById`, `LprHitById`, `ParkingSessionById`, `ArchiverStatisticsReport`, `ArchiveTransferReport`, `TransferHistoryReport`, `TransferHistoryDetailsReport`, `RecordFusion`, `RecordFusionExtendedField`, `RecordFusionTextSearch`, `RecordsById`, `ExecuteSavedTask`
+- Special queries: `AlarmActivity`, `Visitor`, `Incident`, `AuditTrailsReport`, `ActivityTrailsReport`, `LprReadById`, `LprHitById`, `ParkingSessionById`, `ArchiverStatisticsReport`, `ArchiveTransferReport`, `TransferHistoryReport`, `TransferHistoryDetailsReport`, `ExecuteSavedTask`
 
 For these queries, the `sourceTimeZone` parameter is ignored even if provided.
 
@@ -1059,12 +1055,6 @@ public class DoorActivityRecord
 - `UnusedCardholderQuery` (`ReportType.UnusedCardholders`)
 - `UnusedCredentialQuery` (`ReportType.UnusedCredentials`)
 - `HardwareInventoryQuery` (`ReportType.HardwareInventoryReport`)
-
-**Records:**
-- `RecordFusionQuery` (`ReportType.RecordFusion`)
-- `RecordExtendedFieldQuery` (`ReportType.RecordFusionExtendedField`)
-- `RecordFusionTextQuery` (`ReportType.RecordFusionTextSearch`)
-- `RecordFusionRecordByIdQuery` (`ReportType.RecordsById`)
 
 **Custom:**
 - `CustomQuery` (`ReportType.Custom`)
