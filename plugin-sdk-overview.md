@@ -189,6 +189,9 @@ Groups plugin roles into process hosting containers. Roles with the same Service
 > [!NOTE]
 > Spaces are automatically stripped from ServiceDomain values.
 
+> [!TIP]
+> **Memory optimization:** Plugins sharing the same ServiceDomain also share the same entity cache. In systems with hundreds of thousands of entities (cardholders, cameras, doors), this can save gigabytes of memory. Instead of each plugin instance loading and caching the same entities separately, they share a single cache. Consider using a shared ServiceDomain when multiple plugin instances need access to the same large entity sets.
+
 ### ApplicationId property
 
 Provides certificate-based authentication by specifying which certificate ApplicationIds are valid for this plugin. Acts as a whitelist for certificate validation during plugin initialization.
