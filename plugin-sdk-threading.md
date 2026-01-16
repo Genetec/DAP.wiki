@@ -46,8 +46,8 @@ Use these methods to marshal work from external threads to the engine thread.
 
 | Method | Behavior | Returns |
 |--------|----------|---------|
-| `QueueUpdate(Action)` | Queues action to engine thread, returns immediately | `void` |
-| `QueueUpdateAndWait(Action)` | Queues action and blocks until completed | `void` |
+| `QueueUpdate(Action)` | Queues action to engine thread, returns immediately | `IAsyncResult` |
+| `QueueUpdateAndWait(Action)` | Queues action and blocks until completed | `IAsyncResult` |
 
 ### QueueUpdate (Fire-and-Forget)
 
