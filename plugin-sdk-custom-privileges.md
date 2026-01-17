@@ -45,15 +45,6 @@ Because the Directory server is the authority for privilege validation:
 - **XML file on client only**: The privilege appears in the UI, but `IsPrivilegeGranted()` returns `false`.
 - **XML file on both**: Full functionality. The privilege appears in the UI and validation works.
 
-### Development vs production environments
-
-In a development environment where the Directory server and client applications run on the same machine, custom privileges work without special configuration. The Directory and client applications discover the same privilege files from the same locations.
-
-In a production environment with separate machines, you must explicitly deploy privilege files to the Directory server. A common mistake is deploying files only to client workstations. The privilege appears in Config Tool's UI (because the client loads local files), but `IsPrivilegeGranted()` returns `false` (because the Directory server on a different machine does not have the privilege definition).
-
-> [!IMPORTANT]
-> If your privileges work in development but fail in production, verify that the privilege files are deployed to the Directory server machine, not just client workstations.
-
 ## Implementing custom privileges
 
 To implement custom privileges:
@@ -693,3 +684,6 @@ If `IsPrivilegeGranted()` always returns `false`:
 
 - The privilege file is not on the Directory server, or the Directory cannot discover it
 - See the deployment scenarios above to ensure files are correctly deployed
+
+> [!IMPORTANT]
+> If privileges work in development but fail in production, verify that privilege files are deployed to the Directory server machine, not just client workstations.
