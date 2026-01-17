@@ -355,12 +355,35 @@ foreach (DataRow row in activityResults.Data.Rows)
 ```
 
 > [!IMPORTANT]
-> When using `EntityGuids` with no other filters (no `EntityTypeFilter`, `Name`, `Description`, `LogicalId`, `Owner`, or `CustomFields`), the query bypasses the Directory search and uses a direct prefetch path. This optimization requires either `DownloadAllRelatedData = false` or both `DownloadAllRelatedData = true` and `StrictResults = true`. The optimization does not apply when `GuidsOnly = true`. For large GUID sets (over 500-1000), batch into multiple queries to avoid overloading the request.
+> When using `EntityGuids` with no other filters, the query uses a faster direct prefetch path instead of searching the Directory.
+>
+> This optimization is disabled when `DownloadAllRelatedData = true` and `StrictResults = false`, because related entities may be added to the results. It is also disabled when `GuidsOnly = true`.
+>
+> For very large GUID sets, consider batching into multiple queries to reduce client-side memory usage.
+
+```csharp
+// Fast path - optimization enabled
+var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+query.EntityGuids.AddRange(cameraGuids);
+query.DownloadAllRelatedData = false;
+
+// Fast path - optimization enabled
+var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+query.EntityGuids.AddRange(cameraGuids);
+query.DownloadAllRelatedData = true;
+query.StrictResults = true;
+
+// Slow path - optimization disabled (related entities may be added to results)
+var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+query.EntityGuids.AddRange(cameraGuids);
+query.DownloadAllRelatedData = true;
+query.StrictResults = false; // default
+```
 
 **Batching large GUID sets:**
 
 ```csharp
-const int batchSize = 500;
+const int batchSize = 1000;
 
 for (int i = 0; i < uniqueCardholderGuids.Count; i += batchSize)
 {
