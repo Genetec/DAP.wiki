@@ -117,11 +117,23 @@ engine.TransactionManager.ExecuteTransaction(() =>
 {
     var userGroup = (UserGroup)engine.CreateEntity("My User Group", EntityType.UserGroup);
     userGroup.Description = "Created by my plugin";
-    
+
     // IMPORTANT: Set running state so it doesn't appear red
     userGroup.RunningState = State.Running;
 });
 ```
+
+**Alternative - Use ModifyEntityState:**
+
+For entities that need to display diagnostic information in Config Tool, use `ModifyEntityState()` instead of setting `RunningState` directly. This method updates both the running state and displays diagnostic messages. See [About plugin state management](plugin-sdk-state-management) for details.
+
+```csharp
+// Reports status and updates RunningState based on IsWarning/IsError
+ModifyEntityState(deviceEntityId, new PluginStateEntry("Status", "Online"));
+```
+
+> [!NOTE]
+> `ModifyEntityState()` only works for entities owned by your plugin or the plugin role itself.
 
 **Updating Running State:**
 ```csharp

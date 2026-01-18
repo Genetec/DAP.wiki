@@ -150,6 +150,8 @@ protected void ModifyEntityState(Guid entityId, PluginStateEntry state, bool isR
 - The entity must be owned by your plugin (`entity.OwnerRole == PluginGuid`)
 - Or the entity must be the plugin role itself
 
+For more information about plugin entity ownership, see [About plugin entity ownership](plugin-sdk-entity-ownership).
+
 ### Example: Device status reporting
 
 ```csharp
@@ -494,5 +496,6 @@ private void MonitorPerformance()
 
 - **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
 - **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - When to report states
+- **[About plugin entity ownership](plugin-sdk-entity-ownership)** - Understanding which entities support ModifyEntityState
 - **[Plugin SDK Database](plugin-sdk-database)** - Database state reporting
 - **[Logging](platform-sdk-logging)** - Complementary logging
