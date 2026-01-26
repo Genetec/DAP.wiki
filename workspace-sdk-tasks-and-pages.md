@@ -125,10 +125,13 @@ public class MyPage : Page
 
 | Method | Description |
 |--------|-------------|
-| `Initialize()` | Set up the page and assign View |
+| `Initialize()` | Set up the page and assign View (protected virtual) |
 | `Initialize(Workspace)` | Called by framework with workspace reference |
 | `OnActivated(Monitor)` | Called when page becomes active on a monitor |
 | `OnDeactivated(Monitor)` | Called when page is deactivated |
+| `Dispose()` | Clean up resources when the page is destroyed |
+
+The framework catches exceptions during `Initialize()` and logs them. Implement `IDisposable` in your page class if you need to clean up resources like event subscriptions.
 
 ### Page serialization
 
@@ -197,6 +200,7 @@ The `CreatePageTask<T>` class:
 - Calls `CanExecute()` to check privileges and connection status
 - Creates the page using the parameterless constructor
 - Initializes the page with the workspace
+- For singleton pages, relocates existing instances from other monitors to the active monitor
 - Adds the page to the active monitor's page collection
 - Sets the page as the active page
 

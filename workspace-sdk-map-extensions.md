@@ -142,14 +142,15 @@ public override void Unload()
 
 ## Custom map objects
 
-Create custom map objects by defining classes with position data:
+Create custom map objects by inheriting from `MapObject`. The base class provides `Latitude` and `Longitude` properties that you can override:
 
 ```csharp
 public class VehicleMapObject : MapObject
 {
-    public double Latitude { get; set; }
-    public double Longitude { get; set; }
     public string VehicleId { get; set; }
+
+    // Latitude and Longitude are inherited from MapObject
+    // Override them if you need custom behavior
 }
 ```
 
@@ -182,9 +183,12 @@ public class LocationSearcher : MapSearcher
     public override string Name => "Location Searcher";
     public override Guid UniqueId => new Guid("...");
 
-    public override MapSearcherResult Search(string query, CancellationToken token)
+    public override IList<MapSearcherResult> Search(MapSearcherContext context)
     {
-        // Return matching locations
+        // context.Text contains the search query
+        // context.MapId is the current map
+        // context.ViewArea is the visible map bounds
+        return FindMatchingLocations(context.Text);
     }
 }
 ```

@@ -105,16 +105,28 @@ UnregisterDependency("OldProperty");
 
 ## Option pages
 
-Add visual UI pages using `OptionPage`:
+Add visual UI pages by creating a class that inherits from `OptionPage`:
+
+```csharp
+public class MyOptionsPage : OptionPage
+{
+    private readonly MyOptionsPageView _view;
+
+    public MyOptionsPage()
+    {
+        _view = new MyOptionsPageView();
+    }
+
+    public override UIElement View => _view;
+}
+```
+
+Register your option page in the extension's `Initialize` method:
 
 ```csharp
 protected override void Initialize()
 {
-    var page = new OptionPage
-    {
-        Title = "General",
-        Content = new MyOptionsPageView()
-    };
+    var page = new MyOptionsPage();
     AddOptionPage(page);
 }
 ```
@@ -125,12 +137,11 @@ Add pages to a specific extension:
 AddOptionPage(page, "ParentExtensionName");
 ```
 
-### OptionPage properties
+### OptionPage API
 
-| Property | Description |
-|----------|-------------|
-| `Title` | Page title in navigation |
-| `Content` | WPF UIElement for the page |
+| Member | Type | Description |
+|--------|------|-------------|
+| `View` | UIElement (abstract) | The WPF element to display |
 
 ## Loading and saving
 

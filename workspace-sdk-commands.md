@@ -30,7 +30,6 @@ Access the command manager through `Workspace.Commands`:
 | `Evaluate(Guid, object)` | Check if command can execute |
 | `Execute(Guid, object)` | Execute command synchronously |
 | `ExecuteAsync(Guid, object, CancellationToken)` | Execute command asynchronously |
-| `InvalidateCommand(Guid, object)` | Force re-evaluation of command state |
 
 ## Command lifecycle
 

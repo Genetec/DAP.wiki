@@ -47,9 +47,10 @@ The `ContextualActionContext` parameter indicates where the action was invoked. 
 
 Actions in Config Tool configuration panels.
 
-| Property | Description |
-|----------|-------------|
-| `Entity` | The entity being configured |
+| Property | Type | Description |
+|----------|------|-------------|
+| `Page` | Page | The currently active configuration page |
+| `SelectedEntities` | IList\<Guid\> | GUIDs of selected entities |
 
 ### AddEntityContextualActionContext
 
@@ -67,20 +68,24 @@ Actions in entity browser dialogs and lists.
 
 Actions on map surfaces.
 
-| Property | Description |
-|----------|-------------|
-| `MapId` | The map GUID |
-| `Location` | Click location on map |
-| `SelectedObjects` | Selected map objects |
+| Property | Type | Description |
+|----------|------|-------------|
+| `MapId` | Guid | The map GUID |
+| `Location` | GeoCoordinate | Click location on map |
+| `SelectedEntity` | Guid | First selected entity GUID |
+| `SelectedEntities` | IList\<Guid\> | All selected entity GUIDs |
+| `EditMode` | bool | Whether the map is in edit mode |
+| `ViewArea` | GeoBounds | Current visible map area |
 
 ### TileContextualActionContext
 
 Actions on tiles in Security Desk.
 
-| Property | Description |
-|----------|-------------|
-| `TileId` | Tile identifier |
-| `ContentGuid` | Entity displayed in tile |
+| Property | Type | Description |
+|----------|------|-------------|
+| `State` | TileState | The tile's current state |
+
+Access tile content through `State.Content` which returns a `ContentGroup` containing the displayed entity.
 
 ### SystemStatusContextualActionContext
 
@@ -113,19 +118,30 @@ public override void Unload()
 
 ## Action groups
 
-Group related actions together using `ContextualActionGroup`:
+Group related actions together by creating a class that inherits from `ContextualActionGroup`:
 
 ```csharp
-var group = new ContextualActionGroup
+public class MyActionGroup : ContextualActionGroup
 {
-    Id = new Guid("..."),
-    Name = "My Actions",
-    Priority = 100
-};
+    public override Guid Id => new Guid("...");
 
-var service = Workspace.Services.Get<IContextualActionsService>();
-service.Register(group);
+    public override string Name => "My Actions";
+
+    public override int Priority => 100;
+}
 ```
+
+Register the group with the service:
+
+```csharp
+var service = Workspace.Services.Get<IContextualActionsService>();
+service.Register(new MyActionGroup());
+```
+
+You can also use predefined groups from the `ContextualActionGroups` static class:
+- `ContextualActionGroups.Copy`
+- `ContextualActionGroups.Maintenance`
+- `ContextualActionGroups.Relation`
 
 Set your action's `Group` property to the group's ID:
 
@@ -151,8 +167,12 @@ public override bool CanExecute(ContextualActionContext context)
     if (context is TileContextualActionContext tileContext)
     {
         // Only show for camera tiles
-        var entity = Workspace.Sdk.GetEntity(tileContext.ContentGuid);
-        return entity?.EntityType == EntityType.Camera;
+        var content = tileContext.State.Content;
+        if (content != null)
+        {
+            var entity = Workspace.Sdk.GetEntity(content.LinkedEntity);
+            return entity?.EntityType == EntityType.Camera;
+        }
     }
     return false;
 }
@@ -170,7 +190,7 @@ public override bool Execute(ContextualActionContext context)
     switch (context)
     {
         case TileContextualActionContext tile:
-            return ProcessTile(tile.ContentGuid);
+            return ProcessTile(tile.State.Content?.LinkedEntity ?? Guid.Empty);
         case MapContextualActionContext map:
             return ProcessMapLocation(map.MapId, map.Location);
         case EntityBrowserContextualActionContext browser:

@@ -186,8 +186,15 @@ Generates reports.
 
 | Method | Description |
 |--------|-------------|
-| `CreateReport(ReportType)` | Create report |
-| `CreateReportAsync(ReportType)` | Async creation |
+| `CreateReport(Guid, string, FieldsCollection)` | Create report with type GUID, name, and filter fields |
+| `CreateReportAsync(Guid, string, FieldsCollection, CancellationToken)` | Async creation |
+
+```csharp
+var reportService = Workspace.Services.Get<IReportService>();
+var fields = new FieldsCollection();
+fields.Add("Cameras", new[] { cameraGuid });
+var reportPage = reportService.CreateReport(ReportTypes.CameraEvent, "Camera Events", fields);
+```
 
 ## IWidgetService
 
@@ -238,8 +245,9 @@ Manages background process notifications.
 | `AddProcess(string)` | Add process, returns token |
 | `AddProcess(string, ImageSource)` | Add with icon |
 | `AddProcess(string, ImageSource, Action)` | Add with callback |
-| `EndProcess(Guid, bool, string)` | End process with result |
-| `UpdateProgress(Guid, int)` | Update progress percentage |
+| `EndProcess(Guid, BackgroundProcessResult)` | End process with result |
+| `EndProcess(Guid, BackgroundProcessResult, string)` | End process with result and message |
+| `UpdateProgress(Guid, double)` | Update progress percentage (0.0 to 100.0) |
 | `UpdateProgress(Guid, string)` | Update progress message |
 | `Notify(string)` | Show notification popup |
 | `ClearProcess(Guid)` | Clear specific process |
@@ -254,9 +262,9 @@ Manages background process notifications.
 var service = Workspace.Services.Get<IBackgroundProcessNotificationService>();
 var token = service.AddProcess("Processing...");
 // Do work
-service.UpdateProgress(token, 50);
+service.UpdateProgress(token, 50.0);
 // Complete
-service.EndProcess(token, success: true, "Done");
+service.EndProcess(token, BackgroundProcessResult.Success, "Done");
 ```
 
 > For a complete example, see BackgroundProcessSample in the SDK samples.

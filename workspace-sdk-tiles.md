@@ -81,10 +81,13 @@ public class MyTileWidget : TileWidget
 | Member | Type | Description |
 |--------|------|-------------|
 | `View` | UIElement | The widget's visual content |
-| `Page` | TilePage | Current tile page |
-| `TileState` | TileState | Current tile state |
-| `ContentGroup` | ContentGroup | Current content group |
-| `Content` | Content | Current content |
+| `Page` | TilePage | Current tile page (read-only) |
+| `TileState` | TileState | Current tile state (read-only) |
+| `ContentGroup` | ContentGroup | Current content group (read-only) |
+| `Content` | Content | Current content (read-only) |
+| `Update(TilePluginContext)` | void | Called by the framework to update the widget's context |
+
+The `TileWidget` automatically synchronizes its properties when `Update` is called. The `TileState` property is set from the context, which triggers `ContentGroup` to update from `TileState.Content`, which in turn updates `Content` from `ContentGroup.Current`. This cascading update fires the corresponding lifecycle callbacks.
 
 ### TileWidget lifecycle
 

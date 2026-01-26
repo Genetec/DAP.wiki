@@ -58,8 +58,8 @@ Subscribe to monitor changes:
 ```csharp
 Workspace.ActiveMonitorChanged += (sender, args) =>
 {
-    var previousMonitor = args.PreviousMonitor;
-    var currentMonitor = Workspace.ActiveMonitor;
+    var oldMonitor = args.OldMonitor;
+    var newMonitor = args.NewMonitor;
 };
 ```
 

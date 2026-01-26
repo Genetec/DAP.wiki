@@ -15,9 +15,7 @@ public sealed class AccessControlTimelineProviderBuilder : TimelineProviderBuild
 
     public override TimelineProvider CreateProvider()
     {
-        var provider = new AccessControlTimelineProvider();
-        provider.Initialize(Workspace);
-        return provider;
+        return new AccessControlTimelineProvider(Workspace);
     }
 }
 ```
@@ -40,15 +38,20 @@ The `TimelineProvider` class supplies timeline events. Implement event querying 
 ```csharp
 public sealed class AccessControlTimelineProvider : TimelineProvider
 {
-    public override void Initialize(Workspace workspace)
+    private readonly Workspace _workspace;
+
+    public AccessControlTimelineProvider(Workspace workspace)
     {
-        base.Initialize(workspace);
-        SubscribeToEvents();
+        _workspace = workspace;
+        _workspace.Sdk.EventReceived += OnEventReceived;
     }
 
-    private void SubscribeToEvents()
+    public override void Query(ContentGroup contentGroup, DateTime startTime, DateTime endTime)
     {
-        Workspace.Sdk.EventReceived += OnEventReceived;
+        // Query historical events for the time range
+        var events = QueryAccessEvents(startTime, endTime);
+        InsertEvents(events);
+        OnQueryCompleted();
     }
 
     private void OnEventReceived(object sender, EventReceivedEventArgs e)
@@ -56,11 +59,22 @@ public sealed class AccessControlTimelineProvider : TimelineProvider
         if (IsAccessControlEvent(e.EventType))
         {
             var timelineEvent = CreateTimelineEvent(e);
-            RaiseEventAdded(timelineEvent);
+            InsertEvent(timelineEvent);
         }
     }
 }
 ```
+
+### TimelineProvider API
+
+| Method | Description |
+|--------|-------------|
+| `Query(ContentGroup, DateTime, DateTime)` | Abstract method to query events for time range |
+| `InsertEvent(TimelineEvent)` | Add a single event to the timeline |
+| `InsertEvents(IEnumerable<TimelineEvent>)` | Add multiple events to the timeline |
+| `RemoveEvent(TimelineEvent)` | Remove an event from the timeline |
+| `ClearCache()` | Clear all cached events |
+| `OnQueryCompleted()` | Signal that query is complete |
 
 ## Timeline events
 
@@ -75,15 +89,20 @@ public class AccessTimelineEvent : TimelineEvent
 }
 ```
 
-### Event properties
+### TimelineEvent base class
 
-Timeline events include:
+The `TimelineEvent` base class provides:
 
-| Property | Description |
-|----------|-------------|
-| `Timestamp` | When the event occurred |
-| `EntityGuid` | Related entity |
-| `Duration` | Event duration (optional) |
+| Property | Type | Description |
+|----------|------|-------------|
+| `Timestamp` | DateTime | When the event occurred (required, set via constructor) |
+| `Priority` | int | Display priority, higher values appear topmost (default: 0) |
+
+| Method | Description |
+|--------|-------------|
+| `GetVisual(Rect, double)` | Abstract method to create the visual representation |
+
+Custom properties like `EntityGuid` or `Duration` should be added to your derived class.
 
 ## Registering providers
 
@@ -123,35 +142,36 @@ private async Task<IList<TimelineEvent>> QueryEventsAsync(DateTime start, DateTi
 }
 ```
 
-See [Events and Actions](platform-sdk-events-and-actions) for Platform SDK event handling.
+See [Platform SDK Events](platform-sdk-events) for Platform SDK event handling.
 
 ## Real-time updates
 
-Subscribe to Platform SDK events for real-time timeline updates:
+Subscribe to Platform SDK events in your provider's constructor for real-time timeline updates:
 
 ```csharp
-public override void Initialize(Workspace workspace)
+public sealed class MyTimelineProvider : TimelineProvider, IDisposable
 {
-    base.Initialize(workspace);
-    Workspace.Sdk.EventReceived += OnEventReceived;
-}
+    private readonly Workspace _workspace;
 
-private void OnEventReceived(object sender, EventReceivedEventArgs e)
-{
-    if (ShouldDisplayEvent(e.EventType))
+    public MyTimelineProvider(Workspace workspace)
     {
-        var timelineEvent = CreateEvent(e);
-        RaiseEventAdded(timelineEvent);
+        _workspace = workspace;
+        _workspace.Sdk.EventReceived += OnEventReceived;
     }
-}
 
-protected override void Dispose(bool disposing)
-{
-    if (disposing)
+    private void OnEventReceived(object sender, EventReceivedEventArgs e)
     {
-        Workspace.Sdk.EventReceived -= OnEventReceived;
+        if (ShouldDisplayEvent(e.EventType))
+        {
+            var timelineEvent = CreateEvent(e);
+            InsertEvent(timelineEvent);
+        }
     }
-    base.Dispose(disposing);
+
+    public void Dispose()
+    {
+        _workspace.Sdk.EventReceived -= OnEventReceived;
+    }
 }
 ```
 
@@ -171,7 +191,7 @@ public class AccessTimelineEventView : UserControl
 
 ## Multiple providers
 
-Register multiple providers for different event types:
+Register multiple builders for different event types:
 
 ```csharp
 public override void Load()
@@ -187,5 +207,7 @@ public override void Load()
     Workspace.Components.Register(_analyticsBuilder);
 }
 ```
+
+The `Initialize(Workspace)` call is on the builder, not the provider. The builder's `CreateProvider()` method is called by the system when needed.
 
 > For a complete example, see TimelineProvider in the SDK samples.

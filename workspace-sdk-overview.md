@@ -110,4 +110,5 @@ Before working with the Workspace SDK, read these Platform SDK guides:
 
 - [Platform SDK Overview](platform-sdk-overview) - Engine initialization and connection
 - [Entity Guide](platform-sdk-entities) - Entity model and operations
-- [Events and Actions](platform-sdk-events-and-actions) - Event subscription and handling
+- [Platform SDK Events](platform-sdk-events) - Event subscription
+- [Platform SDK Actions](platform-sdk-actions) - Action handling

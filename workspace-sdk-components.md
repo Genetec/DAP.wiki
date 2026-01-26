@@ -25,7 +25,7 @@ public class MyComponent : Component
 | `IsAvailable` | bool | Whether component is available |
 | `Workspace` | Workspace | Workspace instance |
 | `Initialize(Workspace)` | void | Initialize with workspace |
-| `Initialize()` | void (virtual) | Called after Workspace is set |
+| `Initialize()` | void (protected virtual) | Called after Workspace is set |
 
 ## ComponentCollection
 
@@ -72,7 +72,7 @@ Dashboard widgets appear in Security Desk dashboards. Create a widget by inherit
 | `DefaultRefreshInterval` | TimeSpan | Default refresh interval |
 | `DefaultBackgroundColor` | Color | Default background |
 
-Override `CreateView()` to provide the widget's visual content and `CreateOptionsView()` for configuration UI.
+Override `CreateWidget(DashboardWidgetBuilderContext)` to create and return a `DashboardWidget` instance. The `DashboardWidget` class provides the visual content through its `CreateView()` and `CreateOptionsView()` methods.
 
 > For a complete example, see DashboardWidgetSample in the SDK samples.
 
@@ -102,9 +102,9 @@ Implements map search capabilities. Inherit from `MapSearcher` and implement:
 
 | Method | Description |
 |--------|-------------|
-| `Search(string, CancellationToken)` | Perform search and return results |
+| `Search(MapSearcherContext)` | Perform search and return results. Context provides search text, map ID, and view area. |
 
-Returns `MapSearcherResult` with matching locations.
+Returns `IList<MapSearcherResult>` with matching locations.
 
 ### MapImporter
 
@@ -154,13 +154,14 @@ Components for building and rendering content.
 
 ### ContentBuilder
 
-Builds content from input objects. Inherit from `ContentBuilder` and implement:
+Builds content from input objects. Inherit from `ContentBuilder` and override these methods:
 
 | Method | Description |
 |--------|-------------|
-| `Build(ContentBuilderContext)` | Build content from context |
+| `BuildContentGroup(ContentBuilderContext)` | Build a content group from the context |
+| `BuildContent(ContentBuilderContext)` | Build a single content item from the context |
 
-The context provides the input object and content type filters.
+Override `BuildContentGroup` to create content groups for tile display. Override `BuildContent` when building sub-content that other builders may use. The context provides the input fields and content type filters.
 
 ### PinnableContentBuilder
 
@@ -176,7 +177,7 @@ Extracts images from entities or data. Inherit from `ImageExtractor`.
 
 ### TimelineProvider
 
-Provides data for timeline visualizations. Inherit from `TimelineProvider` to supply timeline events.
+Provides data for timeline visualizations. `TimelineProvider` inherits from `DependencyObject` (not `Component`). Use `TimelineProviderBuilder` to register providers with the component system.
 
 > For a complete example, see TimelineProviderSample in the SDK samples.
 

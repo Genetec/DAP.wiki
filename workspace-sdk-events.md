@@ -11,9 +11,10 @@ public class MyEventExtender : EventExtender
 {
     public override IList<Field> Fields => _fields;
 
-    public override void Extend(Event @event, FieldsCollection fields)
+    public override bool Extend(Event @event, FieldsCollection fields)
     {
         fields["MyField"] = ComputeValue(@event);
+        return true;
     }
 }
 ```
@@ -29,9 +30,9 @@ public class MyEventExtender : EventExtender
 
 ### Abstract methods
 
-| Method | Description |
-|--------|-------------|
-| `Extend(Event, FieldsCollection)` | Add values to event fields |
+| Method | Return Type | Description |
+|--------|-------------|-------------|
+| `Extend(Event, FieldsCollection)` | bool | Add values to event fields. Return true if fields were modified, false otherwise. |
 
 ## Defining fields
 
@@ -54,18 +55,20 @@ Each `Field` specifies a name and data type.
 The `Extend` method is called for each event. Use the `FieldsCollection` to set field values:
 
 ```csharp
-public override void Extend(Event @event, FieldsCollection fields)
+public override bool Extend(Event @event, FieldsCollection fields)
 {
     // Add custom data based on event properties
     if (@event.Type == EventType.AccessGranted)
     {
         fields["CustomData"] = "Access event processed";
         fields["Priority"] = 1;
+        return true;
     }
     else
     {
         fields["CustomData"] = "Other event";
         fields["Priority"] = 0;
+        return true;
     }
 }
 ```
@@ -73,13 +76,15 @@ public override void Extend(Event @event, FieldsCollection fields)
 Access the Platform SDK Engine through `Workspace.Sdk` to query additional entity data:
 
 ```csharp
-public override void Extend(Event @event, FieldsCollection fields)
+public override bool Extend(Event @event, FieldsCollection fields)
 {
     var entity = Workspace.Sdk.GetEntity(@event.SourceEntity);
     if (entity != null)
     {
         fields["EntityName"] = entity.Name;
+        return true;
     }
+    return false;
 }
 ```
 
@@ -110,7 +115,7 @@ public override void Unload()
 
 ## Platform SDK events
 
-Event extenders work with Platform SDK events received through `Engine.EventReceived`. See [Events and Actions](platform-sdk-events-and-actions) for details on the Platform SDK event system.
+Event extenders work with Platform SDK events received through `Engine.EventReceived`. See [Platform SDK Events](platform-sdk-events) for details on the Platform SDK event system.
 
 The `Event` parameter in `Extend` is the same event type from the Platform SDK, providing access to:
 
