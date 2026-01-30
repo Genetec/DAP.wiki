@@ -107,7 +107,8 @@ When the plugin initializes, Security Center extracts the ApplicationId from the
 
 If the `ApplicationId` list is empty (the default), this check is skipped for backward compatibility.
 
-For information about the development certificate ApplicationId, see [Development vs Production Certificates](platform-sdk-certificates#development-vs-production-certificates).
+> [!NOTE]
+> For information about the development certificate ApplicationId, see [Development vs Production Certificates](platform-sdk-certificates#development-vs-production-certificates).
 
 ### Accessing the ApplicationId at Runtime
 

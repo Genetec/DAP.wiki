@@ -66,6 +66,19 @@ YourWorkspaceModule.dll
 > [!NOTE]
 > In Workspace integrations, you cannot set the certificate using `Engine.ClientCertificate`.
 > Each required component must have its `.cert` file named and placed correctly.
+> For information about the development certificate ApplicationId, see [Development vs Production Certificates](platform-sdk-certificates#development-vs-production-certificates).
+
+## Missing or invalid certificates
+
+When a workspace component has a missing or invalid certificate, the behavior differs from Platform SDK and Plugin SDK:
+
+* **Component is silently excluded** - The workspace does not crash or throw an exception. Components with certificate issues are simply not loaded.
+* **Custom pages** - When a user attempts to open a custom page with a missing or invalid certificate, a warning dialog appears indicating the page cannot be loaded.
+* **Other components** - Tile builders, dashboard widgets, and other components with certificate issues do not appear in the workspace at all. There is no visible indication to end users.
+* **Diagnostic logging** - Certificate validation failures are logged to the application diagnostics, which can help during development and troubleshooting.
+* **Graceful degradation** - The rest of the workspace continues to function normally. Only the affected components are unavailable.
+
+This behavior allows partial functionality when some components have valid certificates and others do not.
 
 ## Visibility of certificate usage
 
