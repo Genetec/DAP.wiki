@@ -4,6 +4,9 @@ An **SDK certificate** is a file with the `.cert` extension issued by Genetec. I
 
 SDK certificates are tied to a unique **part number**, which must also be included in the Security Center license. Without the correct license part number, the Directory will refuse the connection even if valid user credentials are supplied.
 
+> [!NOTE]
+> Plugin roles and Workspace components have specific certificate requirements. See [Plugin SDK Certificates](plugin-sdk-certificates) and [Workspace SDK Certificates](workspace-sdk-certificates).
+
 ## Certificate Format
 
 The SDK certificate is an XML file. Here is an example of its content:
@@ -60,7 +63,11 @@ The part number also defines the maximum number of **simultaneous concurrent con
 
 ## Development vs Production Certificates
 
-Genetec provides a special **development SDK certificate** for development purposes.
+Genetec provides a special **development SDK certificate** for development purposes. The development certificate uses the following ApplicationId:
+
+```
+KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv
+```
 
 * This development certificate can only be used on a development system
 * It cannot be used on a demo or production system
@@ -117,74 +124,6 @@ In **Security Desk**:
 
 This allows you to verify which SDK integrations are currently connected and consuming one of the licensed connections.
 
-## Using SDK certificates with workspace integrations
-
-### Workspace SDK Components
-
-Workspace SDK integrations may include multiple components. Some of these components require a certificate, while others do not.
-
-Each component that requires a certificate must have its own `.cert` file. The filename must match the **fully qualified class name** of the component, with a `.cert` extension.  
-All certificate files must be placed in a `Certificates` folder alongside the Workspace integration binaries.
-
-It is common to reuse the same certificate content across components. The filenames must be distinct, but the ApplicationId inside each file may be identical.
-
-Even though these components do not initiate traditional SDK connections, each activated certificate still counts as **one connection** under the Security Center license.  
-The connection is released when the component is closed or no longer in use.
-
-#### Example
-
-```csharp
-namespace Genetec.Dap.CodeSamples
-{
-    public class CameraTilePropertiesBuilder : TilePropertiesBuilder
-    {
-    }
-}
-```
-
-Certificate file:
-
-```
-Genetec.Dap.CodeSamples.CameraTilePropertiesBuilder.cert
-```
-
-Must be located at:
-
-```
-/Certificates/Genetec.Dap.CodeSamples.CameraTilePropertiesBuilder.cert
-```
-
-> [!NOTE]
-> In Workspace integrations, you cannot set the certificate using `Engine.ClientCertificate`.
-> Each required component must have its `.cert` file named and placed correctly.
-
-### Visibility of certificate usage
-
-SDK certificate usage behaves differently depending on the integration type.
-
-- **Workspace SDK Integrations**  
-  When a certificate-bound Workspace component is activated, it consumes a connection.  
-  However, this is **not shown** in the **System Status > Applications** task.  
-  Only the hosting client application (such as Security Desk or Config Tool) appears in the list.  
-  There is no UI that displays which specific Workspace components are actively consuming SDK certificate connections.  
-  Workspace usage is tracked **per component**, not per `.exe`. A single user session may activate multiple components, each consuming a separate connection.
-
-### Certificate Requirements by Component Type
-
-| Component Type                                                                 | Requires Certificate |
-|--------------------------------------------------------------------------------|----------------------|
-| `Genetec.Sdk.Workspace.Components.Component` (and all subclasses)             | Yes                  |
-| `Genetec.Sdk.Workspace.Pages.TilePage`                                        | Yes                  |
-| `Genetec.Sdk.Workspace.Tasks.CreatePageTask<T>` → certificate applies to `<T>`| Yes                  |
-| `Genetec.Sdk.Workspace.Pages.Page` (excluding `ConfigPage`, `ReportPage`)     | Yes                  |
-| `Genetec.Sdk.Workspace.Extensions.EventExtender`                              | No                   |
-| `Genetec.Sdk.Workspace.Actions.ContextualAction`                              | No                   |
-| `Genetec.Sdk.Workspace.Actions.ContextualActionGroup`                         | No                   |
-| `Genetec.Sdk.Workspace.Pages.OptionPage`                                      | No                   |
-| `Genetec.Sdk.Workspace.Tasks.Task` (excluding `CreatePageTask<T>`)            | No                   |
-| `Genetec.Sdk.Workspace.Services.IService`                                     | No                   |
-| `Genetec.Sdk.Workspace.Monitors.Notifications.Notification`                   | No                   |
-
 ## Obtaining a certificate
 
 To obtain an SDK certificate, you must be enrolled in the **Genetec Development Acceleration Program (DAP)**.
@@ -193,8 +132,7 @@ As part of the DAP process, you will specify your company and integration detail
 More information on the DAP can be found here:
 [https://www.genetec.com/partners/sdk-dap](https://www.genetec.com/partners/sdk-dap)
 
-## Related Guides
+## Related guides
 
-- **[SDK Entity Guide](platform-sdk-entities)** - Working with Security Center entities
-- **[Logging with the Genetec SDK](platform-sdk-logging)** - Diagnosing connection issues
 - **[Plugin SDK Certificates](plugin-sdk-certificates)** - Certificate requirements for plugin roles
+- **[Workspace SDK Certificates](workspace-sdk-certificates)** - Certificate requirements for Workspace components

@@ -53,20 +53,6 @@ When a plugin role initializes, the Plugin SDK:
 4. Loads and validates the certificate
 5. Uses the certificate to authenticate with Security Center
 
-## Certificate Content
-
-The certificate file is an XML document containing:
-
-```xml
-<ClientCertificate>
-	<CompanyName>your-company-name</CompanyName>
-	<ApplicationName>your-application-name</ApplicationName>
-	<ApplicationId>your-application-id</ApplicationId>
-</ClientCertificate>
-```
-
-This file is provided by Genetec as part of the **Development Acceleration Program (DAP)**.
-
 ## License Consumption
 
 Each **active plugin role instance** consumes **one connection** from the Security Center license:
@@ -79,12 +65,10 @@ Each **active plugin role instance** consumes **one connection** from the Securi
 ### License Activation
 
 A plugin role connection is counted when:
-- The plugin role is **loaded and initialized** by the Directory
-- The plugin successfully authenticates using its certificate
+- The plugin role is **activated** and **online**
 
 The connection is released when:
-- The plugin role is **deactivated** or **unloaded**
-- The role goes offline
+- The plugin role is **deactivated** or **offline**
 
 ## Multiple Plugin Instances
 
@@ -112,30 +96,18 @@ public class MyPluginDescriptor : PluginDescriptor
 
     public override List<string> ApplicationId => new List<string>
     {
-        "KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv", // Development environment
-        "your-production-application-id"  // Production certificate
+        "KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv"
     };
 }
 ```
 
-### Purpose
+### How it works
 
-The `ApplicationId` property allows you to:
-- Specify multiple ApplicationIds that are authorized to run your plugin
-- Support both development and production certificates simultaneously
-- Allow plugins to run on development systems during development
+When the plugin initializes, Security Center extracts the ApplicationId from the `.cert` file and compares it against the entries in this list. If no match is found, the plugin fails with `IllegitimateCertificate` error.
 
-### Development Environment ApplicationId
+If the `ApplicationId` list is empty (the default), this check is skipped for backward compatibility.
 
-The ApplicationId `KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv` is a special value that allows plugins to run on development Security Center systems without a production certificate.
-
-### How It Works
-
-When the plugin initializes, Security Center validates that the certificate's ApplicationId matches one of the values in:
-1. The `ApplicationId` property returned by your `PluginDescriptor`
-2. The certificate file content
-
-If the `ApplicationId` list is empty (the default), only the certificate file is used for validation.
+For information about the development certificate ApplicationId, see [Development vs Production Certificates](platform-sdk-certificates#development-vs-production-certificates).
 
 ### Accessing the ApplicationId at Runtime
 
@@ -150,33 +122,9 @@ protected override void OnPluginLoaded()
 }
 ```
 
-## Certificate Reuse
+## Related guides
 
-### Can I reuse the same ApplicationId across multiple plugins?
-
-**Yes.** You can use the same `ApplicationId` in multiple certificate files. However:
-- Each certificate file must still be named after its respective plugin class
-- Each active plugin role still counts as a **separate connection**
-
-### Can I share one certificate file between different plugin classes?
-
-**No.** Each plugin class requires its own certificate file with the correct naming:
-- `Genetec.Dap.CodeSamples.PluginA.cert` for `PluginA`
-- `Genetec.Dap.CodeSamples.PluginB.cert` for `PluginB`
-
-You can copy the certificate **content** between files, but each class needs its own named file.
-
-## Obtaining a Certificate
-
-To obtain an SDK certificate for your plugin:
-
-1. Enroll in the **Genetec Development Acceleration Program (DAP)**
-2. Provide your company and integration details
-3. Specify your plugin's intended functionality
-4. Genetec will issue a `.cert` file and indicate the required Security Center license part number
-
-## Related Topics
-
-- [Plugin SDK: Overview](plugin-sdk-overview) - Plugin architecture and lifecycle
-- [Deploying Plugins and Workspace Modules in Security Center](plugin-sdk-deployment) - Deployment procedures
-- [SDK Certificates for Security Center Integrations](platform-sdk-certificates) - Platform SDK certificate usage
+- [Plugin SDK Overview](plugin-sdk-overview) - Plugin architecture and lifecycle
+- [Deploying Plugins](plugin-sdk-deployment) - Deployment procedures
+- [SDK Certificates Overview](platform-sdk-certificates) - General certificate concepts and Platform SDK usage
+- [Workspace SDK Certificates](workspace-sdk-certificates) - Certificate requirements for Workspace components

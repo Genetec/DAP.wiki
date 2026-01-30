@@ -1,0 +1,129 @@
+# About Workspace SDK certificates
+
+Workspace SDK integrations may include multiple components. Some of these components require a certificate, while others do not.
+
+Each component that requires a certificate must have its own `.cert` file. The filename must match the **fully qualified class name** of the component, with a `.cert` extension.
+All certificate files must be placed in a `Certificates` folder alongside the Workspace integration binaries.
+
+It is common to reuse the same certificate content across components. The filenames must be distinct, but the ApplicationId inside each file may be identical.
+
+## How workspace components consume certificate instances
+
+When a user opens a Workspace component that requires a certificate (such as a custom page or dashboard widget), the system **registers** that certificate. Each registration consumes one instance from the certificate's licensed connection count.
+
+The Security Center license defines a **maximum number of concurrent instances** allowed for each certificate. This limit applies across all users and all client applications system-wide.
+
+**Example:** If your certificate allows 10 concurrent instances:
+* User A opens your dashboard widget in Security Desk → 1 instance consumed (9 remaining)
+* User B opens the same dashboard widget in Security Desk → 2 instances consumed (8 remaining)
+* User A opens a second monitor with the same widget → 3 instances consumed (7 remaining)
+* When User A closes the widget, the instance is released and becomes available again
+
+When the instance limit is reached, any additional attempt to open the component will fail. The component will not load, and the user will see an error indicating the instance count has been exceeded.
+
+> [!IMPORTANT]
+> Unlike Platform SDK applications where one `Engine.LogOn()` call consumes one connection, Workspace components consume instances **per opened component, per user**. A single user can consume multiple instances by opening the same component in multiple monitors or opening multiple certificate-requiring components.
+
+## Certificate file naming
+
+The certificate file must be named after the **fully qualified class name** of the component, followed by `.cert`:
+
+```
+{Namespace}.{ClassName}.cert
+```
+
+### Example
+
+Given the component class:
+
+```csharp
+namespace Genetec.Dap.CodeSamples
+{
+    public class CameraTilePropertiesBuilder : TilePropertiesBuilder
+    {
+    }
+}
+```
+
+The certificate file must be named:
+
+```
+Genetec.Dap.CodeSamples.CameraTilePropertiesBuilder.cert
+```
+
+## Certificate location
+
+Certificate files must be placed in a `Certificates` folder alongside the Workspace integration DLL:
+
+```
+YourWorkspaceModule.dll
+└── Certificates/
+    ├── Genetec.Dap.CodeSamples.CameraTilePropertiesBuilder.cert
+    ├── Genetec.Dap.CodeSamples.CustomDashboardWidget.cert
+    └── Genetec.Dap.CodeSamples.CustomPage.cert
+```
+
+> [!NOTE]
+> In Workspace integrations, you cannot set the certificate using `Engine.ClientCertificate`.
+> Each required component must have its `.cert` file named and placed correctly.
+
+## Visibility of certificate usage
+
+Workspace SDK certificate usage is **not visible** in the Security Center user interface.
+
+* The **System Status > Applications** task only shows the hosting client application (Security Desk or Config Tool), not individual Workspace components
+* There is no built-in UI to display which Workspace components are currently consuming certificate instances or how many instances remain available
+* To determine certificate usage, you must track how many users have the component open across the system
+
+## Certificate requirements by component type
+
+Most Workspace SDK component types require certificates. Only specific types are exempt.
+
+**Types that require a certificate:**
+
+| Type | Notes |
+|------|-------|
+| `Page` | Excluding `ConfigPage` and `ReportPage` |
+| `TilePage` | Subclass of `Page` |
+| `TileWidgetBuilder` | |
+| `TileViewBuilder` | |
+| `TilePropertiesBuilder` | |
+| `DashboardWidgetBuilder` | |
+| `TimelineProvider` | |
+| `EventExtender` | |
+| `BadgePrinter` | |
+| `CardholderFieldsExtractor` | |
+| `CredentialEncoder` | |
+| `CredentialReader` | |
+| `CustomActionBuilder` | |
+| `ImageExtractor` | |
+| `IncidentBuilder` | |
+| `MapDesignerTool` | |
+| `MapDesignerWidget` | |
+| `MapImporter` | |
+| `MapPanelBuilder` | |
+| `PinnableContentBuilder` | |
+| `ReportExporterBuilder` | |
+
+**Types that do not require a certificate:**
+
+| Type |
+|------|
+| `ConfigPage` |
+| `ContentBuilder` |
+| `ContextualAction` |
+| `ContextualActionGroup` |
+| `IService` |
+| `LogonProvider` |
+| `MapObjectProvider` |
+| `MapObjectViewBuilder` |
+| `MapSearcher` |
+| `Notification` |
+| `OptionPage` |
+| `ReportPage` |
+| `Task` |
+
+## Related guides
+
+- **[SDK Certificates Overview](platform-sdk-certificates)** - General certificate concepts and Platform SDK usage
+- **[Plugin SDK Certificates](plugin-sdk-certificates)** - Certificate requirements for plugin roles
