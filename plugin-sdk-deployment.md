@@ -60,7 +60,7 @@ Each plugin gets its own subkey under these locations.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Enabled` | `REG_SZ` | Yes | Must be `"True"` to enable loading |
+| `Enabled` | `REG_SZ` or `REG_DWORD` | Yes | `"True"`/`"1"` to enable, `"False"`/`"0"` to disable (case-insensitive) |
 | `ServerModule` | `REG_SZ` | For plugins | Full absolute path to the server DLL |
 | `ClientModule` | `REG_SZ` | For workspace modules | Full absolute path to the client DLL |
 | `Client` | `REG_SZ` | For .NET plugins | Full absolute path to the .NET Framework Client assembly (allows Config Tool to list the plugin) |
@@ -337,6 +337,7 @@ Set `AddFoldersToAssemblyProbe` to `True` if your plugin depends on additional D
 
 **What it does:**
 - Instructs .NET to search the plugin's directory for dependencies
+- All dependency DLLs must be in the same directory as the plugin DLL (not in subfolders)
 - Only searches the immediate folder (not recursive)
 - Required for most plugins with external dependencies
 
@@ -435,7 +436,7 @@ To completely uninstall a plugin or workspace module:
 No. Security Center continuously monitors the XML folder and automatically detects changes within seconds. Only restart if you need to overwrite a DLL that's currently in use.
 
 **Can I use relative paths in configuration?**
-No. Always use full absolute paths for both `ServerModule` and `ClientModule`. Relative paths will not be resolved.
+No. Always use full absolute paths for both `ServerModule` and `ClientModule`. Relative paths will not be resolved. However, environment variable paths like `%ProgramFiles%\Genetec\Plugins\MyPlugin.dll` are supported.
 
 **What happens if a DLL path is invalid?**
 The system silently skips loading that component. Server and client components load independently; if one fails, the other can still succeed.
