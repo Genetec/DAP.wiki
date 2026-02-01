@@ -1,0 +1,305 @@
+# Custom events
+
+Custom events extend Security Center with application-specific events that can be raised on entities, monitored in real-time, and used to trigger actions.
+
+## About custom events
+
+Custom events are user-defined events that supplement the built-in Security Center events. They allow you to:
+
+- Define events specific to your integration or workflow
+- Raise events on any entity in the system
+- Display events in the Monitoring task
+- Trigger event-to-action rules
+
+## Custom event ownership
+
+Custom events have an owner that determines who can delete them:
+
+| Owner | Created by | Can be deleted by |
+|-------|------------|-------------------|
+| None (local) | SDK applications | Anyone with the `GeneralSettingsEvents` privilege |
+| Plugin | Plugin roles | Only the owning plugin |
+| Federated system | External Security Center | Cannot be deleted locally |
+
+When a plugin creates a custom event, the event is automatically associated with that plugin's subtype GUID. This ensures the custom event remains available as long as the plugin is registered, and only that plugin can remove it.
+
+SDK applications create local custom events with no owner. These events can be deleted by any user with sufficient privileges.
+
+Custom events from federated Security Center systems appear in your system but cannot be modified or deleted locally.
+
+### Inspecting ownership
+
+Use the `Owner` property to get the GUID of the custom event's owner:
+
+```csharp
+CustomEvent evt = customEventService.GetCustomEvent(1001);
+Guid owner = evt.Owner;
+```
+
+For local events created by SDK applications, `Owner` returns `Guid.Empty`. For plugin-owned events, `Owner` returns the plugin's subtype GUID. For federated events, `Owner` returns the federation role GUID.
+
+Use the `LocalCustomEvent` property to check whether a custom event can be deleted:
+
+```csharp
+if (evt.LocalCustomEvent)
+{
+    customEventService.Remove(evt);
+}
+```
+
+This property returns `true` for both local and plugin-owned events, and `false` for federated events. Plugin-owned events are stored internally with their ownership tracked separately, so they appear as deletable when retrieved through the service.
+
+## Accessing the custom event service
+
+Access the `ICustomEventService` through the `SystemConfiguration` entity:
+
+```csharp
+var systemConfig = (SystemConfiguration)engine.GetEntity(SystemConfiguration.SystemConfigurationGuid);
+ICustomEventService customEventService = systemConfig.CustomEventService;
+```
+
+## Creating custom events
+
+Use `ICustomEventBuilder` to define a new custom event:
+
+```csharp
+ICustomEventBuilder builder = customEventService.CreateCustomEventBuilder();
+
+CustomEvent customEvent = builder
+    .SetName("Equipment Malfunction")
+    .SetEntityType(EntityType.CustomEntity)
+    .Build();
+```
+
+The `SetName()` and `SetEntityType()` methods are required. The entity type specifies which entities can raise this event.
+
+### Specifying a custom event ID
+
+By default, the system assigns the next available ID when the event is added. To specify a particular ID:
+
+```csharp
+CustomEvent customEvent = builder
+    .SetName("Equipment Malfunction")
+    .SetEntityType(EntityType.CustomEntity)
+    .SetId(1001)
+    .Build();
+```
+
+## Adding custom events to the system
+
+After building a custom event, add it to the system:
+
+```csharp
+CustomEventUpdateResult result = customEventService.Add(customEvent);
+
+if (result.Success)
+{
+    int assignedId = result.Id;
+}
+```
+
+The `CustomEvent.Id` property is also updated with the assigned ID after a successful add.
+
+### Ownership when adding
+
+When called from a **plugin**, the custom event is automatically owned by that plugin. When called from an **SDK application**, the custom event is local (no owner).
+
+Plugins can create local custom events instead of plugin-owned events by passing `Guid.Empty`:
+
+```csharp
+CustomEventUpdateResult result = customEventService.Add(Guid.Empty, customEvent);
+```
+
+### Adding multiple custom events
+
+Use the async method to add multiple custom events efficiently. The method batches operations in groups of 200 and wraps them in transactions:
+
+```csharp
+CustomEvent event1 = builder.SetName("Event One").SetEntityType(EntityType.Camera).Build();
+CustomEvent event2 = builder.SetName("Event Two").SetEntityType(EntityType.Door).Build();
+
+CustomEventUpdateResult[] results = await customEventService.AddAsync(event1, event2);
+```
+
+## Retrieving custom events
+
+### Getting all custom events
+
+```csharp
+IReadOnlyList<CustomEvent> allEvents = customEventService.CustomEvents;
+
+foreach (CustomEvent evt in allEvents)
+{
+    Console.WriteLine($"ID: {evt.Id}, Name: {evt.Name}, EntityType: {evt.SourceEntityType}");
+}
+```
+
+### Getting a specific custom event
+
+Retrieve by ID:
+
+```csharp
+CustomEvent evt = customEventService.GetCustomEvent(1001);
+```
+
+Retrieve by ID and owner (for plugin-owned custom events):
+
+```csharp
+CustomEvent evt = customEventService.GetCustomEvent(1001, ownerRoleGuid);
+```
+
+Retrieve by name:
+
+```csharp
+CustomEvent evt = customEventService.GetCustomEvent("Equipment Malfunction");
+```
+
+### Checking if a custom event exists
+
+```csharp
+bool exists = customEventService.Contains(1001);
+```
+
+## Updating custom events
+
+Update a custom event's name using `CustomEventUpdateInfo`:
+
+```csharp
+var updateInfo = new CustomEventUpdateInfo
+{
+    Id = 1001,
+    Name = "Equipment Failure"
+};
+
+CustomEventUpdateResult result = customEventService.Update(updateInfo);
+```
+
+To get the updated `CustomEvent` object:
+
+```csharp
+CustomEventUpdateResult result = customEventService.Update(updateInfo, out CustomEvent updatedEvent);
+```
+
+## Removing custom events
+
+Remove by ID:
+
+```csharp
+CustomEventUpdateResult result = customEventService.Remove(1001);
+```
+
+Remove by name:
+
+```csharp
+CustomEventUpdateResult result = customEventService.Remove("Equipment Malfunction");
+```
+
+Remove by object:
+
+```csharp
+CustomEventUpdateResult result = customEventService.Remove(customEvent);
+```
+
+You can only remove custom events that are local (no owner) or owned by your plugin. Attempting to remove a custom event owned by another plugin or a federated system throws an `SdkException`.
+
+## Raising custom events
+
+To raise a custom event on an entity:
+
+1. Build the event using `ActionManager.BuildEvent`
+2. Cast to `CustomEventInstance` and set the event ID and message
+3. Call `RaiseEvent`
+
+```csharp
+var eventInstance = (CustomEventInstance)engine.ActionManager.BuildEvent(
+    EventType.CustomEvent,
+    sourceEntityGuid);
+
+eventInstance.Id = new CustomEventId(1001);
+eventInstance.Message = "Sensor detected anomaly at 14:30";
+
+engine.ActionManager.RaiseEvent(eventInstance);
+```
+
+Custom event IDs must be 1 or greater. Passing 0 or a negative value to `CustomEventId` throws an `ArgumentException`.
+
+### Adding related entities
+
+Associate additional entities with the event:
+
+```csharp
+eventInstance.AddRelatedEntity(relatedCameraGuid);
+eventInstance.AddRelatedEntities(new[] { entity1Guid, entity2Guid });
+```
+
+### Including hidden payload
+
+Send data that is not displayed in the UI but is available to SDK applications:
+
+```csharp
+eventInstance.ExtraHiddenPayload = "{\"sensorId\": 42, \"reading\": 98.6}";
+```
+
+## Subscribing to custom events
+
+Subscribe to the `Engine.EventReceived` event and check for `CustomEventReceivedEventArgs`:
+
+```csharp
+engine.EventReceived += OnEventReceived;
+
+private void OnEventReceived(object sender, EventReceivedEventArgs e)
+{
+    if (e is CustomEventReceivedEventArgs customEventArgs)
+    {
+        int eventId = customEventArgs.CustomEventId;
+        string message = customEventArgs.Message;
+        string hiddenPayload = customEventArgs.ExtraHiddenPayload;
+        Guid sourceEntity = customEventArgs.SourceGuid;
+
+        Console.WriteLine($"Custom event {eventId}: {message}");
+    }
+}
+```
+
+> [!NOTE]
+> To receive events for an entity, that entity must be loaded in the engine's entity cache. Use `engine.GetEntity()` to load the entity before expecting to receive its events.
+
+## Listening for custom event changes
+
+Subscribe to changes in the custom event definitions:
+
+```csharp
+var systemConfig = (SystemConfiguration)engine.GetEntity(SystemConfiguration.SystemConfigurationGuid);
+systemConfig.CustomEventsChanged += OnCustomEventsChanged;
+
+private void OnCustomEventsChanged(object sender, EventArgs e)
+{
+    // Refresh the list of custom events
+    IReadOnlyList<CustomEvent> events = systemConfig.CustomEventService.CustomEvents;
+}
+```
+
+## Custom events with custom entity types
+
+When defining a custom entity type, specify which custom events it supports:
+
+```csharp
+var descriptor = new CustomEntityTypeDescriptor(
+    id: customTypeGuid,
+    name: "Evidence Locker",
+    capabilities: CustomEntityTypeCapabilities.IsVisible,
+    version: new Version(1, 0, 0));
+
+// Support built-in events
+descriptor.SupportedEvents = new[]
+{
+    EventType.EntityOnline,
+    EventType.EntityOffline,
+    EventType.CustomEvent
+};
+
+// Support specific custom events by ID
+descriptor.SupportedCustomEvents = new[] { 1001, 1002, 1003 };
+```
+
+See [Defining custom entity types](plugin-sdk-custom-entities) for more information on custom entity type configuration.
