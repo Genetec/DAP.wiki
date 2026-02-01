@@ -286,9 +286,9 @@ protected override void OnPluginLoaded()
 |---------|---------|--------|----------|--------|
 | `SpecificConfiguration` | General settings | JSON/XML/any string | Plaintext | Anyone with role access |
 | `RestrictedConfiguration.AdminConfigXml` | Admin config | XML | Plaintext | Plugin or administrators |
-| `RestrictedConfiguration.PrivateValues` | Credentials | SecureString | Secure | Plugin only (read), admin (write) |
+| `RestrictedConfiguration` (methods) | Credentials | SecureString | Secure | Plugin only (read), admin (write) |
 
-**Best practice:** Store non-sensitive configuration in `SpecificConfiguration`, sensitive credentials in `RestrictedConfiguration.PrivateValues`.
+**Best practice:** Store non-sensitive configuration in `SpecificConfiguration`, sensitive credentials in `RestrictedConfiguration` using `GetPrivateValue()`/`SetPrivateValue()` methods.
 
 ## Configuration Migration
 
