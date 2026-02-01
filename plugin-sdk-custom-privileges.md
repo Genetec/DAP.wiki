@@ -1,8 +1,8 @@
-# About custom privileges
+# Defining custom privileges
 
-Privileges in Security Center are permissions that control what users can do and see in the system. They define everything from basic access to applications to specific actions like viewing video, operating doors, or modifying system settings. Administrators assign these privileges to users or user groups to enforce security policies and ensure people only access features relevant to their role.
+Custom privileges let you control access to your plugin or module features. Administrators can assign these privileges to users or user groups through Config Tool, just like built-in Security Center privileges.
 
-Implementing custom privileges enables you to assign specific permissions to non-admin users, controlling their access to your custom features based on their assigned privileges.
+For an overview of how the privilege system works, see [About privileges](platform-sdk-privileges). For information on how privileges interact with partitions, see [About partitions](platform-sdk-partitions).
 
 Custom privileges can be used to control access to:
 
@@ -139,7 +139,7 @@ The privilege file has a root `ModulePrivileges` element containing `Resources` 
 | `type` | Yes | Privilege type: `Group`, `Task`, or `Entity` |
 | `description` | No | Short description shown in privilege lists (can also use child element) |
 | `priority` | No | Display order under the same parent (lower numbers appear first) |
-| `image` | No | Icon name referencing custom images or built-in icons |
+| `image` | Yes | Icon name referencing custom images or built-in icons. Use an empty string (`image=""`) for the default icon. |
 | `hierarchical` | No | Boolean for entity privileges that apply to hierarchical entities |
 | `hidden` | No | Boolean to hide the privilege from the UI |
 
@@ -371,94 +371,43 @@ The priority attribute controls display order within the same parent:
 
 ### Deploying the XML file
 
-The deployment approach depends on whether your integration includes a server module (plugin role).
+To show a custom privilege in Config Tool and make `IsPrivilegeGranted()` recognize it, deploy the same privilege file on both client workstations and the Directory server.
 
-#### Scenario 1: Plugin with server module
+The privilege file name must match the module DLL name and be in the same folder. Replace `MODULE-NAME` with your module file base name, such as `MyPlugin`.
 
-If your integration includes a plugin role that runs on the server, the Directory server already has your DLL registered. The privilege file is automatically discovered from the registered `ServerModule` path.
-
-**Directory server deployment:**
-
-Place the privilege file alongside your server module DLL:
-
-```
+```text
 C:\Plugins\MyPlugin\
-├── MyPlugin.dll              ← Registered as ServerModule
-└── MyPlugin.privileges.xml   ← Automatically discovered
+|-- MyPlugin.dll
+`-- MyPlugin.privileges.xml
 ```
 
-**Client workstation deployment:**
+#### Client workstations
 
-Place the privilege file alongside your client module DLL:
+On each workstation that runs Config Tool or Security Desk, place `MODULE-NAME.privileges.xml` next to the `ClientModule` DLL.
 
-```
-C:\Plugins\MyPlugin\
-├── MyPlugin.dll              ← Registered as ClientModule
-└── MyPlugin.privileges.xml   ← For UI display
-```
+#### Directory server
 
-**Expansion servers:**
+Place the privilege file where the Directory server loads custom privileges.
 
-If expansion servers validate privileges locally, deploy the privilege file there as well.
+##### Server module present
 
-#### Scenario 2: Workspace module only (no server component)
+Place `MODULE-NAME.privileges.xml` next to the `ServerModule` DLL.
 
-If your integration is a Workspace module without a server-side plugin role, you must explicitly deploy files to the Directory server. The DLL on the server is not functionally used—it exists only so the Directory can discover the privilege file.
+##### Workspace module only
 
-Choose one of these methods:
+The Directory server needs a module path to locate the privilege file. Use one of the following options:
 
-**Method 1: Registration (recommended)**
+* Register the module on the Directory server, point the module path to `MODULE-NAME.dll`, and place `MODULE-NAME.privileges.xml` in the same folder.
+* Copy `MODULE-NAME.dll` and `MODULE-NAME.privileges.xml` into the Directory server installation folder.
 
-Register your module on the Directory server and deploy the DLL and privilege file to a dedicated folder. This approach keeps your files separate from the Security Center installation directory and is safer during upgrades.
+For registration instructions, see [Deploying plugins and workspace modules](plugin-sdk-deployment).
 
-On the Directory server, deploy the files:
-
-```
-C:\Plugins\MyModule\
-├── MyModule.dll              ← Copy of your module DLL
-└── MyModule.privileges.xml   ← Privilege definitions
-```
-
-Then register the module with `ClientModule` pointing to the DLL path. Registration can be done via Windows Registry (all versions) or XML configuration file (5.13+). For detailed registration instructions, see [Deploying plugins and workspace modules](plugin-sdk-deployment).
-
-**Method 2: Installation directory**
-
-Deploy the DLL and privilege file directly to the Security Center installation directory. No registration is required, but files may be affected during Security Center upgrades.
-
-On the Directory server:
-
-```
-C:\Program Files (x86)\Genetec Security Center X.Y\
-├── MyModule.dll              ← Copy of your module DLL
-└── MyModule.privileges.xml   ← Privilege definitions
-```
-
-**Client workstation deployment:**
-
-On client machines, deploy files alongside your module DLL based on your registration:
-
-```
-C:\Plugins\MyModule\
-├── MyModule.dll              ← Registered as ClientModule
-└── MyModule.privileges.xml   ← For UI display
-```
-
-#### Deployment summary
-
-| Integration type | Directory server | Client workstations |
-|------------------|------------------|---------------------|
-| Plugin with server module | Privilege file alongside `ServerModule` DLL (already deployed) | Privilege file alongside `ClientModule` DLL |
-| Workspace module only | DLL + privilege file via registration or installation directory | Privilege file alongside module DLL |
-
-| Privilege file location | UI display | IsPrivilegeGranted() works |
-|-------------------------|------------|---------------------------|
-| Client only | Yes | No |
-| Directory server only | No | Yes |
-| Both client and server | Yes | Yes |
+> [!IMPORTANT]
+> If privileges appear in Config Tool but `IsPrivilegeGranted()` always returns `false`, the privilege file is missing from the Directory server.
 
 ### Checking privileges in code
 
-Use `SecurityManager.IsPrivilegeGranted()` to check if a user has a specific privilege.
+Use `SecurityManager.IsPrivilegeGranted()` to check if a user has a specific privilege. For details on privilege checking and other privilege operations, see [About privileges](platform-sdk-privileges).
 
 **In PageDescriptor subclasses**:
 
@@ -685,5 +634,3 @@ If `IsPrivilegeGranted()` always returns `false`:
 - The privilege file is not on the Directory server, or the Directory cannot discover it
 - See the deployment scenarios above to ensure files are correctly deployed
 
-> [!IMPORTANT]
-> If privileges work in development but fail in production, verify that privilege files are deployed to the Directory server machine, not just client workstations.

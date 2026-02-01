@@ -172,6 +172,16 @@ curl -X GET "https://server:4590/WebSdk/" \
   -H "Accept: text/json"
 ```
 
+> [!IMPORTANT]
+> When using curl for POST or PUT requests without a request body, include the `Content-Length: 0` header. Without this header, requests will fail with HTTP 411 "Length Required" error.
+>
+> ```bash
+> curl -X POST "https://server:4590/WebSdk/action?q=UnlockDoor({door-guid})" \
+>   -H "Authorization: Basic ..." \
+>   -H "Accept: text/json" \
+>   -H "Content-Length: 0"
+> ```
+
 ### Security Considerations
 
 **Credential protection:**

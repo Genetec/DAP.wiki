@@ -78,7 +78,7 @@ Do not access `Engine`, `Logger`, or `PluginGuid` in the constructor.
 
 ## Initialize()
 
-Called by the plugin host. Do not override this method.
+Called by the plugin host.
 
 **What happens:**
 * `Engine`, `PluginGuid`, `Logger`, and `Culture` are set

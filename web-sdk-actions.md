@@ -20,6 +20,9 @@ POST /action?q=MethodName(arg1,arg2,...)
 - Multiple methods can be executed in a single request
 - Method names are case-insensitive
 
+> [!IMPORTANT]
+> When using curl for POST requests, include the `Content-Length: 0` header since there is no request body. Without this header, curl will fail with HTTP 411 "Length Required" error. Other HTTP clients handle this automatically.
+
 ### Multiple Method Calls
 
 Execute multiple actions in a single request by separating methods with commas:

@@ -338,7 +338,7 @@ PUT /incident?q=Title=Access Violation,Event=11,Source={door-guid},EventEntities
 - 11 = AccessRefused
 - 27 = DoorOpen
 - 28 = DoorClose
-- 29 = DoorForced
+- 1031 = DoorForceOpen
 - 3 = AlarmTriggered
 - 4 = AlarmAcknowledged
 
@@ -977,7 +977,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
     "Status": "Fail",
     "Result": {
       "SdkErrorCode": "InvalidOperation",
-      "Message": "Could not parse value DoorForced for property Event from filter: 'Event=DoorForced'"
+      "Message": "Could not parse value InvalidEventName for property Event from filter: 'Event=InvalidEventName'"
     }
   }
 }

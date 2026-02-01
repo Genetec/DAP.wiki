@@ -443,7 +443,7 @@ These are two distinct concepts:
 - Optional - only needed if your plugin has client-side UI
 
 > [!NOTE]
-> The Workspace SDK does not support .NET. All workspace modules must target .NET Framework 4.8 because Config Tool and Security Desk run on .NET Framework.
+> Config Tool and Security Desk run on .NET Framework 4.8, so workspace modules must target .NET Framework 4.8 to be loaded by these applications.
 
 ## Supporting multiple Security Center versions
 

@@ -35,6 +35,9 @@ Custom fields support the following data types:
 
 Creates a new custom field for the specified entity type.
 
+> [!IMPORTANT]
+> When using curl for POST or PUT requests, include the `Content-Length: 0` header since there is no request body. Without this header, curl will fail with HTTP 411 "Length Required" error. Other HTTP clients handle this automatically.
+
 **Parameters:**
 - `entityType` - Entity type (e.g., Cardholder, Credential, Door)
 - `customFieldName` - Name of the custom field (no spaces or special characters)

@@ -39,7 +39,7 @@ Console.WriteLine($"Entity: {someEntity.Name} (Type: {someEntity.EntityType})");
 if (someEntity is Camera camera)
 {
     // Access camera-specific properties
-    Console.WriteLine($"Camera IP: {camera.IpAddress}");
+    Console.WriteLine($"Camera: {camera.Name} (Logical ID: {camera.LogicalId})");
 }
 else if (someEntity is Cardholder cardholder)
 {
@@ -351,7 +351,7 @@ Query for cardholder entities with filters for names, access status, visitor fil
 | `MobilePhoneNumber` | `string` | Filter by mobile phone number |
 | `MobilePhoneNumberSearchMode` | `StringSearchMode` | How to match phone number |
 | `AccessStatus` | `Collection<CardholderState>` | Filter by access status (Active, Expired, Inactive) |
-| `CardholderGroupIds` | `List<Guid>` | Filter by cardholder group membership |
+| `CardholderGroupIds` | `Collection<Guid>` | Filter by cardholder group membership |
 | `ActivationTimeRange` | `TimeRange` | Filter by activation time range |
 | `ExpirationTimeRange` | `TimeRange` | Filter by expiration time range |
 | `VisitorsOnly` | `bool?` | Filter visitors only (true/false/null for both) |
@@ -399,7 +399,7 @@ Query for credential entities with filters for assignment status, mobile credent
 
 | Filter | Type | Description |
 |--------|------|-------------|
-| `FormatType` | `List<Guid>` | Filter by credential format type GUIDs |
+| `FormatType` | `Collection<Guid>` | Filter by credential format type GUIDs |
 | `UnassignedOnly` | `bool` | Show only unassigned credentials |
 | `MobileCredentialOnly` | `bool?` | Filter mobile credentials only |
 | `UniqueIds` | `CredentialUniqueIdCollection` | Filter by specific credential unique IDs |
@@ -453,7 +453,7 @@ Query for user entities with filters for names, email, status, and security leve
 | `Email` | `string` | Filter by email address |
 | `EmailSearchMode` | `StringSearchMode` | How to match email |
 | `Status` | `Collection<UserStatus>` | Filter by user status (Activated, Deactivated) |
-| `UserGroupIds` | `List<Guid>` | Filter by user group membership |
+| `UserGroupIds` | `Collection<Guid>` | Filter by user group membership |
 | `SecurityLevelLowerBound` | `int` | Lower bound for security level range |
 | `SecurityLevelLowerBoundOperator` | `FieldRangeType` | Operator for lower bound |
 | `SecurityLevelUpperBound` | `int` | Upper bound for security level range |
@@ -502,7 +502,7 @@ Query for user group entities with filters for email, status, and security level
 | `Email` | `string` | Filter by email address |
 | `EmailSearchMode` | `StringSearchMode` | How to match email |
 | `Status` | `Collection<UserStatus>` | Filter by user status |
-| `UserGroupIds` | `List<Guid>` | Filter by user group membership |
+| `UserGroupIds` | `Collection<Guid>` | Filter by user group membership |
 | `SecurityLevelLowerBound` | `int` | Lower bound for security level range |
 | `SecurityLevelLowerBoundOperator` | `FieldRangeType` | Operator for lower bound |
 | `SecurityLevelUpperBound` | `int` | Upper bound for security level range |

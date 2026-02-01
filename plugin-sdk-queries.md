@@ -106,7 +106,7 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
             args.MessageId, 
             args.QuerySource, 
             PluginGuid, 
-            success: true, 
+            true, 
             ReportError.None, 
             string.Empty);
     }
@@ -137,8 +137,7 @@ var results = new ReportQueryResults(ReportQueryType.DoorActivity)
 {
     Results = dataSet, // DataSet containing result tables
     QuerySource = args.QuerySource,
-    ResultSource = PluginGuid,
-    Succeeded = true
+    ResultSource = PluginGuid
 };
 
 Engine.ReportManager.SendQueryResult(args.MessageId, results);
@@ -156,19 +155,19 @@ Signals that no more results will be sent:
 
 ```csharp
 Engine.ReportManager.SendQueryCompleted(
-    messageId: args.MessageId,
-    querySource: args.QuerySource,
-    resultSource: PluginGuid,
-    success: true,
-    error: ReportError.None,
-    errorMessage: string.Empty
+    args.MessageId,
+    args.QuerySource,
+    PluginGuid,
+    true,
+    ReportError.None,
+    string.Empty
 );
 ```
 
 **Parameters:**
-- `success` - true if query succeeded, false if error
+- `successful` - true if query succeeded, false if error
 - `error` - `ReportError` enumeration value
-- `errorMessage` - Optional error details for client
+- `errorDetail` - Optional error details for client
 
 ## Custom Queries
 
@@ -248,7 +247,7 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
         {
             Engine.ReportManager.SendQueryCompleted(
                 args.MessageId, args.QuerySource, PluginGuid, 
-                success: true, ReportError.None, string.Empty);
+                true, ReportError.None, string.Empty);
         }
     });
 }
@@ -289,8 +288,7 @@ for (int i = 0; i < allResults.Count; i += ChunkSize)
     {
         Results = dataSet,
         QuerySource = args.QuerySource,
-        ResultSource = PluginGuid,
-        Succeeded = true
+        ResultSource = PluginGuid
     };
     
     Engine.ReportManager.SendQueryResult(args.MessageId, results);

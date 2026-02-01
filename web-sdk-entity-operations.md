@@ -21,6 +21,9 @@ The request must use the `q=` query parameter to describe which entities and wha
 -   Use `DELETE` to delete an entity
 -   The operations are encoded in the `q=` parameter (no JSON body)
 
+> [!IMPORTANT]
+> When using curl for POST requests, include the `Content-Length: 0` header since there is no request body. Without this header, curl will fail with HTTP 411 "Length Required" error. Other HTTP clients handle this automatically.
+
 ## Retrieving properties
 
 ### Retrieve a Specific Entity by GUID or Logical ID

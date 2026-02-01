@@ -37,7 +37,7 @@ if (result == ConnectionStateCode.Success)
     engine.EventReceived += OnEventReceived;
 
     // Run queries
-    var query = engine.ReportManager.CreateReportQuery(ReportType.CameraActivity);
+    var query = engine.ReportManager.CreateReportQuery(ReportType.CameraEvent);
 }
 ```
 
@@ -52,10 +52,11 @@ The Platform SDK documentation covers these topics:
 
 | Guide | Description |
 |-------|-------------|
-| [Entities](platform-sdk-entities) | The object model for cameras, doors, cardholders, and 100+ other types |
+| [Entities](platform-sdk-entities) | The object model for cameras, doors, cardholders, and 60+ other types |
 | [Entity Cache](platform-sdk-entity-cache) | How the Engine caches entity data locally |
 | [Transactions](platform-sdk-transactions) | Batching multiple operations for performance |
-| [Events and Actions](platform-sdk-events-and-actions) | Subscribing to real-time system events |
+| [Platform SDK Events](platform-sdk-events) | Subscribing to real-time system events |
+| [Platform SDK Actions](platform-sdk-actions) | Sending actions to Security Center |
 | [Report Manager](platform-sdk-report-manager) | Querying historical data and entity lists |
 | [Logging](platform-sdk-logging) | Diagnostic logging configuration |
 

@@ -15,8 +15,16 @@
       Covers batching operations for performance and consistency.
     - [ReportManager](platform-sdk-report-manager)
       Querying entities and activity data from Security Center.
-    - [Events and Actions](platform-sdk-events-and-actions)
-      Subscribing to events and handling actions.
+    - [Platform SDK Events](platform-sdk-events)
+      Subscribing to real-time system events.
+    - [Platform SDK Actions](platform-sdk-actions)
+      Sending actions to Security Center.
+    - [Custom Events](platform-sdk-custom-events)
+      Defining, raising, and subscribing to custom events.
+    - [Privileges](platform-sdk-privileges)
+      Checking, querying, and setting user privileges.
+    - [Partitions](platform-sdk-partitions)
+      Entity organization and access control through partitions.
     - [Logging with the Genetec SDK](platform-sdk-logging)
       How to configure logging, diagnostics, and debug methods.
     - [Referencing SDK Assemblies](platform-sdk-referencing-assemblies)
@@ -55,6 +63,8 @@
       High availability and server failover.
     - [Custom Privileges](plugin-sdk-custom-privileges)
       Defining and enforcing custom privileges.
+    - [Custom Entity Types](plugin-sdk-custom-entities)
+      Defining and managing plugin-specific entity types.
     - [Resolving Non-SDK Assemblies](plugin-sdk-assembly-resolution)
       Handling third-party dependencies in plugins and workspace modules.
     - [Deploying Plugins](plugin-sdk-deployment)

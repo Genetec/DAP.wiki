@@ -2,7 +2,7 @@
 
 Plugins can subscribe to and receive events from Security Center entities. This guide covers plugin-specific event handling patterns.
 
-For general event and action concepts, see [Platform SDK Events and Actions](platform-sdk-events-and-actions).
+For general event and action concepts, see [Platform SDK Events](platform-sdk-events) and [Platform SDK Actions](platform-sdk-actions).
 
 ## Event Subscription Methods
 
@@ -18,9 +18,9 @@ public class MyPlugin : Plugin
     public override List<EventType> SupportedEventSubscription => new List<EventType>
     {
         EventType.AccessGranted,
-        EventType.AccessDenied,
-        EventType.DoorOpenTooLong,
-        EventType.DoorForcedOpen
+        EventType.AccessRefused,
+        EventType.DoorOpenedForTooLong,
+        EventType.DoorOpenWhileLockSecure
     };
 
     protected override void OnPluginLoaded()
@@ -60,8 +60,8 @@ protected override void OnPluginLoaded()
     Engine.SetEventFilter(new List<EventType>
     {
         EventType.AccessGranted,
-        EventType.AccessDenied,
-        EventType.DoorOpenTooLong
+        EventType.AccessRefused,
+        EventType.DoorOpenedForTooLong
     });
 
     Engine.EventReceived += OnEventReceived;
@@ -89,12 +89,12 @@ The Engine provides several methods for managing event filters:
 // Add event type based on configuration
 if (config.MonitorDoorEvents)
 {
-    Engine.AddToEventFilter(EventType.DoorOpenTooLong);
-    Engine.AddToEventFilter(EventType.DoorForcedOpen);
+    Engine.AddToEventFilter(EventType.DoorOpenedForTooLong);
+    Engine.AddToEventFilter(EventType.DoorOpenWhileLockSecure);
 }
 
 // Remove event type when no longer needed
-Engine.RemoveFromEventFilter(EventType.DoorOpenTooLong);
+Engine.RemoveFromEventFilter(EventType.DoorOpenedForTooLong);
 
 // Get current filter
 List<EventType> currentFilter = Engine.GetEventFilter();
@@ -123,25 +123,25 @@ Understanding when to use each approach:
 public class MyPlugin : Plugin
 {
     // 1. Plugin host reads this at initialization
-    //    Sets initial filter to AccessGranted, AccessDenied
+    //    Sets initial filter to AccessGranted, AccessRefused
     public override List<EventType> SupportedEventSubscription => new List<EventType>
     {
         EventType.AccessGranted,
-        EventType.AccessDenied
+        EventType.AccessRefused
     };
 
     protected override void OnPluginLoaded()
     {
         // 2. This REPLACES the initial filter (not adds to it)
-        //    Now only receiving DoorOpenTooLong events
+        //    Now only receiving DoorOpenedForTooLong events
         Engine.SetEventFilter(new List<EventType>
         {
-            EventType.DoorOpenTooLong
+            EventType.DoorOpenedForTooLong
         });
 
         // 3. Use AddToEventFilter to ADD to current filter
-        Engine.AddToEventFilter(EventType.DoorForcedOpen);
-        // Now receiving: DoorOpenTooLong, DoorForcedOpen
+        Engine.AddToEventFilter(EventType.DoorOpenWhileLockSecure);
+        // Now receiving: DoorOpenedForTooLong, DoorOpenWhileLockSecure
 
         Engine.EventReceived += OnEventReceived;
     }
@@ -166,7 +166,7 @@ protected override void OnPluginLoaded()
     Engine.SetEventFilter(new List<EventType>
     {
         EventType.AccessGranted,
-        EventType.AccessDenied
+        EventType.AccessRefused
     });
 
     Engine.EventReceived += OnEventReceived;
@@ -180,8 +180,8 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
             HandleAccessGranted(e);
             break;
 
-        case EventType.AccessDenied:
-            HandleAccessDenied(e);
+        case EventType.AccessRefused:
+            HandleAccessRefused(e);
             break;
     }
 }
@@ -212,9 +212,9 @@ Cast `EventReceivedEventArgs` to specialized types for specific event data:
 ```csharp
 private void OnEventReceived(object sender, EventReceivedEventArgs e)
 {
-    if (e is AccessControlEventReceivedEventArgs accessEvent)
+    if (e is LicensePlateReadEventArgs lprEvent)
     {
-        Logger.TraceDebug($"Access event at {accessEvent.AccessPointGuid}");
+        Logger.TraceDebug($"License plate read: {lprEvent.Context} at {lprEvent.SourceGuid}");
     }
     else if (e is CustomEventReceivedEventArgs customEvent)
     {
@@ -222,7 +222,7 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
     }
     else if (e is AlarmTriggeredRoutableEventArgs alarmEvent)
     {
-        Logger.TraceDebug($"Alarm triggered: {alarmEvent.AlarmTriggeredEvent.Alarm}");
+        Logger.TraceDebug($"Alarm triggered: {alarmEvent.AlarmEvent.AlarmGuid}");
     }
 }
 ```
@@ -250,7 +250,7 @@ private void OnActionReceived(object sender, ActionReceivedEventArgs e)
             break;
 
         case ActionType.Custom:
-            if (e is CustomActionReceivedEventArgs customAction)
+            if (e.Action is CustomAction customAction)
             {
                 HandleCustomAction(customAction);
             }
@@ -325,9 +325,9 @@ public class AccessMonitorPlugin : Plugin
     public override List<EventType> SupportedEventSubscription => new List<EventType>
     {
         EventType.AccessGranted,
-        EventType.AccessDenied,
-        EventType.DoorOpenTooLong,
-        EventType.DoorForcedOpen
+        EventType.AccessRefused,
+        EventType.DoorOpenedForTooLong,
+        EventType.DoorOpenWhileLockSecure
     };
 
     protected override void OnPluginLoaded()
@@ -414,7 +414,8 @@ public class AccessEvent
 
 ## Related Guides
 
-- **[Platform SDK Events and Actions](platform-sdk-events-and-actions)** - Core event and action concepts
+- **[Platform SDK Events](platform-sdk-events)** - Subscribing to system events
+- **[Platform SDK Actions](platform-sdk-actions)** - Handling actions
 - **[Plugin SDK Threading](plugin-sdk-threading)** - Threading patterns for event handlers
 - **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Event handler registration timing
 - **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture

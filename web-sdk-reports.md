@@ -76,7 +76,7 @@ Activity reports use specialized filters for time ranges and event filtering:
 |---------|---------|---------|
 | `TimeRange.SetTimeRange(start,end)` | Set time window | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)` |
 | `EntityFilter@guid1@guid2` | Filter by entities | `Doors@{guid1}@{guid2}` |
-| `Events@eventId1@eventId2` | Filter by event types | `Events@AccessGranted@AccessDenied` |
+| `Events@eventId1@eventId2` | Filter by event types | `Events@CardholderAccessGranted@CardholderAccessRefused` |
 | `CustomEvents@id1@id2` | Filter by custom events | `CustomEvents@{custom-event-guid}` |
 | `MaximumResultCount=N` | Limit results | `MaximumResultCount=1000` |
 | `SortOrder=value` | Sort direction | `SortOrder=Descending` |
@@ -398,7 +398,7 @@ All reports in this group share the same filters and return the same 13-column r
 |--------|------|----------|-------------|---------|
 | `{EntityCollection}` | Guid | **Varies*** | Collection of entity GUIDs to query. The collection name varies by report type (see table below). **OPTIONAL for CardholderActivity and CredentialActivity. MANDATORY for all other reports (Door, Area, Zone, Elevator, Unit, Visitor).** | `Cardholders@{guid1}@{guid2}` or `Doors@{door-guid}` |
 | `TimeRange` | string | No | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
-| `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default events for the entity type. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@AccessGranted@AccessDenied` or `Events*@DoorForced@DoorHeld` |
+| `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default events for the entity type. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@CardholderAccessGranted@CardholderAccessRefused` or `Events*@DoorForceOpen@OpenedForTooLong` |
 | `CustomEvents` | int | No | Collection of custom event IDs to filter by (negative integers for custom events). | `CustomEvents@-1001@-1002` |
 | `ExcludedExpansionEntities` | Guid | No | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
 | `IncludedExpansionEntities` | Guid | No | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
@@ -479,12 +479,12 @@ GET /report/DoorActivity?q=Doors@{door-guid-1}@{door-guid-2},TimeRange.SetTimeRa
 
 **Filter by specific events:**
 ```http
-GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},Events@AccessGranted@AccessDenied,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
+GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},Events@CardholderAccessGranted@CardholderAccessRefused,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
 
 **Clear default events and add specific events:**
 ```http
-GET /report/DoorActivity?q=Doors@{door-guid},Events*@DoorForced@DoorHeld,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
+GET /report/DoorActivity?q=Doors@{door-guid},Events*@DoorForceOpen@OpenedForTooLong,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
 
 **Query by area (expand to all doors in area):**
@@ -509,7 +509,7 @@ GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},AccessDecisionAut
 
 **Combine multiple filters:**
 ```http
-GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},Events@AccessGranted@AccessDenied,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),SortOrder=Descending,MaximumResultCount=500,OfflinePeriodTypes@Online
+GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},Events@CardholderAccessGranted@CardholderAccessRefused,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),SortOrder=Descending,MaximumResultCount=500,OfflinePeriodTypes@Online
 ```
 
 ---
@@ -2700,7 +2700,7 @@ GET /report/AlarmActivity?q=MaximumResultCount=10
 | `CreatedBy` | Guid | User GUIDs who created the incidents. | `CreatedBy@{user-guid}` |
 | `ModifiedBy` | Guid | User GUIDs who modified the incidents. | `ModifiedBy@{user-guid}` |
 | `Categories` | string | Incident categories to filter by. | `Categories@Security@Safety` |
-| `EventTypes` | int | Event types that triggered the incidents. | `EventTypes@DoorForcedOpen@AlarmTriggered` |
+| `EventTypes` | int | Event types that triggered the incidents. | `EventTypes@DoorForceOpen@AlarmTriggered` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
@@ -2937,7 +2937,7 @@ GET /report/IntrusionUnitActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `EventTypeFilter` | int | Collection of event types to filter by. | `EventTypeFilter@AccessGranted@AccessDenied` |
+| `EventTypeFilter` | int | Collection of event types to filter by. | `EventTypeFilter@CardholderAccessGranted@CardholderAccessRefused` |
 | `InsertionStartTimeUtc` | DateTime | Start of time range based on database insertion timestamp (UTC). | `InsertionStartTimeUtc=2025-01-12T00:00:00` |
 | `InsertionEndTimeUtc` | DateTime | End of time range based on database insertion timestamp (UTC). | `InsertionEndTimeUtc=2025-01-13T00:00:00` |
 | `MaximumResultCount` | int | Maximum number of results to return (1-50000). Default: 50000. | `MaximumResultCount=1000` |
@@ -2980,7 +2980,7 @@ GET /report/AccessControlRawEvent?q=InsertionStartTimeUtc=2025-01-12T00:00:00,In
 
 **Query specific event types:**
 ```http
-GET /report/AccessControlRawEvent?q=EventTypeFilter@AccessGranted@AccessDenied,InsertionStartTimeUtc=2025-01-12T00:00:00,InsertionEndTimeUtc=2025-01-13T00:00:00,MaximumResultCount=5000
+GET /report/AccessControlRawEvent?q=EventTypeFilter@CardholderAccessGranted@CardholderAccessRefused,InsertionStartTimeUtc=2025-01-12T00:00:00,InsertionEndTimeUtc=2025-01-13T00:00:00,MaximumResultCount=5000
 ```
 
 **Resume from specific position (event synchronization):**
@@ -3052,7 +3052,7 @@ GET /report/ExecuteSavedTask?q=TaskGuid={saved-task-guid},UserGuid={user-guid},M
 |--------|------|-------------|---------|
 | `CustomReportId` | Guid | Identifies the custom report type. Useful for distinguishing different custom report configurations. | `CustomReportId={report-guid}` |
 | `QueryEntities` | Guid | Collection of entity GUIDs to include in the query. Entities are automatically expanded based on their type. | `QueryEntities@{entity-guid-1}@{entity-guid-2}` |
-| `EventTypes` | int | Collection of standard event types to filter by (does not include custom events). | `EventTypes@AccessGranted@DoorForced` |
+| `EventTypes` | int | Collection of standard event types to filter by (does not include custom events). | `EventTypes@CardholderAccessGranted@DoorForceOpen` |
 | `CustomEvents` | int | Collection of custom event IDs to filter by. Custom event IDs are positive integers in the API (internally stored as negative). | `CustomEvents@1001@1002` |
 | `FilterData` | string | Custom filter data string for extended filtering logic. Format depends on implementation. | `FilterData=custom-filter-expression` |
 | `ExcludedExpansionEntities` | Guid | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
@@ -3084,7 +3084,7 @@ GET /report/Custom?q=QueryEntities@{door-guid}@{camera-guid},CustomEvents@1001@1
 
 **Query with standard and custom events:**
 ```http
-GET /report/Custom?q=QueryEntities@{entity-guid},EventTypes@AccessGranted@DoorForced,CustomEvents@1001,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/Custom?q=QueryEntities@{entity-guid},EventTypes@CardholderAccessGranted@DoorForceOpen,CustomEvents@1001,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 **Query with custom report ID and filter data:**
