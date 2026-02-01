@@ -3,7 +3,7 @@
   Overview of the SDK framework and how to build integrations with Security Center.
 
   - **Platform SDK**
-    - **[Platform SDK Overview](platform-sdk-overview)**
+    - **[Overview](platform-sdk-overview)**
       Introduction to the Platform SDK and core concepts.
     - [SDK Certificates](platform-sdk-certificates)
       Details certificates, licensing, and connection validation.
@@ -15,9 +15,11 @@
       Covers batching operations for performance and consistency.
     - [ReportManager](platform-sdk-report-manager)
       Querying entities and activity data from Security Center.
-    - [Platform SDK Events](platform-sdk-events)
+    - [ReportManager Query Reference](platform-sdk-report-manager-query-reference)
+      Complete reference of query types, parameters, and response formats.
+    - [Events](platform-sdk-events)
       Subscribing to real-time system events.
-    - [Platform SDK Actions](platform-sdk-actions)
+    - [Actions](platform-sdk-actions)
       Sending actions to Security Center.
     - [Custom Events](platform-sdk-custom-events)
       Defining, raising, and subscribing to custom events.
@@ -33,33 +35,33 @@
       Understanding backward compatibility and versioning in the SDK.
 
   - **Plugin SDK**
-    - **[Plugin SDK Overview](plugin-sdk-overview)**
+    - **[Overview](plugin-sdk-overview)**
       Introduction to plugin architecture and capabilities.
-    - [Plugin SDK Certificates](plugin-sdk-certificates)
+    - [Certificates](plugin-sdk-certificates)
       SDK certificate requirements for plugin roles.
-    - [Plugin SDK Lifecycle](plugin-sdk-lifecycle)
+    - [Lifecycle](plugin-sdk-lifecycle)
       Initialization and disposal patterns.
-    - [Plugin SDK Threading](plugin-sdk-threading)
+    - [Threading](plugin-sdk-threading)
       Threading model, QueueUpdate, and async patterns.
-    - [Plugin SDK Configuration](plugin-sdk-configuration)
+    - [Configuration](plugin-sdk-configuration)
       Configuration storage and monitoring.
-    - [Plugin SDK Restricted Configuration](plugin-sdk-restricted-configuration)
+    - [Restricted Configuration](plugin-sdk-restricted-configuration)
       Secure credential storage and admin-only configuration.
-    - [Plugin SDK Database](plugin-sdk-database)
+    - [Database](plugin-sdk-database)
       Database integration and schema management.
-    - [Plugin SDK Events](plugin-sdk-events)
+    - [Events](plugin-sdk-events)
       Event subscription and handling.
-    - [Plugin SDK Queries](plugin-sdk-queries)
+    - [Queries](plugin-sdk-queries)
       Query processing and response handling.
-    - [Plugin SDK Request Manager](plugin-sdk-request-manager)
+    - [Request Manager](plugin-sdk-request-manager)
       Request/response communication with clients.
-    - [Plugin SDK Entity Ownership](plugin-sdk-entity-ownership)
+    - [Entity Ownership](plugin-sdk-entity-ownership)
       Understanding plugin-owned entities, running state management, and ownership release.
-    - [Plugin SDK Entity Mappings](plugin-sdk-entity-mappings)
+    - [Entity Mappings](plugin-sdk-entity-mappings)
       Using EntityMappings for plugin-specific configuration and external system integration.
-    - [Plugin SDK State Management](plugin-sdk-state-management)
+    - [State Management](plugin-sdk-state-management)
       Reporting plugin health and diagnostics.
-    - [Plugin SDK Server Management](plugin-sdk-server-management)
+    - [Server Management](plugin-sdk-server-management)
       High availability and server failover.
     - [Custom Privileges](plugin-sdk-custom-privileges)
       Defining and enforcing custom privileges.
@@ -69,10 +71,14 @@
       Handling third-party dependencies in plugins and workspace modules.
     - [Deploying Plugins](plugin-sdk-deployment)
       Registering and deploying plugins and workspace modules.
+    - [.NET 8 Support](plugin-sdk-net8)
+      Building plugins with .NET 8 and .NET Standard compatibility.
 
   - **Workspace SDK**
-    - **[Workspace SDK Overview](workspace-sdk-overview)**
+    - **[Overview](workspace-sdk-overview)**
       Introduction to client-side UI extensions for Security Desk and Config Tool.
+    - [Certificates](workspace-sdk-certificates)
+      SDK certificate requirements for workspace modules.
     - [Creating Modules](workspace-sdk-modules)
       Module lifecycle, registration patterns, and assembly resolution.
     - [Tasks and Pages](workspace-sdk-tasks-and-pages)
@@ -99,9 +105,9 @@
       Custom timeline event sources for video playback.
 
   - **Macro SDK**
-    - **[Macro SDK Overview](macro-sdk-overview)**
+    - **[Overview](macro-sdk-overview)**
       How macros work, creating and configuring macro entities, automation, and monitoring.
-    - **[Macro SDK Developer Guide](macro-sdk-developer-guide)**
+    - **[Developer Guide](macro-sdk-developer-guide)**
       Developing macro code with the UserMacro class and Security Center SDK.
 
 ---
@@ -145,12 +151,12 @@
 ---
 
 ## Web Player Developer Guide
-- **[Web Player Guide](gwp-developer-guide)**
+- **[Developer Guide](gwp-developer-guide)**
   Complete guide to integrating GWP for live and playback video streaming.
-- **[Web Player API Reference](gwp-api-reference)**
+- **[API Reference](gwp-api-reference)**
   Full API documentation with interfaces, methods, properties, and events.
-- **[Web Player Sample Application](gwp-sample-application)**
+- **[Sample Application](gwp-sample-application)**
   Comprehensive demo showcasing all GWP features with timeline and PTZ controls.
-- **[Genetec Web Player Multiplexing Sample](gwp-multiplexing-sample)**
+- **[Multiplexing Sample](gwp-multiplexing-sample)**
   Multi-camera grid demo using a shared WebSocket connection.
 

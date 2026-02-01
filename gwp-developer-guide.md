@@ -676,10 +676,10 @@ A security operator in a corporate setting may want to review past events, such 
 
 ```javascript
 // Set a timeline range to view activity during the night shift
-webPlayer.setTimelineRange(new Date('2023-12-23T22:00:00Z'), new Date('2023-12-24T06:00:00Z'));
+webPlayer.timelineProvider.setTimelineRange(new Date('2023-12-23T22:00:00Z'), new Date('2023-12-24T06:00:00Z'));
 
 // Display bookmarks and motion detection events
-webPlayer.onTimelineContentUpdated.register(({ events }) => {
+webPlayer.timelineProvider.onTimelineContentUpdated.register(({ events }) => {
     events.forEach(event => {
         if (event.kind === 1) { // Bookmark
             console.log(`Bookmark: ${event.details} at ${event.time}`);
@@ -720,7 +720,7 @@ You must set a range of interest before receiving timeline updates. The range ca
 // Set a 24-hour range
 const startTime = new Date('2023-12-24T00:00:00Z');
 const endTime = new Date('2023-12-25T00:00:00Z');
-webPlayer.setTimelineRange(startTime, endTime);
+webPlayer.timelineProvider.setTimelineRange(startTime, endTime);
 ```
 
 > [!IMPORTANT]
@@ -731,7 +731,7 @@ webPlayer.setTimelineRange(startTime, endTime);
 The `onTimelineContentUpdated` event fires whenever the timeline content changes within your range of interest:
 
 ```javascript
-webPlayer.onTimelineContentUpdated.register((event) => {
+webPlayer.timelineProvider.onTimelineContentUpdated.register((event) => {
     console.log('Coverage:', event.coverageStart, 'to', event.coverageEnd);
     console.log('Events:', event.events);
 
@@ -797,7 +797,7 @@ If the `endTime` is in the future, you'll periodically receive updates for new l
 // Set range including future time for live updates
 const now = new Date();
 const future = new Date(now.getTime() + (60 * 60 * 1000)); // +1 hour
-webPlayer.setTimelineRange(now, future);
+webPlayer.timelineProvider.setTimelineRange(now, future);
 
 // You'll receive updates as new recordings become available
 ```

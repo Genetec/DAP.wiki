@@ -38,7 +38,7 @@ private void OnActionReceived(object sender, ActionReceivedEventArgs e)
     {
         case ActionType.TriggerOutput:
             var triggerAction = e.Action as TriggerOutputAction;
-            Console.WriteLine($"Output state: {triggerAction?.State}");
+            Console.WriteLine($"Output behavior: {triggerAction?.OutputBehavior}");
             break;
         case ActionType.ArmZone:
             var armAction = e.Action as ArmZoneAction;

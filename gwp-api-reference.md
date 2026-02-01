@@ -581,14 +581,6 @@ Fired when privacy protection state changes.
 
 **Event Data:** `void`
 
----
-
-#### onTimelineContentUpdated
-
-Fired when timeline content is updated.
-
-**Event Data:** `TimelineContentEvent` - See [ITimelineProvider](#itimelineprovider-interface)
-
 ----------
 
 ## IPtzControl Interface
@@ -748,12 +740,12 @@ Fired when timeline content changes.
 
 **Example:**
 ```javascript
-webPlayer.setTimelineRange(
+webPlayer.timelineProvider.setTimelineRange(
     new Date('2024-01-01T00:00:00Z'),
     new Date('2024-01-02T00:00:00Z')
 );
 
-webPlayer.onTimelineContentUpdated.register((event) => {
+webPlayer.timelineProvider.onTimelineContentUpdated.register((event) => {
     console.log(`Coverage: ${event.coverageStart} to ${event.coverageEnd}`);
     event.events.forEach(e => {
         if (e.kind === 1) {
