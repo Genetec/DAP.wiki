@@ -183,13 +183,13 @@ The `type` attribute for Description and Detail elements:
 
 #### License requirements
 
-License requirements hide privileges from the UI when required licenses are not present. This feature has **limited use for custom privileges** because license names must match internal Genetec license identifiers.
+License requirements prevent a privilege from being granted when the required licenses are not present. The privilege still appears in the Config Tool UI, but it is denied and cannot be granted. This feature has **limited use for custom privileges** because license names must match internal Genetec license identifiers.
 
 **How license requirements work:**
 
 - Within a single `RequiredLicensesGroup`, licenses use OR logic (any one license satisfies the group)
 - Between multiple `RequiredLicensesGroup` elements, AND logic applies (all groups must be satisfied)
-- If license requirements are not met, the privilege is hidden from the Config Tool UI
+- If license requirements are not met, the privilege still appears in Config Tool, but it is denied and cannot be granted
 
 ```xml
 <Privilege id="{...}" parentId="{...}" type="Task" description="Advanced feature">
@@ -214,16 +214,16 @@ Privilege dependencies enforce that certain privileges must be granted before a 
 **How privilege dependencies work:**
 
 - A privilege with dependencies cannot be granted unless all required privileges are also granted
-- Within a single `RequiredPrivilegeGroup`, privileges use OR logic (any one privilege satisfies the group)
-- Between multiple `RequiredPrivilegeGroup` elements, AND logic applies (all groups must be satisfied)
+- All required privileges across all `RequiredPrivilegeGroup` elements use AND logic (every privilege must be granted)
+- The `RequiredPrivilegeGroup` element is a container for organizational purposes only
 - If a required privilege is denied, the dependent privilege is also denied
 - If a required privilege is undefined, the dependent privilege cannot be granted
 
 ```xml
 <Privilege id="{...}" parentId="{...}" type="Entity" description="Modify advanced settings">
-  <!-- All groups must be satisfied (AND logic between groups) -->
+  <!-- All required privileges must be granted -->
   <RequiredPrivilegeGroup>
-    <!-- Any privilege in this group satisfies it (OR logic within group) -->
+    <!-- All required privileges must be granted (AND logic) -->
     <RequiredPrivilege>{11111111-1111-1111-1111-111111111111}</RequiredPrivilege>
   </RequiredPrivilegeGroup>
 </Privilege>
@@ -268,7 +268,7 @@ Reference a built-in icon directly in the `image` attribute. The parser attempts
 <Privilege id="{...}" image="Eye" ... />
 ```
 
-This method requires no `Resources` section. The parser automatically resolves the image name against the built-in icon set.
+The `Resources` section is still required for `fallbackLanguage`, even when you use a direct `SmallImage` value. The parser automatically resolves the image name against the built-in icon set.
 
 **Method 2: Base64 encoded custom images**
 
@@ -285,12 +285,12 @@ Define custom images as Base64-encoded data in the `Resources` section, then ref
 </ModulePrivileges>
 ```
 
-**Base64 encoding requirements:**
+**Base64 encoding guidance:**
 
-- Use PNG format for best compatibility
-- Recommended size: 16x16 pixels
+- For best compatibility, use PNG format
+- Use 16x16 pixels for typical privilege icons
 - Encode the raw binary image data using standard Base64 encoding
-- The encoded string should not contain line breaks
+- Keep the encoded string on a single line
 
 **Method 3: SmallImage resource reference**
 
@@ -354,7 +354,7 @@ To find appropriate parent privileges:
 4. Use the root privilege GUID `{38ACC600-4A32-44ff-8DF5-0797D888930B}` for top-level groups
 
 > [!NOTE]
-> If a privilege specifies a `parentId` that does not exist, it appears under a "Miscellaneous Privileges" group in Config Tool. This group always appears at the bottom of the privilege tree, regardless of the priority value set on your privileges. To control where your privileges appear in the hierarchy, always specify a valid `parentId`.
+> If a privilege specifies a `parentId` that does not exist, it appears under the fallback privileges group in Config Tool. This group always appears at the bottom of the privilege tree, regardless of the priority value set on your privileges. To control where your privileges appear in the hierarchy, always specify a valid `parentId`.
 
 #### Priority sorting
 

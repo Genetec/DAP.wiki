@@ -5,6 +5,8 @@
   - **Platform SDK**
     - **[Overview](platform-sdk-overview)**
       Introduction to the Platform SDK and core concepts.
+    - [Connecting to Security Center](platform-sdk-getting-started)
+      Step-by-step guide for connecting and authenticating with the SDK.
     - [SDK Certificates](platform-sdk-certificates)
       Details certificates, licensing, and connection validation.
     - [Entity Guide](platform-sdk-entities)

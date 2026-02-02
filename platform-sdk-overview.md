@@ -55,8 +55,8 @@ The Platform SDK documentation covers these topics:
 | [Entities](platform-sdk-entities) | The object model for cameras, doors, cardholders, and 60+ other types |
 | [Entity Cache](platform-sdk-entity-cache) | How the Engine caches entity data locally |
 | [Transactions](platform-sdk-transactions) | Batching multiple operations for performance |
-| [Platform SDK Events](platform-sdk-events) | Subscribing to real-time system events |
-| [Platform SDK Actions](platform-sdk-actions) | Sending actions to Security Center |
+| [Events](platform-sdk-events) | Subscribing to real-time system events |
+| [Actions](platform-sdk-actions) | Sending actions to Security Center |
 | [Report Manager](platform-sdk-report-manager) | Querying historical data and entity lists |
 | [Logging](platform-sdk-logging) | Diagnostic logging configuration |
 
@@ -72,6 +72,7 @@ The Platform SDK documentation covers these topics:
 
 ## Related guides
 
+- [Connecting to Security Center](platform-sdk-getting-started) - Step-by-step guide for connecting and authenticating
 - [SDK Certificates](platform-sdk-certificates) - Certificate requirements and configuration
 - [Referencing Assemblies](platform-sdk-referencing-assemblies) - Assembly resolution at compile and runtime
 - [Compatibility](platform-sdk-compatibility) - Version compatibility between SDK and Security Center
