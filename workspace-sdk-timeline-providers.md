@@ -83,6 +83,10 @@ Create custom event types for display on the timeline:
 ```csharp
 public class AccessTimelineEvent : TimelineEvent
 {
+    public AccessTimelineEvent(DateTime timestamp) : base(timestamp)
+    {
+    }
+
     public Guid CardholderGuid { get; set; }
     public string CardholderName { get; set; }
     public AccessResult Result { get; set; }
@@ -133,13 +137,36 @@ Use the Platform SDK to query historical events for the timeline:
 ```csharp
 private async Task<IList<TimelineEvent>> QueryEventsAsync(DateTime start, DateTime end)
 {
-    var query = Workspace.Sdk.ReportManager.CreateReportQuery(
-        ReportType.AccessControlEvent);
+    var query = (CardholderActivityQuery)Workspace.Sdk.ReportManager.CreateReportQuery(
+        ReportType.CardholderActivity);
     query.TimeRange.SetTimeRange(start, end);
 
-    var results = await query.QueryAsync();
-    return ConvertToTimelineEvents(results);
+    ReportQueryAsyncResult results = await Workspace.Sdk.ReportManager
+        .QueryAsync(query, CancellationToken.None);
+    
+    var rows = results.Results
+        .SelectMany(r => r.ResultContainer.DataSet.Tables[0].AsEnumerable());
+
+    return rows.Select(CreateTimelineEvent).ToList();
 }
+
+private TimelineEvent CreateTimelineEvent(DataRow row)
+{
+    return new AccessTimelineEvent(row.Field<DateTime>("Timestamp"))
+    {
+        CardholderGuid = row.Field<Guid>("CardholderGuid"),
+        // Map other columns as needed
+    };
+}
+```
+
+```csharp
+QueryCompletedEventArgs args = await Task.Factory.FromAsync(
+    query.BeginQuery, query.EndQuery, null);
+
+return args.Data.AsEnumerable()
+    .Select(CreateTimelineEvent)
+    .ToList();
 ```
 
 See [Platform SDK Events](platform-sdk-events) for Platform SDK event handling.
@@ -157,6 +184,11 @@ public sealed class MyTimelineProvider : TimelineProvider, IDisposable
     {
         _workspace = workspace;
         _workspace.Sdk.EventReceived += OnEventReceived;
+    }
+
+    public override void Query(ContentGroup contentGroup, DateTime startTime, DateTime endTime)
+    {
+        OnQueryCompleted();
     }
 
     private void OnEventReceived(object sender, EventReceivedEventArgs e)

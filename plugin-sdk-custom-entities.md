@@ -220,12 +220,12 @@ locker.Xml = "<config><compartments>4</compartments></config>";
 // JSON format works too
 locker.XmlExtra = "{\"firmware\": \"2.1.0\", \"lastSync\": \"2024-01-15T10:30:00Z\"}";
 
-// Runtime state (only the owning plugin can modify)
+// Runtime state (requires ownership when the entity is owned)
 locker.State = "<state><locked>true</locked></state>";
 ```
 
 > [!NOTE]
-> Only the plugin that owns the entity can modify `State` and `StateExtra`. Any user with write access can modify `Xml` and `XmlExtra`.
+> `State` and `StateExtra` require entity ownership. If the entity is owned by a plugin, only that plugin can modify them; otherwise any user with write access can. Any user with write access can modify `Xml` and `XmlExtra`.
 
 ## Managing hierarchical relationships
 
@@ -249,12 +249,12 @@ locker.RemoveHierarchicalParent(areaGuid);
 
 ## Managing running state
 
-Custom entity types with the `HasRunningState` capability can report their operational status. The owning plugin sets the running state:
+Custom entity types with the `HasRunningState` capability can report their operational status. The owning plugin sets the running state when the entity is owned:
 
 ```csharp
 var locker = (CustomEntity)engine.GetEntity(lockerGuid);
 
-// Set running state (requires entity ownership)
+// Set running state (requires ownership when the entity is owned)
 locker.RunningState = State.Running;
 locker.RunningState = State.Warning;
 locker.RunningState = State.NotRunning;
@@ -269,7 +269,7 @@ bool isOnline = locker.IsOnline;  // true when Running or Warning
 
 ## Managing maintenance mode
 
-Custom entity types with the `MaintenanceMode` capability can be put into maintenance mode. This suppresses alarms and events during scheduled maintenance.
+Custom entity types with the `MaintenanceMode` capability can be put into maintenance mode. This sets the entity's maintenance state.
 
 ```csharp
 var locker = (CustomEntity)engine.GetEntity(lockerGuid);
@@ -344,7 +344,7 @@ systemConfig.RemoveCustomEntityType(customEntityTypeGuid);
 ```
 
 > [!WARNING]
-> Removing a custom entity type does not delete existing entities of that type. Those entities become orphaned and may not display correctly in the UI.
+> If any entities of this type exist, `RemoveCustomEntityType` fails with `SdkException` (`TransactionFailed`). Remove or migrate those entities before removing the type descriptor.
 
 ## Configuring auditable properties
 
@@ -355,14 +355,14 @@ descriptor.AuditableProperties = new[]
 {
     new CustomEntityAuditableProperty
     {
-        Path = "Xml/config/compartments",
+        Path = "config/compartments",
         Name = "Compartment Count",
         SourceProperty = AuditPropertySource.Xml,
-        Hints = AuditPropertyHints.None
+        Hints = AuditPropertyHints.Xml
     },
     new CustomEntityAuditableProperty
     {
-        Path = "XmlExtra/firmware",
+        Path = "firmware",
         Name = "Firmware Version",
         SourceProperty = AuditPropertySource.XmlExtra,
         Hints = AuditPropertyHints.Json
@@ -372,10 +372,10 @@ descriptor.AuditableProperties = new[]
 
 ### Path format
 
-The `Path` property specifies the location of the auditable value within the serialized data. For XML, include the root node after the property identifier:
+The `Path` property specifies the location of the auditable value within the serialized data. For XML, include the root node:
 
-- `Xml/config/compartments` - Targets `<config><compartments>` in the `Xml` property
-- `XmlExtra/settings/lastSync` - Targets `<settings><lastSync>` in the `XmlExtra` property
+- `config/compartments` - Targets `<config><compartments>` in the `Xml` property
+- `settings/lastSync` - Targets `<settings><lastSync>` in the `XmlExtra` property
 
 For JSON data stored in these fields, use the same path format but set the appropriate hint.
 
@@ -392,7 +392,7 @@ Combine hints using bitwise OR to control how the audit trail displays the value
 
 | Hint | Description |
 |------|-------------|
-| `None` | No special formatting |
+| `None` | Not valid by itself; use `Xml` or `Json` |
 | `UtcDate` | Format the value as a UTC date |
 | `Collection` | The value is a collection |
 | `Xml` | The data format is XML |
@@ -405,13 +405,13 @@ Use `NameKey` instead of `Name` for localized audit trail entries:
 ```csharp
 new CustomEntityAuditableProperty
 {
-    Path = "Xml/config/compartments",
+    Path = "config/compartments",
     NameKey = "AuditProperty_CompartmentCount",
     SourceProperty = AuditPropertySource.Xml
 }
 ```
 
-The `NameKey` value must exist in the resource manager specified by `ResourceManagerTypeName` on the type descriptor.
+For localization to work, the `NameKey` value should exist in the resource manager specified by `ResourceManagerTypeName` on the type descriptor. If the key cannot be resolved, the audit trail falls back to the `Name` property, or displays the unknown label if `Name` is not provided.
 
 ## Localizing custom entity types
 
@@ -419,7 +419,7 @@ Configure localization for your custom entity type to display translated names i
 
 ### Setting up localization
 
-1. Create a resource file in your workspace module assembly with translations for each supported language
+1. Create a resource file (typically in your workspace module or plugin assembly) with translations for the languages you want to support. Missing translations will fall back to the `Name` property.
 2. Set the `ResourceManagerTypeName` to the assembly-qualified name of your resource manager
 3. Use `NameKey` instead of `Name` for the entity type name
 
@@ -435,7 +435,7 @@ The assembly containing the resource manager must be loaded on the client machin
 Audit trail entries can also be localized by using `NameKey` on `CustomEntityAuditableProperty` instead of `Name`. The key is resolved using the same resource manager.
 
 > [!NOTE]
-> If the resource assembly is not available on the client, Security Center falls back to displaying the key name directly.
+> If the resource assembly is not available on the client, the localized value is not resolved. The audit trail uses `Name` when provided; otherwise it displays the unknown label.
 
 ## Additional descriptor properties
 
@@ -486,4 +486,4 @@ The following property keys are reserved for internal use. Setting any of these 
 | `SC.SingleInstance` | Single instance restriction |
 | `SC.DefaultMapLayer` | Default map layer identifier |
 
-Use a unique prefix for your custom properties to avoid conflicts with future reserved keys.
+Use a prefix that does not conflict with the current reserved keys, such as avoiding the `SC.` prefix.
