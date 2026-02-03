@@ -97,7 +97,7 @@ player3.seek(timestamp);
 - Cannot mix `start()` and `startWithService()` on the same service
 - Slightly more complex error recovery
 
-## See Also
+## See also
 
 - [Genetec Web Player Developer Guide](gwp-developer-guide) - Complete GWP documentation
 - [Web Player Sample Application](gwp-sample-application) - Comprehensive single-player demo

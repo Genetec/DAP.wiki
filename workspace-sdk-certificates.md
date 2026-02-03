@@ -136,7 +136,7 @@ Most Workspace SDK component types require certificates. Only specific types are
 | `ReportPage` |
 | `Task` |
 
-## Related guides
+## See also
 
-- **[SDK Certificates Overview](platform-sdk-certificates)** - General certificate concepts and Platform SDK usage
-- **[Plugin SDK Certificates](plugin-sdk-certificates)** - Certificate requirements for plugin roles
+- [SDK Certificates](platform-sdk-certificates)
+- [Plugin SDK Certificates](plugin-sdk-certificates)

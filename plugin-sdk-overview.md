@@ -426,7 +426,7 @@ Each capability is covered in detail in its dedicated guide.
 
 See [Deploying Plugins](plugin-sdk-deployment) for deployment details.
 
-## Related Guides
+## See also
 
 ### Plugin SDK Guides
 - **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Initialization and disposal
@@ -448,7 +448,7 @@ See [Deploying Plugins](plugin-sdk-deployment) for deployment details.
 - **[SDK Transactions](platform-sdk-transactions)** - Transaction patterns
 - **[Logging](platform-sdk-logging)** - Diagnostics and logging
 
-### Additional Resources
+### See also
 - **[Plugin SDK Entity Mappings](plugin-sdk-entity-mappings)** - External system integration
 - **[Custom Privileges](plugin-sdk-custom-privileges)** - Access control
 - **[Resolving Non-SDK Assemblies](plugin-sdk-assembly-resolution)** - Dependencies

@@ -178,7 +178,7 @@ protected override void OnPluginLoaded()
 ```
 
 
-## Related Guides
+## See also
 
 - **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - When lifecycle methods are called
 - **[Plugin SDK Events](plugin-sdk-events)** - Event handler threading

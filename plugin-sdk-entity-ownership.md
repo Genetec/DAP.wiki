@@ -278,7 +278,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 **Explanation:** Plugin-owned entities default to `State.NotRunning` which appears red/offline in Config Tool. Always set `RunningState = State.Running` when creating entities.
 
-## Related Guides
+## See also
 
 - **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
 - **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Entity creation during lifecycle events

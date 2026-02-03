@@ -70,9 +70,9 @@ The Platform SDK documentation covers these topics:
 | Assembly resolution | Configure runtime assembly loading (see [Referencing Assemblies](platform-sdk-referencing-assemblies)) |
 | Compatibility | Runtime SDK version must be within three major versions of the server (see [Compatibility](platform-sdk-compatibility)) |
 
-## Related guides
+## See also
 
-- [Connecting to Security Center](platform-sdk-getting-started) - Step-by-step guide for connecting and authenticating
-- [SDK Certificates](platform-sdk-certificates) - Certificate requirements and configuration
-- [Referencing Assemblies](platform-sdk-referencing-assemblies) - Assembly resolution at compile and runtime
-- [Compatibility](platform-sdk-compatibility) - Version compatibility between SDK and Security Center
+- [Connecting to Security Center](platform-sdk-getting-started)
+- [SDK Certificates](platform-sdk-certificates)
+- [Referencing Assemblies](platform-sdk-referencing-assemblies)
+- [Compatibility](platform-sdk-compatibility)

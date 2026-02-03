@@ -69,7 +69,7 @@ No. Copying SDK DLLs with your application is not supported and may not work. Yo
 **What should I do after a Security Center upgrade to ensure my integrations still work?**
 Confirm the runtime SDK versions, review the Security Center release notes for breaking changes, test all integration features, and, for external applications, ensure backward compatibility is enabled if you are using a supported older runtime SDK.
 
-## Related Guides
+## See also
 
 - **[Referencing SDK Assemblies](platform-sdk-referencing-assemblies)** - Assembly resolution and runtime loading
 - **[SDK Certificates](platform-sdk-certificates)** - Certificate requirements for SDK connections

@@ -554,7 +554,7 @@ protected override void OnPluginLoaded()
 }
 ```
 
-## Related Guides
+## See also
 
 - **[Plugin SDK Configuration](plugin-sdk-configuration)** - General plugin configuration
 - **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin fundamentals

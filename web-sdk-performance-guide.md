@@ -525,7 +525,7 @@ Apply these optimizations for maximum performance:
 3. Cache frequently accessed entity data in your application
 4. Monitor session expiration and implement re-authentication
 
-## Additional Resources
+## See also
 
 - **[Getting Started Guide](web-sdk-getting-started)** - Session lifecycle details
 - **[Entity Operations Guide](web-sdk-entity-operations)** - Batch operation syntax

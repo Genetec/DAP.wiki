@@ -1028,7 +1028,7 @@ Configure privileges in **Config Tool**:
 
 For complete incident operation examples and integration patterns, see the [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN).
 
-## Additional Resources
+## See also
 
 - **[Getting Started Guide](web-sdk-getting-started)** - Authentication and session basics
 - **[Entity Operations Guide](web-sdk-entity-operations)** - Understanding q= syntax and data types

@@ -492,7 +492,7 @@ private void MonitorPerformance()
 }
 ```
 
-## Related Guides
+## See also
 
 - **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
 - **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - When to report states

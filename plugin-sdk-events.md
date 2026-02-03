@@ -412,7 +412,7 @@ public class AccessEvent
 }
 ```
 
-## Related Guides
+## See also
 
 - **[Platform SDK Events](platform-sdk-events)** - Subscribing to system events
 - **[Platform SDK Actions](platform-sdk-actions)** - Handling actions

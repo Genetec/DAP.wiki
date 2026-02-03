@@ -434,7 +434,7 @@ Custom card formats support three types of identifiers:
    - Format names must be unique within the system
    - Use URL encoding for names with spaces or special characters
 
-## See Also
+## See also
 
 - [Entity Operations](web-sdk-entity-operations) - General entity CRUD operations
 - [Custom Fields](web-sdk-custom-fields) - Custom entity properties

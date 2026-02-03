@@ -9,32 +9,32 @@
       Step-by-step guide for connecting and authenticating with the SDK.
     - [SDK Certificates](platform-sdk-certificates)
       Details certificates, licensing, and connection validation.
+    - [Referencing SDK Assemblies](platform-sdk-referencing-assemblies)
+      Best practices for referencing assemblies and resolving them at runtime.
+    - [SDK Compatibility Guide](platform-sdk-compatibility)
+      Understanding backward compatibility and versioning in the SDK.
     - [Entity Guide](platform-sdk-entities)
       Explains the core entity model, inheritance, and how to work with entities.
     - [Entity Cache Guide](platform-sdk-entity-cache)
       Describes the engine's local entity cache and synchronization.
-    - [SDK Transactions](platform-sdk-transactions)
+    - [Transactions](platform-sdk-transactions)
       Covers batching operations for performance and consistency.
-    - [ReportManager](platform-sdk-report-manager)
-      Querying entities and activity data from Security Center.
-    - [ReportManager Query Reference](platform-sdk-report-manager-query-reference)
-      Complete reference of query types, parameters, and response formats.
     - [Events](platform-sdk-events)
       Subscribing to real-time system events.
     - [Actions](platform-sdk-actions)
       Sending actions to Security Center.
     - [Custom Events](platform-sdk-custom-events)
       Defining, raising, and subscribing to custom events.
+    - [ReportManager](platform-sdk-report-manager)
+      Querying entities and activity data from Security Center.
+    - [ReportManager Query Reference](platform-sdk-report-manager-query-reference)
+      Complete reference of query types, parameters, and response formats.
     - [Privileges](platform-sdk-privileges)
       Checking, querying, and setting user privileges.
     - [Partitions](platform-sdk-partitions)
       Entity organization and access control through partitions.
-    - [Logging with the Genetec SDK](platform-sdk-logging)
+    - [Logging](platform-sdk-logging)
       How to configure logging, diagnostics, and debug methods.
-    - [Referencing SDK Assemblies](platform-sdk-referencing-assemblies)
-      Best practices for referencing assemblies and resolving them at runtime.
-    - [SDK Compatibility Guide](platform-sdk-compatibility)
-      Understanding backward compatibility and versioning in the SDK.
 
   - **Plugin SDK**
     - **[Overview](plugin-sdk-overview)**
@@ -45,24 +45,24 @@
       Initialization and disposal patterns.
     - [Threading](plugin-sdk-threading)
       Threading model, QueueUpdate, and async patterns.
+    - [State Management](plugin-sdk-state-management)
+      Reporting plugin health and diagnostics.
     - [Configuration](plugin-sdk-configuration)
       Configuration storage and monitoring.
     - [Restricted Configuration](plugin-sdk-restricted-configuration)
       Secure credential storage and admin-only configuration.
-    - [Database](plugin-sdk-database)
-      Database integration and schema management.
     - [Events](plugin-sdk-events)
       Event subscription and handling.
     - [Queries](plugin-sdk-queries)
       Query processing and response handling.
     - [Request Manager](plugin-sdk-request-manager)
       Request/response communication with clients.
+    - [Database](plugin-sdk-database)
+      Database integration and schema management.
     - [Entity Ownership](plugin-sdk-entity-ownership)
       Understanding plugin-owned entities, running state management, and ownership release.
     - [Entity Mappings](plugin-sdk-entity-mappings)
       Using EntityMappings for plugin-specific configuration and external system integration.
-    - [State Management](plugin-sdk-state-management)
-      Reporting plugin health and diagnostics.
     - [Server Management](plugin-sdk-server-management)
       High availability and server failover.
     - [Custom Privileges](plugin-sdk-custom-privileges)

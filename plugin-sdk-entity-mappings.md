@@ -191,7 +191,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 });
 ```
 
-## Related Guides
+## See also
 
 - **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
 - **[Plugin SDK Configuration](plugin-sdk-configuration)** - Role-level configuration storage

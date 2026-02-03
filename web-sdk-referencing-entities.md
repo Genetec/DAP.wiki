@@ -902,7 +902,7 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 - Format: Base64-encoded image data.
 - Example: `ProfileImage=iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB...`
 
-## See Also
+## See also
 
 - [Entity Operations](web-sdk-entity-operations) - Creating, reading, updating entities
 - [Reports](web-sdk-reports) - Activity reports and entity configuration queries

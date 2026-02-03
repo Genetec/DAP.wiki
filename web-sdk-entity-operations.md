@@ -532,7 +532,7 @@ The following endpoints provide **read-only** convenience access:
 -   Validates that an entity exists
 -   Returns: `{"Rsp": {"Status": "Ok", "Result": {"Value": true}}}`
 
-## See Also
+## See also
 
 - [Referencing Entities](web-sdk-referencing-entities) - Entity discovery, search, and GUID formats
 - [Custom Fields](web-sdk-custom-fields) - Working with custom entity properties

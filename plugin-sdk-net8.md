@@ -497,8 +497,8 @@ The Genetec DAP repository includes sample plugins demonstrating .NET plugin dev
 - [PluginDatabaseSample](https://github.com/Genetec/DAP/tree/main/Samples/Plugin%20SDK/PluginDatabaseSample) - Database support with `IPluginDatabaseSupport`
 - [BasicPluginTemplate](https://github.com/Genetec/DAP/tree/main/Samples/Plugin%20SDK/BasicPluginTemplate) - Minimal plugin template
 
-## Related guides
+## See also
 
-- [Plugin SDK Deployment](plugin-sdk-deployment) - Registration and deployment
-- [Plugin SDK Overview](plugin-sdk-overview) - Plugin architecture
-- [Plugin SDK Lifecycle](plugin-sdk-lifecycle) - Plugin lifecycle methods
+- [Deploying Plugins](plugin-sdk-deployment)
+- [Plugin SDK Overview](plugin-sdk-overview)
+- [Plugin SDK Lifecycle](plugin-sdk-lifecycle)

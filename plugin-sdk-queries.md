@@ -295,7 +295,7 @@ for (int i = 0; i < allResults.Count; i += ChunkSize)
 }
 ```
 
-## Related Guides
+## See also
 
 - **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
 - **[Plugin SDK Threading](plugin-sdk-threading)** - Threading considerations for query handlers

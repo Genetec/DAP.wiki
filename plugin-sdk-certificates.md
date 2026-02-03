@@ -123,9 +123,9 @@ protected override void OnPluginLoaded()
 }
 ```
 
-## Related guides
+## See also
 
-- [Plugin SDK Overview](plugin-sdk-overview) - Plugin architecture and lifecycle
-- [Deploying Plugins](plugin-sdk-deployment) - Deployment procedures
-- [SDK Certificates Overview](platform-sdk-certificates) - General certificate concepts and Platform SDK usage
-- [Workspace SDK Certificates](workspace-sdk-certificates) - Certificate requirements for Workspace components
+- [Plugin SDK Overview](plugin-sdk-overview)
+- [Deploying Plugins](plugin-sdk-deployment)
+- [SDK Certificates](platform-sdk-certificates)
+- [Workspace SDK Certificates](workspace-sdk-certificates)

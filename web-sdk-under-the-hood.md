@@ -1092,7 +1092,7 @@ GET /entity?q=entity={cam-1},IsOnline,RecordingState,entity={cam-2},IsOnline,Rec
 
 ---
 
-## Additional Resources
+## See also
 
 - **[Web SDK Getting Started](web-sdk-getting-started)** - Initial setup and authentication
 - **[Web SDK Entity Operations](web-sdk-entity-operations)** - Complete query syntax reference

@@ -1046,7 +1046,7 @@ Action methods use the same data type formats as entity operations:
 }
 ```
 
-## Additional Resources
+## See also
 
 - **[Getting Started Guide](web-sdk-getting-started)** - Authentication and session basics
 - **[Entity Operations Guide](web-sdk-entity-operations)** - Entity management and q= syntax

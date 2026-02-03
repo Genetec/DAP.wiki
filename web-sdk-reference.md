@@ -378,7 +378,7 @@ Complete list of all system event types. Use these IDs when subscribing to event
 
 ---
 
-## See Also
+## See also
 
 - [Events and Alarms Guide](web-sdk-events-and-alarms) - Complete guide to event monitoring and alarm management
 - [Entity Operations](web-sdk-entity-operations) - Working with entities using EntityType filters

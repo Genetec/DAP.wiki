@@ -240,7 +240,7 @@ private void OnTimerElapsed(object sender, ElapsedEventArgs e)
 
 See [Plugin SDK Threading](plugin-sdk-threading) for detailed threading patterns, QueueUpdate usage, async/await considerations, and background worker examples.
 
-## Related Guides
+## See also
 
 - **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture and components
 - **[Plugin SDK Threading](plugin-sdk-threading)** - Threading model, QueueUpdate, async patterns

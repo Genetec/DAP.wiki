@@ -132,7 +132,7 @@ As part of the DAP process, you will specify your company and integration detail
 More information on the DAP can be found here:
 [https://www.genetec.com/partners/sdk-dap](https://www.genetec.com/partners/sdk-dap)
 
-## Related guides
+## See also
 
-- **[Plugin SDK Certificates](plugin-sdk-certificates)** - Certificate requirements for plugin roles
-- **[Workspace SDK Certificates](workspace-sdk-certificates)** - Certificate requirements for Workspace components
+- [Plugin SDK Certificates](plugin-sdk-certificates)
+- [Workspace SDK Certificates](workspace-sdk-certificates)

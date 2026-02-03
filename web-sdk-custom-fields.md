@@ -388,7 +388,7 @@ When retrieving entity data, each custom field includes the following properties
 - Generating entity lists based on custom criteria
 - Reporting and analytics scenarios
 
-## See Also
+## See also
 
 - [Entity Operations](web-sdk-entity-operations) - General entity CRUD operations
 - [Referencing Entities](web-sdk-referencing-entities) - Entity queries and filtering

@@ -86,7 +86,7 @@ player.dispose();
 player = null;
 ```
 
-## See Also
+## See also
 
 - [Genetec Web Player Developer Guide](gwp-developer-guide) - Comprehensive guide to GWP features
 - [GWP API Reference](gwp-api-reference) - Complete API documentation

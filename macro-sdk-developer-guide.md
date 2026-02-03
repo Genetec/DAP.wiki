@@ -1630,7 +1630,7 @@ To use macros, the Security Center system requires the **Macro SDK** license fea
 - Security Center system with the "Macro SDK" license feature enabled
 - No SDK development certificate required
 
-## See Also
+## See also
 
 - [Platform SDK overview](platform-sdk-overview) - Working with the Platform SDK
 - [SDK Transactions](platform-sdk-transactions) - Transaction management

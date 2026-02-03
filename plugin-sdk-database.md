@@ -494,7 +494,7 @@ Replace PLUGIN-ROLE with your plugin role name.
 * Database resources are added to the role when `IPluginDatabaseSupport` is implemented
 * Database encryption support is available with `IPluginDatabaseSupport`
 
-## Related Guides
+## See also
 
 - **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
 - **[Plugin SDK Threading](plugin-sdk-threading)** - Threading for database operations

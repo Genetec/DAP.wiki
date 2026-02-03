@@ -652,7 +652,7 @@ public class MyPlugin : Plugin
 - Handle exceptions and return error responses rather than throwing
 - Works for both federated and non-federated Security Center deployments
 
-## Related Guides
+## See also
 
 - **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
 - **[Plugin SDK Threading](plugin-sdk-threading)** - Threading for async request handlers

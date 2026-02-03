@@ -549,7 +549,7 @@ This response also occurs when the entity exists but the caller has no partition
 - Partition hierarchy depth is not limited by the API but may have practical system limits
 - User access changes may take a few seconds to propagate in large systems
 
-## See Also
+## See also
 
 - [Getting Started](web-sdk-getting-started) - Session management and authentication
 - [Entity Operations](web-sdk-entity-operations) - Creating and managing entities

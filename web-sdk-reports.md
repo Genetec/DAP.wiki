@@ -3097,7 +3097,7 @@ GET /report/Custom?q=CustomReportId={report-guid},QueryEntities@{entity-guid},Fi
 GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excluded-guid-1}@{excluded-guid-2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-## Additional Resources
+## See also
 
 - **[Web SDK Getting Started](web-sdk-getting-started)** - Authentication and setup
 - **[Web SDK Entity Reference](web-sdk-reference)** - Entity configuration report documentation
