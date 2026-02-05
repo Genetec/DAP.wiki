@@ -95,6 +95,8 @@
       Right-click context menu extensions.
     - [Options Extensions](workspace-sdk-options)
       Custom settings pages in application preferences.
+    - [Configuration Pages](workspace-sdk-config-pages)
+      Entity configuration pages for Config Tool.
     - [Monitors](workspace-sdk-monitors)
       Multi-monitor support and shared components.
     - [Commands](workspace-sdk-commands)
