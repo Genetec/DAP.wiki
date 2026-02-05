@@ -169,9 +169,9 @@ Extends `ContentBuilder` with pinnable content support for persistent display.
 
 ### ImageExtractor
 
-Extracts images from entities or data. Inherit from `ImageExtractor`.
+Captures images from external sources for use in cardholder photos, custom fields, and entity thumbnails. Inherit from `ImageExtractor` to integrate custom image sources such as hardware devices, network locations, or specialized capture workflows.
 
-> For a complete example, see ImageExtractorSample in the SDK samples.
+For implementation details, see [About image extractors](workspace-sdk-image-extractors).
 
 ## Timeline components
 

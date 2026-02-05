@@ -107,6 +107,8 @@
       Custom map objects, layers, and providers.
     - [Timeline Providers](workspace-sdk-timeline-providers)
       Custom timeline event sources for video playback.
+    - [Image Extractors](workspace-sdk-image-extractors)
+      Custom image sources for cardholder photos and custom fields.
 
   - **Macro SDK**
     - **[Overview](macro-sdk-overview)**
