@@ -109,6 +109,8 @@
       Custom timeline event sources for video playback.
     - [Image Extractors](workspace-sdk-image-extractors)
       Custom image sources for cardholder photos and custom fields.
+    - [Cardholder Fields Extractors](workspace-sdk-cardholder-fields-extractors)
+      Importing cardholder data from external sources.
 
   - **Macro SDK**
     - **[Overview](macro-sdk-overview)**

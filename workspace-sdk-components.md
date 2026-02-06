@@ -144,9 +144,9 @@ Reads credential data. Inherit from `CredentialReader` or `CardholderCredentialR
 
 ### CardholderFieldsExtractor
 
-Extracts fields from cardholder records. Inherit from `CardholderFieldsExtractor` to define extraction logic.
+Imports cardholder data from external sources. Inherit from `CardholderFieldsExtractor` to extract fields like name, email, photo, credentials, and group assignments from HR systems, vCard files, or custom integrations.
 
-> For complete examples, see BadgePrinterSample, CredentialReaderSample, and CardholderFieldsExtractorSample in the SDK samples.
+> For implementation details, see [About cardholder fields extractors](workspace-sdk-cardholder-fields-extractors).
 
 ## Content components
 
