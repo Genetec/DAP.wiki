@@ -23,6 +23,8 @@
       Subscribing to real-time system events.
     - [Actions](platform-sdk-actions)
       Sending actions to Security Center.
+    - [Security Desk](platform-sdk-security-desk)
+      Displaying content on monitors, reading tiles, sending tasks, and messaging operators.
     - [Custom Events](platform-sdk-custom-events)
       Defining, raising, and subscribing to custom events.
     - [ReportManager](platform-sdk-report-manager)
@@ -83,8 +85,10 @@
       SDK certificate requirements for workspace modules.
     - [Creating Modules](workspace-sdk-modules)
       Module lifecycle, registration patterns, and assembly resolution.
-    - [Tasks and Pages](workspace-sdk-tasks-and-pages)
-      Menu items, page content, and navigation.
+    - [Tasks](workspace-sdk-tasks)
+      Executable actions, home page entries, and programmatic invocation.
+    - [Pages](workspace-sdk-pages)
+      Page content, lifecycle, descriptors, and navigation.
     - [Components](workspace-sdk-components)
       Dashboard widgets, tiles, maps, credentials, and content builders.
     - [Tile Extensions](workspace-sdk-tiles)
@@ -99,6 +103,8 @@
       Entity configuration pages for Config Tool.
     - [Monitors](workspace-sdk-monitors)
       Multi-monitor support and shared components.
+    - [Shared Components](workspace-sdk-shared-components)
+      Using monitor and workspace shared UI components.
     - [Commands](workspace-sdk-commands)
       Command execution, evaluation, and interception.
     - [Extending Events](workspace-sdk-events)
@@ -109,8 +115,12 @@
       Custom timeline event sources for video playback.
     - [Image Extractors](workspace-sdk-image-extractors)
       Custom image sources for cardholder photos and custom fields.
+    - [Credential Encoders](workspace-sdk-credential-encoders)
+      Encoding credentials with custom encoder components.
     - [Cardholder Fields Extractors](workspace-sdk-cardholder-fields-extractors)
       Importing cardholder data from external sources.
+    - [Content Builders](workspace-sdk-content-builders)
+      Building and customizing tile content in Security Desk.
 
   - **Macro SDK**
     - **[Overview](macro-sdk-overview)**

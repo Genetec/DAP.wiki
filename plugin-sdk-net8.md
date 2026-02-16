@@ -72,11 +72,14 @@ A single project contains both the Module class (Workspace SDK) and the Plugin c
 **Registration:**
 ```xml
 <PluginInstallation>
-  <Client>C:\Plugins\MyPlugin\net481\MyPlugin.dll</Client>
-  <ClientModule>C:\Plugins\MyPlugin\net481\MyPlugin.dll</ClientModule>
-  <ServerModule>C:\Plugins\MyPlugin\net8.0-windows\MyPlugin.dll</ServerModule>
-  <NetCore>True</NetCore>
-  <Enabled>True</Enabled>
+  <Version>2</Version>
+  <Configuration>
+    <Item Key="Client" Value="C:\Plugins\MyPlugin\net481\MyPlugin.dll" />
+    <Item Key="ClientModule" Value="C:\Plugins\MyPlugin\net481\MyPlugin.dll" />
+    <Item Key="ServerModule" Value="C:\Plugins\MyPlugin\net8.0-windows\MyPlugin.dll" />
+    <Item Key="NetCore" Value="True" />
+    <Item Key="Enabled" Value="True" />
+  </Configuration>
 </PluginInstallation>
 ```
 
@@ -115,11 +118,14 @@ MyPlugin/
 **Registration:**
 ```xml
 <PluginInstallation>
-  <Client>C:\Plugins\MyPlugin\ServerModule\net481\MyPlugin.ServerModule.dll</Client>
-  <ClientModule>C:\Plugins\MyPlugin\ClientModule\net481\MyPlugin.ClientModule.dll</ClientModule>
-  <ServerModule>C:\Plugins\MyPlugin\ServerModule\net8.0-windows\MyPlugin.ServerModule.dll</ServerModule>
-  <NetCore>True</NetCore>
-  <Enabled>True</Enabled>
+  <Version>2</Version>
+  <Configuration>
+    <Item Key="Client" Value="C:\Plugins\MyPlugin\ServerModule\net481\MyPlugin.ServerModule.dll" />
+    <Item Key="ClientModule" Value="C:\Plugins\MyPlugin\ClientModule\net481\MyPlugin.ClientModule.dll" />
+    <Item Key="ServerModule" Value="C:\Plugins\MyPlugin\ServerModule\net8.0-windows\MyPlugin.ServerModule.dll" />
+    <Item Key="NetCore" Value="True" />
+    <Item Key="Enabled" Value="True" />
+  </Configuration>
 </PluginInstallation>
 ```
 
@@ -154,11 +160,14 @@ MyPlugin/
 **Registration:**
 ```xml
 <PluginInstallation>
-  <Client>C:\Plugins\MyPlugin\MyPlugin.Client.dll</Client>
-  <ClientModule>C:\Plugins\MyPlugin\MyPlugin.ClientModule.dll</ClientModule>
-  <ServerModule>C:\Plugins\MyPlugin\MyPlugin.ServerModule.dll</ServerModule>
-  <NetCore>True</NetCore>
-  <Enabled>True</Enabled>
+  <Version>2</Version>
+  <Configuration>
+    <Item Key="Client" Value="C:\Plugins\MyPlugin\MyPlugin.Client.dll" />
+    <Item Key="ClientModule" Value="C:\Plugins\MyPlugin\MyPlugin.ClientModule.dll" />
+    <Item Key="ServerModule" Value="C:\Plugins\MyPlugin\MyPlugin.ServerModule.dll" />
+    <Item Key="NetCore" Value="True" />
+    <Item Key="Enabled" Value="True" />
+  </Configuration>
 </PluginInstallation>
 ```
 

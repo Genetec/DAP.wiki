@@ -1,13 +1,13 @@
 # About plugin threading
 
-Plugins run on a dedicated engine thread. Understanding the threading model is essential for writing correct, performant plugin code.
+Plugins use a dedicated engine thread for entity operations and lifecycle methods. Understanding the threading model is essential for writing correct, performant plugin code.
 
 ## Threading Overview
 
 ```
 Plugin starts on engine thread
     |
-All lifecycle methods run on engine thread
+OnPluginLoaded and OnPluginStart run on engine thread
     |
 Engine write operations must run on engine thread
     |
@@ -17,9 +17,10 @@ External threads must queue work to engine thread
 **Key principles:**
 - Write operations (create, update, delete entities) must run on the engine thread
 - Entity cache reads are thread-safe but have I/O considerations (see below)
-- Queries (ReportManager) are I/O bound and should run on background threads, not the engine thread
-- Lifecycle methods (OnPluginLoaded, OnQueryReceived, etc.) run on the engine thread
-- External callbacks (System.Timers.Timer, Task continuations, ThreadPool work items) run on different threads
+- Lifecycle methods `OnPluginLoaded` and `OnPluginStart` run on the engine thread
+- `Dispose` may be called from any thread
+- Most other callbacks (event handlers, query handlers, request handlers) run on background threads
+- External callbacks (`System.Timers.Timer`, Task continuations, ThreadPool work items) run on different threads
 
 **GetEntity and I/O:**
 - `GetEntity(guid)` or `GetEntity(guid, query: true)` - May query the server if entity is not cached (I/O operation)
@@ -27,18 +28,26 @@ External threads must queue work to engine thread
 
 ## The Engine Thread
 
-Every plugin runs on a dedicated thread where Engine operations are performed. This thread:
+Every plugin has a dedicated engine thread where entity operations are performed. This thread:
 
-- Executes all lifecycle methods (OnPluginLoaded, OnPluginStart, Dispose)
-- Processes incoming events and queries
-- Handles request callbacks
+- Executes lifecycle methods `OnPluginLoaded` and `OnPluginStart`
+- Processes entity updates and transactions
 - Does not have a [`System.Threading.SynchronizationContext`](https://learn.microsoft.com/en-us/dotnet/api/system.threading.synchronizationcontext)
+
+Most other callbacks run on background threads, not the engine thread:
+
+- Event handlers (`EventReceived`, `ActionReceived`, `EntitiesInvalidated`) run on the event raising thread
+- Query handlers (`OnQueryReceived`) run on a report processing thread
+- Request handlers (added via `AddRequestHandler`) run on an async worker thread
 
 **Engine thread constraints:**
 - Avoid blocking I/O operations (network calls, file operations, database queries)
 - Avoid long-running computations
 - Use only for entity operations and configuration changes
 - Perform I/O and heavy processing on background threads
+
+> [!WARNING]
+> If the engine thread is blocked for too long, Security Center will detect the plugin as unresponsive and terminate the GenetecPlugin.exe process. Keep engine thread operations brief.
 
 ## QueueUpdate Methods
 

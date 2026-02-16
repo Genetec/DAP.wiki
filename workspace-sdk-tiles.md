@@ -37,7 +37,7 @@ public class MyTileWidgetBuilder : TileWidgetBuilder
 
     public override bool IsSupported(TilePluginContext context)
     {
-        return context.Content is CameraContent;
+        return context.Content is VideoContent;
     }
 
     public override TileWidget CreateView()
@@ -119,7 +119,7 @@ public class MyTileViewBuilder : TileViewBuilder
 
     public override bool IsSupported(TilePluginContext context)
     {
-        return context.Content is CameraContent;
+        return context.Content is VideoContent;
     }
 
     public override TileView CreateView()
@@ -198,7 +198,7 @@ public class MyTilePropertiesBuilder : TilePropertiesBuilder
 
     public override bool IsSupported(TilePluginContext context)
     {
-        return context.Content is CameraContent;
+        return context.Content is VideoContent;
     }
 
     public override TileProperties CreateView()
@@ -247,6 +247,9 @@ public class MyTileProperties : TileProperties
 | `Update(TilePluginContext)` | void | Called when the tile context changes |
 
 ## Registering tile components
+
+> [!IMPORTANT]
+> Tile components require a valid [SDK certificate](workspace-sdk-certificates).
 
 Register tile components in your module's `Load` method:
 

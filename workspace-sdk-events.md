@@ -129,12 +129,15 @@ The `Event` parameter in `Extend` is the same event type from the Platform SDK, 
 
 ## Field visibility
 
-Extended fields appear in event displays throughout Security Desk, including:
+Extended fields appear in the Monitoring task in Security Desk.
 
-- Activity reports
-- Alarm event details
-- Event monitoring panels
+The field title becomes the column header. By default, the title equals the field name, but you can set a different title:
 
-The field name becomes the column header in tabular displays.
+```csharp
+new Field("InternalName", typeof(string))
+{
+    Title = "Display Name"
+}
+```
 
 > For a complete example, see EventExtenderSample in the SDK samples.

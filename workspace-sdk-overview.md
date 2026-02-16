@@ -26,13 +26,14 @@ The Workspace SDK follows a modular architecture where workspace modules registe
 Security Desk / Config Tool
 └── Workspace
     ├── Modules (your extension entry points)
-    ├── Tasks (menu items and actions)
-    ├── Pages (UI content)
+    ├── Tasks (executable menu items)
     ├── Components (widgets, builders, providers)
     ├── Services (built-in functionality)
     ├── Options (settings panels)
     ├── Monitors (multi-screen support)
-    └── Commands (executable operations)
+    │   └── Pages (UI content per monitor)
+    ├── Commands (executable operations)
+    └── SharedComponents (cross-monitor components)
 ```
 
 The `Workspace` class is the central access point. Your module receives a `Workspace` instance during initialization and uses it to register extensions and access services.
@@ -104,11 +105,3 @@ The `Workspace` class also exposes events:
 - `IsMultipleMonitorChanged` - Fires when multi-monitor mode changes
 - `PagesLoaded` - Fires when all pages finish loading
 
-## Required reading
-
-Before working with the Workspace SDK, read these Platform SDK guides:
-
-- [Platform SDK Overview](platform-sdk-overview) - Engine initialization and connection
-- [Entity Guide](platform-sdk-entities) - Entity model and operations
-- [Platform SDK Events](platform-sdk-events) - Event subscription
-- [Platform SDK Actions](platform-sdk-actions) - Action handling

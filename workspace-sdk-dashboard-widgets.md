@@ -1,0 +1,194 @@
+# Creating dashboard widgets
+
+Dashboard widgets appear in Security Desk's dashboard pages. Operators add widgets from a picker panel that displays each widget's name, description, and thumbnail. Once placed on a dashboard, widgets provide live visual content that can refresh automatically and expose configuration options.
+
+Creating a dashboard widget requires two classes:
+
+* `DashboardWidgetBuilder` - registered as a component, acts as a factory that creates widget instances
+* `DashboardWidget` - provides the visual content and configuration for a placed widget
+
+## DashboardWidgetBuilder
+
+Inherit from `DashboardWidgetBuilder` and implement the abstract members:
+
+```csharp
+public class MyWidgetBuilder : DashboardWidgetBuilder
+{
+    public override string Name => "My Widget Builder";
+
+    public override Guid UniqueId =>
+        new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
+
+    public override string Description =>
+        "Displays real-time status information.";
+
+    public override BitmapSource Thumbnail =>
+        new BitmapImage(new Uri(
+            "pack://application:,,,/MyPlugin;component/Resources/widget.png"));
+
+    public override bool IsSupported(
+        DashboardWidgetBuilderContext context)
+    {
+        return true;
+    }
+
+    public override DashboardWidget CreateWidget(
+        DashboardWidgetBuilderContext context)
+    {
+        return new MyWidget();
+    }
+}
+```
+
+### DashboardWidgetBuilder members
+
+| Member | Kind | Description |
+|--------|------|-------------|
+| `Description` | Property (abstract) | Widget description displayed in the widget picker. |
+| `Thumbnail` | Property (abstract) | Preview image displayed in the widget picker. |
+| `Category` | Property (virtual) | Widget category identifier. Defaults to `Guid.Empty`. |
+| `Priority` | Property (virtual) | Display order in the widget picker. Lower values appear first. Defaults to `int.MaxValue`. |
+| `IsSupported(DashboardWidgetBuilderContext)` | Method (abstract) | Return `true` when the widget can be created in the given context. |
+| `CreateWidget(DashboardWidgetBuilderContext)` | Method (abstract) | Create and return a new `DashboardWidget` instance. |
+
+### DashboardWidgetBuilderContext
+
+The context passed to `IsSupported` and `CreateWidget` provides:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Type` | `Guid` | The widget's unique type identifier. |
+
+## DashboardWidget
+
+Inherit from `DashboardWidget` and implement the abstract members:
+
+```csharp
+public class MyWidget : DashboardWidget
+{
+    public override Guid WidgetTypeId =>
+        new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
+
+    public override string WidgetName => "My Widget";
+
+    public override UIElement CreateView()
+    {
+        return new MyWidgetControl();
+    }
+
+    public override void Refresh()
+    {
+        // Update the widget's data
+    }
+}
+```
+
+> [!IMPORTANT]
+> The `WidgetTypeId` must match the `UniqueId` of the corresponding `DashboardWidgetBuilder`. The system uses this identifier to associate placed widgets with their builder.
+
+### Required members
+
+| Member | Kind | Description |
+|--------|------|-------------|
+| `WidgetTypeId` | Property (abstract) | Unique identifier for this widget type. Must match the builder's `UniqueId`. |
+| `WidgetName` | Property (abstract) | Title displayed in the widget's configuration panel. |
+| `CreateView()` | Method (abstract) | Create the widget's visual content. Called once when the widget is first displayed. |
+
+### Size and resize
+
+| Member | Kind | Description |
+|--------|------|-------------|
+| `WidgetSize` | Property (virtual) | Default dimensions in grid cells. Defaults to 2x2. |
+| `MinWidgetSize` | Property (virtual) | Minimum dimensions in grid cells. Defaults to 2x2. |
+| `MaxWidgetSize` | Property (virtual) | Maximum dimensions in grid cells. Defaults to unlimited. |
+| `IsResizableHorizontally` | Property (virtual) | Whether the widget can be resized horizontally. Defaults to `true`. |
+| `IsResizableVertically` | Property (virtual) | Whether the widget can be resized vertically. Defaults to `true`. |
+
+### Display defaults
+
+| Member | Kind | Description |
+|--------|------|-------------|
+| `DefaultShowTitle` | Property (virtual) | Whether to display the title above the widget. Defaults to `false`. |
+| `DefaultTitle` | Property (virtual) | Title text displayed above the widget when `DefaultShowTitle` is `true`. Defaults to empty string. |
+| `DefaultBackgroundColor` | Property (virtual) | Widget background color. Defaults to dark gray (`#282828`). |
+
+### Refresh
+
+| Member | Kind | Description |
+|--------|------|-------------|
+| `IsRefreshable` | Property (virtual) | Whether the widget supports refreshing. Defaults to `true`. |
+| `DefaultRefreshAutomatically` | Property (virtual) | Whether the widget refreshes on a timer by default. Defaults to `false`. |
+| `DefaultRefreshInterval` | Property (virtual) | Timer interval for automatic refresh. Defaults to 1 minute. The minimum is 1 minute and the interval must be a whole number of minutes. |
+| `Refresh()` | Method (virtual) | Called when the widget needs to update its data. Override to reload content. |
+| `CancelRefresh()` | Method (virtual) | Called to cancel an in-progress refresh operation. |
+
+### Options panel
+
+```csharp
+public override UIElement CreateOptionsView()
+{
+    return new MyWidgetOptionsControl();
+}
+```
+
+| Member | Kind | Description |
+|--------|------|-------------|
+| `CreateOptionsView()` | Method (virtual) | Create a configuration panel for the widget. Returns `null` by default (no options panel). The options panel maximum width is 350 pixels. |
+| `OnModified()` | Method (protected) | Call this when the widget's configuration changes to notify the dashboard to save. |
+
+### Serialization
+
+Override `Serialize` and `Deserialize` to persist widget-specific configuration across sessions:
+
+```csharp
+public override string Serialize()
+{
+    return m_selectedEntityId.ToString();
+}
+
+public override void Deserialize(string value)
+{
+    if (Guid.TryParse(value, out var entityId))
+    {
+        m_selectedEntityId = entityId;
+    }
+}
+```
+
+| Member | Kind | Description |
+|--------|------|-------------|
+| `Serialize()` | Method (virtual) | Return a string representing the widget's configuration. Returns `null` by default. |
+| `Deserialize(string)` | Method (virtual) | Restore the widget's configuration from a previously serialized string. |
+
+### Lifecycle
+
+| Member | Kind | Description |
+|--------|------|-------------|
+| `Dispose()` | Method (virtual) | Called when the widget is removed from the dashboard. Override to release resources. The base implementation disposes the view and options view if they implement `IDisposable`. |
+
+## Registering a dashboard widget builder
+
+> [!IMPORTANT]
+> This component requires a valid [SDK certificate](workspace-sdk-certificates).
+
+Register the builder in your module's `Load` method. Dashboard widgets are only available in Security Desk.
+
+```csharp
+public override void Load()
+{
+    if (Workspace.ApplicationType == ApplicationType.SecurityDesk)
+    {
+        m_widgetBuilder = new MyWidgetBuilder();
+        m_widgetBuilder.Initialize(Workspace);
+        Workspace.Components.Register(m_widgetBuilder);
+    }
+}
+
+public override void Unload()
+{
+    if (m_widgetBuilder != null)
+    {
+        Workspace.Components.Unregister(m_widgetBuilder);
+    }
+}
+```

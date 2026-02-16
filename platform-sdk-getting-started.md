@@ -530,6 +530,68 @@ foreach (var privilege in currentUser.Privileges)
 
 This property returns `null` when not connected.
 
+### Application entity
+
+When a client signs in to the Directory, Security Center creates an `Application` entity (`EntityType.Application`) that represents the connection. Every client that connects to the Directory has its own Application entity. This includes operator workstations running Security Desk or Config Tool, server roles such as Access Manager, Federation, and Mobile Server, and external integrations built with the Platform SDK.
+
+The `ApplicationType` property identifies the type of client:
+
+| Value | Description |
+|-------|-------------|
+| `Sdk` | An application built with the Platform SDK. |
+| `SecurityDesk` | A Security Desk operator workstation. |
+| `ConfigTool` | A Config Tool administration application. |
+| `AccessManager` | An Access Manager server role. |
+| `Federation` | A Security Center Federation role. |
+| `MobileServer` | A Security Center Mobile Server role. |
+| `WebClient` | A Web Client application. |
+| `IntegrationService` | An Integration Service role. |
+
+The enumeration includes additional values for other client types such as `MobileClient`, `RoamingFederation`, `SaasOperation`, and others.
+
+The Application entity exposes:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `ApplicationType` | `ApplicationType` | The type of client. |
+| `LoggedUser` | `User` | The user entity signed in to this application. |
+| `LoggedUserGuid` | `Guid` | The GUID of the signed-in user. |
+| `Monitors` | `ReadOnlyCollection<Guid>` | The GUIDs of Monitor entities registered by this application. Security Desk registers one monitor per display. |
+| `ApplicationVersion` | `string` | The version of the client application. |
+| `Name` | `string` | The workstation and application name (for example, "WS01 - SecurityDesk"). Inherited from `Entity`. |
+
+The entity `Name` follows the format "WORKSTATION - APPLICATION", where WORKSTATION is the machine name and APPLICATION is the client type (for example, "SecurityDesk").
+
+The Engine provides two properties to access your own Application entity:
+
+```csharp
+Application myApp = engine.Client;
+Guid myAppGuid = engine.ClientGuid;
+```
+
+To discover other applications connected to the system, query for them using `EntityConfigurationQuery`. The `GetEntities` method returns cached entities only. For details on how the entity cache works, see [About the Engine entity cache](platform-sdk-entity-cache).
+
+```csharp
+var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+query.EntityTypeFilter.Add(EntityType.Application);
+query.DownloadAllRelatedData = true;
+await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+
+var applications = engine.GetEntities(EntityType.Application).OfType<Application>();
+
+foreach (Application app in applications)
+{
+    Console.WriteLine($"{app.Name} ({app.ApplicationType}) - Online: {app.IsOnline}");
+}
+```
+
+When a client disconnects, its Application entity is not deleted. The entity's `RunningState` transitions to `State.NotRunning` and its `IsOnline` property returns `false`. These properties are inherited from the `Entity` base class and are available on all entity types.
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `IsOnline` | `bool` | `true` when `RunningState` is `Running` or `Warning`, `false` when `NotRunning`. |
+| `RunningState` | `State` | The running state of the entity: `Running`, `NotRunning`, or `Warning`. |
+
 ## Disconnecting from Security Center
 
 Call `LogOff` to disconnect from the Directory:

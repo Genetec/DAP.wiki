@@ -86,20 +86,9 @@ monitor.ActivePage = page;
 
 Shared components can appear on multiple monitors or persist across the workspace. Access them through `Monitor.SharedComponents` or `Workspace.SharedComponents`.
 
-### SharedComponent class
-
-| Method | Description |
-|--------|-------------|
-| `Connect()` | Connect component to display |
-| `Disconnect()` | Disconnect from display |
-
-### SharedComponentCollection
-
-| Member | Description |
-|--------|-------------|
-| `this[Guid type]` | Get components by type |
-| `this[Guid type, Guid id]` | Get specific component |
-| `Count` | Number of components |
+For complete shared component API details, type identifiers,
+and connection lifecycle examples, see
+[About shared components](workspace-sdk-shared-components).
 
 ## Multi-monitor considerations
 

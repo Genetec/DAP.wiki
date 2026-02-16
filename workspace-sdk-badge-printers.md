@@ -1,0 +1,104 @@
+# About badge printers
+
+Badge printers integrate custom badge printing hardware with Security Center's cardholder management. They handle printing ID badges and can optionally encode credential data onto smart cards during the print operation.
+
+Use badge printers when you need to support specialized badge printing hardware or add credential encoding capabilities. Examples include:
+
+* Sending badge designs to a dedicated ID card printer with encoding support
+* Encoding access credentials onto smart cards as part of the badge printing workflow
+* Enrolling new credentials by reading data from blank cards during printing
+
+## How badge printers work
+
+1. The module registers a `BadgePrinter` with the workspace during `Load`
+2. The system discovers available printers and sorts them by `Priority`
+3. The operator selects a printer from the available options in the badge management interface
+4. When the operator prints a badge, the system checks `SupportsEncoding`:
+   * If `false`, the system calls `Print()` with the credential, badge, and cardholder identifiers
+   * If `true`, the system calls `PrintAndEncode()` with the badge document and credential format data
+5. For enrollment workflows, the system calls `PrintAndEnroll()` and uses the returned `BadgePrinterEnrollResult` to create the credential
+6. The operator's printer selection is persisted across sessions
+
+## BadgePrinter
+
+Inherit from `BadgePrinter` and override the virtual members:
+
+```csharp
+public class MyBadgePrinter : BadgePrinter
+{
+    public override string Name => "My Badge Printer";
+
+    public override Guid UniqueId =>
+        new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
+
+    public override bool Print(
+        Guid credential, Guid badge, Guid cardholderGuid)
+    {
+        // Send the badge to the printer
+        return true;
+    }
+}
+```
+
+### BadgePrinter members
+
+| Member | Kind | Description |
+|--------|------|-------------|
+| `Priority` | Property (virtual) | Display order when multiple badge printers are available. Lower values appear first. Defaults to `int.MaxValue`. |
+| `SupportsEncoding` | Property (virtual) | Whether the printer supports encoding credentials onto badges. Defaults to `false`. |
+| `SupportsDecoding` | Property (virtual) | Whether the printer supports decoding credentials from badges. Defaults to `false`. |
+| `Print(Guid, Guid, Guid)` | Method (virtual) | Print a badge. Receives the credential identifier, badge identifier, and cardholder identifier. Return `true` on success. |
+| `PrintAndEncode(BadgePrinterEncodingData)` | Method (virtual) | Print and encode a badge. Override when `SupportsEncoding` returns `true`. |
+| `PrintAndEnroll(BadgePrinterPrintData)` | Method (virtual) | Print a badge and enroll the credential. Returns a `BadgePrinterEnrollResult`. |
+
+## Print data types
+
+### BadgePrinterPrintData
+
+Provides the information needed to print a badge.
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Document` | FixedDocument | The badge document to send to the printer. |
+| `CardholderGuid` | Guid | The cardholder's identifier. Returns `Guid.Empty` if the cardholder is not found. |
+
+### BadgePrinterEncodingData
+
+Extends `BadgePrinterPrintData` with credential format information for encoding operations.
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Credential` | CredentialFormat | The credential's format data to encode onto the badge. |
+
+### BadgePrinterEnrollResult
+
+Represents the result of a print and enroll operation.
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Succeeded` | bool | Whether the enrollment succeeded. |
+| `Credential` | CredentialFormat | The credential's format data from the enrollment. |
+
+## Registering a badge printer
+
+> [!IMPORTANT]
+> This component requires a valid [SDK certificate](workspace-sdk-certificates).
+
+Register the printer in your module's `Load` method:
+
+```csharp
+public override void Load()
+{
+    m_printer = new MyBadgePrinter();
+    m_printer.Initialize(Workspace);
+    Workspace.Components.Register(m_printer);
+}
+
+public override void Unload()
+{
+    if (m_printer != null)
+    {
+        Workspace.Components.Unregister(m_printer);
+    }
+}
+```

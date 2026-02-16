@@ -1,0 +1,157 @@
+# About credential encoders
+
+Credential encoders are Workspace components that send
+credential identifiers to external encoding hardware.
+In Access Control views, operators trigger an encoder from
+an **Encode** command. The system calls your component with
+credential data, and your component performs the encoding.
+
+Credential encoders are used for workflows such as:
+
+* Writing credential identifiers to card printers and encoders
+* Sending credential data to desktop encoding stations
+* Integrating custom encoding hardware through vendor SDKs
+
+## Creating a credential encoder
+
+Inherit from `CredentialEncoder` and implement `Encode`.
+
+```csharp
+using System;
+using System.Windows;
+using Sdk.Workspace.Components.CredentialEncoder;
+
+public sealed class SampleCredentialEncoder : CredentialEncoder
+{
+    public override string Name => "Encode with sample encoder";
+
+    public override int Priority => 200;
+
+    public override Guid UniqueId { get; } =
+        new("E0FEF1FF-5A3D-45D4-AE2D-FF8E1997875C");
+
+    public override void Encode(CredentialEncoderData data)
+    {
+        if (data?.Credential == null)
+            return;
+
+        MessageBox.Show(
+            $"Encoding {data.Credential.Name} " +
+            $"({data.Credential.Type})",
+            "Credential encoder sample",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
+    }
+}
+```
+
+### Required members
+
+| Member | Description |
+|--------|-------------|
+| `Name` | Display name shown in encode menus and buttons |
+| `UniqueId` | GUID that uniquely identifies the encoder |
+| `Encode(CredentialEncoderData)` | Called when an operator runs an encode action |
+
+### Optional members
+
+| Member | Default | Description |
+|--------|---------|-------------|
+| `Priority` | `int.MaxValue` | Controls ordering. Lower values appear first. |
+
+## Implementing Encode
+
+The `Encode` method receives a `CredentialEncoderData`
+object and returns `void`. The Access Control callers do not
+consume a return value from this operation.
+
+The method is called from encode UI actions after the
+current credential is converted to `CredentialFormat`.
+If conversion fails, the system does not call your encoder.
+
+The Access Control callers invoke `Encode` directly and do
+not catch exceptions from your implementation.
+
+## CredentialEncoderData properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Credential` | `CredentialFormat` | Credential format data to encode |
+| `Document` | `FixedDocument` | Optional print document. Built-in encode button and credential contextual action paths call encoders without a document. |
+
+## Credential encoder data flow
+
+1. The operator clicks **Encode** or runs the credential
+   contextual encode action.
+2. The system resolves the selected encoder. If no saved
+   encoder is found, it falls back to the first available
+   encoder.
+3. The system converts the selected `ICredential` to
+   `CredentialFormat`.
+4. The system calls `Encode(CredentialEncoderData)` on
+   your component.
+
+## Priority and encoder selection
+
+Encoders are ordered by `Priority` in ascending order.
+
+```csharp
+public override int Priority => 200;
+```
+
+The selected encoder is persisted in Workspace options.
+On the next initialization, the UI restores that encoder
+when its `UniqueId` is still available.
+
+## Registering a credential encoder
+
+Register the encoder in `Load` and unregister it in
+`Unload`.
+
+```csharp
+using Genetec.Sdk;
+using Sdk.Workspace.Modules;
+
+public class SampleModule : Module
+{
+    private SampleCredentialEncoder m_encoder;
+
+    public override void Load()
+    {
+        if (Workspace.ApplicationType is
+            ApplicationType.SecurityDesk or
+            ApplicationType.ConfigTool)
+        {
+            m_encoder = new SampleCredentialEncoder();
+            m_encoder.Initialize(Workspace);
+            Workspace.Components.Register(m_encoder);
+        }
+    }
+
+    public override void Unload()
+    {
+        if (m_encoder != null)
+        {
+            Workspace.Components.Unregister(m_encoder);
+            m_encoder = null;
+        }
+    }
+}
+```
+
+> [!NOTE]
+> Credential encoders require a certificate file to load.
+> See [Workspace SDK certificates](workspace-sdk-certificates).
+
+## CredentialEncoder members
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `Name` | Property (abstract, inherited) | Gets the encoder display name |
+| `UniqueId` | Property (abstract, inherited) | Gets the encoder unique identifier |
+| `Type` | Property | Gets the component type (`Components.CredentialEncoder`) |
+| `Priority` | Property (virtual) | Gets encoder ordering priority |
+| `IsAvailable` | Property (inherited) | Gets or sets component availability |
+| `Workspace` | Property (inherited) | Gets the workspace after initialization |
+| `Encode(CredentialEncoderData)` | Method (abstract) | Encodes the credential data |
+| `Initialize()` | Method (virtual, inherited) | Override for component initialization |

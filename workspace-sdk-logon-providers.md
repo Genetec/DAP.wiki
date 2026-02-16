@@ -1,0 +1,141 @@
+# About logon providers
+
+Logon providers customize how operators sign in to Security Center client applications. They replace the default sign-in mechanism with a custom authentication flow, enabling integration with external identity systems.
+
+Use logon providers when operators need to authenticate through a mechanism that Security Center does not natively support. Examples include:
+
+* Authenticating with a smart card or hardware security token
+* Integrating with a corporate single sign-on (SSO) system
+* Implementing multi-factor authentication using a third-party service
+
+## How logon providers work
+
+1. The module registers a `LogonProvider` with the workspace during `Load`
+2. The system selects the provider with the highest `Priority` value
+3. When the sign-in dialog appears, the system calls `LogOn()` on the provider
+4. The provider collects credentials (from a UI, hardware, or external system) and calls `LogOnAsync()` with a `LogonInfo` object
+5. The provider raises the `Connecting` event to indicate authentication is in progress
+6. `LogOnAsync()` returns a `ConnectionStateCode` indicating success or the reason for failure
+7. If the application enters idle mode due to inactivity, the system calls `LogOn()` again. The provider can check `IsIdleMode` to handle reconnection differently.
+
+## LogonProvider
+
+Inherit from `LogonProvider` and implement the abstract members:
+
+```csharp
+public class MyLogonProvider : LogonProvider
+{
+    public override string Name => "My Logon Provider";
+
+    public override Guid UniqueId =>
+        new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
+
+    public override async void LogOn()
+    {
+        var logonInfo = new LogonInfo(
+            m_server, m_username, m_password);
+
+        var result = await LogOnAsync(logonInfo);
+
+        if (result != ConnectionStateCode.Success)
+        {
+            // Handle logon failure
+        }
+    }
+}
+```
+
+### LogonProvider members
+
+| Member | Kind | Description |
+|--------|------|-------------|
+| `ConfigurationName` | Property (virtual) | The logon provider configuration name. Defaults to `null`. |
+| `IsIdleMode` | Property | Whether the application is in idle mode due to operator inactivity. |
+| `Priority` | Property (virtual) | Provider priority. Higher values take precedence. Defaults to `0`. |
+| `LogOn()` | Method (abstract) | Implement the sign-in mechanism. Collect credentials and call `LogOnAsync` with a `LogonInfo` object. |
+| `LogOnAsync(LogonInfo, CancellationToken)` | Method (protected) | Perform the sign-in operation. Returns a `ConnectionStateCode` indicating the result. |
+
+### Events
+
+| Event | Description |
+|-------|-------------|
+| `Canceled` | Raised when the operator cancels the sign-in operation. |
+| `Connecting` | Raised when the sign-in operation is in progress. |
+
+## LogonInfo
+
+`LogonInfo` provides the credentials for a sign-in operation.
+
+### Constructors
+
+Create a `LogonInfo` with the server address and credentials:
+
+```csharp
+// Sign in with username and password
+var info = new LogonInfo(
+    "server-address", "username", "password");
+
+// Sign in with a certificate
+var info = new LogonInfo(
+    "server-address", "username", certificate);
+
+// Sign in with current Windows credentials
+var info = new LogonInfo("server-address");
+```
+
+### LogonInfo properties
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Server` | string | The server address for the connection. |
+| `Username` | string | The username for authentication. |
+| `Password` | string | The password for authentication. |
+| `Certificate` | X509Certificate2 | The certificate for authentication. |
+| `UseWindowsCredentials` | bool | Whether to sign in using the current Windows credentials. |
+| `RetryCount` | int | Number of connection retries. Defaults to `-1` (no retry limit). |
+| `SupervisorName` | string | The supervisor's username for supervised operations. |
+| `SupervisorPassword` | string | The supervisor's password for supervised operations. |
+
+## ConnectionStateCode
+
+The `LogOnAsync` method returns a `ConnectionStateCode` indicating the result:
+
+| Value | Description |
+|-------|-------------|
+| `Success` | Connection was successful. |
+| `InvalidCredential` | Invalid credentials were provided. |
+| `InsufficientPrivileges` | The operator does not have sufficient privileges. |
+| `Timeout` | The connection timed out. |
+| `LicenseError` | A license error prevented the connection. |
+| `PasswordExpired` | The password has expired. |
+| `UserAccountDisabledOrLocked` | The operator account is disabled or locked. |
+| `LogonAborted` | The operator aborted the sign-in. |
+| `Failed` | The connection failed. |
+
+## Registering a logon provider
+
+> [!IMPORTANT]
+> This component requires a valid [SDK certificate](workspace-sdk-certificates).
+
+Register the provider in your module's `Load` method:
+
+```csharp
+public override void Load()
+{
+    m_logonProvider = new MyLogonProvider();
+    m_logonProvider.Initialize(Workspace);
+    Workspace.Components.Register(m_logonProvider);
+}
+
+public override void Unload()
+{
+    if (m_logonProvider != null)
+    {
+        Workspace.Components.Unregister(m_logonProvider);
+        m_logonProvider.Dispose();
+    }
+}
+```
+
+> [!IMPORTANT]
+> `LogonProvider` implements `IDisposable`. Call `Dispose` when unregistering the provider to release resources.

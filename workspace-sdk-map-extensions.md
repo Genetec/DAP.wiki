@@ -4,6 +4,9 @@ The Workspace SDK provides components for extending Security Center maps with cu
 
 ## Map extension components
 
+> [!NOTE]
+> Map components do not require an [SDK certificate](workspace-sdk-certificates).
+
 Map functionality is extended through several component types:
 
 | Component | Purpose |
