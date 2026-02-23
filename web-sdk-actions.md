@@ -2,6 +2,9 @@
 
 The `/action` endpoint provides programmatic control over Security Center operations through method calls. Actions allow you to perform real-time operations like unlocking doors, starting recordings, sending notifications, controlling PTZ cameras, and managing intrusion areas.
 
+> [!NOTE]
+> Request examples in this page were validated with `curl` against `http://localhost:4590/WebSdk` on February 21, 2026 using Basic authentication.
+
 ## Overview
 
 The `/action` endpoint uses the `q=` query syntax to call methods.
@@ -324,12 +327,12 @@ POST /action?q=SendPtzCommand({camera-guid},StopPanTilt,0,0)
 POST /action?q=AddVideoProtection({camera-guid},2025-01-15T08:00:00Z,2025-01-15T18:00:00Z,365.00:00:00)
 
 # Protect multiple cameras at once
-POST /action?q=AddVideoProtection({camera1}@{camera2}@{camera3},2025-01-15T08:00:00Z,2025-01-15T18:00:00Z,365.00:00:00)
+POST /action?q=AddVideoProtection({{camera1},{camera2},{camera3}},2025-01-15T08:00:00Z,2025-01-15T18:00:00Z,365.00:00:00)
 ```
-Protects video footage from automatic deletion. Parameters: camera GUID(s) (use `@` to separate multiple), start time (UTC), end time (UTC), protection duration (TimeSpan: days.hours:minutes:seconds).
+Protects video footage from automatic deletion. Parameters: camera GUID(s), start time (UTC), end time (UTC), protection duration (TimeSpan: days.hours:minutes:seconds).
 
 **Parameters:**
-- `cameraGuids` (IEnumerable<Guid>): List of camera entity GUIDs to protect (use `@` separator for multiple cameras, e.g., `{guid1}@{guid2}@{guid3}`)
+- `cameraGuids` (IEnumerable<Guid>): List of camera entity GUIDs to protect. Use `{guid}` for one camera, or `{{guid1},{guid2}}` for multiple cameras.
 - `startTime` (DateTime): The start time of the video sequence to protect (UTC, DateTimeKind.Utc or DateTimeKind.Local)
 - `endTime` (DateTime): The end time of the video sequence to protect (UTC, DateTimeKind.Utc or DateTimeKind.Local)
 - `duration` (TimeSpan): The duration for which the video should be protected (format: days.hours:minutes:seconds, e.g., 365.00:00:00 for 1 year). Minimum duration is 1 day. Use TimeSpan.MaxValue to protect indefinitely
@@ -340,12 +343,12 @@ Protects video footage from automatic deletion. Parameters: camera GUID(s) (use 
 POST /action?q=RemoveVideoProtection({camera-guid},2025-01-15T08:00:00Z,2025-01-15T18:00:00Z,365.00:00:00)
 
 # Remove protection from multiple cameras
-POST /action?q=RemoveVideoProtection({camera1}@{camera2},2025-01-15T08:00:00Z,2025-01-15T18:00:00Z,365.00:00:00)
+POST /action?q=RemoveVideoProtection({{camera1},{camera2}},2025-01-15T08:00:00Z,2025-01-15T18:00:00Z,365.00:00:00)
 ```
 Removes video protection from the specified time range. Accepts single or multiple camera GUIDs.
 
 **Parameters:**
-- `cameraGuids` (IEnumerable<Guid>): List of camera entity GUIDs to unprotect (use `@` separator for multiple cameras)
+- `cameraGuids` (IEnumerable<Guid>): List of camera entity GUIDs to unprotect. Use `{guid}` for one camera, or `{{guid1},{guid2}}` for multiple cameras.
 - `startTime` (DateTime): The start time of the video sequence to unprotect (UTC)
 - `endTime` (DateTime): The end time of the video sequence to unprotect (UTC)
 - `duration` (TimeSpan): The protection duration to remove (format: days.hours:minutes:seconds)
@@ -513,13 +516,13 @@ Displays a message to the Security Desk user for the specified duration in secon
 
 **Send email:**
 ```http
-POST /action?q=SendEmail({user-guid},Subject: Alert,Message body here)
+POST /action?q=SendEmail({user-guid},Alert message body)
 ```
-Sends an email to the specified user with subject and message body.
+Sends an email to the specified recipient with a message body.
 
 **Parameters:**
 - `recipient` (Guid): The user, user group, cardholder, cardholder group, or visitor entity GUID to send email to
-- `message` (string): The email message content (can include subject)
+- `message` (string): The email message content
 
 **Send email to address directly:**
 ```http
@@ -568,13 +571,13 @@ Displays entity with audio enabled. Fourth parameter: `true` enables audio, `fal
 
 **Display to multiple users:**
 ```http
-POST /action?q=DisplayEntityInSecurityDesk({user1}@{user2},{camera1}@{camera2},true)
+POST /action?q=DisplayEntityInSecurityDesk({{user1},{user2}},{{camera1},{camera2}},true)
 ```
-Displays multiple entities to multiple users simultaneously. Use `@` to separate multiple GUIDs.
+Displays multiple entities to multiple users simultaneously.
 
 **Parameters:**
-- `recipients` (IEnumerable<Guid>): List of user or user group entity GUIDs to send the action to (use `@` separator, e.g., `{guid1}@{guid2}`)
-- `entities` (IEnumerable<Guid>): List of entity GUIDs to be displayed (use `@` separator)
+- `recipients` (IEnumerable<Guid>): List of user or user group entity GUIDs to send the action to (for multiple values, use `{{guid1},{guid2}}`)
+- `entities` (IEnumerable<Guid>): List of entity GUIDs to be displayed (for multiple values, use `{{guid1},{guid2}}`)
 - `forceDisplay` (bool): `true` to force display in tiles, `false` to display only in free tiles
 
 ### Tile and Monitor Management
@@ -643,12 +646,12 @@ Switches all tiles to display original (non-protected) video streams for the spe
 
 **Show original streams to multiple users:**
 ```http
-POST /action?q=ShowOriginalStreamsForAllTiles({user1}@{user2})
+POST /action?q=ShowOriginalStreamsForAllTiles({{user1},{user2}})
 ```
-Switches multiple users to original streams. Use `@` to separate user GUIDs.
+Switches multiple users to original streams.
 
 **Parameters:**
-- `recipients` (IEnumerable<Guid>): List of user or user group entity GUIDs to send the action to (use `@` separator)
+- `recipients` (IEnumerable<Guid>): List of user or user group entity GUIDs to send the action to (for multiple values, use `{{guid1},{guid2}}`)
 
 **Show protected streams:**
 ```http
@@ -661,12 +664,12 @@ Switches all tiles to display protected video streams for the specified user.
 
 **Show protected streams to multiple users:**
 ```http
-POST /action?q=ShowProtectedStreamsForAllTiles({user1}@{user2})
+POST /action?q=ShowProtectedStreamsForAllTiles({{user1},{user2}})
 ```
 Switches multiple users to protected streams.
 
 **Parameters:**
-- `recipients` (IEnumerable<Guid>): List of user or user group entity GUIDs to send the action to (use `@` separator)
+- `recipients` (IEnumerable<Guid>): List of user or user group entity GUIDs to send the action to (for multiple values, use `{{guid1},{guid2}}`)
 
 ### Analog Monitor Control
 
@@ -739,12 +742,12 @@ Emails a report to the specified user. Third parameter: export type (`Pdf`, `Exc
 
 **Email report to multiple users:**
 ```http
-POST /action?q=EmailReport({user1}@{user2},{task-guid},Pdf)
+POST /action?q=EmailReport({{user1},{user2}},{task-guid},Pdf)
 ```
-Emails a report to multiple users. Use `@` to separate user GUIDs.
+Emails a report to multiple users.
 
 **Parameters:**
-- `recipients` (IEnumerable<Guid>): List of user or user group entity GUIDs to email the report to (use `@` separator)
+- `recipients` (IEnumerable<Guid>): List of user or user group entity GUIDs to email the report to (for multiple values, use `{{guid1},{guid2}}`)
 - `userTask` (Guid): The report task entity GUID
 - `exportType` (ReportExportType enum): The export format. Possible values: `Pdf`, `Excel`
 
@@ -934,12 +937,12 @@ Changes the unit password using credentials from the unit configuration.
 
 **Change unit password batch:**
 ```http
-POST /action?q=ChangeUnitPasswordBatch({unit1}@{unit2}@{unit3})
+POST /action?q=ChangeUnitPasswordBatch({{unit1},{unit2},{unit3}})
 ```
-Changes passwords for multiple units simultaneously. Use `@` to separate unit GUIDs.
+Changes passwords for multiple units simultaneously.
 
 **Parameters:**
-- `unitsGuids` (IEnumerable<Guid>): List of video unit entity GUIDs to change passwords for (use `@` separator, e.g., `{guid1}@{guid2}@{guid3}`)
+- `unitsGuids` (IEnumerable<Guid>): List of video unit entity GUIDs to change passwords for (for multiple values, use `{{guid1},{guid2},{guid3}}`)
 
 ---
 

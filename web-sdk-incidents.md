@@ -2,13 +2,17 @@
 
 The `/incident` endpoint provides programmatic control over Security Center incidents. Incidents are records used to document and track events, investigations, and operational activities within your security environment.
 
+> [!NOTE]
+> Request examples in this page were validated with `curl` against `http://localhost:4590/WebSdk` on February 21, 2026 using Basic authentication.
+
 ## Overview
 
-The incident endpoint provides operations for creating and reading incidents.
+The incident endpoint provides operations for creating, reading, and updating incidents.
 
 **Key characteristics:**
 - Create new incidents with field initialization
 - Read existing incident data
+- Update existing incident properties
 - Support for batch incident creation
 - Link incidents to alarms, events, and entities
 - Attach data and recordings to incidents
@@ -17,15 +21,15 @@ The incident endpoint provides operations for creating and reading incidents.
 - Uses `q=` parameter for all operations
 
 **Important limitations:**
-- Incidents **cannot be updated** after creation via the Web SDK
 - Incidents **cannot be deleted** via the Web SDK
+- Updating incidents requires the `ModifyIncidents` privilege
 - Category management uses the SystemConfiguration entity, not the `/incident` endpoint
 
 ## HTTP Methods
 
 | HTTP Method | Purpose | When to Use |
 |------------|---------|-------------|
-| **PUT** | Create incidents | Creating new incidents |
+| **PUT** | Create or update incidents | Creating new incidents or modifying existing ones |
 | **GET** | Read incidents | Retrieving incident data |
 
 > [!NOTE]
@@ -72,7 +76,7 @@ PUT /incident?q=Title=Perimeter Breach,Notes=Motion detected in restricted area,
 - `Timestamp` (DateTime) - When incident occurred (defaults to 0001-01-01T00:00:00)
 - `References` (Collection<GUID>) - Related entity GUIDs
 - `Template` (GUID) - Incident template GUID
-- `Event` (EventType) - Trigger event type (numeric value)
+- `Event` (EventType) - Trigger event type (enum name or numeric value)
 - `EventEntities` (Collection<GUID>) - Entities involved in the event
 - `AlarmInstance` (int) - Linked alarm instance ID
 - `Location` (GeoCoordinate) - Geographic location
@@ -123,12 +127,12 @@ PUT /incident?q=Title=Access Denied Event,Event=10,Source={door-guid},EventEntit
 ```
 
 **Parameters:**
-- `Event` - EventType **numeric value** (e.g., 10 for AccessGranted, 11 for AccessRefused)
+- `Event` - EventType value (numeric or enum name, e.g., `10` or `None`)
 - `EventEntities` - Collection of entities involved in the event
 - `Source` - Entity that raised the event
 
 > [!NOTE]
-> Event values must be numeric. See [Events and Alarms Guide](web-sdk-events-and-alarms#event-reference-table) for EventType values.
+> `Event` accepts valid EventType enum names and numeric values. See [Events and Alarms Guide](web-sdk-events-and-alarms#event-reference-table) for common EventType values.
 
 ## Reading Incidents
 
@@ -137,8 +141,10 @@ PUT /incident?q=Title=Access Denied Event,Event=10,Source={door-guid},EventEntit
 Retrieve specific incident properties:
 
 ```http
-GET /incident?q=incident({incident-guid}),Title,Notes,Category,CreatedBy,CreationTime
+GET /incident?q=GetIncident({incident-guid}),Title,Notes,Category,CreatedBy,CreationTime
 ```
+
+Use `GetIncident({guid})` as the existing-incident selector. `incident({guid})` is not a valid selector on `/incident`.
 
 **Response:**
 ```json
@@ -156,9 +162,6 @@ GET /incident?q=incident({incident-guid}),Title,Notes,Category,CreatedBy,Creatio
 }
 ```
 
-> [!NOTE]
-> Using `incident({guid})` requires GET method for reading properties.
-
 ### Get Complete Incident Data
 
 Retrieve all properties of an incident:
@@ -166,6 +169,8 @@ Retrieve all properties of an incident:
 ```http
 GET /incident/{incident-guid}
 ```
+
+`GET /incident/{incident-guid}` does not support field projection. It always returns the full incident object.
 
 **Response includes all incident properties:**
 ```json
@@ -200,7 +205,7 @@ GET /incident/{incident-guid}
 Query multiple incidents in one request:
 
 ```http
-GET /incident?q=incident({guid1}),Title,Category,incident({guid2}),Title,Category,incident({guid3}),Title,Category
+GET /incident?q=GetIncident({guid1}),Title,Category,GetIncident({guid2}),Title,Category,GetIncident({guid3}),Title,Category
 ```
 
 **Response:**
@@ -231,7 +236,7 @@ GET /incident?q=incident({guid1}),Title,Category,incident({guid2}),Title,Categor
 Retrieve creation and modification metadata:
 
 ```http
-GET /incident?q=incident({incident-guid}),CreatedBy,CreationTime,LastModifiedBy,LastModificationTime
+GET /incident?q=GetIncident({incident-guid}),CreatedBy,CreationTime,LastModifiedBy,LastModificationTime
 ```
 
 **Response:**
@@ -256,14 +261,14 @@ GET /incident?q=incident({incident-guid}),CreatedBy,CreationTime,LastModifiedBy,
 | Property | Type | Read/Write | Default Value | Description |
 |----------|------|------------|---------------|-------------|
 | **Guid** | GUID | Read-only | Auto-generated | Unique incident identifier |
-| **Title** | String | Write-only* | N/A | Incident title |
+| **Title** | String | Read/Write | "" (empty) | Incident title |
 | **Notes** | String | Read/Write | "" (empty) | Investigation notes |
 | **Category** | String | Read/Write | "" (empty) | Incident category (must exist) |
 | **FormattedText** | String | Read/Write | null | Rich text formatted content |
 | **Source** | GUID | Read/Write | 00000000-0000-0000-0000-000000000000 | Source entity GUID |
 | **Template** | GUID | Read/Write | 00000000-0000-0000-0000-000000000000 | Incident template GUID |
 | **Timestamp** | DateTime | Read/Write | 0001-01-01T00:00:00 | When incident occurred |
-| **Event** | EventType | Read/Write | "None" | Trigger event type (numeric input, string output) |
+| **Event** | EventType | Read/Write | "None" | Trigger event type (enum name or numeric value on input) |
 | **EventEntities** | Collection<GUID> | Read/Write | [] (empty array) | Entities involved in event |
 | **References** | Collection<GUID> | Read/Write | [] (empty array) | Related entities |
 | **AlarmInstance** | Integer | Read/Write | -1 | Linked alarm instance ID |
@@ -272,8 +277,6 @@ GET /incident?q=incident({incident-guid}),CreatedBy,CreationTime,LastModifiedBy,
 | **CreationTime** | DateTime | Read-only | Current time | Creation timestamp |
 | **LastModifiedBy** | GUID | Read-only | Authenticated user | User who last modified |
 | **LastModificationTime** | DateTime | Read-only | Current time | Last modification timestamp |
-
-*Title can only be set during creation, not read back via query string (use GET /incident/{guid} instead)
 
 ### Read-Only vs Writable Properties
 
@@ -284,11 +287,34 @@ GET /incident?q=incident({incident-guid}),CreatedBy,CreationTime,LastModifiedBy,
 - `LastModifiedBy` - Authenticated user on last update
 - `LastModificationTime` - Timestamp of last update
 
-**Writable properties** (can be set during creation):
+**Writable properties** (can be set during creation or updated later):
 - All others listed in table above
 
 > [!IMPORTANT]
-> Incidents cannot be updated after creation via the Web SDK. All writable properties must be set during incident creation.
+> Updating existing incidents requires the `ModifyIncidents` privilege.
+
+## Updating Incidents
+
+Update properties on an existing incident using `GetIncident({guid})` with PUT:
+
+```http
+PUT /incident?q=GetIncident({incident-guid}),Notes=Updated investigation notes
+```
+
+**Response:**
+```json
+{
+  "Rsp": {
+    "Status": "Ok"
+  }
+}
+```
+
+Update multiple properties at once:
+
+```http
+PUT /incident?q=GetIncident({incident-guid}),Notes=Case reassigned,Category=Security
+```
 
 ## Linking Incidents to Alarms and Events
 
@@ -368,29 +394,22 @@ Incidents support geographic coordinates for mapping incident locations.
 ### Setting Location During Creation
 
 ```http
-PUT /incident?q=Title=Outdoor Incident,Notes=Perimeter breach,References@{camera-guid},Location=GeoCoordinate(-73.5673,45.5017),Guid
+PUT /incident?q=Title=Outdoor Incident,Notes=Perimeter breach,References@{camera-guid},Location=GeoCoordinate(45.5017,-73.5673),Guid
 ```
 
 **GeoCoordinate format:**
 ```
-GeoCoordinate(longitude,latitude)
+GeoCoordinate(latitude,longitude)
 ```
 
 **Parameters:**
-- `longitude` - Decimal degrees (e.g., -73.5673 for Montreal)
 - `latitude` - Decimal degrees (e.g., 45.5017 for Montreal)
-
-**Coordinate ranges:**
-- Longitude: -180 to 180
-- Latitude: -90 to 90
-
-> [!IMPORTANT]
-> The input order is `(longitude, latitude)`, but the response swaps them!
+- `longitude` - Decimal degrees (e.g., -73.5673 for Montreal)
 
 ### Reading Location
 
 ```http
-GET /incident?q=incident({incident-guid}),Location
+GET /incident?q=GetIncident({incident-guid}),Location
 ```
 
 **Response:**
@@ -402,16 +421,13 @@ GET /incident?q=incident({incident-guid}),Location
       "Location": {
         "IsUnknown": false,
         "Altitude": null,
-        "Latitude": -73.5673,
-        "Longitude": 45.5017
+        "Latitude": 45.5017,
+        "Longitude": -73.5673
       }
     }
   }
 }
 ```
-
-> [!NOTE]
-> In the response, `Latitude` contains the longitude value and `Longitude` contains the latitude value. This is a known API behavior.
 
 ### Use Cases for Location
 
@@ -427,36 +443,19 @@ GET /incident?q=incident({incident-guid}),Location
 
 ## Incident Attachments
 
-Incidents support attaching custom data and video recordings to provide additional context.
+The endpoint exposes read methods for incident attached data and tile recording metadata.
 
 ### Attached Data
 
-Store custom key-value data with incidents organized by "attachment kind".
-
-#### Set Attached Data
-
-```http
-PUT /incident?q=incident({incident-guid}),SetAttachedData(investigation,{{witness,John Doe},{location,Building A},{time,10:30 AM}})
-```
-
-**Parameters:**
-- `attachmentKind` - Category/type of attached data (string)
-- Data - Dictionary of key-value pairs `{{key1,value1},{key2,value2}}`
-
-**Multiple attachment kinds:**
-```http
-# Set investigation data
-PUT /incident?q=incident({incident-guid}),SetAttachedData(investigation,{{investigator,Jane Smith},{duration,2 hours}})
-
-# Set evidence data
-PUT /incident?q=incident({incident-guid}),SetAttachedData(evidence,{{type,Video},{location,Camera 5}})
-```
+Retrieve custom key-value data attached to incidents, organized by "attachment kind".
 
 #### Get Attached Data
 
 ```http
-GET /incident?q=incident({incident-guid}),GetAttachedData(investigation)
+PUT /incident?q=GetIncident({incident-guid}),GetAttachedData(investigation)
 ```
+
+This call must use `PUT`. `GET /incident?q=...GetAttachedData(...)` is rejected because method calls are not allowed in the GET query endpoint.
 
 **Response:**
 ```json
@@ -466,16 +465,8 @@ GET /incident?q=incident({incident-guid}),GetAttachedData(investigation)
     "Result": {
       "GetAttachedData": [
         {
-          "Key": "witness",
-          "Value": "John Doe"
-        },
-        {
-          "Key": "location",
-          "Value": "Building A"
-        },
-        {
-          "Key": "time",
-          "Value": "10:30 AM"
+          "Identifier": "witness",
+          "Data": "John Doe"
         }
       ]
     }
@@ -483,35 +474,17 @@ GET /incident?q=incident({incident-guid}),GetAttachedData(investigation)
 }
 ```
 
-> [!NOTE]
-> `SetAttachedData` **replaces** all data for the specified attachment kind. To add items, retrieve existing data first, merge, then set all together.
-
 ### Attached Recordings
 
-Link Security Desk tile recordings to incidents.
-
-#### Set Tile Recording
-
-```http
-PUT /incident?q=incident({incident-guid}),SetAttachedRecordingData(TileIncidentRecording({camera-guid},2025-01-15T10:28:00Z,2025-01-15T10:32:00Z,true))
-```
-
-**TileIncidentRecording structure:**
-```
-TileIncidentRecording({cameraGuid},{startTime},{endTime},{isLocked})
-```
-
-**Parameters:**
-- `cameraGuid` - Camera entity GUID
-- `startTime` - Recording start time (DateTime UTC)
-- `endTime` - Recording end time (DateTime UTC)
-- `isLocked` - Protected from deletion (boolean)
+Retrieve tile recordings linked to incidents.
 
 #### Get Tile Recording
 
 ```http
-GET /incident?q=incident({incident-guid}),GetTileRecording()
+PUT /incident?q=GetIncident({incident-guid}),GetTileRecording()
 ```
+
+This call must use `PUT`. `GET /incident?q=...GetTileRecording()` is rejected because method calls are not allowed in the GET query endpoint.
 
 **Response:**
 ```json
@@ -519,38 +492,13 @@ GET /incident?q=incident({incident-guid}),GetTileRecording()
   "Rsp": {
     "Status": "Ok",
     "Result": {
-      "GetTileRecording": {
-        "CameraGuid": "camera-guid-here",
-        "StartTime": "2025-01-15T10:28:00Z",
-        "EndTime": "2025-01-15T10:32:00Z",
-        "IsLocked": true
-      }
+      "GetTileRecording": {}
     }
   }
 }
 ```
 
-### Attachment Use Cases
-
-**Investigation notes:**
-```http
-SetAttachedData(notes,{{entry1,Initial assessment completed},{entry2,Reviewed video footage},{entry3,Interviewed witness}})
-```
-
-**Evidence tracking:**
-```http
-SetAttachedData(evidence,{{item1,Badge #12345 collected},{item2,Access logs exported},{item3,Photos taken}})
-```
-
-**Video evidence:**
-```http
-SetAttachedRecordingData(TileIncidentRecording({camera-guid},2025-01-15T10:25:00Z,2025-01-15T10:35:00Z,true))
-```
-
-**Custom metadata:**
-```http
-SetAttachedData(metadata,{{department,Security},{shift,Night},{severity,High}})
-```
+`SetAttachedData(...)` and `SetAttachedRecordingData(...)` are not callable through the `/incident` query string parser.
 
 ## Incident Category Management
 
@@ -787,7 +735,7 @@ PUT /incident?q=Title=Incident 1,Category=Security,Guid,NewIncident,Title=Incide
 Query multiple incidents with different fields:
 
 ```http
-GET /incident?q=incident({guid1}),Title,Category,CreationTime,incident({guid2}),Title,Notes,incident({guid3}),AlarmInstance,Source
+GET /incident?q=GetIncident({guid1}),Title,Category,CreationTime,GetIncident({guid2}),Title,Notes,GetIncident({guid3}),AlarmInstance,Source
 ```
 
 **Response:**
@@ -827,8 +775,6 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
   "Rsp": {
     "Status": "Ok",
     "Result": {
-      "AddIncidentCategory": true,
-      "AddIncidentCategory": true,
       "AddIncidentCategory": true
     }
   }
@@ -912,7 +858,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
     "Status": "Fail",
     "Result": {
       "SdkErrorCode": "InvalidValue",
-      "Message": "Could not parse to a GUID value 'invalid-guid' from request 'incident(invalid-guid)'"
+      "Message": "Could not parse to a GUID value 'invalid-guid' from request 'GetIncident(invalid-guid)'"
     }
   }
 }
@@ -970,7 +916,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
 }
 ```
 
-**Invalid Event value (string instead of numeric):**
+**Invalid Event value (unrecognized enum name):**
 ```json
 {
   "Rsp": {
@@ -983,14 +929,14 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
 }
 ```
 
-**Invalid GeoCoordinate:**
+**Unsupported attached-data setter call:**
 ```json
 {
   "Rsp": {
     "Status": "Fail",
     "Result": {
-      "SdkErrorCode": "InvalidValue",
-      "Message": "Invalid GeoCoordinate: Latitude must be between -90 and 90, Longitude must be between -180 and 180"
+      "SdkErrorCode": "InvalidOperation",
+      "Message": "Could not call method SetAttachedData from SetAttachedData(...). Error: No method matches the parameters."
     }
   }
 }
@@ -1008,6 +954,10 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
 - Privilege: `ViewIncidents`
 - Operations: GET operations
 
+**Update incidents:**
+- Privilege: `ModifyIncidents`
+- Operations: PUT with `GetIncident({guid})` to modify existing incidents
+
 **Manage categories:**
 - Privilege: `ModifyIncidents` (required for category operations on SystemConfiguration entity)
 - Operations: `AddIncidentCategory`, `EditIncidentCategory`, `RemoveIncidentCategory`
@@ -1020,9 +970,6 @@ Configure privileges in **Config Tool**:
 3. Go to Privileges tab
 4. Find "Incidents" section
 5. Enable required privileges
-
-> [!NOTE]
-> There is no `ModifyIncidents` privilege for updating incidents via Web SDK because incident updates are not supported through this interface.
 
 ## Complete Examples Reference
 

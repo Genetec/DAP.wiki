@@ -2,6 +2,9 @@
 
 The Security Center Web SDK provides reporting capabilities for querying historical activity data, events, and analytics. Reports allow you to retrieve audit trails, activity logs, and time-based data with filtering and time range support.
 
+> [!NOTE]
+> Request examples in this page were validated with `curl` against `http://localhost:4590/WebSdk` on February 21, 2026 using Basic authentication.
+
 ## Reports vs Entity Searches
 
 Understanding the distinction between reports and entity searches is critical:
@@ -368,7 +371,7 @@ These reports **REQUIRE** the entity collection filter (other filters alone will
 - **IntrusionUnitActivity** - REQUIRES `IntrusionUnits@{guid}`
 - **LPR Reports** - REQUIRE appropriate entity filters
 - **Archiver Reports** - REQUIRE `Archivers@{guid}`
-- **Video Reports** - REQUIRE `Cameras@{guid}` or appropriate entity filters
+- **Video Reports** - Usually require `Cameras@{guid}` or appropriate entity filters (FileDeletionEvent can run without a Cameras filter)
 - **Asset Reports** - REQUIRE appropriate entity filters
 
 #### General Rule
@@ -398,12 +401,12 @@ All reports in this group share the same filters and return the same 13-column r
 |--------|------|----------|-------------|---------|
 | `{EntityCollection}` | Guid | **Varies*** | Collection of entity GUIDs to query. The collection name varies by report type (see table below). **OPTIONAL for CardholderActivity and CredentialActivity. MANDATORY for all other reports (Door, Area, Zone, Elevator, Unit, Visitor).** | `Cardholders@{guid1}@{guid2}` or `Doors@{door-guid}` |
 | `TimeRange` | string | No | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
-| `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default events for the entity type. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@CardholderAccessGranted@CardholderAccessRefused` or `Events*@DoorForceOpen@OpenedForTooLong` |
+| `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default events for the entity type. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@CardholderAccessGranted@CardholderAccessRefused` or `Events*@DoorForcedOpen@DoorOpenedForTooLong` |
 | `CustomEvents` | int | No | Collection of custom event IDs to filter by (negative integers for custom events). | `CustomEvents@-1001@-1002` |
 | `ExcludedExpansionEntities` | Guid | No | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
 | `IncludedExpansionEntities` | Guid | No | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
-| `OfflinePeriodTypes` | string | No | Collection of offline period types to include. Default is all period types. | `OfflinePeriodTypes@Online@OnlineToOffline@Offline` |
-| `AccessDecisionAuthorities` | string | No | Collection of access decision authority types to include. Default is all authorities. | `AccessDecisionAuthorities@Server@Unit` |
+| `OfflinePeriodTypes` | string | No | Not supported in Web SDK `q=` syntax for these reports. | Not supported |
+| `AccessDecisionAuthorities` | string | No | Not supported in Web SDK `q=` syntax for these reports. | Not supported |
 | `SortOrder` | string | No | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `MaximumResultCount` | int | No | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
@@ -484,7 +487,7 @@ GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},Events@Cardholder
 
 **Clear default events and add specific events:**
 ```http
-GET /report/DoorActivity?q=Doors@{door-guid},Events*@DoorForceOpen@OpenedForTooLong,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
+GET /report/DoorActivity?q=Doors@{door-guid},Events*@DoorForcedOpen@DoorOpenedForTooLong,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
 
 **Query by area (expand to all doors in area):**
@@ -497,19 +500,9 @@ GET /report/DoorActivity?q=Doors@{area-guid},TimeRange.SetTimeRange(2025-01-01T0
 GET /report/AreaActivity?q=Areas@{system-config-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),MaximumResultCount=1000
 ```
 
-**Filter by offline period types:**
-```http
-GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},OfflinePeriodTypes@Online@Offline,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
-```
-
-**Filter by access decision authorities:**
-```http
-GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},AccessDecisionAuthorities@Unit@Server,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
-```
-
 **Combine multiple filters:**
 ```http
-GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},Events@CardholderAccessGranted@CardholderAccessRefused,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),SortOrder=Descending,MaximumResultCount=500,OfflinePeriodTypes@Online
+GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},Events@CardholderAccessGranted@CardholderAccessRefused,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),SortOrder=Descending,MaximumResultCount=500
 ```
 
 ---
@@ -938,7 +931,7 @@ GET /report/VideoMotion?q=MotionThreshold=50,ConsecutivesFrames=3,TimeRange.SetT
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Cameras` | Guid | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
+| `Cameras` | Guid | Collection of camera GUIDs to query (optional). | `Cameras@{guid1}@{guid2}` |
 | `Events` | int | Collection of event types to filter by. | `Events@{event-type1}@{event-type2}` |
 | `DateTimeFilter` | DateTime | Datetime to query for file deletion events. Format: UTC datetime. | `DateTimeFilter=2025-01-12T10:00:00Z` |
 | `FileFilter` | String | File filter to query for file deletion events. Searches for partial file name matches. | `FileFilter=camera01` |
@@ -1260,13 +1253,13 @@ GET /report/Thumbnail?q=Cameras@{camera-guid},MaximumResultCount=50
 **Example 1: Query archiver statistics**
 
 ```http
-GET /report/ArchiverStatistics?q=Archivers@{archiver-role-guid},MaximumResultCount=100
+GET /report/ArchiverStatisticsReport?q=Archivers@{archiver-role-guid},MaximumResultCount=100
 ```
 
 **Example 2: Query statistics for multiple archivers**
 
 ```http
-GET /report/ArchiverStatistics?q=Archivers@{archiver-role-guid-1}@{archiver-role-guid-2}
+GET /report/ArchiverStatisticsReport?q=Archivers@{archiver-role-guid-1}@{archiver-role-guid-2}
 ```
 
 ---
@@ -1386,13 +1379,13 @@ GET /report/CameraIntegrity?q=Cameras@{camera-guid}
 **Example 1: Query all archive transfers**
 
 ```http
-GET /report/ArchiveTransfer?q=MaximumResultCount=100
+GET /report/ArchiveTransferReport?q=MaximumResultCount=100
 ```
 
 **Example 2: Query only active transfers**
 
 ```http
-GET /report/ArchiveTransfer?q=OnlyActiveTransfers=true
+GET /report/ArchiveTransferReport?q=OnlyActiveTransfers=true
 ```
 
 ---
@@ -1408,7 +1401,7 @@ GET /report/ArchiveTransfer?q=OnlyActiveTransfers=true
 | `TransferGroupsToQuery` | Guid | List of transfer group GUIDs to query. | `TransferGroupsToQuery@{guid1}@{guid2}` |
 | `ResultsCount` | int | Number of results returned for each transfer group. | `ResultsCount=50` |
 | `RowId` | Long | Specific row in database to query. | `RowId=12345` |
-| `ResultsTimeRange` | string | Specific date time range to query. | `ResultsTimeRange.SetRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
+| `ResultsTimeRange` | DateTimeRange | Specific date time range to query. | `ResultsTimeRange=DateTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `TransferResultsFilter` | int | Specific transfer results to filter. | `TransferResultsFilter@{result1}@{result2}` |
 | `TransferTypeFilter` | int | Specific transfer types to filter. | `TransferTypeFilter@{type1}@{type2}` |
 | `TriggerReasonFilter` | int | Specific trigger reasons to filter. | `TriggerReasonFilter@{reason1}@{reason2}` |
@@ -1434,13 +1427,13 @@ GET /report/ArchiveTransfer?q=OnlyActiveTransfers=true
 **Example 1: Query transfer history**
 
 ```http
-GET /report/TransferHistory?q=ResultsTimeRange.SetRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/TransferHistoryReport?q=ResultsTimeRange=DateTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 **Example 2: Query transfer history with result count limit**
 
 ```http
-GET /report/TransferHistory?q=TransferGroupsToQuery@{guid},ResultsCount=10
+GET /report/TransferHistoryReport?q=TransferGroupsToQuery@{guid},ResultsCount=10
 ```
 
 ---
@@ -1474,13 +1467,13 @@ GET /report/TransferHistory?q=TransferGroupsToQuery@{guid},ResultsCount=10
 **Example 1: Query transfer history details for a transfer group**
 
 ```http
-GET /report/TransferHistoryDetails?q=TransferGroupId={transfer-group-guid}
+GET /report/TransferHistoryDetailsReport?q=TransferGroupId={transfer-group-guid}
 ```
 
 **Example 2: Query transfer history details for specific attempts**
 
 ```http
-GET /report/TransferHistoryDetails?q=TransferAttemptIds@{row-id1}@{row-id2}
+GET /report/TransferHistoryDetailsReport?q=TransferAttemptIds@{row-id1}@{row-id2}
 ```
 
 ---
@@ -2045,10 +2038,10 @@ GET /report/LprHitById?q=HitId={hit-guid},UnitSource={lpr-unit-guid},TimeRange.S
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `ParkingSessionIds` | Guid | Parking session GUIDs to query. | `ParkingSessionIds@{session-guid}` |
-| `ParkingZoneIds` | Guid | Parking zone GUIDs to filter by. | `ParkingZoneIds@{zone-guid}` |
+| `ParkingZones` | Guid | Parking zone GUIDs to filter by. | `ParkingZones@{zone-guid}` |
+| `PermitIds` | Guid | Permit GUIDs to filter by. | `PermitIds@{permit-guid}` |
 | `Plates` | string | License plate numbers to filter by. | `Plates@ABC123` |
-| `SessionStates` | string | Session states to filter by. | `SessionStates@Active@Completed` |
+| `SessionStates` | int | Session states to filter by. | `SessionStates@0@3` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
@@ -2087,7 +2080,7 @@ GET /report/LprHitById?q=HitId={hit-guid},UnitSource={lpr-unit-guid},TimeRange.S
 #### HTTP Request Example
 
 ```http
-GET /report/ParkingSession?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ParkingZoneIds@{zone-guid},MaximumResultCount=100
+GET /report/ParkingSession?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ParkingZones@{zone-guid},MaximumResultCount=100
 ```
 
 ---
@@ -2100,7 +2093,7 @@ GET /report/ParkingSession?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `ParkingSessionId` | Guid | The unique identifier of the parking session (required). | `ParkingSessionId={session-guid}` |
+| `ParkingSession` | Guid | The unique identifier of the parking session (required). | `ParkingSession={session-guid}` |
 | `TimeRange` | string | Time range where the session occurred. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 
 #### Response Format
@@ -2137,7 +2130,7 @@ GET /report/ParkingSession?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01
 #### HTTP Request Example
 
 ```http
-GET /report/ParkingSessionById?q=ParkingSessionId={session-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)
+GET /report/ParkingSessionById?q=ParkingSession={session-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)
 ```
 
 ---
@@ -2150,7 +2143,7 @@ GET /report/ParkingSessionById?q=ParkingSessionId={session-guid},TimeRange.SetTi
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `ParkingZoneIds` | Guid | Parking zone GUIDs to query. | `ParkingZoneIds@{zone-guid}` |
+| `ParkingZones` | Guid | Parking zone GUIDs to query. | `ParkingZones@{zone-guid}` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
@@ -2161,7 +2154,7 @@ Returns occupancy data including zone capacity, current occupancy, timestamps, a
 #### HTTP Request Example
 
 ```http
-GET /report/ParkingZoneOccupancy?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ParkingZoneIds@{zone-guid}
+GET /report/ParkingZoneOccupancy?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ParkingZones@{zone-guid}
 ```
 
 ---
@@ -2174,8 +2167,8 @@ GET /report/ParkingZoneOccupancy?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `ParkingZoneIds` | Guid | Parking zone GUIDs to query. | `ParkingZoneIds@{zone-guid}` |
-| `ActivityTypes` | string | Activity types to filter by. | `ActivityTypes@Entry@Exit@Violation` |
+| `ParkingZones` | Guid | Parking zone GUIDs to query. | `ParkingZones@{zone-guid}` |
+| `EventsSelected` | int | Event types to filter by. | `EventsSelected@123@456` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
@@ -2186,7 +2179,7 @@ Returns activity records including timestamps, plate numbers, activity types, an
 #### HTTP Request Example
 
 ```http
-GET /report/ParkingZoneActivity?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ParkingZoneIds@{zone-guid},MaximumResultCount=200
+GET /report/ParkingZoneActivity?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ParkingZones@{zone-guid},MaximumResultCount=200
 ```
 
 ---
@@ -2287,8 +2280,7 @@ GET /report/LpmReadsHitsStatsPerDay?q=TimeRange.SetTimeRange(2025-01-01T00:00:00
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `ReadIds` | Guid | Read GUIDs to retrieve images for. | `ReadIds@{read-guid}` |
-| `HitIds` | Guid | Hit GUIDs to retrieve images for. | `HitIds@{hit-guid}` |
+| `Add(...)` | Method | Adds an LPR read or hit event to the query. | `Add({event-guid},{entity-guid},Camera,2025-01-01T00:00:00Z,true,false,{role-guid})` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
@@ -2310,7 +2302,7 @@ GET /report/LpmReadsHitsStatsPerDay?q=TimeRange.SetTimeRange(2025-01-01T00:00:00
 #### HTTP Request Example
 
 ```http
-GET /report/LpmImage?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ReadIds@{read-guid}
+GET /report/LpmImage?q=Add({event-guid},{entity-guid},Camera,2025-01-01T00:00:00Z,true,false,{role-guid}),MaximumResultCount=100
 ```
 
 ---
@@ -2578,7 +2570,7 @@ GET /report/UnusedCardholders?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 | `AckBy` | Guid | Collection of user GUIDs who acknowledged the alarms. | `AckBy@{user-guid1}@{user-guid2}` |
 | `InvestigatedBy` | Guid | Collection of user GUIDs who investigated the alarms. | `InvestigatedBy@{user-guid1}@{user-guid2}` |
 | `AckReason` | int | Collection of acknowledgment reasons (write-only property, may not work via URL query). | `AckReason@{reason1}@{reason2}` |
-| `States` | int | Collection of alarm states to filter by. | `States@Active@Acknowledged` |
+| `States` | int | Collection of alarm states to filter by. | `States@Active@Acked` |
 | `TriggerEntities` | Guid | Collection of entity GUIDs that triggered the alarms. | `TriggerEntities@{entity-guid1}@{entity-guid2}` |
 | `TriggerEvents` | int | Collection of event types that triggered the alarms (write-only property, may not work via URL query). | `TriggerEvents@100@101` |
 | `User` | Guid | GUID of user (recipient) for the alarm. | `User={user-guid}` |
@@ -2667,7 +2659,7 @@ GET /report/AlarmActivity?q=AckBy@{user-guid},TriggeredTimeRange.SetTimeRange(20
 
 **Query alarms by state:**
 ```http
-GET /report/AlarmActivity?q=States@Active@Acknowledged,TriggeredTimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z)
+GET /report/AlarmActivity?q=States@Active@Acked,TriggeredTimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z)
 ```
 
 **Query alarms by dynamic context:**
@@ -2695,12 +2687,11 @@ GET /report/AlarmActivity?q=MaximumResultCount=10
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `IncidentGuids` | Guid | Specific incident GUIDs to retrieve. | `IncidentGuids@{incident-guid}` |
-| `IncidentTemplates` | Guid | Incident template GUIDs to filter by. | `IncidentTemplates@{template-guid}` |
-| `CreatedBy` | Guid | User GUIDs who created the incidents. | `CreatedBy@{user-guid}` |
-| `ModifiedBy` | Guid | User GUIDs who modified the incidents. | `ModifiedBy@{user-guid}` |
-| `Categories` | string | Incident categories to filter by. | `Categories@Security@Safety` |
-| `EventTypes` | int | Event types that triggered the incidents. | `EventTypes@DoorForceOpen@AlarmTriggered` |
+| `Guids` | Guid | Specific incident GUIDs to retrieve. | `Guids@{incident-guid}` |
+| `ReferenceGuids` | Guid | Reference entity GUIDs to filter by. | `ReferenceGuids@{entity-guid}` |
+| `EventType` | int | Event type that triggered the incident. | `EventType=10` |
+| `AlarmInstance` | int | Alarm instance ID to filter by. | `AlarmInstance=42` |
+| `CreationTimeRange` | string | Incident creation time range filter. | `CreationTimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
@@ -2732,22 +2723,16 @@ GET /report/AlarmActivity?q=MaximumResultCount=10
 GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),MaximumResultCount=100
 ```
 
-**Example 2: Query incidents by category**
+**Example 2: Query incidents created by specific user**
 
 ```http
-GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),Categories@Security,MaximumResultCount=50
+GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ReferenceGuids@{entity-guid},MaximumResultCount=100
 ```
 
-**Example 3: Query incidents created by specific user**
+**Example 3: Query specific incident by GUID**
 
 ```http
-GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),CreatedBy@{user-guid},MaximumResultCount=100
-```
-
-**Example 4: Query specific incident by GUID**
-
-```http
-GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),IncidentGuids@{incident-guid}
+GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),Guids@{incident-guid}
 ```
 
 ---
@@ -2768,8 +2753,8 @@ GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `ExcludedExpansionEntities` | Guid | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
 | `IncludedExpansionEntities` | Guid | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
-| `OfflinePeriodTypes` | string | Collection of offline period types to include. Default is all period types. | `OfflinePeriodTypes@Online@OnlineToOffline@Offline` |
-| `AccessDecisionAuthorities` | string | Collection of access decision authority types to include. Default is all authorities. | `AccessDecisionAuthorities@Server@Unit` |
+| `OfflinePeriodTypes` | string | Not supported in Web SDK `q=` syntax for this report. | Not supported |
+| `AccessDecisionAuthorities` | string | Not supported in Web SDK `q=` syntax for this report. | Not supported |
 | `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
@@ -2832,7 +2817,7 @@ Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical fil
 | `CustomEvents` | int | No | Collection of custom event IDs to filter by (negative integers for custom events). | `CustomEvents@-1001@-1002` |
 | `ExcludedExpansionEntities` | Guid | No | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
 | `IncludedExpansionEntities` | Guid | No | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
-| `OfflinePeriodTypes` | string | No | Collection of offline period types to include. Default is all period types. | `OfflinePeriodTypes@Online@OnlineToOffline@Offline` |
+| `OfflinePeriodTypes` | string | No | Not supported in Web SDK `q=` syntax for this report. | Not supported |
 | `SortOrder` | string | No | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `MaximumResultCount` | int | No | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
@@ -3106,4 +3091,3 @@ GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excl
 - **[Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN)** - Ready-to-use example requests for all report types
 
 ---
-
