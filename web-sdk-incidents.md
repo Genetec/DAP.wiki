@@ -2,9 +2,6 @@
 
 The `/incident` endpoint provides programmatic control over Security Center incidents. Incidents are records used to document and track events, investigations, and operational activities within your security environment.
 
-> [!NOTE]
-> Request examples in this page were validated with `curl` against `http://localhost:4590/WebSdk` on February 21, 2026 using Basic authentication.
-
 ## Overview
 
 The incident endpoint provides operations for creating, reading, and updating incidents.

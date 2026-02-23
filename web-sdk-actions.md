@@ -2,9 +2,6 @@
 
 The `/action` endpoint provides programmatic control over Security Center operations through method calls. Actions allow you to perform real-time operations like unlocking doors, starting recordings, sending notifications, controlling PTZ cameras, and managing intrusion areas.
 
-> [!NOTE]
-> Request examples in this page were validated with `curl` against `http://localhost:4590/WebSdk` on February 21, 2026 using Basic authentication.
-
 ## Overview
 
 The `/action` endpoint uses the `q=` query syntax to call methods.
