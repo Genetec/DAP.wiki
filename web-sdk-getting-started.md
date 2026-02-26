@@ -49,6 +49,9 @@ flowchart LR
 > [!IMPORTANT]
 > Your application connects only to the Web SDK Role, not directly to the Security Center Directory server. The Web SDK handles all communication with Security Center on your behalf.
 
+> [!IMPORTANT]
+> The Web SDK does not support cross-origin requests from browsers. Browser JavaScript cannot call the Web SDK directly. To build a browser-based application, route Web SDK requests through your own backend server acting as a proxy.
+
 ### Sessions Explained
 
 When you make your first authenticated request, the Web SDK creates a **session** for you. This session:
