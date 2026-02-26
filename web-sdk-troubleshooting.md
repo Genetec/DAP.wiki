@@ -1,6 +1,6 @@
-# How to Resolve Common Web SDK Errors
+# Resolving common Web SDK errors
 
-## Verify Your Setup Before Troubleshooting
+## Verifying your setup
 
 Complete these checks in order before investigating any specific error.
 
@@ -8,7 +8,7 @@ Complete these checks in order before investigating any specific error.
 
 Open Config Tool, go to System, then Roles. Look for the Web-based SDK role in the list.
 
-If the role does not exist, you need to create it. See the Getting Started guide for instructions.
+If the role does not exist, create it. See the Getting Started guide for instructions.
 
 If the role exists, confirm that it is activated. If the role is deactivated, right-click it and select Maintenance, then Activate.
 
@@ -18,19 +18,19 @@ Click on the Web-based SDK role and go to the **Resources** tab.
 
 Verify the following:
 
-- The role is assigned to the correct server.
-- The **Network card** is set to **Any**, unless you have a specific reason to bind it to a particular network interface.
+* The role is assigned to the correct server.
+* The **Network card** is set to **Any**, unless you have a specific reason to bind it to a particular network interface.
 
-If the network card is bound to a specific interface, the Web SDK will only listen on that interface's IP address. This means localhost may not work if the loopback adapter is not on the selected interface. Leave it set to "Any" unless your network architecture requires otherwise.
+If the network card is bound to a specific interface, the Web SDK only listens on that interface's IP address. This means localhost does not work if the loopback adapter is not on the selected interface. Leave it set to "Any" unless your network architecture requires otherwise.
 
 ### Step 3: Confirm the port and SSL settings
 
 Click on the **Properties** tab and note the following values:
 
-- **Port** (default: 4590)
-- **Streaming port** (default: 4591)
-- **Base URI** (default: WebSdk)
-- **Use SSL connection** (on or off)
+* **Port** (default: 4590)
+* **Streaming port** (default: 4591)
+* **Base URI** (default: WebSdk)
+* **Use SSL connection** (on or off)
 
 These values determine the URL format and whether you test with HTTP or HTTPS in the next step.
 
@@ -40,29 +40,30 @@ Open a command prompt **on the server hosting the Web-based SDK role** and run t
 
 **If SSL is OFF:**
 
-```
+```bash
 curl -v http://localhost:4590/WebSdk/
 ```
 
 **If SSL is ON:**
 
-```
+```bash
 curl -v -k https://localhost:4590/WebSdk/
 ```
 
-A successful connectivity test will show a connection to the server and an HTTP response. Without authentication credentials, you will receive an **HTTP 401** response. This is expected and confirms the Web SDK role is running and reachable.
+A successful connectivity test shows a connection to the server and an HTTP response. Without authentication credentials, the server returns an **HTTP 401** response. This is expected and confirms the Web SDK role is running and reachable.
 
 In the curl verbose output, look for:
 
-```
+```http
 < HTTP/1.1 401 Unauthorized
 ```
 
-If you receive any HTTP response code, the role is alive and the connectivity test has passed. You can then proceed to the next step.
+If the server returns any HTTP response code, the role is alive and the connectivity test has passed. Proceed to the next step.
 
-If instead the connection times out, is refused, or is reset, the role is not reachable and you need to go back and verify the previous steps.
+If instead the connection times out, is refused, or is reset, the role is not reachable. Go back and verify the previous steps.
 
-Testing from localhost eliminates firewall and network variables. If the role does not respond on localhost, the problem is with the role configuration itself, not the network.
+> [!IMPORTANT]
+> Testing from localhost eliminates firewall and network variables. If the role does not respond on localhost, the problem is with the role configuration itself, not the network.
 
 Do not test in a browser. The Web SDK is a REST API, not a web page.
 
@@ -76,14 +77,14 @@ Still on the same server, run the curl command again but replace localhost with 
 
 **If SSL is OFF:**
 
-```
-curl -v http://YOUR_SERVER:4590/WebSdk/
+```bash
+curl -v http://YOUR-SERVER:4590/WebSdk/
 ```
 
 **If SSL is ON:**
 
-```
-curl -v -k https://YOUR_SERVER:4590/WebSdk/
+```bash
+curl -v -k https://YOUR-SERVER:4590/WebSdk/
 ```
 
 If Step 4 succeeded but this step fails, the issue is the network card binding in the Resources tab. The role is running but is not listening on the expected network interface. Go back to Step 2 and verify the Network card setting.
@@ -96,25 +97,24 @@ Only after Steps 4 and 5 succeed, run the same curl command from the machine tha
 
 **If SSL is OFF:**
 
-```
-curl -v http://YOUR_SERVER:4590/WebSdk/
+```bash
+curl -v http://YOUR-SERVER:4590/WebSdk/
 ```
 
 **If SSL is ON:**
 
-```
-curl -v -k https://YOUR_SERVER:4590/WebSdk/
+```bash
+curl -v -k https://YOUR-SERVER:4590/WebSdk/
 ```
 
 If this test fails while Steps 4 and 5 succeeded, the problem is a firewall, network rule, or DNS resolution issue between the two machines. This is not a Web SDK issue and must be resolved by your network team.
 
-### Security reminder
-
-Never share passwords, credentials, or Application IDs in plain text over email or in support tickets. If you need to share curl output for diagnostic purposes, redact all credentials before sending.
+> [!WARNING]
+> Never share passwords, credentials, or Application IDs in plain text over email or in support tickets. If you need to share curl output for diagnostic purposes, redact all credentials before sending.
 
 ---
 
-## How to Fix Connection Refused Errors
+## Fixing connection refused errors
 
 If you cannot connect to the Web SDK server, verify these points in order:
 
@@ -140,15 +140,14 @@ If you cannot connect to the Web SDK server, verify these points in order:
 
 ---
 
-## How to Fix HTTP 401 Unauthorized Errors
+## Fixing HTTP 401 Unauthorized errors
 
-A 401 error means the Authorization header is missing or malformed.
+A 401 error means the server did not receive valid authentication credentials. This occurs when the Authorization header is missing or uses an unrecognized format.
 
-**Problem**: Missing or malformed Authorization header
+**Problem**: Missing or unrecognized Authorization header
 
 * Authorization header is not included in the request
 * Authorization header does not start with "Basic "
-* Base64 encoding is invalid
 
 **Solution**:
 
@@ -156,8 +155,8 @@ A 401 error means the Authorization header is missing or malformed.
 2. Ensure the header starts with "Basic " followed by the encoded credentials
 3. Check the Authorization header format:
 
-   ```
-   Authorization: Basic [Base64(username;applicationID:password)]
+   ```http
+   Authorization: Basic BASE64-ENCODED-CREDENTIALS
    ```
 
 **Authentication format details:**
@@ -174,11 +173,11 @@ The Web SDK uses HTTP Basic Authentication with the Application ID included.
 
 ---
 
-## How to Fix HTTP 403 Forbidden Errors
+## Fixing HTTP 403 Forbidden errors
 
 A 403 error means authentication failed or access was denied. Common causes include invalid credentials, missing privileges, or a certificate mismatch.
 
-### Verify credentials
+### Verifying credentials
 
 **Problem**: Username or password is incorrect.
 
@@ -197,7 +196,7 @@ A 403 error means authentication failed or access was denied. Common causes incl
 
 ---
 
-### Check user privileges
+### Checking user privileges
 
 **Problem**: The account does not have the **Log on using the SDK** privilege.
 
@@ -216,11 +215,12 @@ A 403 error means authentication failed or access was denied. Common causes incl
 * Wait a few seconds
 * Right-click again and select Maintenance, then Activate
 
-Privilege changes will not take effect until the role has been restarted.
+> [!IMPORTANT]
+> Privilege changes do not take effect until the role has been restarted.
 
 ---
 
-### Confirm the certificate type matches the system
+### Confirming the certificate type matches the system
 
 **Problem**: The SDK certificate does not match the system environment.
 
@@ -237,11 +237,11 @@ Privilege changes will not take effect until the role has been restarted.
 
 **Development Application ID**:
 
-```
+```text
 KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv
 ```
 
-This Application ID works only with development systems. If used on demo or production, you will always get a 403 error.
+This Application ID works only with development systems. If used on demo or production, you always get a 403 error.
 
 To obtain a production certificate, request one through the Development Acceleration Program DAP.
 https://www.genetec.com/partners/sdk-dap
