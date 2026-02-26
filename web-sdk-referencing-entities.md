@@ -483,29 +483,29 @@ GET /report/CardholderConfiguration?q=FullName={value},FullNameSearchMode={mode}
 **8. ActivationTimeRange**
 
 ```http
-GET /report/CardholderConfiguration?q=ActivationStart={iso8601Start},ActivationEnd={iso8601End}
+GET /report/CardholderConfiguration?q=ActivationTimeRange.SetTimeRange({iso8601Start},{iso8601End})
 ```
 
 - Filters by activation date.
-- Both `ActivationStart` and `ActivationEnd` must be specified in ISO 8601 format.
+- Both start and end must be specified in ISO 8601 format.
 - Example:
 
 ```http
-GET /report/CardholderConfiguration?q=ActivationStart=2023-01-01T00:00:00Z,ActivationEnd=2023-12-31T23:59:59Z
+GET /report/CardholderConfiguration?q=ActivationTimeRange.SetTimeRange(2023-01-01T00:00:00Z,2023-12-31T23:59:59Z)
 ```
 
 **9. ExpirationTimeRange**
 
 ```http
-GET /report/CardholderConfiguration?q=ExpirationStart={iso8601Start},ExpirationEnd={iso8601End}
+GET /report/CardholderConfiguration?q=ExpirationTimeRange.SetTimeRange({iso8601Start},{iso8601End})
 ```
 
 - Filters by expiration date.
-- Both `ExpirationStart` and `ExpirationEnd` must be specified in ISO 8601 format.
+- Both start and end must be specified in ISO 8601 format.
 - Example:
 
 ```http
-GET /report/CardholderConfiguration?q=ExpirationStart=2025-01-01T00:00:00Z,ExpirationEnd=2025-06-30T23:59:59Z
+GET /report/CardholderConfiguration?q=ExpirationTimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-06-30T23:59:59Z)
 ```
 
 **10. VisitorsOnly**
@@ -733,13 +733,17 @@ GET /report/UserReport?q=FirstNameOrder=Ascending,LastNameOrder=Descending
 **8. SecurityLevelLowerBound / UpperBound**
 
 ```http
-GET /report/UserReport?q=SecurityLevelLowerBound=3,SecurityLevelLowerBoundOperator=Inclusive,SecurityLevelUpperBound=5,SecurityLevelUpperBoundOperator=Exclusive
+GET /report/UserReport?q=SecurityLevelLowerBound=3,SecurityLevelLowerBoundOperator=Greaterequal,SecurityLevelUpperBound=5,SecurityLevelUpperBoundOperator=Lower
 ```
 
 - Filters users by security level range.
-- `SecurityLevelLowerBoundOperator` and `UpperBoundOperator` accepted values:
-  - `Inclusive`
-  - `Exclusive`
+- `SecurityLevelLowerBoundOperator` and `SecurityLevelUpperBoundOperator` accepted values:
+  - `Equal`
+  - `Lowerequal` (less than or equal)
+  - `Greaterequal` (greater than or equal)
+  - `Lower` (less than)
+  - `Greater` (greater than)
+  - `Different` (not equal)
 - Values must be integer-based levels.
 
 ### UserGroupConfiguration
@@ -793,13 +797,17 @@ GET /report/UserGroupReport?q=GroupRecursive=true
 
 **5. SecurityLevelLowerBound / UpperBound**
 ```http
-GET /report/UserGroupReport?q=SecurityLevelLowerBound=2,SecurityLevelLowerBoundOperator=Inclusive,SecurityLevelUpperBound=4,SecurityLevelUpperBoundOperator=Exclusive
+GET /report/UserGroupReport?q=SecurityLevelLowerBound=2,SecurityLevelLowerBoundOperator=Greaterequal,SecurityLevelUpperBound=4,SecurityLevelUpperBoundOperator=Lower
 ```
 - Filters by minimum and maximum security level.
--  `SecurityLevelLowerBoundOperator` and `UpperBoundOperator` accepted values:
-	-  `Inclusive`: includes boundary value.
-	-  `Exclusive`: excludes boundary value.
-	- All values must be integers.
+- `SecurityLevelLowerBoundOperator` and `SecurityLevelUpperBoundOperator` accepted values:
+  - `Equal`
+  - `Lowerequal` (less than or equal)
+  - `Greaterequal` (greater than or equal)
+  - `Lower` (less than)
+  - `Greater` (greater than)
+  - `Different` (not equal)
+- All values must be integers.
 
 ## Parameter Types and Formats
 

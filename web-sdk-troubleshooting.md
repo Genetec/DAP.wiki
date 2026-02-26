@@ -1,12 +1,126 @@
 # How to Resolve Common Web SDK Errors
 
+## Verify Your Setup Before Troubleshooting
+
+Complete these checks in order before investigating any specific error.
+
+### Step 1: Confirm the Web-based SDK role exists and is activated
+
+Open Config Tool, go to System, then Roles. Look for the Web-based SDK role in the list.
+
+If the role does not exist, you need to create it. See the Getting Started guide for instructions.
+
+If the role exists, confirm that it is activated. If the role is deactivated, right-click it and select Maintenance, then Activate.
+
+### Step 2: Confirm the server assignment and network card binding
+
+Click on the Web-based SDK role and go to the **Resources** tab.
+
+Verify the following:
+
+- The role is assigned to the correct server.
+- The **Network card** is set to **Any**, unless you have a specific reason to bind it to a particular network interface.
+
+If the network card is bound to a specific interface, the Web SDK will only listen on that interface's IP address. This means localhost may not work if the loopback adapter is not on the selected interface. Leave it set to "Any" unless your network architecture requires otherwise.
+
+### Step 3: Confirm the port and SSL settings
+
+Click on the **Properties** tab and note the following values:
+
+- **Port** (default: 4590)
+- **Streaming port** (default: 4591)
+- **Base URI** (default: WebSdk)
+- **Use SSL connection** (on or off)
+
+These values determine the URL format and whether you test with HTTP or HTTPS in the next step.
+
+### Step 4: Test connectivity from the server using curl
+
+Open a command prompt **on the server hosting the Web-based SDK role** and run the appropriate command based on your SSL setting.
+
+**If SSL is OFF:**
+
+```
+curl -v http://localhost:4590/WebSdk/
+```
+
+**If SSL is ON:**
+
+```
+curl -v -k https://localhost:4590/WebSdk/
+```
+
+A successful connectivity test will show a connection to the server and an HTTP response. Without authentication credentials, you will receive an **HTTP 401** response. This is expected and confirms the Web SDK role is running and reachable.
+
+In the curl verbose output, look for:
+
+```
+< HTTP/1.1 401 Unauthorized
+```
+
+If you receive any HTTP response code, the role is alive and the connectivity test has passed. You can then proceed to the next step.
+
+If instead the connection times out, is refused, or is reset, the role is not reachable and you need to go back and verify the previous steps.
+
+Testing from localhost eliminates firewall and network variables. If the role does not respond on localhost, the problem is with the role configuration itself, not the network.
+
+Do not test in a browser. The Web SDK is a REST API, not a web page.
+
+Do not test from a remote machine until the localhost test succeeds.
+
+Do not test report queries, entity operations, or any other API endpoint before confirming the base URL `/WebSdk/` responds.
+
+### Step 5: Test using the server hostname or IP from the server itself
+
+Still on the same server, run the curl command again but replace localhost with the server's actual hostname or IP address.
+
+**If SSL is OFF:**
+
+```
+curl -v http://YOUR_SERVER:4590/WebSdk/
+```
+
+**If SSL is ON:**
+
+```
+curl -v -k https://YOUR_SERVER:4590/WebSdk/
+```
+
+If Step 4 succeeded but this step fails, the issue is the network card binding in the Resources tab. The role is running but is not listening on the expected network interface. Go back to Step 2 and verify the Network card setting.
+
+This step also validates that the hostname resolves correctly on the server itself.
+
+### Step 6: Test connectivity from the remote machine
+
+Only after Steps 4 and 5 succeed, run the same curl command from the machine that will be connecting to the Web SDK.
+
+**If SSL is OFF:**
+
+```
+curl -v http://YOUR_SERVER:4590/WebSdk/
+```
+
+**If SSL is ON:**
+
+```
+curl -v -k https://YOUR_SERVER:4590/WebSdk/
+```
+
+If this test fails while Steps 4 and 5 succeeded, the problem is a firewall, network rule, or DNS resolution issue between the two machines. This is not a Web SDK issue and must be resolved by your network team.
+
+### Security reminder
+
+Never share passwords, credentials, or Application IDs in plain text over email or in support tickets. If you need to share curl output for diagnostic purposes, redact all credentials before sending.
+
+---
+
 ## How to Fix Connection Refused Errors
 
 If you cannot connect to the Web SDK server, verify these points in order:
 
 1. **Verify the Web-based SDK role is running**
 
-   * Open Config Tool → System → Roles
+   * Open Config Tool, go to System, then Roles
    * Confirm the Web-based SDK role is active and the server is reachable
 
 2. **Confirm the server address and port**
@@ -96,11 +210,11 @@ A 403 error means authentication failed or access was denied. Common causes incl
 
 **How to restart the Web-based SDK role:**
 
-* In Config Tool → System → Roles
+* In Config Tool, go to System, then Roles
 * Right-click the Web-based SDK role
-* Select **Maintenance → Deactivate**
+* Select Maintenance, then Deactivate
 * Wait a few seconds
-* Right-click again and select **Maintenance → Activate**
+* Right-click again and select Maintenance, then Activate
 
 Privilege changes will not take effect until the role has been restarted.
 
@@ -130,4 +244,4 @@ KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv
 This Application ID works only with development systems. If used on demo or production, you will always get a 403 error.
 
 To obtain a production certificate, request one through the Development Acceleration Program DAP.
-[https://www.genetec.com/partners/sdk-dap](https://www.genetec.com/partners/sdk-dap)
+https://www.genetec.com/partners/sdk-dap

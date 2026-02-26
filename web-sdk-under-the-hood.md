@@ -227,9 +227,9 @@ Property and method names are matched **case-insensitively**:
 
 ```http
 # All of these work (but use proper casing for clarity):
-GET /entity?q=entity={guid},FirstName
-GET /entity?q=entity={guid},firstname
-GET /entity?q=entity={guid},FIRSTNAME
+GET /entity?q=entity={guid},Name
+GET /entity?q=entity={guid},name
+GET /entity?q=entity={guid},NAME
 ```
 
 **Best practice:** Use exact property casing as defined in the SDK Class Reference.
