@@ -1,6 +1,6 @@
 # Resolving common Web SDK errors
 
-## Verifying your setup
+## Verifying Web SDK connectivity
 
 Complete these checks in order before investigating any specific error.
 
