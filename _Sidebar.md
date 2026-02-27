@@ -151,6 +151,14 @@
   Incident management, creation, and attachment handling.
 - **[Reports](web-sdk-reports)**
   Activity reports, entity queries, and historical data retrieval.
+- **[Tasks](web-sdk-tasks)**
+  Listing and executing saved report tasks.
+- **[Macros](web-sdk-macros)**
+  Monitoring currently running macros.
+- **[Custom Entity Types](web-sdk-custom-entity-types)**
+  Listing, retrieving, and deleting custom entity type descriptors.
+- **[System Endpoints](web-sdk-system-endpoints)**
+  License usage, web tokens, and exception handling.
 - **[Performance Guide](web-sdk-performance-guide)**
   Optimization tips and best practices for efficient API usage.
 - **[Reference](web-sdk-reference)**
