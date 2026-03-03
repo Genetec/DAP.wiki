@@ -154,8 +154,7 @@ Replace `{state}` with `true` or `false`.
 
 > [!WARNING]
 > This is a global server-wide setting. Changing it affects all Web SDK sessions, not just the current session.
-
-> [!IMPORTANT]
+>
 > POST requests require the `Content-Length: 0` header since there is no request body. Without this header, the request fails with HTTP 411 "Length Required".
 
 **Successful response:**

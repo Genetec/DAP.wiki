@@ -338,9 +338,9 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 This section documents filters and response formats for all report types. Reports are grouped by similarity to avoid repetition.
 
-### ⚠️ Filter Requirements for Activity Reports
+### Filter Requirements for Activity Reports
 
-> [!IMPORTANT]
+> [!WARNING]
 > All activity reports require **at least one filter**. The **entity collection filter requirement varies by report type**:
 
 #### Reports Where Entity Collection Filter is OPTIONAL

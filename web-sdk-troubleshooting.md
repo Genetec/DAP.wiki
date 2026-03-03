@@ -8,7 +8,7 @@ Complete these checks in order before investigating any specific error.
 
 Open Config Tool, go to System, then Roles. Look for the Web-based SDK role in the list.
 
-If the role does not exist, create it. See the Getting Started guide for instructions.
+If the role does not exist, create it. See the [Web SDK Role Setup](web-sdk-getting-started#web-sdk-role-setup) section for instructions.
 
 If the role exists, confirm that it is activated. If the role is deactivated, right-click it and select Maintenance, then Activate.
 

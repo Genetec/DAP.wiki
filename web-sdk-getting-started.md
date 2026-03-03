@@ -48,8 +48,7 @@ flowchart LR
 
 > [!IMPORTANT]
 > Your application connects only to the Web SDK Role, not directly to the Security Center Directory server. The Web SDK handles all communication with Security Center on your behalf.
-
-> [!IMPORTANT]
+>
 > The Web SDK does not support cross-origin requests from browsers. Browser JavaScript cannot call the Web SDK directly. To build a browser-based application, route Web SDK requests through your own backend server acting as a proxy.
 
 ### Sessions Explained
@@ -387,10 +386,10 @@ You configure the settings of the Web-based SDK role from the **Roles** view of 
 
 Click the **Properties** tab to configure the web API server settings.
 
-* **Port:** This port is used for API requests. The default value is 4590.
-* **Streaming port:** This port is used to stream real-time events. The default value is 4591.
-* **Base URI:** The base URL used for API requests. The default value is `WebSdk`.
-* **Use SSL connection:** When enabled, the web service address uses HTTPS instead of HTTP. Although the label mentions SSL, the Web-based SDK role only supports TLS 1.2 and newer.
+- **Port:** This port is used for API requests. The default value is 4590.
+- **Streaming port:** This port is used to stream real-time events. The default value is 4591.
+- **Base URI:** The base URL used for API requests. The default value is `WebSdk`.
+- **Use SSL connection:** When enabled, the web service address uses HTTPS instead of HTTP. Although the label mentions SSL, the Web-based SDK role only supports TLS 1.2 and newer.
 
 #### TLS certificate
 
@@ -431,16 +430,16 @@ The configuration values determine the URL that applications use to connect to t
 https://<server>:<port>/<baseURI>/
 ```
 
-* `<server>` is the hostname or IP address of the server hosting the Web-based SDK role.
-* `<port>` is the API port (default **4590**).
-* `<baseURI>` is the Base URI (default `WebSdk`).
+- `<server>` is the hostname or IP address of the server hosting the Web-based SDK role.
+- `<port>` is the API port (default **4590**).
+- `<baseURI>` is the Base URI (default `WebSdk`).
 
 For example:
 
-* Without TLS:
+- Without TLS:
   `http://<server>:4590/WebSdk/`
 
-* With TLS enabled:
+- With TLS enabled:
   `https://<server>:4590/WebSdk/`
 
 **Security recommendation:** Always use HTTPS (TLS) in production environments to protect authentication credentials and sensitive data.
@@ -449,7 +448,7 @@ For example:
 
 Click the **Resources** tab to configure the servers assigned to this role.
 
-* **Servers:** Defines which servers host the Web-based SDK role. You can assign one or more servers to provide failover capability.
+- **Servers:** Defines which servers host the Web-based SDK role. You can assign one or more servers to provide failover capability.
 
 ## SDK Connection Licensing
 
