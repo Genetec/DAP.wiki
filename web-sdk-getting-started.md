@@ -395,6 +395,9 @@ Click the **Properties** tab to configure the web API server settings.
 
 The Web SDK uses the same TLS certificate as the Security Center server hosting the role. By default, Security Center installs with a self-signed certificate.
 
+> [!TIP]
+> To use a different TLS certificate for the Web SDK without changing the main server certificate, host the Web SDK role on a dedicated expansion server and configure that server with the desired certificate through Server Admin.
+
 **TLS version requirements:**
 
 - **Minimum version:** TLS 1.2
