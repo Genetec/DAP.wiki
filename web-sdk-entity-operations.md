@@ -240,13 +240,16 @@ POST /entity?q=entity={doorGuid},SetBuzzerState(true)
 ### Create a New Entity
 
 ```http
-POST /entity?q=entity=NewEntity(Credential),Name=Test Card,Guid
+POST /entity?q=entity=NewEntity(Cardholder),Name=John Smith,FirstName=John,LastName=Smith,Guid
 ```
 
--   Use `NewEntity(EntityType)` to create a new entity (see [EntityType Enumeration](web-sdk-reference#entitytype-enumeration) for all available types)
+-   Use `NewEntity(EntityType)` to create a new entity
 -   Additional attributes can be initialized inline
--   **Creatable entity types**: Cardholder, Credential, CardholderGroup, Alarm, Schedule, Visitor, AccessRule, CustomEntity
 -   If no `Name` is specified, an auto-generated name will be assigned
+
+**Creatable entity types:** AccessRule, Alarm, AnalogMonitor, AnalogMonitorGroup, Area, Asset, Camera, Cardholder, CardholderGroup, CashRegister, Credential, CustomEntity, Door, DoorTemplate, Elevator, HotlistRule, IntrusionUnit, LprUnit, Macro, Partition, ParkingRule, ParkingZone, Patroller, Permit, Role, Schedule, ScheduledTask, ThreatLevel, TileLayout, TilePlugin, TransferGroup, Unit, User, UserGroup, Visitor, Zone
+
+Some types require additional parameters. See [Special Entity Creation](#special-entity-creation) below.
 
 ### Special Entity Creation
 
@@ -259,6 +262,15 @@ POST /entity?q=entity=NewEntity(AccessRule,Temporary),Name=Temporary Rule,Guid
 
 -   AccessRule supports an optional second parameter for `AccessRuleType`
 -   Accepted values: `Permanent` (default), `Temporary`
+
+**Creating a Role:**
+
+```http
+POST /entity?q=entity=NewEntity(Role),Name=My Archiver,Type=Archiver,Guid
+```
+
+-   Role requires the `Type` property to be set in the same request
+-   See [RoleType Enumeration](web-sdk-reference#roletype-enumeration) for all accepted values
 
 **Creating a CustomEntity:**
 

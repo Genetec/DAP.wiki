@@ -44,6 +44,23 @@ Security Center uses specific GUIDs to identify system entities, partitions, gro
 | **Normal Output Behavior** | `00000000-0000-0000-0000-00000000000F` | Default output behavior for normal operation |
 | **Active Output Behavior** | `00000000-0000-0000-0000-00000000000E` | Output behavior for active/triggered state |
 
+### Built-in Card Formats
+
+These GUIDs identify the standard card formats built into Security Center. Use them when creating or querying credentials with a specific card format.
+
+| Card Format | GUID | Description |
+|-------------|------|-------------|
+| **Raw** | `00000000-0000-0000-0000-000000000000` | Raw card data (no decoding) |
+| **Wiegand 26-bit** | `00000000-0000-0000-0000-000000000200` | Standard 26-bit Wiegand format |
+| **Wiegand H10306** | `00000000-0000-0000-0000-000000000300` | HID H10306 34-bit Wiegand format |
+| **Wiegand H10302** | `00000000-0000-0000-0000-000000000400` | HID H10302 37-bit Wiegand format |
+| **Wiegand H10304** | `00000000-0000-0000-0000-000000000500` | HID H10304 37-bit Wiegand format with facility code |
+| **Corporate 1000** | `00000000-0000-0000-0000-000000000600` | HID Corporate 1000 35-bit format |
+| **CSN 32-bit** | `00000000-0000-0000-0000-000000000700` | 32-bit Card Serial Number format |
+| **Corporate 1000 48-bit** | `00000000-0000-0000-0000-000000000800` | HID Corporate 1000 48-bit format |
+| **FASC-N 75-bit** | `00000000-0000-0000-0000-000000000900` | Federal Agency Smart Credential Number 75-bit format |
+| **FASC-N 200-bit** | `00000000-0000-0000-0000-000000000A00` | Federal Agency Smart Credential Number 200-bit format |
+
 ---
 
 ## EntityType Enumeration
@@ -52,7 +69,7 @@ Complete list of all entity types available in Security Center. Use these values
 
 | EntityType | Value | Create | Delete | Description |
 |------------|-------|--------|--------|-------------|
-| AccessPoint | 1 | Yes | Yes | Access point entity |
+| AccessPoint | 1 | No | Yes | Access point entity |
 | AccessRule | 2 | Yes | Yes | Access rule entity |
 | Alarm | 3 | Yes | Yes | Alarm entity |
 | Application | 4 | No | No | Application entity |
@@ -61,13 +78,13 @@ Complete list of all entity types available in Security Center. Use these values
 | Cardholder | 7 | Yes | Yes | Cardholder entity |
 | CardholderGroup | 8 | Yes | Yes | Cardholder group entity |
 | Credential | 9 | Yes | Yes | Credential entity |
-| Device | 10 | Yes | Yes | Device entity |
+| Device | 10 | No | Yes | Device entity |
 | Door | 11 | Yes | Yes | Door entity |
 | Elevator | 12 | Yes | Yes | Elevator entity |
-| Role | 13 | Yes | Yes | Role entity (units, servers, plugins) |
+| Role | 13 | Yes | No | Role entity (units, servers, plugins) |
 | OutputBehavior | 14 | No | No | Output behavior entity |
 | Partition | 15 | Yes | Yes | Partition entity |
-| SystemConfiguration | 16 | Yes | No | System configuration entity |
+| SystemConfiguration | 16 | No | No | System configuration entity |
 | Schedule | 18 | Yes | Yes | Schedule entity |
 | Unit | 19 | Yes | Yes | Access control unit entity |
 | User | 20 | Yes | Yes | User entity |
@@ -84,13 +101,13 @@ Complete list of all entity types available in Security Center. Use these values
 | PermitRule | 32 | No | No | LPR permit rule entity |
 | SharedPermitRule | 33 | No | No | LPR shared permit rule entity |
 | UserTask | 34 | No | No | User task entity |
-| IntrusionArea | 35 | Yes | Yes | Intrusion area entity |
+| IntrusionArea | 35 | No | Yes | Intrusion area entity |
 | IntrusionUnit | 36 | Yes | Yes | Intrusion unit entity |
 | Server | 37 | No | No | Server entity |
 | Asset | 38 | Yes | Yes | Asset entity |
 | VideoUnit | 39 | No | No | Video unit entity |
 | File | 40 | No | No | File entity (audio, picture, etc.) |
-| Monitor | 41 | Yes | Yes | Monitor entity (Security Desk) |
+| Monitor | 41 | No | No | Monitor entity (Security Desk) |
 | ThreatLevel | 43 | Yes | Yes | Threat level entity |
 | Stream | 44 | No | No | Stream entity |
 | Network | 45 | No | No | Network entity |
@@ -101,17 +118,17 @@ Complete list of all entity types available in Security Center. Use these values
 | TilePlugin | 50 | Yes | Yes | Tile plugin entity |
 | LprMlpiRule | 51 | No | No | LPR parking facility rule entity |
 | ScheduledTask | 52 | Yes | Yes | Scheduled task entity |
-| AnalogMonitor | 53 | Yes | Yes | Analog monitor entity |
+| AnalogMonitor | 53 | Yes | No | Analog monitor entity |
 | AnalogMonitorGroup | 54 | Yes | Yes | Analog monitor group entity |
 | Map | 55 | No | No | Map entity |
 | ParkingZone | 56 | Yes | Yes | Parking zone entity (AutoVu) |
-| ParkingRule | 57 | No | No | Parking rule entity (AutoVu) |
+| ParkingRule | 57 | Yes | Yes | Parking rule entity (AutoVu) |
 | CustomEntity | 58 | Yes | Yes | Custom entity defined by plugin |
 | TileLayout | 59 | Yes | Yes | Tile layout entity |
-| DoorTemplate | 60 | No | No | Door template entity |
+| DoorTemplate | 60 | Yes | Yes | Door template entity |
 | InterfaceModuleDeviceDefinition | 61 | No | No | Interface module device definition entity |
-| InterfaceModule | 62 | Yes | Yes | Access control interface module entity |
-| TransferGroup | 63 | No | No | Transfer group entity |
+| InterfaceModule | 62 | No | Yes | Access control interface module entity |
+| TransferGroup | 63 | Yes | Yes | Transfer group entity |
 | EventFilterConfiguration | 64 | No | No | Event filter configuration entity |
 
 ---
@@ -375,6 +392,216 @@ Complete list of all system event types. Use these IDs when subscribing to event
 | HealthMonitoringEventVideoSignalLoss | 1801 | No | Health monitoring video signal loss |
 | HealthMonitoringEventApplicationDisconnectedByUser | 1802 | No | Health monitoring application disconnected by user |
 | HealthMonitoringEventApplicationDisconnectedUnexpectedly | 1803 | No | Health monitoring application disconnected unexpectedly |
+
+---
+
+## RoleType Enumeration
+
+Values for the `Type` property when creating a Role entity. Set `Type` in the same request as `NewEntity(Role)`.
+
+| RoleType | Value | Description |
+|----------|------:|-------------|
+| ActiveDirectory | 1 | Active Directory integration |
+| Omnicast | 2 | Omnicast federation (4.x) |
+| SecurityCenter | 3 | Security Center federation |
+| MediaRouter | 4 | Media Router |
+| Archiver | 5 | Archiver |
+| WebSdk | 6 | Web SDK |
+| Plugin | 7 | Plugin |
+| LicensePlateManagement | 8 | License Plate Management (AutoVu) |
+| IntrusionDetection | 9 | Intrusion Detection |
+| AccessManager | 10 | Access Manager |
+| ZoneManagement | 12 | Zone Manager |
+| TaskAutomation | 13 | Task Automation (Scheduled Tasks) |
+| Audit | 14 | Audit Trail |
+| HealthMonitoring | 15 | Health Monitor |
+| AuxiliaryArchiver | 16 | Auxiliary Archiver |
+| DirectoryFailover | 17 | Directory Failover |
+| SharingManager | 18 | Sharing Manager |
+| MediaProxy | 19 | Media Proxy (cloud streaming) |
+| PortalCoordinator | 20 | Stratocast Coordinator |
+| RtspMediaRouter | 22 | RTSP Media Router |
+| IncidentManager | 23 | Incident Manager (Mission Control) |
+| PrivacyProtector | 24 | Privacy Protector |
+| UnitAssistant | 25 | Unit Assistant |
+| RecordFusionService | 26 | Record Fusion Service |
+| RecordFusionCachingService | 27 | Record Fusion Caching Service |
+| MobileCredentialManager | 28 | Mobile Credential Manager |
+| CloudArchiveRole | 29 | Cloud Archive |
+| BwcManager | 30 | Body-Worn Camera Manager |
+| WebAppServer | 31 | Web App Server |
+| ReverseTunnelClient | 32 | Reverse Tunnel Client |
+| MapManagement | 33 | Map Manager |
+| MobileServer | 34 | Mobile Server |
+| ReverseTunnelServer | 35 | Reverse Tunnel Server |
+| AutomationManager | 36 | Automation Manager |
+
+---
+
+## AccessRuleType Enumeration
+
+| Value | Description |
+|-------|-------------|
+| Permanent | Permanent access rule (default) |
+| Temporary | Temporary access rule |
+
+---
+
+## AlarmState Enumeration
+
+| Value | Description |
+|-------|-------------|
+| None | Alarm state not defined |
+| Active | Alarm is active |
+| Acked | Alarm has been acknowledged |
+| SourceConditionInvestigating | Alarm with source condition is being investigated |
+| AknowledgeRequired | Alarm is waiting to be acknowledged after source condition cleared |
+
+---
+
+## CardholderState Enumeration
+
+| Value | Description |
+|-------|-------------|
+| Active | Cardholder is active |
+| Inactive | Cardholder is inactive |
+| Expired | Cardholder is expired |
+
+---
+
+## CredentialState Enumeration
+
+| Value | Description |
+|-------|-------------|
+| Active | Credential is active |
+| Expired | Credential is expired |
+| Inactive | Credential is inactive |
+| Lost | Credential is lost |
+| Stolen | Credential has been stolen |
+| Requested | Credential has been requested |
+
+---
+
+## CredentialType Enumeration
+
+| Value | Description |
+|-------|-------------|
+| None | Not specified |
+| Keypad | Input by keypad |
+| UndecodedWiegand | Undecoded Wiegand card |
+| LicensePlate | License plate recognition |
+| CardRequest | Card request |
+
+---
+
+## DeviceType Enumeration
+
+| Value | Description |
+|-------|-------------|
+| None | Not specified |
+| Reader | Card reader |
+| Input | Input device |
+| Output | Output device |
+| Lpr | License plate reader |
+| VideoEncoder | Video encoder |
+| Serial | Serial device |
+| AlarmPanelInput | Alarm panel input |
+| AlarmPanelOutput | Alarm panel output |
+| AudioDecoder | Audio decoder |
+| AudioEncoder | Audio encoder |
+| VideoUnitInput | Video unit input |
+| VideoUnitOutput | Video unit output |
+| AnalogMonitor | Analog monitor |
+
+---
+
+## DoorType Enumeration
+
+| Value | Description |
+|-------|-------------|
+| None | Standard door |
+| Mobile | Mobile door |
+| Offline | Offline door |
+
+---
+
+## InputState Enumeration
+
+| Value | Description |
+|-------|-------------|
+| Unknown | State not known |
+| Normal | Normal state |
+| Active | Active state |
+| TroubleShort | Short trouble |
+| TroubleOpen | Open trouble |
+| Unavailable | Input unavailable |
+| TroubleOff | Trouble off |
+
+---
+
+## OutputState Enumeration
+
+| Value | Description |
+|-------|-------------|
+| Unknown | State not known |
+| Normal | Normal state |
+| Active | Active state |
+
+---
+
+## RecordingMode Enumeration
+
+| Value | Description |
+|-------|-------------|
+| Off | No archiving |
+| Continuous | Continuous archiving |
+| OnMotionOrManual | Archiving on motion detection or manual trigger |
+| Manual | Manual archiving only |
+
+---
+
+## RecordingState Enumeration
+
+| Value | Description |
+|-------|-------------|
+| OffLocked | Not recording, mode is on-motion |
+| Off | Not recording |
+| OnLocked | Recording, mode is on-motion |
+| On | Recording |
+| OnAboutToStop | About to stop recording |
+| Problem | Not archiving due to archiver problem |
+
+---
+
+## State Enumeration
+
+Entity running state. Returned by the `RunningState` property on all entities.
+
+| Value | Description |
+|-------|-------------|
+| Running | Entity is running |
+| NotRunning | Entity is not running |
+| Warning | Entity is in warning state |
+
+---
+
+## UserStatus Enumeration
+
+| Value | Description |
+|-------|-------------|
+| Activated | User is activated |
+| Deactivated | User is deactivated |
+
+---
+
+## ZoneState Enumeration
+
+| Value | Description |
+|-------|-------------|
+| Active | Zone is active |
+| Normal | Zone is normal |
+| Trouble | Zone is troubled |
+| Unknown | Zone state is unknown |
 
 ---
 

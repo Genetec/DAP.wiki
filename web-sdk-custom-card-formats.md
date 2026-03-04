@@ -436,5 +436,6 @@ Custom card formats support three types of identifiers:
 
 ## See also
 
+- [Built-in Card Format GUIDs](web-sdk-reference#built-in-card-formats) - GUIDs for standard card formats (Wiegand 26, Corporate 1000, CSN 32, etc.)
 - [Entity Operations](web-sdk-entity-operations) - General entity CRUD operations
 - [Custom Fields](web-sdk-custom-fields) - Custom entity properties
