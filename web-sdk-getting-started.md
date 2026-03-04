@@ -408,7 +408,7 @@ The Web SDK uses the same TLS certificate as the Security Center server hosting 
 
 Clients must support TLS 1.2 or newer to connect to the Web SDK over HTTPS.
 
-**Why your HTTPS connection fails on the first attempt**
+**Self-signed certificate behavior**
 
 > [!WARNING]
 > If SSL is enabled, your client will almost certainly fail to connect on the first attempt. This is not a bug. Read this section before writing any connection code.
@@ -421,19 +421,19 @@ This is expected behavior. It is not a problem with Security Center. It requires
 
 Every HTTP client has a setting to skip certificate verification. Use this only on a private, isolated network.
 
-curl:
+**curl:**
 
 ```bash
 curl -k https://YOUR-SERVER:4590/WebSdk/
 ```
 
-Python:
+**Python:**
 
 ```python
 requests.get("https://YOUR-SERVER:4590/WebSdk/", verify=False)
 ```
 
-C# (.NET):
+**C# (.NET):**
 
 ```csharp
 var handler = new HttpClientHandler();
@@ -441,7 +441,7 @@ handler.ServerCertificateCustomValidationCallback = (message, cert, chain, error
 var client = new HttpClient(handler);
 ```
 
-Java:
+**Java:**
 
 ```java
 SSLContext sslContext = SSLContext.getInstance("TLS");
@@ -453,7 +453,7 @@ sslContext.init(null, new TrustManager[]{new X509TrustManager() {
 HttpClient client = HttpClient.newBuilder().sslContext(sslContext).build();
 ```
 
-Node.js:
+**Node.js:**
 
 ```javascript
 const https = require("https");
@@ -462,7 +462,7 @@ fetch("https://YOUR-SERVER:4590/WebSdk/", { agent });
 ```
 
 > [!NOTE]
-> Disabling certificate verification means your client cannot detect if the server has been replaced by something else. On a network where interception is not a realistic threat, this is acceptable. On any network with outside access, it is not.
+> Disabling certificate verification means your client will not verify the identity of the server. If your network is exposed to the internet, consider installing the certificate in your trusted store or replacing it with a CA-signed certificate instead.
 
 **Option 2: Install the Security Center certificate in your client's trusted store**
 
@@ -476,7 +476,7 @@ Replace the default self-signed certificate on the Security Center server with o
 
 **Common certificate error messages**
 
-If your client throws any of the following errors, the cause is the untrusted certificate. The fix is on your side, not on the server.
+If your client throws one of these errors, the cause is the untrusted certificate. The fix is on your side, not on the server.
 
 - `SSL certificate problem: self-signed certificate`
 - `SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.`
