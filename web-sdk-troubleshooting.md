@@ -107,7 +107,7 @@ curl -v http://YOUR-SERVER:4590/WebSdk/
 curl -v -k https://YOUR-SERVER:4590/WebSdk/
 ```
 
-If this test fails while Steps 4 and 5 succeeded, the problem is a firewall, network rule, or DNS resolution issue between the two machines. This is not a Web SDK issue and must be resolved by your network team.
+If this test fails while Steps 4 and 5 succeeded, the problem is a firewall, network rule, or DNS resolution issue between the two machines. This is not a Web SDK issue. Check the firewall rules, routing, and DNS configuration between the two machines.
 
 > [!WARNING]
 > Never share passwords, credentials, or Application IDs in plain text over email or in support tickets. If you need to share curl output for diagnostic purposes, redact all credentials before sending.
@@ -137,6 +137,48 @@ If you cannot connect to the Web SDK server, verify these points in order:
 
    * If using a domain name, confirm it resolves correctly
    * If needed, connect directly using the server's IP address
+
+---
+
+## Fixing SSL certificate trust errors
+
+**Symptoms:**
+- `SSL certificate problem: self-signed certificate`
+- `SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.`
+- `The remote certificate is invalid according to the validation procedure`
+- `NET::ERR_CERT_AUTHORITY_INVALID`
+- Connection works on the server itself but fails from your application
+- Connection works with the `-k` flag in curl but fails without it
+
+**What is happening:**
+
+The Web SDK is presenting the Security Center server's self-signed certificate. Your HTTP client does not recognize it as trusted and refuses the connection. The server is working correctly. The fix is on your side.
+
+**Step 1: Confirm this is a certificate trust issue**
+
+Run this from your machine, without the `-k` flag:
+
+```bash
+curl -v https://YOUR-SERVER:4590/WebSdk/
+```
+
+If the output contains `SSL certificate problem`, `SEC_E_UNTRUSTED_ROOT`, or `certificate verify failed`, the cause is confirmed.
+
+Run the same command with `-k`:
+
+```bash
+curl -v -k https://YOUR-SERVER:4590/WebSdk/
+```
+
+If this returns an HTTP response, the Web SDK is reachable and certificate trust is the only issue. Proceed to Step 2.
+
+**Step 2: Choose a resolution**
+
+- **Disable certificate verification in your HTTP client.** Use this only on a private, isolated network.
+- **Install the certificate in your client's trusted store.** Export the Security Center certificate and install it on every machine that connects to the Web SDK. Installing it on the server alone is not enough. It must be installed on each client machine.
+- **Replace the self-signed certificate with a CA-signed certificate.** Install a certificate issued by a trusted Certificate Authority on the Security Center server through Server Admin.
+
+For more information, see [Getting Started with Security Center Web SDK](web-sdk-getting-started#tls-certificate).
 
 ---
 

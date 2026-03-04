@@ -51,6 +51,9 @@ flowchart LR
 >
 > The Web SDK does not support cross-origin requests from browsers. Browser JavaScript cannot call the Web SDK directly. To build a browser-based application, route Web SDK requests through your own backend server acting as a proxy.
 
+> [!IMPORTANT]
+> If SSL is enabled on the Web SDK role, the server presents a self-signed certificate by default. Your HTTP client will refuse to connect until you explicitly handle this. See [TLS certificate](#tls-certificate) for your options.
+
 ### Sessions Explained
 
 When you make your first authenticated request, the Web SDK creates a **session** for you. This session:
@@ -405,25 +408,81 @@ The Web SDK uses the same TLS certificate as the Security Center server hosting 
 
 Clients must support TLS 1.2 or newer to connect to the Web SDK over HTTPS.
 
-**Self-signed certificate implications:**
-
-When connecting to a Web SDK instance using HTTPS with the default self-signed certificate, clients will encounter certificate validation errors because the certificate is not trusted by a Certificate Authority.
-
-Common error messages:
-- "Your connection is not private"
-- `NET::ERR_CERT_AUTHORITY_INVALID`
-- `SSL certificate problem: self-signed certificate`
-- `The remote certificate is invalid according to the validation procedure`
-
-**Handling certificate errors:**
-
-| Environment | Recommended Approach |
-|-------------|---------------------|
-| Development | Bypass certificate validation in your client code, or trust the certificate locally |
-| Production | Install a CA-signed certificate on the Security Center server |
+**Why your HTTPS connection fails on the first attempt**
 
 > [!WARNING]
-> Bypassing certificate validation on public networks is a security risk as it exposes your application to man-in-the-middle attacks. On isolated private networks, self-signed certificates may be acceptable.
+> If SSL is enabled, your client will almost certainly fail to connect on the first attempt. This is not a bug. Read this section before writing any connection code.
+
+Because the default certificate is self-signed, no public Certificate Authority has verified it. Every HTTP client, whether it is a mobile app, a Python script, a Java application, or a .NET service, refuses to connect to a server presenting an untrusted certificate. The connection fails before any data is exchanged.
+
+This is expected behavior. It is not a problem with Security Center. It requires a deliberate configuration step on your side before you can connect.
+
+**Option 1: Disable certificate verification in your HTTP client**
+
+Every HTTP client has a setting to skip certificate verification. Use this only on a private, isolated network.
+
+curl:
+
+```bash
+curl -k https://YOUR-SERVER:4590/WebSdk/
+```
+
+Python:
+
+```python
+requests.get("https://YOUR-SERVER:4590/WebSdk/", verify=False)
+```
+
+C# (.NET):
+
+```csharp
+var handler = new HttpClientHandler();
+handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+var client = new HttpClient(handler);
+```
+
+Java:
+
+```java
+SSLContext sslContext = SSLContext.getInstance("TLS");
+sslContext.init(null, new TrustManager[]{new X509TrustManager() {
+    public void checkClientTrusted(X509Certificate[] chain, String authType) {}
+    public void checkServerTrusted(X509Certificate[] chain, String authType) {}
+    public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+}}, new SecureRandom());
+HttpClient client = HttpClient.newBuilder().sslContext(sslContext).build();
+```
+
+Node.js:
+
+```javascript
+const https = require("https");
+const agent = new https.Agent({ rejectUnauthorized: false });
+fetch("https://YOUR-SERVER:4590/WebSdk/", { agent });
+```
+
+> [!NOTE]
+> Disabling certificate verification means your client cannot detect if the server has been replaced by something else. On a network where interception is not a realistic threat, this is acceptable. On any network with outside access, it is not.
+
+**Option 2: Install the Security Center certificate in your client's trusted store**
+
+Export the certificate from the Security Center server and install it in the trusted certificate store on every machine that connects to the Web SDK. Once installed, your HTTP client treats the certificate as trusted and connects without errors.
+
+Installing the certificate on the Security Center server does not make client machines trust it. It must be installed on each connecting device, or distributed through a device management tool.
+
+**Option 3: Replace the default certificate with a CA-signed certificate**
+
+Replace the default self-signed certificate on the Security Center server with one issued by a trusted Certificate Authority. The TLS certificate is configured through Server Admin on the machine hosting the Security Center server. Once replaced, clients connect without any additional configuration.
+
+**Common certificate error messages**
+
+If your client throws any of the following errors, the cause is the untrusted certificate. The fix is on your side, not on the server.
+
+- `SSL certificate problem: self-signed certificate`
+- `SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.`
+- `The remote certificate is invalid according to the validation procedure`
+- `NET::ERR_CERT_AUTHORITY_INVALID`
+- `Your connection is not private`
 
 ### Endpoint format
 
