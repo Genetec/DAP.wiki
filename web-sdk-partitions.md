@@ -29,14 +29,13 @@ Partitions break a system into smaller, independent sections. This reduces what 
 
 When you log in to the Web SDK, your session has default creation partitions. These determine where new entities are created unless you explicitly specify otherwise.
 
-**CRITICAL FOR SAAS ENVIRONMENTS:**
-
-In Security Center SaaS (Classic) and partition-isolated deployments, users typically do NOT have access to the root partition. In these environments, **you MUST call `/creationpartition` once per session before creating entities**, otherwise entity creation will fail with a privilege error.
-
-Without calling `/creationpartition`:
-- Entity creation attempts will fail
-- Error: "Logged-on user does not have sufficient privileges"
-- The system tries to create in the root partition (which the user cannot access)
+> [!IMPORTANT]
+> In Security Center SaaS (Classic) and partition-isolated deployments, users typically do NOT have access to the root partition. In these environments, **you MUST call `/creationpartition` once per session before creating entities**, otherwise entity creation will fail with a privilege error.
+>
+> Without calling `/creationpartition`:
+> - Entity creation attempts will fail
+> - Error: "Logged-on user does not have sufficient privileges"
+> - The system tries to create in the root partition (which the user cannot access)
 
 **Session behavior:**
 - The setting is stored in your Web SDK session
