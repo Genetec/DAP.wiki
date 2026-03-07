@@ -58,7 +58,8 @@ These routes do not use the generic member-access pattern from `q=`:
 | `/activemacros` | Return the running macro list |
 | `/customEntityType/*` | Manage custom entity types |
 | `/customField/{entityId}/{name}` | Read or write one custom-field value |
-| `/customField/{type}/{name}/{dataType}/{defaultValue}` | Create or delete custom-field definitions |
+| `/customField/{entity-type}/{name}/{dataType}/{defaultValue}` | Create a custom-field definition |
+| `/customField/{entity-type}/{name}` | Delete a custom-field definition |
 | `/entity/{guid}` | Return the full entity payload |
 | `/entity/exists/{guid}` | Check whether an entity exists |
 | `/events/*` | Subscribe, unsubscribe, and raise events |
@@ -738,7 +739,9 @@ Only the `/entity` route opens a Platform SDK transaction for the whole request.
 
 ### What `/entity` guarantees
 
-Both `GET /entity?q=...` and `POST /entity?q=...` use the same transaction behavior. `GET` is still read-only and rejects write operations.
+Use `POST` for property assignments, collection updates, and entity creation.
+
+`GET /entity?q=...` can still execute methods, but it cannot assign properties, modify collections, or create entities.
 
 A single `/entity` request is one transaction, even when it touches multiple `entity=` segments or creates a new entity and then initializes it.
 
