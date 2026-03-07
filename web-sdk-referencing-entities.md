@@ -157,6 +157,8 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,PageSize=3,ReturnFields
 - Works with both standard properties and custom fields
 - Property names are case-insensitive
 
+`ReturnFields` accepts direct property names and custom field names only. Nested paths such as `Status.State` are not supported.
+
 **Example request:**
 ```http
 GET /report/EntityConfiguration?q=EntityTypes@Cardholder,PageSize=2,ReturnFields@Name@FirstName@LastName@EmailAddress
