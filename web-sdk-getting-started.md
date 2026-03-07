@@ -339,12 +339,15 @@ The Web SDK supports both JSON and XML responses. Control the format using the A
 | Accept Header    | Format | Performance | Recommendation |
 |-----------------|--------|-------------|----------------|
 | `text/json`     | JSON   | **Fastest** | ✅ **Use this** |
-| `application/json` | JSON | Slower | For legacy compatibility (SC 5.7 and earlier) |
+| `application/jsonrequest` | JSON (legacy) | Slower | For legacy compatibility (SC 5.7 and earlier) |
 | `text/xml`      | XML    | Slower | When XML required |
 | `application/xml` | XML  | Slower | For legacy compatibility |
 | `*/*`           | XML    | Slower | Default (not recommended) |
 
 **Recommendation:** Always use `Accept: text/json` for best performance.
+
+> [!NOTE]
+> The legacy JSON media type is `application/jsonrequest`, not `application/json`. If you send `Accept: application/json`, the server can fall back to XML.
 
 ## HTTP Status Codes
 

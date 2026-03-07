@@ -412,19 +412,67 @@ If no method matches the provided parameters, the Web SDK returns an error:
 }
 ```
 
-### Named Parameters
+### Positional Parameters Only
 
-Methods support named parameters for clarity:
+Method and constructor arguments are bound **positionally**, not by name. Supply arguments in the same order as the SDK method signature.
 
 ```http
-# Positional parameter
+# Correct - positional arguments in SDK parameter order
 POST /entity?q=entity={cardholder-guid},SetAccessPermissionLevel(5)
-
-# Named parameter (same result, clearer intent)
-POST /entity?q=entity={cardholder-guid},SetAccessPermissionLevel(level=5)
 ```
 
-**When to use:** Named parameters are helpful for methods with multiple parameters or optional arguments.
+> [!WARNING]
+> Named parameter syntax (for example, `SetAccessPermissionLevel(level=5)`) is **not supported**. The token `level=5` is treated as a literal argument value, not as a named parameter, so methods expecting non-string types usually fail.
+
+### Constructing method parameters
+
+Some SDK methods accept parameters that are SDK class instances rather than simple values. Pass these using constructor syntax directly inside the method call parentheses:
+
+```http
+POST /entity?q=entity=<map-guid>,Add(CameraMapObject(){LinkedEntity=<camera-guid>,Latitude=45.5,Longitude=103.8})
+```
+
+The Web SDK resolves the class name, matches a public constructor, instantiates the object, and then applies the trailing property initializer before passing it to the method. Constructor arguments follow the same rules as method arguments: positional order and type coercion apply.
+
+For classes with parameterless constructors, property initialization is often the simplest way to populate the object after construction. See [Property Initialization Syntax](#property-initialization-syntax) for details.
+
+The Web SDK parser understands `{...}` initializer syntax directly. When constructing raw URLs manually, percent-encode reserved query characters such as `{`, `}`, `,`, and `+`, or use an HTTP client that encodes them automatically.
+
+When a method parameter expects an SDK helper class such as `MapObject` or `PtzPriority`, pass an instance using constructor syntax. Raw scalar values work only when the SDK member itself expects that scalar type.
+
+### Parameter type limitations
+
+Not all SDK methods are callable through the Web SDK. The reflection layer can bind values only when the parameter type can be resolved from the request.
+
+Common supported binding paths:
+
+| Binding path | Example |
+|------|---------|
+| Primitives (`int`, `bool`, `string`, `double`) | `SetAccessPermissionLevel(5)` |
+| `System.Guid` | `Remove(<map-object-id>)` |
+| `System.TimeSpan` | `ActivationMode=RelativeDeactivation(30.00:00:00)` |
+| Enums | `Add(TextBlockMapObject(){Text=Hello,TextAlignment=Left})` |
+| SDK classes with public constructors | `Add(CameraMapObject(){LinkedEntity=<camera-guid>,Latitude=45.5,Longitude=103.8})` |
+| `List<Guid>` as a single collection literal | `SetParkingZoneRules({<guid1>,<guid2>})` |
+
+Additional built-in converters also exist for types such as `Guid`, `DateTime`, `TimeSpan`, `IPAddress`, `Color`, and several collection types. Check the SDK surface you are calling to confirm the target member actually accepts that type.
+
+Important constraints:
+
+| Limitation | Reason |
+|------|--------|
+| Interface parameters without a concrete type | The reflection layer cannot instantiate an interface |
+| Abstract class parameters | The reflection layer cannot instantiate an abstract class |
+| Types without a public constructor or registered converter | The reflection layer has no way to create the value from the request |
+
+Entity and entity-subclass parameters are resolved from GUIDs or `LogicalId(...)` expressions when the target SDK member expects an entity type.
+
+To determine whether a method is callable:
+
+1. Check the method signature in the SDK reference or source code
+2. Confirm that each parameter can be bound through a built-in converter, entity resolution, or constructor syntax
+3. If a parameter is an interface, an abstract class, or a type without a usable constructor or converter, the call is not supported
+4. Test the request against a live system to confirm. Permission checks, entity state, and business rules are applied after binding.
 
 ---
 
@@ -524,7 +572,7 @@ Create SDK objects inline using constructor syntax:
 
 ```http
 # Create RelativeDeactivation object for Cardholder.ActivationMode
-POST /entity?q=entity={cardholder-guid},ActivationMode=RelativeDeactivation(relativeTimeSpan=30.00:00:00)
+POST /entity?q=entity={cardholder-guid},ActivationMode=RelativeDeactivation(30.00:00:00)
 ```
 
 **How it works:** The Web SDK instantiates the SDK class `RelativeDeactivation` with the provided constructor arguments.
@@ -563,27 +611,24 @@ SDK classes can contain nested type definitions. Access nested types using the `
 OuterClassName+NestedClassName(arguments)
 ```
 
-**Example:**
-```http
-# Create instance of nested type
-POST /entity?q=entity={guid},Config=Settings+NetworkConfig(timeout=30)
+**Pattern:**
+```
+PropertyName=OuterClass%2BNestedClass(arguments)
+PropertyName=Namespace.OuterClass%2BNestedClass(arguments)
 ```
 
-**Fully-qualified nested types:**
-```http
-# Full namespace path with nested type
-POST /entity?q=entity={guid},Config=Genetec.Sdk.Settings+NetworkConfig(timeout=30)
-```
+**Fully-qualified nested types** work the same way. The Web SDK resolves the base type first, then the nested type.
 
 **Why the `+` operator:**
 - In C#, nested types are referenced as `OuterClass.NestedClass`
 - In URLs, dots have special meaning in the query syntax (property navigation)
 - The `+` operator explicitly indicates a nested type reference
 
+When constructing raw URLs manually, encode `+` as `%2B`. Many HTTP clients treat an unencoded `+` in the query string as a space before the Web SDK parser sees it.
+
 **Combined with property initialization:**
-```http
-# Nested type with property initialization
-POST /entity?q=entity={guid},Config=Settings+NetworkConfig(timeout=30){Retries=3,UseSSL=true}
+```
+PropertyName=OuterClass%2BNestedClass(arguments){PropertyName=value}
 ```
 
 ---
@@ -674,8 +719,8 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 ```
 
 **Escaping context:**
-- **Outside parentheses**: Use backslash escaping for query special characters
-- **Inside method call parentheses**: Use URL encoding for special characters
+- **Backslash escaping** applies to query control characters (`,`, `@`, `-`, `*`, `(`, `)`) in both property values and method arguments
+- **URL encoding** is an HTTP transport concern handled before the Web SDK parser sees the string. Use it for non-ASCII characters and characters that are not allowed in URLs (such as `{`, `}`, and spaces)
 - **Binary data**: Always use Base64 encoding
 
 **See also:** [Character Escaping](web-sdk-entity-operations#character-escaping) in the Entity Operations guide for complete escaping rules and examples.
@@ -1053,7 +1098,7 @@ POST /entity?q=entity=NewEntity(Cardholder),FirstName=John,LastName=Doe,EmailAdd
 # Use the GUID for subsequent operations
 
 # Step 2: Set access permission level
-POST /entity?q=entity={cardholder-guid},SetAccessPermissionLevel(level=5)
+POST /entity?q=entity={cardholder-guid},SetAccessPermissionLevel(5)
 
 # Step 3: Add to cardholder groups (via collection)
 POST /entity?q=entity={cardholder-guid},Groups@{group-guid-1}@{group-guid-2}
