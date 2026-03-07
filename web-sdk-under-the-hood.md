@@ -238,7 +238,7 @@ Access nested object properties using dot notation:
 GET /entity?q=entity={cardholder-guid},Status.ActivationDate,Status.ExpirationDate
 
 # Access nested door-property objects
-GET /entity?q=entity={door-guid},DoorForced.IsActive,DoorHeld.IsActive
+GET /entity?q=entity={door-guid},DoorForced.IsActive,DoorHeld.TriggerTime
 ```
 
 The Web SDK resolves each segment in order. When you set a nested property, it can create a missing intermediate object if that type can be instantiated.
@@ -309,11 +309,11 @@ Some SDK methods accept parameters that are SDK class instances rather than simp
 POST /entity?q=entity={map-guid},Add(CameraMapObject(){LinkedEntity={camera-guid},Latitude=45.5,Longitude=103.8})
 ```
 
-The Web SDK can resolve a class name, choose a compatible public constructor, instantiate the object, and then apply a trailing property initializer before passing the object to the target member.
+Supply the class name with constructor arguments, followed by an optional property initializer in braces. The constructed object is then passed to the target property or method.
 
 Constructor arguments follow the same positional rules as method arguments.
 
-Examples keep initializer braces and commas unencoded for readability, and `curl.exe` accepts that form. Replace placeholders such as `{camera-guid}` with real values. If your HTTP client rewrites reserved characters or you build raw URLs manually, URL-encode braces and commas inside initializer blocks.
+Examples keep initializer braces and commas unencoded for readability. Replace placeholders such as `{camera-guid}` with real values. When sending the actual request, URL-encode braces and commas, or use a client option such as `curl.exe --globoff`.
 
 ### Parameter type limitations
 
@@ -398,7 +398,7 @@ These operators are not universal. Each one depends on a specific collection cap
 * `*` requires a `Clear()` method.
 * `[0]` requires an integer indexer.
 
-That produces the following support model:
+The supported operations depend on the declared collection shape:
 
 | Declared collection shape | `@item` | `-item` | `-[0]` | `*` | `[0]` | Notes |
 |---------------------------|---------|---------|--------|-----|-------|-------|
@@ -430,7 +430,7 @@ The return type depends on the collection type:
 If the indexed item is an object, you can keep navigating:
 
 ```http
-GET /entity?q=entity={map-guid},MapObjects[0].Name
+GET /entity?q=entity={map-guid},MapObjects[0].Latitude
 ```
 
 ### Get-only versus read/write collection properties
@@ -449,7 +449,7 @@ Some entities expose a read-only collection property and separate methods for mo
 
 `Map.MapObjects` is the clearest example:
 
-* `MapObjects[0]` and `MapObjects[0].Name` are valid reads.
+* `MapObjects[0]` and `MapObjects[0].Latitude` are valid reads.
 * To add or remove map objects, use the owning `Map` methods such as `Add(...)`, `Update(...)`, and `Remove(...)`, not collection operators on `MapObjects`.
 
 When a collection property is read-only, always check whether the entity exposes dedicated methods for the same concept.
@@ -515,19 +515,7 @@ When constructing raw URLs manually, encode `+` as `%2B`. Many HTTP clients trea
 
 ## Type system and conversions
 
-When the Web SDK parses a scalar value, it tries conversions in a defined order.
-
-### Conversion order
-
-For property values and method arguments, the Web SDK tries conversions in this order:
-
-1. Built-in type converters
-2. Credential-format deserialization
-3. Enum parsing
-4. Entity or entity-subclass resolution
-5. Generic value-type conversion
-
-The built-in converter table includes types such as `DateTime`, `TimeSpan`, `Guid`, `Image`, `byte[]`, `Color`, `IPAddress`, `PhysicalAddress`, `TimeZoneInfo`, `XElement`, and several collection and dictionary shapes.
+The Web SDK converts query string values to the expected SDK types automatically. Common supported conversions include:
 
 ### Common conversion rules
 
@@ -807,7 +795,7 @@ GET /entity?q=entity={id},MemberName
 
 ### Matching names to the SDK
 
-Once you know the entity type, confirm the public member names in the SDK class reference or in `Reference\Genetec.Sdk.interfaces.txt`.
+Once you know the entity type, confirm the public member names in the SDK class reference.
 
 Look there for:
 
