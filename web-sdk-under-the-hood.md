@@ -1,12 +1,12 @@
 ﻿# Understanding Web SDK internals
 
-For developers who want to understand how the Web SDK architecture works and how to leverage its full capabilities.
+For developers who want to understand how `q=` queries are interpreted, which SDK surfaces they can reach, and where the query syntax has limits.
 
-## How the Web SDK Works
+## How the Web SDK works
 
-The Web SDK is an **HTTP API** that exposes Security Center entities and operations. Under the hood, it provides direct access to the **Genetec .NET SDK** entity model.
+The Web SDK exposes Security Center over HTTP. Some routes provide fixed REST operations, and some routes accept a `q=` query string that is interpreted against a specific SDK object or workflow.
 
-### Architecture Overview
+### Architecture overview
 
 ```mermaid
 flowchart TB
@@ -15,101 +15,105 @@ flowchart TB
     C --> D[Security Center Directory]
 ```
 
-**Key principle:** Any property or method available on a Genetec SDK entity can be accessed through the Web SDK using the `q=` query syntax.
+**Key point:** `/entity?q=...` is the broadest `q=` route, but it does not expose every SDK member automatically. A request succeeds only when the target member is available through the route, the supplied values can be converted to the expected types, and the caller has the required permissions.
 
-### What This Means for You
+### What this means for you
 
-If you understand the Platform SDK entity model, you automatically understand what's possible with the Web SDK:
+If you know the SDK surface for the target object, you can often predict what a `q=` request can do:
 
-- **SDK Property** → Web SDK field read/write
-- **SDK Method** → Web SDK method execution
-- **SDK Collection** → Web SDK collection operations
-- **SDK Nested Property** → Web SDK dot notation access
+* SDK property -> property read or write
+* SDK method -> method call
+* SDK collection -> add, remove, clear, or index access
+* SDK nested object -> dot notation access
+
+The main limits are:
+
+* Each `q=` route targets a specific object type or workflow.
+* Not every parameter type can be created from a query string.
+* Permissions and SDK validation still apply after the query is parsed.
 
 ---
 
-## Web SDK Endpoints Map to SDK Classes
+## How `q=` endpoints map to SDK objects
 
-The Web SDK exposes multiple HTTP endpoints. Some endpoints use reflection to invoke methods and properties on SDK classes, while others have direct implementations.
+`q=` endpoints do not all behave the same way. Each one resolves the query against a different target.
 
-### Endpoints Using Reflection (`q=` parameter)
+### Endpoints that accept `q=`
 
-These endpoints use **reflection** to dynamically invoke SDK methods and properties:
+| Web SDK endpoint | Verb | Target | Behavior |
+|------------------|------|--------|----------|
+| `/entity?q=...` | `GET` or `POST` | Current entity selected by the query | Reads and writes entity members, collections, and nested objects. The route wraps the request in a transaction. |
+| `/alarm?q=...` | `GET` | `AlarmManager` | Calls alarm-manager methods. Some method results are returned under fixed keys such as `alarminstanceid`, `Acknowledged`, and `IsActive`. |
+| `/action?q=...` | `POST` | `ActionManager` | Calls action-manager methods and returns any non-null results. |
+| `/report/{reportType}?q=...` | `GET` | Report query created for `reportType` | Creates the report query, applies the filters from `q=`, launches the query, and optionally projects entity fields through `ReturnFields@...`. |
+| `/incident?q=...` | `GET` or `PUT` | Incident workflow | Creates or loads incidents, applies filters to the current incident, and sends incidents as they are processed. |
 
-| Web SDK Endpoint | Maps To | Reflection Target | Purpose |
-|------------------|---------|-------------------|---------|
-| `/entity?q=...` | Entity classes | Entity properties/methods | Access entity properties, methods, and collections |
-| `/alarm?q=...` | `Engine.AlarmManager` | AlarmManager methods | Trigger alarms, acknowledge, query alarm state |
-| `/action?q=...` | `Engine.ActionManager` | ActionManager methods | Execute actions and macros |
-| `/report/{reportType}?q=...` | `Engine.ReportManager` | ReportQuery object | Execute reports with filters and pagination |
-| `/incident?q=...` | `Engine.IncidentManager` | Custom logic + IncidentManager | Create and manage incidents (see note below) |
+### Common direct endpoints
 
-**Note on `/incident` endpoint:**
-The incident endpoint uses `Engine.IncidentManager` but implements **custom workflow logic** for incident creation and management. It's not pure reflection like the other endpoints - it has specialized handling for the `NewIncident` keyword and transaction management.
+These routes do not use the generic member-access pattern from `q=`:
 
-### Endpoints WITHOUT Reflection (Direct Implementation)
-
-These endpoints have **direct implementations** and do NOT use the `q=` reflection pattern:
-
-| Web SDK Endpoint | Purpose |
+| Web SDK endpoint | Purpose |
 |------------------|---------|
-| `/customField/{entityId}/{name}` | Get/set custom field values directly |
-| `/customField/{type}/{name}/{dataType}/{defaultValue}` | Create/delete custom field definitions |
-| `/events/*` | Event streaming, subscriptions, event raising |
-| `/customEntityType/*` | Custom entity type management |
-| `/tasks/*` | Execute saved tasks |
-| `/activealarms` | Get list of active alarms |
-| `/activemacros` | Get running macros |
+| `/activealarms` | Return the active alarm list |
+| `/activemacros` | Return the running macro list |
+| `/customEntityType/*` | Manage custom entity types |
+| `/customField/{entityId}/{name}` | Read or write one custom-field value |
+| `/customField/{type}/{name}/{dataType}/{defaultValue}` | Create or delete custom-field definitions |
+| `/entity/{guid}` | Return the full entity payload |
+| `/entity/exists/{guid}` | Check whether an entity exists |
+| `/events/*` | Subscribe, unsubscribe, and raise events |
 | `/licenseItemUsage` | Query license usage |
-| `/entity/{guid}` | Get complete entity data (no `q=`) |
-| `/entity/exists/{guid}` | Check entity existence |
+| `/tasks/*` | Execute saved tasks |
 
-**Key Difference:**
-- **Reflection-based endpoints** (`q=` parameter) → Dynamic method/property resolution from query string
-- **Direct implementation endpoints** → Fixed REST endpoints with predefined behavior
+### How `q=` requests are processed
 
-### Understanding the Pattern
+At a high level, each `q=` route:
 
-**All endpoints with `q=` parameters work the same way:**
+1. Splits the query into comma-delimited filters.
+2. Resolves the route-specific target object.
+3. Applies each filter as a property read, property set, collection update, or method call.
+4. Serializes the response according to the `Accept` header.
 
-1. The Web SDK parses the `q=` query string
-2. It uses reflection to resolve method/property names on the target SDK class
-3. It executes the operations on the SDK class instance
-4. It returns the results as JSON/XML
+The route-specific differences matter:
 
-**Example: Alarm Endpoint**
+* `/entity` requires the query to select an entity before other filters are applied.
+* `/alarm` calls `AlarmManager` and reshapes some results.
+* `/action` calls `ActionManager` and returns a list of method results.
+* `/report` creates a report query first, then runs it.
+* `/incident` supports the `NewIncident` keyword and `GetIncident(...)` in addition to member access on the current incident.
+
+### Examples
+
+**Alarm**
 
 ```http
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-entity-guid})
 ```
 
-This maps to:
+SDK equivalent:
 ```csharp
-// SDK equivalent
 Engine.AlarmManager.TriggerAlarm(alarmGuid, sourceEntityGuid);
 ```
 
-**Example: Action Endpoint**
+**Action**
 
 ```http
 POST /action?q=StartMacro({macro-guid})
 ```
 
-This maps to:
+SDK equivalent:
 ```csharp
-// SDK equivalent
 Engine.ActionManager.StartMacro(macroGuid);
 ```
 
-**Example: Report Endpoint**
+**Report**
 
 ```http
 GET /report/CardholderConfiguration?q=FirstName=John,Page=1,PageSize=10
 ```
 
-This maps to:
+SDK equivalent:
 ```csharp
-// SDK equivalent
 var query = (CardholderConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.CardholderConfiguration);
 query.FirstName = "John";
 query.Page = 1;
@@ -117,59 +121,21 @@ query.PageSize = 10;
 QueryCompletedEventArgs args = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
 ```
 
-### Why This Matters
+### Discovering supported members
 
-**Discoverability:**
-- If you know the SDK class (e.g., `Engine.AlarmManager`), you know what methods are available via the Web SDK
-- Check the [SDK Class Reference](https://developer.genetec.com) for method signatures and parameters
-- The Web SDK automatically handles parameter parsing and type conversion
+To discover what a `q=` route can access:
 
-**Consistency:**
-- All `q=` endpoints follow the same reflection-based pattern
-- Method names, parameter names, and return types match the SDK
-- Case-insensitive property/method name matching
-
-**SDK-First Design:**
-- The Web SDK is a thin HTTP wrapper over the Platform SDK
-- No Web SDK-specific abstractions or renamed methods
-- Direct access to SDK functionality
-
-**Limited Exposure:**
-- **NOT all SDK managers are exposed** - only `AlarmManager`, `ActionManager`, `IncidentManager`, and `ReportManager`
-- Other managers (like `LoginManager`, `TransactionManager`, `SecurityManager`, etc.) are not directly accessible via reflection endpoints
-- Entity operations provide the primary interface to the SDK - manager endpoints supplement specific workflows
-
-### Discovering Available Operations
-
-**For each endpoint type:**
-
-1. **Entity operations** - Refer to individual entity class documentation
-   - Example: `Genetec.Sdk.Entities.Cardholder` class
-
-2. **Alarm operations** - Refer to `Genetec.Sdk.Workflows.AlarmManager` class
-   - Example: `TriggerAlarm()`, `AcknowledgeAlarm()`, `ForceAlarm()`
-
-3. **Action operations** - Refer to `Genetec.Sdk.Workflows.ActionManager` class
-   - Example: `StartMacro()`, `StopMacro()`, `ExecuteActionPlan()`, `UnlockDoor()`
-
-4. **Incident operations** - Refer to `Genetec.Sdk.Workflows.IncidentManager` class
-   - Example: `CreateIncident()`, `GetIncident()`, `SendIncident()`
-
-5. **Report operations** - Refer to `Genetec.Sdk.Workflows.IReportManager` interface
-   - Example: `CreateReportQuery()`, report types and filter parameters
-
-**Access the SDK documentation:**
-- Navigate to [Genetec SDK Class Reference](https://developer.genetec.com)
-- Search for the class or interface name
-- Review available methods, parameters, and return types
+1. Identify the route target.
+2. Look up the corresponding public SDK type.
+3. Use the member names and signatures from that type when building the query.
 
 ---
 
-## Understanding the Genetec SDK Entity Model
+## Understanding the SDK entity model
 
-All Security Center entities (Cardholder, Door, Camera, Alarm, etc.) are represented as classes in the Genetec .NET SDK.
+Security Center entities such as cardholders, doors, cameras, alarms, schedules, and maps are represented as SDK classes.
 
-### Entity Hierarchy
+### Entity hierarchy
 
 All entities inherit from a common base `Entity` class:
 
@@ -183,60 +149,48 @@ flowchart TB
     Entity --> Schedule
     Entity --> Alarm
     Entity --> Area
-    Entity --> More[... 50+ entity types]
+    Entity --> More[... additional entity types]
 ```
 
-### Entity Components
+### Entity components
 
 Each entity type has:
 
-1. **Properties** - Data fields
-   - Example: `Cardholder.FirstName`, `Door.IsLocked`, `Camera.IsOnline`
+1. Properties, such as `Cardholder.FirstName`, `Door.IsLocked`, and `Camera.IsOnline`.
+2. Methods, such as `Cardholder.SetAccessPermissionLevel()` and `Door.DoorSideIn.AddCamera()`.
+3. Collections, such as `Cardholder.Credentials`, `Door.UnlockSchedules`, and `Cardholder.Groups`.
+4. Nested objects, such as `Cardholder.Status`, `Door.DoorForced`, and `Door.DoorHeld`.
 
-2. **Methods** - Operations
-   - Example: `Cardholder.SetAccessPermissionLevel()`, `Door.DoorSideIn.AddCamera()`
+### Discovering entity members
 
-3. **Collections** - Related entities
-   - Example: `Cardholder.Credentials`, `Door.UnlockSchedules`, `Schedule.AccessRules`
+To discover the members available for a specific entity:
 
-4. **Nested Objects** - Complex properties
-   - Example: `Cardholder.Status`, `Door.DoorForced`, `Door.DoorHeld`
-
-### Exploring the Entity Model
-
-**To discover all available properties, methods, and collections for each entity type:**
-
-**[Genetec SDK Class Reference](https://developer.genetec.com)**
-
-The Class Reference provides complete documentation for:
-- All entity types
-- Property names and types
-- Method signatures
-- Collection types
-- Nested object structures
+1. Call `GET /entity/{guid}` to confirm the entity type.
+2. Look up the matching SDK class in the SDK reference.
+3. Use those property and method names in `/entity?q=...`.
 
 ---
 
-## Dynamic Property and Method Access
+## Dynamic property and method access
 
-The Web SDK uses the entity model to **dynamically** resolve property and method names from your queries.
+The Web SDK resolves member names from the query string at runtime.
 
-### Property Access is Case-Insensitive
+### Property access
 
-Property and method names are matched **case-insensitively**:
+SDK property names are matched case-insensitively:
 
 ```http
-# All of these work (but use proper casing for clarity):
+# All of these read the same property
 GET /entity?q=entity={guid},Name
 GET /entity?q=entity={guid},name
 GET /entity?q=entity={guid},NAME
 ```
 
-**Best practice:** Use exact property casing as defined in the SDK Class Reference.
+Use the SDK's original casing in documentation and examples, even though the lookup is case-insensitive.
 
-### Custom Fields
+### Custom fields
 
-Custom fields are treated **exactly like regular properties** by the Web SDK. You don't need special syntax, just use the custom field name.
+Custom fields can be read and written through `/entity?q=...`, but they are not resolved the same way as SDK properties.
 
 ```http
 # Read custom fields
@@ -246,51 +200,36 @@ GET /entity?q=entity={cardholder-guid},FirstName,LastName,BuildingCode,Departmen
 POST /entity?q=entity={cardholder-guid},BuildingCode=B-101,Department=Engineering
 ```
 
-**Property Resolution Order:**
-
-When you reference a property name, the Web SDK resolves it in this order:
-
-1. **Custom fields** - Checked FIRST by matching name + entity type
-2. **SDK properties** - Checked if no custom field matches
-3. **Error** - If neither custom field nor SDK property found
+When the current object is an entity, the Web SDK checks for a matching custom field before it checks SDK properties.
 
 > [!IMPORTANT]
-> Custom fields take precedence over SDK properties. If a custom field name matches an SDK property name, the custom field wins.
+> If a custom field name matches an SDK property name on the same entity type, the custom field wins.
 
-**Example:**
+Example:
 ```http
 # If entity has custom field "Name" AND SDK property "Name"
 GET /entity?q=entity={guid},Name
 # Returns: Custom field value (not SDK property)
 ```
 
-**Best practice:** Avoid naming custom fields the same as SDK properties to prevent confusion.
+Other points to keep in mind:
 
-**How it works:**
-1. Check if a custom field with that name exists for the entity type
-2. If found, read/write the custom field value with automatic type conversion
-3. If not found, try to resolve as an SDK property
-4. If neither found, return error
+* Custom fields are matched by exact name and entity type.
+* SDK properties are checked only if no custom field matches.
+* The supported custom-field value types are `Text`, `Numeric`, `Boolean`, `DateTime`, `Decimal`, `Image`, `Entity`, and `Date`.
 
-**Custom field types supported:**
-- String
-- Integer
-- Boolean
-- DateTime
-- Decimal
-- Entity references (GUID)
-- Time
+Inside `q=`, the property token is limited by the query grammar to letters, digits, underscores, and dots.
 
-**Naming restrictions for `q=` syntax:**
-Custom field names can only contain: **letters, digits, underscores, and dots** (`\w` and `.`).
+In practice, avoid dots in custom-field names used through `q=`. Inside `q=`, the first dot starts nested-property navigation, so a dotted custom-field name is interpreted differently.
 
-- ✅ Valid: `BuildingCode`, `Employee_ID`, `Group.SubField`
-- ❌ Invalid: `Building Code` (space), `Cost-Center` (hyphen), `Field@Name` (@ symbol)
+* Valid: `BuildingCode`, `Employee_ID`
+* Avoid in `q=`: `Group.SubField`
+* Invalid: `Building Code`, `Cost-Center`, `Field@Name`
 
 > [!NOTE]
-> The dedicated `/customField/` API endpoints support any character via URL encoding, but the `q=` query syntax is limited by regex pattern matching.
+> The dedicated `/customField/...` routes are more permissive because the name is supplied as a route segment, not as a `q=` token.
 
-### Dot Notation for Nested Properties
+### Dot notation for nested properties
 
 Access nested object properties using dot notation:
 
@@ -298,15 +237,24 @@ Access nested object properties using dot notation:
 # Access nested Status object properties
 GET /entity?q=entity={cardholder-guid},Status.ActivationDate,Status.ExpirationDate
 
-# Access nested DoorForced properties
-GET /entity?q=entity={door-guid},DoorForced.Enabled,DoorForced.Duration
+# Access nested door-property objects
+GET /entity?q=entity={door-guid},DoorForced.IsActive,DoorHeld.IsActive
 ```
 
-**How it works:** The Web SDK navigates the object graph, accessing each property in sequence.
+The Web SDK resolves each segment in order. When you set a nested property, it can create a missing intermediate object if that type can be instantiated.
 
-### Method Invocation
+### Method invocation
 
-Any public method on an entity can be invoked:
+Method names are matched case-insensitively, and only public methods exposed on the current target object are considered.
+
+An entity method can be called when:
+
+* The method name resolves on the current target object.
+* The supplied values can be converted to the required parameter types.
+* The caller has permission to perform the operation.
+* The SDK accepts the operation at runtime.
+
+Examples:
 
 ```http
 # Cardholder.SetAccessPermissionLevel(int level)
@@ -316,89 +264,18 @@ POST /entity?q=entity={cardholder-guid},SetAccessPermissionLevel(5)
 POST /entity?q=entity={door-guid},DoorSideIn.AddCamera({camera-guid})
 ```
 
-**Method resolution:** The Web SDK automatically selects the best-matching method based on parameter count and types.
+### Method matching
 
-#### Method Resolution Priority
+When multiple overloads exist, choose a call shape that makes the intended overload unambiguous:
 
-When multiple method overloads exist with the same name, the Web SDK selects the best match using this priority order:
+* Method names are matched case-insensitively.
+* Arguments are bound positionally.
+* The supplied values must convert cleanly to the expected parameter types.
+* Optional trailing parameters with default values can be omitted.
 
-**1. Parameter Count Match**
-- Methods with parameter counts matching the query are tried first
-- Methods with more parameters are prioritized over methods with fewer parameters
-- Default parameters are automatically filled if not provided in the query
+If more than one overload could fit, simplify the call or test it directly against a live system.
 
-**Example:**
-```csharp
-// SDK has these overloads:
-public void UpdateSchedule(TimeSpan duration)
-public void UpdateSchedule(TimeSpan duration, bool enabled)
-public void UpdateSchedule(TimeSpan duration, bool enabled, string name)
-```
-
-```http
-# Query provides 2 parameters
-POST /entity?q=entity={guid},UpdateSchedule(01:00:00,true)
-# Resolves to: UpdateSchedule(TimeSpan duration, bool enabled)
-
-# Query provides 1 parameter (second has default value)
-POST /entity?q=entity={guid},UpdateSchedule(01:00:00)
-# Resolves to: UpdateSchedule(TimeSpan duration) if it exists
-# OR UpdateSchedule(TimeSpan duration, bool enabled = default) if first doesn't exist
-```
-
-**2. Type Specificity**
-- When parameter counts are equal, methods with specific parameter types are preferred over generic types
-- Non-string parameters (GUID, DateTime, int, enum, etc.) are considered more specific than string parameters
-- The Web SDK attempts type conversion and selects methods where conversion succeeds
-
-**Example:**
-```csharp
-// SDK has these overloads:
-public void AssignRole(Guid roleGuid)
-public void AssignRole(string roleName)
-```
-
-```http
-# Query provides a GUID
-POST /entity?q=entity={guid},AssignRole({12345678-1234-1234-1234-123456789abc})
-# Resolves to: AssignRole(Guid roleGuid) - more specific type match
-
-# Query provides a string
-POST /entity?q=entity={guid},AssignRole(Admin Role)
-# Resolves to: AssignRole(string roleName)
-```
-
-**3. Default Parameters**
-- Methods with optional parameters (default values) can be called with fewer arguments
-- Missing arguments are automatically filled with their default values
-- The Web SDK tries all possible parameter combinations from most parameters to fewest
-
-**Example:**
-```csharp
-// SDK method with defaults:
-public void Configure(bool enabled = true, int timeout = 30, string mode = "Auto")
-```
-
-```http
-# All parameters provided
-POST /entity?q=entity={guid},Configure(false,60,Manual)
-# Calls: Configure(enabled: false, timeout: 60, mode: "Manual")
-
-# Only first parameter provided
-POST /entity?q=entity={guid},Configure(false)
-# Calls: Configure(enabled: false, timeout: 30, mode: "Auto")
-
-# No parameters provided
-POST /entity?q=entity={guid},Configure()
-# Calls: Configure(enabled: true, timeout: 30, mode: "Auto")
-```
-
-**4. Case-Insensitive Matching**
-- Method names are matched case-insensitively
-- `SetAccessPermissionLevel`, `setaccesspermissionlevel`, and `SETACCESSPERMISSIONLEVEL` all resolve to the same method
-
-**Resolution Failure:**
-If no method matches the provided parameters, the Web SDK returns an error:
+If no method matches the supplied arguments, the Web SDK returns an error such as:
 
 ```json
 {
@@ -412,7 +289,7 @@ If no method matches the provided parameters, the Web SDK returns an error:
 }
 ```
 
-### Positional Parameters Only
+### Positional parameters
 
 Method and constructor arguments are bound **positionally**, not by name. Supply arguments in the same order as the SDK method signature.
 
@@ -424,308 +301,294 @@ POST /entity?q=entity={cardholder-guid},SetAccessPermissionLevel(5)
 > [!WARNING]
 > Named parameter syntax (for example, `SetAccessPermissionLevel(level=5)`) is **not supported**. The token `level=5` is treated as a literal argument value, not as a named parameter, so methods expecting non-string types usually fail.
 
-### Constructing method parameters
+### Constructing object arguments
 
 Some SDK methods accept parameters that are SDK class instances rather than simple values. Pass these using constructor syntax directly inside the method call parentheses:
 
 ```http
-POST /entity?q=entity=<map-guid>,Add(CameraMapObject(){LinkedEntity=<camera-guid>,Latitude=45.5,Longitude=103.8})
+POST /entity?q=entity={map-guid},Add(CameraMapObject(){LinkedEntity={camera-guid},Latitude=45.5,Longitude=103.8})
 ```
 
-The Web SDK resolves the class name, matches a public constructor, instantiates the object, and then applies the trailing property initializer before passing it to the method. Constructor arguments follow the same rules as method arguments: positional order and type coercion apply.
+The Web SDK can resolve a class name, choose a compatible public constructor, instantiate the object, and then apply a trailing property initializer before passing the object to the target member.
 
-For classes with parameterless constructors, property initialization is often the simplest way to populate the object after construction. See [Property Initialization Syntax](#property-initialization-syntax) for details.
+Constructor arguments follow the same positional rules as method arguments.
 
-The Web SDK parser understands `{...}` initializer syntax directly. When constructing raw URLs manually, percent-encode reserved query characters such as `{`, `}`, `,`, and `+`, or use an HTTP client that encodes them automatically.
-
-When a method parameter expects an SDK helper class such as `MapObject` or `PtzPriority`, pass an instance using constructor syntax. Raw scalar values work only when the SDK member itself expects that scalar type.
+Examples keep initializer braces and commas unencoded for readability, and `curl.exe` accepts that form. Replace placeholders such as `{camera-guid}` with real values. If your HTTP client rewrites reserved characters or you build raw URLs manually, URL-encode braces and commas inside initializer blocks.
 
 ### Parameter type limitations
 
-Not all SDK methods are callable through the Web SDK. The reflection layer can bind values only when the parameter type can be resolved from the request.
+Not all SDK methods are callable through the Web SDK. A method call can succeed only when every argument can be created from the query string.
 
-Common supported binding paths:
+Common binding paths include:
 
 | Binding path | Example |
 |------|---------|
 | Primitives (`int`, `bool`, `string`, `double`) | `SetAccessPermissionLevel(5)` |
-| `System.Guid` | `Remove(<map-object-id>)` |
+| `System.Guid` | `Remove({map-object-id})` |
 | `System.TimeSpan` | `ActivationMode=RelativeDeactivation(30.00:00:00)` |
 | Enums | `Add(TextBlockMapObject(){Text=Hello,TextAlignment=Left})` |
-| SDK classes with public constructors | `Add(CameraMapObject(){LinkedEntity=<camera-guid>,Latitude=45.5,Longitude=103.8})` |
-| `List<Guid>` as a single collection literal | `SetParkingZoneRules({<guid1>,<guid2>})` |
+| SDK classes with public constructors | `Add(CameraMapObject(){LinkedEntity={camera-guid},Latitude=45.5,Longitude=103.8})` |
+| `List<Guid>` as a single collection literal | `SetParkingZoneRules({guid-1,guid-2})` |
 
-Additional built-in converters also exist for types such as `Guid`, `DateTime`, `TimeSpan`, `IPAddress`, `Color`, and several collection types. Check the SDK surface you are calling to confirm the target member actually accepts that type.
+The Web SDK also has conversion paths for types such as `Guid`, `DateTime`, collections, constructor expressions, and custom-field filters.
+
+For collection-valued method parameters, pass the entire list as one argument. `SetParkingZoneRules({guid-1},{guid-2})` is a two-argument call, not a single `List<Guid>` argument.
 
 Important constraints:
 
 | Limitation | Reason |
 |------|--------|
-| Interface parameters without a concrete type | The reflection layer cannot instantiate an interface |
-| Abstract class parameters | The reflection layer cannot instantiate an abstract class |
-| Types without a public constructor or registered converter | The reflection layer has no way to create the value from the request |
+| Most interface parameters | Do not assume `q=` can create an implementation from a query string |
+| Abstract class parameters | `q=` cannot create an abstract type directly |
+| Types without a public constructor and without a simple scalar form | `q=` has no direct way to create the value from the query |
+
+The reliable parameter shapes are primitives, enums, `Guid`, `DateTime`, `TimeSpan`, entity references, collection literals, and SDK classes that you can construct directly in the query.
+
+If a method parameter is interface-typed, treat it as unsupported unless you already have a tested request shape for that exact method.
 
 Entity and entity-subclass parameters are resolved from GUIDs or `LogicalId(...)` expressions when the target SDK member expects an entity type.
 
 To determine whether a method is callable:
 
-1. Check the method signature in the SDK reference or source code
-2. Confirm that each parameter can be bound through a built-in converter, entity resolution, or constructor syntax
-3. If a parameter is an interface, an abstract class, or a type without a usable constructor or converter, the call is not supported
-4. Test the request against a live system to confirm. Permission checks, entity state, and business rules are applied after binding.
+1. Check the method signature in the SDK reference
+2. Confirm that each parameter can be supplied as a scalar, entity reference, constructor expression, collection literal, or custom-field filter
+3. Treat interface, abstract, or unsupported parameter types as not callable through `q=`
+4. Test the request against a live system, because permissions and SDK business rules are enforced after binding
 
 ---
 
-## Working with Collections
+## Working with collections
 
-Collections in the SDK (like `UnlockSchedules`, `Credentials`, `AccessRules`) implement standard .NET collection interfaces, enabling rich manipulation through the Web SDK.
+Collection updates are driven by the first control character that follows the collection name.
 
-### Collection Types
+### Collection operations
 
-Common collection types in the SDK:
-- `Collection<Guid>` - Collection of entity GUIDs
-- `ReadOnlyCollection<Guid>` - Read-only GUID collection
-- `CredentialCollection` - Specialized credential collection
-- `UnlockScheduleCollection` - Specialized schedule collection
+| Operation | Syntax | Notes |
+|-----------|--------|-------|
+| Add | `Collection@item` | Calls `Add(...)` on the collection |
+| Remove by value | `Collection-item` | Calls `Remove(...)` on the collection |
+| Remove by index | `Collection-[0]` | Calls `RemoveAt(...)` on the collection |
+| Clear | `Collection*` | Calls `Clear()` on the collection |
+| Read by index | `Collection[0]` | Calls the collection indexer |
 
-### Collection Operations
-
-The Web SDK supports these operations on collections:
-
-| Operation | Syntax | SDK Equivalent |
-|-----------|--------|----------------|
-| **Add** | `Collection@item` | `Collection.Add(item)` |
-| **Remove** | `Collection-item` | `Collection.Remove(item)` |
-| **Clear** | `Collection*` | `Collection.Clear()` |
-| **Index Access** | `Collection[0]` | `Collection[0]` |
-
-### Adding to Collections
+Multiple collection actions can be chained in one filter. For example, a mutable schedule collection can be cleared and repopulated in separate requests:
 
 ```http
-# Add single schedule to Door.UnlockSchedules
+# Add one item
 POST /entity?q=entity={door-guid},UnlockSchedules@{schedule-guid}
 
-# Add multiple schedules
-POST /entity?q=entity={door-guid},UnlockSchedules@{guid1}@{guid2}@{guid3}
-```
+# Add multiple items
+POST /entity?q=entity={door-guid},UnlockSchedules@{guid1}@{guid2}
 
-**SDK mapping:** Calls `UnlockSchedules.Add()` for each GUID.
-
-### Removing from Collections
-
-```http
-# Remove schedule from Door.UnlockSchedules
+# Remove by value
 POST /entity?q=entity={door-guid},UnlockSchedules-{schedule-guid}
 
-# Remove multiple schedules
-POST /entity?q=entity={door-guid},UnlockSchedules-{guid1}-{guid2}
-```
+# Remove by index
+POST /entity?q=entity={door-guid},UnlockSchedules-[0]
 
-**SDK mapping:** Calls `UnlockSchedules.Remove()` for each GUID.
-
-### Clearing Collections
-
-```http
-# Clear all schedules from Door.UnlockSchedules
+# Clear the collection
 POST /entity?q=entity={door-guid},UnlockSchedules*
 ```
 
-**SDK mapping:** Calls `UnlockSchedules.Clear()`.
+These operators are not universal. Each one depends on a specific collection capability:
 
-### Collection Index Access
+* `@item` requires an `Add(...)` method.
+* `-item` requires a `Remove(...)` method.
+* `-[0]` requires a `RemoveAt(int)` method.
+* `*` requires a `Clear()` method.
+* `[0]` requires an integer indexer.
 
-Access individual items by zero-based index:
+That produces the following support model:
+
+| Declared collection shape | `@item` | `-item` | `-[0]` | `*` | `[0]` | Notes |
+|---------------------------|---------|---------|--------|-----|-------|-------|
+| `EntityCollection` and its subclasses | Yes | Yes | Yes | Yes | Yes | Mutable indexed `Guid` collections. Representative members: `Door.UnlockSchedules`, `Cardholder.Credentials`, `Cardholder.Groups`. |
+| `IList<T>`, `List<T>`, `Collection<T>`, `ObservableCollection<T>` | Yes | Yes | Yes | Yes | Yes | Mutable indexed collections. Representative member: `Alarm.AttachedEntities : IList<Guid>`. |
+| `ICollection<T>` | Yes | Yes | No | Yes | No | Mutable but not numerically indexed. Common on query objects such as `ParkingZones`, `SourceIds`, and `CustomFields`. |
+| `ReadOnlyCollection<T>` | No | No | No | No | Yes | Read-only but indexed. Representative member: `Map.MapObjects : ReadOnlyCollection<MapObject>`. |
+| `IReadOnlyCollection<T>` | No | No | No | No | No | Read-only and not numerically indexed. Representative members: `Cardholder.Parents`, `CardholderGroup.Children`. |
+| `IEnumerable<T>` | No | No | No | No | No | Enumeration surface only. Representative members: `User.PrivateTasks`, `User.PublicTasks`. |
+| Other concrete collection classes | Depends | Depends | Depends | Depends | Depends | A concrete class does not get special treatment just because it is concrete. `BehaviorCollection`, for example, is not a general mutable indexed collection. |
+
+These rules assume the supplied value can be converted to the collection item type. GUID collections are usually straightforward. Object collections may require constructor syntax or dedicated entity methods instead of a raw scalar value.
+
+### Index access
+
+Index access is zero-based:
 
 ```http
-# Get first credential from Cardholder.Credentials
-GET /entity?q=entity={cardholder-guid},Credentials[0]
-
-# Get first credential's name
-GET /entity?q=entity={cardholder-guid},Credentials[0].Name
+GET /entity?q=entity={door-guid},UnlockSchedules[0]
+GET /entity?q=entity={map-guid},MapObjects[0]
 ```
 
-**SDK mapping:** Accesses collection indexer `Credentials[0]`, then navigates to properties.
+The return type depends on the collection type:
 
-### Read-Only Collections
+* `EntityCollection`-derived collections store `Guid` values. `CredentialCollection` and `UnlockScheduleCollection` both derive from `EntityCollection`, so `Credentials[0]` or `UnlockSchedules[0]` returns a `Guid`.
+* Object collections return the indexed object itself. For example, `Map.MapObjects` is a `ReadOnlyCollection<MapObject>`, so `MapObjects[0]` returns a map object.
+* Plain `ICollection<T>`, `IReadOnlyCollection<T>`, and `IEnumerable<T>` should not be treated as numerically indexable just because they contain multiple items.
 
-Some collections are read-only and provide specialized methods:
+If the indexed item is an object, you can keep navigating:
 
 ```http
-# Cardholder.AccessRules is read-only - cannot use @ operator
-# Instead, manage access rules through AccessRule entities
-
-# Door.Areas is read-only - managed by Area entities
-GET /entity?q=entity={door-guid},Areas
+GET /entity?q=entity={map-guid},MapObjects[0].Name
 ```
 
-**To identify read-only collections:** Check the SDK Class Reference for property types. Collections typed as `IReadOnlyCollection<T>` or `ReadOnlyCollection<T>` are read-only.
+### Get-only versus read/write collection properties
+
+For collection properties, the presence of a setter is not the main rule.
+
+What matters first is the collection object returned by the getter:
+
+* A get-only property can still support collection updates when it returns a mutable collection instance. That is why `UnlockSchedules`, `Credentials`, and `Groups` work with collection operators even though those properties do not have setters.
+* A get-only property remains read-only when the returned type is read-only. `MapObjects`, `Parents`, and `Children` stay read-only for that reason.
+* A settable property does not become indexable or fully mutable just because it has a setter. The collection shape still decides which operators are valid.
+
+### When the property is read-only but the entity still exposes methods
+
+Some entities expose a read-only collection property and separate methods for modifying the underlying relationship.
+
+`Map.MapObjects` is the clearest example:
+
+* `MapObjects[0]` and `MapObjects[0].Name` are valid reads.
+* To add or remove map objects, use the owning `Map` methods such as `Add(...)`, `Update(...)`, and `Remove(...)`, not collection operators on `MapObjects`.
+
+When a collection property is read-only, always check whether the entity exposes dedicated methods for the same concept.
 
 ---
 
-## Advanced Query Features
+## Advanced query features
 
-Beyond basic property access, the Web SDK supports advanced features that leverage the SDK's type system.
+Beyond basic property access, the Web SDK can also construct SDK objects inline.
 
-### Object Construction
+### Object construction
 
-Create SDK objects inline using constructor syntax:
+Use constructor syntax when the target property or method parameter expects an SDK class with a compatible public constructor:
 
 ```http
 # Create RelativeDeactivation object for Cardholder.ActivationMode
 POST /entity?q=entity={cardholder-guid},ActivationMode=RelativeDeactivation(30.00:00:00)
 ```
 
-**How it works:** The Web SDK instantiates the SDK class `RelativeDeactivation` with the provided constructor arguments.
+You can use a simple type name such as `RelativeDeactivation` or a fully qualified name such as `Genetec.Sdk.Entities.Activation.RelativeDeactivation`.
 
-**Namespace resolution:** You can use simple names (like `RelativeDeactivation`) or fully-qualified names (`Genetec.Sdk.Entities.Activation.RelativeDeactivation`).
+If the simple name does not resolve cleanly, use the fully qualified name.
 
-### Property Initialization Syntax
+### Property initialization syntax
 
-For objects requiring both constructor arguments and property initialization, use curly braces after the constructor:
+Use curly braces after the constructor when you need to set additional properties on the object you are creating.
 
-**Syntax:**
-```
+```text
 ClassName(constructorArg1,constructorArg2){PropertyName1=value1,PropertyName2=value2}
 ```
 
-**Example:**
 ```http
-# Create object via constructor, then set properties
-POST /entity?q=entity={guid},PropertyName=ClassName(arg1,arg2){PropertyName1=value1,PropertyName2=value2}
+POST /entity?q=entity={map-guid},Add(TextBlockMapObject(){Text=Lobby,TextAlignment=Left,Latitude=45.5,Longitude=103.8})
 ```
 
-**Execution order:**
+The same `{Property=value}` pattern works after a default constructor or a constructor with arguments.
+
+The Web SDK applies this pattern in this order:
+
 1. Constructor called: `new ClassName(arg1, arg2)`
 2. Properties set: `PropertyName1 = value1`, `PropertyName2 = value2`
-3. Object assigned to entity property
+3. Object passed to the target property or method
 
-> [!NOTE]
-> This pattern is rarely needed because most SDK objects use constructor-only syntax.
-
-### Nested Type Syntax
+### Nested type syntax
 
 SDK classes can contain nested type definitions. Access nested types using the `+` operator:
 
-**Syntax:**
-```
+```text
 OuterClassName+NestedClassName(arguments)
 ```
 
-**Pattern:**
-```
-PropertyName=OuterClass%2BNestedClass(arguments)
-PropertyName=Namespace.OuterClass%2BNestedClass(arguments)
+A real example is the `Mask` value on `VideoMotion`, which uses the nested type `MotionQuery.MotionMask`:
+
+```text
+Genetec.Sdk.Queries.Video.MotionQuery+MotionMask(2,2,true)
 ```
 
-**Fully-qualified nested types** work the same way. The Web SDK resolves the base type first, then the nested type.
+Fully qualified nested types work the same way. The Web SDK resolves the outer type first, then the nested type.
 
-**Why the `+` operator:**
-- In C#, nested types are referenced as `OuterClass.NestedClass`
-- In URLs, dots have special meaning in the query syntax (property navigation)
-- The `+` operator explicitly indicates a nested type reference
-
-When constructing raw URLs manually, encode `+` as `%2B`. Many HTTP clients treat an unencoded `+` in the query string as a space before the Web SDK parser sees it.
-
-**Combined with property initialization:**
-```
-PropertyName=OuterClass%2BNestedClass(arguments){PropertyName=value}
-```
+When constructing raw URLs manually, encode `+` as `%2B`. Many HTTP clients treat an unencoded `+` in the query string as a space before the Web SDK interprets it.
 
 ---
 
-## Type System and Conversions
+## Type system and conversions
 
-The Web SDK automatically converts between HTTP string values and SDK types using a prioritized resolution process.
+When the Web SDK parses a scalar value, it tries conversions in a defined order.
 
-### Type Resolution Order
+### Conversion order
 
-When converting a string value to a property type, the Web SDK attempts conversions in this specific order:
+For property values and method arguments, the Web SDK tries conversions in this order:
 
-1. **Predefined Type Converters** - Common SDK types (GUID, DateTime, TimeSpan, Image, collections, etc.)
-2. **Credential Format** - Special handling for credential data formats
-3. **Enum Values** - All SDK enum types (case-insensitive name matching)
-4. **Entity References** - Entity GUIDs and LogicalId resolution
-5. **Value Type Fallback** - Generic conversion for remaining value types (int, decimal, etc.)
+1. Built-in type converters
+2. Credential-format deserialization
+3. Enum parsing
+4. Entity or entity-subclass resolution
+5. Generic value-type conversion
 
-**Why this matters:**
-- The first matching conversion wins
-- More specific types are tried before generic fallbacks
-- Understanding the order helps debug conversion issues
+The built-in converter table includes types such as `DateTime`, `TimeSpan`, `Guid`, `Image`, `byte[]`, `Color`, `IPAddress`, `PhysicalAddress`, `TimeZoneInfo`, `XElement`, and several collection and dictionary shapes.
 
-**Example:**
-```http
-# String "5" converting to property of type CardholderState (enum)
-POST /entity?q=entity={guid},State=5
-```
-- Step 1: Not a predefined type (5 is not a GUID, DateTime, etc.) → Skip
-- Step 2: Not credential format → Skip
-- Step 3: Try enum conversion → Success! (5 maps to enum value)
-- Steps 4-5: Not reached
-
-### Supported Type Conversions
+### Common conversion rules
 
 | SDK Type | Query String Format | Example |
 |----------|-------------------|---------|
 | `string` | Plain text | `Name=John Doe` |
 | `int`, `uint`, `long` | Numeric | `AccessPermissionLevel=5` |
 | `bool` | true/false (case-insensitive) | `IsEnabled=true` |
-| `Guid` | GUID or LogicalId | `OwnerId={guid}` or `OwnerId=LogicalId(User,10)` |
-| `DateTime` | ISO 8601 or multiple formats | `ActivationDate=2025-01-15T00:00:00Z` |
+| `Guid` | GUID or `LogicalId(...)` | `OwnerId={guid}` or `OwnerId=LogicalId(Cardholder,42)` |
+| `DateTime` | Server culture, invariant culture, or supported exact formats | `ActivationDate=2025-01-15T00:00:00Z` |
 | `TimeSpan` | hh:mm:ss or days.hh:mm:ss | `Duration=01:30:00` or `Duration=2.00:00:00` |
-| `Enum` | Enum name or numeric value | `State=Active` or `State=5` |
-| `Image` | Base64 or multipart | `Picture=$ImageData` |
+| `Enum` | Enum name or numeric value | `DoorForced.BuzzerBehavior=SuppressReaderBuzzer` |
+| `Image` and `byte[]` | Base64 text | `Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...` |
 
-### Character Escaping in Values
+`DateTime` parsing has one important limit: time-only strings such as `06:43:22` are rejected to avoid ambiguous matches with `TimeSpan`.
 
-Certain characters have special meaning in the query syntax and must be backslash-escaped when used as literal values.
+### Character escaping in values
 
-**Characters requiring backslash escaping:**
+The most important rule is to escape only the characters that would otherwise change how the query is split.
 
-| Character | Purpose | When to Escape | Example |
-|-----------|---------|----------------|---------|
-| `,` (comma) | Parameter separator | Always in values | `Description=fun\,crazy\,cool` |
-| `@` (at sign) | Add to collection operator | When used as literal | `Email=user\@example.com` |
-| `-` (minus) | Remove from collection operator | When used as literal | `Name=John\-Paul` |
-| `*` (asterisk) | Clear collection operator | When used as literal | `Note=Price is 10\*2` |
-| `(` `)` (parentheses) | Method call delimiters | When used as literal | `Formula=\(a+b\)*c` |
+Use these rules:
+
+* Escape a comma with `\,` when it is part of one literal value and would otherwise split top-level filters or method arguments.
+* In a simple property assignment after `=`, characters such as `@` and parentheses usually do not need backslash escaping.
+* Do not over-escape commas that are already inside balanced parentheses or braces. Those commas are already treated as part of nested content.
+* URL-encode transport-sensitive characters such as spaces, `+`, braces, and non-ASCII text when you build raw URLs manually.
+
+> [!WARNING]
+> A leading `-` in a non-string property value is a known limitation. In some `q=` request shapes, the Web SDK does not treat it as a negative sign.
+>
+> For example, `Latitude=-45.5` can fail instead of setting a negative latitude. Do not assume `Property=-value` is safe for direct non-string property assignments unless you have tested that exact request shape on your target version.
 
 > [!NOTE]
 > **Escaping commas and URL decoding:** The HTTP layer URL-decodes query parameters before the Web SDK parses them. To include a literal comma in a value, encode a backslash before the comma: `Incident%5C%2C%20text` → server receives `Incident\, text` which stores `Incident, text`.
 
-**Important escaping rules:**
-
-1. **Backslash escaping works everywhere** - Including inside method call parentheses (e.g., `SetValue(Hello\,World)` passes `Hello,World` as the argument)
-2. **Commas must always be escaped** - Even inside collection braces or complex values
-3. **URL encoding for non-Latin characters** - Use percent-encoded Unicode (e.g., `%C2%B0` for degree symbol)
-4. **Base64 for binary data** - Images and byte arrays must be Base64-encoded
-
-**Examples:**
+Backslash escaping works inside method arguments as well as property values.
 
 ```http
 # Escape commas in descriptions
 POST /entity?q=entity={guid},Description=First\,Second\,Third
 
-# Escape @ in email addresses
-POST /entity?q=entity={guid},Emails@admin\@example.com@support\@example.com
+# In a simple property assignment, @ is part of the value
+POST /entity?q=entity={cardholder-guid},EmailAddress=john.doe@example.com
 
-# Escape parentheses in formulas
-POST /entity?q=entity={guid},Note=Calculate: \(x+y\)*z
+# Encode transport-sensitive characters such as spaces and +
+POST /entity?q=entity={guid},Description=Calculate:%20(x%2By)*z
 
-# URL encode special characters
-POST /entity?q=entity={guid},Temperature=25%C2%B0C
+# Collection syntax still uses @ structurally
+POST /entity?q=entity={door-guid},UnlockSchedules@{guid1}@{guid2}
 
 # Base64 for images
 POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 ```
 
-**Escaping context:**
-- **Backslash escaping** applies to query control characters (`,`, `@`, `-`, `*`, `(`, `)`) in both property values and method arguments
-- **URL encoding** is an HTTP transport concern handled before the Web SDK parser sees the string. Use it for non-ASCII characters and characters that are not allowed in URLs (such as `{`, `}`, and spaces)
-- **Binary data**: Always use Base64 encoding
+The important distinction is position: `@` is structural immediately after a collection name, but inside `Property=value` it is treated as part of the value.
+
+Use URL encoding for transport-level characters such as spaces, braces, `+`, or non-ASCII characters. Use Base64 for image and byte-array values.
 
 **See also:** [Character Escaping](web-sdk-entity-operations#character-escaping) in the Entity Operations guide for complete escaping rules and examples.
 
-### GUID Resolution
+### GUID resolution
 
 GUIDs can be specified in multiple formats:
 
@@ -740,445 +603,309 @@ entity={12345678-1234-1234-1234-123456789abc}
 entity=LogicalId(Cardholder,42)
 ```
 
-**LogicalId resolution:** The Web SDK queries the SDK to resolve `LogicalId(EntityType, ID)` to the corresponding entity GUID.
+The `LogicalId(...)` form is `LogicalId(EntityType, logicalId)`.
 
-### Enum Values
+### Enum values
 
-Enums are specified by name (case-insensitive):
+Enums can be specified by name or by numeric value:
 
 ```http
-# CardholderState enum
-POST /entity?q=entity={cardholder-guid},State=Active
+# DoorForcedBehavior enum
+POST /entity?q=entity={door-guid},DoorForced.BuzzerBehavior=SuppressReaderBuzzer
 
-# AccessPointSide enum
-POST /entity?q=entity={guid},Side=Alpha
+# TextAlignment enum inside an object initializer
+POST /entity?q=entity={map-guid},Add(TextBlockMapObject(){Text=Lobby,TextAlignment=Left,Latitude=45.5,Longitude=103.8})
 ```
 
-**Refer to SDK documentation** for valid enum values for each property.
+Prefer enum names in documentation and requests. Numeric values can parse, but named values are clearer and less error-prone, and undefined numeric values can still fail later in SDK business logic.
 
-### Image and Binary Data
+### Image and binary data
 
-For large binary data (images, files), use multipart form encoding:
+For `Image` and `byte[]` values, the Web SDK expects Base64 text.
+
+You can supply that Base64 text either directly in the query string or in a multipart body.
+
+The token name is arbitrary, but it must match the multipart part name exactly.
 
 ```http
-POST /entity?q=entity={cardholder-guid},Picture=$ImageData
+POST /entity?q=entity={cardholder-guid},Picture=$photo
 Content-Type: multipart/form-data; boundary=----WebKitFormBoundary
 
 ------WebKitFormBoundary
-Content-Disposition: form-data; name="ImageData"
+Content-Disposition: form-data; name="$photo"
+Content-Type: text/plain
 
-[binary image data]
+[base64 image text]
 ------WebKitFormBoundary--
 ```
 
-**Prefix with `$`:** Indicates the value is in the multipart body, not the query string.
-
-**SDK mapping:** The binary data is converted to the appropriate SDK type (e.g., `System.Drawing.Image` for `Cardholder.Picture`).
+The multipart part name must match the token from the query string, including the leading `$`.
 
 ---
 
-## Response Serialization Formats
+## Response serialization formats
 
-The Web SDK supports multiple serialization formats for responses. The format is controlled by the `Accept` HTTP header.
+The Web SDK recognizes four named `Accept` values and uses two serializer families.
 
-### Available Formats
+| Accept header | Strategy | Content type returned | Notes |
+|---------------|----------|-----------------------|-------|
+| `text/json` | Modern JSON | `text/json` | Uses the current JSON response format. |
+| `text/xml` | Modern XML | `text/xml` | Uses the current XML response format. |
+| `application/jsonrequest` | Legacy JSON | `application/jsonrequest` | Uses the legacy serializer and legacy field names. |
+| `application/xml` | Legacy XML | `application/xml` | Uses the legacy XML serializer. |
+| `*/*` or no recognized media type | Legacy XML fallback | `application/xml` | This is the fallback path when no recognized type is selected. |
 
-| Accept Header | Format | Performance | Recommendation |
-|--------------|--------|-------------|----------------|
-| `text/json` | JSON | **Fastest** | ✅ **Always use this** |
-| `application/jsonrequest` | JSON (legacy) | Slower | Legacy compatibility only |
-| `text/xml` | XML | Slower | When XML is required |
-| `application/xml` | XML (legacy) | Slower | Legacy compatibility only |
-| `*/*` or omitted | XML (default) | Slower | ❌ **Avoid** - use explicit format |
+### How format selection works
 
-### Format Selection Logic
+The Web SDK reads the `Accept` media types in order and uses the last recognized format in that sequence. If nothing matches, it falls back to the legacy XML format.
 
-The Web SDK determines the response format based on the `Accept` header:
+That means two things:
 
-1. **`text/json`** → Modern JSON serialization (fastest)
-2. **`application/jsonrequest`** → Legacy JSON serialization (Security Center 5.7 and earlier)
-3. **`text/xml`** → Modern XML serialization
-4. **`application/xml`** → Legacy XML serialization
-5. **`*/*` or missing** → Defaults to XML (slowest)
+* `Accept: text/json` is the clearest choice for new clients because it selects the modern JSON format directly.
+* If you send multiple recognized media types, a later recognized value in that enumeration can override an earlier one.
 
-### JSON vs XML Performance
+### Modern response envelope
 
-**JSON is significantly faster** than XML for several reasons:
-
-- **Serialization speed**: JSON serializer is optimized for performance
-- **Payload size**: JSON produces smaller response bodies
-- **Parsing efficiency**: JSON is faster to parse on the client side
-- **Network transfer**: Smaller payloads reduce bandwidth usage
-
-**Performance comparison** (typical entity read):
-- JSON (`text/json`): ~5-10ms serialization
-- XML (`text/xml`): ~15-30ms serialization
-- **Impact multiplies** with large responses (reports, batch operations)
-
-### Best Practice: Always Use JSON
-
-**Always include this header in your requests:**
-
-```http
-Accept: text/json
-```
-
-**Why this matters:**
-- 2-3x faster response serialization
-- Smaller response payload (30-50% reduction)
-- Better client-side parsing performance
-- Modern standard for REST APIs
-
-**Example requests:**
-
-```bash
-# Good - Explicit JSON format
-curl -X GET "https://server:4590/WebSdk/entity?q=entity={guid},Name,Description" \
-  -H "Authorization: Basic [credentials]" \
-  -H "Accept: text/json"
-
-# Bad - Defaults to XML (slower)
-curl -X GET "https://server:4590/WebSdk/entity?q=entity={guid},Name,Description" \
-  -H "Authorization: Basic [credentials]"
-```
-
-### JSON Response Structure
-
-All JSON responses follow this structure:
+Modern JSON and modern XML use the same response envelope. The JSON form looks like this:
 
 ```json
 {
   "Rsp": {
-    "Status": "Ok|Fail|TooManyResults",
-    "Result": { /* response data */ },
-    "Message": "Optional error message"
+    "Status": "Ok",
+    "Result": {
+      "Name": "Lobby Door"
+    }
   }
 }
 ```
 
-**Status values:**
-- `Ok` - Operation succeeded
-- `Fail` - Operation failed (see `Message` field)
-- `TooManyResults` - Query exceeded result limit (entity configuration queries support pagination; activity reports require query refinement)
+`Rsp` can contain these members:
 
-### XML Response Structure
+* `Status`
+* `Result`
+* `ObsoletedMembers`
 
-XML responses have equivalent structure:
+`Result` and `ObsoletedMembers` are omitted when they are `null`.
+
+Handled errors are also wrapped in `Rsp`. The error message is not a top-level `Rsp.Message` field. It is serialized inside `Rsp.Result`:
+
+```json
+{
+  "Rsp": {
+    "Status": "Fail",
+    "Result": {
+      "SdkErrorCode": "InvalidOperation",
+      "Message": "Must supply entity query."
+    }
+  }
+}
+```
+
+Modern XML is produced from the same `Rsp` payload and is wrapped in a `WebSdk` root node:
 
 ```xml
 <WebSdk>
   <Rsp>
     <Status>Ok</Status>
     <Result>
-      <!-- response data -->
+      <Name>Lobby Door</Name>
     </Result>
   </Rsp>
 </WebSdk>
 ```
 
-**When to use XML:**
-- Legacy integrations requiring XML
-- Systems that cannot parse JSON
-- Specific tooling that expects XML
+### Legacy response formats
 
-**In all other cases, use JSON.**
+The legacy serializers do not use the same wrapper shape as the modern ones.
 
----
+* Legacy JSON uses lowercase names such as `rsp`, `status`, and `result`.
+* Legacy XML uses an `rsp` root element with the status stored as an attribute, for example `<rsp status="Ok">...</rsp>`.
 
-## Transactional Behavior
+Use the legacy formats only when you need compatibility with an older client that already depends on that shape.
 
-Transactional behavior varies by endpoint. Understanding which operations are atomic is critical for data integrity.
+### Checking success and failure
 
-### Transaction Support by Endpoint
+For the routes covered in this article, handled failures usually return HTTP `200 OK` with `Rsp.Status = "Fail"`. Check `Rsp.Status` instead of relying on the HTTP status code alone.
 
-| Endpoint | Transactional | Behavior |
-|----------|---------------|----------|
-| `/entity` | ✅ **YES** | All operations in the request are atomic - all succeed or all fail |
-| `/alarm` | ❌ **NO** | Each alarm operation executes independently |
-| `/action` | ❌ **NO** | Each action executes independently |
-| `/report` | ❌ **NO** | Report queries are atomic by nature (single operation) |
-| `/incident` | ✅ **YES** | Each incident creation/update is atomic |
+`Rsp.Status` can be:
 
-### Entity Endpoint - Full Transaction Support
+* `Ok`
+* `Partial`
+* `Fail`
+* `TooManyResults`
 
-The `/entity` endpoint wraps all operations in a Platform SDK transaction.
+`Partial` and `TooManyResults` are produced by report queries.
 
-**Request lifecycle:**
+## Transactional behavior
 
-```mermaid
-flowchart TB
-    A[1. HTTP Request received] --> B[2. Transaction started]
-    B --> C[3. Parse query string]
-    C --> D[4. Execute all operations sequentially]
-    D --> E{All succeed?}
-    E -->|Yes| F[Commit transaction]
-    E -->|No| G[Rollback transaction]
-```
+Only the `/entity` route opens a Platform SDK transaction for the whole request.
 
-### Atomicity Guarantees (Entity Endpoint Only)
+| Endpoint | Request transaction | Behavior |
+|----------|---------------------|----------|
+| `/entity` | Yes | Treats the whole request as one transaction. If the request succeeds, the changes are committed. If it fails, the request is rolled back. |
+| `/alarm` | No | Splits `q=` into method calls and executes them sequentially on `AlarmManager`. |
+| `/action` | No | Splits `q=` into method calls and executes them sequentially on `ActionManager`. |
+| `/report/{report-type}` | No | Builds a report query, applies filters, launches it once, and serializes the result. |
+| `/incident` | No | Creates or loads incidents sequentially and submits each completed incident before continuing. |
 
-**Single entity, multiple updates:**
-```http
-POST /entity?q=entity={guid},Name=NewName,Description=NewDesc,IsEnabled=true
-```
-- All three property updates execute in one transaction
-- If `IsEnabled=true` fails, `Name` and `Description` are rolled back
-- **Result:** Entity is unchanged (no partial update)
+### What `/entity` guarantees
 
-**Multiple entities:**
-```http
-POST /entity?q=entity={guid1},Name=Name1,entity={guid2},Name=Name2,entity={guid3},Name=Name3
-```
-- All three entity updates in one transaction
-- If `entity={guid3}` operation fails, changes to `entity={guid1}` and `entity={guid2}` are rolled back
-- **Result:** None of the entities are modified
+Both `GET /entity?q=...` and `POST /entity?q=...` use the same transaction behavior. `GET` is still read-only and rejects write operations.
 
-**Entity creation with initialization:**
-```http
-POST /entity?q=entity=NewEntity(Cardholder),FirstName=John,LastName=Doe,BuildingCode=B-101
-```
-- Entity creation and all property sets in one transaction
-- If `BuildingCode` fails, entity creation is rolled back
-- **Result:** Entity is NOT created in the directory
-
-### Transaction Benefits (Entity Endpoint)
-
-1. **Data consistency** - No partial updates in the directory
-2. **Rollback safety** - Failed operations don't leave corrupt data
-3. **Referential integrity** - Entity relationships remain valid
-4. **No manual cleanup** - Automatic rollback on any error
-
-### Non-Transactional Endpoints
-
-**Alarm, Action, and Report endpoints do NOT use transactions:**
+A single `/entity` request is one transaction, even when it touches multiple `entity=` segments or creates a new entity and then initializes it.
 
 ```http
-# Each alarm operation is independent
-POST /alarm?q=TriggerAlarm({alarm1},{source}),TriggerAlarm({alarm2},{source})
+POST /entity?q=entity={guid},Name=NewName,Description=NewDesc
+POST /entity?q=entity={guid-1},Name=Name1,entity={guid-2},Name=Name2
+POST /entity?q=entity=NewEntity(Cardholder),FirstName=John,LastName=Doe
 ```
-- First `TriggerAlarm` executes
-- Second `TriggerAlarm` executes
-- If second fails, first alarm is already triggered (no rollback)
 
-```http
-# Each action is independent
-POST /action?q=UnlockDoor({door1}),UnlockDoor({door2}),UnlockDoor({door3})
-```
-- Doors unlock sequentially
-- If third fails, first two doors remain unlocked (no rollback)
+If any operation in that request fails, the request returns a failure response and rolls back the active transaction. When the failure comes from an inner SDK exception, the message is wrapped as `Transaction Failed: ...`.
 
-**Why no transactions?**
-- These operations interact with physical hardware and external systems
-- Rollback is not meaningful (can't "un-trigger" an alarm or "re-lock" a door that was unlocked)
-- Each operation is designed to be independent
+### What the other routes do not guarantee
 
-### Incident Endpoint - Per-Operation Atomicity
+The manager-style routes do not open a transaction around the request.
 
-```http
-POST /incident?q=entity=NewIncident,Title=Security Breach,Priority=1
-```
-- Each incident creation/update is atomic
-- Multiple incidents in one request are processed independently
-- If one incident fails, others may still succeed
+For `/alarm` and `/action`, earlier method calls are not undone if a later method call fails.
 
-### Error Handling
+For `/incident`, each completed incident is sent before the request moves on to the next one. If a later step fails, any incident that was already sent is not rolled back.
 
-**Entity endpoint (transactional):**
+For `/report/{report-type}`, the important status behavior is the response status, not transactionality. Report results can return `Ok`, `Partial`, or `TooManyResults`.
+
+### Failure responses
+
+A failed transactional `/entity` request is serialized like any other handled exception:
+
 ```json
 {
   "Rsp": {
     "Status": "Fail",
-    "Message": "Transaction Failed: Property 'BuildingCode' validation failed"
+    "Result": {
+      "Message": "Transaction Failed: ..."
+    }
   }
 }
 ```
-> [!IMPORTANT]
-> NO changes from the request are saved. The entire request is rolled back.
 
-**Non-transactional endpoints:**
-```json
-{
-  "Rsp": {
-    "Status": "Fail",
-    "Message": "Failed to trigger alarm {guid2}"
-  }
-}
-```
-> [!IMPORTANT]
-> Previous operations in the request may have already executed successfully.
+A failed `/alarm`, `/action`, or `/incident` request also returns `Rsp.Status = "Fail"`, but earlier side effects from the same request may already have happened.
 
-### Best Practices
+## Discovering entity capabilities
 
-**For critical multi-step operations:**
-- Use `/entity` endpoint when you need all-or-nothing behavior
-- Group related updates in a single `/entity` request
-- Verify results before proceeding to next step
+The safest way to discover what an entity supports is to start from the live entity, then match the names you see to the SDK surface.
 
-**For independent operations:**
-- Use `/alarm`, `/action` endpoints for hardware control
-- Handle partial failures gracefully
-- Don't rely on rollback behavior
+### Starting from the entity
 
-**For batch operations:**
-- Consider whether atomicity is required
-- If updates must succeed together, use `/entity`
-- If updates are independent, non-transactional endpoints may be acceptable
-
----
-
-## Discovering Entity Capabilities
-
-### How to Find Available Properties and Methods
-
-**Step 1:** Identify the entity type
-```http
-GET /entity/{guid}
-```
-Response includes `"EntityType": "Cardholder"`
-
-**Step 2:** Look up the entity in the SDK Class Reference
-- Navigate to **[Genetec SDK Class Reference](https://developer.genetec.com)**
-- Find the entity class (e.g., `Genetec.Sdk.Entities.Cardholder`)
-- Browse properties, methods, and collections
-
-**Step 3:** Use the property/method in your query
-```http
-GET /entity?q=entity={guid},PropertyName
-POST /entity?q=entity={guid},MethodName(args)
-```
-
-### Common Entity Patterns
-
-Most entities follow these patterns:
-
-**Status and State:**
-- Many entities have `Status`, `State`, or `IsOnline` properties
-- Example: `Cardholder.Status`, `Door.IsLocked`, `Camera.IsOnline`
-
-**Hierarchical Relationships:**
-- `Parents` - Parent entities (read-only collection)
-- `Children` - Child entities (read-only collection)
-- Example: `Cardholder.Parents` returns cardholder groups
-
-**Activation/Expiration:**
-- Entities with lifecycle management have activation properties
-- Example: `Cardholder.Status.ActivationDate`, `Credential.ExpirationDate`
-
-**Access Control:**
-- Entities in access control have permission-related properties
-- Example: `Door.AccessPermissionLevel`, `Cardholder.AccessRules`
-
-### Testing and Experimentation
-
-**Read-only operations are safe:**
-```http
-# Get all properties from an entity (safe exploration)
-GET /entity/{guid}
-
-# Test specific property access
-GET /entity?q=entity={guid},PropertyName
-```
-
-**Write operations require caution:**
-- Test updates on non-production systems first
-- Understand property constraints and validation rules
-- Check SDK documentation for read-only properties
-
----
-
-## Example Workflows
-
-### Workflow 1: Creating and Configuring a Cardholder
+Use these routes first:
 
 ```http
-# Step 1: Create cardholder
-POST /entity?q=entity=NewEntity(Cardholder),FirstName=John,LastName=Doe,EmailAddress=john.doe@example.com,Guid
+GET /entity/basic/{id}
+GET /entity/{id}
+GET /entity?q=entity={id},MemberName
+```
 
-# Response includes new GUID
-# Use the GUID for subsequent operations
+`/entity/{id}` gives you the full serialized entity. `/entity/basic/{id}` returns only the properties declared on the base `Entity` type, wrapped under an `Entity` object. A targeted `q=` read is useful once you already know the member name you want to test.
 
-# Step 2: Set access permission level
+### Matching names to the SDK
+
+Once you know the entity type, confirm the public member names in the SDK class reference or in `Reference\Genetec.Sdk.interfaces.txt`.
+
+Look there for:
+
+* The entity class name that matches `EntityType`
+* Public property names
+* Public method names
+* Parameter order and parameter types
+* Enum values
+* Nested object types
+
+For reports, `ReturnFields` is narrower than full `q=` parsing. Each requested field must be either a direct entity property name or a custom field name. Dot notation is not supported there.
+
+### Patterns worth watching for
+
+Some patterns come up often when you move between the SDK and `q=`:
+
+* Collection members derived from `EntityCollection` usually expose GUID values when you index them or enumerate them through `q=`.
+* Nested component objects such as `DoorForced`, `DoorHeld`, and entity-specific `Status` objects can be traversed with dot notation.
+* Manager routes such as `/alarm` and `/action` use public manager method names, not entity method names.
+
+### Safe exploration
+
+`GET /entity/{id}` and `GET /entity/basic/{id}` are the safest discovery calls because they do not depend on guessing a method signature.
+
+`GET /entity?q=entity={id},MemberName` is the next step when you want to confirm how a specific member behaves in a `q=` request.
+
+## Example request patterns
+
+These patterns use valid public members from the SDK surface. They still depend on your privileges, your entity configuration, and the objects that exist in your directory.
+
+### Creating and configuring a cardholder
+
+Use one `/entity` transaction for creation and simple property initialization:
+
+```http
+POST /entity?q=entity=NewEntity(Cardholder),FirstName=John,LastName=Doe,EmailAddress=john.doe@example.com
+```
+
+Then call the cardholder method that sets the access permission level:
+
+```http
 POST /entity?q=entity={cardholder-guid},SetAccessPermissionLevel(5)
-
-# Step 3: Add to cardholder groups (via collection)
-POST /entity?q=entity={cardholder-guid},Groups@{group-guid-1}@{group-guid-2}
-
-# Step 4: Upload photo (multipart)
-POST /entity?q=entity={cardholder-guid},Picture=$PhotoData
-Content-Type: multipart/form-data
-[multipart body with photo]
 ```
 
-### Workflow 2: Configuring Door Unlock Schedules
+Then add the cardholder to one or more groups through the `Groups` collection:
 
 ```http
-# Step 1: Clear existing unlock schedules
+POST /entity?q=entity={cardholder-guid},Groups@{group-guid-1}@{group-guid-2}
+```
+
+To upload a picture, target the `Picture` property with a multipart token:
+
+```http
+POST /entity?q=entity={cardholder-guid},Picture=$photo
+```
+
+The multipart body must contain a part named `$photo`, and the part value must be the Base64 text of the image.
+
+### Updating door unlock schedules
+
+Clear the collection:
+
+```http
 POST /entity?q=entity={door-guid},UnlockSchedules*
+```
 
-# Step 2: Add new schedules
-POST /entity?q=entity={door-guid},UnlockSchedules@{schedule-1}@{schedule-2}
+Add schedule GUIDs:
 
-# Step 3: Verify configuration
+```http
+POST /entity?q=entity={door-guid},UnlockSchedules@{schedule-guid-1}@{schedule-guid-2}
+```
+
+Verify the collection and a few direct properties:
+
+```http
 GET /entity?q=entity={door-guid},UnlockSchedules,IsLocked,DoorType
+```
 
-# Step 4: Check first schedule details
+Read a single indexed value:
+
+```http
 GET /entity?q=entity={door-guid},UnlockSchedules[0]
 ```
 
-### Workflow 3: Batch Operations Across Multiple Entities
+For `UnlockSchedules`, the indexed value is a schedule GUID, not a fully hydrated `Schedule` entity.
+
+### Batching multiple entities in one request
+
+You can switch targets by repeating `entity=` inside one `/entity` request. On `/entity`, those operations still share the same transaction.
 
 ```http
-# Update multiple doors in single request
-POST /entity?q=entity={door-1},AccessPermissionLevel=3,entity={door-2},AccessPermissionLevel=3,entity={door-3},AccessPermissionLevel=3
-
-# Read status from multiple cameras
-GET /entity?q=entity={cam-1},IsOnline,RecordingState,entity={cam-2},IsOnline,RecordingState,entity={cam-3},IsOnline,RecordingState
+POST /entity?q=entity={door-guid-1},AccessPermissionLevel=3,entity={door-guid-2},AccessPermissionLevel=3,entity={door-guid-3},AccessPermissionLevel=3
+GET /entity?q=entity={camera-guid-1},IsOnline,RecordingState,entity={camera-guid-2},IsOnline,RecordingState,entity={camera-guid-3},IsOnline,RecordingState
 ```
-
----
 
 ## See also
 
-- **[Web SDK Getting Started](web-sdk-getting-started)** - Initial setup and authentication
-- **[Web SDK Entity Operations](web-sdk-entity-operations)** - Complete query syntax reference
-- **[Web SDK Entity Reference](web-sdk-reference)** - Entity-specific documentation
-- **[Web SDK Performance Guide](web-sdk-performance-guide)** - Optimization strategies
-- **[Genetec SDK Class Reference](https://developer.genetec.com)** - Complete SDK entity documentation
-- **[Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN)** - Ready-to-use example requests
-
----
-
-## Summary
-
-The Web SDK provides HTTP/REST access to select parts of the Genetec SDK entity model and manager classes. Understanding the SDK structure (entities, managers, properties, methods, collections, and types) unlocks the full power of the Web SDK.
-
-**Key Takeaways:**
-
-1. **Reflection-based endpoints** (`q=` parameter):
-   - `/entity?q=...` → Entity properties/methods
-   - `/alarm?q=...` → `Engine.AlarmManager`
-   - `/action?q=...` → `Engine.ActionManager`
-   - `/report/{type}?q=...` → `Engine.ReportManager`
-   - `/incident?q=...` → `Engine.IncidentManager` (with custom logic)
-
-2. **Direct implementation endpoints** (no reflection):
-   - `/customField/*`, `/events/*`, `/tasks/*`, `/entity/{guid}`, etc.
-   - Fixed REST patterns with predefined behavior
-
-3. **Limited SDK exposure**:
-   - Only specific managers are exposed (`AlarmManager`, `ActionManager`, `IncidentManager`, `ReportManager`)
-   - Other SDK managers are not directly accessible
-   - Entity operations provide the primary SDK interface
-
-4. **Serialization matters**:
-   - Always use `Accept: text/json` for best performance (2-3x faster than XML)
-   - JSON produces smaller payloads and faster parsing
-   - Default (`*/*`) uses XML (slowest option)
-
-5. **Type conversions are automatic** - The Web SDK handles string-to-type conversion
-
-6. **Transactions on entity endpoint** - The `/entity` endpoint is transactional (all operations succeed or all fail); other endpoints are not
-
-7. **SDK Class Reference is your guide** - Use [developer.genetec.com](https://developer.genetec.com) to discover capabilities
-
-By understanding that the Web SDK is a **selective** reflection-based HTTP interface to the Platform SDK, you can leverage your SDK knowledge to build powerful integrations with Security Center.
+* [Web SDK Getting Started](web-sdk-getting-started)
+* [Web SDK Entity Operations](web-sdk-entity-operations)
+* [Web SDK Reference](web-sdk-reference)
+* [Web SDK Reports](web-sdk-reports)

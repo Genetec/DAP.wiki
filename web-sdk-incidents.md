@@ -696,6 +696,9 @@ PUT /incident?q=Title=Incident 1,Notes=First incident,Category=Security,NewIncid
 3. Properties after a `NewIncident` apply to that new incident
 4. Final incident is created when request completes
 
+> [!IMPORTANT]
+> Batch incident creation is not all-or-nothing. Each incident is created before the request moves on to the next `NewIncident` block. If a later block fails, incidents that were already created remain created. If you need to track partial success, request `Guid` for each incident in the batch.
+
 **Response (without Guid requested):**
 ```json
 {

@@ -294,6 +294,9 @@ The `/alarm` endpoint provides operations for triggering, acknowledging, investi
 GET /alarm?q=MethodName(arg1,arg2,...)
 ```
 
+> [!IMPORTANT]
+> If you include more than one `/alarm` method call in the same request, the calls run in order and are not rolled back as a group. If a later call fails, earlier successful alarm operations remain applied.
+
 ### Triggering Alarms
 
 Create new alarm instances. All `TriggerAlarm()` variants return an alarm instance ID for follow-up operations.

@@ -303,6 +303,9 @@ POST /entity?q=entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,Las
 -   You can combine creation, updates, and field projections for multiple entities, including different entity types in a single `POST` request
 -   It is valid to create one entity, update another, and retrieve fields from others, all in the same request
 
+> [!IMPORTANT]
+> One `/entity?q=...` request is all-or-nothing. If any operation in the request fails, the whole request fails and the earlier changes from that same request are rolled back. This also applies when the request switches targets with multiple `entity=` segments or creates a new entity and then initializes it.
+
 **Performance tip:** For best practices on batch operations and optimizing multi-entity requests, see the [Performance Guide](web-sdk-performance-guide).
 
 ## Examples
@@ -550,4 +553,3 @@ The following endpoints provide **read-only** convenience access:
 - [Custom Fields](web-sdk-custom-fields) - Working with custom entity properties
 - [Performance Guide](web-sdk-performance-guide) - Optimization tips for entity operations
 - [Under the Hood](web-sdk-under-the-hood) - Technical architecture and reflection-based endpoints
-

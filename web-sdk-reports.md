@@ -51,6 +51,9 @@ Understanding the distinction between reports and entity searches is critical:
 
 **See:** **[Web SDK Entity Reference](web-sdk-reference)** for complete entity search documentation.
 
+> [!NOTE]
+> Some report endpoints support `ReturnFields` to include entity data in the result. In `ReturnFields`, use direct entity property names or custom field names only. Nested paths such as `Status.State` are not supported there.
+
 ---
 
 ## Report Endpoint Structure
