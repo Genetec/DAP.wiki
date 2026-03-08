@@ -549,8 +549,7 @@ Use these rules:
 >
 > For example, `Latitude=-45.5` can fail instead of setting a negative latitude. Do not assume `Property=-value` is safe for direct non-string property assignments unless you have tested that exact request shape on your target version.
 
-> [!NOTE]
-> **Escaping commas and URL decoding:** The HTTP layer URL-decodes query parameters before the Web SDK parses them. To include a literal comma in a value, encode a backslash before the comma: `Incident%5C%2C%20text` → server receives `Incident\, text` which stores `Incident, text`.
+The HTTP layer URL-decodes query parameters before the Web SDK parses them. To include a literal comma in a value, encode a backslash before the comma: `Incident%5C%2C%20text` -> server receives `Incident\\, text` which stores `Incident, text`.
 
 Backslash escaping works inside method arguments as well as property values.
 
