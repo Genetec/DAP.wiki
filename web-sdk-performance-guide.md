@@ -2,9 +2,9 @@
 
 This guide provides strategies for optimizing your Web SDK integration. Following these recommendations will improve response times, reduce server load, and create a more efficient application.
 
-## Response Format Optimization
+## Response format optimization
 
-### Use JSON Format
+### Use JSON format
 
 **Always use `text/json` for optimal performance.**
 
@@ -27,9 +27,9 @@ Accept: text/json
 
 **Performance gain:** JSON responses are typically 30-40% smaller and parse faster than XML.
 
-## Field Projection
+## Field projection
 
-### Request Only What You Need
+### Request only what you need
 
 **Problem:** Retrieving all entity properties wastes bandwidth and processing time.
 
@@ -64,22 +64,22 @@ GET /entity?q=entity={cardholder-guid},FirstName,LastName,EmailAddress,MobilePho
 
 **Performance gain:** Reduces response size by 70-90% in typical scenarios.
 
-### When to Use Full Entity Retrieval
+### When to use full entity retrieval
 
 Use `/entity/{guid}` only when:
 - You need all properties
 - Exploring entity structure during development
 - Creating complete backups
 
-## Batch Operations
+## Batch operations
 
-### Read Multiple Entities in One Request
+### Read multiple entities in one request
 
 **Problem:** Making separate requests for each entity causes network overhead.
 
 **Solution:** Batch multiple entity queries into a single request.
 
-### Reading Multiple Entities
+### Reading multiple entities
 
 **Inefficient (3 separate requests):**
 ```http
@@ -118,7 +118,7 @@ GET /entity?q=entity={cardholder1},FirstName,LastName,entity={cardholder2},First
 
 **Performance gain:** Reduces network round-trips by 66% (1 request vs 3).
 
-### Batch Different Entity Types
+### Batch different entity types
 
 You can query different entity types in the same request:
 
@@ -147,7 +147,7 @@ GET /entity?q=entity={cardholder},FirstName,LastName,EmailAddress,entity={creden
 }
 ```
 
-### Updating Multiple Entities
+### Updating multiple entities
 
 **Efficient batch update:**
 ```http
@@ -163,11 +163,11 @@ POST /entity?q=entity={cardholder1},EmailAddress=new1@example.com,entity={cardho
 
 **Limitation:** Query string length limits.
 
-## Session Management
+## Session management
 
 Understanding and optimizing session management is critical for Web SDK performance. For detailed session architecture and authentication, see the [Getting Started Guide](web-sdk-getting-started#session-management).
 
-### How Sessions Work
+### How sessions work
 
 When you make your first authenticated request, the Web SDK creates a session that:
 - Establishes a connection to Security Center
@@ -175,7 +175,7 @@ When you make your first authenticated request, the Web SDK creates a session th
 - Stores session-specific settings (like `/creationpartition`)
 - Tracks event subscriptions
 
-### Session Lifecycle
+### Session lifecycle
 
 | Event | Behavior | Impact |
 |-------|----------|--------|
@@ -185,7 +185,7 @@ When you make your first authenticated request, the Web SDK creates a session th
 | Any API call | Resets 5-minute timer | Keeps session alive |
 | Event subscription active | Auto keep-alive every 1 minute | Session never expires |
 
-### Session Timeout Impact
+### Session timeout impact
 
 **Scenario:** Session expires between requests
 
@@ -197,9 +197,9 @@ When you make your first authenticated request, the Web SDK creates a session th
 
 **Solution:** Keep sessions alive.
 
-### Keep-Alive Strategies
+### Keep-alive strategies
 
-#### Strategy 1: Periodic Ping (Simple Applications)
+#### Strategy 1: Periodic ping (simple applications)
 
 Send a lightweight request every 4 minutes to keep the session alive:
 
@@ -217,7 +217,7 @@ Accept: text/json
 - Background thread/timer required
 - Small network overhead every 4 minutes
 
-#### Strategy 2: Event Subscription (Real-Time Applications)
+#### Strategy 2: Event subscription (real-time applications)
 
 Subscribe to events to enable automatic keep-alive (every 1 minute):
 
@@ -233,7 +233,7 @@ GET /events/subscribe?q=event({entity-type},{event-type})
 
 **Best for:** Applications that need real-time updates or run continuously.
 
-#### Strategy 3: On-Demand (Short-Lived Applications)
+#### Strategy 3: On-demand (short-lived applications)
 
 For scripts or short-lived applications, accept session recreation overhead:
 
@@ -244,7 +244,7 @@ For scripts or short-lived applications, accept session recreation overhead:
 
 **Cost:** ~200-500ms initial connection time per execution.
 
-### Session Isolation
+### Session isolation
 
 **Recommendation:** Use one Security Center user account per application.
 
@@ -261,7 +261,7 @@ Application B → user_app_b@example.com → Session B → Cache B
 Application C → user_app_c@example.com → Session C → Cache C
 ```
 
-### Session-Specific Settings
+### Session-specific settings
 
 **Critical:** Some settings are session-scoped and lost when sessions expire:
 
@@ -274,11 +274,11 @@ Application C → user_app_c@example.com → Session C → Cache C
 - Re-subscribe to events if session was recreated
 - Implement session detection in your application
 
-## Cache Strategies
+## Cache strategies
 
 The Web SDK maintains an in-memory entity cache per session. Understanding and leveraging this cache is crucial for performance.
 
-### How the Cache Works
+### How the cache works
 
 **First request for an entity:**
 1. Web SDK receives request
@@ -296,7 +296,7 @@ The Web SDK maintains an in-memory entity cache per session. Understanding and l
 
 **Performance gain:** 10-40x faster for cached entities.
 
-### Cache Warming with DownloadAllRelatedData
+### Cache warming with DownloadAllRelatedData
 
 For operations that will access many entities, pre-load the cache:
 
@@ -321,7 +321,7 @@ GET /entity?q=entity={cardholder1},FirstName,LastName,entity={cardholder2},First
 
 **Performance gain:** Steps 2+ are 10-40x faster.
 
-### When to Use DownloadAllRelatedData
+### When to use DownloadAllRelatedData
 
 **Use when:**
 - Bulk operations on many entities
@@ -335,7 +335,7 @@ GET /entity?q=entity={cardholder1},FirstName,LastName,entity={cardholder2},First
 - Memory constrained environments
 - Session likely to expire before using cached data
 
-### Cache Scope
+### Cache scope
 
 **What's cached per session:**
 - Entity data loaded via `/entity` queries
@@ -346,7 +346,7 @@ GET /entity?q=entity={cardholder1},FirstName,LastName,entity={cardholder2},First
 - Report results (`/report` endpoints)
 - Event stream data
 
-### Basic Entity Properties
+### Basic entity properties
 
 If you only need basic entity information, **don't use** `DownloadAllRelatedData=true`:
 
@@ -366,11 +366,11 @@ GET /report/CardholderConfiguration?q=Page=1,PageSize=100
 # Returns GUIDs only, no full entity data loaded
 ```
 
-## Pagination Best Practices
+## Pagination best practices
 
 Use pagination for queries that return large result sets.
 
-### Pagination Parameters
+### Pagination parameters
 
 ```http
 GET /report/{reportType}?q=Page={page},PageSize={pageSize}
@@ -379,7 +379,7 @@ GET /report/{reportType}?q=Page={page},PageSize={pageSize}
 - `Page` - Page number (starts at 1)
 - `PageSize` - Results per page
 
-### Pagination Detection
+### Pagination detection
 
 The Web SDK uses a **PageSize + 1** pattern to indicate more results:
 
@@ -407,7 +407,7 @@ The Web SDK uses a **PageSize + 1** pattern to indicate more results:
 }
 ```
 
-### Optimal Page Size
+### Optimal page size
 
 **Recommended page sizes:**
 - Small entities (basic properties): 1000-5000
@@ -420,7 +420,7 @@ The Web SDK uses a **PageSize + 1** pattern to indicate more results:
 - Processing time requirements
 - Cache warming needs
 
-### Pagination with Cache Warming
+### Pagination with cache warming
 
 Combine pagination with `DownloadAllRelatedData` for optimal bulk processing:
 
@@ -441,9 +441,9 @@ GET /report/CardholderConfiguration?q=Page=1,PageSize=1000,DownloadAllRelatedDat
 - `/report/UserGroupReport`
 - `/report/AccessRuleConfiguration`
 
-## Connection Pooling
+## Connection pooling
 
-### HTTP Connection Management
+### HTTP connection management
 
 **Problem:** Creating new HTTP connections for each request adds overhead.
 
@@ -457,9 +457,9 @@ GET /report/CardholderConfiguration?q=Page=1,PageSize=1000,DownloadAllRelatedDat
 
 **Performance gain:** Reduces request overhead by 20-50ms per request.
 
-## Query Optimization
+## Query optimization
 
-### Use Specific Filters
+### Use specific filters
 
 **Inefficient (retrieves all, filters client-side):**
 ```http
@@ -474,7 +474,7 @@ GET /report/CardholderConfiguration?q=FirstName=John,FirstNameSearchMode=Contain
 
 **Performance gain:** Reduces data transfer by 99% (100 vs 10000 results).
 
-### Combine Filters
+### Combine filters
 
 Filters use AND logic - combine them for precise queries:
 
@@ -483,47 +483,6 @@ GET /report/CardholderConfiguration?q=FirstName=John,FirstNameSearchMode=Contain
 ```
 
 **Result:** Only active cardholders with "John" in first name.
-
-## Summary: Performance Optimization Checklist
-
-Apply these optimizations for maximum performance:
-
-### Essential (Apply Always)
-- [ ] Use `Accept: text/json` header
-- [ ] Use field projection (specify only needed properties)
-- [ ] Implement session keep-alive strategy
-- [ ] Use batch operations for multiple entities
-
-### High-Impact (Apply When Applicable)
-- [ ] Use pagination for large result sets
-- [ ] Use `DownloadAllRelatedData` for bulk operations
-- [ ] One user account per application
-- [ ] Use event subscriptions for real-time applications
-
-### Optimization by Use Case
-
-**Bulk data export:**
-1. Use `DownloadAllRelatedData=true`
-2. Use large page sizes (1000-5000)
-3. Implement session keep-alive
-4. Use batch entity queries after cache warming
-
-**Real-time monitoring:**
-1. Subscribe to events (automatic keep-alive)
-2. Use field projection for entity queries
-3. Cache entity data in your application
-
-**Short-lived scripts:**
-1. Accept session creation overhead
-2. Use batch operations
-3. Use field projection
-4. Use pagination for large queries
-
-**Long-running applications:**
-1. Implement periodic keep-alive (4 minutes)
-2. Use event subscriptions for real-time monitoring (provides automatic keep-alive)
-3. Cache frequently accessed entity data in your application
-4. Monitor session expiration and implement re-authentication
 
 ## See also
 

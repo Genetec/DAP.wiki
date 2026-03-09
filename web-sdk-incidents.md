@@ -1,4 +1,4 @@
-﻿# The /incident Endpoint
+﻿# The /incident endpoint
 
 The `/incident` endpoint provides programmatic control over Security Center incidents. Incidents are records used to document and track events, investigations, and operational activities within your security environment.
 
@@ -22,7 +22,7 @@ The incident endpoint provides operations for creating, reading, and updating in
 - Updating incidents requires the `ModifyIncidents` privilege
 - Category management uses the SystemConfiguration entity, not the `/incident` endpoint
 
-## HTTP Methods
+## HTTP methods
 
 | HTTP Method | Purpose | When to Use |
 |------------|---------|-------------|
@@ -32,9 +32,9 @@ The incident endpoint provides operations for creating, reading, and updating in
 > [!NOTE]
 > DELETE and POST methods are not supported on the `/incident` endpoint.
 
-## Creating Incidents
+## Creating incidents
 
-### Basic Incident Creation
+### Basic incident creation
 
 Create a new incident and retrieve its GUID:
 
@@ -57,7 +57,7 @@ PUT /incident?q=Title=Security Breach,Notes=Unauthorized access detected,Guid
 > [!IMPORTANT]
 > Always request the `Guid` field to get the newly created incident's identifier.
 
-### Setting Incident Properties During Creation
+### Setting incident properties during creation
 
 **All writable incident properties:**
 ```http
@@ -78,7 +78,7 @@ PUT /incident?q=Title=Perimeter Breach,Notes=Motion detected in restricted area,
 - `AlarmInstance` (int) - Linked alarm instance ID
 - `Location` (GeoCoordinate) - Geographic location
 
-### Creating Incident with Category
+### Creating incident with category
 
 > [!IMPORTANT]
 > Categories must exist in the system before assignment.
@@ -102,7 +102,7 @@ PUT /incident?q=Title=Door Forced Open,Notes=Maintenance required,Category=Secur
 
 **Solution:** Add the category first using SystemConfiguration entity (see [Incident Category Management](#incident-category-management)).
 
-### Creating Incident from Alarm
+### Creating incident from alarm
 
 Link incident to a triggered alarm:
 
@@ -115,7 +115,7 @@ PUT /incident?q=Title=Alarm Investigation,AlarmInstance=42,Source={alarm-guid},R
 - `Source` - Alarm entity GUID
 - `References` - Related entities
 
-### Creating Incident from Event
+### Creating incident from event
 
 Associate incident with a specific event type:
 
@@ -131,9 +131,9 @@ PUT /incident?q=Title=Access Denied Event,Event=10,Source={door-guid},EventEntit
 > [!NOTE]
 > `Event` accepts valid EventType enum names and numeric values. See [Events and Alarms Guide](web-sdk-events-and-alarms#event-reference-table) for common EventType values.
 
-## Reading Incidents
+## Reading incidents
 
-### Read Specific Fields
+### Read specific fields
 
 Retrieve specific incident properties:
 
@@ -159,7 +159,7 @@ Use `GetIncident({guid})` as the existing-incident selector. `incident({guid})` 
 }
 ```
 
-### Get Complete Incident Data
+### Get complete incident data
 
 Retrieve all properties of an incident:
 
@@ -197,7 +197,7 @@ GET /incident/{incident-guid}
 }
 ```
 
-### Read Multiple Incidents
+### Read multiple incidents
 
 Query multiple incidents in one request:
 
@@ -228,7 +228,7 @@ GET /incident?q=GetIncident({guid1}),Title,Category,GetIncident({guid2}),Title,C
 }
 ```
 
-### Read Incident Metadata
+### Read incident metadata
 
 Retrieve creation and modification metadata:
 
@@ -251,9 +251,9 @@ GET /incident?q=GetIncident({incident-guid}),CreatedBy,CreationTime,LastModified
 }
 ```
 
-## Incident Properties Reference
+## Incident properties reference
 
-### Complete Property List
+### Complete property list
 
 | Property | Type | Read/Write | Default Value | Description |
 |----------|------|------------|---------------|-------------|
@@ -275,7 +275,7 @@ GET /incident?q=GetIncident({incident-guid}),CreatedBy,CreationTime,LastModified
 | **LastModifiedBy** | GUID | Read-only | Authenticated user | User who last modified |
 | **LastModificationTime** | DateTime | Read-only | Current time | Last modification timestamp |
 
-### Read-Only vs Writable Properties
+### Read-only vs writable properties
 
 **Read-only properties** (automatically managed):
 - `Guid` - Assigned at creation
@@ -290,7 +290,7 @@ GET /incident?q=GetIncident({incident-guid}),CreatedBy,CreationTime,LastModified
 > [!IMPORTANT]
 > Updating existing incidents requires the `ModifyIncidents` privilege.
 
-## Updating Incidents
+## Updating incidents
 
 Update properties on an existing incident using `GetIncident({guid})` with PUT:
 
@@ -313,9 +313,9 @@ Update multiple properties at once:
 PUT /incident?q=GetIncident({incident-guid}),Notes=Case reassigned,Category=Security
 ```
 
-## Linking Incidents to Alarms and Events
+## Linking incidents to alarms and events
 
-### Linking to Alarm Instance
+### Linking to alarm instance
 
 When an alarm triggers and you want to create a follow-up incident:
 
@@ -341,7 +341,7 @@ GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid})
 PUT /incident?q=Title=Alarm Follow-up,AlarmInstance=42,Source={alarm-guid},References@{alarm-guid}@{source-guid},Guid
 ```
 
-### Linking to Event
+### Linking to event
 
 Associate incident with specific event occurrence:
 
@@ -367,7 +367,7 @@ PUT /incident?q=Title=Access Violation,Event=11,Source={door-guid},EventEntities
 
 See [Events and Alarms Guide](web-sdk-events-and-alarms#event-reference-table) for complete list.
 
-### Complete Alarm-to-Incident Workflow
+### Complete alarm-to-incident workflow
 
 **Automated workflow example:**
 
@@ -384,11 +384,11 @@ PUT /incident?q=Title=Door Breach Investigation,Notes=Forced door entry detected
 GET /alarm?q=ForceAcknowledgeAlarm(42,{alarm-guid})
 ```
 
-## Geographic Location Support
+## Geographic location support
 
 Incidents support geographic coordinates for mapping incident locations.
 
-### Setting Location During Creation
+### Setting location during creation
 
 ```http
 PUT /incident?q=Title=Outdoor Incident,Notes=Perimeter breach,References@{camera-guid},Location=GeoCoordinate(45.5017,-73.5673),Guid
@@ -403,7 +403,7 @@ GeoCoordinate(latitude,longitude)
 - `latitude` - Decimal degrees (e.g., 45.5017 for Montreal)
 - `longitude` - Decimal degrees (e.g., -73.5673 for Montreal)
 
-### Reading Location
+### Reading location
 
 ```http
 GET /incident?q=GetIncident({incident-guid}),Location
@@ -426,7 +426,7 @@ GET /incident?q=GetIncident({incident-guid}),Location
 }
 ```
 
-### Use Cases for Location
+### Use cases for location
 
 **Mobile incidents:**
 - Patroller incidents with GPS coordinates
@@ -438,15 +438,15 @@ GET /incident?q=GetIncident({incident-guid}),Location
 - Geographic clustering analysis
 - Proximity-based incident correlation
 
-## Incident Attachments
+## Incident attachments
 
 The endpoint exposes read methods for incident attached data and tile recording metadata.
 
-### Attached Data
+### Attached data
 
 Retrieve custom key-value data attached to incidents, organized by "attachment kind".
 
-#### Get Attached Data
+#### Get attached data
 
 ```http
 PUT /incident?q=GetIncident({incident-guid}),GetAttachedData(investigation)
@@ -471,11 +471,11 @@ This call must use `PUT`. `GET /incident?q=...GetAttachedData(...)` is rejected 
 }
 ```
 
-### Attached Recordings
+### Attached recordings
 
 Retrieve tile recordings linked to incidents.
 
-#### Get Tile Recording
+#### Get tile recording
 
 ```http
 PUT /incident?q=GetIncident({incident-guid}),GetTileRecording()
@@ -497,13 +497,13 @@ This call must use `PUT`. `GET /incident?q=...GetTileRecording()` is rejected be
 
 `SetAttachedData(...)` and `SetAttachedRecordingData(...)` are not callable through the `/incident` query string parser.
 
-## Incident Category Management
+## Incident category management
 
 Incident categories must exist in the system before they can be assigned to incidents. Category management is performed through the **SystemConfiguration entity** (see [Well-Known Entity GUIDs](web-sdk-reference#well-known-entity-guids)), not the `/incident` endpoint.
 
 **SystemConfiguration GUID:** `00000000-0000-0000-0000-000000000007`
 
-### Get All Categories
+### Get all categories
 
 ```http
 GET /entity?q=entity=00000000-0000-0000-0000-000000000007,GetIncidentCategories()
@@ -526,7 +526,7 @@ GET /entity?q=entity=00000000-0000-0000-0000-000000000007,GetIncidentCategories(
 }
 ```
 
-### Add New Category
+### Add new category
 
 ```http
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(Emergency Response)
@@ -553,7 +553,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(E
 - `true` - Category added successfully
 - `false` - Category already exists
 
-### Edit Category
+### Edit category
 
 Rename an existing category:
 
@@ -589,7 +589,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,EditIncidentCategory(
 > [!IMPORTANT]
 > Renaming a category updates all incidents using that category to the new name.
 
-### Remove Category
+### Remove category
 
 ```http
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,RemoveIncidentCategory(Maintenance)
@@ -616,7 +616,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,RemoveIncidentCategor
 - Incidents with removed category will retain the category value
 - Removed category will not appear in category dropdown/autocomplete
 
-### Category Validation on Incident Creation
+### Category validation on incident creation
 
 When creating an incident with a category:
 
@@ -653,36 +653,9 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(N
 PUT /incident?q=Title=Test,Category=NonExistent,Guid
 ```
 
-### Category Management Best Practices
+## Batch operations
 
-**Establish categories early:**
-- Define standard categories during system setup
-- Use consistent naming conventions
-- Avoid special characters in category names
-
-**Common category schemes:**
-
-**By type:**
-- Security, Safety, Operational, Maintenance, Administrative
-
-**By severity:**
-- Critical, High, Medium, Low, Informational
-
-**By department:**
-- Physical Security, IT Security, Facilities, HR, Operations
-
-**By workflow:**
-- New, Investigating, Pending Review, Resolved, Closed
-
-**Category naming:**
-- Use clear, descriptive names
-- Avoid abbreviations unless widely understood
-- Be consistent with capitalization
-- Keep names concise (under 30 characters)
-
-## Batch Operations
-
-### Batch Incident Creation
+### Batch incident creation
 
 Create multiple incidents in a single request using the `NewIncident` keyword:
 
@@ -730,7 +703,7 @@ PUT /incident?q=Title=Incident 1,Category=Security,Guid,NewIncident,Title=Incide
 }
 ```
 
-### Batch Read Operations
+### Batch read operations
 
 Query multiple incidents with different fields:
 
@@ -762,7 +735,7 @@ GET /incident?q=GetIncident({guid1}),Title,Category,CreationTime,GetIncident({gu
 }
 ```
 
-### Batch Category Operations
+### Batch category operations
 
 **Add multiple categories:**
 ```http
@@ -781,9 +754,9 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
 }
 ```
 
-## Error Handling
+## Error handling
 
-### Successful Operation
+### Successful operation
 
 ```json
 {
@@ -796,7 +769,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
 }
 ```
 
-### Failed Operation
+### Failed operation
 
 ```json
 {
@@ -810,7 +783,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
 }
 ```
 
-### Common Errors
+### Common errors
 
 **Invalid category:**
 ```json
@@ -944,7 +917,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
 
 ## Permissions
 
-### Required Privileges
+### Required privileges
 
 **Create incidents:**
 - Privilege: `CreateIncidents`
@@ -962,7 +935,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
 - Privilege: `ModifyIncidents` (required for category operations on SystemConfiguration entity)
 - Operations: `AddIncidentCategory`, `EditIncidentCategory`, `RemoveIncidentCategory`
 
-### Checking User Privileges
+### Checking user privileges
 
 Configure privileges in **Config Tool**:
 1. Navigate to User configuration
@@ -971,7 +944,7 @@ Configure privileges in **Config Tool**:
 4. Find "Incidents" section
 5. Enable required privileges
 
-## Complete Examples Reference
+## Complete examples reference
 
 For complete incident operation examples and integration patterns, see the [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN).
 

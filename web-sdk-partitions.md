@@ -1,4 +1,4 @@
-# Working with Partitions
+# Working with partitions
 
 ## Overview
 
@@ -25,7 +25,7 @@ Partitions break a system into smaller, independent sections. This reduces what 
 - New entities are created in default partition(s) unless otherwise specified
 - Partitions can be nested in a hierarchy for inheritance
 
-## Understanding Default Partitions
+## Understanding default partitions
 
 When you log in to the Web SDK, your session has default creation partitions. These determine where new entities are created unless you explicitly specify otherwise.
 
@@ -58,7 +58,7 @@ Since there is **no way for clients to detect session expiration**, use one of t
    - Ensures partition is always set, even after expiration
    - Adds overhead to every creation workflow
 
-## Setting Default Creation Partitions
+## Setting default creation partitions
 
 Use the `/creationpartition` endpoint to set where new entities will be created.
 
@@ -105,9 +105,9 @@ POST /creationpartition/201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,a8a69df6-2ba5-4434-
 HTTP status is 200; rely on `Rsp.Status` and `SdkErrorCode` to detect the failure.
 
 
-## Querying Partitions
+## Querying partitions
 
-### List All Partitions
+### List all partitions
 
 ```http
 GET /report/EntityConfiguration?q=EntityTypes@Partition,Page=1,PageSize=100
@@ -132,7 +132,7 @@ GET /report/EntityConfiguration?q=EntityTypes@Partition,Page=1,PageSize=100
 - Use pagination for large systems
 - The GUID `00000000-0000-0000-0000-00000000000b` is the default root partition
 
-### Get Partition Properties
+### Get partition properties
 
 ```http
 GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,Name,Description,Members
@@ -161,7 +161,7 @@ GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,Name,Description,Membe
 - `Members` - Array of entity GUIDs that belong to this partition
 - `UserAccesses` - Array of user/user group GUIDs that have access to this partition
 
-### Get Partition Members
+### Get partition members
 
 ```http
 GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,Members
@@ -188,9 +188,9 @@ GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,Members
 - Includes all entity types (doors, cameras, cardholders, etc.)
 - Can return child partitions as well
 
-## Entity Partition Membership
+## Entity partition membership
 
-### Get Which Partitions an Entity Belongs To
+### Get which partitions an entity belongs to
 
 ```http
 POST /entity?q=entity=12345678-1234-1234-1234-123456789abc,GetPartitions()
@@ -216,7 +216,7 @@ POST /entity?q=entity=12345678-1234-1234-1234-123456789abc,GetPartitions()
 - Returns array of partition GUIDs
 - Entities always belong to at least one partition
 
-### Add Entity to Partition
+### Add entity to partition
 
 ```http
 POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,AddMember(12345678-1234-1234-1234-123456789abc)
@@ -237,7 +237,7 @@ POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,AddMember(12345678-12
 - Both GUIDs and LogicalIDs are supported
 - Requires write access to both the partition and the entity
 
-### Remove Entity from Partition
+### Remove entity from partition
 
 ```http
 POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,RemoveMember(12345678-1234-1234-1234-123456789abc)
@@ -257,9 +257,9 @@ POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,RemoveMember(12345678
 - Entity must belong to at least one other partition, or the operation will fail
 - Requires write access to the partition
 
-## Creating Partitions
+## Creating partitions
 
-### Create a New Partition
+### Create a new partition
 
 ```http
 POST /entity?q=entity=NewEntity(Partition),Name=Building B,Description=Entities for Building B,Guid
@@ -283,9 +283,9 @@ POST /entity?q=entity=NewEntity(Partition),Name=Building B,Description=Entities 
 - Include `Guid` in the projection to get the new partition's GUID
 - Newly created partitions start with no members
 
-## User Access Control
+## User access control
 
-### Get Users with Access to Partition
+### Get users with access to partition
 
 ```http
 GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UserAccesses
@@ -311,7 +311,7 @@ GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UserAccesses
 - Includes access inherited from parent partitions in the hierarchy
 - Users with partition access can see all entities in that partition
 
-### Add User Access to Partition
+### Add user access to partition
 
 ```http
 POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,AddUserAccess(11111111-1111-1111-1111-111111111111)
@@ -332,7 +332,7 @@ POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,AddUserAccess(1111111
 - Grants the user access to see all entities in the partition
 - Requires write access to both partition and user
 
-### Remove User Access from Partition
+### Remove user access from partition
 
 ```http
 POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,RemoveUserAccess(11111111-1111-1111-1111-111111111111)
@@ -352,9 +352,9 @@ POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,RemoveUserAccess(1111
 - Does not affect access inherited from parent partitions
 - Requires write access to the partition
 
-## Complete Workflow Examples
+## Complete workflow examples
 
-### Multi-Tenant Entity Creation
+### Multi-tenant entity creation
 
 **Scenario:** Creating a cardholder in a specific tenant's partition
 
@@ -382,7 +382,7 @@ response = requests.post(
 print(f"Cardholder belongs to partitions: {response.json()['Rsp']['Result']['GetPartitions']}")
 ```
 
-### Moving Entity Between Partitions
+### Moving entity between partitions
 
 **Scenario:** Transfer a camera from Building A to Building B partition
 
@@ -407,7 +407,7 @@ response = requests.post(f"{base_url}/entity?q=entity={camera_guid},GetPartition
 print(f"Camera now in partitions: {response.json()['Rsp']['Result']['GetPartitions']}")
 ```
 
-### Granting User Access to Multiple Partitions
+### Granting user access to multiple partitions
 
 **Scenario:** Give a security manager access to all building partitions
 
@@ -432,9 +432,9 @@ for partition_guid in partitions:
     print(f"Added user to partition {partition_guid}: {response.json()['Rsp']['Status']}")
 ```
 
-## Common Patterns
+## Common patterns
 
-### Audit Partition Membership
+### Audit partition membership
 
 List all entities in a partition with their types:
 
@@ -463,7 +463,7 @@ for member_guid in members:
     print(f"{result['EntityType']}: {result['Name']} ({member_guid})")
 ```
 
-### Bulk Entity Assignment
+### Bulk entity assignment
 
 Add multiple entities to a partition in a single request:
 
@@ -471,11 +471,11 @@ Add multiple entities to a partition in a single request:
 POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,AddMember(guid1),entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,AddMember(guid2),entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,AddMember(guid3)
 ```
 
-## System Partitions
+## System partitions
 
 Security Center automatically creates two special partitions (see [Well-Known Entity GUIDs](web-sdk-reference#well-known-entity-guids) for complete list):
 
-### Root Partition
+### Root partition
 
 **GUID:** `00000000-0000-0000-0000-00000000000b`
 
@@ -487,7 +487,7 @@ The root partition contains everything by default, and all users can see it unle
 - All users typically have access to the root partition
 - Acts as the top-level partition in the hierarchy
 
-### System Partition
+### System partition
 
 The system partition contains essential system entities and cannot be modified.
 
@@ -496,9 +496,9 @@ The system partition contains essential system entities and cannot be modified.
 - Cannot be modified or deleted
 - Managed automatically by the system
 
-## Error Handling
+## Error handling
 
-### Common Errors
+### Common errors
 
 **Entity not found:**
 ```json

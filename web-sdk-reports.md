@@ -1,12 +1,12 @@
-﻿# The /report Endpoint
+# The /report endpoint
 
 The Security Center Web SDK provides reporting capabilities for querying historical activity data, events, and analytics. Reports allow you to retrieve audit trails, activity logs, and time-based data with filtering and time range support.
 
-## Reports vs Entity Searches
+## Reports vs entity searches
 
 Understanding the distinction between reports and entity searches is critical:
 
-### Activity Reports (This Guide)
+### Activity reports (this guide)
 
 **Purpose:** Query historical events, activities, and time-based data
 
@@ -30,7 +30,7 @@ Understanding the distinction between reports and entity searches is critical:
 - `UnusedCredentials`
 - And many more...
 
-### Entity Configuration Searches (See Entity Reference)
+### Entity configuration searches (see entity reference)
 
 **Purpose:** Find entities for CRUD operations
 
@@ -56,9 +56,9 @@ Understanding the distinction between reports and entity searches is critical:
 
 ---
 
-## Report Endpoint Structure
+## Report endpoint structure
 
-### Basic Format
+### Basic format
 
 ```http
 GET /report/{reportType}?q={filters}
@@ -68,7 +68,7 @@ GET /report/{reportType}?q={filters}
 - `{reportType}` - The type of activity report (e.g., `CardholderActivity`, `DoorActivity`)
 - `{filters}` - Comma-separated filter expressions
 
-### Filter Syntax
+### Filter syntax
 
 > [!IMPORTANT]
 > All activity reports require at least one filter.
@@ -84,7 +84,7 @@ Activity reports use specialized filters for time ranges and event filtering:
 | `MaximumResultCount=N` | Limit results | `MaximumResultCount=1000` |
 | `SortOrder=value` | Sort direction | `SortOrder=Descending` |
 
-### Example Request
+### Example request
 
 ```http
 GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),Events@AccessGranted,MaximumResultCount=100
@@ -122,9 +122,9 @@ GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},TimeRange.SetTime
 
 ---
 
-## Time Range Filtering
+## Time range filtering
 
-### SetTimeRange Overloads
+### SetTimeRange overloads
 
 **1. SetTimeRange(DateTime start, DateTime end)**
 
@@ -158,7 +158,7 @@ Query a time range in the past relative to current time. Subtracts the TimeSpan 
 TimeRange.SetTimeRange(7.00:00:00)
 ```
 
-### Time Range Examples
+### Time range examples
 
 **Last 24 hours (using two timestamps):**
 ```http
@@ -185,7 +185,7 @@ TimeRange.SetTimeRange(7.00:00:00)
 TimeRange.SetTimeRange(2025-01-01T00:00:00Z)
 ```
 
-### Time Zone Considerations
+### Time zone considerations
 
 **UTC timestamps (recommended):**
 ```http
@@ -201,11 +201,11 @@ TimeRange.SetTimeRange(2025-01-10T09:00:00-05:00,2025-01-10T17:00:00-05:00)
 
 ---
 
-## Available Activity Reports
+## Available activity reports
 
 Reports are organized by functional similarity. Reports in the same group share common filters and response structures.
 
-### Access Control Activity Reports
+### Access control activity reports
 
 **Shared Characteristics:** All reports in this group share the same base filters and 13-column response format. They query activity events with time ranges and event filtering.
 
@@ -221,7 +221,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 | `VisitorActivity` | Visitor check-in/check-out activities | `Visitor` |
 | `TimeAttendanceActivity` | Calculate time spent in areas by cardholders | `Areas`, `Cardholders` |
 
-### Video Event Reports
+### Video event reports
 
 **Shared Characteristics:** All reports share video event structure with 10-column response format including camera, timestamp, and event details.
 
@@ -234,7 +234,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 | `CameraEvent` | Query camera state change events | Camera state transition events |
 | `BlockingVideoEvent` | Query video blocking events | Privacy blocking events |
 
-### Video Sequence & File Reports
+### Video sequence and file reports
 
 **Shared Characteristics:** Video-related queries with camera and time range filtering.
 
@@ -246,7 +246,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 | `Thumbnail` | Query video thumbnails | Thumbnail image retrieval |
 | `CameraIntegrity` | Query camera integrity check events | Integrity verification results |
 
-### Archive Management Reports
+### Archive management reports
 
 | Report Type | Purpose | Key Features |
 |-------------|---------|--------------|
@@ -256,7 +256,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 | `TransferHistoryDetailsReport` | Query detailed transfer attempt information | Detailed transfer metadata |
 | `ArchiverEvent` | Query archiver role events | Archiver event tracking |
 
-### Health & System Monitoring Reports
+### Health and system monitoring reports
 
 | Report Type | Purpose | Key Features |
 |-------------|---------|--------------|
@@ -264,7 +264,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 | `HealthStatistics` | Query health statistics and availability metrics | MTTR, MTBF, uptime metrics |
 | `HardwareInventoryReport` | Query hardware inventory for units and devices | Hardware configuration details |
 
-### Audit & Compliance Reports
+### Audit and compliance reports
 
 | Report Type | Purpose | Key Features |
 |-------------|---------|--------------|
@@ -274,7 +274,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 | `UnusedCardholders` | List cardholders with no activity in time period | Compliance reporting |
 
 
-### License Plate Recognition (LPR) Reports
+### License plate recognition (LPR) reports
 
 | Report Type | Purpose | Key Features |
 |-------------|---------|--------------|
@@ -294,7 +294,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 | `LpmImage` | Query full-size LPR images | All image types and thumbnails |
 
 
-### Intrusion Management Reports
+### Intrusion management reports
 
 **Shared Characteristics:** Both reports share the same 11-column response format with intrusion-specific filters for areas and units.
 
@@ -302,25 +302,25 @@ Reports are organized by functional similarity. Reports in the same group share 
 |-------------|---------|--------------------------|
 | `IntrusionAreaActivity` | Intrusion area events (armed, disarmed, violations) | `IntrusionAreas` |
 | `IntrusionUnitActivity` | Intrusion unit status events (AC fail, battery, tamper) | `IntrusionUnits` |
-### Alarm Management Reports
+### Alarm management reports
 
 | Report Type | Purpose | Key Features |
 |-------------|---------|--------------|
 | `AlarmActivity` | Query alarm activity and acknowledgments | 17 columns, multiple related tables |
 
-### Incident Management Reports
+### Incident management reports
 
 | Report Type | Purpose | Key Features |
 |-------------|---------|--------------|
 | `Incident` | Query incident records | 15 columns including templates, references, attachments |
 
-### Visitor Management Reports
+### Visitor management reports
 
 | Report Type | Purpose | Key Features |
 |-------------|---------|--------------|
 | `Visitor` | Query visitor entity records | 18 columns including check-in/check-out status |
 
-### Advanced Access Control Reports
+### Advanced access control reports
 
 | Report Type | Purpose | Key Features |
 |-------------|---------|--------------|
@@ -328,7 +328,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 | `ExecuteSavedTask` | Execute saved task report configurations | Dynamic schema, pre-configured queries, privilege-based execution |
 | `Custom` | Execute custom queries with flexible event filtering | Custom events, entity expansion, extensible properties |
 
-### Other Reports
+### Other reports
 
 | Report Type | Purpose | Category |
 |-------------|---------|----------|
@@ -337,16 +337,16 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 ---
 
-## Report-Specific Filters
+## Report-specific filters
 
 This section documents filters and response formats for all report types. Reports are grouped by similarity to avoid repetition.
 
-### Filter Requirements for Activity Reports
+### Filter requirements for activity reports
 
 > [!WARNING]
 > All activity reports require **at least one filter**. The **entity collection filter requirement varies by report type**:
 
-#### Reports Where Entity Collection Filter is OPTIONAL
+#### Reports where entity collection filter is optional
 
 These reports work with various filter combinations (entity filter not required):
 - **CardholderActivity** - `Cardholders@{guid}` is **OPTIONAL**
@@ -358,7 +358,7 @@ Valid query examples (at least one filter required):
 - ✅ `Events@{event-type},TimeRange.SetTimeRange(...)`
 - ✅ `Cardholders@{guid},TimeRange.SetTimeRange(...)`
 
-#### Reports Where Entity Collection Filter is MANDATORY
+#### Reports where entity collection filter is mandatory
 
 These reports **REQUIRE** the entity collection filter (other filters alone will return empty results):
 - **DoorActivity** - REQUIRES `Doors@{guid}`
@@ -374,7 +374,7 @@ These reports **REQUIRE** the entity collection filter (other filters alone will
 - **Video Reports** - Usually require `Cameras@{guid}` or appropriate entity filters (FileDeletionEvent can run without a Cameras filter)
 - **Asset Reports** - REQUIRE appropriate entity filters
 
-#### General Rule
+#### General rule
 
 **At least one filter is REQUIRED** for all reports to work.
 
@@ -387,15 +387,15 @@ These reports **REQUIRE** the entity collection filter (other filters alone will
 
 ---
 
-## Access Control Activity Reports
+## Access control activity reports
 
 Most Access Control activity reports share the same base structure, filters, and response format. They differ only in the entity collection being queried.
 
-### Common Characteristics
+### Common characteristics
 
 All reports in this group share the same filters and return the same 13-column response format.
 
-#### Shared Filters (All Access Control Reports)
+#### Shared filters (all access control reports)
 
 | Filter | Type | Required | Description | Example |
 |--------|------|----------|-------------|---------|
@@ -433,7 +433,7 @@ GET /report/CardholderActivity?q=Cardholders@{guid},TimeRange.SetTimeRange(2025-
 GET /report/DoorActivity?q=Doors@{door-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
 
-#### Shared Response Format (All Access Control Reports)
+#### Shared response format (all access control reports)
 
 The response includes the following columns:
 
@@ -453,7 +453,7 @@ The response includes the following columns:
 | AccessPointGroupGuid | Guid | The unique identifier of the access point group (Door, Area, etc.) involved in the event. |
 | CustomEventMessage | string | The message stored in the custom event description. |
 
-### Access Control Report Types
+### Access control report types
 
 | Report Type | Entity Collection Filter | Description | Special Notes |
 |-------------|-------------------------|-------------|---------------|
@@ -466,7 +466,7 @@ The response includes the following columns:
 | `IntrusionAreaActivity` | `IntrusionAreas` | Query intrusion area events | Track intrusion detection events. |
 | `IntrusionUnitActivity` | `IntrusionUnits` | Query intrusion unit events | Track intrusion unit status and events. |
 
-### Example Requests
+### Example requests
 
 The following examples demonstrate common query patterns. Replace `{EntityCollection}` with the appropriate filter name from the table above (e.g., `Cardholders`, `Doors`, `Areas`).
 
@@ -507,7 +507,7 @@ GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},Events@Cardholder
 
 ---
 
-## ZoneActivity Report
+## ZoneActivity report
 
 **Purpose:** Query zone activity events including zone violations, arming/disarming, and zone status changes.
 
@@ -522,7 +522,7 @@ All standard Access Control filters apply (see above), using the `Zones` collect
 - If Area GUID is used, all zones attached to the area will be queried
 - If SystemConfiguration GUID is used, all zones in the system will be queried
 
-### Response Format
+### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -546,7 +546,7 @@ All standard Access Control filters apply (see above), using the `Zones` collect
 | ZoneId | Guid | The unique identifier of the Zone entity involved in the event. |
 | OfflinePeriod | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
 
-### Example Request
+### Example request
 
 ```http
 GET /report/ZoneActivity?q=Zones@{zone-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
@@ -561,7 +561,7 @@ GET /report/ZoneActivity?q=Zones@{zone-guid},TimeRange.SetTimeRange(2025-01-01T0
 > [!IMPORTANT]
 > Both `Areas` and `Cardholders` filters are required for this report type.
 
-#### Available Filters
+#### Available filters
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
@@ -576,7 +576,7 @@ GET /report/ZoneActivity?q=Zones@{zone-guid},TimeRange.SetTimeRange(2025-01-01T0
 > [!NOTE]
 > `MaximumResultCount` is not supported for this report type.
 
-#### Response Format
+#### Response format
 
 The response includes the following columns:
 
@@ -591,7 +591,7 @@ The response includes the following columns:
 | TotalMinutesInclusive | int | Total time in minutes spent in the area (inclusive of entry/exit times). |
 | TimeZoneId | string | The timezone identifier for the area. |
 
-#### Filter Examples
+#### Filter examples
 
 **Basic time attendance query:**
 ```http
@@ -615,7 +615,7 @@ GET /report/TimeAttendanceActivity?q=Areas@{area-guid},Cardholders@{cardholder-g
 
 ---
 
-## Video Management Reports
+## Video management reports
 
 > [!IMPORTANT]
 > Video reports require an Archiver role to be configured and running in the Security Center system. If video functionality is not available, video report queries will return `"Message": "Query unsuccessful: DispatchFailed"` errors.
@@ -636,7 +636,7 @@ GET /report/TimeAttendanceActivity?q=Areas@{area-guid},Cardholders@{cardholder-g
 | `MaximumResultCount` | int | Maximum number of results to return. Defaults to no limit. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 The response returns a JSON object with a `results` array containing sequence data:
 
@@ -691,7 +691,7 @@ GET /report/VideoSequence?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01
 | `MaximumResultCount` | int | Maximum number of results to return. Defaults to no limit. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 The response returns a JSON object with a `results` array containing bookmark event data:
 
@@ -751,7 +751,7 @@ GET /report/Bookmark?q=Events@42001,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,
 | `MaximumResultCount` | int | Maximum number of results to return. Defaults to no limit. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 The response returns a JSON object with a `results` array containing motion event data:
 
@@ -817,7 +817,7 @@ GET /report/MotionEvent?q=MotionThreshold=75,TimeRange.SetTimeRange(2025-01-12T0
 | `MaximumResultCount` | int | Maximum number of results to return. Defaults to no limit. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 The response returns a JSON object with a `results` array containing video file data:
 
@@ -889,7 +889,7 @@ GET /report/VideoFile?q=IsInfiniteProtection=true,TimeRange.SetTimeRange(2025-01
 | `MaximumResultCount` | int | Maximum number of results to return. Defaults to no limit. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 The response returns a JSON object with a `results` array containing motion period data:
 
@@ -939,7 +939,7 @@ GET /report/VideoMotion?q=MotionThreshold=50,ConsecutivesFrames=3,TimeRange.SetT
 | `MaximumResultCount` | int | Maximum number of results to return. Defaults to no limit. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 The response returns a JSON object with a `results` array containing file deletion event data (same as VideoEventQuery format):
 
@@ -987,7 +987,7 @@ GET /report/FileDeletionEvent?q=FileFilter=camera01,TimeRange.SetTimeRange(2025-
 | `MaximumResultCount` | int | Maximum number of results to return. Defaults to no limit. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 The response returns a JSON object with a `results` array containing recording event data (same as VideoEventQuery format):
 
@@ -1035,7 +1035,7 @@ GET /report/RecordingEvent?q=StartRecordingFilter=true,TimeRange.SetTimeRange(20
 | `MaximumResultCount` | int | Maximum number of results to return. Defaults to no limit. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 The response returns a JSON object with a `results` array containing camera event data (same as VideoEventQuery format):
 
@@ -1079,7 +1079,7 @@ GET /report/CameraEvent?q=DescriptionFilter=offline,TimeRange.SetTimeRange(2025-
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -1134,7 +1134,7 @@ GET /report/CameraConfiguration?q=Cameras@{camera-guid}
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -1186,7 +1186,7 @@ GET /report/BlockingVideoEvent?q=Cameras@{camera-guid-1}@{camera-guid-2},TimeRan
 - `AddTimestampRange(camera, start, end, thumbnailCount, width)` - Query thumbnails in time range
 - `AddTimestampRange(camera, start, end, thumbnailCount, width, context)` - Query thumbnails in time range with context
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -1224,7 +1224,7 @@ GET /report/Thumbnail?q=Cameras@{camera-guid},MaximumResultCount=50
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -1278,7 +1278,7 @@ GET /report/ArchiverStatisticsReport?q=Archivers@{archiver-role-guid-1}@{archive
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -1317,7 +1317,7 @@ GET /report/ArchiverEvent?q=Archivers@{archiver-role-guid},TimeRange.SetTimeRang
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -1358,7 +1358,7 @@ GET /report/CameraIntegrity?q=Cameras@{camera-guid}
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -1408,7 +1408,7 @@ GET /report/ArchiveTransferReport?q=OnlyActiveTransfers=true
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -1452,7 +1452,7 @@ GET /report/TransferHistoryReport?q=TransferGroupsToQuery@{guid},ResultsCount=10
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -1500,7 +1500,7 @@ GET /report/TransferHistoryDetailsReport?q=TransferAttemptIds@{row-id1}@{row-id2
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -1563,7 +1563,7 @@ GET /report/AuditTrail?q=EntityTypes@{type1}@{type2},TimeRange.SetTimeRange(2025
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -1607,7 +1607,7 @@ GET /report/ActivityTrails?q=InitiatorEntities@{user-guid},TimeRange.SetTimeRang
 
 ---
 
-## License Plate Recognition (LPR) Reports
+## License plate recognition (LPR) reports
 
 ### LprRead
 
@@ -1623,7 +1623,7 @@ GET /report/ActivityTrails?q=InitiatorEntities@{user-guid},TimeRange.SetTimeRang
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -1665,7 +1665,7 @@ GET /report/ActivityTrails?q=InitiatorEntities@{user-guid},TimeRange.SetTimeRang
 | AdditionalMediaContent | byte[] | Full-size additional media content |
 | AdditionalMediaThumbnailContent | byte[] | Thumbnail version of additional media content |
 
-#### HTTP Request Example
+#### HTTP request example
 
 ```http
 GET /report/LprRead?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),SourceIds@{lpr-unit-guid},MaximumResultCount=100
@@ -1688,7 +1688,7 @@ GET /report/LprRead?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -1775,7 +1775,7 @@ GET /report/LprRead?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:
 | Read2InventoryIndex | short | Inventory index for the second read |
 | Read2AdditionalMediaContent | byte[] | Additional media from the second read |
 
-#### HTTP Request Example
+#### HTTP request example
 
 ```http
 GET /report/LprHit?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),HitTypes@Hotlist,MaximumResultCount=100
@@ -1795,7 +1795,7 @@ GET /report/LprHit?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:5
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=1000` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -1810,7 +1810,7 @@ GET /report/LprHit?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:5
 | Heading | string | The heading. |
 | Speed | string | The speed. |
 
-#### HTTP Request Example
+#### HTTP request example
 
 ```http
 GET /report/PatrollerPositions?q=TimeRange.SetTimeRange(2025-01-15T12:00:00Z,2025-01-15T13:00:00Z),Patrollers@{patroller-guid},MaximumResultCount=1000
@@ -1830,7 +1830,7 @@ GET /report/PatrollerPositions?q=TimeRange.SetTimeRange(2025-01-15T12:00:00Z,202
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=31` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -1846,7 +1846,7 @@ GET /report/PatrollerPositions?q=TimeRange.SetTimeRange(2025-01-15T12:00:00Z,202
 | TotalStopTimePercent | double | Percentage of total stop time over operating time. |
 | Instances | int | Total number of times the Patroller application is opened during the day. |
 
-#### HTTP Request Example
+#### HTTP request example
 
 ```http
 GET /report/LpmDailyUsage?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),PatrollerId={patroller-guid},MaximumResultCount=31
@@ -1870,7 +1870,7 @@ GET /report/LpmDailyUsage?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-
 > [!NOTE]
 > Either `UnitSource` or `PatrollerSource` must be specified.
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -1911,7 +1911,7 @@ GET /report/LpmDailyUsage?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-
 | AdditionalMediaContent | byte[] | The additional media content. |
 | AdditionalMediaThumbnailContent | byte[] | The additional media thumbnail content. |
 
-#### HTTP Request Example
+#### HTTP request example
 
 ```http
 GET /report/LprReadById?q=ReadId={read-guid},UnitSource={lpr-unit-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)
@@ -1935,7 +1935,7 @@ GET /report/LprReadById?q=ReadId={read-guid},UnitSource={lpr-unit-guid},TimeRang
 > [!NOTE]
 > Either `UnitSource` or `PatrollerSource` must be specified.
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -2022,7 +2022,7 @@ GET /report/LprReadById?q=ReadId={read-guid},UnitSource={lpr-unit-guid},TimeRang
 | Read2AdditionalMediaContent | Byte[] | The additional media content. |
 | Read2AdditionalMediaThumbnailContent | Byte[] | The additional media thumbnail content. |
 
-#### HTTP Request Example
+#### HTTP request example
 
 ```http
 GET /report/LprHitById?q=HitId={hit-guid},UnitSource={lpr-unit-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)
@@ -2045,7 +2045,7 @@ GET /report/LprHitById?q=HitId={hit-guid},UnitSource={lpr-unit-guid},TimeRange.S
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -2077,7 +2077,7 @@ GET /report/LprHitById?q=HitId={hit-guid},UnitSource={lpr-unit-guid},TimeRange.S
 | ParkingExitReadId | Guid | Read ID associated with the parking exit |
 | PermitId | Guid | Permit ID if session is associated with a permit |
 
-#### HTTP Request Example
+#### HTTP request example
 
 ```http
 GET /report/ParkingSession?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ParkingZones@{zone-guid},MaximumResultCount=100
@@ -2096,7 +2096,7 @@ GET /report/ParkingSession?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01
 | `ParkingSession` | Guid | The unique identifier of the parking session (required). | `ParkingSession={session-guid}` |
 | `TimeRange` | string | Time range where the session occurred. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -2127,7 +2127,7 @@ GET /report/ParkingSession?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01
 | ParkingEntryReadIdColumnName | Guid | The entry read ID. |
 | ParkingExitReadIdColumnName | Guid | The exit read ID. |
 
-#### HTTP Request Example
+#### HTTP request example
 
 ```http
 GET /report/ParkingSessionById?q=ParkingSession={session-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)
@@ -2147,11 +2147,11 @@ GET /report/ParkingSessionById?q=ParkingSession={session-guid},TimeRange.SetTime
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
-#### Response Format
+#### Response format
 
 Returns occupancy data including zone capacity, current occupancy, timestamps, and occupancy percentages.
 
-#### HTTP Request Example
+#### HTTP request example
 
 ```http
 GET /report/ParkingZoneOccupancy?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ParkingZones@{zone-guid}
@@ -2172,11 +2172,11 @@ GET /report/ParkingZoneOccupancy?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
-#### Response Format
+#### Response format
 
 Returns activity records including timestamps, plate numbers, activity types, and associated session information.
 
-#### HTTP Request Example
+#### HTTP request example
 
 ```http
 GET /report/ParkingZoneActivity?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ParkingZones@{zone-guid},MaximumResultCount=200
@@ -2197,11 +2197,11 @@ GET /report/ParkingZoneActivity?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,20
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
-#### Response Format
+#### Response format
 
 Returns inventory records including plate information, permit status, and associated metadata.
 
-#### HTTP Request Example
+#### HTTP request example
 
 ```http
 GET /report/Inventory?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),MaximumResultCount=100
@@ -2222,7 +2222,7 @@ GET /report/Inventory?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T2
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -2231,7 +2231,7 @@ GET /report/Inventory?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T2
 | LoginTimestamp | DateTime | Log on timestamp. |
 | LogoutTimestamp | DateTime | Log off timestamp. |
 
-#### HTTP Request Example
+#### HTTP request example
 
 ```http
 GET /report/LpmLoginRecorderPerPatroller?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),PatrollerId={patroller-guid},MaximumResultCount=100
@@ -2253,7 +2253,7 @@ GET /report/LpmLoginRecorderPerPatroller?q=TimeRange.SetTimeRange(2025-01-01T00:
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=365` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -2264,7 +2264,7 @@ GET /report/LpmLoginRecorderPerPatroller?q=TimeRange.SetTimeRange(2025-01-01T00:
 | NbHitsRejected | int | The number of hits that were rejected. |
 | NbReads | int | The number of license plate reads. |
 
-#### HTTP Request Example
+#### HTTP request example
 
 ```http
 GET /report/LpmReadsHitsStatsPerDay?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),MaximumResultCount=365
@@ -2284,7 +2284,7 @@ GET /report/LpmReadsHitsStatsPerDay?q=TimeRange.SetTimeRange(2025-01-01T00:00:00
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -2299,7 +2299,7 @@ GET /report/LpmReadsHitsStatsPerDay?q=TimeRange.SetTimeRange(2025-01-01T00:00:00
 | AdditionalMediaContent | byte[] | Additional media content associated with the Read or Hit. |
 | AdditionalMediaThumbnailContent | byte[] | Thumbnail additional media content associated with the Read or Hit. |
 
-#### HTTP Request Example
+#### HTTP request example
 
 ```http
 GET /report/LpmImage?q=Add({event-guid},{entity-guid},Camera,2025-01-01T00:00:00Z,true,false,{role-guid}),MaximumResultCount=100
@@ -2313,7 +2313,7 @@ GET /report/LpmImage?q=Add({event-guid},{entity-guid},Camera,2025-01-01T00:00:00
 
 ---
 
-## Health Monitoring & System Reports
+## Health monitoring and system reports
 
 ### HealthEvents
 
@@ -2337,7 +2337,7 @@ GET /report/LpmImage?q=Add({event-guid},{entity-guid},Camera,2025-01-01T00:00:00
 > [!NOTE]
 > Sources can be Application, Camera, IntrusionUnit, LprUnit, Patroller, Role, Server, SystemConfiguration, Unit, or VideoUnit entities.
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -2352,7 +2352,7 @@ GET /report/LpmImage?q=Add({event-guid},{entity-guid},Camera,2025-01-01T00:00:00
 | `Occurence` | int | The occurrence number. |
 | `ObserverEntity` | string | The GUID of the observer entity. |
 
-#### HTTP Request Examples
+#### HTTP request examples
 
 **Example 1: Query all health events in time range**
 
@@ -2396,7 +2396,7 @@ GET /report/HealthEvents?q=Sources@{entity-guid},TimeRange.SetTimeRange(2025-01-
 > [!NOTE]
 > Sources can be Application, IntrusionUnit, LprUnit, Role, Server, SystemConfiguration, Unit, or VideoUnit entities.
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -2414,7 +2414,7 @@ GET /report/HealthEvents?q=Sources@{entity-guid},TimeRange.SetTimeRange(2025-01-
 | `LastErrorTimestamp` | string | The timestamp of the last error (UTC, ISO 8601 format). |
 | `ObserverEntity` | string | The GUID of the observer entity. |
 
-#### HTTP Request Examples
+#### HTTP request examples
 
 **Example 1: Query health statistics for specific entities**
 
@@ -2449,7 +2449,7 @@ GET /report/HealthStatistics?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-
 > [!NOTE]
 > If no SourceTypes are specified, all available unit types will be queried. The QueryControllers, QueryExpanders, QueryLocksets, and QueryReaders flags only apply to AccessControl unit types.
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -2477,7 +2477,7 @@ GET /report/HealthStatistics?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-
 | `Related` | string | Related entity name (door name for readers). |
 | `LicenseConsumption` | string | License consumption information. |
 
-#### HTTP Request Examples
+#### HTTP request examples
 
 **Example 1: Query all hardware in a specific role**
 
@@ -2505,7 +2505,7 @@ GET /report/HardwareInventoryReport?q=SourceTypes@Video,MaximumResultCount=50
 
 ---
 
-## Compliance Reports
+## Compliance reports
 
 ### UnusedCredentials
 
@@ -2520,7 +2520,7 @@ GET /report/HardwareInventoryReport?q=SourceTypes@Video,MaximumResultCount=50
 | `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `QueryTimeout` | int | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
 
-#### Example Request
+#### Example request
 
 ```http
 GET /report/UnusedCredentials?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-02-01T00:00:00Z),MaximumResultCount=500
@@ -2541,7 +2541,7 @@ GET /report/UnusedCredentials?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 | `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `QueryTimeout` | int | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
 
-#### Example Request
+#### Example request
 
 ```http
 GET /report/UnusedCardholders?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-02-01T00:00:00Z),MaximumResultCount=500
@@ -2549,7 +2549,7 @@ GET /report/UnusedCardholders?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 
 ---
 
-## Alarm Management Reports
+## Alarm management reports
 
 ### AlarmActivity
 
@@ -2580,7 +2580,7 @@ GET /report/UnusedCardholders?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 | `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `QueryTimeout` | int | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
 
-#### Response Format
+#### Response format
 
 **Main Table (Table 0):**
 
@@ -2635,7 +2635,7 @@ GET /report/UnusedCardholders?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 | ForwardedID | int | The forward ID (links to Forwards table). |
 | ForwardRecipient | string | Recipient user GUID string. |
 
-#### Example Requests
+#### Example requests
 
 **Query all recent alarms:**
 ```http
@@ -2674,7 +2674,7 @@ GET /report/AlarmActivity?q=MaximumResultCount=10
 
 ---
 
-## Incident Management Reports
+## Incident management reports
 
 ### Incident
 
@@ -2695,7 +2695,7 @@ GET /report/AlarmActivity?q=MaximumResultCount=10
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
-#### Response Format
+#### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -2715,7 +2715,7 @@ GET /report/AlarmActivity?q=MaximumResultCount=10
 | AttachedData | string | An XML string that represents the attached video sequence to the incident |
 | Title | string | The title of the incident. |
 
-#### HTTP Request Examples
+#### HTTP request examples
 
 **Example 1: Query recent incidents**
 
@@ -2737,7 +2737,7 @@ GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23
 
 ---
 
-## Visitor Management Reports
+## Visitor management reports
 
 ### VisitorActivity
 
@@ -2760,7 +2760,7 @@ GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23
 | `QueryTimeout` | int | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
 | `CustomFields` | string | Custom field filters to apply to the query. | `CustomFields.Add(fieldId,value)` |
 
-#### Response Format
+#### Response format
 
 The response includes the following columns:
 
@@ -2780,7 +2780,7 @@ The response includes the following columns:
 | AccessPointGroupGuid | string | The unique identifier (GUID string) of the access point group (Door, Area, etc.) involved in the event. |
 | CustomEventMessage | string | The message stored in the custom event description. |
 
-#### Example Requests
+#### Example requests
 
 **Query all visitor activity:**
 ```http
@@ -2799,15 +2799,15 @@ GET /report/VisitorActivity?q=Visitor=00000000-0000-0000-0000-000000000000,TimeR
 
 ---
 
-## Intrusion Management Reports
+## Intrusion management reports
 
 Intrusion Management reports track intrusion detection events from intrusion areas and intrusion units. Both reports share the same 11-column response structure.
 
-### Common Characteristics
+### Common characteristics
 
 Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical filters and response formats.
 
-#### Shared Filters (All Intrusion Reports)
+#### Shared filters (all intrusion reports)
 
 | Filter | Type | Required | Description | Example |
 |--------|------|----------|-------------|---------|
@@ -2826,7 +2826,7 @@ Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical fil
 - **Entity Collection Filter is MANDATORY**: You MUST provide at least one entity GUID (IntrusionAreas or IntrusionUnits). Queries without entity filters will return empty results.
 - **At least one filter is REQUIRED** for all reports to work.
 
-#### Shared Response Format (11 Columns)
+#### Shared response format (11 columns)
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -2856,11 +2856,11 @@ Uses the shared intrusion filters listed above with `IntrusionAreas` as the enti
 - If an Area entity GUID is provided, all intrusion areas attached to that area will be queried
 - If the SystemConfiguration entity GUID is provided, all intrusion areas in the system will be queried
 
-#### Response Format
+#### Response format
 
 Returns 11 columns as documented in the shared response format above. Focus on `IntrusionAreaId` column for area-specific events.
 
-#### HTTP Request Examples
+#### HTTP request examples
 
 **Query specific intrusion areas:**
 ```http
@@ -2887,11 +2887,11 @@ GET /report/IntrusionAreaActivity?q=IntrusionAreas@{logical-area-guid},TimeRange
 
 Uses the shared intrusion filters listed above with `IntrusionUnits` as the entity collection filter.
 
-#### Response Format
+#### Response format
 
 Returns 11 columns as documented in the shared response format above. Focus on `IntrusionUnitId` column for unit-specific events.
 
-#### HTTP Request Examples
+#### HTTP request examples
 
 **Query specific intrusion units:**
 ```http
@@ -2910,7 +2910,7 @@ GET /report/IntrusionUnitActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,
 
 ---
 
-## Advanced Access Control Reports
+## Advanced access control reports
 
 ### AccessControlRawEvent
 
@@ -2934,7 +2934,7 @@ GET /report/IntrusionUnitActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,
 - `MaximumResultCount` has a strict range of 1-50000 results per query
 - This report does NOT use the standard `TimeRange.SetTimeRange()` method; it uses individual `InsertionStartTimeUtc` and `InsertionEndTimeUtc` properties
 
-#### Response Format (15 Columns)
+#### Response format (15 columns)
 
 The response includes raw event stream data with database position tracking:
 
@@ -2956,7 +2956,7 @@ The response includes raw event stream data with database position tracking:
 | `OccurrencePeriod` | int | The OfflinePeriodType enum value during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
 | `AccessPointGroupGuid` | Guid | The unique identifier of the access point group (door, area, etc.) involved in the event. |
 
-#### Example Requests
+#### Example requests
 
 **Query raw events by insertion time range:**
 ```http
@@ -3000,7 +3000,7 @@ GET /report/AccessControlRawEvent?q=StartingAfterIndexes@{access-mgr-1}:1000@{ac
 - The response schema is dynamic and depends on the underlying report type configured in the saved task
 - Column names are determined by the saved task configuration
 
-#### Response Format (Dynamic Schema)
+#### Response format (dynamic schema)
 
 The response format varies based on the underlying saved task configuration. The columns and data types are determined at runtime by inspecting the saved task's report type and configuration.
 
@@ -3009,7 +3009,7 @@ The response format varies based on the underlying saved task configuration. The
 - Data rows contain the actual query results
 - If the task has never been executed or has no column definitions, the schema is built dynamically from the first query execution
 
-#### Example Requests
+#### Example requests
 
 **Execute a saved task:**
 ```http
@@ -3051,7 +3051,7 @@ GET /report/ExecuteSavedTask?q=TaskGuid={saved-task-guid},UserGuid={user-guid},M
 - The response schema depends on the underlying custom report configuration
 - If FilterData is used, its format and behavior depend on the custom report implementation
 
-#### Response Format (Dynamic Schema)
+#### Response format (dynamic schema)
 
 The response format is determined by the custom report configuration and may vary based on the entities and events being queried. The table structure is merged from the internal query results.
 
@@ -3060,7 +3060,7 @@ The response format is determined by the custom report configuration and may var
 - Empty results may not return column definitions
 - Column types depend on the entities and events in the query
 
-#### Example Requests
+#### Example requests
 
 **Query entities with custom events:**
 ```http
@@ -3091,3 +3091,6 @@ GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excl
 - **[Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN)** - Ready-to-use example requests for all report types
 
 ---
+
+
+

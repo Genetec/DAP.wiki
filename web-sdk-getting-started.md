@@ -1,4 +1,4 @@
-﻿# Getting Started with Security Center Web SDK
+﻿# Getting started with Security Center Web SDK
 
 The Security Center Web SDK is an HTTP-based API that allows applications to interact with Security Center over HTTP. It provides an interface for managing entities, monitoring events, and executing operations within your Security Center system.
 
@@ -13,11 +13,11 @@ The Web SDK is a specialized Security Center role that acts as an HTTP API gatew
 - **Alarm operations**: Trigger and acknowledge alarms
 - **Custom operations**: Execute actions and macros
 
-## Architecture Overview
+## Architecture overview
 
 Understanding how the Web SDK works will help you build robust integrations.
 
-### Connection Flow
+### Connection flow
 
 ```mermaid
 flowchart LR
@@ -53,7 +53,7 @@ flowchart LR
 >
 > If SSL is enabled on the Web SDK role, the server presents a self-signed certificate by default. Your HTTP client will refuse to connect until you explicitly handle this. See [TLS certificate](#tls-certificate) for your options.
 
-### Sessions Explained
+### Sessions explained
 
 When you make your first authenticated request, the Web SDK creates a **session** for you. This session:
 
@@ -111,7 +111,7 @@ Result: Two separate sessions
 
 The Web SDK uses HTTP Basic Authentication with a specific credential format that includes your SDK certificate.
 
-### Authentication Format
+### Authentication format
 
 Every request must include an Authorization header with the following format:
 
@@ -145,7 +145,7 @@ Where:
 
 **Certificate mismatch:** Using a development certificate on a production system (or vice versa) will always result in HTTP 403 Forbidden errors.
 
-### Step-by-Step Authentication
+### Step-by-step authentication
 
 **1. Obtain your credentials:**
 - Username: `apiuser`
@@ -167,7 +167,7 @@ YXBpdXNlcjtLeHNEMTF6NzQzSGY1R3E5bXYzKzVla3h6ZW1sQ2lVWGtURlk1YmExTk9HY0xDbUdzdHQy
 Authorization: Basic YXBpdXNlcjtLeHNEMTF6NzQzSGY1R3E5bXYzKzVla3h6ZW1sQ2lVWGtURlk1YmExTk9HY0xDbUdzdHQybjB6WUU5TnNOaW12Om15cGFzc3dvcmQ=
 ```
 
-### Example Authentication Requests
+### Example authentication requests
 
 **Using curl:**
 ```bash
@@ -186,7 +186,7 @@ curl -X GET "https://server:4590/WebSdk/" \
 >   -H "Content-Length: 0"
 > ```
 
-### Security Considerations
+### Security considerations
 
 **Credential protection:**
 - Basic Authentication only Base64-encodes credentials (not encrypted)
@@ -199,11 +199,11 @@ curl -X GET "https://server:4590/WebSdk/" \
 - Use separate user accounts or different Application IDs when session isolation is needed on the same instance
 
 
-## Your First API Call
+## Your first API call
 
 Let's walk through making your first Web SDK request to verify your setup.
 
-### Step 1: Test Connectivity
+### Step 1: Test connectivity
 
 The simplest API call tests if the Web SDK role is online:
 
@@ -229,7 +229,7 @@ curl -X GET "https://your-server:4590/WebSdk/" \
 
 **Having connection or authentication issues?** See the [Troubleshooting Guide](web-sdk-troubleshooting) for detailed solutions.
 
-### Step 2: Query an Entity
+### Step 2: Query an entity
 
 Let's retrieve information about a specific cardholder:
 
@@ -260,7 +260,7 @@ curl -X GET "https://your-server:4590/WebSdk/entity?q=entity={cardholder-guid},N
 - Session creation (first request creates your session)
 - Response format
 
-### Step 3: Search for Entities
+### Step 3: Search for entities
 
 Search for all active cardholders whose first name contains "John":
 
@@ -289,11 +289,11 @@ curl -X GET "https://your-server:4590/WebSdk/report/CardholderConfiguration?q=Fi
 - Pagination
 - Returns GUIDs (use with `/entity` endpoint to get full details)
 
-## Response Format
+## Response format
 
 All Web SDK responses follow a consistent structure.
 
-### Standard Response Structure
+### Standard response structure
 
 ```json
 {
@@ -331,7 +331,7 @@ All Web SDK responses follow a consistent structure.
 }
 ```
 
-### Content Types
+### Content types
 
 The Web SDK supports both JSON and XML responses. Control the format using the Accept header:
 
@@ -348,7 +348,7 @@ The Web SDK supports both JSON and XML responses. Control the format using the A
 > [!NOTE]
 > The legacy JSON media type is `application/jsonrequest`, not `application/json`. If you send `Accept: application/json`, the server can fall back to XML.
 
-## HTTP Status Codes
+## HTTP status codes
 
 The Web SDK uses HTTP status codes primarily for transport-level errors. Business logic errors return HTTP 200 with failure details in the response body.
 
@@ -364,7 +364,7 @@ The Web SDK uses HTTP status codes primarily for transport-level errors. Busines
 > [!IMPORTANT]
 > The Web SDK intentionally returns HTTP 200 for most operations, even failures. This design ensures clients always receive a parseable response body with error details. Always check `Rsp.Status` in the response body to determine success or failure.
 
-## Web SDK Role Setup
+## Web SDK role setup
 
 Before using the Web SDK, you need to create an instance of the Web-based SDK role. The Web SDK role is the web API server.
 
@@ -491,20 +491,20 @@ If your client throws one of these errors, the cause is the untrusted certificat
 The configuration values determine the URL that applications use to connect to the Web SDK:
 
 ```
-https://<server>:<port>/<baseURI>/
+https://{server}:{port}/{base-uri}/
 ```
 
-- `<server>` is the hostname or IP address of the server hosting the Web-based SDK role.
-- `<port>` is the API port (default **4590**).
-- `<baseURI>` is the Base URI (default `WebSdk`).
+- `{server}` is the hostname or IP address of the server hosting the Web SDK role.
+- `{port}` is the API port (default **4590**).
+- `{base-uri}` is the base URI (default `WebSdk`).
 
 For example:
 
 - Without TLS:
-  `http://<server>:4590/WebSdk/`
+  `http://{server}:4590/WebSdk/`
 
 - With TLS enabled:
-  `https://<server>:4590/WebSdk/`
+  `https://{server}:4590/WebSdk/`
 
 **Security recommendation:** Always use HTTPS (TLS) in production environments to protect authentication credentials and sensitive data.
 
@@ -514,7 +514,7 @@ Click the **Resources** tab to configure the servers assigned to this role.
 
 - **Servers:** Defines which servers host the Web-based SDK role. You can assign one or more servers to provide failover capability.
 
-## SDK Connection Licensing
+## SDK connection licensing
 
 Your Security Center license specifies the number of concurrent SDK connections allowed. Understanding how connections are counted is critical for license compliance and capacity planning.
 
@@ -592,7 +592,7 @@ When the license connection limit is reached, new connection attempts will fail 
 - A 6th connection attempt returns HTTP 403
 
 
-## High Availability and Load Balancing
+## High availability and load balancing
 
 Security Center supports role failover and multiple Web SDK instances for high availability and scalability. However, it is critical to understand that **your client application is responsible for managing connections** in both scenarios.
 
@@ -621,7 +621,7 @@ Your client application must implement:
 - Automatic reconnection to the new active server
 - Session re-establishment (re-authentication, re-subscribe to events, etc.)
 
-### Load Balancing
+### Load balancing
 
 **Multiple Web SDK role instances:**
 
@@ -659,16 +659,16 @@ For scalability, you can create multiple independent Web-based SDK roles in the 
 
 **Key takeaway:** Security Center provides the infrastructure (failover mechanism, multiple role support), but **your client application is responsible for all connection management and request distribution logic**.
 
-## Rate Limiting
+## Rate limiting
 
 The Web SDK does not implement rate limiting. Your request throughput is limited only by:
 - Network bandwidth
 - Web SDK server resources (CPU, memory)
 - Security Center Directory capacity
 
-## Tools and Resources
+## Tools and resources
 
-### Postman Collection
+### Postman collection
 
 We provide a comprehensive Postman collection with example requests for all Web SDK endpoints:
 
@@ -680,13 +680,13 @@ The collection includes:
 - Request templates you can customize
 - Collection variables for easy configuration
 
-### Testing Tools
+### Testing tools
 
 **Recommended tools:**
 - **Postman** - Full-featured API client with collection support
 - **curl** - Command-line testing and scripting
 
-### Next Steps
+### Next steps
 
 Now that you understand the basics, explore these topics:
 
@@ -696,11 +696,11 @@ Now that you understand the basics, explore these topics:
 - **[Performance Guide](web-sdk-performance-guide)** - Optimization strategies and caching
 - **[Troubleshooting](web-sdk-troubleshooting)** - Common issues and solutions
 
-## Web SDK Endpoint Reference
+## Web SDK endpoint reference
 
 The Security Center Web SDK provides multiple endpoint categories for different operations. This reference shows all available endpoints organized by functional area.
 
-### Entity Endpoints
+### Entity endpoints
 
 | Endpoint              | Method   | Purpose                                  |
 | --------------------- | -------- | ---------------------------------------- |
@@ -710,7 +710,7 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/entity?q={query}`   | GET/POST | Read, create, update and execute actions |
 | `/entity/{id}`        | DELETE   | Delete entity                            |
 
-### Events Endpoints
+### Events endpoints
 
 | Endpoint                                                        | Method | Purpose                         |
 | --------------------------------------------------------------- | ------ | ------------------------------- |
@@ -723,20 +723,20 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/events/RaiseCustomEvent/{customEventId}/{entityId}/{message}` | POST   | Raise custom event              |
 | `/events/alarmMonitoring/{onOrOff}`                             | POST   | Toggle alarm monitoring         |
 
-### Alarm Endpoints
+### Alarm endpoints
 
 | Endpoint           | Method | Purpose                                   |
 | ------------------ | ------ | ----------------------------------------- |
 | `/alarm?q={query}` | GET    | Trigger alarms, acknowledge, check status |
 | `/activealarms`    | GET    | Get list of active alarms                 |
 
-### Report Endpoints
+### Report endpoints
 
 | Endpoint                         | Method | Purpose                      |
 | -------------------------------- | ------ | ---------------------------- |
 | `/report/{reportType}?q={query}` | GET    | Execute reports with filters |
 
-### Task Operations
+### Task operations
 
 | Endpoint                                       | Method | Purpose                    |
 | ---------------------------------------------- | ------ | -------------------------- |
@@ -746,20 +746,20 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/tasks/public/execute/{taskType}/{taskName}`  | POST   | Execute public saved task  |
 | `/tasks/private/execute/{taskType}/{taskName}` | POST   | Execute private saved task |
 
-### Action Endpoints
+### Action endpoints
 
 | Endpoint            | Method | Purpose                           |
 | ------------------- | ------ | --------------------------------- |
 | `/action?q={query}` | POST   | Execute action manager operations |
 
-### Macro Endpoints
+### Macro endpoints
 
 | Endpoint               | Method | Purpose                          |
 | ---------------------- | ------ | -------------------------------- |
 | `/activemacros`        | GET    | Get running macros list          |
 | `/activemacrosdetails` | GET    | Get detailed running macros info |
 
-### Incident Endpoints
+### Incident endpoints
 
 | Endpoint                   | Method | Purpose               |
 | -------------------------- | ------ | --------------------- |
@@ -767,7 +767,7 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/incident?q={query}`      | GET    | Read incidents        |
 | `/incident/{incidentGuid}` | GET    | Get specific incident |
 
-### Custom Field Endpoints
+### Custom field endpoints
 
 | Endpoint                                                                        | Method | Purpose                       |
 | ------------------------------------------------------------------------------- | ------ | ----------------------------- |
@@ -777,7 +777,7 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/customField/{entityType}/{customFieldName}/Encrypt/{dataType}/{defaultValue}` | POST   | Create encrypted custom field |
 | `/customField/{entityType}/{customFieldName}`                                   | DELETE | Delete custom field           |
 
-### Configuration Operations
+### Configuration operations
 
 | Endpoint                            | Method | Purpose                         |
 | ----------------------------------- | ------ | ------------------------------- |
@@ -787,7 +787,7 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/creationpartition/{partitionIds}` | POST   | Set default creation partitions |
 | `/ignoreremoteexception/{state}`    | POST   | Configure exception handling    |
 
-### CustomEntityType Endpoints
+### CustomEntityType endpoints
 
 | Endpoint                                           | Method | Purpose                         |
 | -------------------------------------------------- | ------ | ------------------------------- |
@@ -795,7 +795,7 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/customEntityType/{customEntityTypeDescriptorId}` | GET    | Get specific custom entity type |
 | `/customEntityType/{customEntityTypeDescriptorId}` | DELETE | Delete custom entity type       |
 
-### Custom Card Format Endpoints
+### Custom card format endpoints
 
 | Endpoint                                         | Method | Purpose                             |
 | ------------------------------------------------ | ------ | ----------------------------------- |
@@ -814,7 +814,7 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | `/customCardFormats/exportByFormatId/{formatId}` | POST   | Export card format XML by format ID |
 | `/customCardFormats/exportById/{id}`             | POST   | Export card format XML by ID        |
 
-### License Usage Endpoints
+### License usage endpoints
 
 | Endpoint                   | Method | Purpose                         |
 | -------------------------- | ------ | ------------------------------- |

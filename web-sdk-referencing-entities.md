@@ -743,7 +743,7 @@ This endpoint allows searching for visitor lifecycle records.
 
 Unlike the configuration queries, `/report/Visitor` uses `MaximumResultCount` instead of `Page` and `PageSize`.
 
-By default, the visitor report returns full visitor records. `ReturnFields` is validated for active-visitor queries and can be used there to project a smaller set of fields when that is more convenient.
+By default, the visitor report returns full visitor records. For active-visitor queries, `ReturnFields` can be used to project a smaller set of fields when that is more convenient.
 
 #### Available filters
 

@@ -1,8 +1,8 @@
-﻿# Working with Custom Fields
+﻿# Working with custom fields
 
 Custom fields allow you to extend Security Center entities with additional properties specific to your business needs. This guide covers creating custom fields, reading/writing values, filtering by custom fields, and important limitations.
 
-## What Are Custom Fields?
+## What are custom fields?
 
 Custom fields are user-defined properties that can be added to Security Center entities. They allow you to store additional information beyond the standard entity properties.
 
@@ -14,7 +14,7 @@ Custom fields are user-defined properties that can be added to Security Center e
 - Equipment identifiers
 - Custom business logic data
 
-## Supported Data Types
+## Supported data types
 
 Custom fields support the following data types:
 
@@ -29,7 +29,7 @@ Custom fields support the following data types:
 | `Image` | Binary image data | Base64-encoded | Cannot be read via GET |
 | `Entity` | Reference to another entity | GUID | Links to Security Center entity |
 
-## Creating Custom Fields
+## Creating custom fields
 
 ### POST /customField/{entityType}/{customFieldName}/{dataType}/{defaultValue}
 
@@ -79,11 +79,11 @@ POST /customField/Cardholder/LastTrainingDate/DateTime/DateTime.Now
 }
 ```
 
-## Reading Custom Field Values
+## Reading custom field values
 
 There are two methods to read custom field values: dedicated endpoints and entity query syntax.
 
-### Method 1: Dedicated Endpoint (Recommended for Single Field)
+### Method 1: Dedicated endpoint (recommended for single field)
 
 #### GET /customField/{entityId}/{customFieldName}
 
@@ -112,7 +112,7 @@ GET /customField/5ba791adf4a94efda6573779c198340a/DepartmentCode
 - Boolean fields return booleans: `"Value": true`
 - DateTime fields return ISO 8601 strings: `"Value": "2025-01-15T10:30:00+08:00"`
 
-### Method 2: Entity Query Syntax (Recommended for Multiple Fields)
+### Method 2: Entity query syntax (recommended for multiple fields)
 
 Custom fields can be queried like standard entity properties using the `/entity` endpoint.
 
@@ -154,11 +154,11 @@ GET /entity?q=entity=5ba791adf4a94efda6573779c198340a,Name,FirstName,LastName,De
 }
 ```
 
-## Writing Custom Field Values
+## Writing custom field values
 
 There are two methods to set custom field values: dedicated endpoints and entity update syntax.
 
-### Method 1: Dedicated Endpoint (Recommended for Single Update)
+### Method 1: Dedicated endpoint (recommended for single update)
 
 #### PUT /customField/{entityId}/{customFieldName}/{value}
 
@@ -189,7 +189,7 @@ PUT /customField/5ba791adf4a94efda6573779c198340a/LastTrainingDate/2025-01-15T10
 }
 ```
 
-### Method 2: Entity Update Syntax (Recommended for Multiple Updates)
+### Method 2: Entity update syntax (recommended for multiple updates)
 
 Custom fields can be updated like standard entity properties using the `/entity` endpoint.
 
@@ -221,7 +221,7 @@ POST /entity?q=entity=5ba791adf4a94efda6573779c198340a,FirstName=Jane,Department
 }
 ```
 
-## Deleting Custom Fields
+## Deleting custom fields
 
 ### DELETE /customField/{entityType}/{customFieldName}
 
@@ -244,7 +244,7 @@ DELETE /customField/Cardholder/OldFieldName
 > [!IMPORTANT]
 > Deleting a custom field removes it from all entities. This operation cannot be undone.
 
-## Filtering by Custom Fields
+## Filtering by custom fields
 
 Custom fields can be used as filters in EntityConfiguration reports.
 
@@ -293,7 +293,7 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,CustomFields@CustomFiel
 }
 ```
 
-### Obtaining Custom Field GUIDs
+### Obtaining custom field GUIDs
 
 To get a custom field's GUID, query any entity that has the custom field defined:
 
@@ -317,7 +317,7 @@ In the JSON response, look for the `CustomFields` array:
 }
 ```
 
-## Custom Field Properties
+## Custom field properties
 
 When retrieving entity data, each custom field includes the following properties:
 
@@ -339,7 +339,7 @@ When retrieving entity data, each custom field includes the following properties
 - `Owner` (GUID) - Owner entity GUID
 - `CustomEntityTypeId` (GUID) - For custom entity types
 
-## Limitations and Important Notes
+## Limitations and important notes
 
 1. **Image fields cannot be read via GET**
    - Attempting to read Image custom fields returns error: `"SdkErrorCode": "InvalidOperation", "Message": "Getting a value on an image custom fields is not supported."`
@@ -371,7 +371,7 @@ When retrieving entity data, each custom field includes the following properties
    - Setting an invalid value for a data type returns an error
    - Example: Setting "abc" for a Numeric field returns: `"Could not convert abc based on Numeric."`
 
-## Choosing the Right Method
+## Choosing the right method
 
 ### When to use dedicated endpoints (`/customField/...`)
 - Reading or writing a single custom field value

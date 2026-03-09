@@ -1,8 +1,8 @@
-﻿# The /customCardFormats Endpoint
+﻿# The /customCardFormats endpoint
 
 Custom card formats define how credential cards are read and decoded by card readers in Security Center. This guide covers retrieving, creating, updating, deleting, and exporting custom card format definitions.
 
-## What Are Custom Card Formats?
+## What are custom card formats?
 
 Custom card formats specify the structure and encoding of access control credentials (physical cards, fobs, or tags). They define:
 
@@ -16,7 +16,7 @@ Common use cases include:
 - Defining site-specific card encoding schemes
 - Configuring how facility codes and card numbers are extracted from raw card data
 
-## Retrieving Custom Card Formats
+## Retrieving custom card formats
 
 ### GET /customCardFormats/all
 
@@ -110,7 +110,7 @@ GET /customCardFormats/getByName/Demo Format With Fields_Imported
 > [!NOTE]
 > URL-encode names with spaces (e.g., `Demo%20Format%20With%20Fields_Imported`).
 
-## Custom Card Format Properties
+## Custom card format properties
 
 **Core properties:**
 - `Id` (int) - Internal identifier
@@ -140,7 +140,7 @@ GET /customCardFormats/getByName/Demo Format With Fields_Imported
 - `Priority` (int) - Priority order for multiple parity checks
 - `ParityType` (string) - "Even" or "Odd"
 
-## Creating Custom Card Formats
+## Creating custom card formats
 
 ### POST /customCardFormats/add
 
@@ -201,7 +201,7 @@ Content-Type: text/plain
 
 **Alternative:** Provide a file path in the request body. If the path exists, the XML will be read from the file.
 
-## Updating Custom Card Formats
+## Updating custom card formats
 
 Custom card formats can be updated using ID, FormatID, or Name.
 
@@ -247,7 +247,7 @@ PUT /customCardFormats/updateByName/My Custom Format
 }
 ```
 
-## Deleting Custom Card Formats
+## Deleting custom card formats
 
 Custom card formats can be deleted using ID, FormatID, or Name.
 
@@ -290,7 +290,7 @@ DELETE /customCardFormats/deleteByName/My Custom Format
 > [!IMPORTANT]
 > Deleting a card format may affect existing credentials that use it.
 
-## Exporting Custom Card Formats
+## Exporting custom card formats
 
 Export card format definitions to XML files for backup or sharing.
 
@@ -346,7 +346,7 @@ C:\ServerExports\MyCardFormat.xml
 }
 ```
 
-### Export Use Cases
+### Export use cases
 
 **When export is useful:**
 - Running Web SDK locally or with server file access
@@ -361,7 +361,7 @@ C:\ServerExports\MyCardFormat.xml
 
 This approach gives you the format definition without requiring server file system access.
 
-## Identifier Types
+## Identifier types
 
 Custom card formats support three types of identifiers:
 
@@ -371,7 +371,7 @@ Custom card formats support three types of identifiers:
 
 **Recommendation:** Use FormatID for programmatic access as it remains stable across systems. Use Name for user-friendly lookups.
 
-## Error Responses
+## Error responses
 
 **Format not found:**
 ```json
@@ -410,7 +410,7 @@ Custom card formats support three types of identifiers:
 }
 ```
 
-## Limitations and Important Notes
+## Limitations and important notes
 
 1. **XML format required for create/update**
    - Card formats must be provided as XML strings or XML file paths

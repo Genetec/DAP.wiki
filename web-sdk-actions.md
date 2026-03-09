@@ -1,4 +1,4 @@
-﻿# The /action Endpoint
+﻿# The /action endpoint
 
 The `/action` endpoint provides programmatic control over Security Center operations through method calls. Actions allow you to perform real-time operations like unlocking doors, starting recordings, sending notifications, controlling PTZ cameras, and managing intrusion areas.
 
@@ -23,7 +23,7 @@ POST /action?q=MethodName(arg1,arg2,...)
 > [!IMPORTANT]
 > When using curl for POST requests, include the `Content-Length: 0` header since there is no request body. Without this header, curl will fail with HTTP 411 "Length Required" error. Other HTTP clients handle this automatically.
 
-### Multiple Method Calls
+### Multiple method calls
 
 Execute multiple actions in a single request by separating methods with commas:
 
@@ -49,9 +49,9 @@ POST /action?q=UnlockDoor({door-guid}),StartRecording({camera-guid},00:05:00)
 > [!NOTE]
 > If one method fails, subsequent methods still execute. Check individual results if methods return values.
 
-## Access Control Actions
+## Access control actions
 
-### Door Control
+### Door control
 
 **Unlock a door:**
 ```http
@@ -105,7 +105,7 @@ Temporarily unlocks (`true`) or locks (`false`) a door during the specified time
 
 **Monitoring action results:** To monitor door state changes and access events in real-time after executing door actions, see the [Events and Alarms Guide](web-sdk-events-and-alarms) for event subscription details.
 
-### Emergency Door Operations
+### Emergency door operations
 
 **Emergency grant REX:**
 ```http
@@ -147,7 +147,7 @@ Sends a keep-alive signal to maintain the emergency door state.
 - `doorId` (Guid): The emergency door entity GUID
 - `unitId` (Guid): The access control unit GUID controlling the emergency door
 
-### Area and People Count Management
+### Area and people count management
 
 **Reset people count:**
 ```http
@@ -178,7 +178,7 @@ Clears antipassback violation for the specified cardholder.
 **Parameters:**
 - `entity` (Guid): The cardholder or cardholder group entity GUID to forgive antipassback violation for
 
-### Output Control
+### Output control
 
 **Trigger output:**
 ```http
@@ -192,9 +192,9 @@ Activates the specified output using the defined behavior.
 
 ---
 
-## Video Actions
+## Video actions
 
-### Recording Control
+### Recording control
 
 **Start recording:**
 ```http
@@ -216,7 +216,7 @@ Immediately stops manual recording on the camera.
 **Parameters:**
 - `camera` (Guid): The camera entity GUID to stop recording on
 
-### Camera Bookmarks
+### Camera bookmarks
 
 **Add camera bookmark:**
 ```http
@@ -250,7 +250,7 @@ Removes the bookmark at the specified timestamp.
 - `cameraGuid` (Guid): The camera entity GUID
 - `bookmarkTimestamp` (DateTime): The timestamp of the bookmark to delete (MUST be UTC, DateTime.Kind must be DateTimeKind.Utc)
 
-### PTZ Camera Control
+### PTZ camera control
 
 **Send PTZ command:**
 ```http
@@ -316,7 +316,7 @@ POST /action?q=SendPtzCommand({camera-guid},StopPanTilt,0,0)
 - `parameter1` (int): Command-specific parameter - for `StartPanTilt`: horizontal speed (-100 to 100), for `StartZoom`/`StartFocus`/`StartIris`: speed/direction (negative values reverse direction), for preset/pattern commands: preset or pattern number
 - `parameter2` (int): Command-specific parameter - for `StartPanTilt`: vertical speed (-100 to 100), for most other commands: 0 or unused
 
-### Video Protection
+### Video protection
 
 **Add video protection:**
 ```http
@@ -352,9 +352,9 @@ Removes video protection from the specified time range. Accepts single or multip
 
 ---
 
-## Intrusion Actions
+## Intrusion actions
 
-### Area Control
+### Area control
 
 **Arm intrusion area:**
 ```http
@@ -407,7 +407,7 @@ Postpones arming for the specified duration (5 minutes in this example).
 - `intrusionArea` (Guid): The intrusion area entity GUID
 - `postponeDelay` (TimeSpan): The delay duration to postpone arming (format: hours:minutes:seconds, e.g., 00:05:00 for 5 minutes)
 
-### Alarm Management
+### Alarm management
 
 **Trigger intrusion alarm:**
 ```http
@@ -436,7 +436,7 @@ Acknowledges and clears the intrusion alarm.
 **Parameters:**
 - `intrusionArea` (Guid): The intrusion area entity GUID to acknowledge alarm on
 
-### Input Device Management
+### Input device management
 
 **Bypass intrusion input:**
 ```http
@@ -456,7 +456,7 @@ Removes the bypass from an intrusion input device, returning it to normal operat
 **Parameters:**
 - `intrusionInputDevice` (Guid): The intrusion input device entity GUID to clear bypass from
 
-### Zone Control
+### Zone control
 
 **Arm zone:**
 ```http
@@ -496,7 +496,7 @@ Disarms all zones within the specified intrusion area.
 
 ---
 
-## Security Desk Actions
+## Security Desk actions
 
 ### Notifications
 
@@ -541,7 +541,7 @@ Plays the specified sound file on the user's Security Desk instance.
 - `recipientId` (Guid): The user or user group entity GUID to play the sound to
 - `soundFileId` (Guid): The sound file entity GUID to play
 
-### Display Control
+### Display control
 
 **Display entity in Security Desk:**
 ```http
@@ -577,7 +577,7 @@ Displays multiple entities to multiple users simultaneously.
 - `entities` (IEnumerable<Guid>): List of entity GUIDs to be displayed (for multiple values, use `{{guid1},{guid2}}`)
 - `forceDisplay` (bool): `true` to force display in tiles, `false` to display only in free tiles
 
-### Tile and Monitor Management
+### Tile and monitor management
 
 **Get tile content:**
 ```http
@@ -630,7 +630,7 @@ Sends a user task to monitor 1 for display.
 - `monitorId` (int): The monitor ID to send the user task to
 - `userTaskId` (Guid): The user task entity GUID to display on the monitor
 
-### Stream Control
+### Stream control
 
 **Show original streams:**
 ```http
@@ -668,7 +668,7 @@ Switches multiple users to protected streams.
 **Parameters:**
 - `recipients` (IEnumerable<Guid>): List of user or user group entity GUIDs to send the action to (for multiple values, use `{{guid1},{guid2}}`)
 
-### Analog Monitor Control
+### Analog monitor control
 
 **Display on analog monitor:**
 ```http
@@ -691,9 +691,9 @@ Clears the content from the specified analog monitor.
 
 ---
 
-## System Actions
+## System actions
 
-### Macro Control
+### Macro control
 
 **Start macro:**
 ```http
@@ -713,7 +713,7 @@ Stops a currently running macro using its execution ID.
 **Parameters:**
 - `executionId` (Guid): The instance GUID of the running macro execution to abort
 
-### Action Plan Execution
+### Action plan execution
 
 **Execute action plan:**
 ```http
@@ -724,7 +724,7 @@ Executes the specified action plan, triggering all configured actions in sequenc
 **Parameters:**
 - `actionPlan` (Guid): The action plan entity GUID to execute
 
-### Report Distribution
+### Report distribution
 
 **Email report:**
 ```http
@@ -750,9 +750,9 @@ Emails a report to multiple users.
 
 ---
 
-## LPR Actions
+## LPR actions
 
-### LPR Protection
+### LPR protection
 
 **Protect LPR hit:**
 ```http
@@ -856,9 +856,9 @@ Triggers past-read matching for the specified LPR Manager role.
 
 ---
 
-## Parking Actions
+## Parking actions
 
-### Parking Management
+### Parking management
 
 **Reset parking zone inventory:**
 ```http
@@ -891,9 +891,9 @@ Triggers violation enforcement actions for the specified parking sessions. Use `
 
 ---
 
-## Video Management Actions
+## Video management actions
 
-### Video Unit Operations
+### Video unit operations
 
 **Reconnect video unit:**
 ```http
@@ -943,12 +943,12 @@ Changes passwords for multiple units simultaneously.
 
 ---
 
-## Response Format
+## Response format
 
 > [!IMPORTANT]
 > The `/action` endpoint returns HTTP 200 even for failures. Always check the `Rsp.Status` field in the JSON response to determine success or failure.
 
-### Successful Operation
+### Successful operation
 
 Most action methods return void. Success is indicated by response status:
 
@@ -960,7 +960,7 @@ Most action methods return void. Success is indicated by response status:
 }
 ```
 
-### Failed Operation
+### Failed operation
 
 ```json
 {
@@ -974,7 +974,7 @@ Most action methods return void. Success is indicated by response status:
 }
 ```
 
-### Methods with Return Values
+### Methods with return values
 
 Some methods return data:
 
@@ -992,7 +992,7 @@ POST /action?q=GetTile(1,5)
 }
 ```
 
-## Data Type Formats
+## Data type formats
 
 Action methods use the same data type formats as entity operations:
 
@@ -1005,7 +1005,7 @@ Action methods use the same data type formats as entity operations:
 
 **See also:** [Parameter Types and Formats](web-sdk-reference#parameter-types-and-formats) for complete data type documentation.
 
-## Common Error Scenarios
+## Common error scenarios
 
 **Method not found:**
 ```json

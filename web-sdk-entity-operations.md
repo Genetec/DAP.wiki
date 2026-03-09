@@ -1,10 +1,10 @@
-# The /entity Endpoint
+# The /entity endpoint
 
 The `/entity` endpoint supports retrieving, updating, creating, deleting, and executing actions on entities.
 
 The request must use the `q=` query parameter to describe which entities and what actions are involved.
 
-## Supported Operations
+## Supported operations
 
 -   Retrieving specific fields (e.g., `Name`, `Description`, `BuildingCode`)
 -   Updating field values (e.g., `Name=Front Lobby`, `IsEnabled=true`)
@@ -14,7 +14,7 @@ The request must use the `q=` query parameter to describe which entities and wha
 -   Deleting entities using `DELETE /entity/{guid}`)
 -   Combining multiple operations (create, read, update) across multiple entities in a single `POST` request
 
-## HTTP Method Usage
+## HTTP method usage
 
 -   Use `GET` to retrieve field values
 -   Use `POST` for updating, creating and executing actions
@@ -26,7 +26,7 @@ The request must use the `q=` query parameter to describe which entities and wha
 
 ## Retrieving properties
 
-### Retrieve a Specific Entity by GUID or Logical ID
+### Retrieve a specific entity by GUID or logical ID
 
 ```http
 GET /entity?q=entity={entityGuid},Name,Description
@@ -41,7 +41,7 @@ GET /entity?q=entity=LogicalID(Cardholder,1),Name
 -   Retrieves entities by GUID or LogicalID
 -   The `LogicalID` syntax takes two parameters: the entity type and the logical number
 
-### Field Projection Syntax
+### Field projection syntax
 
 A projection defines which fields to return in the response. You must specify them explicitly otherwise, no data will be returned.
 
@@ -53,7 +53,7 @@ GET /entity?q=entity={entityGuid},EntityType,ModifiedOn,CustomField1
 -   Field names are case-insensitive, but values preserve casing
 -   You must specify at least one field to retrieve
 
-### Multiple Entities in Single Request
+### Multiple entities in single request
 
 Multiple `entity=` segments must be combined under a single `q=` parameter. Each `entity=` entry must be followed by one or more fields to retrieve.
 
@@ -73,7 +73,7 @@ GET /entity?q=entity={guid1},Name,entity={guid2},Name
 -   Responses include one result per entity
 -   You must include at least one field to retrieve
 
-### Access Custom Fields
+### Access custom fields
 
 ```http
 GET /entity?q=entity={guid},BuildingCode
@@ -84,9 +84,9 @@ GET /entity?q=entity={guid},BuildingCode
 
 For comprehensive custom field documentation including creation, deletion, filtering, and data types, see [Working with Custom Fields](web-sdk-custom-fields).
 
-## Update Operations
+## Update operations
 
-### Update Fields (requires `POST`)
+### Update fields (requires `POST`)
 
 ```http
 POST /entity?q=entity={guid},Name=New Name,Description=Updated description
@@ -96,9 +96,9 @@ POST /entity?q=entity={guid},Name=New Name,Description=Updated description
 -   All changes are encoded in the `q=` query string
 -   No request body is used
 
-## Modifying Multi-Value Fields
+## Modifying multi-value fields
 
-### What are Multi-Value Fields?
+### What are multi-value fields?
 
 Multi-value fields are lists, collections, one-to-many relations, etc. They can contain any data type and represent fields that can hold multiple values rather than a single value.
 
@@ -108,7 +108,7 @@ Multi-value fields are lists, collections, one-to-many relations, etc. They can 
 -   Collections of strings, numbers, or other data types
 -   One-to-many entity relationships
 
-### Field Behavior and Limitations
+### Field behavior and limitations
 
 -   **Not all multi-value fields support set operations** - some only support add/remove
 -   **Some multi-value fields are read-only** - just as some single-value fields are read-only
@@ -122,7 +122,7 @@ POST /entity?q=entity={elevator},RemoveCamera({camera})
 GET /entity?q=entity={elevator},Cameras
 ```
 
-### Alternative Syntax for Multi-Value Operations
+### Alternative syntax for multi-value operations
 
 Some multi-value field operations support both symbolic syntax and method-based syntax:
 
@@ -166,7 +166,7 @@ POST /entity?q=entity={door},UnlockSchedules.Add({scheduleId1}).Add({scheduleId2
 -   For single operations: Choose either syntax based on preference
 -   For multiple values: Must use symbolic syntax (`@{id1}@{id2}@{id3}`)
 
-### Modify Multi-Value Fields
+### Modify multi-value fields
 
 **Add:**
 
@@ -223,9 +223,9 @@ POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules={guid
 -   The '=' character sets all values (when supported by the field)
 -   This syntax applies to any supported multi-value field
 
-## Method Execution
+## Method execution
 
-### Execute a Method on an Entity
+### Execute a method on an entity
 
 ```http
 POST /entity?q=entity={doorGuid},SetBuzzerState(true)
@@ -235,9 +235,9 @@ POST /entity?q=entity={doorGuid},SetBuzzerState(true)
 -   Method name is followed by arguments in parentheses
 -   Only entity-supported methods are allowed
 
-## Create Operations
+## Create operations
 
-### Create a New Entity
+### Create a new entity
 
 ```http
 POST /entity?q=entity=NewEntity(Cardholder),Name=John Smith,FirstName=John,LastName=Smith,Guid
@@ -251,7 +251,7 @@ POST /entity?q=entity=NewEntity(Cardholder),Name=John Smith,FirstName=John,LastN
 
 Some types require additional parameters. See [Special Entity Creation](#special-entity-creation) below.
 
-### Special Entity Creation
+### Special entity creation
 
 **Creating an AccessRule:**
 
@@ -281,9 +281,9 @@ POST /entity?q=entity=NewEntity(CustomEntity,{descriptorGuid}),Name=My Custom En
 -   CustomEntity requires a descriptor GUID as the second parameter
 -   The descriptor GUID defines the custom entity type
 
-## Delete Operations
+## Delete operations
 
-### Delete an Entity
+### Delete an entity
 
 ```http
 DELETE /entity/{guid}
@@ -291,9 +291,9 @@ DELETE /entity/{guid}
 
 -   Deletes the entity identified by GUID or LogicalID
 
-## Combined Operations
+## Combined operations
 
-### Mixed Request: Create, Update, and Retrieve Multiple Entities
+### Mixed request: create, update, and retrieve multiple entities
 
 ```http
 POST /entity?q=entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,LastName=Smith,Guid,entity=LogicalID(Credential,42),Name=My Credential,entity=ba98dc20-dc61-48ec-b70f-71c987777401,Name,Description
@@ -360,11 +360,11 @@ DELETE /entity/63e17dc2-0c51-4667-b8e3-1894d652558f
 POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules={guid1}@{guid2}@{guid3}
 ```
 
-## Character Escaping
+## Character escaping
 
 Certain characters must be backslash-escaped when used in property values or method arguments to prevent interference with query parsing.
 
-### Characters Requiring Escaping
+### Characters requiring escaping
 
 **1. Commas (`,`)**
 
@@ -393,7 +393,7 @@ POST /entity?q=entity={guid},Description=Check this smiley :\)
 POST /entity?q=entity={guid},Note=Formula: \(a+b\)*c
 ```
 
-### URL Encoding for Special Characters
+### URL encoding for special characters
 
 Non-basic Latin characters or URL special characters should be replaced with their percent-encoded decimal Unicode value:
 
@@ -404,7 +404,7 @@ POST /entity?q=entity={guid},Description=Temperature: 25%C2%B0C
 -   `%C2%B0` represents the degree symbol (°)
 -   Use standard URL encoding for characters like `+`, `&`, `#`
 
-### Images and Byte Arrays
+### Images and byte arrays
 
 Binary data must be Base64-encoded:
 
@@ -424,9 +424,9 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 -   Multiple entity types may be included in the same request
 -   GET requests are limited by maximum URL length. If the request exceeds this limit, the server will return HTTP status code **414 URI Too Long**
 
-## Response Formats
+## Response formats
 
-### Successful Operations
+### Successful operations
 
 **Single Entity Query:**
 
@@ -480,7 +480,7 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 }
 ```
 
-### Error Responses
+### Error responses
 
 **Entity Not Found:**
 
@@ -524,7 +524,7 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 }
 ```
 
-## Alternative Entity Endpoints
+## Alternative entity endpoints
 
 The `?q=` syntax is the **primary operational interface** for entity management. It's the only way to create, update, execute methods, and modify multi-value fields.
 

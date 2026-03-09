@@ -1,10 +1,10 @@
-﻿# Monitoring Events and Alarms
+﻿# Monitoring events and alarms
 
 The Web SDK provides comprehensive real-time event monitoring capabilities, allowing applications to subscribe to and receive notifications about events and alarms as they occur in Security Center.
 
-## Event Subscriptions
+## Event subscriptions
 
-### Subscribe to Events
+### Subscribe to events
 
 To monitor events in real-time, you must first subscribe to the events you want to receive. You can subscribe to events from specific entities or from all entities of a given type.
 
@@ -32,7 +32,7 @@ GET /events/subscribe?q=event({entityType},{eventType})
 GET /events/subscribe?q=event({source1},{eventType1}),event({source2},{eventType2}),event({source3},{eventType3})
 ```
 
-### Example Subscriptions
+### Example subscriptions
 
 **Monitor camera motion events for all cameras:**
 ```http
@@ -49,7 +49,7 @@ GET /events/subscribe?q=event(LogicalID(Door,1),AccessGranted)
 GET /events/subscribe?q=event(Camera,CameraMotion),event(Door,AccessGranted),event(User,UserLoggedOn)
 ```
 
-### Unsubscribe from Events
+### Unsubscribe from events
 
 To stop receiving specific events:
 
@@ -57,7 +57,7 @@ To stop receiving specific events:
 GET /events/unsubscribe?q=event({source},{eventType})
 ```
 
-### View Current Subscriptions
+### View current subscriptions
 
 To retrieve the list of all active event subscriptions:
 
@@ -95,9 +95,9 @@ GET /events/subscribed
 - `Entities` contains all entity GUIDs subscribed for that event type
 - Returns empty result if no active subscriptions
 
-## Real-Time Event Streaming
+## Real-time event streaming
 
-### Opening the Event Stream
+### Opening the event stream
 
 To receive real-time events, open an HTTP event stream:
 
@@ -107,7 +107,7 @@ GET /events/
 
 The server will redirect this request to the streaming port (default: 4591) and establish a persistent connection for event delivery.
 
-### Connection Management
+### Connection management
 
 **Close a specific connection:**
 
@@ -119,7 +119,7 @@ POST /events/closeconnection/{connectionId}
 
 **Always close connections when they are no longer needed to free up server resources.**
 
-### How HTTP Event Streaming Works
+### How HTTP event streaming works
 
 **Prerequisites:**
 - Must be authenticated with valid credentials
@@ -179,7 +179,7 @@ POST /events/closeconnection/{connectionId}
 - Client must support HTTP redirects and persistent connections
 - Session keep-alive is automatic when you have both an active subscription and an open stream (1 minute intervals)
 
-### Event Stream Format
+### Event stream format
 
 When you open the stream with `GET /events`, the server returns:
 
@@ -245,9 +245,9 @@ Content-type: */*
 - `Timestamp` - When the event occurred (UTC)
 - `Event` - Detailed event information including entity types and related entities
 
-## Alarm Monitoring
+## Alarm monitoring
 
-### Enable Alarm Monitoring
+### Enable alarm monitoring
 
 When alarm monitoring is enabled, triggered alarms are included in the event stream alongside regular events.
 
@@ -261,7 +261,7 @@ POST /events/alarmMonitoring/on
 POST /events/alarmMonitoring/off
 ```
 
-### Alarm Stream Format
+### Alarm stream format
 
 When alarm monitoring is enabled, alarm notifications are delivered in this format:
 
@@ -283,7 +283,7 @@ Content-type: */*
 > [!IMPORTANT]
 > Monitoring specific individual alarms is not supported. When alarm monitoring is enabled, all triggered alarms are sent to the stream.
 
-## Alarm Operations
+## Alarm operations
 
 The `/alarm` endpoint provides operations for triggering, acknowledging, investigating, and forwarding alarm instances.
 
@@ -297,11 +297,11 @@ GET /alarm?q=MethodName(arg1,arg2,...)
 > [!IMPORTANT]
 > If you include more than one `/alarm` method call in the same request, the calls run in order and are not rolled back as a group. If a later call fails, earlier successful alarm operations remain applied.
 
-### Triggering Alarms
+### Triggering alarms
 
 Create new alarm instances. All `TriggerAlarm()` variants return an alarm instance ID for follow-up operations.
 
-#### Basic Alarm Trigger
+#### Basic alarm trigger
 
 **Minimal trigger (alarm only):**
 ```http
@@ -325,7 +325,7 @@ GET /alarm?q=TriggerAlarm({alarm-guid})
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-entity-guid})
 ```
 
-#### Triggering with Context
+#### Triggering with context
 
 **With context string:**
 ```http
@@ -351,7 +351,7 @@ GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Server
 > [!NOTE]
 > All attributes must be inside the `DynamicAlarmContent(...){...}` block.
 
-#### Advanced Triggering Options
+#### Advanced triggering options
 
 **With acknowledgement settings:**
 ```http
@@ -384,7 +384,7 @@ GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Incide
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Server room breach"){Priority=200,AttachedEntities@{camera-guid}@{door-guid},ForwardedRecipients@{supervisor-guid},Urls@https://tickets.example.com/INC-100})
 ```
 
-### Acknowledging Alarms
+### Acknowledging alarms
 
 Acknowledge triggered alarm instances to mark them as reviewed.
 
@@ -459,7 +459,7 @@ GET /alarm?q=ForceAcknowledgeAlarm({instance-id},{alarm-guid})
 }
 ```
 
-### Investigating Alarms
+### Investigating alarms
 
 Mark alarms as under investigation.
 
@@ -481,7 +481,7 @@ GET /alarm?q=InvestigateAlarm({instance-id},{alarm-guid})
 }
 ```
 
-### Forwarding Alarms
+### Forwarding alarms
 
 Forward alarm instances to additional recipients.
 
@@ -508,7 +508,7 @@ GET /alarm?q=ForwardAlarm(42,{00000000-0000-0000-0000-000000000003})
 }
 ```
 
-### Getting Active Alarms
+### Getting active alarms
 
 Retrieve all currently active alarms in the system. Two endpoints are available:
 
@@ -658,7 +658,7 @@ GET /alarm?q=GetActiveAlarms()
 
 **Recommendation:** Use `/activealarms` for new integrations as it provides more comprehensive alarm data.
 
-### Editing Alarm Context
+### Editing alarm context
 
 Modify the context message of an existing alarm instance.
 
@@ -686,7 +686,7 @@ GET /alarm?q=EditAlarmContext(42,{c319de11-3fb9-4c42-b4ee-1745c7287799},Investig
 }
 ```
 
-### Force Acknowledging All Alarms
+### Force acknowledging all alarms
 
 Acknowledge all active alarms at once.
 
@@ -704,7 +704,7 @@ GET /alarm?q=ForceAcknowledgeAllAlarms()
 }
 ```
 
-### Checking Alarm Status
+### Checking alarm status
 
 Check if a specific alarm is currently active.
 
@@ -730,7 +730,7 @@ GET /alarm?q=IsActive({alarm-guid})
 
 Returns `True` if alarm has active instances, `False` otherwise.
 
-### Clearing Source Conditions
+### Clearing source conditions
 
 Clear acknowledgement source conditions for alarms triggered with acknowledgement condition requirements.
 
@@ -755,7 +755,7 @@ GET /alarm?q=ClearSourceCondition({source-entity-guid},{acknowledgement-conditio
 > [!NOTE]
 > Required for alarms triggered with acknowledgement conditions before they can be acknowledged.
 
-### Alarm Operation Examples
+### Alarm operation examples
 
 **Complete alarm workflow:**
 ```http
@@ -773,9 +773,9 @@ GET /alarm?q=InvestigateAlarm(42,{alarm-guid})
 GET /alarm?q=AcknowledgeAlarm(42,{alarm-guid},Ack)
 ```
 
-## Raising System Events
+## Raising system events
 
-### Raise a System Event
+### Raise a system event
 
 Raise system events:
 
@@ -804,13 +804,13 @@ POST /events/RaiseEvent/CameraMotion/LogicalID(Camera,5)
 > [!NOTE]
 > Custom event timestamps cannot be specified when raising events.
 
-## EventType Reference
+## EventType reference
 
 For a complete list of all available system events with their IDs and descriptions, see the [EventType Enumeration](web-sdk-reference#eventtype-enumeration) in the Web SDK Reference.
 
-## Discovering Entity Events
+## Discovering entity events
 
-### Get Supported Events for an Entity
+### Get supported events for an entity
 
 To determine which system events an entity can generate:
 
@@ -838,11 +838,11 @@ GET /entity?q=entity={entityId},SupportedEvents
 }
 ```
 
-## Custom Events
+## Custom events
 
 Custom events are user-defined events that can be created, managed, and raised through the Web SDK. Unlike system events, custom events can be renamed and deleted.
 
-### Create a Custom Event
+### Create a custom event
 
 ```http
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents.Add({eventId},{name},{entityType})
@@ -866,7 +866,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents.Add(1234
 ```
 *Note: "Temperature Alert High" is URL encoded as "Temperature%20Alert%20High"*
 
-### Delete a Custom Event
+### Delete a custom event
 
 ```http
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents-{eventId}
@@ -877,7 +877,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents-{eventId
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents-12345
 ```
 
-### Retrieve All Custom Events
+### Retrieve all custom events
 
 ```http
 GET /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents
@@ -903,7 +903,7 @@ GET /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents
 }
 ```
 
-### Get Custom Events Supported by an Entity
+### Get custom events supported by an entity
 
 ```http
 GET /entity?q=entity={entityId},SupportedCustomEvents
@@ -929,7 +929,7 @@ GET /entity?q=entity={entityId},SupportedCustomEvents
 }
 ```
 
-### Raise a Custom Event
+### Raise a custom event
 
 **Without message:**
 ```http
