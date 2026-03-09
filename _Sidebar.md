@@ -139,6 +139,8 @@
   CRUD operations, multi-value fields, and method execution.
 - **[About access control in the Web SDK](web-sdk-access-control)**
   Concepts, relationships, and common access-control operations.
+- **[About video in the Web SDK](web-sdk-video)**
+  Concepts, relationships, configuration, and common video operations.
 - **[Partitions](web-sdk-partitions)**
   Managing partitions, entity membership, and user access control.
 - **[Custom Fields](web-sdk-custom-fields)**
