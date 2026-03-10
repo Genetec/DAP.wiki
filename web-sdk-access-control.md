@@ -348,6 +348,26 @@ Use `CanSetPicture()` when you need to know whether the current person entity ac
 
 The `Creating people` examples later in this guide show the main read and update shapes for both cardholders and visitors.
 
+Read a cardholder picture:
+
+```http
+GET /entity?q=entity={cardholder-guid},CanSetPicture(),Picture,Thumbnail
+```
+
+Update a cardholder picture with multipart form data:
+
+```http
+POST /entity?q=entity={cardholder-guid},Picture=$photo
+```
+
+Use the same shape for visitors:
+
+```http
+POST /entity?q=entity={visitor-guid},Picture=$photo
+```
+
+The multipart field name must match the name after `=` in the query. For example, if the query uses `Picture=$photo`, the multipart body must include a field named `$photo` containing the Base64 image data.
+
 ### Credentials
 
 Credential configuration is mainly about three things:
