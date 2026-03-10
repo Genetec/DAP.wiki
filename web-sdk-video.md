@@ -163,6 +163,24 @@ The Web SDK also exposes `SecureConnection`, but this guide does not treat it as
 
 The Web SDK does not expose the unit-level Config Tool capability labels such as `Audio` or `Supports SSL` as direct property reads.
 
+#### Video unit network management
+
+Use the validation method before you apply new network settings:
+
+```http
+GET /entity?q=entity={video-unit-guid},IsNetworkSettingsCombinationValid({ip-address},{subnet-mask},{gateway})
+```
+
+The three parameters are IPv4 strings such as `10.200.78.113`, `255.255.255.0`, and `10.200.78.1`.
+
+Update the network settings:
+
+```http
+POST /entity?q=entity={video-unit-guid},UpdateNetworkSettings({ip-address},{subnet-mask},{gateway})
+```
+
+This updates the unit's IP address, subnet mask, and gateway together. Validate the combination first, because a bad update can disconnect the unit from the archiver.
+
 #### Video unit location
 
 Read the location fields:
@@ -213,6 +231,28 @@ The child-device response also includes:
 * `LogicalId`
 * `Unit`
 * `State`
+
+#### Child-device activation state
+
+Read the activation state of a unit child device:
+
+```http
+GET /entity?q=entity={video-unit-guid},GetDeviceActivationState({device-guid})
+```
+
+Deactivate a child device:
+
+```http
+POST /entity?q=entity={video-unit-guid},DeactivateDevice({device-guid}),GetDeviceActivationState({device-guid})
+```
+
+Reactivate the same child device:
+
+```http
+POST /entity?q=entity={video-unit-guid},ActivateDevice({device-guid}),GetDeviceActivationState({device-guid})
+```
+
+Use the `device-guid` returned by the unit's `Devices` collection. This workflow is useful for temporarily disabling one hosted camera, input point, output relay, or speaker without deleting the unit itself.
 
 #### Input points and output relays
 
@@ -539,6 +579,25 @@ These values map to the lower part of the Video tab:
 
 `MulticastAddress` and `MulticastAddressIPv6` serialize as endpoint objects with nested address information and a `Port`, not as plain strings.
 
+### Camera motion detection
+
+Read the camera's motion-detection support and current configurations:
+
+```http
+GET /entity?q=entity={camera-guid},MotionDetectionCapabilities,MotionDetectionConfigurations
+```
+
+`MotionDetectionCapabilities` tells you which motion-detection features the camera supports, such as software detection, hardware detection, multiple zones, irregular zones, or motion search.
+
+`MotionDetectionConfigurations` returns the configured motion-detection entries on the camera. Each configuration can include:
+
+* the detection type
+* the schedule GUID
+* sensitivity
+* one or more zones
+
+Use this read to understand whether the camera already has motion detection configured and whether the configuration is schedule-based.
+
 ### Camera color and signal settings
 
 Read the color and signal values:
@@ -605,6 +664,30 @@ GET /entity?q=entity={camera-guid},PtzCapabilities.IsZoomFactorSupported,PtzCapa
 ```
 
 Those values are only useful when `IsZoomFactorSupported` is `true`.
+
+#### PTZ idle behavior
+
+Read the current PTZ idle behavior:
+
+```http
+GET /entity?q=entity={camera-guid},PtzIdleCommand,PtzIdleActionNumber
+```
+
+Set the camera so it has no PTZ idle action:
+
+```http
+POST /entity?q=entity={camera-guid},PtzIdleCommand=None,PtzIdleActionNumber=0,PtzIdleCommand,PtzIdleActionNumber
+```
+
+`PtzIdleCommand` is the action the camera performs after it has been idle long enough. The useful command families are:
+
+* `None`
+* `Preset`
+* `Pattern`
+* `PresetTour`
+* `GoHome`
+
+`PtzIdleActionNumber` is the preset, pattern, or tour number when the selected idle command needs one. Use `0` when the idle command is `None` or another command that does not use a numbered target.
 
 The Web SDK does not expose the speaker selector, microphone selector, streaming-status output, tampering settings, enhanced PTZ, or image rotation as direct camera property reads.
 
