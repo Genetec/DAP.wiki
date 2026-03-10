@@ -437,6 +437,20 @@ GET /alarm?q=AcknowledgeAlarm(42,{c319de11-3fb9-4c42-b4ee-1745c7287799},Ack)
 - `Ack` - Standard acknowledgement
 - `Nack` - Alternative acknowledgement
 
+**Acknowledge multiple instances of the same alarm:**
+```http
+GET /alarm?q=AcknowledgeAlarm({instance-id-1,instance-id-2},{ack-type})
+```
+
+Use this form when you already have multiple instance IDs for the same alarm and want to acknowledge them in one request.
+
+**Acknowledge multiple alarms in one request:**
+```http
+GET /alarm?q=AcknowledgeAlarm({{instance-id-1,alarm-guid-1},{instance-id-2,alarm-guid-2}},{ack-type})
+```
+
+In this form, each inner pair is one `{instance-id,alarm-guid}` entry. Use it when the instances belong to different alarm entities.
+
 #### ForceAcknowledgeAlarm
 
 Force acknowledge alarm, bypassing acknowledgement conditions and requirements.
@@ -481,6 +495,13 @@ GET /alarm?q=InvestigateAlarm({instance-id},{alarm-guid})
 }
 ```
 
+**Investigate multiple alarms in one request:**
+```http
+GET /alarm?q=InvestigateAlarm({{instance-id-1,alarm-guid-1},{instance-id-2,alarm-guid-2}})
+```
+
+Each inner pair identifies one alarm instance to mark as under investigation.
+
 ### Forwarding alarms
 
 Forward alarm instances to additional recipients.
@@ -507,6 +528,13 @@ GET /alarm?q=ForwardAlarm(42,{00000000-0000-0000-0000-000000000003})
   }
 }
 ```
+
+**Forward alarm to multiple recipients:**
+```http
+GET /alarm?q=ForwardAlarm({instance-id},{recipient-guid-1,recipient-guid-2})
+```
+
+In this form, the second argument is a GUID list. Use it when the same alarm instance should be forwarded to multiple users or groups in one request.
 
 ### Getting active alarms
 

@@ -17,6 +17,8 @@ The incident endpoint provides operations for creating, reading, and updating in
 - Category management via SystemConfiguration entity
 - Uses `q=` parameter for all operations
 
+To search and list incidents, use the `Incident` report described in [The /report endpoint](web-sdk-reports#incident-management-reports).
+
 **Important limitations:**
 - Incidents **cannot be deleted** via the Web SDK
 - Updating incidents requires the `ModifyIncidents` privilege
@@ -652,6 +654,49 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(N
 # Step 2: Create incident
 PUT /incident?q=Title=Test,Category=NonExistent,Guid
 ```
+
+## Incident retention management
+
+Incident retention is also managed through the **SystemConfiguration** entity, not through the `/incident` endpoint.
+
+Use the same `SystemConfiguration` GUID:
+
+```http
+00000000-0000-0000-0000-000000000007
+```
+
+### Read current retention settings
+
+```http
+GET /entity?q=entity=00000000-0000-0000-0000-000000000007,GetRetentionPeriods()
+```
+
+`GetRetentionPeriods()` returns all retention families managed by Security Center, including:
+
+* `ArchivedAlarmRetention`
+* `AuditTrailRetention`
+* `IncidentRetention`
+* `InfiniteArchivedAlarmRetention`
+* `InfiniteAuditTrailRetention`
+* `InfiniteIncidentRetention`
+
+When you are working with incidents, the important fields are `IncidentRetention` and `InfiniteIncidentRetention`.
+
+### Set the incident retention period
+
+```http
+POST /entity?q=entity=00000000-0000-0000-0000-000000000007,SetRetentionPeriods(IncidentRetention,{days})
+```
+
+`days` is the number of days to keep incidents before automatic cleanup.
+
+### Enable or disable infinite incident retention
+
+```http
+POST /entity?q=entity=00000000-0000-0000-0000-000000000007,SetRetentionPeriods(InfiniteIncidentRetention,{true-or-false})
+```
+
+Use `true` to keep incidents indefinitely, or `false` to use the numeric retention period.
 
 ## Batch operations
 

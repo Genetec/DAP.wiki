@@ -338,6 +338,14 @@ Visitors also have escort-specific settings:
 * `MandatoryEscort`
 * `AssignEscorts({escort-guid},{escort2-guid})`
 
+Cardholders and visitors also support picture management:
+
+* `Picture`
+* `Thumbnail`
+* `CanSetPicture()`
+
+Use `CanSetPicture()` when you need to know whether the current person entity accepts a picture update. For the actual image-upload mechanics, see [Working with entity properties](web-sdk-entity-operations#images-and-byte-arrays).
+
 The `Creating people` examples later in this guide show the main read and update shapes for both cardholders and visitors.
 
 ### Credentials
@@ -786,6 +794,20 @@ Create a credential request:
 POST /entity?q=entity=NewEntity(Credential),Name={name},Format=CardRequestCredentialFormat(),Guid
 ```
 
+Read the current credential request:
+
+```http
+GET /entity?q=entity={credential-guid},GetCredentialRequest()
+```
+
+If no request exists for that credential, the call can still return `Ok` without a `GetCredentialRequest` object in the result.
+
+Cancel the current credential request:
+
+```http
+POST /entity?q=entity={credential-guid},CancelCredentialRequest()
+```
+
 Read the credential format that was stored:
 
 ```http
@@ -816,6 +838,20 @@ Activate a credential:
 
 ```http
 POST /entity?q=entity={credential-guid},Status.Activate()
+```
+
+Check whether a credential has access on a specific door side at a specific time:
+
+```http
+GET /entity?q=entity={credential-guid},HasAccess({door-side-guid},{date-time-utc})
+```
+
+`date-time-utc` is the UTC time you want to evaluate, for example `2026-03-10T12:00:00Z`.
+
+Check whether a credential has access to a specific floor at a specific time:
+
+```http
+GET /entity?q=entity={credential-guid},HasAccess({floor-guid},{date-time-utc})
 ```
 
 #### Working with cardholder groups
@@ -916,6 +952,24 @@ Add a cardholder group to an access rule:
 
 ```http
 POST /entity?q=entity={access-rule-guid},AddCardholders({cardholder-group-guid})
+```
+
+Check whether a cardholder or group is already assigned to an access rule:
+
+```http
+GET /entity?q=entity={access-rule-guid},IsMember({entity-guid})
+```
+
+Remove one or more cardholders or groups from an access rule:
+
+```http
+POST /entity?q=entity={access-rule-guid},RemoveCardholders({entity-guid-1,entity-guid-2})
+```
+
+Clear all cardholders and groups from an access rule:
+
+```http
+POST /entity?q=entity={access-rule-guid},ClearCardholders()
 ```
 
 Read the schedule currently assigned to an access rule:

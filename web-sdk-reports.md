@@ -505,6 +505,13 @@ GET /report/AreaActivity?q=Areas@{system-config-guid},TimeRange.SetTimeRange(202
 GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},Events@CardholderAccessGranted@CardholderAccessRefused,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),SortOrder=Descending,MaximumResultCount=500
 ```
 
+**Access control unit activity:**
+```http
+GET /report/AccessControlUnitActivity?q=Units@{unit-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),MaximumResultCount=100
+```
+
+Use `Units@{unit-guid}` to focus the report on one access control unit.
+
 ---
 
 ## ZoneActivity report
@@ -3080,6 +3087,36 @@ GET /report/Custom?q=CustomReportId={report-guid},QueryEntities@{entity-guid},Fi
 **Query excluding specific entities:**
 ```http
 GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excluded-guid-1}@{excluded-guid-2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+```
+
+---
+
+## Asset management reports
+
+### AssetEvent
+
+**Purpose:** Query asset tracking events.
+
+Use this report when you need the event history for tracked assets, rather than their current configuration state.
+
+#### Filters
+
+| Filter | Type | Description | Example |
+|--------|------|-------------|---------|
+| `Assets` | Guid | Collection of asset GUIDs to query. | `Assets@{asset-guid-1}@{asset-guid-2}` |
+| `Events` | int | Collection of event types to include. | `Events@{event-type-1}@{event-type-2}` |
+| `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
+
+#### Example requests
+
+**Query one asset:**
+```http
+GET /report/AssetEvent?q=Assets@{asset-guid},MaximumResultCount=100
+```
+
+**Query multiple assets with event filtering:**
+```http
+GET /report/AssetEvent?q=Assets@{asset-guid-1}@{asset-guid-2},Events@{event-type-1}@{event-type-2},MaximumResultCount=200
 ```
 
 ## See also
