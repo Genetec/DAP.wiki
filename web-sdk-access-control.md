@@ -410,6 +410,27 @@ For raw-card and undecoded Wiegand formats, the hexadecimal value must fit insid
 
 For CSN 32-bit credentials, use the constructor form when you have the numeric value of the CSN. Use the undecoded Wiegand XML form when you want to send the raw hexadecimal payload directly.
 
+#### Advanced credential format helpers
+
+Three additional format helpers exist, but they are only useful in advanced undecoded/custom Wiegand scenarios:
+
+* `GetCredentialFormatId()`
+* `ChangeCredentialFormat({format-guid})`
+* `SetCredentialFormat({format-name},{raw-data})`
+
+Use them with these expectations:
+
+* `GetCredentialFormatId()` returns the current format GUID for an `UndecodedWiegand` credential whose internal format is already assigned.
+* `ChangeCredentialFormat({format-guid})` does not rewrite the credential payload. It asks Security Center to reinterpret the existing bit pattern as another compatible format.
+* `SetCredentialFormat({format-name},{raw-data})` is exposed on the credential surface, but it is not supported through Web SDK `q=` requests.
+
+This means:
+
+* these helpers are not part of the normal credential lifecycle
+* they matter mainly when you are troubleshooting or correcting undecoded/custom Wiegand credentials
+* built-in constructor formats such as `WiegandStandardCredentialFormat(...)` are still the normal way to create credentials
+* when you need a `format-guid`, read it from an existing credential's `Format.FormatId` value or from the custom card format definition you want to target
+
 #### FASC-N and custom field values
 
 FASC-N formats use field-name/value maps instead of a short numeric constructor.
@@ -813,6 +834,22 @@ Read the credential format that was stored:
 ```http
 GET /entity?q=entity={credential-guid},Format
 ```
+
+Read the current credential format GUID for an undecoded/custom Wiegand credential:
+
+```http
+GET /entity?q=entity={credential-guid},GetCredentialFormatId()
+```
+
+This helper is only useful when the credential is already stored as `UndecodedWiegand`.
+
+Try to reinterpret an undecoded/custom Wiegand credential as another compatible format:
+
+```http
+POST /entity?q=entity={credential-guid},ChangeCredentialFormat({format-guid})
+```
+
+`format-guid` is the GUID of a compatible card format. The call returns `true` only when Security Center can interpret the existing raw bit pattern as that format.
 
 Assign a credential to a cardholder:
 
@@ -1399,6 +1436,8 @@ Archived visitors are searched through `/report/Visitor`, not through `/entity`.
 Search archived visitors with the same visitor-report fields you use for active visitors, such as `FirstName`, `LastName`, `FullName`, `Email`, and `MobilePhoneNumber`.
 
 Archived visitor results include lifecycle details that matter to visitor-management integrations, such as `CheckinDate`, `CheckoutDate`, `VisitorState`, escort fields, and contact information.
+
+Deleting archived visitors is not supported through Web SDK `q=` requests.
 
 ### Live actions versus configuration
 
