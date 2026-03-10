@@ -10,7 +10,7 @@ The `/action` endpoint uses the `q=` query syntax to call methods.
 
 **Endpoint format:**
 ```http
-POST /action?q=MethodName(arg1,arg2,...)
+POST /action?q=MethodName({arg1},{arg2})
 ```
 
 **Key characteristics:**
@@ -102,6 +102,32 @@ Temporarily unlocks (`true`) or locks (`false`) a door during the specified time
 - `isUnlocking` (bool): `true` to unlock the door during the time period, `false` to lock the door
 - `startTime` (DateTime): The start time for the override (UTC)
 - `endTime` (DateTime): The end time for the override (UTC)
+
+**Override locking schedule by relative duration:**
+```http
+POST /action?q=OverrideLockingScheduleOnDoor({door-guid},true,Hour,4)
+```
+Temporarily unlocks (`true`) or locks (`false`) a door for a duration that starts when the action runs.
+
+**Parameters:**
+- `door` (Guid): The door entity GUID
+- `isUnlocking` (bool): `true` to unlock the door during the override, `false` to lock the door
+- `relativeTimeUnit` (SdkRelativeTimeUnit enum): The duration unit. Use `Hour`, `Minute`, or `Day`
+- `relativeTimeValue` (int): The number of `relativeTimeUnit` units to apply
+
+**Override floor locking schedule by relative duration:**
+```http
+POST /action?q=OverrideLockingScheduleOnFloor({elevator-guid},{floor-guid},true,false,Hour,4)
+```
+Temporarily unlocks (`true`) or locks (`false`) a floor for a duration that starts when the action runs.
+
+**Parameters:**
+- `elevator` (Guid): The elevator entity GUID
+- `floor` (Guid): The floor entity GUID
+- `isUnlocking` (bool): `true` to unlock the floor during the override, `false` to lock the floor
+- `isAllFloors` (bool): `true` to apply the override to all floors on the elevator, `false` to apply it only to the specified floor
+- `relativeTimeUnit` (SdkRelativeTimeUnit enum): The duration unit. Use `Hour`, `Minute`, or `Day`
+- `relativeTimeValue` (int): The number of `relativeTimeUnit` units to apply
 
 **Monitoring action results:** To monitor door state changes and access events in real-time after executing door actions, see the [Events and Alarms Guide](web-sdk-events-and-alarms) for event subscription details.
 
@@ -406,6 +432,16 @@ Postpones arming for the specified duration (5 minutes in this example).
 **Parameters:**
 - `intrusionArea` (Guid): The intrusion area entity GUID
 - `postponeDelay` (TimeSpan): The delay duration to postpone arming (format: hours:minutes:seconds, e.g., 00:05:00 for 5 minutes)
+
+**Cancel postponed arming:**
+```http
+POST /action?q=CancelPostponeIntrusionAreaArming({area-guid},00:05:00)
+```
+Cancels a previously scheduled postponement that used the same delay value.
+
+**Parameters:**
+- `intrusionArea` (Guid): The intrusion area entity GUID
+- `postponeDelay` (TimeSpan): The postponement duration to cancel (format: hours:minutes:seconds)
 
 ### Alarm management
 
@@ -913,6 +949,15 @@ Reboots the specified video unit.
 **Parameters:**
 - `videoUnitGuid` (Guid): The video unit entity GUID to reboot
 
+**Refresh archiver statistics:**
+```http
+POST /action?q=RefreshArchiverStatistics({archiver-guid})
+```
+Refreshes the current statistics for the specified archiver role.
+
+**Parameters:**
+- `archiver` (Guid): The archiver role entity GUID to refresh
+
 **Delete ghost camera:**
 ```http
 POST /action?q=DeleteGhostCamera({camera-guid},true)
@@ -940,6 +985,73 @@ Changes passwords for multiple units simultaneously.
 
 **Parameters:**
 - `unitsGuids` (IEnumerable<Guid>): List of video unit entity GUIDs to change passwords for (for multiple values, use `{{guid1},{guid2},{guid3}}`)
+
+**Change camera password:**
+```http
+POST /action?q=ChangeCameraPassword({camera-unit-guid})
+```
+Changes the camera unit password using credentials from the unit configuration.
+
+**Parameters:**
+- `unitGuid` (Guid): The camera unit entity GUID to change password for
+
+**Change camera password batch:**
+```http
+POST /action?q=ChangeCameraPasswordBatch({{camera-unit-1},{camera-unit-2}})
+```
+Changes passwords for multiple camera units simultaneously.
+
+**Parameters:**
+- `unitsGuids` (IEnumerable<Guid>): List of camera unit entity GUIDs to change passwords for
+
+### Unit move actions
+
+These actions move units from one role owner to another. They are the Web SDK equivalent of Config Tool move-unit workflows.
+
+**Move an access control unit:**
+```http
+POST /action?q=MoveAccessControlUnit({unit-guid},{access-manager-role-guid})
+```
+
+**Parameters:**
+- `accessControlUnitToMove` (Guid): The access control unit entity GUID to move
+- `accessManagerRoleDestination` (Guid): The destination Access Manager role GUID
+
+**Move an intrusion unit:**
+```http
+POST /action?q=MoveIntrusionUnit({unit-guid},{intrusion-manager-role-guid})
+```
+
+**Parameters:**
+- `intrusionUnitToMove` (Guid): The intrusion unit entity GUID to move
+- `intrusionManagerRoleDestination` (Guid): The destination Intrusion Manager role GUID
+
+**Move an LPR unit:**
+```http
+POST /action?q=MoveLprUnit({unit-guid},{lpr-manager-role-guid})
+```
+
+**Parameters:**
+- `lprUnitToMove` (Guid): The LPR unit entity GUID to move
+- `lprManagerRoleDestination` (Guid): The destination LPR Manager role GUID
+
+**Move a patroller unit:**
+```http
+POST /action?q=MovePatrollerUnit({unit-guid},{lpr-manager-role-guid})
+```
+
+**Parameters:**
+- `patrollerUnitToMove` (Guid): The patroller unit entity GUID to move
+- `lprManagerRoleDestination` (Guid): The destination LPR Manager role GUID
+
+**Move a video unit:**
+```http
+POST /action?q=MoveVideoUnit({unit-guid},{archiver-role-guid})
+```
+
+**Parameters:**
+- `videoUnitToMove` (Guid): The video unit entity GUID to move
+- `archiverDestination` (Guid): The destination Archiver role GUID
 
 ---
 

@@ -146,49 +146,17 @@ GET /customCardFormats/getByName/Demo Format With Fields_Imported
 
 Creates a new custom card format from XML definition.
 
-**Request body:** XML string or file path containing the card format definition.
+**Request body:** XML string containing the card format definition.
+
+The XML must use a `CardFormat` document root. The most reliable way to build a valid request body is to export an existing custom card format, edit its values, and reuse that `CardFormat` XML.
 
 **Example:**
 ```http
 POST /customCardFormats/add
 Content-Type: text/plain
-
-<?xml version="1.0"?>
-<CustomCardFormat xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
-  <Name>My Custom Format</Name>
-  <Length>26</Length>
-  <Type>Wiegand</Type>
-  <Description>Standard 26-bit Wiegand</Description>
-  <FormatFields>
-    <FormatField>
-      <Name>Facility Code</Name>
-      <Mask>1-8</Mask>
-      <Representation>Decimal</Representation>
-      <Order>1</Order>
-    </FormatField>
-    <FormatField>
-      <Name>Card Number</Name>
-      <Mask>9-24</Mask>
-      <Representation>Decimal</Representation>
-      <Order>2</Order>
-    </FormatField>
-  </FormatFields>
-  <ParityChecks>
-    <ParityCheck>
-      <Mask>1-13</Mask>
-      <ParityPosition>0</ParityPosition>
-      <Priority>1</Priority>
-      <ParityType>Even</ParityType>
-    </ParityCheck>
-    <ParityCheck>
-      <Mask>14-24</Mask>
-      <ParityPosition>25</ParityPosition>
-      <Priority>2</Priority>
-      <ParityType>Odd</ParityType>
-    </ParityCheck>
-  </ParityChecks>
-</CustomCardFormat>
 ```
+
+Send the full exported `CardFormat` XML in the request body. Do not send a `CustomCardFormat` root.
 
 **Response (success):**
 ```json
@@ -198,8 +166,6 @@ Content-Type: text/plain
   }
 }
 ```
-
-**Alternative:** Provide a file path in the request body. If the path exists, the XML will be read from the file.
 
 ## Updating custom card formats
 
@@ -213,12 +179,9 @@ Updates a card format by its internal ID.
 ```http
 PUT /customCardFormats/updateById/1104
 Content-Type: text/plain
-
-<?xml version="1.0"?>
-<CustomCardFormat>
-  ...updated XML definition...
-</CustomCardFormat>
 ```
+
+Send the full updated `CardFormat` XML in the request body. Use the same `CardFormat` XML structure as the create operation.
 
 ### PUT /customCardFormats/updateByFormatId/{formatId}
 
@@ -229,6 +192,8 @@ Updates a card format by its FormatID (GUID).
 PUT /customCardFormats/updateByFormatId/dfeb4481-ddd0-49fd-96e9-c14392466ecc
 ```
 
+The request body uses the same `CardFormat` XML structure as `updateById`.
+
 ### PUT /customCardFormats/updateByName/{name}
 
 Updates a card format by its name.
@@ -237,6 +202,8 @@ Updates a card format by its name.
 ```http
 PUT /customCardFormats/updateByName/My Custom Format
 ```
+
+The request body uses the same `CardFormat` XML structure as `updateById`.
 
 **Response (success):**
 ```json
@@ -413,7 +380,7 @@ Custom card formats support three types of identifiers:
 ## Limitations and important notes
 
 1. **XML format required for create/update**
-   - Card formats must be provided as XML strings or XML file paths
+   - Card formats must be provided as XML strings in the request body
    - JSON format is not supported for creating or updating formats
 
 2. **Server-side file paths for export**

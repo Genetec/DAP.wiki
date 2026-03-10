@@ -486,7 +486,7 @@ The `Creating access rules` and `Applying access to places` examples later in th
 
 Door configuration includes:
 
-* door-level state and timing such as `IsLocked`, `IsOpen`, `StandardGrantTimeInSeconds`, `ExtendedGrantTimeInSeconds`, and `RelockDelayInSeconds`
+* door-level state and timing such as `IsLocked`, `IsOpen`, `StandardGrantTimeInSeconds`, `ExtendedGrantTimeInSeconds`, `RelockDelayInSeconds`, and `AutoUnlockOverride`
 * nested behavior groups such as `DoorForced`, `DoorHeld`, `RequestToExit`, `VisitorEscort`, and `TwoPersonRule`
 * free-access and exception schedules through `UnlockSchedules` and `UnlockExceptionSchedules`
 * reusable door-template configuration through `DoorTemplate`
@@ -1126,7 +1126,7 @@ Read the mapped door lock and door sensor connections:
 GET /entity?q=entity={door-guid},GetConnections(DoorLock),GetConnections(DoorSensor)
 ```
 
-In `GetConnections({access-point-type})`, the argument is an `AccessPointType` such as `DoorLock`, `DoorSensor`, `CardReader`, `Rex`, or `EntrySensor`.
+In `GetConnections({access-point-type})`, the argument is an `AccessPointType` such as `DoorLock`, `DoorSensor`, `Rex`, `PullStation`, `Buzzer`, or `LockSensor`.
 
 Set the preferred unit:
 
@@ -1138,6 +1138,18 @@ Set the preferred interface:
 
 ```http
 POST /entity?q=entity={door-guid},SetPreferredInterface({interface-guid})
+```
+
+Remove the preferred unit:
+
+```http
+POST /entity?q=entity={door-guid},RemovePreferredUnit()
+```
+
+Remove the preferred interface:
+
+```http
+POST /entity?q=entity={door-guid},RemovePreferredInterface()
 ```
 
 Set the door lock device:
@@ -1152,7 +1164,7 @@ Add a mapped connection:
 POST /entity?q=entity={door-guid},AddConnection({device-guid},{access-point-type})
 ```
 
-Here, `device-guid` is the hardware device you want to connect, and `access-point-type` is the connection role that device should play on the door, such as `DoorLock`, `DoorSensor`, `CardReader`, `Rex`, or `EntrySensor`.
+Here, `device-guid` is the hardware device you want to connect, and `access-point-type` is the connection role that device should play on the door, such as `DoorLock`, `DoorSensor`, `Rex`, `PullStation`, `Buzzer`, or `LockSensor`.
 
 Update a mapped connection:
 
@@ -1169,6 +1181,14 @@ POST /entity?q=entity={door-guid},RemoveConnection({access-point-guid})
 ```
 
 Use the `access-point-guid` returned by the current door mapping when you want to remove one specific mapped connection.
+
+Remove a mapped connection by hardware device:
+
+```http
+POST /entity?q=entity={door-guid},RemoveConnectionByDevice({device-guid})
+```
+
+Use this form when you know the underlying hardware device GUID but not the mapped access-point GUID.
 
 #### Applying access to places
 
@@ -1220,6 +1240,18 @@ Remove an access rule from a door:
 POST /entity?q=entity={door-guid},RemoveAccessRule({access-rule-guid})
 ```
 
+Remove an access rule from the `In` side of a door only:
+
+```http
+POST /entity?q=entity={door-guid},RemoveAccessRule({access-rule-guid},In)
+```
+
+Remove an access rule from the `Out` side of a door only:
+
+```http
+POST /entity?q=entity={door-guid},RemoveAccessRule({access-rule-guid},Out)
+```
+
 Remove an access rule from an area:
 
 ```http
@@ -1232,16 +1264,40 @@ Remove an access rule from an elevator:
 POST /entity?q=entity={elevator-guid},RemoveAccessRule({access-rule-guid})
 ```
 
+Add a perimeter door to an area:
+
+```http
+POST /entity?q=entity={area-guid},AddDoor({door-guid}),PerimeterDoors
+```
+
+Add a captive door to an area:
+
+```http
+POST /entity?q=entity={area-guid},AddCaptiveDoor({door-guid}),CaptiveAccessPoints
+```
+
+Remove a perimeter door from an area:
+
+```http
+POST /entity?q=entity={area-guid},RemoveDoor({door-guid})
+```
+
 Grant direct access on one door side:
 
 ```http
-POST /entity?q=entity={door-guid},DoorSideIn.AddCardholderOrGroup({cardholder-guid})
+POST /entity?q=entity={door-side-in-guid},AddCardholderOrGroup({cardholder-guid})
 ```
 
 Grant direct access to a cardholder group on one door side:
 
 ```http
-POST /entity?q=entity={door-guid},DoorSideIn.AddCardholderOrGroup({cardholder-group-guid})
+POST /entity?q=entity={door-side-in-guid},AddCardholderOrGroup({cardholder-group-guid})
+```
+
+Remove a direct cardholder or group grant from one door side:
+
+```http
+POST /entity?q=entity={door-side-in-guid},RemoveCardholderOrGroup({cardholder-or-group-guid})
 ```
 
 Read the floor GUIDs attached to an elevator:
@@ -1267,6 +1323,8 @@ Read both door sides and their current side-specific access configuration:
 ```http
 GET /entity?q=entity={door-guid},DoorSideIn,DoorSideOut
 ```
+
+`door-side-in-guid` is the GUID of the `DoorSideIn` access point. Read `DoorSideIn` or `DoorSideOut` from the parent door first when you need the side-entity GUID.
 
 #### Working with floors and unlock schedules
 
@@ -1352,6 +1410,8 @@ Use `/action` when you want to perform a live operational command such as:
 * forgive antipassback
 * correct area people-count state
 
+Some live door operations also use `/entity`, especially when they change the door's current runtime state rather than the long-term access-control model.
+
 By contrast, `Configuration` uses `/entity` to define or change the long-term access-control model.
 
 ### Antipassback and people counting
@@ -1372,6 +1432,38 @@ The most important runtime correction actions are:
 * `ResetPeopleCount({area-guid})`
 
 ### Working with live access-control actions
+
+Set a temporary auto-unlock override on a door:
+
+```http
+POST /entity?q=entity={door-guid},SetAutoUnlockOverride({unlock},{start-time},{end-time}),AutoUnlockOverride
+```
+
+`unlock=true` means the override unlocks the door during the time window. `start-time` and `end-time` are UTC timestamps.
+
+Remove the current auto-unlock override from a door:
+
+```http
+POST /entity?q=entity={door-guid},RemoveAutoUnlockOverride()
+```
+
+Read whether maintenance mode is currently active on a door:
+
+```http
+GET /entity?q=entity={door-guid},MaintenanceModeActive
+```
+
+Enable maintenance mode on a door:
+
+```http
+POST /entity?q=entity={door-guid},SetMaintenanceMode(true)
+```
+
+Disable maintenance mode on a door:
+
+```http
+POST /entity?q=entity={door-guid},SetMaintenanceMode(false)
+```
 
 Momentarily unlock a door:
 
@@ -1397,6 +1489,24 @@ Forgive antipassback for a cardholder:
 
 ```http
 POST /action?q=ForgiveAntipassback({cardholder-guid})
+```
+
+Raise a lock-state event from a door:
+
+```http
+POST /entity?q=entity={door-guid},SetIsLockedAndRaiseEvent(true)
+```
+
+Raise an open-state event from a door:
+
+```http
+POST /entity?q=entity={door-guid},SetIsOpenAndRaiseEvent(true)
+```
+
+Enable the door-open-too-long trigger and set its threshold:
+
+```http
+POST /entity?q=entity={door-guid},SetDoorOpenTooLongEventTriggerTimeSeconds(true,{seconds})
 ```
 
 Other operational access-control actions that are often relevant in integrations include:
