@@ -75,6 +75,22 @@ GET /customEntityType/{custom-entity-type-id}
 
 Replace `{custom-entity-type-id}` with the GUID of the custom entity type descriptor. The response structure is the same as a single entry from the listing endpoint.
 
+## Listing custom entities
+
+The endpoints in this guide manage custom entity type descriptors. To list or search the custom entities created from those types, use the configuration report:
+
+```http
+GET /report/CustomEntityConfiguration?q=Page=1,PageSize=10
+```
+
+To restrict the results to one or more custom entity types:
+
+```http
+GET /report/CustomEntityConfiguration?q=CustomEntityTypes@{custom-entity-type-guid},Page=1,PageSize=10,ReturnFields@Name@Description
+```
+
+For the full query options, see [Referencing entities](web-sdk-referencing-entities#customentityconfiguration).
+
 ## Deleting a custom entity type
 
 Delete a custom entity type descriptor from the system.

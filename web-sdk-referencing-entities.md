@@ -233,6 +233,7 @@ ReturnFields works with all configuration report types:
 - `UserReport` - User-specific queries
 - `UserGroupReport` - User group-specific queries
 - `AccessRuleConfiguration` - Access rule-specific queries
+- `CustomEntityConfiguration` - Custom entity queries
 - And other entity-specific configuration report types
 
 **Example with CardholderConfiguration:**
@@ -278,6 +279,7 @@ Use a specialized query when you need filters that only make sense for a specifi
 | Cardholders with person-specific filters | `/report/CardholderConfiguration` | Adds filters such as `FirstName`, `LastName`, `Email`, `CardholderGroupIds`, `AccessStatus`, and `VisitorsOnly` |
 | Credentials by card number, PIN, plate, format, or assignment state | `/report/CredentialConfiguration` | Adds filters such as `UniqueIds`, `FormatType`, `UnassignedOnly`, and `MobileCredentialOnly` |
 | Access rules by rule-specific criteria | `/report/AccessRuleConfiguration` | Adds `AccessRuleType` and keeps the common entity filters such as `Name` |
+| Custom entities by custom entity type or owner | `/report/CustomEntityConfiguration` | Adds `CustomEntityTypes` and `Owner` while keeping the normal configuration-query paging and `ReturnFields` behavior |
 | Visitors by active or archived state, checkout history, or visitor-specific fields | `/report/Visitor` | Adds `VisitorStates`, visitor-specific string filters, time-range filters, and `MaximumResultCount` |
 
 Two practical rules are worth remembering:
@@ -735,6 +737,58 @@ Find all temporary access rules:
 
 ```http
 GET /report/AccessRuleConfiguration?q=AccessRuleType=Temporary,PageSize=10,ReturnFields@Name
+```
+
+### CustomEntityConfiguration
+
+This endpoint allows listing and searching custom entities.
+
+Use it when you need the entities created from custom entity types, not the custom entity type descriptors themselves. Type descriptors are covered in [Managing custom entity types](web-sdk-custom-entity-types).
+
+#### Available filters
+
+**1. CustomEntityTypes**
+
+```http
+GET /report/CustomEntityConfiguration?q=CustomEntityTypes@{custom-entity-type-guid},Page=1,PageSize=10
+```
+
+- Filters the results to one or more custom entity types.
+- Accepts one or more custom entity type GUIDs separated by `@`.
+
+**2. Owner**
+
+```http
+GET /report/CustomEntityConfiguration?q=Owner={owner-guid},Page=1,PageSize=10
+```
+
+- Filters by the owner GUID of the custom entity.
+- Use this when ownership matters in your custom-entity deployment.
+
+`CustomEntityConfiguration` also supports the same paging and projection patterns as the other configuration queries:
+
+- `Page`
+- `PageSize`
+- `ReturnFields`
+
+#### Common examples
+
+List custom entities:
+
+```http
+GET /report/CustomEntityConfiguration?q=Page=1,PageSize=10
+```
+
+List custom entities with projected fields:
+
+```http
+GET /report/CustomEntityConfiguration?q=Page=1,PageSize=10,ReturnFields@Name@Description
+```
+
+List custom entities of a specific custom entity type:
+
+```http
+GET /report/CustomEntityConfiguration?q=CustomEntityTypes@{custom-entity-type-guid},Page=1,PageSize=10,ReturnFields@Name@Description
 ```
 
 ### Visitor
