@@ -161,6 +161,20 @@ POST /entity?q=entity={cardholder1},EmailAddress=new1@example.com,entity={cardho
 - Reduces serialization overhead
 - Increases throughput
 
+### Calling the same method multiple times
+
+You can call the same method multiple times on one entity in a single request. These two forms are equivalent:
+
+```http
+POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),AddMember({entity-guid-2}),AddMember({entity-guid-3})
+```
+
+```http
+POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),entity={partition-guid},AddMember({entity-guid-2}),entity={partition-guid},AddMember({entity-guid-3})
+```
+
+Both produce the same result. The first form is shorter because it chains method calls on the same entity without repeating `entity=`. Calls are processed in order, which matters when operations depend on each other.
+
 **Limitation:** Query string length limits.
 
 ## Session management

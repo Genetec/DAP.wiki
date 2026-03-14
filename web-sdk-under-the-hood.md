@@ -893,6 +893,20 @@ POST /entity?q=entity={door-guid-1},AccessPermissionLevel=3,entity={door-guid-2}
 GET /entity?q=entity={camera-guid-1},IsOnline,RecordingState,entity={camera-guid-2},IsOnline,RecordingState,entity={camera-guid-3},IsOnline,RecordingState
 ```
 
+### Chaining multiple calls on the same entity
+
+When multiple operations target the same entity, you can chain them without repeating `entity=`. These two forms are equivalent:
+
+```http
+POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),AddMember({entity-guid-2}),AddMember({entity-guid-3})
+```
+
+```http
+POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),entity={partition-guid},AddMember({entity-guid-2}),entity={partition-guid},AddMember({entity-guid-3})
+```
+
+Both produce the same result. The first form is shorter because all calls target the same entity. Calls are processed in order, which matters when operations depend on each other.
+
 ## See also
 
 * [Web SDK Getting Started](web-sdk-getting-started)

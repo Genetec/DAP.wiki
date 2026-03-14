@@ -17,6 +17,7 @@ Security Center uses specific GUIDs to identify system entities, partitions, gro
 | Entity | GUID | Description |
 |--------|------|-------------|
 | **Root Partition (Default)** | `00000000-0000-0000-0000-00000000000B` | Default root partition containing all entities by default |
+| **System Partition** | `00000000-0000-0000-0000-0000000000BB` | System partition containing core system entities |
 
 ### Cardholder Groups
 

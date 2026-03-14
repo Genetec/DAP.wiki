@@ -22,12 +22,12 @@ Partitions break a system into smaller, independent sections. This reduces what 
 **Key concepts:**
 - Entities belong to one or more partitions
 - Users must have access to a partition to see its entities
-- New entities are created in default partition(s) unless otherwise specified
+- When `/creationpartition` is set, new entities that support partitions are placed in those partitions; otherwise, entities are placed in the root partition by default
 - Partitions can be nested in a hierarchy for inheritance
 
 ## Understanding default partitions
 
-When you log in to the Web SDK, your session has default creation partitions. These determine where new entities are created unless you explicitly specify otherwise.
+You can override the default partition placement for your session by calling `/creationpartition`. This is optional in standard deployments but required in partition-isolated environments.
 
 > [!IMPORTANT]
 > In Security Center SaaS (Classic) and partition-isolated deployments, users typically do NOT have access to the root partition. In these environments, **you MUST call `/creationpartition` once per session before creating entities**, otherwise entity creation will fail with a privilege error.
@@ -39,7 +39,7 @@ When you log in to the Web SDK, your session has default creation partitions. Th
 
 **Session behavior:**
 - The setting is stored in your Web SDK session
-- Sessions are identified by username + Application ID
+- Sessions are identified by credentials (username and password) and Application ID
 - All requests with the same credentials share the same session
 - Sessions expire after 5 minutes of inactivity
 - When a session expires, the `/creationpartition` setting is lost
@@ -64,12 +64,12 @@ Use the `/creationpartition` endpoint to set where new entities will be created.
 
 **Set single partition:**
 ```http
-POST /creationpartition/201c7625-97b6-4ea6-a4d6-ff5cf279cdb4
+POST /creationpartition/{partition-guid}
 ```
 
 **Set multiple partitions:**
 ```http
-POST /creationpartition/201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,a8a69df6-2ba5-4434-bf7f-4a4d911d56b2,fdc60e2e-5c02-41fc-9ea2-5aa57f30cfb1
+POST /creationpartition/{partition-guid-1},{partition-guid-2},{partition-guid-3}
 ```
 
 **Response:**
@@ -97,7 +97,7 @@ POST /creationpartition/201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,a8a69df6-2ba5-4434-
     "Status": "Fail",
     "Result": {
       "SdkErrorCode": "UnsufficientPrivilege",
-      "Message": "The current user doesn't have access to the specified partition: 201c7625-97b6-4ea6-a4d6-ff5cf279cdb4"
+      "Message": "The current user doesn't have access to the specified partition: {partition-guid}"
     }
   }
 }
@@ -119,23 +119,30 @@ GET /report/EntityConfiguration?q=EntityTypes@Partition,Page=1,PageSize=100
   "Rsp": {
     "Status": "Ok",
     "Result": [
-      "00000000-0000-0000-0000-00000000000b",
-      "201c7625-97b6-4ea6-a4d6-ff5cf279cdb4",
-      "a8a69df6-2ba5-4434-bf7f-4a4d911d56b2"
+      {
+        "Guid": "00000000-0000-0000-0000-00000000000b"
+      },
+      {
+        "Guid": "00000000-0000-0000-0000-0000000000bb"
+      },
+      {
+        "Guid": "{partition-guid-1}"
+      }
     ]
   }
 }
 ```
 
 **Notes:**
-- Returns partition GUIDs only
+- Each result item contains a `Guid`
 - Use pagination for large systems
-- The GUID `00000000-0000-0000-0000-00000000000b` is the default root partition
+- The GUID `00000000-0000-0000-0000-00000000000b` is the root partition
+- The GUID `00000000-0000-0000-0000-0000000000bb` is the system partition
 
 ### Get partition properties
 
 ```http
-GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,Name,Description,Members
+GET /entity?q=entity={partition-guid},Name,Description,Members
 ```
 
 **Response:**
@@ -147,8 +154,8 @@ GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,Name,Description,Membe
       "Name": "Building A",
       "Description": "All entities for Building A",
       "Members": [
-        "12345678-1234-1234-1234-123456789abc",
-        "87654321-4321-4321-4321-cba987654321"
+        "{entity-guid-1}",
+        "{entity-guid-2}"
       ]
     }
   }
@@ -164,7 +171,7 @@ GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,Name,Description,Membe
 ### Get partition members
 
 ```http
-GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,Members
+GET /entity?q=entity={partition-guid},Members
 ```
 
 **Response:**
@@ -174,9 +181,9 @@ GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,Members
     "Status": "Ok",
     "Result": {
       "Members": [
-        "12345678-1234-1234-1234-123456789abc",
-        "87654321-4321-4321-4321-cba987654321",
-        "abcdef12-3456-7890-abcd-ef1234567890"
+        "{entity-guid-1}",
+        "{entity-guid-2}",
+        "{entity-guid-3}"
       ]
     }
   }
@@ -193,7 +200,7 @@ GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,Members
 ### Get which partitions an entity belongs to
 
 ```http
-POST /entity?q=entity=12345678-1234-1234-1234-123456789abc,GetPartitions()
+GET /entity?q=entity={entity-guid},GetPartitions()
 ```
 
 **Response:**
@@ -204,7 +211,7 @@ POST /entity?q=entity=12345678-1234-1234-1234-123456789abc,GetPartitions()
     "Result": {
       "GetPartitions": [
         "00000000-0000-0000-0000-00000000000b",
-        "201c7625-97b6-4ea6-a4d6-ff5cf279cdb4"
+        "{partition-guid}"
       ]
     }
   }
@@ -219,7 +226,7 @@ POST /entity?q=entity=12345678-1234-1234-1234-123456789abc,GetPartitions()
 ### Add entity to partition
 
 ```http
-POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,AddMember(12345678-1234-1234-1234-123456789abc)
+POST /entity?q=entity={partition-guid},AddMember({entity-guid})
 ```
 
 **Response:**
@@ -234,13 +241,12 @@ POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,AddMember(12345678-12
 **Notes:**
 - First parameter is the partition GUID
 - Second parameter is the entity GUID to add
-- Both GUIDs and LogicalIDs are supported
-- Requires write access to both the partition and the entity
+- Requires access to the partition and the Modify partition properties privilege
 
 ### Remove entity from partition
 
 ```http
-POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,RemoveMember(12345678-1234-1234-1234-123456789abc)
+POST /entity?q=entity={partition-guid},RemoveMember({entity-guid})
 ```
 
 **Response:**
@@ -253,9 +259,8 @@ POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,RemoveMember(12345678
 ```
 
 **Notes:**
-- Entity will no longer be visible to users who only have access to this partition
-- Entity must belong to at least one other partition, or the operation will fail
-- Requires write access to the partition
+- Removes the entity from the specified partition
+- Requires access to the partition and the Modify partition properties privilege
 
 ## Creating partitions
 
@@ -271,7 +276,7 @@ POST /entity?q=entity=NewEntity(Partition),Name=Building B,Description=Entities 
   "Rsp": {
     "Status": "Ok",
     "Result": {
-      "Guid": "fdc60e2e-5c02-41fc-9ea2-5aa57f30cfb1"
+      "Guid": "{new-partition-guid}"
     }
   }
 }
@@ -288,7 +293,7 @@ POST /entity?q=entity=NewEntity(Partition),Name=Building B,Description=Entities 
 ### Get users with access to partition
 
 ```http
-GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UserAccesses
+GET /entity?q=entity={partition-guid},UserAccesses
 ```
 
 **Response:**
@@ -298,8 +303,8 @@ GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UserAccesses
     "Status": "Ok",
     "Result": {
       "UserAccesses": [
-        "11111111-1111-1111-1111-111111111111",
-        "22222222-2222-2222-2222-222222222222"
+        "{user-guid-1}",
+        "{user-guid-2}"
       ]
     }
   }
@@ -307,14 +312,13 @@ GET /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UserAccesses
 ```
 
 **Notes:**
-- Returns GUIDs of users and user groups with access
-- Includes access inherited from parent partitions in the hierarchy
-- Users with partition access can see all entities in that partition
+- Returns GUIDs of users and user groups that have effective access to this partition, including access inherited from parent partitions in the hierarchy
+- Partition access does not replace the privileges required for the requested operation
 
 ### Add user access to partition
 
 ```http
-POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,AddUserAccess(11111111-1111-1111-1111-111111111111)
+POST /entity?q=entity={partition-guid},AddUserAccess({user-guid})
 ```
 
 **Response:**
@@ -329,13 +333,13 @@ POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,AddUserAccess(1111111
 **Notes:**
 - First parameter is partition GUID
 - Second parameter is user or user group GUID
-- Grants the user access to see all entities in the partition
-- Requires write access to both partition and user
+- Adds the user or user group to the partition access list
+- Requires access to the partition
 
 ### Remove user access from partition
 
 ```http
-POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,RemoveUserAccess(11111111-1111-1111-1111-111111111111)
+POST /entity?q=entity={partition-guid},RemoveUserAccess({user-guid})
 ```
 
 **Response:**
@@ -348,9 +352,141 @@ POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,RemoveUserAccess(1111
 ```
 
 **Notes:**
-- User will no longer see entities in this partition
-- Does not affect access inherited from parent partitions
-- Requires write access to the partition
+- The user loses access to this partition, even if a parent partition would otherwise grant it
+- Requires access to the partition
+
+## Per-partition privilege overrides
+
+Partition access controls whether a user can see entities in a partition. Privilege overrides go further by controlling what specific privileges a user has within that partition. For example, a user might have the "Modify cardholders" privilege globally but have it denied on a specific partition.
+
+### Get privilege overrides for a user
+
+```http
+GET /entity?q=entity={partition-guid},GetPartitionExceptions({user-guid})
+```
+
+**Response:**
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": {
+      "GetPartitionExceptions": [
+        {
+          "PrivilegeGuid": "{privilege-guid-1}",
+          "State": "Granted"
+        },
+        {
+          "PrivilegeGuid": "{privilege-guid-2}",
+          "State": "Denied"
+        }
+      ]
+    }
+  }
+}
+```
+
+**Notes:**
+- Returns all privilege overrides for the specified user on this partition
+- Each entry contains a `PrivilegeGuid` and a `State` (`Granted` or `Denied`)
+- Overrides are per-partition and do not inherit to child partitions
+
+### Check possible states for a privilege
+
+Before creating a privilege override, you can check what states are available:
+
+```http
+GET /entity?q=entity={partition-guid},GetPrivilegeExceptionPossibleStates({user-guid},{privilege-guid})
+```
+
+**Response:**
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": {
+      "GetPrivilegeExceptionPossibleStates": "Denied, Granted"
+    }
+  }
+}
+```
+
+**Notes:**
+- Returns `"Denied, Granted"` when the user has the privilege assigned
+- Returns `"None"` when the user has no privileges assigned, meaning an override cannot be created
+
+### Create or update a privilege override
+
+```http
+POST /entity?q=entity={partition-guid},CreateOrUpdatePartitionException({user-guid},{privilege-guid},{state})
+```
+
+**Response:**
+```json
+{
+  "Rsp": {
+    "Status": "Ok"
+  }
+}
+```
+
+**Notes:**
+- `{state}` is `Granted` or `Denied`
+- The user must have privileges assigned; if the possible states result is `None`, this call fails
+- Cannot create overrides for administrators
+- Updates the existing override if one already exists for this privilege
+
+### Remove a privilege override
+
+```http
+POST /entity?q=entity={partition-guid},RemovePartitionException({user-guid},{privilege-guid})
+```
+
+**Response:**
+```json
+{
+  "Rsp": {
+    "Status": "Ok"
+  }
+}
+```
+
+**Failure response (parent privilege has an override):**
+```json
+{
+  "Rsp": {
+    "Status": "Fail",
+    "Result": {
+      "SdkErrorCode": "InvalidOperation",
+      "Message": "Cannot remove this partition exception, as it has a parent partition exception."
+    }
+  }
+}
+```
+
+**Notes:**
+- Privileges are organized in a hierarchy. If a parent privilege has an override on this partition, you cannot remove the child privilege's override without first removing the parent's override.
+
+### Set configuration privilege overrides in bulk
+
+```http
+POST /entity?q=entity={partition-guid},SetConfigurationPrivilegesPartitionExceptions({user-guid},{read-only})
+```
+
+**Response:**
+```json
+{
+  "Rsp": {
+    "Status": "Ok"
+  }
+}
+```
+
+**Notes:**
+- `{read-only}` is `true` or `false`
+- When `true`: grants all view privileges and denies all modify privileges for the partition
+- When `false`: grants all configuration privileges for the partition
+- This is a bulk operation that sets overrides for many privileges at once
 
 ## Complete workflow examples
 
@@ -358,118 +494,79 @@ POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,RemoveUserAccess(1111
 
 **Scenario:** Creating a cardholder in a specific tenant's partition
 
-```python
-import requests
+Call these requests in order:
 
-base_url = "https://server:4590/WebSdk"
-headers = {"Authorization": "Basic ...", "Accept": "text/json"}
+1. Set the default creation partition for the session:
 
-# Step 1: Set creation partition for Tenant A
-requests.post(f"{base_url}/creationpartition/201c7625-97b6-4ea6-a4d6-ff5cf279cdb4", headers=headers)
+   ```http
+   POST /creationpartition/{tenant-a-partition-guid}
+   ```
 
-# Step 2: Create cardholder (automatically goes into Tenant A partition)
-response = requests.post(
-    f"{base_url}/entity?q=entity=NewEntity(Cardholder),FirstName=John,LastName=Doe,Guid",
-    headers=headers
-)
-cardholder_guid = response.json()["Rsp"]["Result"]["Guid"]
+2. Create the cardholder:
 
-# Step 3: Verify partition membership
-response = requests.post(
-    f"{base_url}/entity?q=entity={cardholder_guid},GetPartitions()",
-    headers=headers
-)
-print(f"Cardholder belongs to partitions: {response.json()['Rsp']['Result']['GetPartitions']}")
-```
+   ```http
+   POST /entity?q=entity=NewEntity(Cardholder),FirstName=John,LastName=Doe,Guid
+   ```
+
+3. Read the `Guid` returned from step 2, then verify the cardholder's partition membership:
+
+   ```http
+   GET /entity?q=entity={cardholder-guid},GetPartitions()
+   ```
 
 ### Moving entity between partitions
 
 **Scenario:** Transfer a camera from Building A to Building B partition
 
-```python
-import requests
+Call these requests in order:
 
-base_url = "https://server:4590/WebSdk"
-headers = {"Authorization": "Basic ...", "Accept": "text/json"}
+1. Add the camera to the destination partition:
 
-camera_guid = "12345678-1234-1234-1234-123456789abc"
-partition_a = "201c7625-97b6-4ea6-a4d6-ff5cf279cdb4"  # Building A
-partition_b = "a8a69df6-2ba5-4434-bf7f-4a4d911d56b2"  # Building B
+   ```http
+   POST /entity?q=entity={building-b-partition-guid},AddMember({camera-guid})
+   ```
 
-# Step 1: Add camera to Building B partition
-requests.post(f"{base_url}/entity?q=entity={partition_b},AddMember({camera_guid})", headers=headers)
+2. Remove the camera from the original partition:
 
-# Step 2: Remove camera from Building A partition
-requests.post(f"{base_url}/entity?q=entity={partition_a},RemoveMember({camera_guid})", headers=headers)
+   ```http
+   POST /entity?q=entity={building-a-partition-guid},RemoveMember({camera-guid})
+   ```
 
-# Step 3: Verify new partition
-response = requests.post(f"{base_url}/entity?q=entity={camera_guid},GetPartitions()", headers=headers)
-print(f"Camera now in partitions: {response.json()['Rsp']['Result']['GetPartitions']}")
-```
+3. Verify the camera's current partition membership:
+
+   ```http
+   GET /entity?q=entity={camera-guid},GetPartitions()
+   ```
 
 ### Granting user access to multiple partitions
 
 **Scenario:** Give a security manager access to all building partitions
 
-```python
-import requests
+Call one request per partition:
 
-base_url = "https://server:4590/WebSdk"
-headers = {"Authorization": "Basic ...", "Accept": "text/json"}
-
-user_guid = "11111111-1111-1111-1111-111111111111"
-partitions = [
-    "201c7625-97b6-4ea6-a4d6-ff5cf279cdb4",  # Building A
-    "a8a69df6-2ba5-4434-bf7f-4a4d911d56b2",  # Building B
-    "fdc60e2e-5c02-41fc-9ea2-5aa57f30cfb1"   # Building C
-]
-
-for partition_guid in partitions:
-    response = requests.post(
-        f"{base_url}/entity?q=entity={partition_guid},AddUserAccess({user_guid})",
-        headers=headers
-    )
-    print(f"Added user to partition {partition_guid}: {response.json()['Rsp']['Status']}")
+```http
+POST /entity?q=entity={building-a-partition-guid},AddUserAccess({user-guid})
+POST /entity?q=entity={building-b-partition-guid},AddUserAccess({user-guid})
+POST /entity?q=entity={building-c-partition-guid},AddUserAccess({user-guid})
 ```
 
 ## Common patterns
 
-### Audit partition membership
-
-List all entities in a partition with their types:
-
-```python
-import requests
-
-base_url = "https://server:4590/WebSdk"
-headers = {"Authorization": "Basic ...", "Accept": "text/json"}
-
-partition_guid = "201c7625-97b6-4ea6-a4d6-ff5cf279cdb4"
-
-# Get all member GUIDs
-response = requests.get(
-    f"{base_url}/entity?q=entity={partition_guid},Members",
-    headers=headers
-)
-members = response.json()["Rsp"]["Result"]["Members"]
-
-# Get entity type for each member
-for member_guid in members:
-    response = requests.get(
-        f"{base_url}/entity?q=entity={member_guid},Name,EntityType",
-        headers=headers
-    )
-    result = response.json()["Rsp"]["Result"]
-    print(f"{result['EntityType']}: {result['Name']} ({member_guid})")
-```
-
 ### Bulk entity assignment
 
-Add multiple entities to a partition in a single request:
+Add multiple entities to a partition in a single request by chaining method calls on the same entity:
 
 ```http
-POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,AddMember(guid1),entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,AddMember(guid2),entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,AddMember(guid3)
+POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),AddMember({entity-guid-2}),AddMember({entity-guid-3})
 ```
+
+This is equivalent to repeating `entity=` for each call:
+
+```http
+POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),entity={partition-guid},AddMember({entity-guid-2}),entity={partition-guid},AddMember({entity-guid-3})
+```
+
+Both forms produce the same result. The shorter form is easier to read when all calls target the same entity.
 
 ## System partitions
 
@@ -482,12 +579,14 @@ Security Center automatically creates two special partitions (see [Well-Known En
 The root partition contains everything by default, and all users can see it unless you create additional partitions.
 
 **Characteristics:**
-- All entities belong to the root partition by default
+- Contains all entities by default
 - Cannot be deleted
-- All users typically have access to the root partition
 - Acts as the top-level partition in the hierarchy
+- In partition-isolated or SaaS deployments, users may not have access to the root partition
 
 ### System partition
+
+**GUID:** `00000000-0000-0000-0000-0000000000bb`
 
 The system partition contains essential system entities and cannot be modified.
 
@@ -495,51 +594,6 @@ The system partition contains essential system entities and cannot be modified.
 - Contains core system entities required for Security Center operation
 - Cannot be modified or deleted
 - Managed automatically by the system
-
-## Error handling
-
-### Common errors
-
-**Entity not found:**
-```json
-{
-  "Rsp": {
-    "Status": "Fail",
-    "Result": {
-      "SdkErrorCode": "UnableToRetrieveEntity",
-      "Message": "Could not get the entity, does it exist? Guid: ..."
-    }
-  }
-}
-```
-This response also occurs when the entity exists but the caller has no partition access to it.
-
-
-**Insufficient privileges:**
-```json
-{
-  "Rsp": {
-    "Status": "Fail",
-    "Result": {
-      "SdkErrorCode": "UnsufficientPrivilege",
-      "Message": "You only have read access on the user or user group specified..."
-    }
-  }
-}
-```
-
-**Cannot remove entity from last partition:**
-```json
-{
-  "Rsp": {
-    "Status": "Fail",
-    "Result": {
-      "SdkErrorCode": "TransactionFailed",
-      "Message": "Cannot remove entity from its last partition"
-    }
-  }
-}
-```
 
 ## Limitations
 
