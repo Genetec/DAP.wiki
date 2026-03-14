@@ -30,7 +30,7 @@ Understanding the distinction between reports and entity searches is critical:
 - `UnusedCredentials`
 - And many more...
 
-### Entity configuration searches (see entity reference)
+### Entity configuration searches (see referencing entities)
 
 **Purpose:** Find entities for CRUD operations
 
@@ -50,7 +50,7 @@ Understanding the distinction between reports and entity searches is critical:
 - `UserReport` - Search for user accounts
 - `UserGroupReport` - Search for user groups
 
-**See:** **[Web SDK Entity Reference](web-sdk-reference)** for complete entity search documentation.
+Configuration queries are documented in [Referencing entities](web-sdk-referencing-entities).
 
 > [!NOTE]
 > Some report endpoints support `ReturnFields` to include entity data in the result. In `ReturnFields`, use direct entity property names or custom field names only. Nested paths such as `Status.State` are not supported there.
@@ -3123,7 +3123,7 @@ GET /report/AssetEvent?q=Assets@{asset-guid-1}@{asset-guid-2},Events@{event-type
 ## See also
 
 - **[Web SDK Getting Started](web-sdk-getting-started)** - Authentication and setup
-- **[Web SDK Entity Reference](web-sdk-reference)** - Entity configuration report documentation
+- **[Referencing entities](web-sdk-referencing-entities)** - Entity configuration query documentation
 - **[Web SDK Under the Hood](web-sdk-under-the-hood)** - Technical deep-dive on Web SDK architecture
 - **[Web SDK Performance Guide](web-sdk-performance-guide)** - Optimization strategies
 - **[Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN)** - Ready-to-use example requests for all report types

@@ -17,7 +17,10 @@ The request must use the `q=` query parameter to describe which entities and wha
 ## HTTP method usage
 
 -   Use `GET` to retrieve field values
--   Use `POST` for updating, creating and executing actions
+-   Use `POST` for property writes
+-   Use `POST` for collection mutations
+-   Use `POST` for entity creation
+-   When combining multiple operations in a single `q=` request, use `POST` if the request includes any property write, collection mutation, or entity creation
 -   Use `DELETE` to delete an entity
 -   The operations are encoded in the `q=` parameter (no JSON body)
 
@@ -231,7 +234,6 @@ POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules={guid
 POST /entity?q=entity={doorGuid},SetBuzzerState(true)
 ```
 
--   Must use the `POST` method
 -   Method name is followed by arguments in parentheses
 -   Only entity-supported methods are allowed
 

@@ -971,7 +971,7 @@ POST /events/RaiseCustomEvent/{customEventId}/{entityId}/{message}
 
 **With hidden payload:**
 
-To include metadata that is not visible to operators in the Monitoring task, send a multipart form request with a `payload` field:
+To attach hidden metadata that is not visible to operators in the Monitoring task, send a multipart form request with a `payload` form part:
 
 ```http
 POST /events/RaiseCustomEvent/{customEventId}/{entityId}/{message}
@@ -984,9 +984,7 @@ Content-Disposition: form-data; name="payload"; filename="payload"
 ------FormBoundary--
 ```
 
-The `payload` field content maps to `CustomEventInstance.ExtraHiddenPayload` in the Platform SDK. This data can be accessed by:
-- SDK applications receiving the event via `CustomEventReceivedEventArgs`
-- Workspace SDK Event Extenders to populate custom fields in the Monitoring task
+Use the `payload` form part for machine-readable metadata that should travel with the event but should not appear in the visible Monitoring message.
 
 **Parameters:**
 - `{customEventId}` - Custom event ID
