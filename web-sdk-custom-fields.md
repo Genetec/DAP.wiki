@@ -24,7 +24,7 @@ Custom fields support the following data types:
 | `Numeric` | Integer value | 12345 | Default 0 if not set |
 | `Boolean` | True/false value | true | Default false if not set |
 | `DateTime` | Date and time | "2025-01-15T10:30:00+08:00" | ISO 8601 format, supports timezone |
-| `Date` | Date only | "2025-01-15" | No time component |
+| `Date` | Date only | "2025-01-15T00:00:00Z" | Time is always midnight UTC |
 | `Decimal` | Decimal number | 99.99 | For currency or precise values |
 | `Image` | Binary image data | Base64-encoded | Cannot be read via GET |
 | `Entity` | Reference to another entity | GUID | Links to Security Center entity |
@@ -72,8 +72,7 @@ POST /customField/Cardholder/LastTrainingDate/DateTime/DateTime.Now
   "Rsp": {
     "Status": "Fail",
     "Result": {
-      "SdkErrorCode": "TransactionFailed",
-      "Message": "The property Name is invalid. The property Name should be unique by EntityType, Owner and CustomEntityTypeId"
+      "Message": "The property Name is invalid. The property Name should be unique by EntityType, Owner and CustomEntityTypeId in case of CustomEntity EntityType."
     }
   }
 }
@@ -91,7 +90,7 @@ Retrieves the value of a specific custom field for an entity.
 
 **Example:**
 ```http
-GET /customField/5ba791adf4a94efda6573779c198340a/DepartmentCode
+GET /customField/{entity-guid}/DepartmentCode
 ```
 
 **Response:**
@@ -122,17 +121,17 @@ Custom fields can be queried like standard entity properties using the `/entity`
 
 Read single custom field:
 ```http
-GET /entity?q=entity=5ba791adf4a94efda6573779c198340a,DepartmentCode
+GET /entity?q=entity={entity-guid},DepartmentCode
 ```
 
 Read multiple custom fields:
 ```http
-GET /entity?q=entity=5ba791adf4a94efda6573779c198340a,DepartmentCode,BadgeNumber,IsContractor
+GET /entity?q=entity={entity-guid},DepartmentCode,BadgeNumber,IsContractor
 ```
 
 Read custom fields and standard properties:
 ```http
-GET /entity?q=entity=5ba791adf4a94efda6573779c198340a,Name,FirstName,LastName,DepartmentCode,BadgeNumber
+GET /entity?q=entity={entity-guid},Name,FirstName,LastName,DepartmentCode,BadgeNumber
 ```
 
 > [!IMPORTANT]
@@ -167,10 +166,10 @@ Sets the value of a specific custom field.
 **Examples:**
 
 ```http
-PUT /customField/5ba791adf4a94efda6573779c198340a/DepartmentCode/Engineering
-PUT /customField/5ba791adf4a94efda6573779c198340a/BadgeNumber/12345
-PUT /customField/5ba791adf4a94efda6573779c198340a/IsContractor/true
-PUT /customField/5ba791adf4a94efda6573779c198340a/LastTrainingDate/2025-01-15T10:30:00
+PUT /customField/{entity-guid}/DepartmentCode/Engineering
+PUT /customField/{entity-guid}/BadgeNumber/12345
+PUT /customField/{entity-guid}/IsContractor/true
+PUT /customField/{entity-guid}/LastTrainingDate/2025-01-15T10:30:00
 ```
 
 **Value conversion:**
@@ -199,17 +198,17 @@ Custom fields can be updated like standard entity properties using the `/entity`
 
 Update single custom field:
 ```http
-POST /entity?q=entity=5ba791adf4a94efda6573779c198340a,DepartmentCode=Sales
+POST /entity?q=entity={entity-guid},DepartmentCode=Sales
 ```
 
 Update multiple custom fields:
 ```http
-POST /entity?q=entity=5ba791adf4a94efda6573779c198340a,DepartmentCode=Engineering,BadgeNumber=54321,IsContractor=false
+POST /entity?q=entity={entity-guid},DepartmentCode=Engineering,BadgeNumber=54321,IsContractor=false
 ```
 
 Update custom fields and standard properties:
 ```http
-POST /entity?q=entity=5ba791adf4a94efda6573779c198340a,FirstName=Jane,DepartmentCode=Marketing,BadgeNumber=99999
+POST /entity?q=entity={entity-guid},FirstName=Jane,DepartmentCode=Marketing,BadgeNumber=99999
 ```
 
 **Response:**
@@ -265,19 +264,19 @@ GET /report/{EntityType}Configuration?q=CustomFields@CustomField(customFieldGuid
 
 **Filter cardholders by single custom field:**
 ```http
-GET /report/CardholderConfiguration?q=CustomFields@CustomField(952ae0f6-dba6-401e-ae08-d152cf89ee1f,IT)
+GET /report/CardholderConfiguration?q=CustomFields@CustomField({custom-field-guid},IT)
 ```
 
 **Filter by multiple custom fields (logical AND):**
 ```http
-GET /report/CardholderConfiguration?q=CustomFields@CustomField(952ae0f6-dba6-401e-ae08-d152cf89ee1f,IT)@CustomField(26f00b38-a5b5-4a5b-afc0-7379166b0099,true)
+GET /report/CardholderConfiguration?q=CustomFields@CustomField({custom-field-guid},IT)@CustomField({custom-field-guid-2},true)
 ```
 
 Returns only entities where DepartmentCode = "IT" AND IsContractor = true.
 
 **Combine with entity type filter:**
 ```http
-GET /report/EntityConfiguration?q=EntityTypes@Cardholder,CustomFields@CustomField(952ae0f6-dba6-401e-ae08-d152cf89ee1f,Sales)
+GET /report/EntityConfiguration?q=EntityTypes@Cardholder,CustomFields@CustomField({custom-field-guid},Sales)
 ```
 
 **Response:**
@@ -295,27 +294,48 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,CustomFields@CustomFiel
 
 ### Obtaining custom field GUIDs
 
-To get a custom field's GUID, query any entity that has the custom field defined:
+To get a custom field's GUID, read the `CustomFields` property of any entity that has the custom field defined:
 
 ```http
-GET /entity/{entity-guid}
-Accept: text/json
+GET /entity?q=entity={entity-guid},CustomFields
 ```
 
-In the JSON response, look for the `CustomFields` array:
+The response contains an array of custom field entries. Each entry has a nested `CustomField` object with the field definition, including the GUID:
 
 ```json
 {
-  "CustomFields": [
-    {
-      "Guid": "952ae0f6dba6401eae08d152cf89ee1f",
-      "Name": "DepartmentCode",
-      "EntityType": "Cardholder",
-      "ValueType": "Text"
+  "Rsp": {
+    "Status": "Ok",
+    "Result": {
+      "CustomFields": [
+        {
+          "CustomField": {
+            "DefaultValue": "",
+            "CustomEntityTypeId": "00000000-0000-0000-0000-000000000000",
+            "EntityType": "Cardholder",
+            "GroupName": "",
+            "GroupPriority": 1,
+            "Guid": "{custom-field-guid}",
+            "Mandatory": false,
+            "IsEncrypted": false,
+            "Name": "DepartmentCode",
+            "Owner": "00000000-0000-0000-0000-000000000000",
+            "ShowInReports": true,
+            "Unique": false,
+            "ValueType": "Text",
+            "CustomDataType": null
+          },
+          "Name": "DepartmentCode",
+          "ValueType": "Text",
+          "Value": "Sales"
+        }
+      ]
     }
-  ]
+  }
 }
 ```
+
+Use the `Guid` value from the `CustomField` object in report filter queries.
 
 ## Custom field properties
 
@@ -351,9 +371,9 @@ When retrieving entity data, each custom field includes the following properties
    - Recommendation: Use camelCase or underscore naming for maximum compatibility
    - Examples: `DepartmentCode`, `Badge_Number`, `EmployeeID`
 
-3. **Custom field names are case-insensitive**
-   - `DepartmentCode` and `departmentcode` refer to the same field
-   - However, it's recommended to use consistent casing for readability
+3. **Custom field names are case-sensitive**
+   - The name must match the exact casing used when the field was created
+   - This applies to both the `/customField/` endpoints and the `q=` query syntax
 
 4. **Default values are applied at creation time**
    - When you create a custom field with a default value, existing entities receive that value
@@ -370,26 +390,6 @@ When retrieving entity data, each custom field includes the following properties
 7. **Value type enforcement**
    - Setting an invalid value for a data type returns an error
    - Example: Setting "abc" for a Numeric field returns: `"Could not convert abc based on Numeric."`
-
-## Choosing the right method
-
-### When to use dedicated endpoints (`/customField/...`)
-- Reading or writing a single custom field value
-- Simple CRUD operations on custom field values
-- Creating or deleting custom field definitions
-- Direct access without querying other entity properties
-
-### When to use entity query syntax (`/entity?q=...`)
-- Reading multiple custom fields at once
-- Combining custom fields with standard entity properties
-- Batch operations across multiple entities
-- When custom field access is part of larger entity query
-
-### When to use report filtering
-- Finding entities by custom field values
-- Complex queries with multiple conditions
-- Generating entity lists based on custom criteria
-- Reporting and analytics scenarios
 
 ## See also
 
