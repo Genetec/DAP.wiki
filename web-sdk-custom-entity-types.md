@@ -20,15 +20,19 @@ GET /customEntityType/all
       {
         "Id": "025f7211-622e-4b4d-a155-ca5d69793e09",
         "Name": "AED Unit",
+        "NameKey": "CustomEntityTypeName",
         "SingleInstance": false,
         "Capabilities": "CreateDelete, MapSupport, CanBeFederated, IsVisible, MaintenanceMode",
         "Version": {
           "Major": 1,
-          "Minor": 0
+          "Minor": 0,
+          "Build": -1,
+          "Revision": -1
         },
         "Icon": null,
         "LargeIcon": null,
         "SmallIcon": null,
+        "ResourceManagerTypeName": null,
         "ViewPrivilege": {
           "Id": "0896b350-7225-4a53-8ddc-e8365cae456e",
           "IsGlobalPrivilege": false,
@@ -53,14 +57,21 @@ GET /customEntityType/all
 
 * **Id**: The unique identifier for the custom entity type
 * **Name**: The display name of the custom entity type
+* **NameKey**: The localization resource key for the type name, or `null` if not localized
 * **SingleInstance**: `true` if only one entity of this type is allowed in the system, `false` if multiple entities are allowed
 * **Capabilities**: Comma-separated list of capabilities. Possible values include `None`, `CreateDelete`, `MapSupport`, `CanBeFederated`, `IsVisible`, `MaintenanceMode`, and `HasRunningState`.
-* **Version**: The version of the custom entity type descriptor
+* **Version**: The version of the custom entity type descriptor, with `Major`, `Minor`, `Build`, and `Revision` fields. `Build` and `Revision` are `-1` when not set.
 * **Icon**, **LargeIcon**, **SmallIcon**: Icon file paths, or `null` if no icons are defined
+* **ResourceManagerTypeName**: The assembly-qualified name of the resource manager for localized strings, or `null` if not localized
 * **ViewPrivilege**, **AddPrivilege**, **DeletePrivilege**, **ModifyPrivilege**: Privilege descriptors that control access to entities of this type. Each contains the privilege `Id` and whether it is a global or entity-level privilege.
 * **SupportedEvents**: List of event type names that entities of this type can raise
 * **SupportedCustomEvents**: List of custom event IDs that entities of this type can raise
-* **AuditableProperties**: List of properties that are tracked for audit purposes
+* **AuditableProperties**: List of properties that are tracked for audit purposes. Each entry contains:
+  * **Path**: The path from the root to the audited section (e.g., `root/ExpireTimeUtc`)
+  * **Name**: The display name of the property
+  * **NameKey**: The localization resource key for the property name, or `null`
+  * **Hints**: Formatting hints for displaying changes (e.g., `Xml`, `UtcDate, Xml`, `Collection, Xml`)
+  * **SourceProperty**: The source of the audit data in the entity (e.g., `Xml`)
 * **HierarchicalChildTypes**: List of built-in entity types that are allowed as children in the entity hierarchy
 * **HierarchicalChildCustomTypes**: List of custom entity type GUIDs that are allowed as children
 * **DefaultMapLayerId**: The default map layer for entities of this type
@@ -73,11 +84,38 @@ Retrieve a single custom entity type by its GUID.
 GET /customEntityType/{custom-entity-type-id}
 ```
 
-Replace `{custom-entity-type-id}` with the GUID of the custom entity type descriptor. The response structure is the same as a single entry from the listing endpoint.
+Replace `{custom-entity-type-id}` with the GUID of the custom entity type descriptor. The response contains the same fields as a single entry from the listing endpoint.
+
+## Creating a custom entity
+
+Create an instance of a custom entity type using the standard entity creation syntax. The second argument to `NewEntity` is the custom entity type GUID.
+
+```http
+POST /entity?q=entity=NewEntity(CustomEntity,{custom-entity-type-id}),Name=MyEntity,Guid
+```
+
+**Response:**
+
+```json
+{
+  "Rsp": {
+    "Status": "Ok",
+    "Result": {
+      "Guid": "{new-entity-guid}"
+    }
+  }
+}
+```
+
+To delete a custom entity instance, use the standard entity deletion endpoint:
+
+```http
+DELETE /entity/{entity-guid}
+```
 
 ## Listing custom entities
 
-The endpoints in this guide manage custom entity type descriptors. To list or search the custom entities created from those types, use the configuration report:
+To list or search custom entities, use the configuration report:
 
 ```http
 GET /report/CustomEntityConfiguration?q=Page=1,PageSize=10
