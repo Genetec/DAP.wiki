@@ -69,6 +69,12 @@ GET /report/{reportType}?q={filters}
 - `{reportType}` - The type of activity report (e.g., `CardholderActivity`, `DoorActivity`)
 - `{filters}` - Comma-separated filter expressions
 
+> [!NOTE]
+> Some reports depend on specific roles or services running in Security Center. If the required service is unavailable, the report returns a `DispatchFailed` or `SystemNotRunning` error.
+
+> [!NOTE]
+> When results exceed `MaximumResultCount`, the response status is `TooManyResults` instead of `Ok`. The result set may contain one extra row so the client can detect truncation.
+
 ### Filter syntax
 
 > [!IMPORTANT]
@@ -91,7 +97,7 @@ Activity reports use specialized filters for time ranges and event filtering:
 GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),Events@AccessGranted,MaximumResultCount=100
 ```
 
-**Response (actual format with data):**
+**Response:**
 
 ```json
 {
@@ -118,8 +124,7 @@ GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},TimeRange.SetTime
 }
 ```
 
-> [!NOTE]
-> This is an actual response from the Web SDK. The Result array contains JSON objects with named properties matching the column names in the Response Format table.
+
 
 ---
 
@@ -384,7 +389,7 @@ These reports **REQUIRE** the entity collection filter (other filters alone will
 - **Mandatory** for all other activity reports (Door, Area, Zone, Elevator, Visitor, Intrusion, LPR, Archiver, Video, Asset)
 
 > [!NOTE]
-> Some reports like HardwareInventoryReport, UnusedCredentials, and UnusedCardholders are not time-based and do not use TimeRange.
+> Some reports like HardwareInventoryReport are not time-based and do not use TimeRange.
 
 ---
 
@@ -403,14 +408,14 @@ All reports in this group share the same filters and return the same 13-column r
 | `{EntityCollection}` | Guid | **Varies*** | Collection of entity GUIDs to query. The collection name varies by report type (see table below). **OPTIONAL for CardholderActivity and CredentialActivity. MANDATORY for all other reports (Door, Area, Zone, Elevator, Unit, Visitor).** | `Cardholders@{guid1}@{guid2}` or `Doors@{door-guid}` |
 | `TimeRange` | string | No | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default events for the entity type. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@CardholderAccessGranted@CardholderAccessRefused` or `Events*@DoorForcedOpen@DoorOpenedForTooLong` |
-| `CustomEvents` | int | No | Collection of custom event IDs to filter by (negative integers for custom events). | `CustomEvents@-1001@-1002` |
+| `CustomEvents` | int | No | Collection of custom event IDs to filter by. | `CustomEvents@1001@1002` |
 | `ExcludedExpansionEntities` | Guid | No | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
 | `IncludedExpansionEntities` | Guid | No | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
 | `OfflinePeriodTypes` | string | No | Not supported in Web SDK `q=` syntax for these reports. | Not supported |
 | `AccessDecisionAuthorities` | string | No | Not supported in Web SDK `q=` syntax for these reports. | Not supported |
 | `SortOrder` | string | No | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `MaximumResultCount` | int | No | Maximum number of results to return. | `MaximumResultCount=100` |
-| `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
+| `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
 | `CustomFields` | string | No | Custom field filters to apply to the query. | `CustomFields.Add(fieldId,value)` |
 
 **\*Entity Collection Filter Requirements by Report Type:**
@@ -578,7 +583,7 @@ GET /report/ZoneActivity?q=Zones@{zone-guid},TimeRange.SetTimeRange(2025-01-01T0
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `DayStartOffset` | TimeSpan | Sets the local day start time offset. Default is midnight (00:00:00). Use format `HH:MM:SS`. | `DayStartOffset=08:00:00` |
 | `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
-| `QueryTimeout` | int | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
+| `QueryTimeout` | int | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
 | `CustomFields` | string | Custom field filters to apply to the query. | `CustomFields.Add(fieldId,value)` |
 
 > [!NOTE]
@@ -2526,7 +2531,7 @@ GET /report/HardwareInventoryReport?q=SourceTypes@Video,MaximumResultCount=50
 | `TimeRange` | string | Time range to check for credential usage. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-02-01T00:00:00Z)` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=500` |
 | `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
-| `QueryTimeout` | int | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
+| `QueryTimeout` | int | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
 
 #### Example request
 
@@ -2547,7 +2552,7 @@ GET /report/UnusedCredentials?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 | `TimeRange` | string | Time range to check for cardholder activity. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-02-01T00:00:00Z)` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=500` |
 | `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
-| `QueryTimeout` | int | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
+| `QueryTimeout` | int | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
 
 #### Example request
 
@@ -2586,7 +2591,7 @@ GET /report/UnusedCardholders?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 | `DynamicContextSearchMode` | string | How to search dynamic context. Values: Exact, StartsWith, Contains, EndsWith. | `DynamicContextSearchMode=Contains` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
-| `QueryTimeout` | int | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
+| `QueryTimeout` | int | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
 
 #### Response format
 
@@ -2757,7 +2762,7 @@ GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23
 |--------|------|-------------|---------|
 | `Visitor` | Guid | GUID of the visitor to query. If not specified, queries all visitors. | `Visitor={visitor-guid}` |
 | `Events` | int | Collection of event types to filter by. Events are pre-filled with visitor events. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@259@260` or `Events*@259@260` |
-| `CustomEvents` | int | Collection of custom event IDs to filter by (negative integers for custom events). | `CustomEvents@-1001@-1002` |
+| `CustomEvents` | int | Collection of custom event IDs to filter by. | `CustomEvents@1001@1002` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `ExcludedExpansionEntities` | Guid | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
 | `IncludedExpansionEntities` | Guid | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
@@ -2765,7 +2770,7 @@ GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23
 | `AccessDecisionAuthorities` | string | Not supported in Web SDK `q=` syntax for this report. | Not supported |
 | `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
-| `QueryTimeout` | int | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
+| `QueryTimeout` | int | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
 | `CustomFields` | string | Custom field filters to apply to the query. | `CustomFields.Add(fieldId,value)` |
 
 #### Response format
@@ -2822,13 +2827,13 @@ Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical fil
 | `{EntityCollection}` | Guid | **YES** | Collection of entity GUIDs to query. Use `IntrusionAreas` for area activity or `IntrusionUnits` for unit activity. **This filter is REQUIRED - you cannot query without specifying at least one entity GUID.** | `IntrusionAreas@{guid1}@{guid2}` or `IntrusionUnits@{unit-guid}` |
 | `TimeRange` | string | No | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default intrusion events. Use `Events*@` to clear defaults and specify new events. | `Events@IntrusionDetected@Tamper` |
-| `CustomEvents` | int | No | Collection of custom event IDs to filter by (negative integers for custom events). | `CustomEvents@-1001@-1002` |
+| `CustomEvents` | int | No | Collection of custom event IDs to filter by. | `CustomEvents@1001@1002` |
 | `ExcludedExpansionEntities` | Guid | No | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
 | `IncludedExpansionEntities` | Guid | No | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
 | `OfflinePeriodTypes` | string | No | Not supported in Web SDK `q=` syntax for this report. | Not supported |
 | `SortOrder` | string | No | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `MaximumResultCount` | int | No | Maximum number of results to return. | `MaximumResultCount=100` |
-| `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 180000 (3 minutes). | `QueryTimeout=30000` |
+| `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
 
 **IMPORTANT REQUIREMENTS:**
 - **Entity Collection Filter is MANDATORY**: You MUST provide at least one entity GUID (IntrusionAreas or IntrusionUnits). Queries without entity filters will return empty results.
@@ -2938,7 +2943,7 @@ GET /report/IntrusionUnitActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,
 
 **Important Notes:**
 - `InsertionStartTimeUtc` and `InsertionEndTimeUtc` filters use the database insertion time, NOT the event occurrence time
-- DateTime values should NOT include the 'Z' suffix for these nullable DateTime properties
+- DateTime values can be specified with or without the 'Z' suffix (both are accepted as UTC)
 - `MaximumResultCount` has a strict range of 1-50000 results per query
 - This report does NOT use the standard `TimeRange.SetTimeRange()` method; it uses individual `InsertionStartTimeUtc` and `InsertionEndTimeUtc` properties
 
