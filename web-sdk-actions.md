@@ -36,18 +36,16 @@ POST /action?q=UnlockDoor({door-guid}),StartRecording({camera-guid},00:05:00)
 {
   "Rsp": {
     "Status": "Ok",
-    "Result": [null, null]
+    "Result": []
   }
 }
 ```
 
-**Benefits:**
+**Behavior:**
 - Reduced network overhead (one HTTP request instead of multiple)
 - Actions execute sequentially in the order specified
-- All methods execute independently (no transaction rollback)
-
-> [!NOTE]
-> If one method fails, subsequent methods still execute. Check individual results if methods return values.
+- If a method fails, the request returns immediately with `Rsp.Status: "Fail"` and remaining methods are not executed
+- Earlier successful side effects are not rolled back
 
 ## Access control actions
 
@@ -233,6 +231,9 @@ Starts manual recording on the camera for the specified duration (TimeSpan forma
 - `recordingLength` (TimeSpan): The desired recording duration (format: hours:minutes:seconds, e.g., 00:10:00 for 10 minutes)
 - `locked` (bool): `true` to lock the recording (prevents automatic deletion, sets recording state to LockedOn), `false` for normal recording (sets recording state to On)
 
+> [!NOTE]
+> If the camera's recording mode is configured as Off in the archiver role, the recording request is silently ignored. When `locked` is `true`, the recording cannot be stopped by a Security Desk user until the requested duration has elapsed. If multiple recording requests overlap, the archiver continues recording until all requested durations have expired.
+
 **Stop recording:**
 ```http
 POST /action?q=StopRecording({camera-guid})
@@ -360,6 +361,9 @@ Protects video footage from automatic deletion. Parameters: camera GUID(s), star
 - `endTime` (DateTime): The end time of the video sequence to protect (UTC, DateTimeKind.Utc or DateTimeKind.Local)
 - `duration` (TimeSpan): The duration for which the video should be protected (format: days.hours:minutes:seconds, e.g., 365.00:00:00 for 1 year). Minimum duration is 1 day. Use TimeSpan.MaxValue to protect indefinitely
 
+> [!NOTE]
+> `startTime` must be before or equal to `endTime`, and `endTime` cannot be in the future.
+
 **Remove video protection:**
 ```http
 # Remove protection from single camera
@@ -375,6 +379,9 @@ Removes video protection from the specified time range. Accepts single or multip
 - `startTime` (DateTime): The start time of the video sequence to unprotect (UTC)
 - `endTime` (DateTime): The end time of the video sequence to unprotect (UTC)
 - `duration` (TimeSpan): The protection duration to remove (format: days.hours:minutes:seconds)
+
+> [!NOTE]
+> Protection is not removed immediately. As a security measure, the video remains protected for 24 hours before protection is dropped. After that, the video is deleted according to the archiver role's automatic cleanup schedule.
 
 ---
 
@@ -547,6 +554,9 @@ Displays a message to the Security Desk user for the specified duration in secon
 - `message` (string): The message text to display
 - `timeout` (int): The timeout in seconds (0 means no timeout, message stays until user closes it)
 
+> [!NOTE]
+> If `timeout` is omitted, the message auto-dismisses after 10 seconds. Pass `0` to keep the message until the user closes it.
+
 **Send email:**
 ```http
 POST /action?q=SendEmail({user-guid},Alert message body)
@@ -636,6 +646,10 @@ Displays custom XML content in tile 5 on monitor 1. Fourth parameter: `true` to 
 - `tileId` (int): The tile number in which the content should be displayed
 - `xmlContent` (string): The content to be displayed in XML format
 - `forceDisplay` (bool): `true` to force display (switches to an existing/new Monitoring page if needed), `false` to display only if the active page can accommodate it
+
+> [!NOTE]
+> If `tileId` is omitted, the content is displayed in the first available tile. Omitting `forceDisplay` is equivalent to `false`.
+> URL-encode XML characters in `xmlContent` (for example, `<` as `%3C`, `>` as `%3E`, `&` as `%26`).
 
 **Clear tile:**
 ```http
@@ -925,6 +939,9 @@ Triggers violation enforcement actions for the specified parking sessions. Use `
 - `parkingZoneId` (Guid): The parking zone entity GUID
 - `sessionIds` (List<Guid>): List of parking session IDs in violation (use `@` separator for multiple sessions, e.g., `{id1}@{id2}`). All sessions must be part of the same parking zone
 
+> [!NOTE]
+> `sessionIds` must contain at least one session ID.
+
 ---
 
 ## Video management actions
@@ -1008,6 +1025,9 @@ Changes passwords for multiple camera units simultaneously.
 
 These actions move units from one role owner to another. They are the Web SDK equivalent of Config Tool move-unit workflows.
 
+> [!NOTE]
+> Move unit actions require administrator privileges.
+
 **Move an access control unit:**
 ```http
 POST /action?q=MoveAccessControlUnit({unit-guid},{access-manager-role-guid})
@@ -1062,12 +1082,13 @@ POST /action?q=MoveVideoUnit({unit-guid},{archiver-role-guid})
 
 ### Successful operation
 
-Most action methods return void. Success is indicated by response status:
+The `/action` endpoint always returns `Rsp.Result` as an array, because a single request can execute multiple methods. Each method that returns data adds an entry to the array. Methods that do not return data add no entry, so a request containing only such methods returns `Result: []`.
 
 ```json
 {
   "Rsp": {
-    "Status": "Ok"
+    "Status": "Ok",
+    "Result": []
   }
 }
 ```
@@ -1099,7 +1120,7 @@ POST /action?q=GetTile(1,5)
 {
   "Rsp": {
     "Status": "Ok",
-    "Result": "tile content here"
+    "Result": ["tile content here"]
   }
 }
 ```
