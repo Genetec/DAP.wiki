@@ -95,6 +95,9 @@ GET /events/subscribed
 - `Entities` contains all entity GUIDs subscribed for that event type
 - Returns empty result if no active subscriptions
 
+> [!NOTE]
+> When subscribing by entity type (e.g., `event(Door,AccessGranted)`), the `Entities` list may take a moment to populate while the server resolves matching entities. Subscriptions by specific GUID appear immediately.
+
 ## Real-time event streaming
 
 ### Opening the event stream
@@ -123,7 +126,7 @@ POST /events/closeconnection/{connectionId}
 
 **Prerequisites:**
 - Must be authenticated with valid credentials
-- Subscribe to desired events BEFORE opening the stream (events are only sent for active subscriptions)
+- Subscribe to desired events before or after opening the stream (events are only sent for active subscriptions)
 
 **Connection Flow:**
 
@@ -174,7 +177,7 @@ POST /events/closeconnection/{connectionId}
 
 **Important Notes:**
 - The stream is persistent - it stays open until explicitly closed or the session expires
-- Events are only sent for subscriptions made BEFORE opening the stream
+- Events are only sent for active subscriptions on the current session
 - The ConnectionId in the response header is used to close the connection
 - Client must support HTTP redirects and persistent connections
 - Session keep-alive is automatic when you have both an active subscription and an open stream (1 minute intervals)
@@ -196,46 +199,13 @@ The `ConnectionId` header contains the unique identifier for this connection, wh
 
 **Event Format:**
 
-Events are delivered as JSON within multipart boundaries:
+Events are delivered as JSON within multipart boundaries, wrapped in the standard `Rsp` envelope:
 
 ```http
 --GENETECBOUNDARY
-Content-type: */*
+Content-type: text/json
 
-{"event": {
-"Event": {
-"Condition":"",
-"VideoEncoderDevice":"00000000000000000000000000000000",
-"SourceTimeZone":"Singapore Standard Time",
-"EventName":"2535",
-"Coordinates":"",
-"SourceEntity":"000000010000babe00002b2fbe79920b",
-"GroupId":"00000000000000000000000000000000",
-"SourceEntityTypes": {
-"item":
-[
-{
-"EntityType":"Camera"
-}
-]
-},
-"Timestamp":"2025-11-15T11:37:04.5497844Z",
-"OfflinePeriod":"None",
-"Type":"CameraMotion",
-"RelatedEntities": {
-"item":
-[
-{
-"Guid":"000000010000babe00002b2fbe79920b"
-}
-]
-}
-},
-"EventType":"CameraMotion",
-"SourceGuid":"000000010000babe00002b2fbe79920b",
-"Timestamp":"2025-11-15T11:37:04.5497844Z",
-"GroupId":"00000000000000000000000000000000"
-}}
+{"Rsp":{"Status":"Ok","Result":{"Event":{"Condition":"","VideoEncoderDevice":"00000000-0000-0000-0000-000000000000","SourceTimeZone":{"Id":"Singapore Standard Time","DisplayName":"(UTC+08:00) Kuala Lumpur, Singapore","StandardName":"Malay Peninsula Standard Time","DaylightName":"Malay Peninsula Daylight Time","BaseUtcOffset":"08:00:00","AdjustmentRules":null,"SupportsDaylightSavingTime":false},"EventName":2535,"Coordinates":null,"SourceEntity":"00000001-0000-babe-0000-2bddb61cced4","GroupId":"00000000-0000-0000-0000-000000000000","SourceEntityTypes":["Camera"],"Timestamp":"2026-03-15T11:05:44Z","OfflinePeriod":"None","Type":"CameraMotion","RelatedEntities":["00000001-0000-babe-0000-2bddb61cced4"]},"EventType":"CameraMotion","SourceGuid":"00000001-0000-babe-0000-2bddb61cced4","Timestamp":"2026-03-15T11:05:44.3322672Z","GroupId":"00000000-0000-0000-0000-000000000000"}}}
 --GENETECBOUNDARY
 ```
 
@@ -243,7 +213,7 @@ Content-type: */*
 - `EventType` - Type of event (e.g., CameraMotion, AccessGranted)
 - `SourceGuid` - Entity that triggered the event
 - `Timestamp` - When the event occurred (UTC)
-- `Event` - Detailed event information including entity types and related entities
+- `Event` - Detailed event information including source entity types and related entities
 
 ## Alarm monitoring
 
@@ -267,21 +237,14 @@ When alarm monitoring is enabled, alarm notifications are delivered in this form
 
 ```http
 --GENETECBOUNDARY
-Content-type: */*
-{"alarmtriggered": {
-  "AlarmGuid": "016d83f88b38490289d2d36411fa968a",
-  "CreationTimestamp": "2023-05-02T08:38:16.1747110Z",
-  "InstanceId": "27",
-  "SourceGuid": "f578a324a7b748e48b6a21932207cf85",
-  "SourceName": "Front Door",
-  "TriggerEvent": "AccessGranted",
-  "TriggerTimestamp": "2023-05-02T08:38:16.1827165Z"
-}}
+Content-type: text/json
+
+{"Rsp":{"Status":"Ok","Result":{"AlarmTriggered":{"AlarmGuid":"8f1f727f-38d9-41e9-ac4d-fe1d41a4a6da","CreationTimestamp":"2026-03-15T11:17:23.7152364Z","InstanceId":18,"OfflinePeriod":"None","PropagationLevel":0,"HasSourceCondition":false,"SourceGuid":"00000001-0000-babe-0000-2bddb61cced4","SourceName":"GUSTAV Unit 10Mbps - Camera - 01","TriggerEvent":"ManualAction","TriggerTimestamp":"2026-03-15T11:17:23.7381299Z","DynamicAlarmContent":{"AttachedEntities":[],"Context":"Alarm with recipient","ForwardedRecipients":[],"Priority":0,"Urls":[]}}}}}
 --GENETECBOUNDARY
 ```
 
 > [!IMPORTANT]
-> Monitoring specific individual alarms is not supported. When alarm monitoring is enabled, all triggered alarms are sent to the stream.
+> Monitoring specific individual alarms is not supported. When alarm monitoring is enabled, all triggered alarms are sent to the stream. The alarm entity must have the current user as a recipient for alarm events to appear in the stream.
 
 ## Alarm operations
 
@@ -329,18 +292,18 @@ GET /alarm?q=TriggerAlarm({alarm-guid},{source-entity-guid})
 
 **With context string:**
 ```http
-GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Door forced open"))
+GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Door forced open))
 ```
 
 **With priority and attached entities:**
 ```http
-GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Server room breach"){Priority=100,AttachedEntities@{entity-guid1}@{entity-guid2}})
+GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Server room breach){Priority=100,AttachedEntities@{entity-guid1}@{entity-guid2}})
 ```
 
 **Parameters:**
 - `alarm` (GUID or LogicalID) - Alarm entity to trigger
 - `sourceEntity` (GUID or LogicalID) - Originating entity (use `00000000-0000-0000-0000-000000000000` if none)
-- `DynamicAlarmContent("text")` - Context wrapper with optional attributes
+- `DynamicAlarmContent(text)` - Context wrapper with optional attributes
 
 **DynamicAlarmContent attributes (all optional):**
 - `Priority` (int 1-255) - Override alarm priority
@@ -350,6 +313,9 @@ GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Server
 
 > [!NOTE]
 > All attributes must be inside the `DynamicAlarmContent(...){...}` block.
+
+> [!NOTE]
+> Do not wrap the context string in quotes. Quote characters inside `DynamicAlarmContent(...)` are preserved literally in the stored content.
 
 #### Advanced triggering options
 
@@ -364,24 +330,24 @@ GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},1,true)
 
 **With geographic coordinates:**
 ```http
-GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Perimeter alarm"),GeoCoordinate(-73.5680,45.5020))
+GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Perimeter alarm),GeoCoordinate(45.5020,-73.5680))
 ```
 
-**GeoCoordinate format:** `GeoCoordinate(longitude,latitude)` in decimal degrees
+**GeoCoordinate format:** `GeoCoordinate(latitude,longitude)` in decimal degrees
 
 **With forwarded recipients:**
 ```http
-GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Critical alert"){ForwardedRecipients@{user-guid1}@{user-guid2}})
+GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Critical alert){ForwardedRecipients@{user-guid1}@{user-guid2}})
 ```
 
 **With URLs for additional context:**
 ```http
-GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Incident logged"){Urls@https://tickets.example.com/INC-42})
+GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Incident logged){Urls@https://tickets.example.com/INC-42})
 ```
 
 **Combined example with all attributes:**
 ```http
-GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent("Server room breach"){Priority=200,AttachedEntities@{camera-guid}@{door-guid},ForwardedRecipients@{supervisor-guid},Urls@https://tickets.example.com/INC-100})
+GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Server room breach){Priority=200,AttachedEntities@{camera-guid}@{door-guid},ForwardedRecipients@{supervisor-guid},Urls@https://tickets.example.com/INC-100})
 ```
 
 ### Acknowledging alarms
@@ -451,6 +417,9 @@ GET /alarm?q=AcknowledgeAlarm({{instance-id-1,alarm-guid-1},{instance-id-2,alarm
 
 In this form, each inner pair is one `{instance-id,alarm-guid}` entry. Use it when the instances belong to different alarm entities.
 
+> [!NOTE]
+> If you are using curl to test bulk alarm operations, add `--globoff` to prevent curl from expanding `{...}` syntax into multiple requests.
+
 #### ForceAcknowledgeAlarm
 
 Force acknowledge alarm, bypassing acknowledgement conditions and requirements.
@@ -468,7 +437,8 @@ GET /alarm?q=ForceAcknowledgeAlarm({instance-id},{alarm-guid})
 ```json
 {
   "Rsp": {
-    "Status": "Ok"
+    "Status": "Ok",
+    "Result": {}
   }
 }
 ```
@@ -490,7 +460,8 @@ GET /alarm?q=InvestigateAlarm({instance-id},{alarm-guid})
 ```json
 {
   "Rsp": {
-    "Status": "Ok"
+    "Status": "Ok",
+    "Result": {}
   }
 }
 ```
@@ -524,7 +495,8 @@ GET /alarm?q=ForwardAlarm(42,{00000000-0000-0000-0000-000000000003})
 ```json
 {
   "Rsp": {
-    "Status": "Ok"
+    "Status": "Ok",
+    "Result": {}
   }
 }
 ```
@@ -628,7 +600,7 @@ GET /activealarms
 - `Longitude` (double) - Geographic longitude (if available)
 
 **Forwarding information:**
-- `ForwardInformation` (object) - Alarm forwarding details with `ForwardCount` and `Forwards` array containing:
+- `ForwardInformation` (string) - JSON-encoded string containing forwarding details. Parse the string to access `ForwardCount` and `Forwards` array containing:
   - `ForwardedBy` (GUID) - User who forwarded
   - `ForwardedByString` (string) - Forwarding username
   - `ForwardedTo` (GUID array) - Recipients
@@ -709,7 +681,8 @@ GET /alarm?q=EditAlarmContext(42,{c319de11-3fb9-4c42-b4ee-1745c7287799},Investig
 ```json
 {
   "Rsp": {
-    "Status": "Ok"
+    "Status": "Ok",
+    "Result": {}
   }
 }
 ```
@@ -727,7 +700,8 @@ GET /alarm?q=ForceAcknowledgeAllAlarms()
 ```json
 {
   "Rsp": {
-    "Status": "Ok"
+    "Status": "Ok",
+    "Result": {}
   }
 }
 ```
@@ -775,7 +749,8 @@ GET /alarm?q=ClearSourceCondition({source-entity-guid},{acknowledgement-conditio
 ```json
 {
   "Rsp": {
-    "Status": "Ok"
+    "Status": "Ok",
+    "Result": {}
   }
 }
 ```
@@ -881,7 +856,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents.Add({eve
 - `{entityType}`: Entity type that can raise this custom event (e.g., Camera, Door, Cardholder)
 
 > [!IMPORTANT]
-> Both `eventId` and `name` must be unique across all custom events.
+> The `eventId` must be unique across all custom events. Duplicate names are allowed.
 
 **Example (simple name):**
 ```http
@@ -1017,4 +992,4 @@ curl -X POST "https://SERVER:4590/WebSdk/events/RaiseCustomEvent/1000/ENTITY-GUI
 - **Custom Event Subscriptions**: Subscribing to specific custom events only is not supported
 - **Event Timestamps**: Custom timestamps cannot be specified when raising events
 - **Alarm Filtering**: Individual alarm monitoring is not supported; all alarms are sent when monitoring is enabled
-- **Custom Event Uniqueness**: Both custom event IDs and names must be unique across the system
+- **Custom Event Uniqueness**: Custom event IDs must be unique across the system. Duplicate names are allowed.
