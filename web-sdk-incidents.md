@@ -145,6 +145,9 @@ GET /incident?q=GetIncident({incident-guid}),Title,Notes,Category,CreatedBy,Crea
 
 Use `GetIncident({guid})` as the existing-incident selector. `incident({guid})` is not a valid selector on `/incident`.
 
+> [!IMPORTANT]
+> `GET /incident?q=GetIncident(...)` is not side-effect-free. The query-based route internally re-saves the incident, which updates `LastModificationTime` and `LastModifiedBy`. If you need a read that does not modify the incident, use `GET /incident/{incident-guid}` instead.
+
 **Response:**
 ```json
 {
@@ -616,8 +619,9 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,RemoveIncidentCategor
 
 > [!IMPORTANT]
 > - Removing a category does **not** delete incidents using that category
-- Incidents with removed category will retain the category value
-- Removed category will not appear in category dropdown/autocomplete
+> - Incidents with a removed category retain the category value
+> - Removed category will not appear in category dropdown/autocomplete
+> - Query-based reads (`GET /incident?q=GetIncident(...)`) will fail with "Unknown category" for incidents that reference a removed category. Use `GET /incident/{incident-guid}` to read these incidents.
 
 ### Category validation on incident creation
 
@@ -698,6 +702,25 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,SetRetentionPeriods(I
 ```
 
 Use `true` to keep incidents indefinitely, or `false` to use the numeric retention period.
+
+`SetRetentionPeriods` returns the full retention settings object after the change:
+
+```json
+{
+  "SetRetentionPeriods": {
+    "ArchivedAlarmRetention": 90,
+    "InfiniteArchivedAlarmRetention": false,
+    "EnableAudiTrailLogging": true,
+    "AuditTrailRetention": 90,
+    "InfiniteAuditTrailRetention": false,
+    "IncidentRetention": 90,
+    "InfiniteIncidentRetention": false
+  }
+}
+```
+
+> [!CAUTION]
+> Retention settings are system-wide. Changing `IncidentRetention` affects all incidents in the system, not just a specific category or subset.
 
 ## Batch operations
 
@@ -799,6 +822,9 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
   }
 }
 ```
+
+> [!NOTE]
+> When the same method is called multiple times in one request, the response contains only the last result. Verify the final state with `GetIncidentCategories()` to confirm all categories were added.
 
 ## Error handling
 
@@ -902,8 +928,8 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
   "Rsp": {
     "Status": "Fail",
     "Result": {
-      "SdkErrorCode": "InvalidOperation",
-      "Message": "Cannot create incidents without CreateIncidents privilege"
+      "SdkErrorCode": "UnsufficientPrivilege",
+      "Message": "System.Exception: Logged used does not have the privilege to create incident."
     }
   }
 }
@@ -916,7 +942,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
     "Status": "Fail",
     "Result": {
       "SdkErrorCode": "InvalidOperation",
-      "Message": "Cannot execute following operation without ModifyIncidents privilege"
+      "Message": "Cannot execute following operation without ModifyIncidents privilege: {filter}"
     }
   }
 }
@@ -977,7 +1003,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
 - Operations: PUT with `GetIncident({guid})` to modify existing incidents
 
 **Manage categories:**
-- Privilege: Modify reported incidents
+- Privilege: Modify incident categories
 - Operations: `AddIncidentCategory`, `EditIncidentCategory`, `RemoveIncidentCategory`
 
 ### Checking user privileges
