@@ -15,13 +15,13 @@ The incident endpoint provides operations for creating, reading, and updating in
 - Attach data and recordings to incidents
 - Geographic location support
 - Category management via SystemConfiguration entity
-- Uses `q=` parameter for all operations
+- Uses `q=` parameter for create, update, and projected read operations
 
 To search and list incidents, use the `Incident` report described in [The /report endpoint](web-sdk-reports#incident-management-reports).
 
 **Important limitations:**
 - Incidents **cannot be deleted** via the Web SDK
-- Updating incidents requires the `ModifyIncidents` privilege
+- Updating incidents requires the Modify reported incidents privilege
 - Category management uses the SystemConfiguration entity, not the `/incident` endpoint
 
 ## HTTP methods
@@ -290,7 +290,7 @@ GET /incident?q=GetIncident({incident-guid}),CreatedBy,CreationTime,LastModified
 - All others listed in table above
 
 > [!IMPORTANT]
-> Updating existing incidents requires the `ModifyIncidents` privilege.
+> Updating existing incidents requires the Modify reported incidents privilege.
 
 ## Updating incidents
 
@@ -352,20 +352,21 @@ PUT /incident?q=Title=Access Violation,Event=11,Source={door-guid},EventEntities
 ```
 
 **Fields explained:**
-- `Event` - Numeric EventType value (11 = AccessRefused)
+- `Event` - EventType value (name or numeric)
 - `Source` - Entity that raised the event
 - `EventEntities` - All entities involved (cardholder, credential, door, etc.)
 - `References` - Primary entities for incident context
 - `Timestamp` - Exact time event occurred
 
-**Common EventType numeric values:**
-- 10 = AccessGranted
-- 11 = AccessRefused
-- 27 = DoorOpen
-- 28 = DoorClose
-- 1031 = DoorForceOpen
-- 3 = AlarmTriggered
-- 4 = AlarmAcknowledged
+**Common EventType values:**
+- AccessGranted (35)
+- AccessRefused (36)
+- CardholderAccessGranted (10)
+- CardholderAccessRefused (11)
+- DoorOpen (27)
+- DoorClose (28)
+- AlarmTriggered (2)
+- AlarmAcknowledged (3)
 
 See [Events and Alarms Guide](web-sdk-events-and-alarms#event-reference-table) for complete list.
 
@@ -589,7 +590,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,EditIncidentCategory(
 - `false` - Original category not found or new name already exists
 
 > [!IMPORTANT]
-> Renaming a category updates all incidents using that category to the new name.
+> Renaming a category updates the category list but does not update existing incidents. Incidents with the old category name must be updated explicitly.
 
 ### Remove category
 
@@ -888,8 +889,8 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
   "Rsp": {
     "Status": "Fail",
     "Result": {
-      "SdkErrorCode": "NotFound",
-      "Message": "Incident with GUID '{guid}' not found"
+      "SdkErrorCode": "InvalidValue",
+      "Message": "Could not find incident with guid {guid}. Error: Unknown error"
     }
   }
 }
@@ -965,19 +966,18 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
 ### Required privileges
 
 **Create incidents:**
-- Privilege: `CreateIncidents`
+- Privilege: Report incidents
 - Operations: PUT with new incident
 
 **View incidents:**
-- Privilege: `ViewIncidents`
 - Operations: GET operations
 
 **Update incidents:**
-- Privilege: `ModifyIncidents`
+- Privilege: Modify reported incidents
 - Operations: PUT with `GetIncident({guid})` to modify existing incidents
 
 **Manage categories:**
-- Privilege: `ModifyIncidents` (required for category operations on SystemConfiguration entity)
+- Privilege: Modify reported incidents
 - Operations: `AddIncidentCategory`, `EditIncidentCategory`, `RemoveIncidentCategory`
 
 ### Checking user privileges
