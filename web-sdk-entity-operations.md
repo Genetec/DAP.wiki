@@ -2,7 +2,7 @@
 
 The `/entity` endpoint supports retrieving, updating, creating, deleting, and executing actions on entities.
 
-The request must use the `q=` query parameter to describe which entities and what actions are involved.
+`GET /entity` and `POST /entity` use the `q=` query parameter to describe which entities and what operations are involved. `DELETE /entity/{id}` deletes a single entity by GUID or logical ID passed as a path variable.
 
 ## Supported operations
 
@@ -46,15 +46,17 @@ GET /entity?q=entity=LogicalID(Cardholder,1),Name
 
 ### Field projection syntax
 
-A projection defines which fields to return in the response. You must specify them explicitly otherwise, no data will be returned.
+A projection defines which fields to return in the response.
+
+> [!NOTE]
+> If you omit all fields, the request succeeds but the response contains no data.
 
 ```http
 GET /entity?q=entity={entityGuid},EntityType,ModifiedOn,CustomField1
 ```
 
 -   Fields must be listed explicitly after the `entity=...` portion
--   Field names are case-insensitive, but values preserve casing
--   You must specify at least one field to retrieve
+-   SDK property names are case-insensitive. Custom field names are case-sensitive.
 
 ### Multiple entities in single request
 
@@ -83,7 +85,7 @@ GET /entity?q=entity={guid},BuildingCode
 ```
 
 -   Custom fields must be referenced using their exact configured name
--   Custom field names containing spaces or special characters are not supported
+-   Custom field names containing spaces or special characters are not supported in the `q=` syntax. Use the `/customField/` endpoints instead.
 
 For comprehensive custom field documentation including creation, deletion, filtering, and data types, see [Working with Custom Fields](web-sdk-custom-fields).
 
@@ -293,6 +295,9 @@ DELETE /entity/{guid}
 
 -   Deletes the entity identified by GUID or LogicalID
 
+> [!NOTE]
+> Invalid identifiers return `InvalidValue`. Non-existent entities return `UnableToRetrieveEntity`.
+
 ## Combined operations
 
 ### Mixed request: create, update, and retrieve multiple entities
@@ -397,7 +402,7 @@ POST /entity?q=entity={guid},Note=Formula: \(a+b\)*c
 
 ### URL encoding for special characters
 
-Non-basic Latin characters or URL special characters should be replaced with their percent-encoded decimal Unicode value:
+Non-ASCII characters should be percent-encoded using their UTF-8 byte sequence:
 
 ```http
 POST /entity?q=entity={guid},Description=Temperature: 25%C2%B0C
@@ -519,8 +524,8 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
   "Rsp": {
     "Status": "Fail",
     "Result": {
-      "SdkErrorCode": "TransactionFailed",
-      "Message": "Transaction Failed: Property 'InvalidProperty' not found on entity."
+      "SdkErrorCode": "InvalidOperation",
+      "Message": "Could not find property 'InvalidProperty' from filter: 'InvalidProperty=boom'"
     }
   }
 }
