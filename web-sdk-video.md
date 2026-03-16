@@ -179,7 +179,7 @@ Update the network settings:
 POST /entity?q=entity={video-unit-guid},UpdateNetworkSettings({ip-address},{subnet-mask},{gateway})
 ```
 
-This updates the unit's IP address, subnet mask, and gateway together. Validate the combination first, because a bad update can disconnect the unit from the archiver.
+This updates the unit's IP address, subnet mask, and gateway together and also disables DHCP by setting `Dhcp` to `false`. Validate the combination first, because a bad update can disconnect the unit from the archiver.
 
 #### Video unit location
 
@@ -230,7 +230,7 @@ The child-device response also includes:
 * `Description`
 * `LogicalId`
 * `Unit`
-* `State`
+* `State` (only available on `VideoUnitInput` and `VideoUnitOutput` devices)
 
 #### Child-device activation state
 
@@ -298,7 +298,7 @@ Set the speaker volume:
 POST /entity?q=entity={speaker-guid},Volume={volume}
 ```
 
-`volume` is an integer percentage.
+`volume` is an integer percentage from `0` to `100`.
 
 The Web SDK does not expose the speaker `UDP port` or `Connection type` as direct property reads.
 
@@ -436,8 +436,8 @@ The parameters mean:
 * `minimum-frame-rate` is the floor used when dynamic frame rate is enabled. It must be between `1` and the stream's current frame rate.
 * `maximum-length` is the maximum dynamic key-frame interval length. It must be between the current key-frame interval and `16 * frame rate`.
 * `maximum-allowed-bit-rate` must stay within the stream capability range returned by `VideoCompressionCapabilities`.
-* `key-frame-interval` is the interval value itself.
-* `measure` is `Seconds` or `Images`.
+* `key-frame-interval` is the interval value itself. Valid range depends on the measure: `1` to `20` for `Seconds`, `1` to `600` for `Images`.
+* `measure` is `Seconds`, `Images`, or `None`. Use `None` to keep the stream's current measure unchanged.
 * `recording-frame-interval` is a `RecordingFrameInterval` value such as `RecordAllFrames`, `RecordAllKeyFrames`, `Record15FramePer1Second`, `Record10FramePer1Second`, `Record6FramePer1Second`, `Record5FramePer1Second`, `Record2FramePer1Second`, or `Record1FramePer1Second`.
 
 Not every encoder supports every setting. Use the stream capabilities and current compression values to decide which updates are valid for the target camera.
@@ -687,7 +687,7 @@ POST /entity?q=entity={camera-guid},PtzIdleCommand=None,PtzIdleActionNumber=0,Pt
 * `PresetTour`
 * `GoHome`
 
-`PtzIdleActionNumber` is the preset, pattern, or tour number when the selected idle command needs one. Use `0` when the idle command is `None` or another command that does not use a numbered target.
+`PtzIdleActionNumber` is the preset, pattern, or tour number when the selected idle command needs one. Use `0` when the idle command is `None` or another command that does not use a numbered target. Valid values are `0` through `9999`.
 
 The Web SDK does not expose the speaker selector, microphone selector, streaming-status output, tampering settings, enhanced PTZ, or image rotation as direct camera property reads.
 
@@ -820,11 +820,13 @@ Start recording:
 POST /entity?q=entity={camera-guid},StartRecording({length})
 ```
 
-Start recording with an initiator:
+Start recording with lock:
 
 ```http
-POST /entity?q=entity={camera-guid},StartRecording({length},{initiator})
+POST /entity?q=entity={camera-guid},StartRecording({length},{locked})
 ```
+
+When `locked` is `true`, the recording state becomes `OnLocked` instead of `On`. Locked recordings cannot be stopped by other users or automatic rules.
 
 Start recording with lock and role:
 
@@ -838,19 +840,7 @@ Stop recording:
 POST /entity?q=entity={camera-guid},StopRecording()
 ```
 
-Stop recording with a delay:
-
-```http
-POST /entity?q=entity={camera-guid},StopRecording({delay})
-```
-
-Stop recording with an initiator:
-
-```http
-POST /entity?q=entity={camera-guid},StopRecording({delay},{initiator})
-```
-
-In the camera-method overloads, `length` is the requested recording duration and `delay` is how long to wait before stopping. `initiator` is a `RecordingInitiator` value such as `System`, `Motion`, `User`, `External`, or `Alarm`. `role-guid` is the targeted archiver role GUID.
+In the camera-method overloads, `length` is the requested recording duration. `role-guid` is the targeted archiver role GUID.
 
 Stop recording on a specific archiver role:
 
@@ -1127,7 +1117,7 @@ The Web SDK exposes two related but different protection workflows.
 
 Use `StartVideoProtection` when you want newly archived video to be protected for a period of time.
 
-`span` is how much upcoming video to protect as it is archived. `duration` is how long that protection remains in effect, and it must be at least one day.
+`span` is how much upcoming video to protect as it is archived. `duration` is how long that protection remains in effect, and it must be at least one day. This method does not trigger recording. The camera must already be recording for any video to be protected. This method is not supported by Omnicast federated cameras.
 
 Start live protection:
 
@@ -1147,15 +1137,15 @@ POST /entity?q=entity={camera-guid},StopVideoProtection({delay})
 
 Use `AddVideoProtection` and `RemoveVideoProtection` when you want to protect or unprotect a specific archived time range that already exists.
 
-Here, `duration` is how long the archived time range should remain protected.
+Here, `duration` is how long the archived time range should remain protected. It must be more than one day.
 
-Add protection to an archived range:
+Add protection to an archived range. The `end-utc` time cannot be in the future:
 
 ```http
 POST /entity?q=entity={camera-guid},AddVideoProtection({start-utc},{end-utc},{duration})
 ```
 
-Remove protection from an archived range:
+Remove protection from an archived range. As a security measure, the video remains protected for 24 hours before protection is dropped:
 
 ```http
 POST /entity?q=entity={camera-guid},RemoveVideoProtection({start-utc},{end-utc})
@@ -1204,7 +1194,7 @@ POST /entity?q=entity={camera-guid},Block({start-utc},{duration},{blocking-level
 POST /entity?q=entity={camera-guid},Unblock({start-utc},{end-utc})
 ```
 
-`blocking-level` is an integer from `1` to `253`. A person must have an unblocking level equal to or greater than the blocking level to view the blocked video.
+`blocking-level` is an integer from `1` to `253`. A user with a user level number equal to or lower than the blocking level can view the blocked video. Level `1` is the highest security level. The requesting user can only block at or below their own security level. Overlapping blocks overwrite the previous blocking only where they overlap. If the user only has sufficient permissions to modify part of the requested time range, only that part is modified.
 
 Read the current blocked state:
 
