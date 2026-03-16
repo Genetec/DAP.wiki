@@ -66,7 +66,7 @@ These GUIDs identify the standard card formats built into Security Center. Use t
 
 ## EntityType Enumeration
 
-Complete list of all entity types available in Security Center. Use these values in queries, filters, and entity creation operations.
+Entity types commonly used in Web SDK operations. The full SDK enum includes additional internal values not shown here.
 
 | EntityType | Value | Create | Delete | Description |
 |------------|-------|--------|--------|-------------|
@@ -136,7 +136,7 @@ Complete list of all entity types available in Security Center. Use these values
 
 ## EventType Enumeration
 
-Complete list of all system event types. Use these IDs when subscribing to events or filtering event streams. To raise a custom event, use the custom event ID with `/events/RaiseCustomEvent` (see [Monitoring events and alarms](web-sdk-events-and-alarms#custom-events)).
+Common system event types used in Web SDK operations. The full SDK enum includes additional values not shown here. Use these IDs when subscribing to events or filtering event streams. To raise a custom event, use the custom event ID with `/events/RaiseCustomEvent` (see [Monitoring events and alarms](web-sdk-events-and-alarms#custom-events)).
 
 | Event Name | ID | Can Raise | Description |
 |------------|---:|:---------:|-------------|
@@ -467,6 +467,8 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | Active | Cardholder is active |
 | Inactive | Cardholder is inactive |
 | Expired | Cardholder is expired |
+| Lost | Credential is lost (does not apply to cardholders) |
+| Stolen | Credential is stolen (does not apply to cardholders) |
 
 ---
 
