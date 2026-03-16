@@ -140,6 +140,26 @@ If you cannot connect to the Web SDK server, verify these points in order:
 
 ---
 
+## Fixing HTTP 404 Not Found errors
+
+If the Web SDK returns HTTP 404, verify that your URL includes the base URI path. The default base URI is `WebSdk`.
+
+**Incorrect:**
+
+```
+http://server:4590/
+```
+
+**Correct:**
+
+```
+http://server:4590/WebSdk/
+```
+
+If you changed the base URI in the Web SDK role properties, use the configured value instead of `WebSdk`.
+
+---
+
 ## Fixing SSL certificate trust errors
 
 **Symptoms:**

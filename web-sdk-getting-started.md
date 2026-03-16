@@ -63,10 +63,10 @@ When you make your first authenticated request, the Web SDK creates a **session*
 
 **How sessions are identified:**
 
-Sessions are tied to the unique combination of **(username + Application ID + Web SDK instance)**.
+Sessions are tied to the unique combination of **(credentials + Application ID + Web SDK instance)**.
 
 > [!IMPORTANT]
-> Multiple client applications using the same username and Application ID connecting to the **same Web SDK instance** will **share the same session**.
+> Multiple client applications using the same credentials and Application ID connecting to the **same Web SDK instance** will **share the same session**.
 
 **Shared session example:**
 
@@ -193,7 +193,7 @@ curl -X GET "https://server:4590/WebSdk/" \
 - **Always use HTTPS** in production to protect credentials in transit
 
 **Session security:**
-- Sessions are tied to (username + Application ID + Web SDK instance) combination
+- Sessions are tied to (credentials + Application ID + Web SDK instance) combination
 - Multiple client applications using the same credentials connecting to the **same Web SDK instance** will share the same session
 - Shared sessions mean shared state and shared settings (like `/creationpartition`)
 - Use separate user accounts or different Application IDs when session isolation is needed on the same instance
@@ -224,7 +224,7 @@ curl -X GET "https://your-server:4590/WebSdk/" \
 
 **Common errors:**
 - **Connection refused**: Web SDK role is not running, or the firewall is blocking port 4590
-- **HTTP 401**: Missing or malformed Authorization header
+- **HTTP 401**: Missing Authorization header or unsupported authentication scheme
 - **HTTP 403**: Invalid credentials, user lacks "Log on using the SDK" privilege, or certificate type mismatch
 
 **Having connection or authentication issues?** See the [Troubleshooting Guide](web-sdk-troubleshooting) for detailed solutions.
@@ -299,8 +299,7 @@ All Web SDK responses follow a consistent structure.
 {
   "Rsp": {
     "Status": "Ok|Partial|Fail|TooManyResults",
-    "Result": { /* response data */ },
-    "Error": { /* error details when Status is Fail */ }
+    "Result": { /* response data or error details */ }
   }
 }
 ```
@@ -311,7 +310,7 @@ All Web SDK responses follow a consistent structure.
 |--------|-------------|
 | `Ok` | Request completed successfully |
 | `Partial` | Request partially succeeded (e.g., in a federated system, one server did not respond) |
-| `Fail` | Request failed. Check the `Error` object for details |
+| `Fail` | Request failed. Check the `Result` object for details |
 | `TooManyResults` | Query exceeded the result limit. For entity configuration queries, use pagination to retrieve remaining results. For activity reports, refine your search criteria (narrower time range, more specific filters) or increase `MaximumResultCount` |
 
 > [!IMPORTANT]
@@ -323,9 +322,9 @@ All Web SDK responses follow a consistent structure.
 {
   "Rsp": {
     "Status": "Fail",
-    "Error": {
-      "Message": "Unable to retrieve the entity",
-      "SdkErrorCode": "UnableToRetrieveEntity"
+    "Result": {
+      "SdkErrorCode": "UnableToRetrieveEntity",
+      "Message": "Could not get the entity, does it exists? Guid: 00000000-0000-0000-0000-000000000099"
     }
   }
 }
@@ -355,9 +354,11 @@ The Web SDK uses HTTP status codes primarily for transport-level errors. Busines
 | Status Code | When Returned |
 |------------|---------------|
 | **200 OK** | All successful requests and most business logic failures. Check `Rsp.Status` for actual result |
-| **206 Partial Content** | Partial results returned (used with streaming) |
-| **401 Unauthorized** | Missing or malformed Authorization header |
+| **301 Moved Permanently** | `GET /events` redirects to the streaming endpoint on the streaming port |
+| **401 Unauthorized** | Missing Authorization header or unsupported authentication scheme |
 | **403 Forbidden** | Invalid credentials, user lacks required privileges, certificate type mismatch, or license connection limit exceeded |
+| **404 Not Found** | Resource not found (e.g., task with unknown type or name) |
+| **411 Length Required** | POST or PUT request without a Content-Length header |
 | **414 URI Too Long** | Query string exceeds maximum URL length |
 | **500 Internal Server Error** | Catastrophic server error (check Web SDK role logs) |
 
@@ -508,6 +509,9 @@ For example:
 
 **Security recommendation:** Always use HTTPS (TLS) in production environments to protect authentication credentials and sensitive data.
 
+> [!NOTE]
+> The base URI is required. Requests to `http://server:4590/` without the base URI path return HTTP 404 Not Found.
+
 ### Resources tab
 
 Click the **Resources** tab to configure the servers assigned to this role.
@@ -520,7 +524,7 @@ Your Security Center license specifies the number of concurrent SDK connections 
 
 **How connections are counted:**
 
-Each **unique combination of (username + Application ID + Web SDK instance)** counts as **one concurrent connection** against your license.
+Each **unique combination of (credentials + Application ID + Web SDK instance)** counts as **one concurrent connection** against your license.
 
 > [!IMPORTANT]
 > The same user + Application ID connecting to different Web SDK instances counts as multiple connections.
@@ -714,7 +718,7 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 
 | Endpoint                                                        | Method | Purpose                         |
 | --------------------------------------------------------------- | ------ | ------------------------------- |
-| `/events`                                                       | GET    | Open event streaming connection |
+| `/events`                                                       | GET    | Redirects to the streaming endpoint on the streaming port |
 | `/events/subscribe?q={query}`                                   | GET    | Subscribe to events             |
 | `/events/subscribed`                                            | GET    | List current subscriptions      |
 | `/events/unsubscribe?q={query}`                                 | GET    | Unsubscribe from events         |
