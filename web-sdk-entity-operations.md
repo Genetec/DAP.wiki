@@ -46,17 +46,15 @@ GET /entity?q=entity=LogicalID(Cardholder,1),Name
 
 ### Field projection syntax
 
-A projection defines which fields to return in the response.
-
-> [!NOTE]
-> If you omit all fields, the request succeeds but the response contains no data.
+A projection defines which fields to return in the response. You must specify them explicitly otherwise, no data will be returned.
 
 ```http
 GET /entity?q=entity={entityGuid},EntityType,ModifiedOn,CustomField1
 ```
 
 -   Fields must be listed explicitly after the `entity=...` portion
--   SDK property names are case-insensitive. Custom field names are case-sensitive.
+-   Property names are case-insensitive. Custom field names are case-sensitive.
+-   You must specify at least one field to retrieve
 
 ### Multiple entities in single request
 
@@ -85,7 +83,7 @@ GET /entity?q=entity={guid},BuildingCode
 ```
 
 -   Custom fields must be referenced using their exact configured name
--   Custom field names containing spaces or special characters are not supported in the `q=` syntax. Use the `/customField/` endpoints instead.
+-   Custom field names containing spaces or special characters are not supported in the `q=` syntax. The `/customField/` endpoints support these names.
 
 For comprehensive custom field documentation including creation, deletion, filtering, and data types, see [Working with Custom Fields](web-sdk-custom-fields).
 

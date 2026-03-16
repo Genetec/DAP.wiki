@@ -75,7 +75,7 @@ POST /tasks/execute/{task-guid}?maxResultCount=100
 }
 ```
 
-The `Result` array contains the report query results. The structure varies depending on the report type.
+The `Result` array contains the report query results. The structure varies depending on the report type. The response status can also be `TooManyResults` or `Partial` instead of `Ok`.
 
 **Error response:**
 
