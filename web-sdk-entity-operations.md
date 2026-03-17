@@ -419,7 +419,7 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 
 ## Limitations
 
--   Field names are case-insensitive, but values preserve their original casing
+-   Property names are case-insensitive, but custom field names are case-sensitive. Values preserve their original casing
 -   Custom field names with spaces or special characters are not supported
 -   You must specify at least one field to retrieve
 -   The endpoint supports **GET** for reading field values and **POST** for applying updates
