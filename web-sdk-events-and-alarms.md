@@ -164,7 +164,8 @@ POST /events/closeconnection/{connectionId}
    Events are delivered in real-time as JSON within multipart boundaries:
    ```
    --GENETECBOUNDARY
-   Content-type: */*
+   Content-type: text/json
+
    {event JSON}
    --GENETECBOUNDARY
    ```
