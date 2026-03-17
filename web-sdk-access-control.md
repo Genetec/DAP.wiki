@@ -93,7 +93,7 @@ In Web SDK terms, the main escort-related members are:
 * `Cardholder.CanEscort`
 * escort assignment
 * `Visitor.MandatoryEscort`
-* `MaximumVisitorsSingleEscort`
+* `MaximumVisitorsSingleEscort` (read from `SystemConfiguration` entity `00000000-0000-0000-0000-000000000007`; `-1` means unlimited)
 
 Escort behavior can also appear in door-related access behavior, because escort requirements may affect whether a visitor is allowed through a controlled access point.
 
@@ -1129,6 +1129,13 @@ POST /entity?q=entity={door-guid},DoorHeld.TriggerTime={seconds}
 
 `DoorHeld.IsActive` must already be `true` before you change `DoorHeld.TriggerTime`.
 
+> [!NOTE]
+> Door timing constraints:
+> - `StandardGrantTimeInSeconds` and `ExtendedGrantTimeInSeconds`: 1 to 1000. Standard must be less than or equal to extended.
+> - `StandardEntryTimeInSeconds` and `ExtendedEntryTimeInSeconds`: 1 to 1000. Standard must be less than or equal to extended. Extended requires an entry sensor.
+> - `RelockDelayInSeconds`: 0 to 86439.
+> - `DoorHeld.TriggerTime`: 0 to 3699.
+
 #### Working with door templates and hardware mapping
 
 These are advanced configuration operations. Use them only when you have the required units, interface modules, and devices, and when it is safe to change the door's hardware mapping.
@@ -1381,7 +1388,7 @@ Read both door sides and their current side-specific access configuration:
 GET /entity?q=entity={door-guid},DoorSideIn,DoorSideOut
 ```
 
-`door-side-in-guid` is the GUID of the `DoorSideIn` access point. Read `DoorSideIn` or `DoorSideOut` from the parent door first when you need the side-entity GUID.
+`door-side-in-guid` is the card-reader access point GUID. Read it from `DoorSideIn.Reader.Guid` or `DoorSideOut.Reader.Guid` on the parent door.
 
 #### Working with floors and unlock schedules
 
@@ -1562,10 +1569,10 @@ Raise an open-state event from a door:
 POST /entity?q=entity={door-guid},SetIsOpenAndRaiseEvent(true)
 ```
 
-Enable the door-open-too-long trigger and set its threshold:
+Enable the door-held trigger and set its threshold:
 
 ```http
-POST /entity?q=entity={door-guid},SetDoorOpenTooLongEventTriggerTimeSeconds(true,{seconds})
+POST /entity?q=entity={door-guid},DoorHeld.IsActive=true,DoorHeld.TriggerTime={seconds}
 ```
 
 Other operational access-control actions that are often relevant in integrations include:
