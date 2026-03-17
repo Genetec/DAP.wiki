@@ -13,7 +13,7 @@ The Web SDK supports both JSON and XML, but JSON provides significantly better p
 | Format | Accept Header | Performance Impact |
 |--------|--------------|-------------------|
 | **JSON** | `text/json` | ✅ **Fastest** - Recommended |
-| JSON (legacy) | `application/json` | Slower - For SC 5.7 compatibility |
+| JSON (legacy) | `application/jsonrequest` | Slower - For SC 5.7 compatibility |
 | XML | `text/xml` | Slower - Only when required |
 | XML (legacy) | `application/xml` | Slower - For SC 5.7 compatibility |
 | Default | `*/*` | Slowest - Uses XML |
@@ -263,10 +263,7 @@ For scripts or short-lived applications, accept session recreation overhead:
 **Recommendation:** Use one Security Center user account per application.
 
 **Why:**
-- Sessions are shared by username + application ID
-- Separate users = separate sessions = separate caches
-- Prevents cache duplication
-- Easier to manage
+- Sessions are shared when the same credentials and application ID are used, which avoids duplicate caches
 
 **Example architecture:**
 ```
