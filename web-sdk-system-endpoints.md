@@ -141,7 +141,7 @@ Returns the JWT payload as a JSON object instead of the encoded token string.
 
 ## Exception handling
 
-Control how the Web SDK handles errors during `q=` query operations, such as entity property reads, property writes, and action method calls.
+Control how the Web SDK handles exceptions from reflected method calls and collection operations during `q=` query processing.
 
 ```http
 POST /ignoreremoteexception/{state}
@@ -149,8 +149,11 @@ POST /ignoreremoteexception/{state}
 
 Replace `{state}` with `true` or `false`.
 
-* **true**: Errors during `q=` operations are suppressed. Operations that would normally return an error return `null` in the result instead.
-* **false**: Errors during `q=` operations are reported normally. This is the default behavior.
+* **true**: Exceptions from method calls and collection operations are suppressed. The failed operation is omitted from the response and the request returns `Rsp.Status="Ok"`.
+* **false**: Exceptions are reported normally as `Rsp.Status="Fail"`. This is the default behavior.
+
+> [!NOTE]
+> This flag does not affect property read errors, property write errors, or query parsing errors. Those always fail regardless of this setting.
 
 > [!WARNING]
 > This is a global server-wide setting. Changing it affects all Web SDK sessions, not just the current session.

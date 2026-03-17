@@ -95,7 +95,7 @@ POST /entity?q=entity={macro-guid},SetSourceCode({url-encoded-source-code})
 
 **Notes:**
 - The source code must be URL-encoded
-- The macro is compiled when the source code is set
+- The macro is compiled when the source code is set, unless the macro is in draft mode. Draft macros store the source without compiling; compilation occurs when the macro is published.
 - If compilation fails, the call returns an error
 - Only administrators can set macro source code
 

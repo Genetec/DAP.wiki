@@ -158,6 +158,9 @@ Content-Type: text/plain
 
 Send the full exported `CardFormat` XML in the request body. Do not send a `CustomCardFormat` root.
 
+> [!NOTE]
+> Format names must be unique within the system.
+
 **Response (success):**
 ```json
 {
@@ -313,21 +316,6 @@ C:\ServerExports\MyCardFormat.xml
 }
 ```
 
-### Export use cases
-
-**When export is useful:**
-- Running Web SDK locally or with server file access
-- Using UNC network paths accessible to both client and server (e.g., `\\SharedServer\Exports\format.xml`)
-- Server-side automation scripts with file system access
-- Administrative tools running on the Web SDK server
-
-**Alternative approach for client-side export:**
-1. Use `GET /customCardFormats/getById/{id}` to retrieve the format as JSON
-2. Convert the JSON structure to XML format client-side
-3. Save the XML file locally on the client machine
-
-This approach gives you the format definition without requiring server file system access.
-
 ## Identifier types
 
 Custom card formats support three types of identifiers:
@@ -346,7 +334,8 @@ Custom card formats support three types of identifiers:
   "Rsp": {
     "Status": "Fail",
     "Result": {
-      "Message": "Card format not found"
+      "SdkErrorCode": "InvalidOperation",
+      "Message": "Custom card format with Id: 9999 does not exist"
     }
   }
 }
@@ -371,35 +360,12 @@ Custom card formats support three types of identifiers:
   "Rsp": {
     "Status": "Fail",
     "Result": {
-      "Message": "Format validation failed: ..."
+      "SdkErrorCode": "InvalidOperation",
+      "Message": "There is an error in XML document (1, 2)."
     }
   }
 }
 ```
-
-## Limitations and important notes
-
-1. **XML format required for create/update**
-   - Card formats must be provided as XML strings in the request body
-   - JSON format is not supported for creating or updating formats
-
-2. **Server-side file paths for export**
-   - Export operations write files **on the Web SDK server**, not the client machine
-   - File paths must be accessible to the Web SDK service account on the server
-   - For client-side export, use GET endpoint and convert JSON to XML client-side
-   - UNC network paths can be used if accessible to both client and server
-
-3. **Format validation**
-   - Card formats are validated when created or updated
-   - Invalid bit masks, parity configurations, or field definitions will be rejected
-
-4. **Credential dependencies**
-   - Deleting a format may affect existing credentials
-   - Consider checking credential usage before deletion
-
-5. **Name uniqueness**
-   - Format names must be unique within the system
-   - Use URL encoding for names with spaces or special characters
 
 ## See also
 

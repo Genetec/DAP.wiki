@@ -245,7 +245,7 @@ GET /report/CardholderConfiguration?q=FirstName=John,PageSize=3,ReturnFields@Nam
 - The `Guid` field is always included in the response automatically
 - Do NOT explicitly request `Guid` in ReturnFields, it will cause an error
 - Property names are case-insensitive
-- Custom field names must match exactly (case-insensitive)
+- Custom field names must match exactly (case-sensitive)
 - If a requested property doesn't exist on an entity type, an error will be returned
 - When querying multiple entity types, all requested properties must exist on ALL entity types in the results
 
@@ -631,7 +631,7 @@ Filters credentials by formatted or encoded identifier. Use this to search for c
   GET /report/CredentialConfiguration?q=UniqueIds@WiegandH10306CredentialFormat(255,65535)
   ```
 
-- **WiegandCorporate1000CredentialFormat({facility},{number})** - Corporate 1000 35-bit
+- **WiegandCorporate1000CredentialFormat({companyId},{cardId})** - Corporate 1000 35-bit
   ```http
   GET /report/CredentialConfiguration?q=UniqueIds@WiegandCorporate1000CredentialFormat(4095,524287)
   ```
@@ -641,7 +641,7 @@ Filters credentials by formatted or encoded identifier. Use this to search for c
   GET /report/CredentialConfiguration?q=UniqueIds@WiegandH10302CredentialFormat(12345)
   ```
 
-- **WiegandH10304CredentialFormat({companyId},{cardId})** - HID H10304 37-bit
+- **WiegandH10304CredentialFormat({facility},{cardId})** - HID H10304 37-bit
 - **Wiegand48BitCorporate1000CredentialFormat({companyId},{cardId})** - 48-bit Corporate 1000
 - **WiegandCsn32CredentialFormat({cardId})** - 32-bit CSN
 - **LicensePlateCredentialFormat({plate})** - License plate number
