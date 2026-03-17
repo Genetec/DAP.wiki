@@ -65,7 +65,7 @@ GET /customEntityType/all
 * **ResourceManagerTypeName**: The assembly-qualified name of the resource manager for localized strings, or `null` if not localized
 * **ViewPrivilege**, **AddPrivilege**, **DeletePrivilege**, **ModifyPrivilege**: Privilege descriptors that control access to entities of this type. Each contains the privilege `Id` and whether it is a global or entity-level privilege.
 * **SupportedEvents**: List of event type names that entities of this type can raise
-* **SupportedCustomEvents**: List of custom event IDs that entities of this type can raise
+* **SupportedCustomEvents**: List of custom event IDs that entities of this type can raise. These are returned as negative integers (e.g., `-6`)
 * **AuditableProperties**: List of properties that are tracked for audit purposes. Each entry contains:
   * **Path**: The path from the root to the audited section (e.g., `root/ExpireTimeUtc`)
   * **Name**: The display name of the property
@@ -140,7 +140,7 @@ DELETE /customEntityType/{custom-entity-type-id}
 Replace `{custom-entity-type-id}` with the GUID of the custom entity type descriptor to delete.
 
 > [!IMPORTANT]
-> This operation fails if entities of the custom type still exist in the system. Delete all entities of the type before removing the type descriptor.
+> This operation requires an administrator account. It also fails if entities of the custom type still exist in the system. Delete all entities of the type before removing the type descriptor.
 
 **Successful response:**
 
