@@ -40,9 +40,9 @@ Creates a new custom field for the specified entity type.
 
 **Parameters:**
 - `entityType` - Entity type (e.g., Cardholder, Credential, Door)
-- `customFieldName` - Name of the custom field (no spaces or special characters)
+- `customFieldName` - Name of the custom field (spaces are accepted but limit `q=` access; see [Limitations](#limitations-and-important-notes))
 - `dataType` - Data type (Text, Numeric, Boolean, DateTime, Date, Decimal, Image, Entity)
-- `defaultValue` - Default value when not set (optional for Image and Entity types)
+- `defaultValue` - Default value when not set (optional for Image and Entity types). When omitting the default, include a trailing slash: `POST /customField/Cardholder/MyField/Image/`
 
 **Examples:**
 
@@ -366,7 +366,7 @@ When retrieving entity data, each custom field includes the following properties
    - Image fields must be accessed through other mechanisms
 
 2. **Field names with spaces or special characters have limitations**
-   - Custom fields CAN be created with spaces in names via `/customField` endpoints
+   - Custom fields CAN be created with spaces in names via `/customField` endpoints (URL-encode the name in the path, e.g., `Audit%20Field`)
    - However, they CANNOT be accessed using the `q=` query syntax (e.g., `/entity?q=entity={guid},Field Name` will fail)
    - Recommendation: Use camelCase or underscore naming for maximum compatibility
    - Examples: `DepartmentCode`, `Badge_Number`, `EmployeeID`
@@ -390,6 +390,9 @@ When retrieving entity data, each custom field includes the following properties
 7. **Value type enforcement**
    - Setting an invalid value for a data type returns an error
    - Example: Setting "abc" for a Numeric field returns: `"Could not convert abc based on Numeric."`
+
+8. **Custom entity types do not support custom field creation**
+   - Creating custom fields for `CustomEntity` is not supported
 
 ## See also
 
