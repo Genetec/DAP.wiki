@@ -362,7 +362,7 @@ Protects video footage from automatic deletion. Parameters: camera GUID(s), star
 - `duration` (TimeSpan): The duration for which the video should be protected (format: days.hours:minutes:seconds, e.g., 365.00:00:00 for 1 year). Minimum duration is 1 day. Use TimeSpan.MaxValue to protect indefinitely
 
 > [!NOTE]
-> `startTime` must be before or equal to `endTime`, and `endTime` cannot be in the future.
+> `startTime` must be before or equal to `endTime`, and `endTime` cannot be in the future. DateTime values must include timezone information (for example, the `Z` suffix for UTC). A DateTime without timezone information is rejected.
 
 **Remove video protection:**
 ```http
