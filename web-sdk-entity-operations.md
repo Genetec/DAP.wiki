@@ -408,6 +408,7 @@ POST /entity?q=entity={guid},Description=Temperature: 25%C2%B0C
 
 -   `%C2%B0` represents the degree symbol (°)
 -   Use standard URL encoding for characters like `+`, `&`, `#`
+-   An unencoded `#` in a URL causes everything after it to be silently dropped. Always encode `#` as `%23`
 
 ### Images and byte arrays
 
