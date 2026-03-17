@@ -28,7 +28,7 @@ GET /tasks/private
       {
         "Guid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
         "Name": "Daily door activity",
-        "TaskType": "DoorActivityReport"
+        "TaskType": "Door Activity"
       }
     ]
   }
@@ -39,7 +39,7 @@ GET /tasks/private
 
 * **Guid**: The unique identifier for the saved task
 * **Name**: The display name of the saved task
-* **TaskType**: The Security Center report type associated with the task (e.g., `DoorActivityReport`, `CameraActivity`, `AccessReport`, `AlarmReport`)
+* **TaskType**: A display label for the report category (e.g., `Door Activity`, `Camera Activity`, `Access`, `Alarm`). Returns `Not executable report` when the saved task cannot be mapped to an executable report category.
 
 The result is an empty array when no saved tasks exist.
 
@@ -58,7 +58,7 @@ Replace `{task-guid}` with the GUID returned from the listing endpoints.
 
 **Optional query parameter:**
 
-* **maxResultCount**: Limits the number of results returned. Omit this parameter to return all results.
+* **maxResultCount**: Optional positive integer. Limits the number of results returned. If omitted, the server applies its own report-manager limit.
 
 ```http
 POST /tasks/execute/{task-guid}?maxResultCount=100
@@ -106,7 +106,7 @@ POST /tasks/public/execute/{task-type}/{task-name}
 POST /tasks/private/execute/{task-type}/{task-name}
 ```
 
-Replace `{task-type}` with the report type (e.g., `DoorActivityReport`) and `{task-name}` with the task name.
+Replace `{task-type}` with the report category display label from the task listing (e.g., `Door Activity`) and `{task-name}` with the task name. URL-encode spaces in both values.
 
 > [!IMPORTANT]
 > POST requests require the `Content-Length: 0` header since there is no request body. Without this header, the request fails with HTTP 411 "Length Required".
@@ -115,7 +115,7 @@ Replace `{task-type}` with the report type (e.g., `DoorActivityReport`) and `{ta
 
 * **maxResultCount**: Limits the number of results returned.
 
-**Error response when the task is not found:**
+**Error response when the task is not found (HTTP 404):**
 
 ```json
 {
