@@ -330,7 +330,6 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 | Report Type | Purpose | Key Features |
 |-------------|---------|--------------|
-| `AccessControlRawEvent` | Query raw access control events from EventStream database | Event position tracking, insertion timestamps, synchronization support |
 | `ExecuteSavedTask` | Execute saved task report configurations | Dynamic schema, pre-configured queries, privilege-based execution |
 | `Custom` | Execute custom queries with flexible event filtering | Custom events, entity expansion, extensible properties |
 
@@ -813,9 +812,11 @@ GET /report/MotionEvent?q=MotionThreshold=75,TimeRange.SetTimeRange(2025-01-12T0
 
 **Purpose:** Query video archive files. Returns information about physical video files stored on archivers, including file paths, sizes, and protection status.
 
-**Time Range Usage:** The TimeRange filter specifies a lower and upper bound to the archives. It includes any archive that spans over the TimeRange lower bound, plus any subsequent archive that ends before the TimeRange upper bound. The SecondStartTime filter specifies an upper limit to the archive file start time. All files that start between the lower bound of TimeRange and SecondStartTime, and end before the upper bound of TimeRange, will be returned.
+**Time range behavior:** The `TimeRange` filter matches video files whose recording period overlaps with the specified range. A file is included if it spans over the lower bound of `TimeRange` or starts and ends within the range.
 
-**To query for any archive that intersects a specified range** (from t_start to t_end), specify t_start and DateTime.Max in the TimeRange, and t_end as the SecondStartTime filter. This will return all the files that contain video in the specified range.
+The `SecondStartTime` filter restricts which files are returned by adding an upper limit on file start times. Only files that start before `SecondStartTime` are included.
+
+**Finding all files that contain video in a specific window** (e.g., 10:00 to 11:00): Set `TimeRange` from your start time to the maximum DateTime value (`9999-12-31T23:59:59Z`), and set `SecondStartTime` to your end time. The maximum DateTime value ensures no file is excluded by its end time, while `SecondStartTime` ensures no file is included that started after your end time.
 
 #### Filters
 
@@ -863,9 +864,9 @@ GET /report/VideoFile?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T
 GET /report/VideoFile?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 3: Query files intersecting a specific time range**
+**Example 3: Query files intersecting a specific time range (10:00 to 11:00)**
 
-To find all files containing video between 10:00 and 11:00:
+Set the `TimeRange` upper bound to the maximum DateTime value so no file is excluded by its end time, and use `SecondStartTime` as the effective end of the search window:
 
 ```http
 GET /report/VideoFile?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T10:00:00Z,9999-12-31T23:59:59Z),SecondStartTime=2025-01-12T11:00:00Z
@@ -2923,75 +2924,7 @@ GET /report/IntrusionUnitActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,
 
 ---
 
-## Advanced access control reports
-
-### AccessControlRawEvent
-
-**Purpose:** Query raw access control events directly from the EventStream database table. This report provides low-level access to event data with database position tracking, primarily used for event synchronization and integration scenarios.
-
-**Use Case:** This report is designed for advanced integrations that need to track event stream positions across access managers, maintain event synchronization checkpoints, or process events in sequential order from specific database positions.
-
-#### Filters
-
-| Filter | Type | Description | Example |
-|--------|------|-------------|---------|
-| `EventTypeFilter` | int | Collection of event types to filter by. | `EventTypeFilter@CardholderAccessGranted@CardholderAccessRefused` |
-| `InsertionStartTimeUtc` | DateTime | Start of time range based on database insertion timestamp (UTC). | `InsertionStartTimeUtc=2025-01-12T00:00:00` |
-| `InsertionEndTimeUtc` | DateTime | End of time range based on database insertion timestamp (UTC). | `InsertionEndTimeUtc=2025-01-13T00:00:00` |
-| `MaximumResultCount` | int | Maximum number of results to return (1-50000). Default: 50000. | `MaximumResultCount=1000` |
-| `StartingAfterIndexes` | string | Collection of RawEventIndex values to exclude from results. Format: `AccessManagerGuid:Position`. All events at specified positions are excluded. | `StartingAfterIndexes@{access-mgr-guid}:12345@{access-mgr-guid-2}:67890` |
-
-**Important Notes:**
-- `InsertionStartTimeUtc` and `InsertionEndTimeUtc` filters use the database insertion time, NOT the event occurrence time
-- DateTime values can be specified with or without the 'Z' suffix (both are accepted as UTC)
-- `MaximumResultCount` has a strict range of 1-50000 results per query
-- This report does NOT use the standard `TimeRange.SetTimeRange()` method; it uses individual `InsertionStartTimeUtc` and `InsertionEndTimeUtc` properties
-
-#### Response format (15 columns)
-
-The response includes raw event stream data with database position tracking:
-
-| Name | Type | Description |
-|------|------|-------------|
-| `Position` | long | The sequential position of this event in the EventStream table for the specific access manager. Used for checkpointing and synchronization. |
-| `AccessManagerGuid` | Guid | The unique identifier of the access manager on which this event was stored. |
-| `EventTimestamp` | DateTime | The UTC timestamp when the event actually occurred (device time). |
-| `InsertionTimestamp` | DateTime | The UTC timestamp when the event was inserted into the database. |
-| `EventType` | int | The EventType enum value associated with the event. |
-| `UnitGuid` | Guid | The unique identifier of the access control unit involved in the event. |
-| `DeviceGuid` | Guid | The unique identifier of the device (reader, input device, etc.) involved in the event. |
-| `AccessPointGuid` | Guid | The unique identifier of the access point (door side, etc.) involved in the event. |
-| `SourceGuid` | Guid | The GUID of the source entity (door side, door, area). |
-| `CredentialGuid` | Guid | The unique identifier of the primary credential involved in the event. |
-| `CardholderGuid` | Guid | The unique identifier of the cardholder involved in the event. |
-| `CredentialGuid2` | Guid | The unique identifier of the second credential involved in the event (for dual-credential scenarios). |
-| `TimeZone` | string | The standard name of the timezone in which the event occurred (e.g., "Eastern Standard Time"). |
-| `OccurrencePeriod` | int | The OfflinePeriodType enum value during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
-| `AccessPointGroupGuid` | Guid | The unique identifier of the access point group (door, area, etc.) involved in the event. |
-
-#### Example requests
-
-**Query raw events by insertion time range:**
-```http
-GET /report/AccessControlRawEvent?q=InsertionStartTimeUtc=2025-01-12T00:00:00,InsertionEndTimeUtc=2025-01-13T00:00:00,MaximumResultCount=1000
-```
-
-**Query specific event types:**
-```http
-GET /report/AccessControlRawEvent?q=EventTypeFilter@CardholderAccessGranted@CardholderAccessRefused,InsertionStartTimeUtc=2025-01-12T00:00:00,InsertionEndTimeUtc=2025-01-13T00:00:00,MaximumResultCount=5000
-```
-
-**Resume from specific position (event synchronization):**
-```http
-GET /report/AccessControlRawEvent?q=StartingAfterIndexes@12345678-1234-1234-1234-123456789abc:500,InsertionStartTimeUtc=2025-01-12T00:00:00,InsertionEndTimeUtc=2025-01-13T00:00:00,MaximumResultCount=10000
-```
-
-**Resume from multiple access managers:**
-```http
-GET /report/AccessControlRawEvent?q=StartingAfterIndexes@{access-mgr-1}:1000@{access-mgr-2}:2000,InsertionStartTimeUtc=2025-01-12T00:00:00,InsertionEndTimeUtc=2025-01-13T00:00:00
-```
-
----
+## Advanced reports
 
 ### ExecuteSavedTask
 
