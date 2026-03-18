@@ -189,12 +189,6 @@ POST /entity?q=entity={doorGuid},UnlockSchedules-{scheduleGuid}
 POST /entity?q=entity={doorGuid},UnlockSchedules*
 ```
 
-**Clear and Add:**
-
-```http
-POST /entity?q=entity={doorGuid},UnlockSchedules*@{scheduleGuid}
-```
-
 **Add Multiple:**
 
 ```http
@@ -210,7 +204,6 @@ POST /entity?q=entity={doorGuid},UnlockSchedules-{scheduleGuid1}-{scheduleGuid2}
 -   Multiple values are separated by the '@' character for adding
 -   Multiple values are separated by the '-' character for removing
 -   The '*' character clears all values
--   You can combine clear with add: `*@{value}` clears all then adds specified values
 -   This syntax applies to any supported multi-value field
 
 ## Method execution

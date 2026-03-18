@@ -247,6 +247,43 @@ Content-type: text/json
 > [!IMPORTANT]
 > Monitoring specific individual alarms is not supported. When alarm monitoring is enabled, all triggered alarms are sent to the stream. The alarm entity must have the current user as a recipient for alarm events to appear in the stream.
 
+### Managing alarm recipients
+
+Alarm events are only sent to users who are configured as recipients on the alarm entity. Use the `Recipients` collection on the alarm entity to manage recipients.
+
+**Add a recipient:**
+```http
+POST /entity?q=entity={alarm-guid},Recipients.Add({user-or-group-guid},00:00:00)
+```
+
+**Parameters:**
+- First parameter (Guid): The user or user group entity GUID to add as a recipient
+- Second parameter (TimeSpan): The forward delay before the alarm is escalated to this recipient (use `00:00:00` for immediate delivery)
+
+**Remove a recipient:**
+```http
+POST /entity?q=entity={alarm-guid},Recipients.Remove({user-or-group-guid})
+```
+
+**Clear all recipients:**
+```http
+POST /entity?q=entity={alarm-guid},Recipients.Clear()
+```
+
+**Check if a user is a recipient (includes group membership):**
+```http
+GET /entity?q=entity={alarm-guid},IsRecipient({user-or-group-guid})
+```
+
+Returns `true` if the entity is a direct recipient or is a member (at any depth) of a user group that is a recipient. Use this to check whether a specific user will receive the alarm.
+
+**Check if a user is a member of a recipient group:**
+```http
+POST /entity?q=entity={alarm-guid},Recipients.Contains({user-guid})
+```
+
+Returns `true` if the user is a member (at any depth) of a recipient group. Returns `false` for the recipient group entity itself. Use `IsRecipient` instead if you need to check both direct recipients and group members.
+
 ## Alarm operations
 
 The `/alarm` endpoint provides operations for triggering, acknowledging, investigating, and forwarding alarm instances.
@@ -764,7 +801,7 @@ GET /alarm?q=ClearSourceCondition({source-entity-guid},{acknowledgement-conditio
 **Complete alarm workflow:**
 ```http
 # 1. Trigger alarm
-GET /alarm?q=TriggerAlarm({alarm-guid},{door-guid},DynamicAlarmContent("Door forced open"){Priority=150})
+GET /alarm?q=TriggerAlarm({alarm-guid},{door-guid},DynamicAlarmContent(Door forced open){Priority=150})
 # Returns: <alarminstanceid>42</alarminstanceid>
 
 # 2. Forward to security team

@@ -79,6 +79,19 @@ Enables (`true`) or disables (`false`) maintenance mode on the door.
 - `door` (Guid): The door entity GUID
 - `maintenanceEnabled` (bool): `true` to enable maintenance mode, `false` to disable maintenance mode
 
+**Set maintenance mode on entities:**
+```http
+POST /action?q=SetMaintenanceModeOnEntity({{door-guid1},{door-guid2}},true,true,00:00:00,Scheduled maintenance)
+```
+Enables or disables maintenance mode on one or more entities, with optional duration and reason.
+
+**Parameters:**
+- `entities` (IEnumerable<Guid>): List of entity GUIDs. Use `{guid}` for one entity, or `{{guid1},{guid2}}` for multiple entities.
+- `maintenanceEnabled` (bool): `true` to enable maintenance mode, `false` to disable maintenance mode
+- `isInfinite` (bool): `true` for indefinite maintenance, `false` to use the specified duration
+- `duration` (TimeSpan): Maintenance duration (format: hours:minutes:seconds). Ignored when `isInfinite` is `true`
+- `reason` (string): Maintenance reason text (URL encode if it contains spaces)
+
 **Control door buzzer:**
 ```http
 POST /action?q=SetBuzzerState({door-guid},true)
@@ -112,6 +125,20 @@ Temporarily unlocks (`true`) or locks (`false`) a door for a duration that start
 - `isUnlocking` (bool): `true` to unlock the door during the override, `false` to lock the door
 - `relativeTimeUnit` (SdkRelativeTimeUnit enum): The duration unit. Use `Hour`, `Minute`, or `Day`
 - `relativeTimeValue` (int): The number of `relativeTimeUnit` units to apply
+
+**Override floor locking schedule:**
+```http
+POST /action?q=OverrideLockingScheduleOnFloor({elevator-guid},{floor-guid},true,false,2025-01-15T08:00:00Z,2025-01-15T18:00:00Z)
+```
+Temporarily unlocks (`true`) or locks (`false`) a floor during the specified time period (start/end DateTime in UTC).
+
+**Parameters:**
+- `elevator` (Guid): The elevator entity GUID
+- `floor` (Guid): The floor entity GUID
+- `isUnlocking` (bool): `true` to unlock the floor during the time period, `false` to lock the floor
+- `isAllFloors` (bool): `true` to apply the override to all floors on the elevator, `false` to apply it only to the specified floor
+- `startTime` (DateTime): The start time for the override (UTC)
+- `endTime` (DateTime): The end time for the override (UTC)
 
 **Override floor locking schedule by relative duration:**
 ```http
@@ -214,6 +241,29 @@ Activates the specified output using the defined behavior.
 - `output` (Guid): The output device entity GUID
 - `outputBehavior` (Guid): The output behavior entity GUID to apply
 
+### Access point shunting
+
+**Shunt access point device:**
+```http
+POST /action?q=ShuntAccessPointDevice({access-point-guid},true)
+```
+Shunts (`true`) or unshunts (`false`) the specified access point device. Shunting temporarily disables a device (sensor, reader, or REX) so it does not generate events.
+
+**Parameters:**
+- `accessPoint` (Guid): The access point entity GUID
+- `shunt` (bool): `true` to shunt the device, `false` to unshunt the device
+
+**Shunt access point group inputs:**
+```http
+POST /action?q=ShuntAccessPointGroupInputs(true,{{access-point-group-guid1},{access-point-group-guid2}})
+```
+Shunts (`true`) or unshunts (`false`) input devices across one or more access point groups.
+
+**Parameters:**
+- `shunt` (bool): `true` to shunt the inputs, `false` to unshunt them
+- `accessPointGroupIds` (IEnumerable<Guid>): List of access point group entity GUIDs. Use `{guid}` for one group, or `{{guid1},{guid2}}` for multiple groups.
+- `accessPointTypeFilter` (AccessPointType enum, optional): Filter to shunt only a specific input type. Possible values: `None` (default, all types), `CardReader`, `Rex`, `DoorSensor`
+
 ---
 
 ## Video actions
@@ -234,6 +284,18 @@ Starts manual recording on the camera for the specified duration (TimeSpan forma
 > [!NOTE]
 > If the camera's recording mode is configured as Off in the archiver role, the recording request is silently ignored. When `locked` is `true`, the recording cannot be stopped by a Security Desk user until the requested duration has elapsed. If multiple recording requests overlap, the archiver continues recording until all requested durations have expired.
 
+**Start recording on a specific archiver:**
+```http
+POST /action?q=StartRecording({camera-guid},00:10:00,false,{archiver-role-guid})
+```
+Starts manual recording on a specific archiver role instead of the camera's default archiver.
+
+**Parameters:**
+- `camera` (Guid): The camera entity GUID to start recording on
+- `recordingLength` (TimeSpan): The desired recording duration (format: hours:minutes:seconds)
+- `locked` (bool): `true` to lock the recording, `false` for normal recording
+- `targetedRole` (Guid): The archiver role entity GUID to record on
+
 **Stop recording:**
 ```http
 POST /action?q=StopRecording({camera-guid})
@@ -242,6 +304,16 @@ Immediately stops manual recording on the camera.
 
 **Parameters:**
 - `camera` (Guid): The camera entity GUID to stop recording on
+
+**Stop recording on a specific archiver:**
+```http
+POST /action?q=StopRecording({camera-guid},{archiver-role-guid})
+```
+Stops recording on a specific archiver role.
+
+**Parameters:**
+- `camera` (Guid): The camera entity GUID to stop recording on
+- `targetedRole` (Guid): The archiver role entity GUID to stop recording on
 
 ### Camera bookmarks
 
@@ -774,6 +846,32 @@ Executes the specified action plan, triggering all configured actions in sequenc
 **Parameters:**
 - `actionPlan` (Guid): The action plan entity GUID to execute
 
+### Custom action execution
+
+**Send custom action:**
+```http
+POST /action?q=SendCustomAction({descriptor-guid},{{entity-guid1},{entity-guid2}},payload text)
+```
+Executes a custom action on one or more recipient entities.
+
+**Parameters:**
+- `descriptorGuid` (Guid): The custom action type descriptor GUID
+- `recipients` (List<Guid>): List of entity GUIDs on which the custom action should be executed. Use `{{guid1},{guid2}}` for multiple recipients. Must contain at least one recipient.
+- `payload` (string): The action payload (cannot be empty, URL encode if it contains spaces)
+
+### Custom alarm acknowledgement
+
+**Custom acknowledge alarm:**
+```http
+POST /action?q=CustomAcknowledgeAlarm({alarm-guid},{ack-reason},{instance-id})
+```
+Acknowledges an alarm instance with a custom acknowledgement reason code.
+
+**Parameters:**
+- `alarm` (Guid): The alarm entity GUID
+- `ackReason` (int): Custom acknowledgement reason code
+- `alarmInstanceId` (int): The alarm instance ID to acknowledge
+
 ### Report distribution
 
 **Email report:**
@@ -874,6 +972,20 @@ Protects an LPR read for the specified number of days.
 - `sourceId` (Guid): The source entity GUID (e.g., LPR unit ID, patroller ID)
 - `readTimestampUtc` (DateTime): The read timestamp in UTC
 - `days` (ushort): Number of days to protect
+
+**Protect read with detailed duration:**
+```http
+POST /action?q=ProtectRead({read-guid},{source-guid},2025-01-15T10:30:00Z,30,6,1)
+```
+Protects an LPR read for 1 year, 6 months, and 30 days.
+
+**Parameters:**
+- `readId` (Guid): The LPR read entity GUID
+- `sourceId` (Guid): The source entity GUID (e.g., LPR unit ID, patroller ID)
+- `readTimestampUtc` (DateTime): The read timestamp in UTC
+- `days` (ushort): Number of days to protect (e.g., 30)
+- `months` (ushort): Number of months to protect (e.g., 6)
+- `years` (ushort): Number of years to protect (e.g., 1)
 
 **Unprotect LPR read:**
 ```http
@@ -1101,7 +1213,7 @@ The `/action` endpoint always returns `Rsp.Result` as an array, because a single
     "Status": "Fail",
     "Result": {
       "SdkErrorCode": "UnableToRetrieveEntity",
-      "Message": "Door not found or access denied"
+      "Message": "The specified intrusion area guid could not be retrieved."
     }
   }
 }
@@ -1173,11 +1285,14 @@ Action methods use the same data type formats as entity operations:
     "Status": "Fail",
     "Result": {
       "SdkErrorCode": "UnableToRetrieveEntity",
-      "Message": "Could not get the entity, does it exists? Guid: 12345678-1234-1234-1234-123456789999"
+      "Message": "The specified intrusion area guid could not be retrieved."
     }
   }
 }
 ```
+
+> [!NOTE]
+> Not all action methods return an error when the target entity is not found. Some methods, such as `UnlockDoor`, silently succeed with an empty result. Always verify the response `Status` field.
 
 ## See also
 

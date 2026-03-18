@@ -404,7 +404,7 @@ The supported operations depend on the declared collection shape:
 | Declared collection shape | `@item` | `-item` | `-[0]` | `*` | `[0]` | Notes |
 |---------------------------|---------|---------|--------|-----|-------|-------|
 | `EntityCollection` and its subclasses | Yes | Yes | Yes | Yes | Yes | Mutable indexed `Guid` collections. Representative members: `Door.UnlockSchedules`, `Cardholder.Credentials`, `Cardholder.Groups`. |
-| `IList<T>`, `List<T>`, `Collection<T>`, `ObservableCollection<T>` | Yes | Yes | Yes | Yes | Yes | Mutable indexed collections. Representative member: `Alarm.AttachedEntities : IList<Guid>`. |
+| `IList<T>`, `List<T>`, `Collection<T>`, `ObservableCollection<T>` | Yes | Yes | Yes | Yes | Yes | Mutable indexed collections. Collection operators (`@`, `-`, `*`) only work when the getter returns a live reference to the backing collection (e.g., `AccessRule.Members : ObservableCollection<Guid>`). When the getter returns a copy, use `=` with list literal syntax instead (see below). |
 | `ICollection<T>` | Yes | Yes | No | Yes | No | Mutable but not numerically indexed. Common on query objects such as `ParkingZones`, `SourceIds`, and `CustomFields`. |
 | `ReadOnlyCollection<T>` | No | No | No | No | Yes | Read-only but indexed. Representative member: `Map.MapObjects : ReadOnlyCollection<MapObject>`. |
 | `IReadOnlyCollection<T>` | No | No | No | No | No | Read-only and not numerically indexed. Representative members: `Cardholder.Parents`, `CardholderGroup.Children`. |
@@ -443,6 +443,13 @@ What matters first is the collection object returned by the getter:
 * A get-only property can still support collection updates when it returns a mutable collection instance. That is why `UnlockSchedules`, `Credentials`, and `Groups` work with collection operators even though those properties do not have setters.
 * A get-only property remains read-only when the returned type is read-only. `MapObjects`, `Parents`, and `Children` stay read-only for that reason.
 * A settable property does not become indexable or fully mutable just because it has a setter. The collection shape still decides which operators are valid.
+* When a settable collection property returns a copy from its getter, collection operators (`@`, `-`, `*`) mutate the copy and the changes are lost. Use the `=` operator with list literal syntax to replace the entire collection through the setter:
+
+```http
+POST /entity?q=entity={alarm-guid},AttachedEntities={guid1,guid2,guid3}
+```
+
+`Alarm.AttachedEntities : IList<Guid>` is the most common example. The `@` operator appears to succeed but the added value does not persist. Use `=` with the `{value1,value2}` list syntax instead.
 
 ### When the property is read-only but the entity still exposes methods
 
