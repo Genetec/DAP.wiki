@@ -198,32 +198,19 @@ POST /entity?q=entity={doorGuid},UnlockSchedules*@{scheduleGuid}
 **Add Multiple:**
 
 ```http
-POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules@fdc60e2e-5c02-41fc-9ea2-5aa57f30cfb1@a8a69df6-2ba5-4434-bf7f-4a4d911d56b2
+POST /entity?q=entity={doorGuid},UnlockSchedules@{scheduleGuid1}@{scheduleGuid2}
 ```
 
 **Remove Multiple:**
 
 ```http
-POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules-fdc60e2e-5c02-41fc-9ea2-5aa57f30cfb1
-```
-
-**Set single (when supported):**
-
-```http
-POST /entity?q=entity={doorGuid},UnlockSchedules={guid1}@{guid2}
-```
-
-**Set  multiple (when supported):**
-
-```http
-POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules={guid1}@{guid2}@{guid3}
+POST /entity?q=entity={doorGuid},UnlockSchedules-{scheduleGuid1}-{scheduleGuid2}
 ```
 
 -   Multiple values are separated by the '@' character for adding
 -   Multiple values are separated by the '-' character for removing
 -   The '*' character clears all values
 -   You can combine clear with add: `*@{value}` clears all then adds specified values
--   The '=' character sets all values (when supported by the field)
 -   This syntax applies to any supported multi-value field
 
 ## Method execution
@@ -301,7 +288,7 @@ DELETE /entity/{guid}
 ### Mixed request: create, update, and retrieve multiple entities
 
 ```http
-POST /entity?q=entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,LastName=Smith,Guid,entity=LogicalID(Credential,42),Name=My Credential,entity=ba98dc20-dc61-48ec-b70f-71c987777401,Name,Description
+POST /entity?q=entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,LastName=Smith,Guid,entity=LogicalID(Credential,42),Name=My Credential,entity={entityGuid},Name,Description
 ```
 
 -   This request creates a cardholder, updates a credential, and retrieves fields from another entity
@@ -318,19 +305,19 @@ POST /entity?q=entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,Las
 **Retrieve fields from a single entity:**
 
 ```http
-GET /entity?q=entity=ba98dc20-dc61-48ec-b70f-71c987777401,Name,Description
+GET /entity?q=entity={entityGuid},Name,Description
 ```
 
 **Retrieve fields from multiple entities:**
 
 ```http
-GET /entity?q=entity=ba98dc20-dc61-48ec-b70f-71c987777401,Name,entity=fcbbe59a-7036-4dc7-ae5a-2e4a23011e0c,Name,ModifiedOn
+GET /entity?q=entity={entityGuid1},Name,entity={entityGuid2},Name,ModifiedOn
 ```
 
 **Retrieve a custom field:**
 
 ```http
-GET /entity?q=entity=1c9ae058-d65e-44b6-8a03-8ae663e15963,BuildingCode
+GET /entity?q=entity={entityGuid},BuildingCode
 ```
 
 BuildingCode is the custom field name.
@@ -338,13 +325,13 @@ BuildingCode is the custom field name.
 **Update multiple fields:**
 
 ```http
-POST /entity?q=entity=1c9ae058-d65e-44b6-8a03-8ae663e15963,Name=South Door,Description=Exit near loading dock
+POST /entity?q=entity={entityGuid},Name=South Door,Description=Exit near loading dock
 ```
 
 **Call a method:**
 
 ```http
-POST /entity?q=entity=cb7cd9c5-44ef-447e-b35e-bb2cd8cdee41,SetBuzzerState(true)
+POST /entity?q=entity={doorGuid},SetBuzzerState(true)
 ```
 
 **Create a cardholder:**
@@ -356,13 +343,7 @@ POST /entity?q=entity=NewEntity(Cardholder),FirstName=John,LastName=Doe
 **Delete an entity:**
 
 ```http
-DELETE /entity/63e17dc2-0c51-4667-b8e3-1894d652558f
-```
-
-**Set multiple value field**
-
-```http
-POST /entity?q=entity=201c7625-97b6-4ea6-a4d6-ff5cf279cdb4,UnlockSchedules={guid1}@{guid2}@{guid3}
+DELETE /entity/{entityGuid}
 ```
 
 ## Character escaping

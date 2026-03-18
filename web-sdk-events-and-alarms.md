@@ -546,7 +546,7 @@ GET /activealarms
         "InvestigatedBy": "00000000-0000-0000-0000-000000000000",
         "InvestigatedTime": null,
         "HasSourceCondition": false,
-        "DynamicContent": "Server breach",
+        "DynamicContent": "<DynamicContent xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\"><AttachedEntities xmlns:a=\"http://schemas.microsoft.com/2003/10/Serialization/Arrays\" /><Context>Server breach</Context><ForwardedRecipients xmlns:a=\"http://schemas.microsoft.com/2003/10/Serialization/Arrays\" /><Priority>0</Priority><Urls xmlns:a=\"http://schemas.microsoft.com/2003/10/Serialization/Arrays\" /></DynamicContent>",
         "Priority": 1,
         "Latitude": null,
         "Longitude": null,
@@ -592,7 +592,7 @@ GET /activealarms
 - `InvestigatedTime` (DateTime) - When alarm was investigated
 
 **Context and location:**
-- `DynamicContent` (string) - Context message from DynamicAlarmContent
+- `DynamicContent` (string) - Serialized XML containing the context message and alarm attributes. Parse the `<Context>` element to extract the plain-text context string. Use `GetActiveAlarms()` instead if you need the context as a plain string (returned in the `DynamicContext` field).
 - `DynamicContextBy` (GUID) - User who set dynamic context
 - `DynamicContextByString` (string) - Username who set context
 - `SourceDynamicContextBy` (GUID) - Original context setter (federated)
@@ -937,8 +937,11 @@ GET /entity?q=entity={entityId},SupportedCustomEvents
 
 **Without message:**
 ```http
-POST /events/RaiseCustomEvent/{customEventId}/{entityId}
+POST /events/RaiseCustomEvent/{customEventId}/{entityId}/
 ```
+
+> [!NOTE]
+> When raising a custom event without a message, a trailing slash is required after the entity ID. Without the trailing slash, the server returns HTTP 307 instead of processing the request.
 
 **With custom message:**
 ```http
