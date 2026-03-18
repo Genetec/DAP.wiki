@@ -817,6 +817,36 @@ Create an HID H10302 37-bit credential:
 POST /entity?q=entity=NewEntity(Credential),Name={name},Format=WiegandH10302CredentialFormat({number}),Guid
 ```
 
+Create an HID H10306 34-bit credential:
+
+```http
+POST /entity?q=entity=NewEntity(Credential),Name={name},Format=WiegandH10306CredentialFormat({facility},{number}),Guid
+```
+
+Create an HID H10304 37-bit credential:
+
+```http
+POST /entity?q=entity=NewEntity(Credential),Name={name},Format=WiegandH10304CredentialFormat({facility},{number}),Guid
+```
+
+Create a Corporate 1000 35-bit credential:
+
+```http
+POST /entity?q=entity=NewEntity(Credential),Name={name},Format=WiegandCorporate1000CredentialFormat({company-id},{number}),Guid
+```
+
+Create a Corporate 1000 48-bit credential:
+
+```http
+POST /entity?q=entity=NewEntity(Credential),Name={name},Format=Wiegand48BitCorporate1000CredentialFormat({company-id},{number}),Guid
+```
+
+Create a CSN 32-bit credential:
+
+```http
+POST /entity?q=entity=NewEntity(Credential),Name={name},Format=WiegandCsn32CredentialFormat({number}),Guid
+```
+
 Create a license plate credential:
 
 ```http
@@ -828,6 +858,29 @@ Create a raw card credential:
 ```http
 POST /entity?q=entity=NewEntity(Credential),Name={name},Format=RawCardCredentialFormat({raw-data},{bit-length}),Guid
 ```
+
+Create a credential using a custom card format:
+
+```http
+POST /entity?q=entity=NewEntity(Credential),Name={name},Format=CustomCredentialFormat({format-guid},{{field-name,value}}),Guid
+```
+
+The `{format-guid}` is the custom card format GUID (see [Custom Card Formats](web-sdk-custom-card-formats)). The field names and values must match the format definition exactly.
+
+Create a FASC-N 75-bit credential:
+
+```http
+POST /entity?q=entity=NewEntity(Credential),Name={name},Format=FascN75BitCardCredentialFormat({{Agency%20Code,{agency}},{System%20Code,{system}},{Credential%20Number,{number}},{Exp%20Date,{expiration}}}),Guid
+```
+
+Create a FASC-N 200-bit credential:
+
+```http
+POST /entity?q=entity=NewEntity(Credential),Name={name},Format=FascN200BitCardCredentialFormat({{Agency%20Code,{agency}},{System%20Code,{system}},{Credential%20Number,{number}},{CS,{cs}},{ICI,{ici}},{PI,{pi}},{OC,{oc}},{OI,{oi}},{POA,{poa}},{LRC,{lrc}}}),Guid
+```
+
+> [!NOTE]
+> FASC-N field names contain spaces and must be URL-encoded (e.g., `Agency%20Code`). See [Built-in credential ranges](#built-in-numeric-credential-ranges) for allowed field values.
 
 Create a credential request:
 
@@ -1457,6 +1510,7 @@ After a visitor checks out:
 * the active visitor no longer resolves through `/entity`
 * the visitor no longer appears in active `/report/Visitor` results
 * the visitor becomes searchable in archived `/report/Visitor` results
+* credentials assigned to the visitor are unassigned but remain active. The credential's `CardholderGuid` is set to the empty GUID and the credential's `State` stays `Active`. If you need to deactivate or delete the credential after checkout, do it in a separate request.
 
 Archived visitors are searched through `/report/Visitor`, not through `/entity`.
 
