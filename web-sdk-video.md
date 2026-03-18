@@ -1069,13 +1069,13 @@ GET /report/Thumbnail?q=AddTimestamp({camera-guid-1},{timestamp-utc-1},{width-1}
 
 The thumbnail report returns rows that include:
 
-* `Camera`
-* `Timestamp`
-* `Thumbnail`
-* `Context`
-* `LatestFrame`
+* `Camera` - The camera GUID
+* `Timestamp` - The UTC timestamp of the thumbnail frame
+* `Thumbnail` - Base64-encoded JPEG image data. Decode the Base64 string to get the raw JPEG bytes.
+* `Context` - The context GUID
+* `LatestFrame` - The UTC timestamp of the most recent available frame
 
-If the requested range does not contain a usable frame, the report can still return metadata with an empty `Thumbnail` value.
+If the requested range does not contain a usable frame, the report returns metadata with an empty `Thumbnail` value.
 
 ### Privacy protection
 
