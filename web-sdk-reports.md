@@ -348,47 +348,35 @@ This section documents filters and response formats for all report types. Report
 
 ### Filter requirements for activity reports
 
-> [!WARNING]
-> All activity reports require **at least one filter**. The **entity collection filter requirement varies by report type**:
+> [!NOTE]
+> All activity reports require **at least one filter**.
 
-#### Reports where entity collection filter is optional
+For most access control activity reports, the entity collection filter is optional. A time range or event type filter alone is sufficient.
 
-These reports work with various filter combinations (entity filter not required):
-- **CardholderActivity** - `Cardholders@{guid}` is **OPTIONAL**
-- **CredentialActivity** - `Credentials@{guid}` is **OPTIONAL**
+**Three access control report types are exceptions: they require an entity collection filter.** Without it, they return no results regardless of other filters:
 
-Valid query examples (at least one filter required):
-- ✅ `TimeRange.SetTimeRange(...)`
-- ✅ `Events@{event-type}`
-- ✅ `Events@{event-type},TimeRange.SetTimeRange(...)`
-- ✅ `Cardholders@{guid},TimeRange.SetTimeRange(...)`
+* **DoorActivity** - requires `Doors@{door-guid}`
+* **ZoneActivity** - requires `Zones@{zone-guid}`
+* **ElevatorActivity** - requires `Elevators@{elevator-guid}`
 
-#### Reports where entity collection filter is mandatory
-
-These reports **REQUIRE** the entity collection filter (other filters alone will return empty results):
-- **DoorActivity** - REQUIRES `Doors@{guid}`
-- **AreaActivity** - REQUIRES `Areas@{guid}`
-- **ZoneActivity** - REQUIRES `Zones@{guid}`
-- **ElevatorActivity** - REQUIRES `Elevators@{guid}`
-- **AccessControlUnitActivity** - REQUIRES `Units@{guid}`
-- **VisitorActivity** - REQUIRES `Visitor@{guid}`
-- **IntrusionAreaActivity** - REQUIRES `IntrusionAreas@{guid}`
-- **IntrusionUnitActivity** - REQUIRES `IntrusionUnits@{guid}`
-- **LPR Reports** - REQUIRE appropriate entity filters
-- **Archiver Reports** - REQUIRE `Archivers@{guid}`
-- **Video Reports** - Usually require `Cameras@{guid}` or appropriate entity filters (FileDeletionEvent can run without a Cameras filter)
-- **Asset Reports** - REQUIRE appropriate entity filters
-
-#### General rule
-
-**At least one filter is REQUIRED** for all reports to work.
-
-**Entity Collection Filters:**
-- **Optional** for Cardholder and Credential activity reports
-- **Mandatory** for all other activity reports (Door, Area, Zone, Elevator, Visitor, Intrusion, LPR, Archiver, Video, Asset)
+For other report categories (LPR, video, intrusion, archiver, asset), an entity collection filter is also typically required.
 
 > [!NOTE]
-> Some reports like HardwareInventoryReport are not time-based and do not use TimeRange.
+> Some reports like `HardwareInventoryReport` are not time-based and do not use `TimeRange`.
+
+#### Querying all entities with the SystemConfiguration GUID
+
+Use the SystemConfiguration entity GUID (`00000000-0000-0000-0000-000000000007`) as an entity collection filter value to query all entities of that type across the system, without enumerating individual GUIDs.
+
+| Report | Filter | Effect |
+|--------|--------|--------|
+| `DoorActivity` | `Doors@00000000-0000-0000-0000-000000000007` | Queries activity for all doors in the system |
+| `ZoneActivity` | `Zones@00000000-0000-0000-0000-000000000007` | Queries activity for all zones in the system |
+| `ElevatorActivity` | `Elevators@00000000-0000-0000-0000-000000000007` | Queries activity for all elevators in the system |
+| `AreaActivity` | `Areas@00000000-0000-0000-0000-000000000007` | Queries activity for all areas in the system |
+| `CardholderActivity` | `Cardholders@00000000-0000-0000-0000-000000000007` | Queries activity for all cardholders in the system |
+
+For `DoorActivity` and `ElevatorActivity`, an Area GUID can also be used to query all entities attached to that area.
 
 ---
 
@@ -404,7 +392,7 @@ All reports in this group share the same filters and return the same 13-column r
 
 | Filter | Type | Required | Description | Example |
 |--------|------|----------|-------------|---------|
-| `{EntityCollection}` | Guid | **Varies*** | Collection of entity GUIDs to query. The collection name varies by report type (see table below). **OPTIONAL for CardholderActivity and CredentialActivity. MANDATORY for all other reports (Door, Area, Zone, Elevator, Unit, Visitor).** | `Cardholders@{guid1}@{guid2}` or `Doors@{door-guid}` |
+| `{EntityCollection}` | Guid | **Varies*** | Collection of entity GUIDs to query. The collection name varies by report type (see table below). **Required only for `DoorActivity` (`Doors`), `ZoneActivity` (`Zones`), and `ElevatorActivity` (`Elevators`). Optional for all other access control reports. Use the SystemConfiguration GUID (`00000000-0000-0000-0000-000000000007`) to query all entities of that type.** | `Cardholders@{guid1}@{guid2}` or `Doors@{door-guid}` |
 | `TimeRange` | string | No | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default events for the entity type. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@CardholderAccessGranted@CardholderAccessRefused` or `Events*@DoorForcedOpen@DoorOpenedForTooLong` |
 | `CustomEvents` | int | No | Collection of custom event IDs to filter by. | `CustomEvents@1001@1002` |
@@ -417,9 +405,7 @@ All reports in this group share the same filters and return the same 13-column r
 | `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
 | `CustomFields` | string | No | Custom field filters to apply to the query. | `CustomFields.Add(fieldId,value)` |
 
-**\*Entity Collection Filter Requirements by Report Type:**
-- **CardholderActivity, CredentialActivity**: Entity filter is **OPTIONAL** - you can query with other filters only
-- **DoorActivity, AreaActivity, ZoneActivity, ElevatorActivity, AccessControlUnitActivity, VisitorActivity**: Entity filter is **MANDATORY**
+**\*Only `DoorActivity`, `ZoneActivity`, and `ElevatorActivity` require an entity filter.** Without `Doors`, `Zones`, or `Elevators` set, those reports return no results regardless of other filters. To query all entities of that type, use the SystemConfiguration GUID (`00000000-0000-0000-0000-000000000007`) - for example, `Doors@00000000-0000-0000-0000-000000000007`. All other access control reports return results with a time range or event filter alone.
 
 > [!IMPORTANT]
 > - **At least one filter is REQUIRED** for all reports to work

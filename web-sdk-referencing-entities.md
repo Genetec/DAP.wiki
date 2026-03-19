@@ -49,8 +49,6 @@ If you already know the entity GUID, the simplest way to discover its logical ID
 GET /entity?q=entity={entity-guid},Name,LogicalId
 ```
 
-This is the safest discovery pattern to document because logical IDs are optional, and report projections are not equally reliable for every entity type.
-
 ## How to retrieve entity GUIDs using the Web SDK
 
 The `/report/EntityConfiguration` endpoint in the Web SDK retrieves entity GUIDs for specific entity types. GUIDs (Globally Unique Identifiers) uniquely and immutably identify entities in Security Center and are one common way to reference entities in API operations. Where entity references are supported, logical IDs can also be used with the `LogicalID({entityType},{ID})` syntax.
