@@ -346,37 +346,19 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 This section documents filters and response formats for all report types. Reports are grouped by similarity to avoid repetition.
 
-### Filter requirements for activity reports
+### Querying activity by entity
 
-> [!NOTE]
-> All activity reports require **at least one filter**.
+To query activity for all entities of a type without enumerating individual GUIDs, use the SystemConfiguration entity GUID (`00000000-0000-0000-0000-000000000007`):
 
-For most access control activity reports, the entity collection filter is optional. A time range or event type filter alone is sufficient.
+| Report | Filter |
+|--------|--------|
+| `DoorActivity` | `Doors@00000000-0000-0000-0000-000000000007` |
+| `ZoneActivity` | `Zones@00000000-0000-0000-0000-000000000007` |
+| `ElevatorActivity` | `Elevators@00000000-0000-0000-0000-000000000007` |
+| `AreaActivity` | `Areas@00000000-0000-0000-0000-000000000007` |
+| `CardholderActivity` | `Cardholders@00000000-0000-0000-0000-000000000007` |
 
-**Three access control report types are exceptions: they require an entity collection filter.** Without it, they return no results regardless of other filters:
-
-* **DoorActivity** - requires `Doors@{door-guid}`
-* **ZoneActivity** - requires `Zones@{zone-guid}`
-* **ElevatorActivity** - requires `Elevators@{elevator-guid}`
-
-For other report categories (LPR, video, intrusion, archiver, asset), an entity collection filter is also typically required.
-
-> [!NOTE]
-> Some reports like `HardwareInventoryReport` are not time-based and do not use `TimeRange`.
-
-#### Querying all entities with the SystemConfiguration GUID
-
-Use the SystemConfiguration entity GUID (`00000000-0000-0000-0000-000000000007`) as an entity collection filter value to query all entities of that type across the system, without enumerating individual GUIDs.
-
-| Report | Filter | Effect |
-|--------|--------|--------|
-| `DoorActivity` | `Doors@00000000-0000-0000-0000-000000000007` | Queries activity for all doors in the system |
-| `ZoneActivity` | `Zones@00000000-0000-0000-0000-000000000007` | Queries activity for all zones in the system |
-| `ElevatorActivity` | `Elevators@00000000-0000-0000-0000-000000000007` | Queries activity for all elevators in the system |
-| `AreaActivity` | `Areas@00000000-0000-0000-0000-000000000007` | Queries activity for all areas in the system |
-| `CardholderActivity` | `Cardholders@00000000-0000-0000-0000-000000000007` | Queries activity for all cardholders in the system |
-
-For `DoorActivity` and `ElevatorActivity`, an Area GUID can also be used to query all entities attached to that area.
+For `DoorActivity` and `ElevatorActivity`, you can also pass an Area GUID to query all entities attached to that area.
 
 ---
 
@@ -405,23 +387,19 @@ All reports in this group share the same filters and return the same 13-column r
 | `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
 | `CustomFields` | string | No | Custom field filters to apply to the query. | `CustomFields.Add(fieldId,value)` |
 
-**\*Only `DoorActivity`, `ZoneActivity`, and `ElevatorActivity` require an entity filter.** Without `Doors`, `Zones`, or `Elevators` set, those reports return no results regardless of other filters. To query all entities of that type, use the SystemConfiguration GUID (`00000000-0000-0000-0000-000000000007`) - for example, `Doors@00000000-0000-0000-0000-000000000007`. All other access control reports return results with a time range or event filter alone.
-
-> [!IMPORTANT]
-> - **At least one filter is REQUIRED** for all reports to work
-
 **Valid query examples:**
 
-*CardholderActivity (entity filter optional):*
+*CardholderActivity:*
 ```http
 GET /report/CardholderActivity?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 GET /report/CardholderActivity?q=Events@AccessGranted,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 GET /report/CardholderActivity?q=Cardholders@{guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
 
-*DoorActivity (entity filter mandatory):*
+*DoorActivity:*
 ```http
 GET /report/DoorActivity?q=Doors@{door-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
+GET /report/DoorActivity?q=Doors@00000000-0000-0000-0000-000000000007,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
 
 #### Shared response format (all access control reports)
