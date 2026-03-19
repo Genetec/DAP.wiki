@@ -354,6 +354,8 @@ To query activity for all entities of a type without enumerating individual GUID
 | `ElevatorActivity` | `Elevators@00000000-0000-0000-0000-000000000007` |
 | `AreaActivity` | `Areas@00000000-0000-0000-0000-000000000007` |
 | `CardholderActivity` | `Cardholders@00000000-0000-0000-0000-000000000007` |
+| `CredentialActivity` | `Credentials@00000000-0000-0000-0000-000000000007` |
+| `AccessControlUnitActivity` | `Units@00000000-0000-0000-0000-000000000007` |
 
 For `DoorActivity` and `ElevatorActivity`, you can also pass an Area GUID to query all entities attached to that area.
 
@@ -1458,7 +1460,7 @@ GET /report/TransferHistoryDetailsReport?q=TransferAttemptIds@{row-id1}@{row-id2
 **Purpose:** Query audit trails on entities. Returns a history of all modifications made to entities including who made the change, when it was made, what was changed, and the old/new values.
 
 > [!NOTE]
-> This query does not support custom field filtering. Custom fields filtering only properly works on specific queries - AuditTrailQuery is one of the queries that does NOT support this feature.
+> This query does not support custom field filtering.
 
 #### Filters
 
@@ -1466,8 +1468,8 @@ GET /report/TransferHistoryDetailsReport?q=TransferAttemptIds@{row-id1}@{row-id2
 |--------|------|-------------|---------|
 | `QueryEntities` | Guid | Collection of entity GUIDs to query audit trails for. | `QueryEntities@{guid1}@{guid2}` |
 | `Users` | Guid | Collection of user/role GUIDs who made modifications. | `Users@{guid1}@{guid2}` |
-| `EntityTypes` | int | Collection of entity types to query. Cannot be used with QueryEntities. | `EntityTypes@{type1}@{type2}` |
-| `Applications` | int | Collection of application types that made modifications. | `Applications@{app1}@{app2}` |
+| `EntityTypes` | `EntityType` | Collection of entity types to query. Cannot be used with `QueryEntities`. | `EntityTypes@Cardholder@AccessPoint` |
+| `Applications` | `ApplicationType` | Collection of application types that made modifications. | `Applications@SecurityDesk@ConfigTool` |
 | `IncludedAreas` | Guid | Area GUIDs to include in query. | `IncludedAreas@{guid1}@{guid2}` |
 | `ExcludedAreas` | Guid | Area GUIDs to exclude from query. | `ExcludedAreas@{guid1}@{guid2}` |
 | `AuditAttributes` | Guid | Specific audit attribute (property ID) GUIDs to query. | `AuditAttributes@{guid1}@{guid2}` |
@@ -1526,11 +1528,11 @@ GET /report/AuditTrail?q=EntityTypes@{type1}@{type2},TimeRange.SetTimeRange(2025
 |--------|------|-------------|---------|
 | `ImpactedEntities` | Guid | Collection of entity GUIDs that were affected by activities. | `ImpactedEntities@{guid1}@{guid2}` |
 | `InitiatorEntities` | Guid | Collection of role/user GUIDs that caused activities. | `InitiatorEntities@{guid1}@{guid2}` |
-| `ImpactedEntityTypes` | int | Collection of entity types that were impacted. Cannot be used with ImpactedEntities. | `ImpactedEntityTypes@{type1}@{type2}` |
-| `InitiatorEntityTypes` | int | Collection of entity types that initiated activities. Cannot be used with InitiatorEntities. | `InitiatorEntityTypes@{type1}@{type2}` |
-| `Activities` | int | Collection of specific activity types to filter. | `Activities@{activity1}@{activity2}` |
-| `Applications` | int | Collection of application types that initiated activities. | `Applications@{app1}@{app2}` |
-| `Events` | int | Collection of event types to filter (PTZ events). | `Events@{event1}@{event2}` |
+| `ImpactedEntityTypes` | `EntityType` | Collection of entity types that were impacted. Cannot be used with `ImpactedEntities`. | `ImpactedEntityTypes@Cardholder@Door` |
+| `InitiatorEntityTypes` | `EntityType` | Collection of entity types that initiated activities. Cannot be used with `InitiatorEntities`. | `InitiatorEntityTypes@User@Role` |
+| `Activities` | `ActivityType` | Collection of specific activity types to filter. | `Activities@VideoExport@GenerateReport` |
+| `Applications` | `ApplicationType` | Collection of application types that initiated activities. | `Applications@SecurityDesk@ConfigTool` |
+| `Events` | `EventType` | Collection of event types to filter (PTZ events). | `Events@{event-type}@{event-type}` |
 | `Description` | String | Description text to search for. | `Description=login` |
 | `IncludedAreas` | Guid | Area GUIDs to include in query. | `IncludedAreas@{guid1}@{guid2}` |
 | `ExcludedAreas` | Guid | Area GUIDs to exclude from query. | `ExcludedAreas@{guid1}@{guid2}` |
