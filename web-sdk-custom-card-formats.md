@@ -156,7 +156,40 @@ POST /customCardFormats/add
 Content-Type: text/plain
 ```
 
-Send the full exported `CardFormat` XML in the request body. Do not send a `CustomCardFormat` root.
+**Minimal XML body:**
+```xml
+<?xml version="1.0" encoding="utf-16"?>
+<CardFormat xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Version="1.0.0">
+  <Name>MyCustomFormat</Name>
+  <FormatLength>26</FormatLength>
+  <FormatType>Wiegand</FormatType>
+  <CodeFormatString />
+  <Description>Custom 26-bit format</Description>
+  <FormatFields>
+    <WiegandField Order="1" Fixed="false">
+      <Name>FacilityCode</Name>
+      <ValueRepresentation>Decimal</ValueRepresentation>
+      <Value />
+      <MinRange />
+      <MaxRange />
+      <AcceptsRange>false</AcceptsRange>
+      <Mask>2-9</Mask>
+    </WiegandField>
+    <WiegandField Order="2" Fixed="false">
+      <Name>CardNumber</Name>
+      <ValueRepresentation>Decimal</ValueRepresentation>
+      <Value />
+      <MinRange />
+      <MaxRange />
+      <AcceptsRange>false</AcceptsRange>
+      <Mask>10-25</Mask>
+    </WiegandField>
+  </FormatFields>
+  <ParityChecks />
+</CardFormat>
+```
+
+Do not send a `CustomCardFormat` root. Use `CardFormat` as shown above.
 
 > [!NOTE]
 > Format names must be unique within the system.
@@ -258,7 +291,7 @@ DELETE /customCardFormats/deleteByName/My Custom Format
 ```
 
 > [!IMPORTANT]
-> Deleting a card format may affect existing credentials that use it.
+> Deleting a card format converts existing credentials that use it to undecoded Wiegand. The raw bit data is preserved, but the field names and decoded values are lost. The credential remains active and functional, but its format changes to `UndecodedWiegand` with `FormatId` set to the raw format GUID (`00000000-0000-0000-0000-000000000000`).
 
 ## Exporting custom card formats
 
