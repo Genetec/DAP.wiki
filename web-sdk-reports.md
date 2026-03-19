@@ -52,9 +52,6 @@ Understanding the distinction between reports and entity searches is critical:
 
 Configuration queries are documented in [Referencing entities](web-sdk-referencing-entities).
 
-> [!NOTE]
-> Some report endpoints support `ReturnFields` to include entity data in the result. In `ReturnFields`, use direct entity property names or custom field names only. Nested paths such as `Status.State` are not supported there.
-
 ---
 
 ## Report endpoint structure
@@ -2547,10 +2544,8 @@ GET /report/UnusedCardholders?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 | `InvestigatedTimeRange` | string | Time range when alarms were investigated. Use `InvestigatedTimeRange.SetTimeRange(start,end)` in UTC. | `InvestigatedTimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `AckBy` | Guid | Collection of user GUIDs who acknowledged the alarms. | `AckBy@{user-guid1}@{user-guid2}` |
 | `InvestigatedBy` | Guid | Collection of user GUIDs who investigated the alarms. | `InvestigatedBy@{user-guid1}@{user-guid2}` |
-| `AckReason` | int | Collection of acknowledgment reasons (write-only property, may not work via URL query). | `AckReason@{reason1}@{reason2}` |
-| `States` | int | Collection of alarm states to filter by. | `States@Active@Acked` |
+| `States` | string | Collection of alarm states to filter by. Values: `None`, `Active`, `Acked`, `SourceConditionInvestigating`, `AknowledgeRequired`. | `States@Active@Acked` |
 | `TriggerEntities` | Guid | Collection of entity GUIDs that triggered the alarms. | `TriggerEntities@{entity-guid1}@{entity-guid2}` |
-| `TriggerEvents` | int | Collection of event types that triggered the alarms (write-only property, may not work via URL query). | `TriggerEvents@100@101` |
 | `User` | Guid | GUID of user (recipient) for the alarm. | `User={user-guid}` |
 | `DynamicContext` | String | Dynamic context string to search for. | `DynamicContext=camera` |
 | `DynamicContextSearchMode` | string | How to search dynamic context. Values: Exact, StartsWith, Contains, EndsWith. | `DynamicContextSearchMode=Contains` |
