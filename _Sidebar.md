@@ -141,6 +141,8 @@
   Concepts, relationships, and common access-control operations.
 - **[About video in the Web SDK](web-sdk-video)**
   Concepts, relationships, configuration, and common video operations.
+- **[Users and user groups](web-sdk-users)**
+  Creating users, managing group membership, and assigning privileges.
 - **[Partitions](web-sdk-partitions)**
   Managing partitions, entity membership, and user access control.
 - **[Custom Fields](web-sdk-custom-fields)**
