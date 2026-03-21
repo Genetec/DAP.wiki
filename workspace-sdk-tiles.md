@@ -251,34 +251,49 @@ public class MyTileProperties : TileProperties
 > [!IMPORTANT]
 > Tile components require a valid [SDK certificate](workspace-sdk-certificates).
 
-Register tile components in your module's `Load` method:
+Register tile components in your module's `Load` method and unregister them in `Unload`:
 
 ```csharp
-public override void Load()
+public class SampleModule : Module
 {
-    var widgetBuilder = new MyTileWidgetBuilder();
-    widgetBuilder.Initialize(Workspace);
-    Workspace.Components.Register(widgetBuilder);
+    private MyTileWidgetBuilder m_widgetBuilder;
+    private MyTileViewBuilder m_viewBuilder;
+    private MyTilePropertiesBuilder m_propertiesBuilder;
 
-    var viewBuilder = new MyTileViewBuilder();
-    viewBuilder.Initialize(Workspace);
-    Workspace.Components.Register(viewBuilder);
-
-    var propertiesBuilder = new MyTilePropertiesBuilder();
-    propertiesBuilder.Initialize(Workspace);
-    Workspace.Components.Register(propertiesBuilder);
-}
-```
-
-Unregister components in the `Unload` method:
-
-```csharp
-public override void Unload()
-{
-    if (m_widgetBuilder != null)
+    public override void Load()
     {
-        Workspace.Components.Unregister(m_widgetBuilder);
-        m_widgetBuilder = null;
+        m_widgetBuilder = new MyTileWidgetBuilder();
+        m_widgetBuilder.Initialize(Workspace);
+        Workspace.Components.Register(m_widgetBuilder);
+
+        m_viewBuilder = new MyTileViewBuilder();
+        m_viewBuilder.Initialize(Workspace);
+        Workspace.Components.Register(m_viewBuilder);
+
+        m_propertiesBuilder = new MyTilePropertiesBuilder();
+        m_propertiesBuilder.Initialize(Workspace);
+        Workspace.Components.Register(m_propertiesBuilder);
+    }
+
+    public override void Unload()
+    {
+        if (m_widgetBuilder != null)
+        {
+            Workspace.Components.Unregister(m_widgetBuilder);
+            m_widgetBuilder = null;
+        }
+
+        if (m_viewBuilder != null)
+        {
+            Workspace.Components.Unregister(m_viewBuilder);
+            m_viewBuilder = null;
+        }
+
+        if (m_propertiesBuilder != null)
+        {
+            Workspace.Components.Unregister(m_propertiesBuilder);
+            m_propertiesBuilder = null;
+        }
     }
 }
 ```

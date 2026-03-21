@@ -34,8 +34,7 @@ public class MyIncidentBuilder : IncidentBuilder
 {
     public override string Name => "My Incident Type";
 
-    public override Guid UniqueId =>
-        new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
+    public override Guid UniqueId => new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
 
     public override string IncidentDataType => "MyIncident";
 
@@ -61,9 +60,7 @@ public class MyIncidentBuilder : IncidentBuilder
         return new MyIncidentView();
     }
 
-    public override string GetFieldValue(
-        List<IncidentDataEntry> incidentData,
-        string fieldName)
+    public override string GetFieldValue(List<IncidentDataEntry> incidentData, string fieldName)
     {
         var entry = incidentData
             .FirstOrDefault(e => e.Identifier == fieldName);
@@ -129,10 +126,8 @@ public class MyIncidentView : IncidentView
         {
             return new List<IncidentDataEntry>
             {
-                new IncidentDataEntry(
-                    "Location", m_location),
-                new IncidentDataEntry(
-                    "Severity", m_severity)
+                new IncidentDataEntry("Location", m_location),
+                new IncidentDataEntry("Severity", m_severity)
             };
         }
         set
@@ -194,18 +189,23 @@ public class MyIncidentView : IncidentView
 Register the builder in your module's `Load` method:
 
 ```csharp
-public override void Load()
+public class SampleModule : Module
 {
-    m_incidentBuilder = new MyIncidentBuilder();
-    m_incidentBuilder.Initialize(Workspace);
-    Workspace.Components.Register(m_incidentBuilder);
-}
+    private MyIncidentBuilder m_incidentBuilder;
 
-public override void Unload()
-{
-    if (m_incidentBuilder != null)
+    public override void Load()
     {
-        Workspace.Components.Unregister(m_incidentBuilder);
+        m_incidentBuilder = new MyIncidentBuilder();
+        m_incidentBuilder.Initialize(Workspace);
+        Workspace.Components.Register(m_incidentBuilder);
+    }
+
+    public override void Unload()
+    {
+        if (m_incidentBuilder != null)
+        {
+            Workspace.Components.Unregister(m_incidentBuilder);
+        }
     }
 }
 ```

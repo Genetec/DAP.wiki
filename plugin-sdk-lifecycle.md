@@ -59,10 +59,10 @@ flowchart TB
 ## Constructor
 
 **What's available:**
-* Engine - null
-* Logger - null
-* PluginGuid - Guid.Empty
-* Culture - null
+- Engine - null
+- Logger - null
+- PluginGuid - Guid.Empty
+- Culture - null
 
 Initialize member variables only.
 
@@ -81,10 +81,10 @@ Do not access `Engine`, `Logger`, or `PluginGuid` in the constructor.
 Called by the plugin host.
 
 **What happens:**
-* `Engine`, `PluginGuid`, `Logger`, and `Culture` are set
-* Report filters are applied from `SupportedQueries` and `SupportedCustomReports`
-* Query and entity event handlers are registered
-* `OnPluginLoaded()` is called
+- `Engine`, `PluginGuid`, `Logger`, and `Culture` are set
+- Report filters are applied from `SupportedQueries` and `SupportedCustomReports`
+- Query and entity event handlers are registered
+- `OnPluginLoaded()` is called
 
 This work is handled by the base `Plugin` class.
 
@@ -93,11 +93,11 @@ This work is handled by the base `Plugin` class.
 First lifecycle method where you can use the Engine.
 
 **What's available:**
-* Engine - fully initialized
-* Logger - ready to use
-* PluginGuid - your role GUID
-* Culture - current culture
-* Database - may not be ready (if using database support)
+- Engine - fully initialized
+- Logger - ready to use
+- PluginGuid - your role GUID
+- Culture - current culture
+- Database - may not be ready (if using database support)
 
 **What to do:**
 ```csharp
@@ -127,17 +127,17 @@ protected override void OnPluginLoaded()
 ```
 
 **What not to do:**
-* Do not start background workers yet
-* Do not access the database yet (if using database support)
-* Do not perform long-running initialization
+- Do not start background workers yet
+- Do not access the database yet (if using database support)
+- Do not perform long-running initialization
 
 ## OnPluginStart()
 
 Called after the database layer starts (if supported). The database state can still be connecting.
 
 **What's available:**
-* Engine - fully initialized
-* Database state - may still be connecting (if using database support)
+- Engine - fully initialized
+- Database state - may still be connecting (if using database support)
 
 **What to do:**
 ```csharp
@@ -155,10 +155,10 @@ protected override void OnPluginStart()
 ```
 
 **This is the right place to:**
-* Start background workers
-* Begin periodic tasks
-* Start data processing
-* Perform initialization that does not require a connected database
+- Start background workers
+- Begin periodic tasks
+- Start data processing
+- Perform initialization that does not require a connected database
 
 For database-dependent work, wait for `DatabaseState.Connected` in `OnDatabaseStateChanged()`.
 
@@ -191,10 +191,10 @@ protected override void Dispose(bool disposing)
 ```
 
 **Critical rules:**
-* Unsubscribe from events
-* Stop background workers
-* Dispose managed resources
-* Handle partially initialized state
+- Unsubscribe from events
+- Stop background workers
+- Dispose managed resources
+- Handle partially initialized state
 
 ## Database Lifecycle Integration
 
@@ -211,9 +211,9 @@ When a plugin implements `IPluginDatabaseSupport`, initialization happens in thi
 9. OnPluginStart() is called
 
 **This means:**
-* In `OnPluginLoaded()`, database may not be ready
-* `OnPluginStart()` does not guarantee `DatabaseState.Connected`
-* Use `OnDatabaseStateChanged()` to wait for `DatabaseState.Connected`
+- In `OnPluginLoaded()`, database may not be ready
+- `OnPluginStart()` does not guarantee `DatabaseState.Connected`
+- Use `OnDatabaseStateChanged()` to wait for `DatabaseState.Connected`
 
 See [Plugin SDK Database](plugin-sdk-database) for details.
 
@@ -223,7 +223,7 @@ Lifecycle methods are called by the plugin host. Callbacks from timers and task
 continuations run on background threads.
 
 **Key points:**
-* Use `Engine.QueueUpdate()` or `Engine.QueueUpdateAndWait()` to update entities from background work
+- Use `Engine.QueueUpdate()` or `Engine.QueueUpdateAndWait()` to update entities from background work
 
 Example: queue an entity update from a timer callback.
 

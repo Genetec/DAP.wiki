@@ -19,9 +19,9 @@ The SDK certificate is an XML file. Here is an example of its content:
 </ClientCertificate>
 ```
 
-* **CompanyName**: Name of the company to which the certificate was issued
-* **ApplicationName**: Name of the integration
-* **ApplicationId**: Encrypted string uniquely identifying this integration. It is validated by Security Center against the system license
+- **CompanyName**: Name of the company to which the certificate was issued
+- **ApplicationName**: Name of the integration
+- **ApplicationId**: Encrypted string uniquely identifying this integration. It is validated by Security Center against the system license
 
 ## Certificate Location and Naming
 
@@ -29,8 +29,8 @@ The SDK certificate file must be placed in a folder named `Certificates` located
 
 For example:
 
-* Application file: `MyApp.exe`
-* Certificate file: `Certificates/MyApp.exe.cert`
+- Application file: `MyApp.exe`
+- Certificate file: `Certificates/MyApp.exe.cert`
 
 The SDK automatically looks for the certificate file in this location at runtime.
 
@@ -56,10 +56,10 @@ The part number also defines the maximum number of **simultaneous concurrent con
 
 ## Key Properties of SDK Certificates
 
-* Certificates have **no expiration date**
-* Certificates do **not need to be renewed**
-* Certificates are **independent of Security Center version**
-* Certificates are specific to the integration they were issued for and cannot be reused across different applications
+- Certificates have **no expiration date**
+- Certificates do **not need to be renewed**
+- Certificates are **independent of Security Center version**
+- Certificates are specific to the integration they were issued for and cannot be reused across different applications
 
 ## Development vs Production Certificates
 
@@ -69,27 +69,27 @@ Genetec provides a special **development SDK certificate** for development purpo
 KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv
 ```
 
-* This development certificate can only be used on a development system
-* It cannot be used on a demo or production system
-* For production or demo environments, a proper certificate must be requested along with the corresponding license part number
+- This development certificate can only be used on a development system
+- It cannot be used on a demo or production system
+- For production or demo environments, a proper certificate must be requested along with the corresponding license part number
 
 ## Common Errors
 
 When the SDK client starts, it validates the certificate at runtime. If the certificate is missing, invalid, or not properly licensed, the SDK connection will fail. Below are common error messages and their meanings:
 
-* **CertificateRegistrationError: The client certificate could not be located on disk**
+- **CertificateRegistrationError: The client certificate could not be located on disk**
   The `.cert` file is missing or not placed in the `Certificates` folder with the correct name.
 
-* **CertificateRegistrationError: The client certificate located on disk is invalid**
+- **CertificateRegistrationError: The client certificate located on disk is invalid**
   The `.cert` file is present but corrupted or not in the expected XML format.
 
-* **CertificateRegistrationError: The client certificate's application id is invalid or corrupted**
+- **CertificateRegistrationError: The client certificate's application id is invalid or corrupted**
   The ApplicationId value in the `.cert` file is malformed or has been tampered with.
 
-* **CertificateRegistrationError: The specified client certificate is not part of your Security Center license**
+- **CertificateRegistrationError: The specified client certificate is not part of your Security Center license**
   The system license does not include the part number associated with the ApplicationId in the certificate.
 
-* **CertificateRegistrationError: The specified client certificate registration exceeded the limit allowed by your Security Center license**
+- **CertificateRegistrationError: The specified client certificate registration exceeded the limit allowed by your Security Center license**
   The number of simultaneous SDK connections exceeds the limit configured in the license.
 
 You can capture the connection failure reason programmatically when subscribing to the `LogonFailed` event:
@@ -107,9 +107,9 @@ You can monitor the number of SDK connections allowed by the license and the cur
 
 In **Security Desk** or **Config Tool**:
 
-* Navigate to **About > Certificates**
-* You will see a list of integrations
-* Look for your integration name and check the maximum number of allowed connections
+- Navigate to **About > Certificates**
+- You will see a list of integrations
+- Look for your integration name and check the maximum number of allowed connections
 
 Licensed connections are typically shown as *Unlimited* or a specific number, depending on the license configuration.
 
@@ -117,10 +117,10 @@ Licensed connections are typically shown as *Unlimited* or a specific number, de
 
 In **Security Desk**:
 
-* Open the **System Status** task
-* Set the **Monitor** to **Applications**
-* SDK connections appear in the list of applications as **SDK**
-* The list shows the username, source, and version of each active SDK connection
+- Open the **System Status** task
+- Set the **Monitor** to **Applications**
+- SDK connections appear in the list of applications as **SDK**
+- The list shows the username, source, and version of each active SDK connection
 
 This allows you to verify which SDK integrations are currently connected and consuming one of the licensed connections.
 

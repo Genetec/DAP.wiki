@@ -246,11 +246,16 @@ public class MyPageDescriptor : PageDescriptor
 `CreatePageTask<T>` is a generic task that creates and opens a page of type `T`. This simplifies the common pattern of creating a task that opens a page:
 
 ```csharp
-public override void Load()
+public class SampleModule : Module
 {
-    var task = new CreatePageTask<MyPage>();
-    task.Initialize(Workspace);
-    Workspace.Tasks.Register(task);
+    private CreatePageTask<MyPage> m_task;
+
+    public override void Load()
+    {
+        m_task = new CreatePageTask<MyPage>();
+        m_task.Initialize(Workspace);
+        Workspace.Tasks.Register(m_task);
+    }
 }
 ```
 
@@ -261,8 +266,7 @@ The page class must be public and have a `PageAttribute` with a valid descriptor
 By default, executing a `CreatePageTask<T>` creates a new page instance each time. To allow only one instance:
 
 ```csharp
-var task =
-    new CreatePageTask<MyPage>(isSingleton: true);
+var task = new CreatePageTask<MyPage>(isSingleton: true);
 ```
 
 When `isSingleton` is true, executing the task activates the existing page instead of creating a new one. If the page exists on a different monitor, it is moved to the active monitor.

@@ -110,9 +110,7 @@ When you execute any entity configuration query, the SDK:
 
 > [!IMPORTANT]
 > After the query completes, calling `engine.GetEntity()` or `engine.GetEntities()` returns the cached entities without additional Directory queries. This makes entity search queries ideal for bulk operations where you need to work with entity objects.
-
-
-> [!NOTE]
+>
 > `engine.GetEntities(type)` enumerates only entities already cached locally. `engine.GetEntity(guid)` returns a cache hit after an `EntityConfigurationQuery` prefetch; on a cache miss it queries the Directory and then caches that entity.
 
 ```csharp
@@ -423,6 +421,8 @@ var cardholderGuids = results.Data.Rows
 
 > [!NOTE]
 > When `GuidsOnly = true`, no entities are loaded into cache. The query returns only the "Guid" column with minimal Directory load. Use this for counting entities, collecting GUIDs for later queries, or reducing load when entity properties aren't needed.
+>
+> `GuidsOnly` changes only what the query returns and whether entities are added to the cache. It does not disable entity update events. For example, a `CardholderConfigurationQuery` with `GuidsOnly = true` still receives `EntitiesAdded`, `EntitiesInvalidated`, and `EntitiesRemoved` updates for cardholders.
 
 #### Available query types
 
@@ -1123,6 +1123,9 @@ query.LastName = "Smith";  // AND with AccessStatus filter above
 ## MaximumResultCount and TooManyResults
 
 For non-paginated queries (activity/event queries), `MaximumResultCount` controls the maximum number of results returned. 
+
+> [!NOTE]
+> For entity configuration queries, `MaximumResultCount` only caps how many rows the query returns. It does not limit which entity changes are reported by `EntitiesAdded`, `EntitiesInvalidated`, or `EntitiesRemoved`.
 
 ### How TooManyResults Detection Works
 

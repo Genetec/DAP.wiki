@@ -16,7 +16,7 @@ Use logon providers when operators need to authenticate through a mechanism that
 4. The provider collects credentials (from a UI, hardware, or external system) and calls `LogOnAsync()` with a `LogonInfo` object
 5. The provider raises the `Connecting` event to indicate authentication is in progress
 6. `LogOnAsync()` returns a `ConnectionStateCode` indicating success or the reason for failure
-7. If the application enters idle mode due to inactivity, the system calls `LogOn()` again. The provider can check `IsIdleMode` to handle reconnection differently.
+7. If the application enters idle mode due to inactivity, the system calls `LogOn()` again. Check `IsIdleMode` to handle reconnection differently.
 
 ## LogonProvider
 
@@ -27,13 +27,11 @@ public class MyLogonProvider : LogonProvider
 {
     public override string Name => "My Logon Provider";
 
-    public override Guid UniqueId =>
-        new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
+    public override Guid UniqueId => new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
 
     public override async void LogOn()
     {
-        var logonInfo = new LogonInfo(
-            m_server, m_username, m_password);
+        var logonInfo = new LogonInfo(m_server, m_username, m_password);
 
         var result = await LogOnAsync(logonInfo);
 
@@ -72,12 +70,10 @@ Create a `LogonInfo` with the server address and credentials:
 
 ```csharp
 // Sign in with username and password
-var info = new LogonInfo(
-    "server-address", "username", "password");
+var info = new LogonInfo("server-address", "username", "password");
 
 // Sign in with a certificate
-var info = new LogonInfo(
-    "server-address", "username", certificate);
+var info = new LogonInfo("server-address", "username", certificate);
 
 // Sign in with current Windows credentials
 var info = new LogonInfo("server-address");
@@ -114,25 +110,30 @@ The `LogOnAsync` method returns a `ConnectionStateCode` indicating the result:
 
 ## Registering a logon provider
 
-> [!IMPORTANT]
-> This component requires a valid [SDK certificate](workspace-sdk-certificates).
+> [!NOTE]
+> Logon providers do not require an [SDK certificate](workspace-sdk-certificates).
 
 Register the provider in your module's `Load` method:
 
 ```csharp
-public override void Load()
+public class SampleModule : Module
 {
-    m_logonProvider = new MyLogonProvider();
-    m_logonProvider.Initialize(Workspace);
-    Workspace.Components.Register(m_logonProvider);
-}
+    private MyLogonProvider m_logonProvider;
 
-public override void Unload()
-{
-    if (m_logonProvider != null)
+    public override void Load()
     {
-        Workspace.Components.Unregister(m_logonProvider);
-        m_logonProvider.Dispose();
+        m_logonProvider = new MyLogonProvider();
+        m_logonProvider.Initialize(Workspace);
+        Workspace.Components.Register(m_logonProvider);
+    }
+
+    public override void Unload()
+    {
+        if (m_logonProvider != null)
+        {
+            Workspace.Components.Unregister(m_logonProvider);
+            m_logonProvider.Dispose();
+        }
     }
 }
 ```

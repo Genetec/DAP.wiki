@@ -1,4 +1,4 @@
-# Creating contextual actions
+# About contextual actions
 
 Contextual actions appear in right-click context menus throughout Security Desk and Config Tool. They provide context-sensitive operations for entities, tiles, maps, and other UI elements.
 
@@ -96,23 +96,24 @@ Actions in system status displays.
 Register contextual actions using `IContextualActionsService`:
 
 ```csharp
-public override void Load()
+public class SampleModule : Module
 {
-    var service = Workspace.Services.Get<IContextualActionsService>();
+    private MyAction m_action;
 
-    var action = new MyAction();
-    action.Initialize(Workspace);
-    service.Register(action);
-}
-```
+    public override void Load()
+    {
+        var service = Workspace.Services.Get<IContextualActionsService>();
 
-Unregister in `Unload`:
+        m_action = new MyAction();
+        m_action.Initialize(Workspace);
+        service.Register(m_action);
+    }
 
-```csharp
-public override void Unload()
-{
-    var service = Workspace.Services.Get<IContextualActionsService>();
-    service.Unregister(_myAction);
+    public override void Unload()
+    {
+        var service = Workspace.Services.Get<IContextualActionsService>();
+        service.Unregister(m_action);
+    }
 }
 ```
 
@@ -139,9 +140,9 @@ service.Register(new MyActionGroup());
 ```
 
 You can also use predefined groups from the `ContextualActionGroups` static class:
-- `ContextualActionGroups.Copy`
-- `ContextualActionGroups.Maintenance`
-- `ContextualActionGroups.Relation`
+* `ContextualActionGroups.Copy`
+* `ContextualActionGroups.Maintenance`
+* `ContextualActionGroups.Relation`
 
 Set your action's `Group` property to the group's ID:
 
@@ -159,26 +160,20 @@ public override int Priority => 10; // Appears near top
 
 ## Conditional availability
 
-Use `CanExecute` to control when the action appears:
+Use `CanExecute` to control when the action appears. Return `false` to hide the action from the menu entirely.
 
 ```csharp
 public override bool CanExecute(ContextualActionContext context)
 {
-    if (context is TileContextualActionContext tileContext)
-    {
-        // Only show for camera tiles
-        var content = tileContext.State.Content;
-        if (content != null)
-        {
-            var entity = Workspace.Sdk.GetEntity(content.LinkedEntity);
-            return entity?.EntityType == EntityType.Camera;
-        }
-    }
-    return false;
+    return context is ConfigurationContextualActionContext configContext
+        && configContext.SelectedEntities.Select(Workspace.Sdk.GetEntity).All(ValidateEntity);
+}
+
+private bool ValidateEntity(Entity entity)
+{
+    return entity is CustomEntity customEntity && customEntity.CustomEntityType == MyCustomEntityTypeId;
 }
 ```
-
-Return `false` to hide the action from the menu entirely.
 
 ## Accessing context data
 
@@ -187,17 +182,18 @@ Cast the context to the appropriate type to access specific properties:
 ```csharp
 public override bool Execute(ContextualActionContext context)
 {
-    switch (context)
+    if (context is not ConfigurationContextualActionContext configContext)
+        return false;
+
+    IEnumerable<Entity> entities = configContext.SelectedEntities.Select(Workspace.Sdk.GetEntity).Where(ValidateEntity);
+
+    foreach (Entity entity in entities)
     {
-        case TileContextualActionContext tile:
-            return ProcessTile(tile.State.Content?.LinkedEntity ?? Guid.Empty);
-        case MapContextualActionContext map:
-            return ProcessMapLocation(map.MapId, map.Location);
-        case EntityBrowserContextualActionContext browser:
-            return ProcessEntities(browser.SelectedEntities);
+        // Process each selected entity
     }
-    return false;
+
+    return true;
 }
 ```
 
-> For a complete example, see ContextualActionSample in the SDK samples.
+> For a complete example, see the [ContextualActionSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/ContextualActionSample) on GitHub.

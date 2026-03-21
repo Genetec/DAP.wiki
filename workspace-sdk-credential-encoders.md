@@ -35,12 +35,7 @@ public sealed class SampleCredentialEncoder : CredentialEncoder
         if (data?.Credential == null)
             return;
 
-        MessageBox.Show(
-            $"Encoding {data.Credential.Name} " +
-            $"({data.Credential.Type})",
-            "Credential encoder sample",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+        MessageBox.Show($"Encoding {data.Credential.Name} " + $"({data.Credential.Type})", "Credential encoder sample", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 }
 ```
@@ -118,9 +113,7 @@ public class SampleModule : Module
 
     public override void Load()
     {
-        if (Workspace.ApplicationType is
-            ApplicationType.SecurityDesk or
-            ApplicationType.ConfigTool)
+        if (Workspace.ApplicationType is ApplicationType.SecurityDesk or ApplicationType.ConfigTool)
         {
             m_encoder = new SampleCredentialEncoder();
             m_encoder.Initialize(Workspace);
@@ -140,8 +133,7 @@ public class SampleModule : Module
 ```
 
 > [!NOTE]
-> Credential encoders require a certificate file to load.
-> See [Workspace SDK certificates](workspace-sdk-certificates).
+> Credential encoders require a certificate file to load. For more information, see [About Workspace SDK certificates](workspace-sdk-certificates).
 
 ## CredentialEncoder members
 

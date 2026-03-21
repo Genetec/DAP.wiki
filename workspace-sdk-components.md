@@ -33,16 +33,21 @@ Do not inherit from `Component` directly. Each specialized component class seals
 Register and unregister components through `Workspace.Components`:
 
 ```csharp
-public override void Load()
+public class SampleModule : Module
 {
-    m_component = new MyContentBuilder();
-    m_component.Initialize(Workspace);
-    Workspace.Components.Register(m_component);
-}
+    private MyContentBuilder m_component;
 
-public override void Unload()
-{
-    Workspace.Components.Unregister(m_component);
+    public override void Load()
+    {
+        m_component = new MyContentBuilder();
+        m_component.Initialize(Workspace);
+        Workspace.Components.Register(m_component);
+    }
+
+    public override void Unload()
+    {
+        Workspace.Components.Unregister(m_component);
+    }
 }
 ```
 
@@ -94,10 +99,11 @@ These components extend Security Center's mapping capabilities. Map components a
 | Map importer | `MapImporter` | Imports external map data. Returns `MapImporterResult`. |
 | Map object provider | `MapObjectProvider` | Supplies custom objects for display on maps. |
 | Map object view | `MapObjectViewBuilder` | Builds visual representations of custom map objects. |
+| Map layer | `MapLayerBuilder` | Adds custom overlay layers to maps. |
 | Map designer tool | `MapDesignerTool` | Adds tools to the map designer in Config Tool. |
 | Map designer widget | `MapDesignerWidget` | Adds widgets to the map designer in Config Tool. |
 
-> For map component implementation details, see [Creating map extensions](workspace-sdk-map-extensions).
+> For map component implementation details, see [Extending maps](workspace-sdk-map-extensions).
 
 ### Credential components
 

@@ -96,7 +96,7 @@ Registers event extenders for custom event handling.
 | `RegisterEventExtender(EventExtender)` | Register extender |
 | `UnregisterEventExtender(EventExtender)` | Unregister extender |
 
-See [Extending events](workspace-sdk-events) for details.
+For more information, see [About event extenders](workspace-sdk-events).
 
 ## IConfigurationService
 
@@ -109,7 +109,7 @@ Manages configuration pages in Config Tool.
 | `Register(...)` | Register configuration page |
 | `Unregister(...)` | Unregister configuration page |
 
-> For a complete example, see ConfigPageSample in the SDK samples.
+> For a complete example, see the [ConfigPageSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/ConfigPageSample) on GitHub.
 
 ## IShellService
 
@@ -156,7 +156,7 @@ Handles badge printing operations.
 | `BeginPrint(...)` | Start async print (PrintDialog overload) |
 | `EndPrint(IAsyncResult)` | Complete print operation |
 
-> For a complete example, see BadgePrinterSample in the SDK samples.
+> For a complete example, see the [BadgePrinterSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/BadgePrinterSample) on GitHub.
 
 ## IVaultService
 
@@ -224,7 +224,7 @@ Registers contextual actions for right-click menus.
 | `Unregister(ContextualAction)` | Unregister action |
 | `Unregister(ContextualActionGroup)` | Unregister group |
 
-See [Creating contextual actions](workspace-sdk-contextual-actions) for details.
+For more information, see [About contextual actions](workspace-sdk-contextual-actions).
 
 ## IContentBuilderService
 
@@ -267,7 +267,7 @@ service.UpdateProgress(token, 50.0);
 service.EndProcess(token, BackgroundProcessResult.Success, "Done");
 ```
 
-> For a complete example, see BackgroundProcessSample in the SDK samples.
+> For a complete example, see the [BackgroundProcessSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/BackgroundProcessSample) on GitHub.
 
 ## Creating custom services
 
@@ -312,19 +312,24 @@ public sealed class AnalysisService : IAnalysisService
 Register in your module's `Load` method:
 
 ```csharp
-public override void Load()
+public class SampleModule : Module
 {
-    _analysisService = new AnalysisService();
-    _analysisService.Initialize(Workspace);
-    Workspace.Services.Register(_analysisService);
-}
+    private AnalysisService m_analysisService;
 
-public override void Unload()
-{
-    if (_analysisService != null)
+    public override void Load()
     {
-        Workspace.Services.Unregister(_analysisService);
-        _analysisService = null;
+        m_analysisService = new AnalysisService();
+        m_analysisService.Initialize(Workspace);
+        Workspace.Services.Register(m_analysisService);
+    }
+
+    public override void Unload()
+    {
+        if (m_analysisService != null)
+        {
+            Workspace.Services.Unregister(m_analysisService);
+            m_analysisService = null;
+        }
     }
 }
 ```
@@ -348,5 +353,3 @@ Workspace.Services.Register(service, "myModule.analysisService");
 // Retrieve by ID
 var service = Workspace.Services.Get<IAnalysisService>("myModule.analysisService");
 ```
-
-> For a complete example, see TrafficAnalysis in the SDK samples.

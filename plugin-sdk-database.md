@@ -43,11 +43,11 @@ stateDiagram-v2
 ```
 
 **Key concepts:**
-* Security Center manages database lifecycle
-* Plugin provides schema and logic via DatabaseManager
-* Each plugin role instance gets its own database
-* Security Center provides database configuration for each role
-* Supports SQL Server only (no other databases)
+- Security Center manages database lifecycle
+- Plugin provides schema and logic via DatabaseManager
+- Each plugin role instance gets its own database
+- Security Center provides database configuration for each role
+- Supports SQL Server only (no other databases)
 
 ## Implementing Database Support
 
@@ -129,9 +129,9 @@ flowchart TB
 ```
 
 **Critical timing:**
-* In `OnPluginLoaded()`, database may not be ready
-* `OnPluginStart()` does not guarantee `DatabaseState.Connected`
-* Use `OnDatabaseStateChanged()` to wait for `DatabaseState.Connected`
+- In `OnPluginLoaded()`, database may not be ready
+- `OnPluginStart()` does not guarantee `DatabaseState.Connected`
+- Use `OnDatabaseStateChanged()` to wait for `DatabaseState.Connected`
 
 See [Plugin SDK Lifecycle](plugin-sdk-lifecycle) for lifecycle details.
 
@@ -191,8 +191,8 @@ public override void SetDatabaseInformation(DatabaseConfiguration config)
 - `CreateSqlDatabaseConnection()` - Creates a configured SqlConnection ready for use
 
 **When called:**
-* Before the database layer starts
-* Before `OnPluginStart()`
+- Before the database layer starts
+- Before `OnPluginStart()`
 
 ### OnDatabaseStateChanged()
 
@@ -380,11 +380,11 @@ DatabaseUpgradeItem(int sourceVersion, int targerVersion, string upgradeScript)
 
 
 **How upgrades work:**
-* Security Center tracks current database version
-* Applies upgrades sequentially (1 -> 2 -> 3 -> 4)
-* Each upgrade runs in a transaction
-* If upgrade fails, database stays at previous version
-* Upgrades run during database state transitions and can still be in progress when `OnPluginStart()` runs
+- Security Center tracks current database version
+- Applies upgrades sequentially (1 -> 2 -> 3 -> 4)
+- Each upgrade runs in a transaction
+- If upgrade fails, database stays at previous version
+- Upgrades run during database state transitions and can still be in progress when `OnPluginStart()` runs
 
 **Version numbering rules:**
 
@@ -485,14 +485,14 @@ Administrators configure database settings in Config Tool:
 Replace PLUGIN-ROLE with your plugin role name.
 
 **Configurable settings:**
-* SQL Server instance
-* Database name (auto-generated, can be changed)
-* Connection encryption
-* Cleanup thresholds and schedules
+- SQL Server instance
+- Database name (auto-generated, can be changed)
+- Connection encryption
+- Cleanup thresholds and schedules
 
 **Database capabilities:**
-* Database resources are added to the role when `IPluginDatabaseSupport` is implemented
-* Database encryption support is available with `IPluginDatabaseSupport`
+- Database resources are added to the role when `IPluginDatabaseSupport` is implemented
+- Database encryption support is available with `IPluginDatabaseSupport`
 
 ## See also
 

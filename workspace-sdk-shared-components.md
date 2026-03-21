@@ -79,8 +79,7 @@ This example uses `TilePage`, which provides tile layout management through its 
 using System.Linq;
 using Genetec.Sdk.Workspace.Pages;
 using Genetec.Sdk.Workspace.SharedComponents;
-using Monitor =
-    Genetec.Sdk.Workspace.Monitors.Monitor;
+using Monitor = Genetec.Sdk.Workspace.Monitors.Monitor;
 
 public class SampleTilePage : TilePage
 {
@@ -126,8 +125,7 @@ A custom page can host the dashboard widget area. Retrieve `SharedComponents.Das
 using System.Linq;
 using Genetec.Sdk.Workspace.Pages;
 using Genetec.Sdk.Workspace.SharedComponents;
-using Monitor =
-    Genetec.Sdk.Workspace.Monitors.Monitor;
+using Monitor = Genetec.Sdk.Workspace.Monitors.Monitor;
 
 public class SampleDashboardPage : Page
 {

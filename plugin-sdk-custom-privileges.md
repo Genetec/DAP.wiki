@@ -397,8 +397,8 @@ Place `MODULE-NAME.privileges.xml` next to the `ServerModule` DLL.
 
 The Directory server needs a module path to locate the privilege file. Use one of the following options:
 
-* Register the module on the Directory server, point the module path to `MODULE-NAME.dll`, and place `MODULE-NAME.privileges.xml` in the same folder.
-* Copy `MODULE-NAME.dll` and `MODULE-NAME.privileges.xml` into the Directory server installation folder.
+- Register the module on the Directory server, point the module path to `MODULE-NAME.dll`, and place `MODULE-NAME.privileges.xml` in the same folder.
+- Copy `MODULE-NAME.dll` and `MODULE-NAME.privileges.xml` into the Directory server installation folder.
 
 For registration instructions, see [Deploying plugins and workspace modules](plugin-sdk-deployment).
 

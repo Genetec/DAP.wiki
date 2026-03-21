@@ -262,9 +262,12 @@ engine.EntitiesRemoved += (sender, e) =>
 };
 ```
 
-**When this fires**: Only when entities are deleted from the system (there's no other mechanism to remove entities from cache).
+**When this fires**: When an entity is deleted from the system and removed from the cache.
 
 **Important**: Since the entity has already been removed from the cache, calling `GetEntity()` in this event handler will always return null.
+
+> [!NOTE]
+> Connection loss also removes all entities from the cache, but does **not** fire `EntitiesRemoved`. The cache is silently cleared and existing entity references become disposed.
 
 ## Understanding IsLocalUpdate
 
@@ -433,6 +436,9 @@ guidQuery.GuidsOnly = true; // Only return GUIDs, don't load into cache
 
 var guidResults = await Task.Factory.FromAsync(guidQuery.BeginQuery, guidQuery.EndQuery, null);
 ```
+
+> [!NOTE]
+> `GuidsOnly = true` prevents entities from being loaded into the cache, but using `EntityTypeFilter` still registers for change notifications with the server. This means `GetEntities(EntityType.Camera)` returns an empty list after this query since no entities were cached. The notification registration only affects **newly created** entities of those types. When a new entity of a registered type is created (by your application or any other client), your application receives an `EntitiesAdded` event. Existing entities that were never loaded into the cache do not trigger `EntitiesInvalidated` or `EntitiesRemoved` events when modified or deleted. Only entities that are actually in the cache (loaded through `GetEntity()`, step 2, or a previous query) trigger invalidation and removal events.
 
 **Step 2**: Use those GUIDs to load actual entities:
 ```csharp

@@ -165,9 +165,12 @@ public class SampleModule : Module
 
     public override void Load()
     {
-        m_extractor = new VCardFieldsExtractor();
-        m_extractor.Initialize(Workspace);
-        Workspace.Components.Register(m_extractor);
+        if (Workspace.ApplicationType is ApplicationType.SecurityDesk or ApplicationType.ConfigTool)
+        {
+            m_extractor = new VCardFieldsExtractor();
+            m_extractor.Initialize(Workspace);
+            Workspace.Components.Register(m_extractor);
+        }
     }
 
     public override void Unload()
@@ -184,7 +187,7 @@ public class SampleModule : Module
 The extractor becomes available immediately after registration and appears in the import menu on the cardholder configuration page.
 
 > [!NOTE]
-> Cardholder fields extractors require a certificate file to load. See [Workspace SDK certificates](workspace-sdk-certificates) for details.
+> Cardholder fields extractors require a certificate file to load. For more information, see [About Workspace SDK certificates](workspace-sdk-certificates).
 
 ## Dynamic availability
 

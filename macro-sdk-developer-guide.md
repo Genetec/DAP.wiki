@@ -49,7 +49,7 @@ Understanding the complete lifecycle of a macro execution:
 
 ```mermaid
 flowchart TB
-    A[1. User/System triggers macro execution] --> B["2. Macro Agent creates instance<br/>⚠️ Sdk, MacroLogger, parameters are NULL"]
+    A[1. User/System triggers macro execution] --> B["2. Macro Agent creates instance<br/>Warning: Sdk, MacroLogger, parameters are NULL"]
     B --> C[3. Framework initializes base class properties]
     C --> D[4. Framework sets macro parameter properties]
     D --> E[5. Framework raises Started event]

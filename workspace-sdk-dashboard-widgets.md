@@ -16,24 +16,18 @@ public class MyWidgetBuilder : DashboardWidgetBuilder
 {
     public override string Name => "My Widget Builder";
 
-    public override Guid UniqueId =>
-        new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
+    public override Guid UniqueId => new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
 
-    public override string Description =>
-        "Displays real-time status information.";
+    public override string Description => "Displays real-time status information.";
 
-    public override BitmapSource Thumbnail =>
-        new BitmapImage(new Uri(
-            "pack://application:,,,/MyPlugin;component/Resources/widget.png"));
+    public override BitmapSource Thumbnail => new BitmapImage(new Uri("pack://application:,,,/MyPlugin;component/Resources/widget.png"));
 
-    public override bool IsSupported(
-        DashboardWidgetBuilderContext context)
+    public override bool IsSupported(DashboardWidgetBuilderContext context)
     {
         return true;
     }
 
-    public override DashboardWidget CreateWidget(
-        DashboardWidgetBuilderContext context)
+    public override DashboardWidget CreateWidget(DashboardWidgetBuilderContext context)
     {
         return new MyWidget();
     }
@@ -66,8 +60,7 @@ Inherit from `DashboardWidget` and implement the abstract members:
 ```csharp
 public class MyWidget : DashboardWidget
 {
-    public override Guid WidgetTypeId =>
-        new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
+    public override Guid WidgetTypeId => new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
 
     public override string WidgetName => "My Widget";
 
@@ -174,21 +167,26 @@ public override void Deserialize(string value)
 Register the builder in your module's `Load` method. Dashboard widgets are only available in Security Desk.
 
 ```csharp
-public override void Load()
+public class SampleModule : Module
 {
-    if (Workspace.ApplicationType == ApplicationType.SecurityDesk)
-    {
-        m_widgetBuilder = new MyWidgetBuilder();
-        m_widgetBuilder.Initialize(Workspace);
-        Workspace.Components.Register(m_widgetBuilder);
-    }
-}
+    private MyWidgetBuilder m_widgetBuilder;
 
-public override void Unload()
-{
-    if (m_widgetBuilder != null)
+    public override void Load()
     {
-        Workspace.Components.Unregister(m_widgetBuilder);
+        if (Workspace.ApplicationType == ApplicationType.SecurityDesk)
+        {
+            m_widgetBuilder = new MyWidgetBuilder();
+            m_widgetBuilder.Initialize(Workspace);
+            Workspace.Components.Register(m_widgetBuilder);
+        }
+    }
+
+    public override void Unload()
+    {
+        if (m_widgetBuilder != null)
+        {
+            Workspace.Components.Unregister(m_widgetBuilder);
+        }
     }
 }
 ```

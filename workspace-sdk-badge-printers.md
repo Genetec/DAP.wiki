@@ -28,11 +28,9 @@ public class MyBadgePrinter : BadgePrinter
 {
     public override string Name => "My Badge Printer";
 
-    public override Guid UniqueId =>
-        new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
+    public override Guid UniqueId => new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
 
-    public override bool Print(
-        Guid credential, Guid badge, Guid cardholderGuid)
+    public override bool Print(Guid credential, Guid badge, Guid cardholderGuid)
     {
         // Send the badge to the printer
         return true;
@@ -87,18 +85,23 @@ Represents the result of a print and enroll operation.
 Register the printer in your module's `Load` method:
 
 ```csharp
-public override void Load()
+public class SampleModule : Module
 {
-    m_printer = new MyBadgePrinter();
-    m_printer.Initialize(Workspace);
-    Workspace.Components.Register(m_printer);
-}
+    private MyBadgePrinter m_printer;
 
-public override void Unload()
-{
-    if (m_printer != null)
+    public override void Load()
     {
-        Workspace.Components.Unregister(m_printer);
+        m_printer = new MyBadgePrinter();
+        m_printer.Initialize(Workspace);
+        Workspace.Components.Register(m_printer);
+    }
+
+    public override void Unload()
+    {
+        if (m_printer != null)
+        {
+            Workspace.Components.Unregister(m_printer);
+        }
     }
 }
 ```

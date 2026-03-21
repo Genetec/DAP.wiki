@@ -24,11 +24,11 @@ sequenceDiagram
 ```
 
 **Key concepts:**
-* Request/response communication pattern (RPC-style)
-* Type-safe request and response classes
-* Requests target a recipient entity GUID
-* Multiple handlers for different request types
-* Synchronous, asynchronous, and completion-based handlers
+- Request/response communication pattern (RPC-style)
+- Type-safe request and response classes
+- Requests target a recipient entity GUID
+- Multiple handlers for different request types
+- Synchronous, asynchronous, and completion-based handlers
 
 ## Use Cases
 
@@ -520,10 +520,10 @@ private StatusResponse HandleGetStatus(GetStatusRequest request)
 ```
 
 **Exception handling:**
-* Exceptions are serialized and sent to client
-* Client receives exception details
-* Use exceptions for unexpected errors
-* Prefer returning error in response for expected errors
+- Exceptions are serialized and sent to client
+- Client receives exception details
+- Use exceptions for unexpected errors
+- Prefer returning error in response for expected errors
 
 ## Thread Safety
 

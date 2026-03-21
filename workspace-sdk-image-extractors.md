@@ -21,8 +21,7 @@ public sealed class VCardImageExtractor : ImageExtractor
 
     public override string Name => "Load from vCard...";
 
-    public override ImageSource Icon { get; } = new BitmapImage(
-        new Uri("pack://application:,,,/VCardImageExtractor;Component/Resources/Icon.png"));
+    public override ImageSource Icon { get; } = new BitmapImage(new Uri("pack://application:,,,/ImageExtractorSample;Component/Resources/Icon.png", UriKind.RelativeOrAbsolute));
 
     public override ImageSource GetImage()
     {
@@ -32,47 +31,15 @@ public sealed class VCardImageExtractor : ImageExtractor
             Title = "Select vCard File"
         };
 
-        if (dialog.ShowDialog() == true)
-        {
-            return ExtractPhotoFromVCard(dialog.FileName);
-        }
+        if (dialog.ShowDialog() != true)
+            return null;
 
-        return null;
+        return VCardReader.ReadVCard(dialog.FileName)?.Picture;
     }
 
     public override bool SupportsContext(ImageExtractorContext context)
     {
         return context == ImageExtractorContext.CardholderPicture;
-    }
-
-    private static ImageSource ExtractPhotoFromVCard(string filePath)
-    {
-        string vCardText = File.ReadAllText(filePath);
-
-        var photoMatch = Regex.Match(vCardText,
-            @"PHOTO;[^:]*(?:ENCODING=(?:b|BASE64))[^:]*:(.*?)(\n(?![ \t])|\r\n(?![ \t])|$)",
-            RegexOptions.Singleline | RegexOptions.IgnoreCase);
-
-        if (photoMatch.Success)
-        {
-            string base64Data = photoMatch.Groups[1].Value
-                .Replace("\n", "")
-                .Replace("\r", "")
-                .Trim();
-
-            byte[] imageBytes = Convert.FromBase64String(base64Data);
-
-            using var stream = new MemoryStream(imageBytes);
-            var bitmap = new BitmapImage();
-            bitmap.BeginInit();
-            bitmap.StreamSource = stream;
-            bitmap.CacheOption = BitmapCacheOption.OnLoad;
-            bitmap.EndInit();
-            bitmap.Freeze();
-            return bitmap;
-        }
-
-        return null;
     }
 }
 ```
@@ -98,7 +65,7 @@ When an operator clicks the cardholder photo and selects "Load from vCard...", t
 
 ## Implementing GetImage
 
-The `GetImage()` method is called on the UI thread when the user selects your extractor from the menu. You can display dialogs, interact with hardware, or perform any operation needed to obtain an image.
+The `GetImage()` method is called on the UI thread when the user selects your extractor from the menu. Display dialogs, interact with hardware, or perform any operation needed to obtain an image.
 
 In the vCard extractor, `GetImage()` displays a file dialog and parses the selected file:
 
@@ -111,12 +78,10 @@ public override ImageSource GetImage()
         Title = "Select vCard File"
     };
 
-    if (dialog.ShowDialog() == true)
-    {
-        return ExtractPhotoFromVCard(dialog.FileName);
-    }
+    if (dialog.ShowDialog() != true)
+        return null;
 
-    return null;
+    return VCardReader.ReadVCard(dialog.FileName)?.Picture;
 }
 ```
 
@@ -188,9 +153,12 @@ public class SampleModule : Module
 
     public override void Load()
     {
-        m_imageExtractor = new VCardImageExtractor();
-        m_imageExtractor.Initialize(Workspace);
-        Workspace.Components.Register(m_imageExtractor);
+        if (Workspace.ApplicationType is ApplicationType.SecurityDesk or ApplicationType.ConfigTool)
+        {
+            m_imageExtractor = new VCardImageExtractor();
+            m_imageExtractor.Initialize(Workspace);
+            Workspace.Components.Register(m_imageExtractor);
+        }
     }
 
     public override void Unload()
@@ -207,7 +175,7 @@ public class SampleModule : Module
 The extractor becomes available immediately after registration and appears in image selection menus that match its supported contexts.
 
 > [!NOTE]
-> Image extractors require a certificate file to load. See [Workspace SDK certificates](workspace-sdk-certificates) for details.
+> Image extractors require a certificate file to load. For more information, see [About Workspace SDK certificates](workspace-sdk-certificates).
 
 ## Dynamic availability
 

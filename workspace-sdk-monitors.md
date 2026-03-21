@@ -1,4 +1,4 @@
-# Working with monitors
+# About monitors
 
 Security Desk supports multi-monitor configurations where each physical display hosts its own set of pages and content. The Workspace SDK provides APIs for working with monitors, managing pages across displays, and sharing components between monitors.
 

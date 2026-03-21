@@ -1,6 +1,6 @@
 # Creating timeline providers
 
-Timeline providers supply event data for Security Desk's timeline visualizations. Custom providers can display alarm events, analytics data, or any time-series information alongside video playback. Use a timeline provider when you need to overlay custom event markers on the timeline during video review.
+Timeline providers supply event data for Security Desk's timeline visualizations. Custom providers display alarm events, analytics data, or any time-series information alongside video playback. Use a timeline provider when you need to overlay custom event markers on the timeline during video review.
 
 The example in this guide creates an alarm timeline provider that displays active alarms as markers on the timeline. When a user acknowledges an alarm in Security Desk, the corresponding marker is removed from the timeline. This demonstrates querying historical events, inserting timeline markers, and removing them in response to real-time events.
 
@@ -51,7 +51,7 @@ public class SampleModule : Module
 The `Initialize(Workspace)` call is on the builder, not the provider. The builder's `CreateProvider()` method is called by the system when needed.
 
 > [!NOTE]
-> Timeline providers require a certificate file to load. See [Workspace SDK certificates](workspace-sdk-certificates) for details.
+> Timeline providers require a certificate file to load. For more information, see [About Workspace SDK certificates](workspace-sdk-certificates).
 
 ## TimelineProviderBuilder
 
@@ -99,15 +99,13 @@ public class AlarmTimelineProvider : TimelineProvider, IDisposable
     {
         Task.Run(async () =>
         {
-            var query = (AlarmActivityQuery)m_workspace.Sdk.ReportManager
-                .CreateReportQuery(ReportType.AlarmActivity);
+            var query = (AlarmActivityQuery)m_workspace.Sdk.ReportManager.CreateReportQuery(ReportType.AlarmActivity);
             query.TriggeredTimeRange.SetTimeRange(startTime, endTime);
             query.States.Add(AlarmState.Active);
             query.States.Add(AlarmState.AknowledgeRequired);
             query.States.Add(AlarmState.SourceConditionInvestigating);
 
-            QueryCompletedEventArgs result = await Task.Factory
-                .FromAsync(query.BeginQuery, query.EndQuery, null);
+            QueryCompletedEventArgs result = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
 
             var events = result.Data.AsEnumerable().Select(row =>
             {
@@ -125,8 +123,7 @@ public class AlarmTimelineProvider : TimelineProvider, IDisposable
 
     private void OnAlarmAcknowledged(object sender, AlarmAcknowledgedEventArgs e)
     {
-        foreach (AlarmTimelineEvent timelineEvent in GetEvents().OfType<AlarmTimelineEvent>()
-                     .Where(t => t.AlarmGuid == e.AlarmGuid && t.InstanceId == e.InstanceId))
+        foreach (AlarmTimelineEvent timelineEvent in GetEvents().OfType<AlarmTimelineEvent>().Where(t => t.AlarmGuid == e.AlarmGuid && t.InstanceId == e.InstanceId))
         {
             RemoveEvent(timelineEvent);
         }
@@ -182,8 +179,7 @@ public class AlarmTimelineEvent : TimelineEvent
         var drawingVisual = new DrawingVisual();
         DrawingContext drawingContext = drawingVisual.RenderOpen();
 
-        drawingContext.DrawImage(s_image,
-            new Rect(new Point(constraint.X, (constraint.Height - 16) / 2), s_size));
+        drawingContext.DrawImage(s_image, new Rect(new Point(constraint.X, (constraint.Height - 16) / 2), s_size));
 
         drawingContext.Close();
 
@@ -209,4 +205,4 @@ The `TimelineEvent` base class provides:
 |--------|-------------|
 | `GetVisual(Rect, double)` | Abstract method to create the visual representation |
 
-Custom properties like `AlarmGuid` and `InstanceId` should be added to your derived class.
+Add custom properties like `AlarmGuid` and `InstanceId` to your derived class.

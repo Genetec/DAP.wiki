@@ -696,15 +696,14 @@ For most custom entity use cases, a priority between 101 and 249 is appropriate.
 
 > [!IMPORTANT]
 > Return `null` from `BuildContentGroup` or `BuildContent` when your builder does not handle the input. Returning `null` passes control to the next builder. If all builders return `null`, the tile rejects the content.
-
-> [!WARNING]
+>
 > If a content builder throws an exception, the build chain stops immediately. The exception propagates to the caller, and no subsequent builders are evaluated. Always guard against exceptions in `BuildContentGroup` and `BuildContent` to avoid disrupting the entire content building pipeline.
 
 Build methods execute on the UI thread. Do not perform blocking operations such as network calls or file I/O inside `BuildContentGroup` or `BuildContent`. Long-running operations block the UI and degrade the operator experience.
 
 ## Registering a content builder
 
-Register your content builder in the module's `Load` method and unregister it in `Unload`.
+Register your content builder in the module's `Load` method and unregister it in `Unload`. Content builders are only available in Security Desk. Config Tool does not load content builders because it has no tile-based monitoring pages. Guard your registration with an `ApplicationType` check:
 
 ```csharp
 public class SampleModule : Module
@@ -733,7 +732,7 @@ public class SampleModule : Module
 ```
 
 > [!NOTE]
-> Content builders require a certificate file to load. See [Workspace SDK certificates](workspace-sdk-certificates) for details.
+> Content builders require a certificate file to load. For more information, see [About Workspace SDK certificates](workspace-sdk-certificates).
 
 ## Building tile content programmatically
 
@@ -822,18 +821,14 @@ public override int Priority => 150;
 
 private bool m_building;
 
-public override ContentGroup BuildContentGroup(
-    ContentBuilderContext context)
+public override ContentGroup BuildContentGroup(ContentBuilderContext context)
 {
     if (m_building)
         return null;
 
-    var entityId =
-        context.Fields.GetValueOrDefault<Guid>("Id");
-    var entity =
-        Workspace.Sdk.GetEntity(entityId) as CustomEntity;
-    if (entity == null
-        || entity.CustomEntityType != MyCheckpointType.Id)
+    var entityId = context.Fields.GetValueOrDefault<Guid>("Id");
+    var entity = Workspace.Sdk.GetEntity(entityId) as CustomEntity;
+    if (entity == null || entity.CustomEntityType != MyCheckpointType.Id)
         return null;
 
     m_building = true;
@@ -843,13 +838,11 @@ public override ContentGroup BuildContentGroup(
         // for this entity. The guard causes this builder
         // to return null during the nested call, so the
         // default handler at priority 250 produces content.
-        var service =
-            Workspace.Services.Get<IContentBuilderService>();
+        var service = Workspace.Services.Get<IContentBuilderService>();
         ContentGroup content = service.Build(entityId);
         if (content != null)
         {
-            content.Title =
-                $"{entity.Name} - Security Checkpoint";
+            content.Title = $"{entity.Name} - Security Checkpoint";
         }
         return content;
     }
@@ -1077,16 +1070,14 @@ public sealed class ButtonTileViewBuilder : TileViewBuilder
 {
     public override string Name => "Button TileView";
 
-    public override Guid UniqueId { get; } =
-        new("E0B61287-FEF3-40A1-937B-7C6CA9F06879");
+    public override Guid UniqueId { get; } = new("E0B61287-FEF3-40A1-937B-7C6CA9F06879");
 
     public override bool IsSupported(TilePluginContext context)
     {
         if (context.TileState.Content is not EntityContentGroup entityGroup)
             return false;
 
-        var entity = Workspace.Sdk.GetEntity(entityGroup.EntityId)
-            as CustomEntity;
+        var entity = Workspace.Sdk.GetEntity(entityGroup.EntityId) as CustomEntity;
         return entity?.CustomEntityType == MyCustomEntityType.Id;
     }
 

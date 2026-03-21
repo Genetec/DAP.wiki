@@ -108,13 +108,10 @@ Most Workspace SDK component types require certificates. Only specific types are
 | `CardholderFieldsExtractor` | |
 | `CredentialEncoder` | |
 | `CredentialReader` | |
-| `CustomActionBuilder` | |
 | `ImageExtractor` | |
 | `IncidentBuilder` | |
 | `MapDesignerTool` | |
 | `MapDesignerWidget` | |
-| `MapImporter` | |
-| `MapPanelBuilder` | |
 | `PinnableContentBuilder` | |
 | `ReportExporterBuilder` | |
 
@@ -126,10 +123,14 @@ Most Workspace SDK component types require certificates. Only specific types are
 | `ContentBuilder` |
 | `ContextualAction` |
 | `ContextualActionGroup` |
+| `CustomActionBuilder` |
 | `IService` |
 | `LogonProvider` |
+| `MapImporter` |
+| `MapLayerBuilder` |
 | `MapObjectProvider` |
 | `MapObjectViewBuilder` |
+| `MapPanelBuilder` |
 | `MapSearcher` |
 | `Notification` |
 | `OptionPage` |
@@ -138,5 +139,5 @@ Most Workspace SDK component types require certificates. Only specific types are
 
 ## See also
 
-- [SDK Certificates](platform-sdk-certificates)
-- [Plugin SDK Certificates](plugin-sdk-certificates)
+* [SDK Certificates](platform-sdk-certificates)
+* [Plugin SDK Certificates](plugin-sdk-certificates)

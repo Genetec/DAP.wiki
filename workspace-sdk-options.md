@@ -11,7 +11,7 @@ public class MyOptions : OptionsExtension
 {
     public override string Name => "MyModule";
     public override string Title => "My Module Settings";
-    public override ImageSource Icon => _icon;
+    public override ImageSource Icon => m_icon;
 
     protected override void Load() { /* Load settings */ }
     protected override void Save() { /* Save settings */ }
@@ -49,13 +49,18 @@ public class MyOptions : OptionsExtension
 Register options extensions in your module's `Load` method:
 
 ```csharp
-public override void Load()
+public class SampleModule : Module
 {
-    if (Workspace.ApplicationType == ApplicationType.SecurityDesk)
+    private MyOptions m_options;
+
+    public override void Load()
     {
-        var options = new MyOptions();
-        options.Initialize(Workspace);
-        Workspace.Options.Register(options);
+        if (Workspace.ApplicationType == ApplicationType.SecurityDesk)
+        {
+            m_options = new MyOptions();
+            m_options.Initialize(Workspace);
+            Workspace.Options.Register(m_options);
+        }
     }
 }
 ```
@@ -77,10 +82,10 @@ The `Workspace.Options` collection manages registered extensions:
 
 ## Property registration
 
-Register properties to track settings values with automatic persistence:
+Register properties in the constructor to track settings values with automatic persistence:
 
 ```csharp
-protected override void Initialize()
+public MyOptions()
 {
     RegisterProperty("EnableFeature", typeof(bool), defaultValue: true);
     RegisterProperty("RefreshInterval", typeof(int), defaultValue: 30);
@@ -110,14 +115,14 @@ Add visual UI pages by creating a class that inherits from `OptionPage`:
 ```csharp
 public class MyOptionsPage : OptionPage
 {
-    private readonly MyOptionsPageView _view;
+    private readonly MyOptionsPageView m_view;
 
     public MyOptionsPage()
     {
-        _view = new MyOptionsPageView();
+        m_view = new MyOptionsPageView();
     }
 
-    public override UIElement View => _view;
+    public override UIElement View => m_view;
 }
 ```
 
@@ -193,4 +198,4 @@ Bind the options page UI to extension properties. The indexer supports two-way b
 
 Set the page's DataContext to the options extension instance.
 
-> For a complete example, see OptionsExtensionSample in the SDK samples.
+> For a complete example, see the [OptionsExtensionSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/OptionsExtensionSample) on GitHub.

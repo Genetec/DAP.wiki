@@ -73,8 +73,11 @@ public override void Load()
 ```
 
 The `ApplicationType` enumeration includes:
-- `SecurityDesk` - The Security Desk monitoring application
+- `None` - No specific application (used by Report Manager automation and other non-interactive contexts)
 - `ConfigTool` - The Config Tool administration application
+- `SecurityDesk` - The Security Desk monitoring application
+
+Other values such as `Sdk`, `WebClient`, and `MobileClient` exist in the enumeration for internal use. Workspace modules only run in `SecurityDesk`, `ConfigTool`, and `None` contexts.
 
 ## Workspace class
 

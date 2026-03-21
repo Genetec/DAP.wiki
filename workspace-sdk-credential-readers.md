@@ -2,21 +2,30 @@
 
 Credential readers capture credential data from external hardware such as card readers, biometric scanners, and access control devices. They integrate into Security Center's credential management workflows for creating new credentials and retrieving existing ones.
 
-Use credential readers when you need to capture credential data from hardware that Security Center does not natively support. Examples include:
+Security Center natively supports common credential readers such as USB desktop card readers and door-based card swipe detection. Use custom credential readers when you need to capture credential data from hardware or protocols that Security Center does not natively support. Examples include:
 
-* Reading access cards from a USB desktop card reader to enroll new credentials
-* Capturing biometric data from a fingerprint scanner for credential creation
-* Listening to access point events on a door to retrieve credential data from card swipes
+* Capturing biometric data from a fingerprint or palm vein scanner
+* Reading credentials from a proprietary smart card protocol
+* Receiving mobile credentials through a custom NFC or Bluetooth protocol
+
+The SDK provides two base classes:
+
+* `CredentialReader` for general-purpose credential reading
+* `CardholderCredentialReader` for readers that need to know which cardholder the credential is being assigned to
 
 ## How credential readers work
 
-1. The module registers a `CredentialReader` with the workspace during `Load`
-2. The system filters available readers by calling `SupportsOperationMode()` with the current workflow mode
-3. The system calls `CreateView()` to obtain the reader's configuration interface and displays it in the credential management dialog
+Credential readers appear in both Security Desk and Config Tool. The system presents registered readers when an operator performs credential operations such as adding a credential from a cardholder's page, opening the credential management task, or returning a card. The system manages the full lifecycle:
+
+1. The module registers the credential reader with the workspace during `Load`
+2. When a credential workflow opens, the system sets the `OperationMode` and filters available readers by calling `SupportsOperationMode()`
+3. The system calls `CreateView()` to obtain the reader's interface and displays it in the credential management dialog
 4. The system calls `Activate()` to start the reader, which begins listening for hardware events
 5. When the reader detects a credential, it raises `CredentialRetrieved` (new credential) or `ExistingCredentialRetrieved` (existing credential in the system)
 6. The system reads the credential data from the event arguments
 7. The system calls `Deactivate()` when the workflow completes, and `Dispose()` to release resources
+
+For `CardholderCredentialReader`, the system sets `CardholderId` before calling `Activate()` when the workflow operates within a cardholder context. The `CarholderIdChanged` event fires when the cardholder context changes during the reader's lifetime.
 
 ## CredentialReader
 
@@ -27,15 +36,13 @@ public class MyCredentialReader : CredentialReader
 {
     public override string Name => "My Credential Reader";
 
-    public override Guid UniqueId =>
-        new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
+    public override Guid UniqueId => new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
 
     public override bool IsValid => m_isConnected;
 
     public override OperationMode OperationMode { get; set; }
 
-    public override bool SupportsOperationMode(
-        OperationMode mode)
+    public override bool SupportsOperationMode(OperationMode mode)
     {
         return mode == OperationMode.Creation
             || mode == OperationMode.Retrieval;
@@ -82,15 +89,11 @@ When the reader detects a credential, raise the appropriate event:
 
 ```csharp
 // New credential detected
-var format = new WiegandCredentialFormat();
-format.SetValues(facilityCode, cardNumber);
-OnCredentialRetrieved(
-    new CredentialRetrievedEventArgs(format));
+var format = new WiegandStandardCredentialFormat(FACILITY_CODE, CARD_NUMBER);
+OnCredentialRetrieved(new CredentialRetrievedEventArgs(format));
 
 // Existing credential detected
-OnExistingCredentialRetrieved(
-    new ExistingCredentialRetrievedEventArgs(
-        credentialGuid));
+OnExistingCredentialRetrieved(new ExistingCredentialRetrievedEventArgs(credentialGuid));
 ```
 
 | Event | Description |
@@ -100,24 +103,25 @@ OnExistingCredentialRetrieved(
 
 ### OperationMode
 
-The `OperationMode` enum defines the context in which the reader operates:
+The system sets `OperationMode` on the reader before activation to indicate the current workflow context. The reader uses `SupportsOperationMode()` to declare which modes it supports, and the system only displays readers that support the active mode.
 
-| Value | Description |
-|-------|-------------|
-| `Creation` | Creating a new credential. |
-| `Retrieval` | Retrieving an existing credential. |
-| `BatchCreation` | Creating credentials in batch. |
-| `All` | All operation modes. |
+| Value | Workflow | Description |
+|-------|----------|-------------|
+| `Creation` | Adding a new credential to a cardholder | The reader produces new credential data. If the detected credential already exists in the system, the workflow rejects it. |
+| `Retrieval` | Returning a card, finding a visitor by credential | The reader identifies an existing credential. If the detected credential is not found in the system, the workflow rejects it. |
+| `BatchCreation` | Enrolling multiple credentials in a single session | The reader produces new credential data in a batch enrollment page. |
+| `All` | General credential management with both creation and retrieval rights | The reader accepts both new and existing credentials. |
 
 ## CardholderCredentialReader
 
-`CardholderCredentialReader` extends `CredentialReader` with cardholder context. When the reader is loaded within a cardholder workflow, the system provides the cardholder's identifier.
+`CardholderCredentialReader` is an alternative base class for readers that need cardholder context. It shares the same abstract members and events as `CredentialReader`, but adds a `CardholderId` property that the system sets when the reader operates within a cardholder workflow, such as adding a credential from a cardholder's page.
+
+Use `CardholderCredentialReader` instead of `CredentialReader` when the reader's behavior or interface depends on which cardholder is being enrolled. For example, a reader that queries the cardholder's existing credentials to prevent duplicate enrollment, or a reader that displays the cardholder's name in its interface for operator confirmation.
 
 ```csharp
 public class MyCardholderReader : CardholderCredentialReader
 {
-    // Same abstract members as CredentialReader,
-    // plus cardholder context
+    // Implement the same abstract members as CredentialReader
 
     public override void Activate()
     {
@@ -134,7 +138,7 @@ public class MyCardholderReader : CardholderCredentialReader
 | Member | Kind | Description |
 |--------|------|-------------|
 | `CardholderId` | Property (Guid?) | The contextual cardholder identifier. `null` when the reader is not loaded in a cardholder context. |
-| `CarholderIdChanged` | Event | Raised when the contextual cardholder identifier changes. |
+| `CarholderIdChanged` | Event | Raised when the contextual cardholder identifier changes. Note: the event name in the SDK is spelled `CarholderIdChanged` (missing 'd'). |
 
 ## Registering a credential reader
 
@@ -144,18 +148,23 @@ public class MyCardholderReader : CardholderCredentialReader
 Register the reader in your module's `Load` method:
 
 ```csharp
-public override void Load()
+public class SampleModule : Module
 {
-    m_reader = new MyCredentialReader();
-    m_reader.Initialize(Workspace);
-    Workspace.Components.Register(m_reader);
-}
+    private MyCredentialReader m_reader;
 
-public override void Unload()
-{
-    if (m_reader != null)
+    public override void Load()
     {
-        Workspace.Components.Unregister(m_reader);
+        m_reader = new MyCredentialReader();
+        m_reader.Initialize(Workspace);
+        Workspace.Components.Register(m_reader);
+    }
+
+    public override void Unload()
+    {
+        if (m_reader != null)
+        {
+            Workspace.Components.Unregister(m_reader);
+        }
     }
 }
 ```

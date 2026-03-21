@@ -26,8 +26,7 @@ public class MyPinnableContentBuilder : PinnableContentBuilder
 {
     public override string Name => "My Pinnable Content";
 
-    public override Guid UniqueId =>
-        new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
+    public override Guid UniqueId => new Guid("A1B2C3D4-E5F6-7890-ABCD-EF1234567890");
 
     public override FrameworkElement CreateContent()
     {
@@ -50,21 +49,26 @@ public class MyPinnableContentBuilder : PinnableContentBuilder
 Register the builder in your module's `Load` method. Pinnable content builders are only available in Security Desk.
 
 ```csharp
-public override void Load()
+public class SampleModule : Module
 {
-    if (Workspace.ApplicationType == ApplicationType.SecurityDesk)
-    {
-        m_pinnableBuilder = new MyPinnableContentBuilder();
-        m_pinnableBuilder.Initialize(Workspace);
-        Workspace.Components.Register(m_pinnableBuilder);
-    }
-}
+    private MyPinnableContentBuilder m_pinnableBuilder;
 
-public override void Unload()
-{
-    if (m_pinnableBuilder != null)
+    public override void Load()
     {
-        Workspace.Components.Unregister(m_pinnableBuilder);
+        if (Workspace.ApplicationType == ApplicationType.SecurityDesk)
+        {
+            m_pinnableBuilder = new MyPinnableContentBuilder();
+            m_pinnableBuilder.Initialize(Workspace);
+            Workspace.Components.Register(m_pinnableBuilder);
+        }
+    }
+
+    public override void Unload()
+    {
+        if (m_pinnableBuilder != null)
+        {
+            Workspace.Components.Unregister(m_pinnableBuilder);
+        }
     }
 }
 ```

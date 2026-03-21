@@ -18,8 +18,8 @@ This does not require the `DiagnosticServer`.
 
 1. **Create a Configuration File**
 
-   * Name it after your executable, including `.exe` and with `.gconfig` suffix.
-   * Example: for `MyApp.exe`, create:
+   - Name it after your executable, including `.exe` and with `.gconfig` suffix.
+   - Example: for `MyApp.exe`, create:
 
      ```
      MyApp.exe.gconfig
@@ -349,9 +349,9 @@ Each log target has its own `<traces>` block, and its filtering applies only to 
 The `loggerName` refers to the **fully qualified logger name**, which typically includes the namespace and optionally the class name.
 For example:
 
-* `Genetec.Dap` : matches all loggers in the `Genetec.Dap` namespace.
-* `Genetec.Dap.MyClass` : matches only the logger for the specific class.
-* Wildcards (`*`) can be used for broader matching, such as `Genetec.*.Samples`.
+- `Genetec.Dap` : matches all loggers in the `Genetec.Dap` namespace.
+- `Genetec.Dap.MyClass` : matches only the logger for the specific class.
+- Wildcards (`*`) can be used for broader matching, such as `Genetec.*.Samples`.
 
 #### Multiple `<add />` Elements
 
@@ -433,19 +433,19 @@ static class StaticLogger
 
 The `Logger` class provides methods to log at each severity level:
 
-* `TraceDebug`
-* `TraceInformation`
-* `TraceWarning`
-* `TraceError`
-* `TraceFatal`
-* `TracePerformance`
+- `TraceDebug`
+- `TraceInformation`
+- `TraceWarning`
+- `TraceError`
+- `TraceFatal`
+- `TracePerformance`
 
 Each of these methods can accept:
 
-* A simple message string.
-* A message with `params object[]` arguments.
-* An `Exception` and optional message.
-* A `TraceEntry` object for advanced scenarios.
+- A simple message string.
+- A message with `params object[]` arguments.
+- An `Exception` and optional message.
+- A `TraceEntry` object for advanced scenarios.
 
 ### Example Usage
 
@@ -456,8 +456,8 @@ _logger.TraceError(new InvalidOperationException(), "Unexpected error.");
 
 ### Notes
 
-* The `Logger` implements `IDisposable`. You should dispose instance loggers when no longer needed.
-* Class loggers remain valid for the lifetime of the application.
+- The `Logger` implements `IDisposable`. You should dispose instance loggers when no longer needed.
+- Class loggers remain valid for the lifetime of the application.
 
 ---
 
@@ -465,14 +465,14 @@ _logger.TraceError(new InvalidOperationException(), "Unexpected error.");
 
 Available severity levels:
 
-* `Performance`
-* `Debug`
-* `Information`
-* `Warning`
-* `Error`
-* `Fatal`
-* `Full` (all levels, including Performance and Debug)
-* `All` (Information and higher, excluding Debug and Performance)
+- `Performance`
+- `Debug`
+- `Information`
+- `Warning`
+- `Error`
+- `Fatal`
+- `Full` (all levels, including Performance and Debug)
+- `All` (Information and higher, excluding Debug and Performance)
 
 Combine severities with `|`, e.g.:
 
@@ -489,9 +489,9 @@ It is not required for basic logging.
 
 ### What It Does
 
-* Hosts the web-based Diagnostic Console.
-* Lists logs in real-time.
-* Enables execution of debug methods marked with `DebugMethodAttribute`.
+- Hosts the web-based Diagnostic Console.
+- Lists logs in real-time.
+- Enables execution of debug methods marked with `DebugMethodAttribute`.
 
 ### Example Initialization
 
@@ -502,8 +502,8 @@ const int webServerPort = 6023;
 DiagnosticServer.Instance.InitializeServer(diagnosticServerPort, webServerPort);
 ```
 
-* There is no default `webServerPort`. You must specify it explicitly.
-* Requires administrative privileges to bind ports.
+- There is no default `webServerPort`. You must specify it explicitly.
+- Requires administrative privileges to bind ports.
 
 ### Accessing the Console
 
@@ -515,8 +515,8 @@ http://localhost:<webServerPort>/Console
 
 Built-in consoles for Security Desk and Config Tool are also accessible at:
 
-* Security Desk: `http://localhost:6020/Genetec/Overview`
-* Config Tool: `http://localhost:6021/Genetec/Overview`
+- Security Desk: `http://localhost:6020/Genetec/Overview`
+- Config Tool: `http://localhost:6021/Genetec/Overview`
 
 ### Cleanup
 
@@ -537,11 +537,11 @@ Debug methods are application methods annotated to be discoverable and executabl
 
 ### Requirements
 
-* A `Logger` must exist in the class defining the debug methods.
-* Methods can have any access modifier.
-* Methods can return `string` or `void`.
-* If the class uses a static logger, methods must be `static`.
-* If the class uses an instance logger, methods must be instance methods.
+- A `Logger` must exist in the class defining the debug methods.
+- Methods can have any access modifier.
+- Methods can return `string` or `void`.
+- If the class uses a static logger, methods must be `static`.
+- If the class uses an instance logger, methods must be instance methods.
 
 ### Unique DisplayName per Class
 
@@ -597,7 +597,7 @@ public static string StaticDebug()
 
 To adjust logging for built-in Security Center applications, modify:
 
-* `SecurityDesk.exe.gconfig`
-* `ConfigTool.exe.gconfig`
+- `SecurityDesk.exe.gconfig`
+- `ConfigTool.exe.gconfig`
 
 These are located in the Security Center installation folder.

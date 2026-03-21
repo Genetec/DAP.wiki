@@ -6,11 +6,11 @@ This guide shows how to connect a Platform SDK application to Security Center us
 
 Before connecting to Security Center, verify:
 
-* Security Center SDK is installed on the machine
-* SDK certificate is configured (see [Certificate placement](#certificate-placement))
-* Security Center license includes your certificate's part number
-* User account has "Log on using the SDK" privilege
-* Network access to the Security Center Directory server
+- Security Center SDK is installed on the machine
+- SDK certificate is configured (see [Certificate placement](#certificate-placement))
+- Security Center license includes your certificate's part number
+- User account has "Log on using the SDK" privilege
+- Network access to the Security Center Directory server
 
 ### Certificate placement
 
@@ -51,9 +51,9 @@ The Engine implements `IDisposable`. When disposed, it automatically logs off fr
 
 The `Dispose` method automatically calls `LogOff` when the Engine is disposed. This ensures:
 
-* Active connections are properly terminated
-* Server resources are released
-* Certificates are unregistered from the connection
+- Active connections are properly terminated
+- Server resources are released
+- Certificates are unregistered from the connection
 
 You do not need to explicitly call `LogOff` before disposing the Engine. The `using` statement handles both operations:
 
@@ -99,9 +99,9 @@ Use `engine.LogOnAsync()` directly for cleaner code. This is the standard patter
 
 Access `engine.LoginManager` when you need to:
 
-* Subscribe to connection events (`LogonStatusChanged`, `LoggedOn`, `LogonFailed`)
-* Access connection properties (`IsConnected`, `ActualDirectoryEndPoint`)
-* Configure connection behavior (`ConnectionRetry`, `PreventDirectoryRedirection`)
+- Subscribe to connection events (`LogonStatusChanged`, `LoggedOn`, `LogonFailed`)
+- Access connection properties (`IsConnected`, `ActualDirectoryEndPoint`)
+- Configure connection behavior (`ConnectionRetry`, `PreventDirectoryRedirection`)
 
 The Engine class exposes commonly used LoginManager properties (like `IsConnected`) directly, but all properties and events are available through `engine.LoginManager`.
 
@@ -118,10 +118,10 @@ ConnectionStateCode result = await engine.LogOnAsync(server, username, password)
 ```
 
 These methods:
-* Return the connection result directly as a `ConnectionStateCode`
-* Support `CancellationToken` for cooperative cancellation
-* Follow modern .NET async patterns
-* Are non-blocking and efficient
+- Return the connection result directly as a `ConnectionStateCode`
+- Support `CancellationToken` for cooperative cancellation
+- Follow modern .NET async patterns
+- Are non-blocking and efficient
 
 Use these methods for all new SDK applications.
 
@@ -136,20 +136,20 @@ engine.EndLogOn(asyncResult);
 ```
 
 These methods:
-* Return `IAsyncResult` (specifically `LogOnAsyncResult`) for tracking operation status
-* Use callback patterns instead of async/await
-* Require subscribing to events to determine success or failure
-* Do not return `ConnectionStateCode` values
-* Exist for backward compatibility only
+- Return `IAsyncResult` (specifically `LogOnAsyncResult`) for tracking operation status
+- Use callback patterns instead of async/await
+- Require subscribing to events to determine success or failure
+- Do not return `ConnectionStateCode` values
+- Exist for backward compatibility only
 
 The `IAsyncResult` returned by `BeginLogOn` provides:
 
-* `IsCompleted` property indicating whether the logon operation finished
-* `AsyncWaitHandle` property (`ManualResetEvent`) for blocking until completion
+- `IsCompleted` property indicating whether the logon operation finished
+- `AsyncWaitHandle` property (`ManualResetEvent`) for blocking until completion
 
 The SDK sets `IsCompleted` to `true` when:
-* The logon succeeds (`LoggedOn` event fires)
-* The logon is cancelled (`LoggedOff` event fires)
+- The logon succeeds (`LoggedOn` event fires)
+- The logon is cancelled (`LoggedOff` event fires)
 
 The SDK **does not** set `IsCompleted` to `true` when logon fails (`LogonFailed` event fires). This is a known limitation in the APM implementation.
 
@@ -179,10 +179,10 @@ engine.LogOn(server, username, password);
 ```
 
 These methods:
-* Block the calling thread for the entire connection duration (potentially several seconds)
-* Do not return `ConnectionStateCode` values
-* Require subscribing to events to determine success or failure
-* Provide explicit `port` parameter overloads
+- Block the calling thread for the entire connection duration (potentially several seconds)
+- Do not return `ConnectionStateCode` values
+- Require subscribing to events to determine success or failure
+- Provide explicit `port` parameter overloads
 
 Use synchronous methods only when maintaining legacy code that cannot be refactored to async/await.
 
@@ -284,9 +284,9 @@ await engine.LogOnAsync(server, username, password);
 
 The first parameter specifies the Directory server. Pass:
 
-* A hostname: `"sc-server"`
-* An IP address: `"192.168.1.100"`
-* An empty string to connect to `localhost`
+- A hostname: `"sc-server"`
+- An IP address: `"192.168.1.100"`
+- An empty string to connect to `localhost`
 
 **Credentials**
 
@@ -296,8 +296,8 @@ Standard authentication uses a Security Center username and password. The user m
 
 To authenticate as a domain user from an Active Directory integration, specify the domain in the username parameter using either:
 
-* User Principal Name format: `johnDoe@domain.com`
-* Down-Level Logon Name format: `domain\johnDoe`
+- User Principal Name format: `johnDoe@domain.com`
+- Down-Level Logon Name format: `domain\johnDoe`
 
 ```csharp
 // Active Directory user authentication
@@ -324,9 +324,9 @@ ConnectionStateCode result = await engine.LogOnUsingWindowsCredentialAsync(
 ```
 
 This method:
-* Uses the Windows identity of the process running the SDK
-* Does not require passing credentials as parameters
-* Enhances security by avoiding credential handling in code
+- Uses the Windows identity of the process running the SDK
+- Does not require passing credentials as parameters
+- Enhances security by avoiding credential handling in code
 
 Security Center requires an Active Directory role configured for Windows authentication.
 
@@ -625,10 +625,10 @@ engine.LoginManager.LoggedOff += (sender, e) =>
 
 Calling `LogOff` when already disconnected is safe. The method:
 
-* Checks the connection state internally
-* Only waits for the `LoggedOff` event if previously connected
-* Completes immediately if no connection exists
-* Does not throw exceptions for redundant calls
+- Checks the connection state internally
+- Only waits for the `LoggedOff` event if previously connected
+- Completes immediately if no connection exists
+- Does not throw exceptions for redundant calls
 
 This allows calling `LogOff` defensively without checking `IsConnected` first:
 
@@ -746,9 +746,9 @@ Security Center validates the token against the configured Authentication Servic
 
 Use `LogOnUsingSecurityTokenAsync` for:
 
-* Single Sign-On (SSO) scenarios where users authenticate with corporate credentials
-* Federated authentication where Security Center trusts an external identity provider
-* Web applications that authenticate users via OAuth/OpenID Connect and connect to Security Center on behalf of the authenticated user
+- Single Sign-On (SSO) scenarios where users authenticate with corporate credentials
+- Federated authentication where Security Center trusts an external identity provider
+- Web applications that authenticate users via OAuth/OpenID Connect and connect to Security Center on behalf of the authenticated user
 
 For standard username and password authentication, use `LogOnAsync` instead.
 
@@ -805,37 +805,37 @@ The SDK distinguishes between transient errors that may resolve with retries and
 
 These errors indicate temporary problems that may resolve on subsequent attempts:
 
-* `ConnectionLost` - Network connection interrupted
-* `Timeout` or `OperationTimeout` - Connection attempt timed out
-* `Failed` - General connection failure
-* `NoAuthenticationAgent` - Active Directory role temporarily unavailable
-* `AuthenticationAgentResponseTimeout` - Active Directory did not respond in time
-* `AuthenticationAgentImportFailure` - Failed to import user from Active Directory
-* `DeniedByFirewall` - Firewall blocked the connection
-* `DirectoryRedirect` - Load balancer redirected to another Directory
-* `NewConnection` or `NewBackupConnection` - Connection status notifications
+- `ConnectionLost` - Network connection interrupted
+- `Timeout` or `OperationTimeout` - Connection attempt timed out
+- `Failed` - General connection failure
+- `NoAuthenticationAgent` - Active Directory role temporarily unavailable
+- `AuthenticationAgentResponseTimeout` - Active Directory did not respond in time
+- `AuthenticationAgentImportFailure` - Failed to import user from Active Directory
+- `DeniedByFirewall` - Firewall blocked the connection
+- `DirectoryRedirect` - Load balancer redirected to another Directory
+- `NewConnection` or `NewBackupConnection` - Connection status notifications
 
 **Permanent errors (SDK does not retry automatically):**
 
 These errors indicate configuration problems that will not resolve without changes:
 
-* `InvalidCredential` - Username or password is incorrect
-* `InsufficientPrivileges` - User lacks "Log on using the SDK" privilege
-* `InsufficientSecurityLevel` - User security level is too low
-* `CertificateRegistrationError` - SDK certificate is missing or invalid
-* `LicenseError` - License does not include certificate or connection limit exceeded
-* `InvalidVersion` - SDK version incompatible with Security Center
-* `UserAccountDisabledOrLocked` - User account is disabled or locked
-* `PasswordExpired` or `ExternalPasswordExpired` - User password requires reset
-* `DisallowedBySchedule` - User attempted logon outside allowed schedule
-* `ExceededNumberOfWorkstations` - User exceeded workstation limit
-* `SpecifyDomain` - Multiple Active Directory domains require explicit domain
-* `DirectoryCertificateNotTrusted` - Directory SSL certificate not accepted
-* `InvalidSupervisor` - Supervisor credentials are invalid
-* `InteractiveLogonRequired` - User must log on interactively
-* `LogonAborted` - Logon was cancelled
-* `AlreadyConnected` - Application is already connected
-* `BruteForceThrottling` - Account temporarily locked due to failed attempts
+- `InvalidCredential` - Username or password is incorrect
+- `InsufficientPrivileges` - User lacks "Log on using the SDK" privilege
+- `InsufficientSecurityLevel` - User security level is too low
+- `CertificateRegistrationError` - SDK certificate is missing or invalid
+- `LicenseError` - License does not include certificate or connection limit exceeded
+- `InvalidVersion` - SDK version incompatible with Security Center
+- `UserAccountDisabledOrLocked` - User account is disabled or locked
+- `PasswordExpired` or `ExternalPasswordExpired` - User password requires reset
+- `DisallowedBySchedule` - User attempted logon outside allowed schedule
+- `ExceededNumberOfWorkstations` - User exceeded workstation limit
+- `SpecifyDomain` - Multiple Active Directory domains require explicit domain
+- `DirectoryCertificateNotTrusted` - Directory SSL certificate not accepted
+- `InvalidSupervisor` - Supervisor credentials are invalid
+- `InteractiveLogonRequired` - User must log on interactively
+- `LogonAborted` - Logon was cancelled
+- `AlreadyConnected` - Application is already connected
+- `BruteForceThrottling` - Account temporarily locked due to failed attempts
 
 > [!NOTE]
 > The `LicenseError` behavior varies by application type. Config Tool and Security Desk do not auto-reconnect on license errors, but other applications may retry since licenses can change dynamically.
@@ -907,15 +907,15 @@ Connection scenarios:
 
 The failover directory list is stored in two locations:
 
-* **In memory:** The SDK caches the list internally within the Engine instance for immediate use during automatic reconnection
-* **On disk:** The list is persisted to a configuration file in the local user's application data folder
+- **In memory:** The SDK caches the list internally within the Engine instance for immediate use during automatic reconnection
+- **On disk:** The list is persisted to a configuration file in the local user's application data folder
 
 When an SDK application connects successfully to Security Center, the Directory Manager provides the failover directory list. The SDK stores this list in a configuration file for future use. On subsequent application launches, if the primary Directory is unavailable, the SDK can attempt connection to failover directories using the previously cached list.
 
 The configuration persists:
-* Between application restarts
-* Per Windows user account
-* In the local application data folder (typically `%LOCALAPPDATA%\Genetec Security Center 5.X\`)
+- Between application restarts
+- Per Windows user account
+- In the local application data folder (typically `%LOCALAPPDATA%\Genetec Security Center 5.X\`)
 
 Each Engine instance reads the cached failover list on startup. If the primary Directory is unavailable during initial connection, the SDK tries cached failover directories if available. After a successful connection to any Directory, the SDK updates the cached failover list with current configuration from the Directory Manager.
 
@@ -1124,7 +1124,7 @@ The SDK reconnects automatically and fires `LoggedOn` when reconnection succeeds
 
 After connecting successfully:
 
-* Access entities through the entity cache - see [Entities](platform-sdk-entities)
-* Subscribe to real-time events - see [Events](platform-sdk-events)
-* Execute queries - see [Report Manager](platform-sdk-report-manager)
-* Perform system actions - see [Actions](platform-sdk-actions)
+- Access entities through the entity cache - see [Entities](platform-sdk-entities)
+- Subscribe to real-time events - see [Events](platform-sdk-events)
+- Execute queries - see [Report Manager](platform-sdk-report-manager)
+- Perform system actions - see [Actions](platform-sdk-actions)

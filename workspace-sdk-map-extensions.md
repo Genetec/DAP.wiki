@@ -5,7 +5,7 @@ The Workspace SDK provides components for extending Security Center maps with cu
 ## Map extension components
 
 > [!NOTE]
-> Map components do not require an [SDK certificate](workspace-sdk-certificates).
+> The map components documented on this page do not require an [SDK certificate](workspace-sdk-certificates). The `MapDesignerTool` and `MapDesignerWidget` components listed on the [components](workspace-sdk-components) page do require certificates.
 
 Map functionality is extended through several component types:
 
@@ -53,11 +53,16 @@ The context provides information about the map being queried:
 ### Registering the provider
 
 ```csharp
-public override void Load()
+public class SampleModule : Module
 {
-    _provider = new VehicleProvider();
-    _provider.Initialize(Workspace);
-    Workspace.Components.Register(_provider);
+    private VehicleProvider m_provider;
+
+    public override void Load()
+    {
+        m_provider = new VehicleProvider();
+        m_provider.Initialize(Workspace);
+        Workspace.Components.Register(m_provider);
+    }
 }
 ```
 
@@ -113,32 +118,38 @@ The context provides map information:
 Map extensions often combine multiple components. A provider supplies data while a layer visualizes it:
 
 ```csharp
-public override void Load()
+public class SampleModule : Module
 {
-    // Register the data provider
-    _provider = new VehicleProvider();
-    _provider.Initialize(Workspace);
-    Workspace.Components.Register(_provider);
+    private VehicleProvider m_provider;
+    private VehicleHeatMapBuilder m_layerBuilder;
 
-    // Register the layer builder with provider reference
-    _layerBuilder = new VehicleHeatMapBuilder();
-    _layerBuilder.Initialize(Workspace, _provider);
-    Workspace.Components.Register(_layerBuilder);
-}
-
-public override void Unload()
-{
-    if (_provider != null)
+    public override void Load()
     {
-        Workspace.Components.Unregister(_provider);
-        _provider.Dispose();
-        _provider = null;
+        // Register the data provider
+        m_provider = new VehicleProvider();
+        m_provider.Initialize(Workspace);
+        Workspace.Components.Register(m_provider);
+
+        // Register the layer builder with provider reference
+        m_layerBuilder = new VehicleHeatMapBuilder();
+        m_layerBuilder.Initialize(Workspace, m_provider);
+        Workspace.Components.Register(m_layerBuilder);
     }
 
-    if (_layerBuilder != null)
+    public override void Unload()
     {
-        Workspace.Components.Unregister(_layerBuilder);
-        _layerBuilder = null;
+        if (m_provider != null)
+        {
+            Workspace.Components.Unregister(m_provider);
+            m_provider.Dispose();
+            m_provider = null;
+        }
+
+        if (m_layerBuilder != null)
+        {
+            Workspace.Components.Unregister(m_layerBuilder);
+            m_layerBuilder = null;
+        }
     }
 }
 ```
@@ -164,8 +175,8 @@ Update object positions dynamically to create animations:
 ```csharp
 public void UpdatePosition(GeoCoordinate newPosition)
 {
-    _vehicle.Latitude = newPosition.Latitude;
-    _vehicle.Longitude = newPosition.Longitude;
+    m_vehicle.Latitude = newPosition.Latitude;
+    m_vehicle.Longitude = newPosition.Longitude;
     OnPositionChanged?.Invoke(this, newPosition);
 }
 ```
@@ -212,4 +223,4 @@ if (map?.IsGeoReferenced == true)
 }
 ```
 
-> For complete examples, see HeatMapLayer and DronesTracker in the SDK samples.
+> For related examples, see the [MapControl sample in ControlsSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/ControlsSample/MapControl) and the [MapObjectsSample](https://github.com/Genetec/DAP/tree/main/Samples/Platform%20SDK/MapObjectsSample) on GitHub.

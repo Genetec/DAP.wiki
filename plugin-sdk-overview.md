@@ -81,12 +81,12 @@ flowchart TB
 ```
 
 **The plugin host handles:**
-* Plugin assembly loading and instantiation
-* Certificate validation against license
-* Engine creation and initialization
-* Lifecycle management (start, stop, restart)
-* Database initialization (if supported)
-* State reporting to Config Tool
+- Plugin assembly loading and instantiation
+- Certificate validation against license
+- Engine creation and initialization
+- Lifecycle management (start, stop, restart)
+- Database initialization (if supported)
+- State reporting to Config Tool
 
 ### Plugin Components
 
@@ -196,10 +196,9 @@ The host process manages each plugin role independently. Administrative actions 
 - Use unique values if plugins should be completely isolated
 - Keep the default for most cases
 
-> [!NOTE]
-> Spaces are automatically stripped from ServiceDomain values.
-
 > [!TIP]
+> Spaces are automatically stripped from ServiceDomain values.
+>
 > **Memory optimization:** Plugins sharing the same ServiceDomain also share the same entity cache. In systems with hundreds of thousands of entities (cardholders, cameras, doors), this can save gigabytes of memory. Instead of each plugin instance loading and caching the same entities separately, they share a single cache. Consider using a shared ServiceDomain when multiple plugin instances need access to the same large entity sets.
 
 ### ApplicationId property
@@ -365,9 +364,9 @@ When a plugin role starts:
 8. **Plugin start** - Calls `OnPluginStart()`
 
 **Key Points:**
-* Engine is pre-authenticated - no `LogOnAsync()` needed
-* Multiple instances of the same plugin can run if `IsSingleInstance = false`
-* Each plugin role instance gets its own Engine and Plugin instance
+- Engine is pre-authenticated - no `LogOnAsync()` needed
+- Multiple instances of the same plugin can run if `IsSingleInstance = false`
+- Each plugin role instance gets its own Engine and Plugin instance
 
 ### The Engine Property
 

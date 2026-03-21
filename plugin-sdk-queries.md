@@ -21,10 +21,10 @@ sequenceDiagram
 ```
 
 **Key points:**
-* Directory distributes queries to roles that registered supported report types
-* SDK filters queries using `SupportedQueries` and `SupportedCustomReports`
-* Plugin receives only queries it supports
-* Plugin must send results and completion
+- Directory distributes queries to roles that registered supported report types
+- SDK filters queries using `SupportedQueries` and `SupportedCustomReports`
+- Plugin receives only queries it supports
+- Plugin must send results and completion
 
 ## Declaring Query Support
 
@@ -60,13 +60,13 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 ```
 
 **Method is called when:**
-* A query matching `SupportedQueries` is received
-* For `Custom` queries, `CustomReportId` matches `SupportedCustomReports`
-* Client is waiting for response
+- A query matching `SupportedQueries` is received
+- For `Custom` queries, `CustomReportId` matches `SupportedCustomReports`
+- Client is waiting for response
 
 **Query execution considerations:**
-* Return quickly or offload long-running work
-* Use async work for long-running queries
+- Return quickly or offload long-running work
+- Use async work for long-running queries
 
 ### ReportQueryReceivedEventArgs Properties
 
