@@ -4,9 +4,9 @@ Event extenders add custom columns to the event list in Security Desk's Monitori
 
 Common use cases include:
 
-* Deserializing custom event payloads and displaying their contents as separate columns
-* Looking up related entity data and adding it to event rows
-* Computing derived values from event properties
+- Deserializing custom event payloads and displaying their contents as separate columns
+- Looking up related entity data and adding it to event rows
+- Computing derived values from event properties
 
 ## How event extenders work
 

@@ -25,9 +25,9 @@ public class SampleModule : Module
 
 Your module class must meet these requirements:
 
-* **Public class**: The module class must be declared `public`.
-* **Parameterless constructor**: Security Center uses reflection to instantiate modules and requires a constructor that takes no parameters. If you do not define any constructor, the implicit default constructor satisfies this requirement.
-* **Multiple modules per assembly**: A single assembly can contain multiple module classes. Security Center discovers and loads all public classes that inherit from `Module`.
+- **Public class**: The module class must be declared `public`.
+- **Parameterless constructor**: Security Center uses reflection to instantiate modules and requires a constructor that takes no parameters. If you do not define any constructor, the implicit default constructor satisfies this requirement.
+- **Multiple modules per assembly**: A single assembly can contain multiple module classes. Security Center discovers and loads all public classes that inherit from `Module`.
 
 ### Module API
 
@@ -103,9 +103,9 @@ All modules share the same Engine instance with the host application. See [Platf
 
 Modules can interact with each other through shared workspace resources:
 
-* **Services**: Register a service in one module and retrieve it in another using `Workspace.Services.Get<T>()`. Services must implement an interface that extends `IService`.
-* **Components**: Access components registered by other modules through `Workspace.Components`.
-* **Modules**: Enumerate loaded modules through `Workspace.Modules`, though direct module-to-module dependencies are discouraged.
+- **Services**: Register a service in one module and retrieve it in another using `Workspace.Services.Get<T>()`. Services must implement an interface that extends `IService`.
+- **Components**: Access components registered by other modules through `Workspace.Components`.
+- **Modules**: Enumerate loaded modules through `Workspace.Modules`, though direct module-to-module dependencies are discouraged.
 
 ```csharp
 // Define a service interface that extends IService

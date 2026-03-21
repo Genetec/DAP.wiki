@@ -6,8 +6,8 @@ Configuration pages can target any entity type: cameras, doors, cardholders, are
 
 The two most common use cases are:
 
-* **Plugin configuration**: Adding settings pages for plugin roles, storing data in `SpecificConfiguration` and `RestrictedConfiguration`
-* **Custom entity configuration**: Adding property pages for custom entity types, storing data in the entity's `Xml` property
+- **Plugin configuration**: Adding settings pages for plugin roles, storing data in `SpecificConfiguration` and `RestrictedConfiguration`
+- **Custom entity configuration**: Adding property pages for custom entity types, storing data in the entity's `Xml` property
 
 ## Workflow
 
@@ -59,9 +59,9 @@ Configuration pages use the Model-View-ViewModel (MVVM) pattern. The `ConfigPage
 
 The pattern works as follows:
 
-* **Model**: The entity being configured (role, custom entity, etc.) and its serialized configuration data
-* **ViewModel**: The `ConfigPage` class exposes properties that the view binds to
-* **View**: A WPF `UserControl` assigned to the `View` property, bound to the `ConfigPage` via `DataContext`
+- **Model**: The entity being configured (role, custom entity, etc.) and its serialized configuration data
+- **ViewModel**: The `ConfigPage` class exposes properties that the view binds to
+- **View**: A WPF `UserControl` assigned to the `View` property, bound to the `ConfigPage` via `DataContext`
 
 ### Property change notification
 
@@ -119,8 +119,8 @@ The `SetProperty` method is not inherited from `ConfigPage`. You must implement 
 
 Plugin configuration pages target the `EntityType.Role` entity type and filter by the plugin's `SubType` GUID. The `SubType` is the unique identifier assigned to your plugin when it was created. Configuration data is stored in two locations:
 
-* **SpecificConfiguration**: Non-sensitive settings serialized as JSON or XML
-* **RestrictedConfiguration**: Sensitive data like passwords and API keys, stored encrypted
+- **SpecificConfiguration**: Non-sensitive settings serialized as JSON or XML
+- **RestrictedConfiguration**: Sensitive data like passwords and API keys, stored encrypted
 
 ### Creating a plugin configuration page
 
@@ -486,8 +486,8 @@ protected override int Priority => 100;
 
 The `SystemCategories` class provides built-in category GUIDs:
 
-* `SystemCategories.Analytics` - Analytics-related configuration
-* `SystemCategories.VideoAnalytics` - Video analytics configuration
+- `SystemCategories.Analytics` - Analytics-related configuration
+- `SystemCategories.VideoAnalytics` - Video analytics configuration
 
 When you register a configuration page with a matching category, the system automatically groups it with other pages that share the same category. Pages without a category (or with `Guid.Empty`) appear as standalone tabs.
 
@@ -542,8 +542,8 @@ public override void Load()
 
 Called when the page needs to display the entity's current configuration. This occurs:
 
-* After the `Entity` setter when loading a new entity
-* When the user discards unsaved changes
+- After the `Entity` setter when loading a new entity
+- When the user discards unsaved changes
 
 Load the entity's configuration data and populate the view properties. Set `IsDirty = false` at the end to indicate no pending changes.
 
@@ -560,8 +560,8 @@ protected override void Refresh()
 
 Called when the user switches between configuration tabs.
 
-* **Activate**: Called when the user switches TO this tab. Use this to start event subscriptions, refresh dynamic data, or initialize resources that should only be active when the page is visible.
-* **Deactivate**: Called when the user switches AWAY from this tab. Use this to stop subscriptions, release resources, or pause updates.
+- **Activate**: Called when the user switches TO this tab. Use this to start event subscriptions, refresh dynamic data, or initialize resources that should only be active when the page is visible.
+- **Deactivate**: Called when the user switches AWAY from this tab. Use this to stop subscriptions, release resources, or pause updates.
 
 ```csharp
 protected override void Activate()
@@ -579,8 +579,8 @@ protected override void Deactivate()
 
 Called when the user saves the configuration.
 
-* **BeforeSave**: Called first to validate the configuration. Set `cancelSaveOperation = true` to prevent saving. The `beforeUnloading` parameter is `true` when the save is triggered by navigating away from the entity.
-* **Save**: Called only if `BeforeSave` did not cancel. Persist the configuration to the entity. The system automatically sets `IsDirty = false` after a successful save.
+- **BeforeSave**: Called first to validate the configuration. Set `cancelSaveOperation = true` to prevent saving. The `beforeUnloading` parameter is `true` when the save is triggered by navigating away from the entity.
+- **Save**: Called only if `BeforeSave` did not cancel. Persist the configuration to the entity. The system automatically sets `IsDirty = false` after a successful save.
 
 ```csharp
 protected override void BeforeSave(bool beforeUnloading, out bool cancelSaveOperation)

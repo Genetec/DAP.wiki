@@ -8,9 +8,9 @@ The system iterates through all registered `ContentBuilder` components sorted by
 
 Content builders serve three purposes:
 
-* **Routing**: Claim specific entity types and control how they display in tiles
-* **Configuration**: Set properties on content objects like video mode, playback time, title, and icon
-* **Composition**: Inject sub-content into tiles built by other content builders
+- **Routing**: Claim specific entity types and control how they display in tiles
+- **Configuration**: Set properties on content objects like video mode, playback time, title, and icon
+- **Composition**: Inject sub-content into tiles built by other content builders
 
 ## How the tile content system works
 
@@ -71,9 +71,9 @@ If your builder implements `BuildContent`, it is called during any of these scen
 
 When `BuildContent` is called, the context contains:
 
-* `SourceId`: The GUID of the related entity (e.g., the cardholder, camera, or access point)
-* `Parent`: The primary `ContentGroup` being assembled
-* `Fields`: The `FieldsCollection` from the primary content build. The fields belong to the parent content group, not to the `SourceId` entity. This means `BuildContent` receives the original event, alarm, or entity fields, not fields specific to the sub-entity being built.
+- `SourceId`: The GUID of the related entity (e.g., the cardholder, camera, or access point)
+- `Parent`: The primary `ContentGroup` being assembled
+- `Fields`: The `FieldsCollection` from the primary content build. The fields belong to the parent content group, not to the `SourceId` entity. This means `BuildContent` receives the original event, alarm, or entity fields, not fields specific to the sub-entity being built.
 
 This allows sub-content builders to read event data (timestamps, event types) while also knowing which specific entity the sub-content is being built for.
 
@@ -317,9 +317,9 @@ public class AedUnitContentBuilder : ContentBuilder
 
 When a custom entity is dragged to a tile with no custom content builder registered, the system:
 
-* Creates a default content group for the entity
-* Displays the entity icon and name
-* If the entity has camera children, displays their video feeds as sub-content
+- Creates a default content group for the entity
+- Displays the entity icon and name
+- If the entity has camera children, displays their video feeds as sub-content
 
 ### What the content builder changes
 

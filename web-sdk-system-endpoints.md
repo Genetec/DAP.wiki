@@ -38,8 +38,8 @@ GET /licenseItemUsage
 
 The response contains an entry for every licensed item type in the system. Each entry has two fields:
 
-* **CurrentCount**: The number of items currently in use
-* **MaximumCount**: The maximum number of items allowed by the license. A value of `-1` indicates no limit.
+- **CurrentCount**: The number of items currently in use
+- **MaximumCount**: The maximum number of items allowed by the license. A value of `-1` indicates no limit.
 
 ### Querying a specific license item
 
@@ -94,9 +94,9 @@ GET /GetWebTokenEncoded
 
 **Response fields:**
 
-* **Success**: `true` if the token was generated successfully
-* **Token**: The JWT token as a Base64-encoded string
-* **ErrorDescription**: `null` on success, or an error message if token generation failed
+- **Success**: `true` if the token was generated successfully
+- **Token**: The JWT token as a Base64-encoded string
+- **ErrorDescription**: `null` on success, or an error message if token generation failed
 
 ### Getting a decoded token
 
@@ -128,14 +128,14 @@ Returns the JWT payload as a JSON object instead of the encoded token string.
 
 **Token claims:**
 
-* **http://genetec.com/Claims/Name**: The display name of the authenticated user
-* **http://genetec.com/Claims/UserId**: The GUID of the authenticated user (without hyphens)
-* **http://genetec.com/Claims/IsAdmin**: `1` if the user is an administrator, `0` otherwise
-* **nbf**: The "not before" timestamp (Unix epoch seconds)
-* **exp**: The token expiration timestamp (Unix epoch seconds)
-* **iat**: The "issued at" timestamp (Unix epoch seconds)
-* **iss**: The token issuer identifier
-* **aud**: The intended audience for the token
+- **http://genetec.com/Claims/Name**: The display name of the authenticated user
+- **http://genetec.com/Claims/UserId**: The GUID of the authenticated user (without hyphens)
+- **http://genetec.com/Claims/IsAdmin**: `1` if the user is an administrator, `0` otherwise
+- **nbf**: The "not before" timestamp (Unix epoch seconds)
+- **exp**: The token expiration timestamp (Unix epoch seconds)
+- **iat**: The "issued at" timestamp (Unix epoch seconds)
+- **iss**: The token issuer identifier
+- **aud**: The intended audience for the token
 
 ---
 
@@ -149,8 +149,8 @@ POST /ignoreremoteexception/{state}
 
 Replace `{state}` with `true` or `false`.
 
-* **true**: Exceptions from method calls and collection operations are suppressed. The failed operation is omitted from the response and the request returns `Rsp.Status="Ok"`.
-* **false**: Exceptions are reported normally as `Rsp.Status="Fail"`. This is the default behavior.
+- **true**: Exceptions from method calls and collection operations are suppressed. The failed operation is omitted from the response and the request returns `Rsp.Status="Ok"`.
+- **false**: Exceptions are reported normally as `Rsp.Status="Fail"`. This is the default behavior.
 
 > [!NOTE]
 > This flag does not affect property read errors, property write errors, or query parsing errors. Those always fail regardless of this setting.

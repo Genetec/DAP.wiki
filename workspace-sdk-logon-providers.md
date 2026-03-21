@@ -4,9 +4,9 @@ Logon providers customize how operators sign in to Security Center client applic
 
 Use logon providers when operators need to authenticate through a mechanism that Security Center does not natively support. Examples include:
 
-* Authenticating with a smart card or hardware security token
-* Integrating with a corporate single sign-on (SSO) system
-* Implementing multi-factor authentication using a third-party service
+- Authenticating with a smart card or hardware security token
+- Integrating with a corporate single sign-on (SSO) system
+- Implementing multi-factor authentication using a third-party service
 
 ## How logon providers work
 

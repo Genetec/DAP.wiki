@@ -6,9 +6,9 @@ Cardholder fields extractors appear in the cardholder configuration page in Conf
 
 Common use cases include:
 
-* **HR integration**: Import employee name, email, photo, and group assignments from HR systems
-* **vCard import**: Extract contact information from standard vCard (.vcf) files
-* **Badge system migration**: Import cardholder data and credentials from legacy badge systems
+- **HR integration**: Import employee name, email, photo, and group assignments from HR systems
+- **vCard import**: Extract contact information from standard vCard (.vcf) files
+- **Badge system migration**: Import cardholder data and credentials from legacy badge systems
 
 ## Creating a cardholder fields extractor
 

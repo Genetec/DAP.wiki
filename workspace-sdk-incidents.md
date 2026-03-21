@@ -2,14 +2,14 @@
 
 Incident builders add custom incident types to Security Center's incident management system. They define the data fields for an incident type and provide the user interface for creating and viewing incidents. Creating a custom incident type requires two classes:
 
-* `IncidentBuilder` - registered as a component, defines the incident's data fields and creates the editing view
-* `IncidentView` - provides the user interface for entering and displaying incident data
+- `IncidentBuilder` - registered as a component, defines the incident's data fields and creates the editing view
+- `IncidentView` - provides the user interface for entering and displaying incident data
 
 Use incident builders when you need to capture structured data specific to your organization's incident workflows. Examples include:
 
-* Recording vehicle accident details (license plate, damage assessment, insurance information) for a parking management integration
-* Capturing safety inspection results (equipment checked, compliance status, corrective actions) for a workplace safety system
-* Logging visitor incidents (visitor identity, escort assigned, areas accessed) for a visitor management integration
+- Recording vehicle accident details (license plate, damage assessment, insurance information) for a parking management integration
+- Capturing safety inspection results (equipment checked, compliance status, corrective actions) for a workplace safety system
+- Logging visitor incidents (visitor identity, escort assigned, areas accessed) for a visitor management integration
 
 ## How incidents work
 

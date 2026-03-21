@@ -3,9 +3,9 @@
 Commands simulate end-user actions in Security Desk and Config Tool. When a user clicks a button, presses a keyboard shortcut, or selects a contextual menu item, the application executes a command. Calling `Execute` or `ExecuteAsync` programmatically triggers the exact same code path as user-initiated actions.
 
 The command system enables modules to:
-* Intercept and customize user-initiated operations
-* Monitor user actions for logging and auditing
-* Programmatically trigger UI operations like displaying entities in tiles
+- Intercept and customize user-initiated operations
+- Monitor user actions for logging and auditing
+- Programmatically trigger UI operations like displaying entities in tiles
 
 > [!IMPORTANT]
 > For entity operations like unlocking doors, acknowledging alarms, or controlling PTZ cameras, use the Platform SDK or Media SDK instead of commands. Commands are designed for UI-level operations, not direct entity manipulation.
@@ -93,14 +93,14 @@ Commands operate on different targets:
 Commands receive parameters in different ways:
 
 **Explicit parameters** - `Guid` (entity) or `int` (tile number, logical ID):
-* `DisplayEntity` - entity `Guid` or logical ID (`int`)
-* `SelectTile` - tile number (`int`)
-* Door and camera commands - entity `Guid`
+- `DisplayEntity` - entity `Guid` or logical ID (`int`)
+- `SelectTile` - tile number (`int`)
+- Door and camera commands - entity `Guid`
 
 **UI context** - Many commands operate on the current UI state without explicit parameters:
-* `AckAlarm` - selected alarms in the alarm monitoring page
-* `PlayPause` - video in the currently selected tile
-* PTZ commands - camera in the currently selected tile
+- `AckAlarm` - selected alarms in the alarm monitoring page
+- `PlayPause` - video in the currently selected tile
+- PTZ commands - camera in the currently selected tile
 
 When intercepting commands, use the `Entities` property on `CommandExecutionEntitiesEventArgs` to access resolved entity GUIDs.
 

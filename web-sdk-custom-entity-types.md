@@ -55,26 +55,26 @@ GET /customEntityType/all
 
 **Response fields:**
 
-* **Id**: The unique identifier for the custom entity type
-* **Name**: The display name of the custom entity type
-* **NameKey**: The localization resource key for the type name, or `null` if not localized
-* **SingleInstance**: `true` if only one entity of this type is allowed in the system, `false` if multiple entities are allowed
-* **Capabilities**: Comma-separated list of capabilities. Possible values include `None`, `CreateDelete`, `MapSupport`, `CanBeFederated`, `IsVisible`, `MaintenanceMode`, and `HasRunningState`.
-* **Version**: The version of the custom entity type descriptor, with `Major`, `Minor`, `Build`, and `Revision` fields. `Build` and `Revision` are `-1` when not set.
-* **Icon**, **LargeIcon**, **SmallIcon**: Icon file paths, or `null` if no icons are defined
-* **ResourceManagerTypeName**: The assembly-qualified name of the resource manager for localized strings, or `null` if not localized
-* **ViewPrivilege**, **AddPrivilege**, **DeletePrivilege**, **ModifyPrivilege**: Privilege descriptors that control access to entities of this type. Each contains the privilege `Id` and whether it is a global or entity-level privilege.
-* **SupportedEvents**: List of event type names that entities of this type can raise
-* **SupportedCustomEvents**: List of custom event IDs that entities of this type can raise. These are returned as negative integers (e.g., `-6`)
-* **AuditableProperties**: List of properties that are tracked for audit purposes. Each entry contains:
-  * **Path**: The path from the root to the audited section (e.g., `root/ExpireTimeUtc`)
-  * **Name**: The display name of the property
-  * **NameKey**: The localization resource key for the property name, or `null`
-  * **Hints**: Formatting hints for displaying changes (e.g., `Xml`, `UtcDate, Xml`, `Collection, Xml`)
-  * **SourceProperty**: The source of the audit data in the entity (e.g., `Xml`)
-* **HierarchicalChildTypes**: List of built-in entity types that are allowed as children in the entity hierarchy
-* **HierarchicalChildCustomTypes**: List of custom entity type GUIDs that are allowed as children
-* **DefaultMapLayerId**: The default map layer for entities of this type
+- **Id**: The unique identifier for the custom entity type
+- **Name**: The display name of the custom entity type
+- **NameKey**: The localization resource key for the type name, or `null` if not localized
+- **SingleInstance**: `true` if only one entity of this type is allowed in the system, `false` if multiple entities are allowed
+- **Capabilities**: Comma-separated list of capabilities. Possible values include `None`, `CreateDelete`, `MapSupport`, `CanBeFederated`, `IsVisible`, `MaintenanceMode`, and `HasRunningState`.
+- **Version**: The version of the custom entity type descriptor, with `Major`, `Minor`, `Build`, and `Revision` fields. `Build` and `Revision` are `-1` when not set.
+- **Icon**, **LargeIcon**, **SmallIcon**: Icon file paths, or `null` if no icons are defined
+- **ResourceManagerTypeName**: The assembly-qualified name of the resource manager for localized strings, or `null` if not localized
+- **ViewPrivilege**, **AddPrivilege**, **DeletePrivilege**, **ModifyPrivilege**: Privilege descriptors that control access to entities of this type. Each contains the privilege `Id` and whether it is a global or entity-level privilege.
+- **SupportedEvents**: List of event type names that entities of this type can raise
+- **SupportedCustomEvents**: List of custom event IDs that entities of this type can raise. These are returned as negative integers (e.g., `-6`)
+- **AuditableProperties**: List of properties that are tracked for audit purposes. Each entry contains:
+  - **Path**: The path from the root to the audited section (e.g., `root/ExpireTimeUtc`)
+  - **Name**: The display name of the property
+  - **NameKey**: The localization resource key for the property name, or `null`
+  - **Hints**: Formatting hints for displaying changes (e.g., `Xml`, `UtcDate, Xml`, `Collection, Xml`)
+  - **SourceProperty**: The source of the audit data in the entity (e.g., `Xml`)
+- **HierarchicalChildTypes**: List of built-in entity types that are allowed as children in the entity hierarchy
+- **HierarchicalChildCustomTypes**: List of custom entity type GUIDs that are allowed as children
+- **DefaultMapLayerId**: The default map layer for entities of this type
 
 ## Retrieving a specific custom entity type
 

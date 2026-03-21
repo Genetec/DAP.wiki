@@ -1,4 +1,4 @@
-﻿The Media Gateway Role is a core component of Security Center that exposes live and playback video streams to external applications using standard RTSP URLs. It acts as a bridge between Security Center's video management and third-party systems, enabling secure, scalable, and standards-based video access.
+The Media Gateway Role is a core component of Security Center that exposes live and playback video streams to external applications using standard RTSP URLs. It acts as a bridge between Security Center's video management and third-party systems, enabling secure, scalable, and standards-based video access.
 
 ---
 
@@ -8,8 +8,8 @@
 
 The Media Gateway consists of two main components:
 
-* **Media Gateway Role:** Manages Media Gateway Agents across one or more servers and handles load balancing of stream requests.
-* **Media Gateway Agents:** Execute on assigned servers and handle the actual RTSP connections from external applications.
+- **Media Gateway Role:** Manages Media Gateway Agents across one or more servers and handles load balancing of stream requests.
+- **Media Gateway Agents:** Execute on assigned servers and handle the actual RTSP connections from external applications.
 
 The Media Gateway follows the RFC 2326 standard for RTSP protocol implementation.
 
@@ -19,10 +19,10 @@ The Media Gateway requires a valid Security Center license with the **"Number of
 
 ### Deployment
 
-* **Multiple Role Instances (Security Center 5.10+):**
+- **Multiple Role Instances (Security Center 5.10+):**
 Starting with Security Center 5.10, it is possible to create more than one Media Gateway Role within the same system, including on the same server. Each Media Gateway Role must be configured to use unique ports or application paths to avoid conflicts. This allows for flexible deployment scenarios, such as segregating access for different network segments or use cases.
-* **Multi-Server Support:** The Role can be assigned to multiple servers for load balancing and redundancy.
-* **Default Port:** The default RTSP port is **654** (different from the standard Media Router port 554). This can be configured in the Config Tool.
+- **Multi-Server Support:** The Role can be assigned to multiple servers for load balancing and redundancy.
+- **Default Port:** The default RTSP port is **654** (different from the standard Media Router port 554). This can be configured in the Config Tool.
 
 ---
 
@@ -34,13 +34,13 @@ The URI format used for accessing live or playback streams via the Media Gateway
 rtsp://<username>:<password>@<authority>:<port>/<cameraId>/<stream>?<parameters>
 ```
 
-* **username:** (Optional) Security Center user credential.
-* **password:** (Optional) Password for the username. For RTSP connections, the Media Gateway role can be configured with explicit passwords for Security Center users.
-* **authority:** The Media Gateway server IP address or hostname.
-* **port:** The port number configured for the Media Gateway (default: 654).
-* **cameraId:** The GUID (Global Unique Identifier) of the camera.
-* **stream:** Specifies the stream type: `live`, `playback`, or any other configured streams (`remote`, `highres`, `lowres`).
-* **parameters:** Optional. Used for specifying playback options such as time range.
+- **username:** (Optional) Security Center user credential.
+- **password:** (Optional) Password for the username. For RTSP connections, the Media Gateway role can be configured with explicit passwords for Security Center users.
+- **authority:** The Media Gateway server IP address or hostname.
+- **port:** The port number configured for the Media Gateway (default: 654).
+- **cameraId:** The GUID (Global Unique Identifier) of the camera.
+- **stream:** Specifies the stream type: `live`, `playback`, or any other configured streams (`remote`, `highres`, `lowres`).
+- **parameters:** Optional. Used for specifying playback options such as time range.
 
 ---
 
@@ -68,10 +68,10 @@ If no `range` or `Range` is provided, playback defaults to the **last 5 minutes*
 
 #### Supported parameters
 
-* **Playback Range:**
+- **Playback Range:**
   The playback start time can be specified in two supported ways:
 
-  * **As a URL Parameter** (start time only):
+  - **As a URL Parameter** (start time only):
     The `range` query parameter supports an ISO 8601 format without the `clock=` prefix.
 
     ```
@@ -84,7 +84,7 @@ If no `range` or `Range` is provided, playback defaults to the **last 5 minutes*
     rtsp://10.200.78.109:654/00000001-0000-babe-0000-df7434997b3b/playback?range=2025-06-17T04:17:00  
     ```
 
-  * **As a Request Header** (start and optional end time):
+  - **As a Request Header** (start and optional end time):
     For full control over the playback range, use the `Range` header in the RTSP `PLAY` request:
 
     ```
@@ -104,12 +104,12 @@ If no `range` or `Range` is provided, playback defaults to the **last 5 minutes*
 
 #### Playback examples
 
-* **Default Playback of the Last Five Minutes**
+- **Default Playback of the Last Five Minutes**
 
   ```
   rtsp://<authority>/<cameraId>/playback  
   ```
-* **Playback from a Specific Time**
+- **Playback from a Specific Time**
 
   ```
   rtsp://<authority>/<cameraId>/playback?range=<start>  
@@ -128,19 +128,19 @@ Range: clock=20211208T083000Z-20211208T084000Z
 
 Some cameras support multiple video streams with different resolutions or purposes. The availability of these streams depends on the camera model and its configuration in Security Center:
 
-* **Remote Stream:**
+- **Remote Stream:**
 
   ```
   rtsp://<authority>/<cameraId>/remote
   ```
 
-* **High Resolution Stream (HighRes):**
+- **High Resolution Stream (HighRes):**
 
   ```
   rtsp://<authority>/<cameraId>/highres
   ```
 
-* **Low Resolution Stream (LowRes):**
+- **Low Resolution Stream (LowRes):**
 
   ```
   rtsp://<authority>/<cameraId>/lowres
@@ -239,11 +239,11 @@ The `Scale` header in RTSP controls the playback speed of the media stream.
 
 **Important Notes:**
 
-* All reverse playback is key-frame only.
-* Forward speeds of 6x and above are key-frame only.
-* If an unsupported scale value is requested, the Media Gateway automatically adjusts it to the nearest supported value.
-* When using a negative scale with a `Range`, playback starts at the end of the range. Without a `Range`, reverse playback will return only the first frame and stop.
-* Recordings with extremely low frame rates (e.g., one frame per minute) cannot be played back.
+- All reverse playback is key-frame only.
+- Forward speeds of 6x and above are key-frame only.
+- If an unsupported scale value is requested, the Media Gateway automatically adjusts it to the nearest supported value.
+- When using a negative scale with a `Range`, playback starts at the end of the range. Without a `Range`, reverse playback will return only the first frame and stop.
+- Recordings with extremely low frame rates (e.g., one frame per minute) cannot be played back.
 
 ### Example RTSP command for Scale
 
@@ -268,17 +268,17 @@ The Media Gateway optionally supports authentication. When enabled, credentials 
 
 ### RTSP authentication
 
-* **User Credentials:** The username corresponds to a Security Center user. The Media Gateway role can define a password for that user explicitly, which may differ from their Security Center password. Authentication uses the RTSP digest mechanism.
-* **Allowed Users:** The user must be added to the Media Gateway role's allowed user list in the Config Tool.
+- **User Credentials:** The username corresponds to a Security Center user. The Media Gateway role can define a password for that user explicitly, which may differ from their Security Center password. Authentication uses the RTSP digest mechanism.
+- **Allowed Users:** The user must be added to the Media Gateway role's allowed user list in the Config Tool.
 
 ### RTSPS authentication
 
 RTSPS provides secure, encrypted RTSP connections using TLS.
 
-* **User Credentials:** RTSPS connections require Security Center credentials (username and password). Unlike RTSP, custom Media Gateway passwords are not used.
-* **Privilege Requirement:** Users must have the **"Log On Using SDK"** privilege.
-* **Encryption:** RTSPS provides TLS encryption for secure transmission.
-* **Protocol:** Use `rtsps://` instead of `rtsp://` in the connection URI.
+- **User Credentials:** RTSPS connections require Security Center credentials (username and password). Unlike RTSP, custom Media Gateway passwords are not used.
+- **Privilege Requirement:** Users must have the **"Log On Using SDK"** privilege.
+- **Encryption:** RTSPS provides TLS encryption for secure transmission.
+- **Protocol:** Use `rtsps://` instead of `rtsp://` in the connection URI.
 
 > [!IMPORTANT]
 > The Media Gateway can operate in either RTSP or RTSPS mode, but not both simultaneously. If you need to support both protocols, you must create two separate Media Gateway Role instances.
@@ -335,10 +335,10 @@ For applications that need to connect to a specific Media Gateway Agent (for exa
 
 The Media Gateway delivers compressed video directly from Security Center to the RTSP client in its original format. The format depends on the camera or video stream configuration in Security Center. Supported formats are:
 
-* **H.264 (AVC)**
-* **H.265 (HEVC)**
-* **MJPEG**
-* **AV1** (Security Center 5.13.3.0 and later)
+- **H.264 (AVC)**
+- **H.265 (HEVC)**
+- **MJPEG**
+- **AV1** (Security Center 5.13.3.0 and later)
 
 The third-party RTSP client is responsible for decoding the video stream. The client must support the codec configured on the camera in Security Center. If the client does not support the codec, reconfigure the camera stream to use a compatible codec.
 

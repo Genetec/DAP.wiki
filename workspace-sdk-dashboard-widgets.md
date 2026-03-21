@@ -4,8 +4,8 @@ Dashboard widgets appear in Security Desk's dashboard pages. Operators add widge
 
 Creating a dashboard widget requires two classes:
 
-* `DashboardWidgetBuilder` - registered as a component, acts as a factory that creates widget instances
-* `DashboardWidget` - provides the visual content and configuration for a placed widget
+- `DashboardWidgetBuilder` - registered as a component, acts as a factory that creates widget instances
+- `DashboardWidget` - provides the visual content and configuration for a placed widget
 
 ## DashboardWidgetBuilder
 

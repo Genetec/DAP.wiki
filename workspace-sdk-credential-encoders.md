@@ -8,9 +8,9 @@ credential data, and your component performs the encoding.
 
 Credential encoders are used for workflows such as:
 
-* Writing credential identifiers to card printers and encoders
-* Sending credential data to desktop encoding stations
-* Integrating custom encoding hardware through vendor SDKs
+- Writing credential identifiers to card printers and encoders
+- Sending credential data to desktop encoding stations
+- Integrating custom encoding hardware through vendor SDKs
 
 ## Creating a credential encoder
 

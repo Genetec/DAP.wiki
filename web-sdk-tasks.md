@@ -37,9 +37,9 @@ GET /tasks/private
 
 **Response fields:**
 
-* **Guid**: The unique identifier for the saved task
-* **Name**: The display name of the saved task
-* **TaskType**: A display label for the report category (e.g., `Door Activity`, `Camera Activity`, `Access`, `Alarm`). Returns `Not executable report` when the saved task cannot be mapped to an executable report category.
+- **Guid**: The unique identifier for the saved task
+- **Name**: The display name of the saved task
+- **TaskType**: A display label for the report category (e.g., `Door Activity`, `Camera Activity`, `Access`, `Alarm`). Returns `Not executable report` when the saved task cannot be mapped to an executable report category.
 
 The result is an empty array when no saved tasks exist.
 
@@ -58,7 +58,7 @@ Replace `{task-guid}` with the GUID returned from the listing endpoints.
 
 **Optional query parameter:**
 
-* **maxResultCount**: Optional positive integer. Limits the number of results returned. If omitted, the server applies its own report-manager limit.
+- **maxResultCount**: Optional positive integer. Limits the number of results returned. If omitted, the server applies its own report-manager limit.
 
 ```http
 POST /tasks/execute/{task-guid}?maxResultCount=100
@@ -113,7 +113,7 @@ Replace `{task-type}` with the report category display label from the task listi
 
 **Optional query parameter:**
 
-* **maxResultCount**: Limits the number of results returned.
+- **maxResultCount**: Limits the number of results returned.
 
 **Error response when the task is not found (HTTP 404):**
 

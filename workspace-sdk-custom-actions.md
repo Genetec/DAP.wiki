@@ -2,16 +2,16 @@
 
 Custom actions add module-defined actions to Security Center's event-to-action system. They appear alongside built-in actions in event-to-action rules, hot actions, scheduled tasks, and other automation contexts. Implementing a custom action requires two parts:
 
-* A **server-side plugin** that registers the custom action type in the system configuration and handles action execution when triggered
-* A **Workspace SDK module** that provides the configuration user interface through a `CustomActionBuilder` and `CustomActionView`
+- A **server-side plugin** that registers the custom action type in the system configuration and handles action execution when triggered
+- A **Workspace SDK module** that provides the configuration user interface through a `CustomActionBuilder` and `CustomActionView`
 
 Both parts must share the same custom action type GUID. Without the server-side plugin, the `CustomActionBuilder` in the Workspace SDK has no matching descriptor, and `IsSupported()` returns `false`. The custom action does not appear in the user interface.
 
 Custom actions are designed for operations that require server-side plugin logic. Use custom actions when you need to:
 
-* Execute plugin-specific logic on the server when an event-to-action rule triggers
-* Provide operators with a configurable action that integrates into Security Center's automation rules
-* Route actions to a specific plugin role with a custom payload
+- Execute plugin-specific logic on the server when an event-to-action rule triggers
+- Provide operators with a configurable action that integrates into Security Center's automation rules
+- Route actions to a specific plugin role with a custom payload
 
 
 ## How custom actions work

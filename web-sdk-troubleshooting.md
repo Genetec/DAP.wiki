@@ -18,8 +18,8 @@ Click on the Web-based SDK role and go to the **Resources** tab.
 
 Verify the following:
 
-* The role is assigned to the correct server.
-* The **Network card** is set to **Any**, unless you have a specific reason to bind it to a particular network interface.
+- The role is assigned to the correct server.
+- The **Network card** is set to **Any**, unless you have a specific reason to bind it to a particular network interface.
 
 If the network card is bound to a specific interface, the Web SDK only listens on that interface's IP address. This means localhost does not work if the loopback adapter is not on the selected interface. Leave it set to "Any" unless your network architecture requires otherwise.
 
@@ -27,10 +27,10 @@ If the network card is bound to a specific interface, the Web SDK only listens o
 
 Click on the **Properties** tab and note the following values:
 
-* **Port** (default: 4590)
-* **Streaming port** (default: 4591)
-* **Base URI** (default: WebSdk)
-* **Use SSL connection** (on or off)
+- **Port** (default: 4590)
+- **Streaming port** (default: 4591)
+- **Base URI** (default: WebSdk)
+- **Use SSL connection** (on or off)
 
 These values determine the URL format and whether you test with HTTP or HTTPS in the next step.
 
@@ -120,23 +120,23 @@ If you cannot connect to the Web SDK server, verify these points in order:
 
 1. **Verify the Web-based SDK role is running**
 
-   * Open Config Tool, go to System, then Roles
-   * Confirm the Web-based SDK role is active and the server is reachable
+   - Open Config Tool, go to System, then Roles
+   - Confirm the Web-based SDK role is active and the server is reachable
 
 2. **Confirm the server address and port**
 
-   * The default port is **4590**
-   * Check both the server address and port configuration
+   - The default port is **4590**
+   - Check both the server address and port configuration
 
 3. **Check firewall and network settings**
 
-   * Ensure ports **4590** and **4591** are open
-   * Confirm no firewall or network rule is blocking access
+   - Ensure ports **4590** and **4591** are open
+   - Confirm no firewall or network rule is blocking access
 
 4. **Test DNS resolution**
 
-   * If using a domain name, confirm it resolves correctly
-   * If needed, connect directly using the server's IP address
+   - If using a domain name, confirm it resolves correctly
+   - If needed, connect directly using the server's IP address
 
 ---
 
@@ -208,8 +208,8 @@ A 401 error means the server did not receive valid authentication credentials. T
 
 **Problem**: Missing or unrecognized Authorization header
 
-* Authorization header is not included in the request
-* Authorization header does not start with "Basic "
+- Authorization header is not included in the request
+- Authorization header does not start with "Basic "
 
 **Solution**:
 
@@ -227,11 +227,11 @@ The Web SDK uses HTTP Basic Authentication with the Application ID included.
 
 **Example**:
 
-* Username: `apiuser`
-* Application ID: `KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv`
-* Password: `mypassword`
-* Combined: `apiuser;KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv:mypassword`
-* Base64 encode the combined string and use it in the Authorization header
+- Username: `apiuser`
+- Application ID: `KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv`
+- Password: `mypassword`
+- Combined: `apiuser;KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv:mypassword`
+- Base64 encode the combined string and use it in the Authorization header
 
 ---
 
@@ -251,10 +251,10 @@ A 403 error means authentication failed or access was denied. Common causes incl
 
 **Requirements**:
 
-* Security Center local user account
-* "Log on using the SDK" privilege
-* Valid SDK certificate with matching Application ID
-* Certificate type must match the system environment
+- Security Center local user account
+- "Log on using the SDK" privilege
+- Valid SDK certificate with matching Application ID
+- Certificate type must match the system environment
 
 ---
 
@@ -271,11 +271,11 @@ A 403 error means authentication failed or access was denied. Common causes incl
 
 **How to restart the Web-based SDK role:**
 
-* In Config Tool, go to System, then Roles
-* Right-click the Web-based SDK role
-* Select Maintenance, then Deactivate
-* Wait a few seconds
-* Right-click again and select Maintenance, then Activate
+- In Config Tool, go to System, then Roles
+- Right-click the Web-based SDK role
+- Select Maintenance, then Deactivate
+- Wait a few seconds
+- Right-click again and select Maintenance, then Activate
 
 > [!IMPORTANT]
 > Privilege changes do not take effect until the role has been restarted.
@@ -286,8 +286,8 @@ A 403 error means authentication failed or access was denied. Common causes incl
 
 **Problem**: The SDK certificate does not match the system environment.
 
-* Development certificates work only with development systems
-* Production certificates are required for demo and production systems
+- Development certificates work only with development systems
+- Production certificates are required for demo and production systems
 
 **Solution**: Verify that your certificate type matches your environment.
 

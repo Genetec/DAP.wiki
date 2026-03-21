@@ -4,14 +4,14 @@ Credential readers capture credential data from external hardware such as card r
 
 Security Center natively supports common credential readers such as USB desktop card readers and door-based card swipe detection. Use custom credential readers when you need to capture credential data from hardware or protocols that Security Center does not natively support. Examples include:
 
-* Capturing biometric data from a fingerprint or palm vein scanner
-* Reading credentials from a proprietary smart card protocol
-* Receiving mobile credentials through a custom NFC or Bluetooth protocol
+- Capturing biometric data from a fingerprint or palm vein scanner
+- Reading credentials from a proprietary smart card protocol
+- Receiving mobile credentials through a custom NFC or Bluetooth protocol
 
 The SDK provides two base classes:
 
-* `CredentialReader` for general-purpose credential reading
-* `CardholderCredentialReader` for readers that need to know which cardholder the credential is being assigned to
+- `CredentialReader` for general-purpose credential reading
+- `CardholderCredentialReader` for readers that need to know which cardholder the credential is being assigned to
 
 ## How credential readers work
 

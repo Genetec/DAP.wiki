@@ -453,5 +453,5 @@ Returns `{"HasAccess": true}` or `{"HasAccess": false}`. This check covers parti
 
 ## See also
 
-* [Partitions](web-sdk-partitions)
-* [Reference](web-sdk-reference)
+- [Partitions](web-sdk-partitions)
+- [Reference](web-sdk-reference)

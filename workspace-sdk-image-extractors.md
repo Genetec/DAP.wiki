@@ -6,9 +6,9 @@ Image extractors appear in image selection controls throughout Config Tool and S
 
 Common use cases include:
 
-* **Data import**: Import cardholder photos from HR systems, vCard contact files, or employee databases
-* **Hardware integration**: Capture images from signature pads, document scanners, or badge cameras
-* **Custom workflows**: Load images from specific network locations or apply organization-specific processing
+- **Data import**: Import cardholder photos from HR systems, vCard contact files, or employee databases
+- **Hardware integration**: Capture images from signature pads, document scanners, or badge cameras
+- **Custom workflows**: Load images from specific network locations or apply organization-specific processing
 
 ## Creating an image extractor
 

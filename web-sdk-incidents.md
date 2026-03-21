@@ -1,4 +1,4 @@
-﻿# The /incident endpoint
+# The /incident endpoint
 
 The `/incident` endpoint provides programmatic control over Security Center incidents. Incidents are records used to document and track events, investigations, and operational activities within your security environment.
 
@@ -678,12 +678,12 @@ GET /entity?q=entity=00000000-0000-0000-0000-000000000007,GetRetentionPeriods()
 
 `GetRetentionPeriods()` returns all retention families managed by Security Center, including:
 
-* `ArchivedAlarmRetention`
-* `AuditTrailRetention`
-* `IncidentRetention`
-* `InfiniteArchivedAlarmRetention`
-* `InfiniteAuditTrailRetention`
-* `InfiniteIncidentRetention`
+- `ArchivedAlarmRetention`
+- `AuditTrailRetention`
+- `IncidentRetention`
+- `InfiniteArchivedAlarmRetention`
+- `InfiniteAuditTrailRetention`
+- `InfiniteIncidentRetention`
 
 When you are working with incidents, the important fields are `IncidentRetention` and `InfiniteIncidentRetention`.
 

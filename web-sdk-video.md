@@ -4,26 +4,26 @@ This guide explains the main video concepts exposed by the Web SDK and shows how
 
 It is organized in three layers:
 
-* the **model**, which explains the main video entities and how they relate
-* the **configuration** surface, which explains how to read and change settings on video units, cameras, and streams
-* the **operations** surface, which explains the live workflows built on top of those entities
+- the **model**, which explains the main video entities and how they relate
+- the **configuration** surface, which explains how to read and change settings on video units, cameras, and streams
+- the **operations** surface, which explains the live workflows built on top of those entities
 
 The focus is on the camera workflows that third-party integrations most often need:
 
-* finding cameras
-* understanding how cameras relate to video units and archiver roles
-* reading and configuring video units and peripherals
-* understanding camera streams and stream usages
-* reading camera state and configuration
-* adding, editing, and deleting bookmarks
-* starting and stopping manual recording
-* sending PTZ commands and working with PTZ presets, patterns, and tours
-* understanding camera sequences
-* retrieving thumbnails
-* understanding privacy protection
-* protecting video
-* blocking and unblocking video
-* querying the reports that go with those operations
+- finding cameras
+- understanding how cameras relate to video units and archiver roles
+- reading and configuring video units and peripherals
+- understanding camera streams and stream usages
+- reading camera state and configuration
+- adding, editing, and deleting bookmarks
+- starting and stopping manual recording
+- sending PTZ commands and working with PTZ presets, patterns, and tours
+- understanding camera sequences
+- retrieving thumbnails
+- understanding privacy protection
+- protecting video
+- blocking and unblocking video
+- querying the reports that go with those operations
 
 ## Model
 
@@ -31,28 +31,28 @@ The main video entity in the Web SDK is `Camera`.
 
 A camera is also connected to two other important video entities:
 
-* a `VideoUnit`, which is the unit that hosts the camera
-* an `ArchiverRole`, which records the camera and provides its default recording configuration
+- a `VideoUnit`, which is the unit that hosts the camera
+- an `ArchiverRole`, which records the camera and provides its default recording configuration
 
 A camera has operational state such as:
 
-* whether it is online
-* whether it supports PTZ
-* whether it is currently blocked
-* whether privacy protection is enabled
-* what its current recording state is
+- whether it is online
+- whether it supports PTZ
+- whether it is currently blocked
+- whether privacy protection is enabled
+- what its current recording state is
 
 Video workflows then build on top of that camera:
 
-* **bookmarks** mark important times on a camera timeline
-* **manual recording** starts or stops archiving on demand
-* **PTZ** moves the camera or recalls a preset, pattern, or preset tour
-* **video streams** expose bitrate, frame rate, resolution, and connection settings
-* **camera sequences** rotate through multiple cameras for display
-* **thumbnails** let you retrieve frames from archived video
-* **privacy protection** masks or blurs portions of the video for supported cameras
-* **video protection** prevents video from being deleted
-* **blocking** restricts who can view the video
+- **bookmarks** mark important times on a camera timeline
+- **manual recording** starts or stops archiving on demand
+- **PTZ** moves the camera or recalls a preset, pattern, or preset tour
+- **video streams** expose bitrate, frame rate, resolution, and connection settings
+- **camera sequences** rotate through multiple cameras for display
+- **thumbnails** let you retrieve frames from archived video
+- **privacy protection** masks or blurs portions of the video for supported cameras
+- **video protection** prevents video from being deleted
+- **blocking** restricts who can view the video
 
 ```mermaid
 flowchart LR
@@ -85,10 +85,10 @@ Most day-to-day video integrations work directly with `Camera`.
 
 `VideoUnit` and `ArchiverRole` matter because they explain where the camera lives and where its recording is handled:
 
-* `Unit` on the camera identifies the video unit that hosts it
-* `RoleGuid` on the camera identifies its owning archiver role
-* `SourceArchivers` on the camera lists the archivers currently used as archive sources
-* `ArchiverRoleGuid` on the video unit identifies the archiver role that controls that unit
+- `Unit` on the camera identifies the video unit that hosts it
+- `RoleGuid` on the camera identifies its owning archiver role
+- `SourceArchivers` on the camera lists the archivers currently used as archive sources
+- `ArchiverRoleGuid` on the video unit identifies the archiver role that controls that unit
 
 Read the relationship from the camera:
 
@@ -132,11 +132,11 @@ GET /entity?q=entity={video-unit-guid},Name,Description,Manufacturer,Model,MacAd
 
 The most useful fields are:
 
-* `Name` and `Description`
-* `Manufacturer`, `Model`, `MacAddress`, and `FirmwareVersion`
-* `ArchiverRoleGuid`, which identifies the archiver role that controls the unit
-* `Cameras`, which lists the cameras hosted by the unit
-* `Devices`, which lists the unit's child devices such as hosted camera devices, input points, output relays, and speakers
+- `Name` and `Description`
+- `Manufacturer`, `Model`, `MacAddress`, and `FirmwareVersion`
+- `ArchiverRoleGuid`, which identifies the archiver role that controls the unit
+- `Cameras`, which lists the cameras hosted by the unit
+- `Devices`, which lists the unit's child devices such as hosted camera devices, input points, output relays, and speakers
 
 #### Video unit network and login settings
 
@@ -148,10 +148,10 @@ GET /entity?q=entity={video-unit-guid},Dhcp,IPAddress,SubnetMask,Gateway,Command
 
 These fields map to the Config Tool properties tab:
 
-* `Dhcp`, `IPAddress`, `SubnetMask`, and `Gateway`
-* `CommandPort` and `SecureCommandPort`
-* `Hostname`
-* `UseDefaultLogon` and `Username`
+- `Dhcp`, `IPAddress`, `SubnetMask`, and `Gateway`
+- `CommandPort` and `SecureCommandPort`
+- `Hostname`
+- `UseDefaultLogon` and `Username`
 
 `IPAddress` returns a plain string. `SubnetMask` and `Gateway` return `IPAddress` objects with fields such as `Address` and `AddressFamily`.
 
@@ -219,18 +219,18 @@ GET /entity/{device-guid}
 
 Child devices can include:
 
-* hosted camera devices with `DeviceType` `VideoEncoder`
-* input points with `DeviceType` `VideoUnitInput`
-* output relays with `DeviceType` `VideoUnitOutput`
-* speakers with `DeviceType` `AudioDecoder`
+- hosted camera devices with `DeviceType` `VideoEncoder`
+- input points with `DeviceType` `VideoUnitInput`
+- output relays with `DeviceType` `VideoUnitOutput`
+- speakers with `DeviceType` `AudioDecoder`
 
 The child-device response also includes:
 
-* `PhysicalName`
-* `Description`
-* `LogicalId`
-* `Unit`
-* `State` (only available on `VideoUnitInput` and `VideoUnitOutput` devices)
+- `PhysicalName`
+- `Description`
+- `LogicalId`
+- `Unit`
+- `State` (only available on `VideoUnitInput` and `VideoUnitOutput` devices)
 
 #### Child-device activation state
 
@@ -320,12 +320,12 @@ The Web SDK does not expose the hosted camera child device `Input number` as a d
 
 This is the part of the Web SDK you use when you need to read or update settings such as:
 
-* bitrate
-* frame rate
-* constant bit rate
-* resolution
-* supported resolutions and supported rate ranges
-* preferred stream connection type
+- bitrate
+- frame rate
+- constant bit rate
+- resolution
+- supported resolutions and supported rate ranges
+- preferred stream connection type
 
 A camera can expose multiple streams. `Streams` gives you the stream GUIDs, and `StreamUsages` tells you what each stream is used for, such as `Live`, `Archiving`, `Remote`, `LowQuality`, or `HighQuality`.
 
@@ -349,8 +349,8 @@ GET /entity?q=entity={video-stream-guid},Name,Camera,VideoCompressionAlgorithm,C
 
 The most important parts of that response are:
 
-* `VideoCompressionCapabilities`, which gives the supported bitrate range, frame-rate range, and supported resolutions
-* `VideoCompressions`, which gives the current scheduled stream configuration
+- `VideoCompressionCapabilities`, which gives the supported bitrate range, frame-rate range, and supported resolutions
+- `VideoCompressions`, which gives the current scheduled stream configuration
 
 Each `VideoCompressions` entry includes the schedule GUID and the actual values in use, such as `BitRate`, `FrameRate`, `ResolutionX`, and `ResolutionY`.
 
@@ -392,13 +392,13 @@ Use the `schedule-guid` from the `VideoCompressions` entry you want to change. `
 
 The Web SDK also exposes these stream-level updates:
 
-* `SetDynamicFrameRate({schedule-guid},{enabled})`
-* `SetDynamicFrameRateMinimumFrameRate({schedule-guid},{minimum-frame-rate})`
-* `SetDynamicKeyFrameInterval({schedule-guid},{enabled})`
-* `SetDynamicKeyFrameIntervalMaximumLength({schedule-guid},{maximum-length})`
-* `SetMaximumAllowedBitRate({schedule-guid},{maximum-allowed-bit-rate})`
-* `SetKeyFrameInterval({schedule-guid},{key-frame-interval},{measure})`
-* `SetRecordingFrameInterval({schedule-guid},{recording-frame-interval})`
+- `SetDynamicFrameRate({schedule-guid},{enabled})`
+- `SetDynamicFrameRateMinimumFrameRate({schedule-guid},{minimum-frame-rate})`
+- `SetDynamicKeyFrameInterval({schedule-guid},{enabled})`
+- `SetDynamicKeyFrameIntervalMaximumLength({schedule-guid},{maximum-length})`
+- `SetMaximumAllowedBitRate({schedule-guid},{maximum-allowed-bit-rate})`
+- `SetKeyFrameInterval({schedule-guid},{key-frame-interval},{measure})`
+- `SetRecordingFrameInterval({schedule-guid},{recording-frame-interval})`
 
 Use them like this:
 
@@ -432,13 +432,13 @@ POST /entity?q=entity={video-stream-guid},SetRecordingFrameInterval({schedule-gu
 
 The parameters mean:
 
-* `enabled` turns the dynamic setting on or off.
-* `minimum-frame-rate` is the floor used when dynamic frame rate is enabled. It must be between `1` and the stream's current frame rate.
-* `maximum-length` is the maximum dynamic key-frame interval length. It must be between the current key-frame interval and `16 * frame rate`.
-* `maximum-allowed-bit-rate` must stay within the stream capability range returned by `VideoCompressionCapabilities`.
-* `key-frame-interval` is the interval value itself. Valid range depends on the measure: `1` to `20` for `Seconds`, `1` to `600` for `Images`.
-* `measure` is `Seconds`, `Images`, or `None`. Use `None` to keep the stream's current measure unchanged.
-* `recording-frame-interval` is a `RecordingFrameInterval` value such as `RecordAllFrames`, `RecordAllKeyFrames`, `Record15FramePer1Second`, `Record10FramePer1Second`, `Record6FramePer1Second`, `Record5FramePer1Second`, `Record2FramePer1Second`, or `Record1FramePer1Second`.
+- `enabled` turns the dynamic setting on or off.
+- `minimum-frame-rate` is the floor used when dynamic frame rate is enabled. It must be between `1` and the stream's current frame rate.
+- `maximum-length` is the maximum dynamic key-frame interval length. It must be between the current key-frame interval and `16 * frame rate`.
+- `maximum-allowed-bit-rate` must stay within the stream capability range returned by `VideoCompressionCapabilities`.
+- `key-frame-interval` is the interval value itself. Valid range depends on the measure: `1` to `20` for `Seconds`, `1` to `600` for `Images`.
+- `measure` is `Seconds`, `Images`, or `None`. Use `None` to keep the stream's current measure unchanged.
+- `recording-frame-interval` is a `RecordingFrameInterval` value such as `RecordAllFrames`, `RecordAllKeyFrames`, `Record15FramePer1Second`, `Record10FramePer1Second`, `Record6FramePer1Second`, `Record5FramePer1Second`, `Record2FramePer1Second`, or `Record1FramePer1Second`.
 
 Not every encoder supports every setting. Use the stream capabilities and current compression values to decide which updates are valid for the target camera.
 
@@ -521,12 +521,12 @@ GET /entity?q=entity={camera-guid},RecordingConfiguration.UseCustomRecordingSett
 
 These values map to the Recording tab:
 
-* `UseCustomRecordingSettings` tells you whether the camera uses inherited or custom recording settings
-* `AutomaticCleanup` and `RetentionPeriod` map to automatic cleanup and retention
-* `AudioRecording` and `RedundantArchiving` map to the corresponding recording options
-* `PreEventRecordingTime` and `PostEventRecordingTime` map to the pre-event and post-event durations
-* `DefaultManualRecordingTime` maps to the default manual recording length
-* `EncryptionType` maps to the recording encryption mode
+- `UseCustomRecordingSettings` tells you whether the camera uses inherited or custom recording settings
+- `AutomaticCleanup` and `RetentionPeriod` map to automatic cleanup and retention
+- `AudioRecording` and `RedundantArchiving` map to the corresponding recording options
+- `PreEventRecordingTime` and `PostEventRecordingTime` map to the pre-event and post-event durations
+- `DefaultManualRecordingTime` maps to the default manual recording length
+- `EncryptionType` maps to the recording encryption mode
 
 For the configured recording modes, read the full `RecordingConfiguration` object:
 
@@ -544,8 +544,8 @@ GET /entity?q=entity={camera-guid},RecordingConfiguration.Recording.MetadataReco
 
 Those nested values let you answer two additional Recording-tab questions:
 
-* `MetadataRecording` tells you whether metadata recording is enabled
-* `ScheduledArchivingModes` gives the configured archiving mode and schedule entries in the nested recording object
+- `MetadataRecording` tells you whether metadata recording is enabled
+- `ScheduledArchivingModes` gives the configured archiving mode and schedule entries in the nested recording object
 
 ### Camera video settings
 
@@ -559,9 +559,9 @@ GET /entity?q=entity={camera-guid},Streams,StreamUsages,IsBoostQualityOnManualRe
 
 Use the camera to answer these questions:
 
-* which stream GUIDs exist on the camera
-* which stream is used for `Live`, `Archiving`, `Remote`, `LowQuality`, and `HighQuality`
-* whether boost quality is enabled for manual recording or event recording
+- which stream GUIDs exist on the camera
+- which stream is used for `Live`, `Archiving`, `Remote`, `LowQuality`, and `HighQuality`
+- whether boost quality is enabled for manual recording or event recording
 
 Use the `VideoStream` entity to read or change the actual stream configuration, including bitrate, frame rate, resolution, multicast settings, and the boost-quality profiles.
 
@@ -573,9 +573,9 @@ GET /entity?q=entity={video-stream-guid},PreferredConnectionType,SupportedConnec
 
 These values map to the lower part of the Video tab:
 
-* `PreferredConnectionType` and `SupportedConnectionTypes` map to the connection-type controls
-* `MulticastAddress` and `MulticastAddressIPv6` map to the multicast network settings
-* `BoostQualityOnManualRecording` and `BoostQualityOnEventRecording` contain the full boosted compression profile used when those options are enabled
+- `PreferredConnectionType` and `SupportedConnectionTypes` map to the connection-type controls
+- `MulticastAddress` and `MulticastAddressIPv6` map to the multicast network settings
+- `BoostQualityOnManualRecording` and `BoostQualityOnEventRecording` contain the full boosted compression profile used when those options are enabled
 
 `MulticastAddress` and `MulticastAddressIPv6` serialize as endpoint objects with nested address information and a `Port`, not as plain strings.
 
@@ -591,10 +591,10 @@ GET /entity?q=entity={camera-guid},MotionDetectionCapabilities,MotionDetectionCo
 
 `MotionDetectionConfigurations` returns the configured motion-detection entries on the camera. Each configuration can include:
 
-* the detection type
-* the schedule GUID
-* sensitivity
-* one or more zones
+- the detection type
+- the schedule GUID
+- sensitivity
+- one or more zones
 
 Use this read to understand whether the camera already has motion detection configured and whether the configuration is schedule-based.
 
@@ -608,11 +608,11 @@ GET /entity?q=entity={camera-guid},ScheduledVideoAttributes,VideoSignalRate
 
 `ScheduledVideoAttributes` contains the schedule-specific color settings currently exposed by the Web SDK:
 
-* `Brightness`
-* `Contrast`
-* `Hue`
-* `Saturation`
-* `Schedule`
+- `Brightness`
+- `Contrast`
+- `Hue`
+- `Saturation`
+- `Schedule`
 
 `VideoSignalRate` maps to the analog-format choice shown in Config Tool.
 
@@ -628,12 +628,12 @@ GET /entity?q=entity={camera-guid},IsPtz,PtzProtocol,PtzAddress,PtzIdleDelay,Ptz
 
 These values map to the Hardware tab:
 
-* `IsPtz` tells you whether PTZ is enabled
-* `PtzProtocol` and `PtzAddress` map to the PTZ protocol and address
-* `PtzIdleDelay` and `PtzLockDelay` expose PTZ timing values
-* `LockState` shows the current PTZ lock state
-* `VideoEncoderDevice` identifies the hosted encoder child device
-* `HierarchicalChildren` lists child entities such as the associated speaker and microphone devices
+- `IsPtz` tells you whether PTZ is enabled
+- `PtzProtocol` and `PtzAddress` map to the PTZ protocol and address
+- `PtzIdleDelay` and `PtzLockDelay` expose PTZ timing values
+- `LockState` shows the current PTZ lock state
+- `VideoEncoderDevice` identifies the hosted encoder child device
+- `HierarchicalChildren` lists child entities such as the associated speaker and microphone devices
 
 Read a child audio device directly when you need its device-level settings:
 
@@ -643,17 +643,17 @@ GET /entity/{child-device-guid}
 
 `HierarchicalChildren` can contain:
 
-* an `AudioEncoder` child for the microphone
-* an `AudioDecoder` child for the speaker
+- an `AudioEncoder` child for the microphone
+- an `AudioDecoder` child for the speaker
 
 The microphone child device exposed values such as:
 
-* `SupportedAudioDataFormats`
-* `Bitrate`
-* `Channel`
-* `DataFormat`
-* `SampleBits`
-* `SamplingRate`
+- `SupportedAudioDataFormats`
+- `Bitrate`
+- `Channel`
+- `DataFormat`
+- `SampleBits`
+- `SamplingRate`
 
 The speaker child device exposed `Volume`, which is documented in the `Video units and peripherals` section.
 
@@ -681,11 +681,11 @@ POST /entity?q=entity={camera-guid},PtzIdleCommand=None,PtzIdleActionNumber=0,Pt
 
 `PtzIdleCommand` is the action the camera performs after it has been idle long enough. The useful command families are:
 
-* `None`
-* `Preset`
-* `Pattern`
-* `PresetTour`
-* `GoHome`
+- `None`
+- `Preset`
+- `Pattern`
+- `PresetTour`
+- `GoHome`
 
 `PtzIdleActionNumber` is the preset, pattern, or tour number when the selected idle command needs one. Use `0` when the idle command is `None` or another command that does not use a numbered target. Valid values are `0` through `9999`.
 
@@ -699,8 +699,8 @@ Bookmarks mark a point in time on a camera timeline and attach a short descripti
 
 The Web SDK supports bookmark operations in two ways:
 
-* as camera methods on `/entity`
-* as live commands on `/action`
+- as camera methods on `/entity`
+- as live commands on `/action`
 
 Use UTC timestamps in bookmark requests.
 
@@ -858,12 +858,12 @@ GET /entity?q=entity={camera-guid},RecordingState
 
 The main `RecordingState` values are:
 
-* `Off`
-* `On`
-* `OnLocked`
-* `OffLocked`
-* `OnAboutToStop`
-* `Problem`
+- `Off`
+- `On`
+- `OnLocked`
+- `OffLocked`
+- `OnAboutToStop`
+- `Problem`
 
 Read the recording state for one specific role:
 
@@ -925,9 +925,9 @@ The public `PtzCommandType` enum also contains advanced and vendor-specific comm
 
 These three concepts are different:
 
-* a **preset** is one saved PTZ position
-* a **pattern** is a recorded PTZ movement path
-* a **preset tour** moves through a tour defined on the camera
+- a **preset** is one saved PTZ position
+- a **pattern** is a recorded PTZ movement path
+- a **preset tour** moves through a tour defined on the camera
 
 Read the names:
 
@@ -999,8 +999,8 @@ The PTZ examples require a PTZ-capable camera. Preset, pattern, and tour command
 
 A camera sequence is not the same thing as a PTZ pattern.
 
-* a **PTZ pattern** is movement recorded on one PTZ camera
-* a **camera sequence** is an entity that rotates through multiple cameras
+- a **PTZ pattern** is movement recorded on one PTZ camera
+- a **camera sequence** is an entity that rotates through multiple cameras
 
 Camera sequences are exposed as entity type `Sequence`.
 
@@ -1018,10 +1018,10 @@ GET /entity/{sequence-guid}
 
 The sequence contains `CameraSequenceItem` values with:
 
-* the camera GUID
-* the dwell time
-* an optional PTZ preset or pattern command
-* an optional auxiliary command
+- the camera GUID
+- the dwell time
+- an optional PTZ preset or pattern command
+- an optional auxiliary command
 
 Do not confuse the `Sequence` entity type with the `VideoSequence` report. A camera sequence is a display/layout concept. The `VideoSequence` report is a video-history report.
 
@@ -1069,11 +1069,11 @@ GET /report/Thumbnail?q=AddTimestamp({camera-guid-1},{timestamp-utc-1},{width-1}
 
 The thumbnail report returns rows that include:
 
-* `Camera` - The camera GUID
-* `Timestamp` - The UTC timestamp of the thumbnail frame
-* `Thumbnail` - Base64-encoded JPEG image data. Decode the Base64 string to get the raw JPEG bytes.
-* `Context` - The context GUID
-* `LatestFrame` - The UTC timestamp of the most recent available frame
+- `Camera` - The camera GUID
+- `Timestamp` - The UTC timestamp of the thumbnail frame
+- `Thumbnail` - Base64-encoded JPEG image data. Decode the Base64 string to get the raw JPEG bytes.
+- `Context` - The context GUID
+- `LatestFrame` - The UTC timestamp of the most recent available frame
 
 If the requested range does not contain a usable frame, the report returns metadata with an empty `Thumbnail` value.
 
@@ -1081,9 +1081,9 @@ If the requested range does not contain a usable frame, the report returns metad
 
 Privacy protection is different from both video protection and blocking.
 
-* **privacy protection** masks or blurs portions of the video
-* **video protection** prevents archived video from being deleted
-* **blocking** restricts who can view the video
+- **privacy protection** masks or blurs portions of the video
+- **video protection** prevents archived video from being deleted
+- **blocking** restricts who can view the video
 
 Read the current state:
 
@@ -1171,14 +1171,14 @@ GET /report/VideoFile?q=Cameras@{camera-guid},VideoProtectionStates@Protected
 
 Blocking video is different from video protection.
 
-* **video protection** prevents archived video from being deleted
-* **blocking** restricts who can view the video
+- **video protection** prevents archived video from being deleted
+- **blocking** restricts who can view the video
 
 The camera methods are:
 
-* `Block({start-utc},{end-utc},{blocking-level})`
-* `Block({start-utc},{duration},{blocking-level})`
-* `Unblock({start-utc},{end-utc})`
+- `Block({start-utc},{end-utc},{blocking-level})`
+- `Block({start-utc},{duration},{blocking-level})`
+- `Unblock({start-utc},{end-utc})`
 
 Examples:
 
@@ -1389,7 +1389,7 @@ POST /entity?q=entity={camera-guid},Unblock({start-utc},{end-utc})
 
 ## See also
 
-* [Actions](web-sdk-actions)
-* [Reports](web-sdk-reports)
-* [Referencing entities](web-sdk-referencing-entities)
-* [Reference](web-sdk-reference)
+- [Actions](web-sdk-actions)
+- [Reports](web-sdk-reports)
+- [Referencing entities](web-sdk-referencing-entities)
+- [Reference](web-sdk-reference)

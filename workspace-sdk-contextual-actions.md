@@ -140,9 +140,9 @@ service.Register(new MyActionGroup());
 ```
 
 You can also use predefined groups from the `ContextualActionGroups` static class:
-* `ContextualActionGroups.Copy`
-* `ContextualActionGroups.Maintenance`
-* `ContextualActionGroups.Relation`
+- `ContextualActionGroups.Copy`
+- `ContextualActionGroups.Maintenance`
+- `ContextualActionGroups.Relation`
 
 Set your action's `Group` property to the group's ID:
 

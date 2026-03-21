@@ -6,9 +6,9 @@ Shared components are only available in Security Desk. The collections exist in 
 
 Use shared components when your custom page needs to include one of Security Desk's core UI areas. Examples include:
 
-* Building a custom monitoring page that displays tiles alongside a custom side panel
-* Creating a page that embeds the dashboard widget area within a custom layout
-* Adding the properties panel to a custom page so operators see contextual metadata for the selected tile content
+- Building a custom monitoring page that displays tiles alongside a custom side panel
+- Creating a page that embeds the dashboard widget area within a custom layout
+- Adding the properties panel to a custom page so operators see contextual metadata for the selected tile content
 
 ## How shared components work
 

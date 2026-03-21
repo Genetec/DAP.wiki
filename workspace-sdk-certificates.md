@@ -14,10 +14,10 @@ When a user opens a Workspace component that requires a certificate (such as a c
 The Security Center license defines a **maximum number of concurrent instances** allowed for each certificate. This limit applies across all users and all client applications system-wide.
 
 **Example:** If your certificate allows 10 concurrent instances:
-* User A opens your dashboard widget in Security Desk → 1 instance consumed (9 remaining)
-* User B opens the same dashboard widget in Security Desk → 2 instances consumed (8 remaining)
-* User A opens a second monitor with the same widget → 3 instances consumed (7 remaining)
-* When User A closes the widget, the instance is released and becomes available again
+- User A opens your dashboard widget in Security Desk → 1 instance consumed (9 remaining)
+- User B opens the same dashboard widget in Security Desk → 2 instances consumed (8 remaining)
+- User A opens a second monitor with the same widget → 3 instances consumed (7 remaining)
+- When User A closes the widget, the instance is released and becomes available again
 
 When the instance limit is reached, any additional attempt to open the component will fail. The component will not load, and the user will see an error indicating the instance count has been exceeded.
 
@@ -72,11 +72,11 @@ YourWorkspaceModule.dll
 
 When a workspace component has a missing or invalid certificate, the behavior differs from Platform SDK and Plugin SDK:
 
-* **Component is silently excluded** - The workspace does not crash or throw an exception. Components with certificate issues are simply not loaded.
-* **Custom pages** - When a user attempts to open a custom page with a missing or invalid certificate, a warning dialog appears indicating the page cannot be loaded.
-* **Other components** - Tile builders, dashboard widgets, and other components with certificate issues do not appear in the workspace at all. There is no visible indication to end users.
-* **Diagnostic logging** - Certificate validation failures are logged to the application diagnostics, which can help during development and troubleshooting.
-* **Graceful degradation** - The rest of the workspace continues to function normally. Only the affected components are unavailable.
+- **Component is silently excluded** - The workspace does not crash or throw an exception. Components with certificate issues are simply not loaded.
+- **Custom pages** - When a user attempts to open a custom page with a missing or invalid certificate, a warning dialog appears indicating the page cannot be loaded.
+- **Other components** - Tile builders, dashboard widgets, and other components with certificate issues do not appear in the workspace at all. There is no visible indication to end users.
+- **Diagnostic logging** - Certificate validation failures are logged to the application diagnostics, which can help during development and troubleshooting.
+- **Graceful degradation** - The rest of the workspace continues to function normally. Only the affected components are unavailable.
 
 This behavior allows partial functionality when some components have valid certificates and others do not.
 
@@ -84,9 +84,9 @@ This behavior allows partial functionality when some components have valid certi
 
 Workspace SDK certificate usage is **not visible** in the Security Center user interface.
 
-* The **System Status > Applications** task only shows the hosting client application (Security Desk or Config Tool), not individual Workspace components
-* There is no built-in UI to display which Workspace components are currently consuming certificate instances or how many instances remain available
-* To determine certificate usage, you must track how many users have the component open across the system
+- The **System Status > Applications** task only shows the hosting client application (Security Desk or Config Tool), not individual Workspace components
+- There is no built-in UI to display which Workspace components are currently consuming certificate instances or how many instances remain available
+- To determine certificate usage, you must track how many users have the component open across the system
 
 ## Certificate requirements by component type
 
@@ -139,5 +139,5 @@ Most Workspace SDK component types require certificates. Only specific types are
 
 ## See also
 
-* [SDK Certificates](platform-sdk-certificates)
-* [Plugin SDK Certificates](plugin-sdk-certificates)
+- [SDK Certificates](platform-sdk-certificates)
+- [Plugin SDK Certificates](plugin-sdk-certificates)

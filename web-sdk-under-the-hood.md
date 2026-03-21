@@ -1,4 +1,4 @@
-﻿# Understanding Web SDK internals
+# Understanding Web SDK internals
 
 For developers who want to understand how `q=` queries are interpreted, which SDK surfaces they can reach, and where the query syntax has limits.
 
@@ -21,16 +21,16 @@ flowchart TB
 
 If you know the SDK surface for the target object, you can often predict what a `q=` request can do:
 
-* SDK property -> property read or write
-* SDK method -> method call
-* SDK collection -> add, remove, clear, or index access
-* SDK nested object -> dot notation access
+- SDK property -> property read or write
+- SDK method -> method call
+- SDK collection -> add, remove, clear, or index access
+- SDK nested object -> dot notation access
 
 The main limits are:
 
-* Each `q=` route targets a specific object type or workflow.
-* Not every parameter type can be created from a query string.
-* Permissions and SDK validation still apply after the query is parsed.
+- Each `q=` route targets a specific object type or workflow.
+- Not every parameter type can be created from a query string.
+- Permissions and SDK validation still apply after the query is parsed.
 
 ---
 
@@ -77,11 +77,11 @@ At a high level, each `q=` route:
 
 The route-specific differences matter:
 
-* `/entity` requires the query to select an entity before other filters are applied.
-* `/alarm` calls `AlarmManager` and reshapes some results.
-* `/action` calls `ActionManager` and returns a list of method results.
-* `/report` creates a report query first, then runs it.
-* `/incident` supports the `NewIncident` keyword and `GetIncident(...)` in addition to member access on the current incident.
+- `/entity` requires the query to select an entity before other filters are applied.
+- `/alarm` calls `AlarmManager` and reshapes some results.
+- `/action` calls `ActionManager` and returns a list of method results.
+- `/report` creates a report query first, then runs it.
+- `/incident` supports the `NewIncident` keyword and `GetIncident(...)` in addition to member access on the current incident.
 
 ### Examples
 
@@ -215,17 +215,17 @@ GET /entity?q=entity={guid},Name
 
 Other points to keep in mind:
 
-* Custom fields are matched by exact name and entity type.
-* SDK properties are checked only if no custom field matches.
-* The supported custom-field value types are `Text`, `Numeric`, `Boolean`, `DateTime`, `Decimal`, `Image`, `Entity`, and `Date`.
+- Custom fields are matched by exact name and entity type.
+- SDK properties are checked only if no custom field matches.
+- The supported custom-field value types are `Text`, `Numeric`, `Boolean`, `DateTime`, `Decimal`, `Image`, `Entity`, and `Date`.
 
 Inside `q=`, the property token is limited by the query grammar to letters, digits, underscores, and dots.
 
 In practice, avoid dots in custom-field names used through `q=`. Inside `q=`, the first dot starts nested-property navigation, so a dotted custom-field name is interpreted differently.
 
-* Valid: `BuildingCode`, `Employee_ID`
-* Avoid in `q=`: `Group.SubField`
-* Invalid: `Building Code`, `Cost-Center`, `Field@Name`
+- Valid: `BuildingCode`, `Employee_ID`
+- Avoid in `q=`: `Group.SubField`
+- Invalid: `Building Code`, `Cost-Center`, `Field@Name`
 
 > [!NOTE]
 > The dedicated `/customField/...` routes are more permissive because the name is supplied as a route segment, not as a `q=` token.
@@ -250,10 +250,10 @@ Method names are matched case-insensitively, and only public methods exposed on 
 
 An entity method can be called when:
 
-* The method name resolves on the current target object.
-* The supplied values can be converted to the required parameter types.
-* The caller has permission to perform the operation.
-* The SDK accepts the operation at runtime.
+- The method name resolves on the current target object.
+- The supplied values can be converted to the required parameter types.
+- The caller has permission to perform the operation.
+- The SDK accepts the operation at runtime.
 
 Examples:
 
@@ -269,10 +269,10 @@ POST /entity?q=entity={door-guid},DoorSideIn.AddCamera({camera-guid})
 
 When multiple overloads exist, choose a call shape that makes the intended overload unambiguous:
 
-* Method names are matched case-insensitively.
-* Arguments are bound positionally.
-* The supplied values must convert cleanly to the expected parameter types.
-* Optional trailing parameters with default values can be omitted.
+- Method names are matched case-insensitively.
+- Arguments are bound positionally.
+- The supplied values must convert cleanly to the expected parameter types.
+- Optional trailing parameters with default values can be omitted.
 
 If more than one overload could fit, simplify the call or test it directly against a live system.
 
@@ -393,11 +393,11 @@ POST /entity?q=entity={door-guid},UnlockSchedules*
 
 These operators are not universal. Each one depends on a specific collection capability:
 
-* `@item` requires an `Add(...)` method.
-* `-item` requires a `Remove(...)` method.
-* `-[0]` requires a `RemoveAt(int)` method.
-* `*` requires a `Clear()` method.
-* `[0]` requires an integer indexer.
+- `@item` requires an `Add(...)` method.
+- `-item` requires a `Remove(...)` method.
+- `-[0]` requires a `RemoveAt(int)` method.
+- `*` requires a `Clear()` method.
+- `[0]` requires an integer indexer.
 
 The supported operations depend on the declared collection shape:
 
@@ -424,9 +424,9 @@ GET /entity?q=entity={map-guid},MapObjects[0]
 
 The return type depends on the collection type:
 
-* `EntityCollection`-derived collections store `Guid` values. `CredentialCollection` and `UnlockScheduleCollection` both derive from `EntityCollection`, so `Credentials[0]` or `UnlockSchedules[0]` returns a `Guid`.
-* Object collections return the indexed object itself. For example, `Map.MapObjects` is a `ReadOnlyCollection<MapObject>`, so `MapObjects[0]` returns a map object.
-* Plain `ICollection<T>`, `IReadOnlyCollection<T>`, and `IEnumerable<T>` should not be treated as numerically indexable just because they contain multiple items.
+- `EntityCollection`-derived collections store `Guid` values. `CredentialCollection` and `UnlockScheduleCollection` both derive from `EntityCollection`, so `Credentials[0]` or `UnlockSchedules[0]` returns a `Guid`.
+- Object collections return the indexed object itself. For example, `Map.MapObjects` is a `ReadOnlyCollection<MapObject>`, so `MapObjects[0]` returns a map object.
+- Plain `ICollection<T>`, `IReadOnlyCollection<T>`, and `IEnumerable<T>` should not be treated as numerically indexable just because they contain multiple items.
 
 If the indexed item is an object, you can keep navigating:
 
@@ -440,10 +440,10 @@ For collection properties, the presence of a setter is not the main rule.
 
 What matters first is the collection object returned by the getter:
 
-* A get-only property can still support collection updates when it returns a mutable collection instance. That is why `UnlockSchedules`, `Credentials`, and `Groups` work with collection operators even though those properties do not have setters.
-* A get-only property remains read-only when the returned type is read-only. `MapObjects`, `Parents`, and `Children` stay read-only for that reason.
-* A settable property does not become indexable or fully mutable just because it has a setter. The collection shape still decides which operators are valid.
-* When a settable collection property returns a copy from its getter, collection operators (`@`, `-`, `*`) mutate the copy and the changes are lost. Use the `=` operator with list literal syntax to replace the entire collection through the setter:
+- A get-only property can still support collection updates when it returns a mutable collection instance. That is why `UnlockSchedules`, `Credentials`, and `Groups` work with collection operators even though those properties do not have setters.
+- A get-only property remains read-only when the returned type is read-only. `MapObjects`, `Parents`, and `Children` stay read-only for that reason.
+- A settable property does not become indexable or fully mutable just because it has a setter. The collection shape still decides which operators are valid.
+- When a settable collection property returns a copy from its getter, collection operators (`@`, `-`, `*`) mutate the copy and the changes are lost. Use the `=` operator with list literal syntax to replace the entire collection through the setter:
 
 ```http
 POST /entity?q=entity={alarm-guid},AttachedEntities={guid1,guid2,guid3}
@@ -457,8 +457,8 @@ Some entities expose a read-only collection property and separate methods for mo
 
 `Map.MapObjects` is the clearest example:
 
-* `MapObjects[0]` and `MapObjects[0].Latitude` are valid reads.
-* To add or remove map objects, use the owning `Map` methods such as `Add(...)`, `Update(...)`, and `Remove(...)`, not collection operators on `MapObjects`.
+- `MapObjects[0]` and `MapObjects[0].Latitude` are valid reads.
+- To add or remove map objects, use the owning `Map` methods such as `Add(...)`, `Update(...)`, and `Remove(...)`, not collection operators on `MapObjects`.
 
 When a collection property is read-only, always check whether the entity exposes dedicated methods for the same concept.
 
@@ -546,10 +546,10 @@ The most important rule is to escape only the characters that would otherwise ch
 
 Use these rules:
 
-* Escape a comma with `\,` when it is part of one literal value and would otherwise split top-level filters or method arguments.
-* In a simple property assignment after `=`, characters such as `@` and parentheses usually do not need backslash escaping.
-* Do not over-escape commas that are already inside balanced parentheses or braces. Those commas are already treated as part of nested content.
-* URL-encode transport-sensitive characters such as spaces, `+`, braces, and non-ASCII text when you build raw URLs manually.
+- Escape a comma with `\,` when it is part of one literal value and would otherwise split top-level filters or method arguments.
+- In a simple property assignment after `=`, characters such as `@` and parentheses usually do not need backslash escaping.
+- Do not over-escape commas that are already inside balanced parentheses or braces. Those commas are already treated as part of nested content.
+- URL-encode transport-sensitive characters such as spaces, `+`, braces, and non-ASCII text when you build raw URLs manually.
 
 > [!WARNING]
 > A leading `-` in a non-string property value is a known limitation. In some `q=` request shapes, the Web SDK does not treat it as a negative sign.
@@ -656,8 +656,8 @@ The Web SDK reads the `Accept` media types in order and uses the last recognized
 
 That means two things:
 
-* `Accept: text/json` is the clearest choice for new clients because it selects the modern JSON format directly.
-* If you send multiple recognized media types, a later recognized value in that enumeration can override an earlier one.
+- `Accept: text/json` is the clearest choice for new clients because it selects the modern JSON format directly.
+- If you send multiple recognized media types, a later recognized value in that enumeration can override an earlier one.
 
 ### Modern response envelope
 
@@ -676,9 +676,9 @@ Modern JSON and modern XML use the same response envelope. The JSON form looks l
 
 `Rsp` can contain these members:
 
-* `Status`
-* `Result`
-* `ObsoletedMembers`
+- `Status`
+- `Result`
+- `ObsoletedMembers`
 
 `Result` and `ObsoletedMembers` are omitted when they are `null`.
 
@@ -713,8 +713,8 @@ Modern XML is produced from the same `Rsp` payload and is wrapped in a `WebSdk` 
 
 The legacy serializers do not use the same wrapper shape as the modern ones.
 
-* Legacy JSON uses lowercase names such as `rsp`, `status`, and `result`.
-* Legacy XML uses an `rsp` root element with the status stored as an attribute, for example `<rsp status="Ok">...</rsp>`.
+- Legacy JSON uses lowercase names such as `rsp`, `status`, and `result`.
+- Legacy XML uses an `rsp` root element with the status stored as an attribute, for example `<rsp status="Ok">...</rsp>`.
 
 Use the legacy formats only when you need compatibility with an older client that already depends on that shape.
 
@@ -724,10 +724,10 @@ For the routes covered in this article, handled failures usually return HTTP `20
 
 `Rsp.Status` can be:
 
-* `Ok`
-* `Partial`
-* `Fail`
-* `TooManyResults`
+- `Ok`
+- `Partial`
+- `Fail`
+- `TooManyResults`
 
 `Partial` and `TooManyResults` are produced by report queries.
 
@@ -808,12 +808,12 @@ Once you know the entity type, confirm the public member names in the SDK class 
 
 Look there for:
 
-* The entity class name that matches `EntityType`
-* Public property names
-* Public method names
-* Parameter order and parameter types
-* Enum values
-* Nested object types
+- The entity class name that matches `EntityType`
+- Public property names
+- Public method names
+- Parameter order and parameter types
+- Enum values
+- Nested object types
 
 For reports, `ReturnFields` is narrower than full `q=` parsing. Each requested field must be either a direct entity property name or a custom field name. Dot notation is not supported there.
 
@@ -821,9 +821,9 @@ For reports, `ReturnFields` is narrower than full `q=` parsing. Each requested f
 
 Some patterns come up often when you move between the SDK and `q=`:
 
-* Collection members derived from `EntityCollection` usually expose GUID values when you index them or enumerate them through `q=`.
-* Nested component objects such as `DoorForced`, `DoorHeld`, and entity-specific `Status` objects can be traversed with dot notation.
-* Manager routes such as `/alarm` and `/action` use public manager method names, not entity method names.
+- Collection members derived from `EntityCollection` usually expose GUID values when you index them or enumerate them through `q=`.
+- Nested component objects such as `DoorForced`, `DoorHeld`, and entity-specific `Status` objects can be traversed with dot notation.
+- Manager routes such as `/alarm` and `/action` use public manager method names, not entity method names.
 
 ### Safe exploration
 
@@ -916,7 +916,7 @@ Both produce the same result. The first form is shorter because all calls target
 
 ## See also
 
-* [Web SDK Getting Started](web-sdk-getting-started)
-* [Web SDK Entity Operations](web-sdk-entity-operations)
-* [Web SDK Reference](web-sdk-reference)
-* [Web SDK Reports](web-sdk-reports)
+- [Web SDK Getting Started](web-sdk-getting-started)
+- [Web SDK Entity Operations](web-sdk-entity-operations)
+- [Web SDK Reference](web-sdk-reference)
+- [Web SDK Reports](web-sdk-reports)

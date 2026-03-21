@@ -4,9 +4,9 @@ A task represents a user-executable action in a client application. Tasks form t
 
 Tasks serve several roles:
 
-* **Home page entries** - Tasks appear as clickable items on the application home page, organized into categories with icons and thumbnails
-* **Page launchers** - The `CreatePageTask<T>` class links a task to a page type, creating and displaying the page when the task executes
-* **Programmatic actions** - Modules execute tasks by ID through `ITaskService`, without requiring user interaction
+- **Home page entries** - Tasks appear as clickable items on the application home page, organized into categories with icons and thumbnails
+- **Page launchers** - The `CreatePageTask<T>` class links a task to a page type, creating and displaying the page when the task executes
+- **Programmatic actions** - Modules execute tasks by ID through `ITaskService`, without requiring user interaction
 
 Tasks do not require an SDK certificate. For the full list of component types that require certificates, see [About Workspace SDK certificates](workspace-sdk-certificates).
 

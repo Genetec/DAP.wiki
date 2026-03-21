@@ -69,9 +69,9 @@ public override List<ReportField> Fields => new List<ReportField>
 
 When `IsSource` is `true`, the framework copies the field's value into internal columns that drive tile content. The behavior depends on the field type:
 
-* `Entity` fields populate the source entity GUID. When the operator clicks a result row, the tile displays this entity.
-* `DateTime` fields populate the event timestamp used for playback positioning.
-* `Event` fields populate the event type for the tile overlay.
+- `Entity` fields populate the source entity GUID. When the operator clicks a result row, the tile displays this entity.
+- `DateTime` fields populate the event timestamp used for playback positioning.
+- `Event` fields populate the event type for the tile overlay.
 
 Mark one field per type as `IsSource`. If multiple fields of the same type are marked, the last one takes effect.
 

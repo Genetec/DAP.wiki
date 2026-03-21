@@ -4,9 +4,9 @@ Badge printers integrate custom badge printing hardware with Security Center's c
 
 Use badge printers when you need to support specialized badge printing hardware or add credential encoding capabilities. Examples include:
 
-* Sending badge designs to a dedicated ID card printer with encoding support
-* Encoding access credentials onto smart cards as part of the badge printing workflow
-* Enrolling new credentials by reading data from blank cards during printing
+- Sending badge designs to a dedicated ID card printer with encoding support
+- Encoding access credentials onto smart cards as part of the badge printing workflow
+- Enrolling new credentials by reading data from blank cards during printing
 
 ## How badge printers work
 
@@ -14,8 +14,8 @@ Use badge printers when you need to support specialized badge printing hardware 
 2. The system discovers available printers and sorts them by `Priority`
 3. The operator selects a printer from the available options in the badge management interface
 4. When the operator prints a badge, the system checks `SupportsEncoding`:
-   * If `false`, the system calls `Print()` with the credential, badge, and cardholder identifiers
-   * If `true`, the system calls `PrintAndEncode()` with the badge document and credential format data
+   - If `false`, the system calls `Print()` with the credential, badge, and cardholder identifiers
+   - If `true`, the system calls `PrintAndEncode()` with the badge document and credential format data
 5. For enrollment workflows, the system calls `PrintAndEnroll()` and uses the returned `BadgePrinterEnrollResult` to create the credential
 6. The operator's printer selection is persisted across sessions
 

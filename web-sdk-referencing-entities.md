@@ -1,4 +1,4 @@
-﻿# Referencing entities
+# Referencing entities
 
 Entities in Security Center are the foundational components that represent physical devices, users, credentials, or abstract concepts like alarms and schedules. The Web SDK provides two primary methods to reference an entity: by its **Entity GUID** or its **Logical ID**.
 
@@ -282,8 +282,8 @@ Use a specialized query when you need filters that only make sense for a specifi
 
 Two practical rules are worth remembering:
 
-* The configuration queries use `Page` and `PageSize`.
-* `/report/Visitor` uses `MaximumResultCount` instead of `Page` and `PageSize`.
+- The configuration queries use `Page` and `PageSize`.
+- `/report/Visitor` uses `MaximumResultCount` instead of `Page` and `PageSize`.
 
 ## How to search for entities
 
