@@ -156,48 +156,6 @@ Temporarily unlocks (`true`) or locks (`false`) a floor for a duration that star
 
 **Monitoring action results:** To monitor door state changes and access events in real-time after executing door actions, see the [Events and Alarms Guide](web-sdk-events-and-alarms) for event subscription details.
 
-### Emergency door operations
-
-**Emergency grant REX:**
-```http
-POST /action?q=EmergencyDoorGrantRex({door-guid},{unit-guid})
-```
-Grants emergency REX (Request to Exit) for the specified door on the unit.
-
-**Parameters:**
-- `doorId` (Guid): The emergency door entity GUID
-- `unitId` (Guid): The access control unit GUID controlling the emergency door
-
-**Emergency unlock postpone:**
-```http
-POST /action?q=EmergencyDoorUnlockPostpone({door-guid},{unit-guid})
-```
-Postpones emergency unlock for the specified door.
-
-**Parameters:**
-- `doorId` (Guid): The emergency door entity GUID
-- `unitId` (Guid): The access control unit GUID controlling the emergency door
-
-**Emergency door reset:**
-```http
-POST /action?q=EmergencyDoorReset({door-guid},{unit-guid})
-```
-Resets the emergency state for the specified door.
-
-**Parameters:**
-- `doorId` (Guid): The emergency door entity GUID
-- `unitId` (Guid): The access control unit GUID controlling the emergency door
-
-**Emergency keep alive:**
-```http
-POST /action?q=EmergencyDoorKeepAlive({door-guid},{unit-guid})
-```
-Sends a keep-alive signal to maintain the emergency door state.
-
-**Parameters:**
-- `doorId` (Guid): The emergency door entity GUID
-- `unitId` (Guid): The access control unit GUID controlling the emergency door
-
 ### Area and people count management
 
 **Reset people count:**
@@ -279,10 +237,10 @@ Starts manual recording on the camera for the specified duration (TimeSpan forma
 **Parameters:**
 - `camera` (Guid): The camera entity GUID to start recording on
 - `recordingLength` (TimeSpan): The desired recording duration (format: hours:minutes:seconds, e.g., 00:10:00 for 10 minutes)
-- `locked` (bool): `true` to lock the recording (prevents automatic deletion, sets recording state to LockedOn), `false` for normal recording (sets recording state to On)
+- `locked` (bool): `true` to lock the recording (prevents automatic deletion and uses the `OnLocked` recording state), `false` for normal recording (uses the `On` state)
 
 > [!NOTE]
-> If the camera's recording mode is configured as Off in the archiver role, the recording request is silently ignored. When `locked` is `true`, the recording cannot be stopped by a Security Desk user until the requested duration has elapsed. If multiple recording requests overlap, the archiver continues recording until all requested durations have expired.
+> If the camera's recording mode is configured as Off in the archiver role, the recording request is silently ignored. The Web SDK can still return `Rsp.Status: "Ok"` for this no-op case, so verify the camera's `RecordingState` if you need to confirm that recording actually started. When `locked` is `true`, the recording cannot be stopped by a Security Desk user until the requested duration has elapsed. If multiple recording requests overlap, the archiver continues recording until all requested durations have expired.
 
 **Start recording on a specific archiver:**
 ```http
@@ -345,6 +303,9 @@ POST /action?q=DeleteCameraBookmark({camera-guid},2025-01-15T10:30:00Z)
 ```
 Removes the bookmark at the specified timestamp.
 
+> [!WARNING]
+> Bookmark timestamps are not unique. The same camera can have multiple bookmarks at the exact same timestamp, and `DeleteCameraBookmark(...)` removes all bookmarks that match that timestamp.
+
 **Parameters:**
 - `cameraGuid` (Guid): The camera entity GUID
 - `bookmarkTimestamp` (DateTime): The timestamp of the bookmark to delete (MUST be UTC, DateTime.Kind must be DateTimeKind.Utc)
@@ -355,6 +316,13 @@ Removes the bookmark at the specified timestamp.
 ```http
 POST /action?q=SendPtzCommand({camera-guid},StartPanTilt,-50,0)
 ```
+
+> [!NOTE]
+> `SendPtzCommand(...)` is a limited PTZ control method. It lets you send basic PTZ commands such as pan, tilt, zoom, preset, pattern, and tour actions, but it does not let you choose the client network used for PTZ routing.
+>
+> Because of that, it can be insufficient in multi-network environments, including many federated-camera scenarios, where PTZ control depends on the selected network path.
+>
+> This method also does not provide coordinate-based PTZ control, click-to-center or drag-to-zoom behavior, PTZ position updates, movement start/stop notifications, or detailed PTZ transport errors.
 
 **Common PTZ commands:**
 
@@ -434,7 +402,7 @@ Protects video footage from automatic deletion. Parameters: camera GUID(s), star
 - `duration` (TimeSpan): The duration for which the video should be protected (format: days.hours:minutes:seconds, e.g., 365.00:00:00 for 1 year). Minimum duration is 1 day. Use TimeSpan.MaxValue to protect indefinitely
 
 > [!NOTE]
-> `startTime` must be before or equal to `endTime`, and `endTime` cannot be in the future. DateTime values must include timezone information (for example, the `Z` suffix for UTC). A DateTime without timezone information is rejected.
+> `startTime` must be strictly earlier than `endTime`, and `endTime` cannot be in the future. DateTime values must include timezone information (for example, the `Z` suffix for UTC). A DateTime without timezone information is rejected.
 
 **Remove video protection:**
 ```http
@@ -512,15 +480,6 @@ Postpones arming for the specified duration (5 minutes in this example).
 - `intrusionArea` (Guid): The intrusion area entity GUID
 - `postponeDelay` (TimeSpan): The delay duration to postpone arming (format: hours:minutes:seconds, e.g., 00:05:00 for 5 minutes)
 
-**Cancel postponed arming:**
-```http
-POST /action?q=CancelPostponeIntrusionAreaArming({area-guid},00:05:00)
-```
-Cancels a previously scheduled postponement that used the same delay value.
-
-**Parameters:**
-- `intrusionArea` (Guid): The intrusion area entity GUID
-- `postponeDelay` (TimeSpan): The postponement duration to cancel (format: hours:minutes:seconds)
 
 ### Alarm management
 
@@ -627,7 +586,7 @@ Displays a message to the Security Desk user for the specified duration in secon
 - `timeout` (int): The timeout in seconds (0 means no timeout, message stays until user closes it)
 
 > [!NOTE]
-> If `timeout` is omitted, the message auto-dismisses after 10 seconds. Pass `0` to keep the message until the user closes it.
+> `timeout` is in seconds. Pass `0` to keep the message until the user closes it.
 
 **Send email:**
 ```http
@@ -701,7 +660,7 @@ Displays multiple entities to multiple users simultaneously.
 ```http
 POST /action?q=GetTile(1,5)
 ```
-Retrieves the content of tile 5 on monitor 1. Returns the tile's XML content.
+Retrieves the content of tile 5 on monitor 1. Returns the tile's XML content, or an empty string if the tile has no content.
 
 **Parameters:**
 - `monitorId` (int): The monitor's logical ID
@@ -1101,37 +1060,22 @@ Deletes a ghost camera. Second parameter: `true` to delete related archives, `fa
 ```http
 POST /action?q=ChangeUnitPassword({unit-guid})
 ```
-Changes the unit password using credentials from the unit configuration.
+Requests Security Center to generate and apply a new password for the specified unit.
 
 **Parameters:**
-- `unitGuid` (Guid): The video unit entity GUID to change password for (uses password configured in the unit settings)
+- `unitGuid` (Guid): The video unit entity GUID to update
 
 **Change unit password batch:**
 ```http
 POST /action?q=ChangeUnitPasswordBatch({{unit1},{unit2},{unit3}})
 ```
-Changes passwords for multiple units simultaneously.
+Requests Security Center to generate and apply new passwords for multiple units.
 
 **Parameters:**
-- `unitsGuids` (IEnumerable<Guid>): List of video unit entity GUIDs to change passwords for (for multiple values, use `{{guid1},{guid2},{guid3}}`)
+- `unitsGuids` (IEnumerable<Guid>): List of video unit entity GUIDs to update (for multiple values, use `{{guid1},{guid2},{guid3}}`)
 
-**Change camera password:**
-```http
-POST /action?q=ChangeCameraPassword({camera-unit-guid})
-```
-Changes the camera unit password using credentials from the unit configuration.
-
-**Parameters:**
-- `unitGuid` (Guid): The camera unit entity GUID to change password for
-
-**Change camera password batch:**
-```http
-POST /action?q=ChangeCameraPasswordBatch({{camera-unit-1},{camera-unit-2}})
-```
-Changes passwords for multiple camera units simultaneously.
-
-**Parameters:**
-- `unitsGuids` (IEnumerable<Guid>): List of camera unit entity GUIDs to change passwords for
+> [!NOTE]
+> For these password-change actions, `Rsp.Status: "Ok"` confirms that the request was accepted. The device-side password update completes asynchronously.
 
 ### Unit move actions
 
