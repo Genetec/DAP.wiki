@@ -23,7 +23,7 @@ Both requests return the new entity's GUID in `Rsp.Result.Guid`.
 ### Reading user properties
 
 ```http
-GET /entity?q=entity={user-guid},Name,FirstName,LastName,Description,EmailAddress,UserStatus,ExpirationMode,ExpirationDate,ExpirationDuration,ExpirationIsInherited,NeedChangePassword,PasswordExpiration,PasswordLastModified,DefaultMeasurementSystem,SecurityLevel,IsSecurityLevelInherited,ArchiveViewingLimitation,IsArchiveViewingLimitationInherited,Domain,ActiveDirectoryDomainName,ExternalUniqueId,ExternalSystemUserStatus,IsAdministrator,IsPartitionAdministrator,IsSystemAdministratorUser,UserGroups,PtzPriorities
+GET /entity?q=entity={user-guid},Name,FirstName,LastName,Description,EmailAddress,UserStatus,ExpirationMode,ExpirationDate,ExpirationDuration,ExpirationIsInherited,NeedChangePassword,PasswordExpiration,PasswordLastModified,DefaultMeasurementSystem,SecurityLevel,IsSecurityLevelInherited,ArchiveViewingLimitation,IsArchiveViewingLimitationInherited,Domain,ActiveDirectoryDomainName,ExternalUniqueId,ExternalSystemUserStatus,IsAdministrator,IsSystemAdministratorUser,UserGroups,PtzPriorities
 ```
 
 | Property | Type | Access | Description |
@@ -39,19 +39,18 @@ GET /entity?q=entity={user-guid},Name,FirstName,LastName,Description,EmailAddres
 | `ExpirationDuration` | int | Read/Write | Days of inactivity before the account expires. Set when `ExpirationMode` is `WhenNotUsed`. |
 | `ExpirationIsInherited` | bool | Read | Whether the expiration settings are inherited from the user group. |
 | `NeedChangePassword` | bool | Read | When `true`, the user is prompted to change their password on next sign-in. |
-| `PasswordExpiration` | int | Read/Write | Number of days before the password expires. `0` means the password does not expire. |
+| `PasswordExpiration` | int | Read/Write | Number of days before the password expires. Supported range: `0` to `999`. `0` means the password does not expire. |
 | `PasswordLastModified` | DateTime | Read | The last time the password was changed. |
 | `DefaultMeasurementSystem` | `MeasurementSystemType` | Read/Write | The measurement system for the user. Values: `Metric`, `Imperial`. |
-| `SecurityLevel` | int | Read/Write | The user's security level (1–254). Controls access to privacy-protected camera video. |
+| `SecurityLevel` | int | Read/Write | The user's security level (1–254), where `1` is the highest clearance and `254` is the lowest. Controls access to privacy-protected camera video. |
 | `IsSecurityLevelInherited` | bool | Read/Write | When `true`, the security level is inherited from the user group. Set to `false` to apply a custom security level. |
 | `ArchiveViewingLimitation` | TimeSpan | Read/Write | How far back the user can view recorded video. Format: `d.hh:mm:ss`. `00:00:00` means no restriction. |
 | `IsArchiveViewingLimitationInherited` | bool | Read/Write | When `true`, the archive viewing limitation is inherited from the user group. Set to `false` to apply a custom limit. |
-| `Domain` | string | Read | The Windows or Active Directory domain associated with the user. Set using `SetDomain()`. |
-| `ActiveDirectoryDomainName` | string | Read | The resolved Active Directory domain name. |
-| `ExternalUniqueId` | string | Read | An external identity system identifier. Set using `SetExternalUniqueId()`. |
+| `Domain` | string | Read | The domain value associated with the user. Set it once with `SetDomain()`. |
+| `ActiveDirectoryDomainName` | string | Read | Returns the same domain value exposed by `Domain`. |
+| `ExternalUniqueId` | string | Read | An external identity system identifier. Set it once with `SetExternalUniqueId()`. |
 | `ExternalSystemUserStatus` | `UserStatus` | Read | The user's status as reported by the external identity system. |
 | `IsAdministrator` | bool | Read | Whether this is the system administrator account. |
-| `IsPartitionAdministrator` | bool | Read | Whether the user is a partition administrator. |
 | `IsSystemAdministratorUser` | bool | Read | Whether this is the built-in system administrator user. |
 | `UserGroups` | Guid[] | Read | The GUIDs of the groups this user belongs to. |
 | `PtzPriorities` | array | Read | PTZ camera priority entries assigned to this user. Each entry contains a camera GUID and a priority number. |
@@ -71,6 +70,9 @@ POST /entity?q=entity={user-guid},UserStatus=Activated
 ```http
 POST /entity?q=entity={user-guid},SetPassword({password})
 ```
+
+> [!NOTE]
+> The password must satisfy the Security Center password complexity policy and must not exceed 32 characters. If the password is too weak or too long, the request fails with `SdkErrorCode: "InvalidValue"`.
 
 To set a password expiration in days:
 
@@ -109,7 +111,7 @@ POST /entity?q=entity={user-guid},DefaultMeasurementSystem=Metric
 
 ### Security level
 
-The security level (1–254) controls access to privacy-protected camera video. When a camera is blocked at a specific blocking level, users with a security level higher than that blocking level cannot view the blocked video. A user's effective security level for a specific camera can be read using `GetSecurityLevelForCamera`.
+The security level (1–254) controls access to privacy-protected camera video. `1` is the highest clearance and `254` is the lowest. When a camera is blocked at a specific blocking level, users with a numerically higher security level than that blocking level cannot view the blocked video. A user's effective security level for a specific camera can be read using `GetSecurityLevelForCamera`.
 
 ```http
 POST /entity?q=entity={user-guid},IsSecurityLevelInherited=false,SecurityLevel=5
@@ -154,7 +156,7 @@ POST /entity?q=entity={user-guid},SetExternalUniqueId({external-id})
 ```
 
 > [!NOTE]
-> When `ExternalUniqueId` has not been set, it is omitted from the response entirely rather than returned as an empty string.
+> `SetDomain()` and `SetExternalUniqueId()` can each be called only once for a user. A second call fails with `CannotSetProperty`. When `ExternalUniqueId` has not been set, it is omitted from the response entirely rather than returned as an empty string.
 
 ### PTZ priorities
 
@@ -190,7 +192,7 @@ DELETE /entity/{group-guid}
 ### Reading user group properties
 
 ```http
-GET /entity?q=entity={group-guid},Name,Description,EmailAddress,ExternalUniqueId,ExpirationMode,ExpirationDate,ExpirationDuration,ExpirationIsInherited,SecurityLevel,IsSecurityLevelInherited,ArchiveViewingLimitation,IsArchiveViewingLimitationInherited,IsSystemAdministratorsUserGroup,Members,Children,UserGroups
+GET /entity?q=entity={group-guid},Name,Description,EmailAddress,ExternalUniqueId,ExpirationMode,ExpirationDate,ExpirationDuration,ExpirationIsInherited,SecurityLevel,IsSecurityLevelInherited,ArchiveViewingLimitation,IsArchiveViewingLimitationInherited,IsSystemAdministratorsUserGroup,Children,UserGroups
 ```
 
 | Property | Type | Access | Description |
@@ -208,8 +210,7 @@ GET /entity?q=entity={group-guid},Name,Description,EmailAddress,ExternalUniqueId
 | `ArchiveViewingLimitation` | TimeSpan | Read/Write | Archive viewing limit applied to group members. |
 | `IsArchiveViewingLimitationInherited` | bool | Read/Write | Whether the archive viewing limit is inherited from a parent group. |
 | `IsSystemAdministratorsUserGroup` | bool | Read | Whether this is the built-in Administrators group. |
-| `Members` | Guid[] | Read/Write | The GUIDs of direct user members. Use `Members@`, `Members-`, and `Members*` to manage membership. |
-| `Children` | Guid[] | Read | The GUIDs of all direct members, including both users and nested child groups. |
+| `Children` | Guid[] | Read | The GUIDs of all direct members, including both users and nested child groups. Use `AddChild(...)` and `RemoveChild(...)` to manage membership. |
 | `UserGroups` | Guid[] | Read | The GUIDs of parent groups this group belongs to. |
 
 ### Security level
@@ -293,36 +294,24 @@ GET /report/UserGroupReport?q=Name=operator,NameSearchMode=Contains,PageSize=50,
 
 ## Managing group membership
 
-### Adding and removing users
+### Adding and removing members
 
-To add a user to a group:
+To add a user or child group to a group:
 
 ```http
-POST /entity?q=entity={group-guid},Members@{user-guid}
+POST /entity?q=entity={group-guid},AddChild({member-guid})
 ```
 
-To add multiple users at once:
+To remove a user or child group:
 
 ```http
-POST /entity?q=entity={group-guid},Members@{user-guid-1}@{user-guid-2}@{user-guid-3}
+POST /entity?q=entity={group-guid},RemoveChild({member-guid})
 ```
 
-To remove a user:
+To check whether a specific entity is a member:
 
 ```http
-POST /entity?q=entity={group-guid},Members-{user-guid}
-```
-
-To replace all members at once:
-
-```http
-POST /entity?q=entity={group-guid},Members*,Members@{user-guid-1}@{user-guid-2}
-```
-
-To check whether a specific user is a member:
-
-```http
-GET /entity?q=entity={group-guid},IsMember({user-guid})
+GET /entity?q=entity={group-guid},IsMember({entity-guid})
 ```
 
 Returns `{"IsMember": true}` or `{"IsMember": false}`.
@@ -367,20 +356,23 @@ POST /entity?q=entity={user-or-group-guid},DisableUserWatermarking()
 
 To read the current watermarking configuration:
 
+> [!NOTE]
+> `UserWatermarkingConfiguration` is readable only when watermarking is enabled for that user or group.
+
 ```http
 GET /entity?q=entity={user-or-group-guid},IsUserWatermarkingConfigurationEnabled,UserWatermarkingConfiguration
 ```
 
-The `UserWatermarkingConfiguration` object includes `Opacity`, `Size`, `IncludeUsername`, `IncludeCameraName`, `IncludeWorkstation`, `OverlayType` (`Single`, `Mosaic`), `MosaicOrientation` (`Horizontal`, `Diagonal`), and `OverlayPosition` (`TopLeft`, `TopCenter`, `TopRight`, `CenterLeft`, `Center`, `CenterRight`, `BottomLeft`, `BottomCenter`, `BottomRight`).
+The Web SDK response commonly includes these watermarking fields: `Opacity` (`1` to `100`), `Size` (`1` to `100`), `IncludeUsername`, `IncludeCameraName`, `IncludeWorkstation`, `OverlayType` (`Single`, `Mosaic`), `MosaicOrientation` (`Horizontal`, `Diagonal`), and `OverlayPosition` (`TopLeft`, `TopCenter`, `TopRight`, `CenterLeft`, `Center`, `CenterRight`, `BottomLeft`, `BottomCenter`, `BottomRight`).
 
 > [!NOTE]
-> Watermarking configuration properties cannot be updated through the Web SDK. Use Config Tool to change overlay settings such as opacity, size, and content.
+> You can enable or disable watermarking through the Web SDK, but you cannot change watermark layout or content settings through documented Web SDK requests. Use Config Tool to change overlay settings such as opacity, size, and content.
 
 ## Partitions
 
 Users and user groups support partition membership. To add a user or group to a partition, see [Partitions](web-sdk-partitions) for the `InsertIntoPartition` and `RemoveFromPartition` operations, which apply to all entity types including users and groups.
 
-The `UserGroups` property on a user returns the GUIDs of all groups the user belongs to, which is useful for checking partition visibility.
+The `UserGroups` property on a user returns the GUIDs of the user's direct parent groups. It does not include parent groups reached through nested group membership.
 
 ## Privileges
 
@@ -401,6 +393,9 @@ GET /entity?q=entity={user-or-group-guid},Privileges
 ```
 
 Returns an array of objects with `PrivilegeGuid` and `State` fields for all 645 privileges.
+
+> [!NOTE]
+> For users, `Privileges` shows the privilege states defined directly on that user. Privileges inherited from user groups or system defaults can still appear as `Undefined` in this list.
 
 ### Setting a privilege
 
