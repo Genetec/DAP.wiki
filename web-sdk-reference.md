@@ -24,6 +24,7 @@ Security Center uses specific GUIDs to identify system entities, partitions, gro
 | Entity | GUID | Description |
 |--------|------|-------------|
 | **All Cardholders** | `00000000-0000-0000-0000-000000000008` | Built-in group containing all cardholders |
+| **Visitors** | `00000000-0000-0000-0000-00000000000D` | Built-in group used for visitors |
 
 ### Access Rules
 
