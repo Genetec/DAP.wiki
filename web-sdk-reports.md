@@ -84,7 +84,7 @@ Activity reports use specialized filters for time ranges and event filtering:
 | `TimeRange.SetTimeRange(start,end)` | Set time window | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)` |
 | `EntityFilter@guid1@guid2` | Filter by entities | `Doors@{guid1}@{guid2}` |
 | `Events@eventId1@eventId2` | Filter by event types | `Events@CardholderAccessGranted@CardholderAccessRefused` |
-| `CustomEvents@id1@id2` | Filter by custom events | `CustomEvents@{custom-event-guid}` |
+| `CustomEvents@id1@id2` | Filter by custom events | `CustomEvents@1001@1002` |
 | `MaximumResultCount=N` | Limit results | `MaximumResultCount=1000` |
 | `SortOrder=value` | Sort direction | `SortOrder=Descending` |
 
@@ -210,10 +210,10 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 ### Access control activity reports
 
-**Shared Characteristics:** All reports in this group share the same base filters and 13-column response format. They query activity events with time ranges and event filtering.
+**Shared Characteristics:** Reports in this group share the same base filters and 13-column response format. They query activity events with time ranges and event filtering.
 
-| Report Type | Purpose | Entity Collection Filter |
-|-------------|---------|--------------------------|
+| Report Type | Purpose | Primary entity filter |
+|-------------|---------|-----------------------|
 | `CardholderActivity` | Cardholder access events and activities | `Cardholders` |
 | `CredentialActivity` | Credential usage events | `Credentials` |
 | `DoorActivity` | Door access events (granted, denied, forced, held) | `Doors` |
@@ -221,8 +221,13 @@ Reports are organized by functional similarity. Reports in the same group share 
 | `ZoneActivity` | Zone activities and violations | `Zones` |
 | `ElevatorActivity` | Elevator access and floor activities | `Elevators` |
 | `AccessControlUnitActivity` | Access control unit events | `Units` |
-| `VisitorActivity` | Visitor check-in/check-out activities | `Visitor` |
-| `TimeAttendanceActivity` | Calculate time spent in areas by cardholders | `Areas`, `Cardholders` |
+| `VisitorActivity` | Visitor check-in/check-out activities | `Visitor={visitor-guid}` |
+
+### Time attendance reports
+
+| Report Type | Purpose | Key Features |
+|-------------|---------|--------------|
+| `TimeAttendanceActivity` | Calculate time spent in areas by cardholders | Separate attendance schema, uses `Areas` and `Cardholders`, does not support `MaximumResultCount` |
 
 ### Video event reports
 
@@ -334,8 +339,6 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 | Report Type | Purpose | Category |
 |-------------|---------|----------|
-| `AssetEvent` | Query asset tracking events | Asset Management |
-| `AssetAreaPresence` | Query asset presence in areas | Asset Management |
 
 ---
 
@@ -363,17 +366,20 @@ For `DoorActivity` and `ElevatorActivity`, you can also pass an Area GUID to que
 
 ## Access control activity reports
 
-Most Access Control activity reports share the same base structure, filters, and response format. They differ only in the entity collection being queried.
+Most Access Control activity reports share the same base structure, filters, and response format.
 
 ### Common characteristics
 
-All reports in this group share the same filters and return the same 13-column response format.
+Reports in this group share the same filters and return the same 13-column response format.
 
-#### Shared filters (all access control reports)
+#### Shared filters (collection-based access control reports)
+
+> [!NOTE]
+> `VisitorActivity` uses `Visitor={visitor-guid}`. It does not use a collection filter such as `Visitor@{guid1}@{guid2}`.
 
 | Filter | Type | Required | Description | Example |
 |--------|------|----------|-------------|---------|
-| `{EntityCollection}` | Guid | **Varies*** | Collection of entity GUIDs to query. The collection name varies by report type (see table below). **Required only for `DoorActivity` (`Doors`), `ZoneActivity` (`Zones`), and `ElevatorActivity` (`Elevators`). Optional for all other access control reports. Use the SystemConfiguration GUID (`00000000-0000-0000-0000-000000000007`) to query all entities of that type.** | `Cardholders@{guid1}@{guid2}` or `Doors@{door-guid}` |
+| `{EntityCollection}` | Guid | **Varies*** | Collection of entity GUIDs to query. The collection name varies by report type (see table below). **Required for `DoorActivity` (`Doors`), `ZoneActivity` (`Zones`), and `ElevatorActivity` (`Elevators`). If omitted, the request succeeds but returns an empty result. Use the SystemConfiguration GUID (`00000000-0000-0000-0000-000000000007`) to query all entities of that type.** Optional for all other access control reports. | `Cardholders@{guid1}@{guid2}` or `Doors@{door-guid}` |
 | `TimeRange` | string | No | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default events for the entity type. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@CardholderAccessGranted@CardholderAccessRefused` or `Events*@DoorForcedOpen@DoorOpenedForTooLong` |
 | `CustomEvents` | int | No | Collection of custom event IDs to filter by. | `CustomEvents@1001@1002` |
@@ -1189,7 +1195,7 @@ GET /report/Thumbnail?q=Cameras@{camera-guid},MaximumResultCount=50
 
 ---
 
-### ArchiverStatistics
+### ArchiverStatisticsReport
 
 **Purpose:** Query archiver statistics including camera counts, disk space usage, network traffic, and cloud archive information. Querying statistics will return refreshed data.
 
@@ -1321,7 +1327,7 @@ GET /report/CameraIntegrity?q=Cameras@{camera-guid}
 
 ---
 
-### ArchiveTransfer
+### ArchiveTransferReport
 
 **Purpose:** Query archive transfer groups and their current state. Returns information about transfer groups including their type, status, and timing information.
 
@@ -1367,7 +1373,7 @@ GET /report/ArchiveTransferReport?q=OnlyActiveTransfers=true
 
 ---
 
-### TransferHistory
+### TransferHistoryReport
 
 **Purpose:** Query archive transfer attempt history. Returns historical records of transfer group attempts including their trigger reason, type, result, and retry information.
 
@@ -1415,7 +1421,7 @@ GET /report/TransferHistoryReport?q=TransferGroupsToQuery@{guid},ResultsCount=10
 
 ---
 
-### TransferHistoryDetails
+### TransferHistoryDetailsReport
 
 **Purpose:** Query detailed information about specific archive transfer attempts. Returns collection-level details for transfer attempts including transfer results, error codes, and data transferred.
 
@@ -1455,7 +1461,7 @@ GET /report/TransferHistoryDetailsReport?q=TransferAttemptIds@{row-id1}@{row-id2
 
 ---
 
-### AuditTrail
+### AuditTrailsReport
 
 **Purpose:** Query audit trails on entities. Returns a history of all modifications made to entities including who made the change, when it was made, what was changed, and the old/new values.
 
@@ -1507,18 +1513,18 @@ GET /report/TransferHistoryDetailsReport?q=TransferAttemptIds@{row-id1}@{row-id2
 **Example 1: Query audit trails for specific entities**
 
 ```http
-GET /report/AuditTrail?q=QueryEntities@{entity-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/AuditTrailsReport?q=QueryEntities@{entity-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 **Example 2: Query audit trails by entity type**
 
 ```http
-GET /report/AuditTrail?q=EntityTypes@{type1}@{type2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/AuditTrailsReport?q=EntityTypes@{type1}@{type2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 ---
 
-### ActivityTrails
+### ActivityTrailsReport
 
 **Purpose:** Query activity trails to track user and system activities across the system. Returns information about who (initiator) did what (activity) to which entity (impacted), when, and from where.
 
@@ -1567,19 +1573,19 @@ GET /report/AuditTrail?q=EntityTypes@{type1}@{type2},TimeRange.SetTimeRange(2025
 **Example 1: Query all activity trails**
 
 ```http
-GET /report/ActivityTrails?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/ActivityTrailsReport?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 **Example 2: Query activities for specific impacted entities**
 
 ```http
-GET /report/ActivityTrails?q=ImpactedEntities@{entity-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/ActivityTrailsReport?q=ImpactedEntities@{entity-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 **Example 3: Query activities by initiator users**
 
 ```http
-GET /report/ActivityTrails?q=InitiatorEntities@{user-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/ActivityTrailsReport?q=InitiatorEntities@{user-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 ---
@@ -2530,10 +2536,7 @@ GET /report/UnusedCardholders?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 
 ### AlarmActivity
 
-**Purpose:** Query alarm events including triggers, acknowledgments, and investigations. This query returns multiple tables: main alarm data, dynamic attached entities, dynamic URLs, forwards, and forward recipients.
-
-> [!NOTE]
-> This report does NOT support custom field filtering.
+**Purpose:** Query alarm events including triggers, acknowledgments, and investigations. In standard Web SDK JSON responses, this report returns the main alarm rows shown below. Dynamic alarm content can affect fields such as `DynamicContext`, but the related attached-entity, URL, and forward details are not returned as separate tables in the standard response.
 
 #### Filters
 
@@ -2548,6 +2551,8 @@ GET /report/UnusedCardholders?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 | `InvestigatedBy` | Guid | Collection of user GUIDs who investigated the alarms. | `InvestigatedBy@{user-guid1}@{user-guid2}` |
 | `States` | string | Collection of alarm states to filter by. Values: `None`, `Active`, `Acked`, `SourceConditionInvestigating`, `AknowledgeRequired`. | `States@Active@Acked` |
 | `TriggerEntities` | Guid | Collection of entity GUIDs that triggered the alarms. | `TriggerEntities@{entity-guid1}@{entity-guid2}` |
+| `TriggerEvents` | string | One or more alarm trigger event types. Use brace syntax with `EventType` names or numeric values. | `TriggerEvents={ManualAction,AlarmAcknowledged}` |
+| `CustomFields` | string | Filter by alarm custom field values. Use `CustomFields@CustomField(customFieldGuid,value)`. | `CustomFields@CustomField({custom-field-guid},MatchMe)` |
 | `User` | Guid | GUID of user (recipient) for the alarm. | `User={user-guid}` |
 | `DynamicContext` | String | Dynamic context string to search for. | `DynamicContext=camera` |
 | `DynamicContextSearchMode` | string | How to search dynamic context. Values: Exact, StartsWith, Contains, EndsWith. | `DynamicContextSearchMode=Contains` |
@@ -2579,37 +2584,6 @@ GET /report/UnusedCardholders?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 | Priority | int | Priority integer value of the alarm. |
 | DynamicContext | string | Dynamic Context of the alarm. |
 
-**DynamicAttachedEntities Table (Table 1):**
-
-| Name | Type | Description |
-|------|------|-------------|
-| InstanceID | int | The alarm instance ID (links to main table). |
-| AttachedEntity | string | GUID string of dynamically attached entity. |
-
-**DynamicUrls Table (Table 2):**
-
-| Name | Type | Description |
-|------|------|-------------|
-| InstanceID | int | The alarm instance ID (links to main table). |
-| DynamicUrl | string | Dynamic URL associated with the alarm. |
-
-**Forwards Table (Table 3):**
-
-| Name | Type | Description |
-|------|------|-------------|
-| InstanceID | int | The alarm instance ID (links to main table). |
-| ForwardedID | int | The forward ID. |
-| ForwardedBy | string | GUID string of user who forwarded the alarm. |
-| ForwardedTime | string | Time (UTC) when alarm was forwarded. ISO 8601 format. |
-
-**ForwardedTo Table (Table 4):**
-
-| Name | Type | Description |
-|------|------|-------------|
-| InstanceID | int | The alarm instance ID (links to main table). |
-| ForwardedID | int | The forward ID (links to Forwards table). |
-| ForwardRecipient | string | Recipient user GUID string. |
-
 #### Example requests
 
 **Query all recent alarms:**
@@ -2630,6 +2604,16 @@ GET /report/AlarmActivity?q=AcknowlegedTimeRange.SetTimeRange(2025-11-12T00:00:0
 **Query alarms acknowledged by specific user:**
 ```http
 GET /report/AlarmActivity?q=AckBy@{user-guid},TriggeredTimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z)
+```
+
+**Query alarms by trigger event:**
+```http
+GET /report/AlarmActivity?q=TriggerEvents={ManualAction,AlarmAcknowledged},MaximumResultCount=100
+```
+
+**Query alarms by custom field:**
+```http
+GET /report/AlarmActivity?q=CustomFields@CustomField({custom-field-guid},MatchMe),MaximumResultCount=100
 ```
 
 **Query alarms by state:**
@@ -2698,7 +2682,7 @@ GET /report/AlarmActivity?q=MaximumResultCount=10
 GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),MaximumResultCount=100
 ```
 
-**Example 2: Query incidents created by specific user**
+**Example 2: Query incidents that reference a specific entity**
 
 ```http
 GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ReferenceGuids@{entity-guid},MaximumResultCount=100
@@ -2713,6 +2697,65 @@ GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23
 ---
 
 ## Visitor management reports
+
+### Visitor
+
+**Purpose:** Query visitor entity records, including activation, check-in, check-out, escort, and current visitor state information.
+
+#### Filters
+
+| Filter | Type | Description | Example |
+|--------|------|-------------|---------|
+| `FirstName` | string | Filter by visitor first name. | `FirstName=David` |
+| `FirstNameSearchMode` | string | Search mode for `FirstName`. Values: `StartsWith`, `Contains`, `EndsWith`, `Is`, `DoesNotStartWith`, `DoesNotEndWith`, `DoesNotContain`, `IsNot`. | `FirstNameSearchMode=Is` |
+| `LastName` | string | Filter by visitor last name. | `LastName=Park` |
+| `LastNameSearchMode` | string | Search mode for `LastName`. Uses the same values as `FirstNameSearchMode`. | `LastNameSearchMode=StartsWith` |
+| `FullName` | string | Filter by combined first and last name. | `FullName=David Park` |
+| `FullNameSearchMode` | string | Search mode for `FullName`. Uses the same values as `FirstNameSearchMode`. | `FullNameSearchMode=StartsWith` |
+| `VisitorStates` | string | Filter by visitor state. Values: `Active`, `Archived`. | `VisitorStates@Active` |
+| `ActivationTimeRange` | string | Filter by activation time in UTC. | `ActivationTimeRange.SetTimeRange(2026-03-01T00:00:00Z,2026-03-31T23:59:59Z)` |
+| `ExpirationTimeRange` | string | Filter by expiration time in UTC. | `ExpirationTimeRange.SetTimeRange(2026-03-01T00:00:00Z,2026-03-31T23:59:59Z)` |
+| `ArrivalTimeRange` | string | Filter by visitor check-in time in UTC. | `ArrivalTimeRange.SetTimeRange(2026-03-01T00:00:00Z,2026-03-31T23:59:59Z)` |
+| `DepartureTimeRange` | string | Filter by visitor check-out time in UTC. | `DepartureTimeRange.SetTimeRange(2026-03-01T00:00:00Z,2026-03-31T23:59:59Z)` |
+| `LastConfiguration` | bool | If `true`, returns only the records related to the last checkout for a visitor. If `false`, returns all matching visitor records. Defaults to `true`. | `LastConfiguration=false` |
+| `MaximumResultCount` | int | Maximum number of rows to return. | `MaximumResultCount=100` |
+
+#### Response format
+
+The response includes these fields:
+
+| Name | Type | Description |
+|------|------|-------------|
+| `Guid` | Guid | Visitor GUID. |
+| `FirstName` | string | Visitor first name. |
+| `LastName` | string | Visitor last name. |
+| `Email` | string | Visitor email address. |
+| `CustomFields` | object | Visitor custom-field values. |
+| `ActivationDate` | string | Activation time in UTC. |
+| `ExpirationDate` | string | Expiration time in UTC. |
+| `Picture` | Guid | Picture resource GUID. |
+| `Thumbnail` | Guid | Thumbnail resource GUID. |
+| `CheckinDate` | string | Check-in time in UTC. |
+| `CheckoutDate` | string | Check-out time in UTC. |
+| `Description` | string | Visitor description. |
+| `Escort` | Guid | Primary escort GUID. |
+| `Escort2` | Guid | Secondary escort GUID. |
+| `MandatoryEscort` | bool | Whether an escort is mandatory. |
+| `VisitDate` | string | Visit date, if set. |
+| `MobilePhoneNumber` | string | Visitor mobile phone number. |
+| `VisitorState` | int | Visitor state value (`0` = Active, `1` = Archived). |
+
+#### Example requests
+
+**Query active visitors:**
+```http
+GET /report/Visitor?q=VisitorStates@Active,MaximumResultCount=100
+```
+
+**Query visitors named David:**
+```http
+GET /report/Visitor?q=FirstName=David,FirstNameSearchMode=Is,MaximumResultCount=10
+```
 
 ### VisitorActivity
 
@@ -2767,9 +2810,9 @@ GET /report/VisitorActivity?q=TimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-1
 GET /report/VisitorActivity?q=Visitor={visitor-guid},TimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z)
 ```
 
-**Query with empty visitor GUID (returns no results):**
+**Query all visitors:**
 ```http
-GET /report/VisitorActivity?q=Visitor=00000000-0000-0000-0000-000000000000,TimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z)
+GET /report/VisitorActivity?q=TimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z)
 ```
 
 ---
@@ -2904,6 +2947,7 @@ GET /report/IntrusionUnitActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,
 **Important Notes:**
 - Both `TaskGuid` and `UserGuid` are **required** parameters
 - The executing user must have privileges to run the specified saved task
+- `ExecuteSavedTask` depends on server-side support for saved-task execution. If that capability is unavailable, the request fails with `Query unsuccessful: SystemNotRunning`.
 - The response schema is dynamic and depends on the underlying report type configured in the saved task
 - Column names are determined by the saved task configuration
 
@@ -2990,34 +3034,6 @@ GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excl
 ```
 
 ---
-
-## Asset management reports
-
-### AssetEvent
-
-**Purpose:** Query asset tracking events.
-
-Use this report when you need the event history for tracked assets, rather than their current configuration state.
-
-#### Filters
-
-| Filter | Type | Description | Example |
-|--------|------|-------------|---------|
-| `Assets` | Guid | Collection of asset GUIDs to query. | `Assets@{asset-guid-1}@{asset-guid-2}` |
-| `Events` | int | Collection of event types to include. | `Events@{event-type-1}@{event-type-2}` |
-| `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
-
-#### Example requests
-
-**Query one asset:**
-```http
-GET /report/AssetEvent?q=Assets@{asset-guid},MaximumResultCount=100
-```
-
-**Query multiple assets with event filtering:**
-```http
-GET /report/AssetEvent?q=Assets@{asset-guid-1}@{asset-guid-2},Events@{event-type-1}@{event-type-2},MaximumResultCount=200
-```
 
 ## See also
 
