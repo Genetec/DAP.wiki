@@ -192,11 +192,14 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 }
 ```
 
+If the client report defines a custom `ReportFilter`, the query also includes the serialized custom filter payload in `CustomQuery.FilterData`. The payload format is application-defined. Use the same format on the client and server.
+
 **Custom query workflow:**
 1. Add `ReportQueryType.Custom` to `SupportedQueries`
 2. Override `SupportedCustomReports` with your report GUIDs
 3. Check `CustomReportId` in `OnQueryReceived()`
-4. Only process queries matching your GUIDs
+4. Read `CustomQuery.FilterData` if the report defines a custom filter
+5. Only process queries matching your GUIDs
 
 ## Query Cancellation
 

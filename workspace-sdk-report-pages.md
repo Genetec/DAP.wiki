@@ -7,7 +7,7 @@ The client-side `ReportPage` defines the columns and filters. When the operator 
 > [!IMPORTANT]
 > Custom report pages require a server-side plugin to handle queries and return data. Without a matching plugin, the report produces no results.
 
-`ReportPage` extends `TilePage`, which extends `Page`. It inherits the full page lifecycle described in [About pages](workspace-sdk-pages), including serialization, activation, and disposal.
+`ReportPage` extends `TilePage`, which extends `Page`. It follows the page lifecycle described in [About pages](workspace-sdk-pages), including activation, deactivation, and disposal. However, custom report tasks do not use the generic page `Serialize()` and `Deserialize(byte[])` hooks when the operator saves and reopens the report. To persist custom report state, use the report filter guidance on this page.
 
 > [!NOTE]
 > Report pages do not require an SDK certificate. The framework skips certificate validation for `ReportPage` subclasses.
@@ -102,6 +102,8 @@ protected override List<EventType> EventFilterExcluded => new List<EventType> { 
 
 For filtering criteria beyond entities, events, and time ranges, override `CustomFilter` to provide a custom filter control. The custom filter appears alongside the built-in filters in the filter panel.
 
+Use `FilterData` to serialize the custom filter state. The framework sends this string to the plugin when the operator runs the report, and restores the same value when the operator reopens a saved report task. Implement the getter to return the current filter state and the setter to restore it.
+
 Create a custom filter by inheriting from `ReportFilter`, which is a WPF `UserControl`:
 
 ```xaml
@@ -150,7 +152,7 @@ Call `OnModified()` whenever the filter state changes to notify the framework. I
 | Member | Type | Description |
 |--------|------|-------------|
 | `FilterName` | string (virtual) | Display name shown on the filter panel header. |
-| `FilterData` | string (virtual) | Current filter state as a serialized string. Included in the query sent to the plugin. The plugin reads this string to apply the filter. |
+| `FilterData` | string (virtual) | Current filter state as a serialized string. Included in the query sent to the plugin and persisted when the operator saves the report as a task. |
 | `IsMandatory` | bool (virtual) | When `true`, the report cannot be generated if `IsStateValid` returns `false`. Defaults to `false`. |
 | `IsStateValid` | bool (virtual) | Whether the current filter state is valid. When `false` and `IsMandatory` is `true`, the **Generate** button is disabled. Defaults to `true`. |
 | `IsApplied` | bool | Whether the filter is currently applied. Defaults to `true`. |
@@ -163,6 +165,18 @@ Then return the filter from your report page:
 ```csharp
 protected override ReportFilter CustomFilter => new MyReportFilter();
 ```
+
+## Saving custom report tasks
+
+Operators can save a custom report as a public or private task when the report is eligible and the current operator has the required privileges.
+
+Even though `ReportPage` derives from `Page`, the framework does not call `Serialize()` or `Deserialize(byte[])` on the report page when it saves or restores a custom report task.
+
+To persist custom state in a saved report task, store it in `ReportFilter.FilterData`. The framework saves the filter state and restores it when the operator opens the task again. If your report does not define custom filter state, you do not need to add extra serialization code on the report page.
+
+Do not override `CanSave()`, `Serialize()`, or `Deserialize(byte[])` on the report page for this scenario. Those hooks apply to generic pages described in [About pages](workspace-sdk-pages), not to custom report task state.
+
+Call `OnModified()` whenever the filter changes so the framework re-reads `FilterData` and `IsStateValid` before the operator generates or saves the report.
 
 ## Display options
 
