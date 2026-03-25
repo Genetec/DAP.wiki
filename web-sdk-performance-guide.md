@@ -191,72 +191,31 @@ When you make your first authenticated request, the Web SDK creates a session th
 
 ### Session lifecycle
 
-| Event | Behavior | Impact |
-|-------|----------|--------|
-| First request | Session created | Initial overhead (~200-500ms) |
-| Subsequent requests | Session reused | Fast (~10-50ms) |
-| 5 minutes of inactivity | Session expires | Next request recreates session |
-| Any API call | Resets 5-minute timer | Keeps session alive |
-| Event subscription active | Auto keep-alive every 1 minute | Session never expires |
+| Event | Behavior |
+|-------|----------|
+| First authenticated request | Session is created |
+| Any API call | Resets the inactivity timer |
+| 5 minutes of inactivity | Session expires |
+| Active event subscription | Keeps the session active while the subscription remains open |
 
-### Session timeout impact
+### Session behavior in practice
 
-**Scenario:** Session expires between requests
+- If a session expires, the next authenticated request creates a new session.
+- Session-scoped settings (for example `/creationpartition`) do not carry over to a new session.
+- Event subscriptions must be recreated after session expiration or reconnect.
+- For short-lived scripts, creating a new session per run is normal.
 
-**Cost of session recreation:**
-- Reconnect to Security Center (~100-200ms)
-- Re-authenticate user (~50-100ms)
-- Rebuild entity cache (~50-200ms)
-- **Total overhead:** ~200-500ms per recreated session
+### Keeping the session alive
 
-**Solution:** Keep sessions alive.
-
-### Keep-alive strategies
-
-#### Strategy 1: Periodic ping (simple applications)
-
-Send a lightweight request every 4 minutes to keep the session alive:
+To prevent session expiration during idle periods, send a request to the base URL at an interval shorter than the 5-minute timeout:
 
 ```http
 GET /
-Accept: text/json
 ```
 
-**Pros:**
-- Simple to implement
-- Works for any application
-- Low overhead
+This resets the inactivity timer without adding meaningful load.
 
-**Cons:**
-- Background thread/timer required
-- Small network overhead every 4 minutes
-
-#### Strategy 2: Event subscription (real-time applications)
-
-Subscribe to events to enable automatic keep-alive (every 1 minute):
-
-```http
-GET /events/subscribe?q=event({entity-type},{event-type})
-```
-
-**Benefits:**
-- Automatic keep-alive built-in
-- No manual timer needed
-- Session never expires while subscribed
-- Also provides real-time event stream
-
-**Best for:** Applications that need real-time updates or run continuously.
-
-#### Strategy 3: On-demand (short-lived applications)
-
-For scripts or short-lived applications, accept session recreation overhead:
-
-**Best for:**
-- Cron jobs
-- One-time scripts
-- Applications that run < 5 minutes
-
-**Cost:** ~200-500ms initial connection time per execution.
+If your application uses event subscriptions, the open connection already keeps the session active. No additional keep-alive is needed while a subscription is open.
 
 ### Session isolation
 
@@ -297,15 +256,11 @@ The Web SDK maintains an in-memory entity cache per session. Understanding and l
 3. Loads entity data
 4. Stores in cache
 5. Returns to client
-**Time:** ~50-200ms
 
 **Subsequent requests for same entity (cache hit):**
 1. Web SDK receives request
 2. Returns from cache
 3. No Directory query needed
-**Time:** ~5-20ms
-
-**Performance gain:** 10-40x faster for cached entities.
 
 ### Cache warming with DownloadAllRelatedData
 
@@ -418,18 +373,17 @@ The Web SDK uses a **PageSize + 1** pattern to indicate more results:
 }
 ```
 
-### Optimal page size
+### Choosing a page size
 
-**Recommended page sizes:**
-- Small entities (basic properties): 1000-5000
-- Medium entities (typical cardholders): 500-1000
-- Large entities (with many relationships): 100-500
+There is no single recommended page size that fits every deployment.
+
+Start with a conservative value, then increase it based on observed behavior in your environment.
 
 **Factors affecting page size:**
 - Network bandwidth
 - Memory constraints
 - Processing time requirements
-- Cache warming needs
+- Entity payload complexity
 
 ### Pagination with cache warming
 
@@ -451,22 +405,6 @@ GET /report/CardholderConfiguration?q=Page=1,PageSize=1000,DownloadAllRelatedDat
 - `/report/UserReport`
 - `/report/UserGroupReport`
 - `/report/AccessRuleConfiguration`
-
-## Connection pooling
-
-### HTTP connection management
-
-**Problem:** Creating new HTTP connections for each request adds overhead.
-
-**Solution:** Use HTTP connection pooling in your client. Most HTTP client libraries support connection pooling and keep-alive connections.
-
-**Key configuration options:**
-- Enable keep-alive connections
-- Set appropriate pool size (10-20 connections typical)
-- Configure retry logic for transient failures
-- Set reasonable timeouts
-
-**Performance gain:** Reduces request overhead by 20-50ms per request.
 
 ## Query optimization
 
