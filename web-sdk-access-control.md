@@ -414,7 +414,7 @@ The constructor forms shown later in this guide use decimal numeric arguments un
 | HID H10306 34-bit | `{facility}`, `{number}` | `{facility}`: `0` to `65535`; `{number}`: `0` to `65535` |
 | HID Corporate 1000 35-bit | `{company-id}`, `{card-id}` | `{company-id}`: `0` to `4095`; `{card-id}`: `0` to `1048575` |
 | HID H10302 37-bit | `{number}` | `0` to `34359738367` |
-| HID H10304 37-bit | `{company-id}`, `{card-id}` | `{company-id}`: `0` to `65535`; `{card-id}`: `0` to `524287` |
+| HID H10304 37-bit | `{facility}`, `{card-id}` | `{facility}`: `0` to `65535`; `{card-id}`: `0` to `524287` |
 | HID Corporate 1000 48-bit | `{company-id}`, `{card-id}` | `{company-id}`: `0` to `4194304`; `{card-id}`: `0` to `8388608` |
 | CSN 32-bit | `{card-id}` | Decimal `0` to `4294967295` |
 | PIN | `{pin}` | Up to `16` digits |
@@ -436,13 +436,11 @@ Three additional format helpers exist, but they are only useful in advanced unde
 
 - `GetCredentialFormatId()`
 - `ChangeCredentialFormat({format-guid})`
-- `SetCredentialFormat({format-name},{raw-data})`
 
 Use them with these expectations:
 
 - `GetCredentialFormatId()` returns the current format GUID for an `UndecodedWiegand` credential whose internal format is already assigned.
 - `ChangeCredentialFormat({format-guid})` does not rewrite the credential payload. It asks Security Center to reinterpret the existing bit pattern as another compatible format.
-- `SetCredentialFormat({format-name},{raw-data})` is exposed on the credential surface, but it is not supported through Web SDK `q=` requests.
 
 This means:
 
@@ -611,6 +609,9 @@ Search credentials by unique value:
 GET /report/CredentialConfiguration?q=UniqueIds@KeypadCredentialFormat({pin}),PageSize=10
 ```
 
+> [!NOTE]
+> This PIN example is not guaranteed to return a single match. Multiple credentials can share the same PIN, and the response can return `Rsp.Status: "TooManyResults"`.
+
 Find unassigned credentials:
 
 ```http
@@ -749,6 +750,9 @@ Check in a visitor:
 POST /entity?q=entity={visitor-guid},Status.Activate()
 ```
 
+> [!NOTE]
+> After `Status.Activate()`, do not assume the planned timing values remain unchanged. The active-visitor lifecycle can replace `Arrival` and `Status.ActivationDate` with the actual check-in time, and `Departure` / `Status.ExpirationDate` may no longer keep the planned end time.
+
 Check out a visitor:
 
 ```http
@@ -772,6 +776,9 @@ Assign escorts to a visitor:
 ```http
 POST /entity?q=entity={visitor-guid},AssignEscorts({escort-guid},{escort2-guid})
 ```
+
+> [!NOTE]
+> The selected escort cardholder must already have `CanEscort=true`. Otherwise `AssignEscorts(...)` fails.
 
 Find active visitors by name:
 
@@ -826,19 +833,19 @@ POST /entity?q=entity=NewEntity(Credential),Name={name},Format=WiegandH10306Cred
 Create an HID H10304 37-bit credential:
 
 ```http
-POST /entity?q=entity=NewEntity(Credential),Name={name},Format=WiegandH10304CredentialFormat({facility},{number}),Guid
+POST /entity?q=entity=NewEntity(Credential),Name={name},Format=WiegandH10304CredentialFormat({facility},{card-id}),Guid
 ```
 
 Create a Corporate 1000 35-bit credential:
 
 ```http
-POST /entity?q=entity=NewEntity(Credential),Name={name},Format=WiegandCorporate1000CredentialFormat({company-id},{number}),Guid
+POST /entity?q=entity=NewEntity(Credential),Name={name},Format=WiegandCorporate1000CredentialFormat({company-id},{card-id}),Guid
 ```
 
 Create a Corporate 1000 48-bit credential:
 
 ```http
-POST /entity?q=entity=NewEntity(Credential),Name={name},Format=Wiegand48BitCorporate1000CredentialFormat({company-id},{number}),Guid
+POST /entity?q=entity=NewEntity(Credential),Name={name},Format=Wiegand48BitCorporate1000CredentialFormat({company-id},{card-id}),Guid
 ```
 
 Create a CSN 32-bit credential:
@@ -957,12 +964,6 @@ GET /entity?q=entity={credential-guid},HasAccess({door-side-guid},{date-time-utc
 ```
 
 `date-time-utc` is the UTC time you want to evaluate, for example `2026-03-10T12:00:00Z`.
-
-Check whether a credential has access to a specific floor at a specific time:
-
-```http
-GET /entity?q=entity={credential-guid},HasAccess({floor-guid},{date-time-utc})
-```
 
 #### Working with cardholder groups
 
@@ -1185,7 +1186,7 @@ POST /entity?q=entity={door-guid},DoorHeld.TriggerTime={seconds}
 > [!NOTE]
 > Door timing constraints:
 > - `StandardGrantTimeInSeconds` and `ExtendedGrantTimeInSeconds`: 1 to 1000. Standard must be less than or equal to extended.
-> - `StandardEntryTimeInSeconds` and `ExtendedEntryTimeInSeconds`: 1 to 1000. Standard must be less than or equal to extended. Extended requires an entry sensor.
+> - `StandardEntryTimeInSeconds` and `ExtendedEntryTimeInSeconds`: 1 to 1000. Extended requires an entry sensor.
 > - `RelockDelayInSeconds`: 0 to 86439.
 > - `DoorHeld.TriggerTime`: 0 to 3699.
 
@@ -1290,6 +1291,9 @@ POST /entity?q=entity={door-guid},UpdateConnection({access-point-guid},{device-g
 ```
 
 `access-point-guid` is the existing mapped access point on the door. `device-guid` is the replacement hardware device.
+
+> [!NOTE]
+> A hardware device can only be assigned to one access point at a time. If the target device is already mapped elsewhere, remove the existing connection first.
 
 Remove a mapped connection:
 
@@ -1514,6 +1518,9 @@ After a visitor checks out:
 
 Archived visitors are searched through `/report/Visitor`, not through `/entity`.
 
+> [!NOTE]
+> The archived visitor record uses a different GUID than the original active visitor. After checkout, search archived visitors again instead of reusing the original active visitor GUID.
+
 Search archived visitors with the same visitor-report fields you use for active visitors, such as `FirstName`, `LastName`, `FullName`, `Email`, and `MobilePhoneNumber`.
 
 Archived visitor results include lifecycle details that matter to visitor-management integrations, such as `CheckinDate`, `CheckoutDate`, `VisitorState`, escort fields, and contact information.
@@ -1556,7 +1563,7 @@ The most important runtime correction actions are:
 Set a temporary auto-unlock override on a door:
 
 ```http
-POST /entity?q=entity={door-guid},SetAutoUnlockOverride({unlock},{start-time},{end-time}),AutoUnlockOverride
+POST /entity?q=entity={door-guid},SetAutoUnlockOverride({unlock},{start-time},{end-time})
 ```
 
 `unlock=true` means the override unlocks the door during the time window. `start-time` and `end-time` are UTC timestamps.

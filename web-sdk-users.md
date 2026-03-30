@@ -38,7 +38,7 @@ GET /entity?q=entity={user-guid},Name,FirstName,LastName,Description,EmailAddres
 | `ExpirationDate` | DateTime | Read/Write | The date the account expires. Set when `ExpirationMode` is `Expiring`. |
 | `ExpirationDuration` | int | Read/Write | Days of inactivity before the account expires. Set when `ExpirationMode` is `WhenNotUsed`. |
 | `ExpirationIsInherited` | bool | Read | Whether the expiration settings are inherited from the user group. |
-| `NeedChangePassword` | bool | Read | When `true`, the user is prompted to change their password on next sign-in. |
+| `NeedChangePassword` | bool | Read/Write | When `true`, the user is prompted to change their password on next sign-in. This value only reads back as `true` when the user has the `ChangeOwnPassword` privilege. Setting a new password clears it. |
 | `PasswordExpiration` | int | Read/Write | Number of days before the password expires. Supported range: `0` to `999`. `0` means the password does not expire. |
 | `PasswordLastModified` | DateTime | Read | The last time the password was changed. |
 | `DefaultMeasurementSystem` | `MeasurementSystemType` | Read/Write | The measurement system for the user. Values: `Metric`, `Imperial`. |
@@ -52,7 +52,7 @@ GET /entity?q=entity={user-guid},Name,FirstName,LastName,Description,EmailAddres
 | `ExternalSystemUserStatus` | `UserStatus` | Read | The user's status as reported by the external identity system. |
 | `IsAdministrator` | bool | Read | Whether this is the system administrator account. |
 | `IsSystemAdministratorUser` | bool | Read | Whether this is the built-in system administrator user. |
-| `UserGroups` | Guid[] | Read | The GUIDs of the groups this user belongs to. |
+| `UserGroups` | Guid[] | Read | The GUIDs of the user's direct parent groups. |
 | `PtzPriorities` | array | Read | PTZ camera priority entries assigned to this user. Each entry contains a camera GUID and a priority number. |
 
 > [!NOTE]
@@ -155,8 +155,7 @@ To set an external identity system identifier:
 POST /entity?q=entity={user-guid},SetExternalUniqueId({external-id})
 ```
 
-> [!NOTE]
-> `SetDomain()` and `SetExternalUniqueId()` can each be called only once for a user. A second call fails with `CannotSetProperty`. When `ExternalUniqueId` has not been set, it is omitted from the response entirely rather than returned as an empty string.
+`SetDomain()` and `SetExternalUniqueId()` are effectively write-once. The first call sets the value, and later calls do not change it. When `ExternalUniqueId` has not been set, it is omitted from the response entirely rather than returned as an empty string.
 
 ### PTZ priorities
 
@@ -363,10 +362,10 @@ To read the current watermarking configuration:
 GET /entity?q=entity={user-or-group-guid},IsUserWatermarkingConfigurationEnabled,UserWatermarkingConfiguration
 ```
 
-The Web SDK response commonly includes these watermarking fields: `Opacity` (`1` to `100`), `Size` (`1` to `100`), `IncludeUsername`, `IncludeCameraName`, `IncludeWorkstation`, `OverlayType` (`Single`, `Mosaic`), `MosaicOrientation` (`Horizontal`, `Diagonal`), and `OverlayPosition` (`TopLeft`, `TopCenter`, `TopRight`, `CenterLeft`, `Center`, `CenterRight`, `BottomLeft`, `BottomCenter`, `BottomRight`).
+The Web SDK response can include fields such as `Opacity` (`1` to `100`), `Size` (`1` to `100`), `IncludeUsername`, `IncludeCameraName`, `IncludeWorkstation`, `OverlayType` (`Single`, `Mosaic`), `MosaicOrientation` (`Horizontal`, `Diagonal`), and `OverlayPosition` (`TopLeft`, `TopCenter`, `TopRight`, `CenterLeft`, `Center`, `CenterRight`, `BottomLeft`, `BottomCenter`, `BottomRight`). Other fields are also available, including `AppearsInLive`, `AppearsInPlayback`, `AppearsInExports`, `AutoScale`, `IncludeCustomText`, `CustomText`, `Color`, and `OutlineColor`.
 
 > [!NOTE]
-> You can enable or disable watermarking through the Web SDK, but you cannot change watermark layout or content settings through documented Web SDK requests. Use Config Tool to change overlay settings such as opacity, size, and content.
+> You can enable or disable watermarking through the Web SDK, but you cannot update watermarking settings through the Web SDK. Use Config Tool to change overlay settings such as opacity, size, and content.
 
 ## Partitions
 
@@ -395,7 +394,7 @@ GET /entity?q=entity={user-or-group-guid},Privileges
 Returns an array of objects with `PrivilegeGuid` and `State` fields for all 645 privileges.
 
 > [!NOTE]
-> For users, `Privileges` shows the privilege states defined directly on that user. Privileges inherited from user groups or system defaults can still appear as `Undefined` in this list.
+> `Privileges` shows the direct privilege states defined on the user or group. It does not show the final resolved privilege state after inheritance is applied, so it can differ from what Config Tool shows.
 
 ### Setting a privilege
 
@@ -430,13 +429,19 @@ Reset to inherited:
 POST /entity?q=entity={user-guid},SetPrivilegeState(7902233c-5e84-4de1-ae6e-7803ddf42384,Undefined,Default)
 ```
 
+> [!NOTE]
+> If you change privileges on the same user identity that is currently authenticated to the Web SDK, do not assume the current session immediately reflects the change. Web SDK sessions are reused for the same credentials, Application ID, and Web SDK instance.
+
+> [!NOTE]
+> You cannot change privileges on the built-in administrator user or the built-in Administrators group. `SetPrivilegeState(...)` fails with `ReadonlyField`.
+
 ### Checking whether a user has a privilege
 
 ```http
 GET /entity?q=entity={user-guid},HasPrivilege({privilege-guid})
 ```
 
-Returns `{"HasPrivilege": true}` or `{"HasPrivilege": false}`. Accounts for both the user's direct privilege state and any inherited group state.
+Returns `{"HasPrivilege": true}` or `{"HasPrivilege": false}`. This does not report the user's granted or denied privilege state. It tells you whether the privilege exists and is supported by the current system license. To read the user's privilege state, use `Privileges`. To check whether a privilege is granted for a specific target entity, use `IsPrivilegeGranted` when that entity context matters.
 
 ### Checking whether a user can see an entity
 

@@ -62,7 +62,7 @@ GET /entity?q=entity={cardholder-guid},FirstName,LastName,EmailAddress,MobilePho
 }
 ```
 
-**Performance gain:** Reduces response size by 70-90% in typical scenarios.
+Requesting only the fields you need can greatly reduce response size.
 
 ### When to use full entity retrieval
 
@@ -116,7 +116,7 @@ GET /entity?q=entity={cardholder1},FirstName,LastName,entity={cardholder2},First
 }
 ```
 
-**Performance gain:** Reduces network round-trips by 66% (1 request vs 3).
+This reduces the number of HTTP requests from three to one.
 
 ### Batch different entity types
 
@@ -262,30 +262,27 @@ The Web SDK maintains an in-memory entity cache per session. Understanding and l
 2. Returns from cache
 3. No Directory query needed
 
-### Cache warming with DownloadAllRelatedData
+### Using DownloadAllRelatedData
 
-For operations that will access many entities, pre-load the cache:
+Use `DownloadAllRelatedData=true` when you want the report to load the full data for the entities it returns:
 
 ```http
 GET /report/CardholderConfiguration?q=DownloadAllRelatedData=true,Page=1,PageSize=1000
 ```
 
-**What happens:**
-- Retrieves cardholder GUIDs
-- **Loads complete entity data for all cardholders into cache**
-- Subsequent `/entity` requests for those cardholders are fast (cache hits)
+This applies to the entities returned by the report. Related entities linked to those results can also be loaded, depending on the entity type, but you should not assume they are loaded with the same level of detail. If you need data from a related entity, query that entity directly.
+
+If you need the returned GUIDs to match the filter exactly, also use `StrictResults=true`.
 
 **Example workflow:**
 
 ```http
-# Step 1: Warm cache (loads 1000 cardholders)
+# Step 1: Run the report and load the full data for the returned cardholders
 GET /report/CardholderConfiguration?q=DownloadAllRelatedData=true,Page=1,PageSize=1000
 
-# Step 2: Query specific cardholders (served from cache - FAST)
+# Step 2: Query specific cardholders
 GET /entity?q=entity={cardholder1},FirstName,LastName,entity={cardholder2},FirstName,LastName
 ```
-
-**Performance gain:** Steps 2+ are 10-40x faster.
 
 ### When to use DownloadAllRelatedData
 
@@ -410,23 +407,11 @@ GET /report/CardholderConfiguration?q=Page=1,PageSize=1000,DownloadAllRelatedDat
 
 ### Use specific filters
 
-**Inefficient (retrieves all, filters client-side):**
-```http
-GET /report/CardholderConfiguration?q=Page=1,PageSize=10000
-# Client filters for "John" locally
-```
+If a report exposes filters for the data you need, include them in the request instead of retrieving a broader result set and filtering it in your application.
 
-**Efficient (filters server-side):**
-```http
-GET /report/CardholderConfiguration?q=FirstName=John,FirstNameSearchMode=Contains,Page=1,PageSize=100
-```
+You can combine multiple filters in the same request. Filters use AND logic.
 
-**Performance gain:** Reduces data transfer by 99% (100 vs 10000 results).
-
-### Combine filters
-
-Filters use AND logic - combine them for precise queries:
-
+**Example:**
 ```http
 GET /report/CardholderConfiguration?q=FirstName=John,FirstNameSearchMode=Contains,AccessStatus@Active,Page=1,PageSize=100
 ```
