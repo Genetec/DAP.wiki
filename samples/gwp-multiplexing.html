@@ -125,6 +125,44 @@
       background-color: #5a6268;
     }
 
+    .connection-help {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #8a6d1f;
+      background: #3d3200;
+      color: #f4df9b;
+    }
+
+    .connection-help[hidden] {
+      display: none;
+    }
+
+    .connection-help strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: #fff1b8;
+    }
+
+    .connection-help p {
+      font-size: 12px;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .connection-help code {
+      display: block;
+      margin-bottom: 10px;
+      padding: 8px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.25);
+      color: #fff1b8;
+      font-size: 11px;
+      white-space: normal;
+      word-break: break-all;
+    }
+
     .grid-controls {
       display: flex;
       gap: 10px;
@@ -338,6 +376,18 @@
         <button id="stopBtn" class="btn-danger" disabled>Stop All Cameras</button>
       </div>
 
+      <div id="connectionHelp" class="connection-help" hidden>
+        <strong id="connectionHelpTitle">Can't reach the Media Gateway?</strong>
+        <p id="connectionHelpSummary"></p>
+        <p id="connectionHelpDetails"></p>
+        <code id="connectionHelpUrl"></code>
+        <div class="grid-controls">
+          <button id="openGwpScriptBtn" class="btn-secondary" type="button">Open gwp.js URL</button>
+          <button id="openMediaGatewayBtn" class="btn-secondary" type="button">Open Media Gateway</button>
+          <button id="dismissConnectionHelpBtn" class="btn-secondary" type="button">Dismiss</button>
+        </div>
+      </div>
+
       <div class="note">
         <strong>Note:</strong> Leave camera GUIDs empty to skip those tiles. The demo will only start players for cameras with valid GUIDs.
       </div>
@@ -436,10 +486,81 @@ player2.playLive();
       tile.className = 'camera-tile ' + status;
     }
 
+    function getMediaGatewayUrls() {
+      const mediaGateway = document.getElementById('mediaGateway').value.trim();
+      const mediaGatewayUrl = mediaGateway ? `https://${mediaGateway}/media/` : '';
+      const gwpScriptUrl = mediaGateway ? `${mediaGatewayUrl}v2/files/gwp.js` : '';
+
+      return {
+        mediaGateway,
+        mediaGatewayUrl,
+        gwpScriptUrl
+      };
+    }
+
+    function hideConnectionHelp() {
+      const help = document.getElementById('connectionHelp');
+      if (help) {
+        help.hidden = true;
+      }
+    }
+
+    function showConnectionHelp(options) {
+      const help = document.getElementById('connectionHelp');
+      if (!help) return;
+
+      document.getElementById('connectionHelpTitle').textContent = options.title;
+      document.getElementById('connectionHelpSummary').textContent = options.summary;
+      document.getElementById('connectionHelpDetails').textContent = options.details;
+      document.getElementById('connectionHelpUrl').textContent = options.url || 'Enter a Media Gateway address to generate the test URL.';
+      help.hidden = false;
+    }
+
+    function showConnectionHelpForStartupError(error) {
+      const message = error?.message || 'Unknown startup error';
+      const { gwpScriptUrl, mediaGatewayUrl } = getMediaGatewayUrls();
+
+      const isScriptLoadFailure = message.includes('Failed to load gwp.js');
+      const isTokenFailure = message.includes('Token request failed') || message.includes('Failed to fetch');
+      const summary = isScriptLoadFailure
+        ? 'The browser could not load gwp.js from the Media Gateway.'
+        : isTokenFailure
+          ? 'The browser reached the Media Gateway, but token retrieval failed.'
+          : `The multiplexing demo could not start: ${message}`;
+
+      const details = isScriptLoadFailure || isTokenFailure
+        ? 'If you are using a self-signed certificate, open one of the URLs below in this browser, accept the certificate warning, then click Start All Cameras again.'
+        : 'Check the Media Gateway address, confirm the service is running, and make sure the certificate has been accepted in this browser.';
+
+      showConnectionHelp({
+        title: 'Connection help',
+        summary,
+        details,
+        url: gwpScriptUrl || mediaGatewayUrl
+      });
+    }
+
+    function openMediaGatewayResource(resource) {
+      const { mediaGateway, mediaGatewayUrl, gwpScriptUrl } = getMediaGatewayUrls();
+      if (!mediaGateway) {
+        showConnectionHelp({
+          title: 'Connection help',
+          summary: 'Enter a Media Gateway address first.',
+          details: 'Then use one of the buttons below to open the Media Gateway and accept its certificate before starting the multiplexing demo.',
+          url: ''
+        });
+        return;
+      }
+
+      const targetUrl = resource === 'script' ? gwpScriptUrl : mediaGatewayUrl;
+      window.open(targetUrl, '_blank', 'noopener');
+      console.log('Opened', targetUrl);
+    }
+
     async function getToken(cameraId) {
       const username = document.getElementById('username').value.trim();
       const appId = document.getElementById('appId').value.trim();
-      const password = document.getElementById('password').value.trim();
+      const password = document.getElementById('password').value;
       const mediaGateway = document.getElementById('mediaGateway').value.trim();
       const credentials = `${username};${appId}:${password}`;
 
@@ -518,11 +639,16 @@ player2.playLive();
       }
 
       try {
+        hideConnectionHelp();
         document.getElementById('startBtn').disabled = true;
         updateStats();
 
-        // Load gwp.js
+        // Load gwp.js (remove previous script tag if any)
         console.log('Loading GWP library...');
+        if (gwpScript) {
+          document.body.removeChild(gwpScript);
+          gwpScript = null;
+        }
         gwpScript = document.createElement('script');
         gwpScript.src = `https://${mediaGateway}/media/v2/files/gwp.js`;
 
@@ -611,7 +737,7 @@ player2.playLive();
 
       } catch (error) {
         console.error('Failed to start cameras:', error);
-        alert(`Error: ${error.message}`);
+        showConnectionHelpForStartupError(error);
         document.getElementById('startBtn').disabled = false;
       }
     }
@@ -665,6 +791,9 @@ player2.playLive();
       // Start/Stop buttons
       document.getElementById('startBtn').addEventListener('click', startAllCameras);
       document.getElementById('stopBtn').addEventListener('click', stopAllCameras);
+      document.getElementById('openGwpScriptBtn').addEventListener('click', () => openMediaGatewayResource('script'));
+      document.getElementById('openMediaGatewayBtn').addEventListener('click', () => openMediaGatewayResource('media'));
+      document.getElementById('dismissConnectionHelpBtn').addEventListener('click', hideConnectionHelp);
 
       console.log('Multiplexing demo initialized');
     });

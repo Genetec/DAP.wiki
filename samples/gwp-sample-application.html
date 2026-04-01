@@ -174,6 +174,43 @@
       margin-bottom: 8px;
     }
 
+    .connection-help {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #f4c56a;
+      background: #fff8e6;
+      color: #6b4f00;
+    }
+
+    .connection-help[hidden] {
+      display: none;
+    }
+
+    .connection-help strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .connection-help p {
+      font-size: 12px;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .connection-help code {
+      display: block;
+      margin-bottom: 10px;
+      padding: 8px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.05);
+      color: #5a4300;
+      font-size: 11px;
+      white-space: normal;
+      word-break: break-all;
+    }
+
     .player-container {
       background: #000;
       border-radius: 6px;
@@ -415,6 +452,18 @@
             <button id="startPlayerBtn" class="btn-primary btn-full">Start Player</button>
             <button id="stopPlayerBtn" class="btn-danger btn-full" disabled>Stop Player</button>
           </div>
+
+          <div id="connectionHelp" class="connection-help" hidden>
+            <strong id="connectionHelpTitle">Can't reach the Media Gateway?</strong>
+            <p id="connectionHelpSummary"></p>
+            <p id="connectionHelpDetails"></p>
+            <code id="connectionHelpUrl"></code>
+            <div class="btn-group">
+              <button id="openGwpScriptBtn" class="btn-secondary">Open gwp.js URL</button>
+              <button id="openMediaGatewayBtn" class="btn-secondary">Open Media Gateway</button>
+              <button id="dismissConnectionHelpBtn" class="btn-secondary">Dismiss</button>
+            </div>
+          </div>
         </div>
 
         <!-- Playback Controls -->
@@ -590,13 +639,13 @@
 
           <div class="form-group">
             <label for="streamUsageSelect">Stream Usage</label>
-            <select id="streamUsageSelect" disabled>
-              <option value="auto">Automatic (default)</option>
-              <option value="0">Live</option>
-              <option value="1">Recording</option>
-              <option value="2">Remote</option>
-              <option value="3">Low Resolution</option>
-              <option value="4">High Resolution</option>
+            <select id="streamUsageSelect">
+              <option value="Automatic">Automatic</option>
+              <option value="Live">Live</option>
+              <option value="Recording">Recording</option>
+              <option value="Remote">Remote</option>
+              <option value="LowResolution">Low Resolution</option>
+              <option value="HighResolution">High Resolution</option>
             </select>
           </div>
 
@@ -707,6 +756,8 @@
     let gwpScript = null;
     let timelineUpdateInterval = null;
     let lastTimelineData = null;
+    let activeStreamUsageSelector = null;
+    let selectedStreamUsage = 'Automatic';
 
     // ============================================================================
     // CONSTANTS & ENUMS
@@ -764,9 +815,125 @@
       31: "UnauthorizedToken"
     };
 
+    const StreamUsageOptions = Object.freeze([
+      'Automatic',
+      'Live',
+      'Recording',
+      'Remote',
+      'LowResolution',
+      'HighResolution'
+    ]);
+
     // ============================================================================
     // UTILITY FUNCTIONS
     // ============================================================================
+
+    function normalizeStreamUsage(value) {
+      return StreamUsageOptions.includes(value) ? value : 'Automatic';
+    }
+
+    function syncStreamUsageSelect(value) {
+      const streamUsageSelect = document.getElementById('streamUsageSelect');
+      if (streamUsageSelect) {
+        streamUsageSelect.value = normalizeStreamUsage(value);
+      }
+    }
+
+    function createLiteEvent() {
+      const handlers = new Set();
+
+      return {
+        register(handler) {
+          handlers.add(handler);
+        },
+        unregister(handler) {
+          handlers.delete(handler);
+        },
+        trigger(data) {
+          handlers.forEach(handler => handler(data));
+        },
+        clear() {
+          handlers.clear();
+        }
+      };
+    }
+
+    const streamUsageSelectorBuilder = {
+      build(defaultStreamUsage) {
+        const changeEvent = createLiteEvent();
+        const initialStreamUsage = normalizeStreamUsage(
+          selectedStreamUsage || defaultStreamUsage?.StreamUsage
+        );
+
+        const selector = {
+          _streamUsage: initialStreamUsage,
+          onRequiresStreamUsageUpdate: changeEvent,
+          get streamUsage() {
+            return this._streamUsage;
+          },
+          setStreamUsage(streamUsage) {
+            const nextStreamUsage = normalizeStreamUsage(streamUsage);
+            if (this._streamUsage === nextStreamUsage) {
+              return;
+            }
+
+            this._streamUsage = nextStreamUsage;
+            changeEvent.trigger(nextStreamUsage);
+          },
+          dispose() {
+            changeEvent.clear();
+            if (activeStreamUsageSelector === selector) {
+              activeStreamUsageSelector = null;
+            }
+          }
+        };
+
+        activeStreamUsageSelector = selector;
+        selectedStreamUsage = initialStreamUsage;
+        syncStreamUsageSelect(initialStreamUsage);
+        return selector;
+      }
+    };
+
+    function attachStreamUsageSelector() {
+      const statefulSession = player?.m_webPlayer?.session;
+      if (!statefulSession || typeof statefulSession.replaceStreamUsageSelector !== 'function') {
+        addLog('Stream usage selector is not available for this session', 'info');
+        return false;
+      }
+
+      statefulSession.m_streamUsageSelectorBuilder = streamUsageSelectorBuilder;
+      statefulSession.replaceStreamUsageSelector();
+
+      const currentStreamUsage = normalizeStreamUsage(
+        statefulSession.m_streamUsageSelector?.streamUsage || selectedStreamUsage
+      );
+      selectedStreamUsage = currentStreamUsage;
+      syncStreamUsageSelect(currentStreamUsage);
+
+      if (typeof statefulSession.onRequiresStreamUsageUpdate === 'function') {
+        statefulSession.onRequiresStreamUsageUpdate(currentStreamUsage);
+      }
+
+      addLog(`Stream usage ready: ${currentStreamUsage}`, 'info');
+      return true;
+    }
+
+    function handleStreamUsageChange() {
+      const streamUsageSelect = document.getElementById('streamUsageSelect');
+      if (!streamUsageSelect) return;
+
+      const nextStreamUsage = normalizeStreamUsage(streamUsageSelect.value);
+      selectedStreamUsage = nextStreamUsage;
+      syncStreamUsageSelect(nextStreamUsage);
+
+      if (activeStreamUsageSelector && typeof activeStreamUsageSelector.setStreamUsage === 'function') {
+        activeStreamUsageSelector.setStreamUsage(nextStreamUsage);
+        addLog(`Stream usage changed to ${nextStreamUsage}`, 'info');
+      } else {
+        addLog(`Stream usage will be ${nextStreamUsage} on next start`, 'info');
+      }
+    }
 
     /**
      * Add entry to event log
@@ -776,10 +943,17 @@
       const timestamp = new Date().toLocaleTimeString();
       const entry = document.createElement('div');
       entry.className = 'log-entry';
-      entry.innerHTML = `
-        <span class="log-time">[${timestamp}]</span>
-        <span class="log-${type}">${message}</span>
-      `;
+
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'log-time';
+      timeSpan.textContent = `[${timestamp}] `;
+
+      const msgSpan = document.createElement('span');
+      msgSpan.className = `log-${type}`;
+      msgSpan.textContent = message;
+
+      entry.appendChild(timeSpan);
+      entry.appendChild(msgSpan);
       logContainer.appendChild(entry);
       logContainer.scrollTop = logContainer.scrollHeight;
     }
@@ -791,7 +965,11 @@
       const element = document.getElementById(elementId);
       if (element) {
         if (indicator) {
-          element.innerHTML = `<span class="indicator ${indicator}"></span>${value}`;
+          element.textContent = '';
+          const dot = document.createElement('span');
+          dot.className = `indicator ${indicator}`;
+          element.appendChild(dot);
+          element.appendChild(document.createTextNode(value));
         } else {
           element.textContent = value;
         }
@@ -827,7 +1005,6 @@
       document.getElementById('privacyToggleBtn').disabled = !isStarted;
       document.getElementById('snapshotBtn').disabled = !isStarted;
       document.getElementById('debugOverlayBtn').disabled = !isStarted;
-      document.getElementById('streamUsageSelect').disabled = !isStarted;
 
       // Timeline
       document.getElementById('timelineRange').disabled = !isStarted;
@@ -865,13 +1042,84 @@
       icon.classList.toggle('active');
     }
 
+    function getMediaGatewayUrls() {
+      const mediaGateway = document.getElementById('mediaGateway').value.trim();
+      const mediaGatewayUrl = mediaGateway ? `https://${mediaGateway}/media/` : '';
+      const gwpScriptUrl = mediaGateway ? `${mediaGatewayUrl}v2/files/gwp.js` : '';
+
+      return {
+        mediaGateway,
+        mediaGatewayUrl,
+        gwpScriptUrl
+      };
+    }
+
+    function hideConnectionHelp() {
+      const help = document.getElementById('connectionHelp');
+      if (help) {
+        help.hidden = true;
+      }
+    }
+
+    function showConnectionHelp(options) {
+      const help = document.getElementById('connectionHelp');
+      if (!help) return;
+
+      document.getElementById('connectionHelpTitle').textContent = options.title;
+      document.getElementById('connectionHelpSummary').textContent = options.summary;
+      document.getElementById('connectionHelpDetails').textContent = options.details;
+      document.getElementById('connectionHelpUrl').textContent = options.url || 'Enter a Media Gateway address to generate the test URL.';
+      help.hidden = false;
+    }
+
+    function showConnectionHelpForStartupError(error) {
+      const message = error?.message || 'Unknown startup error';
+      const { gwpScriptUrl, mediaGatewayUrl } = getMediaGatewayUrls();
+
+      const isScriptLoadFailure = message.includes('Failed to load gwp.js');
+      const isTokenFailure = message.includes('Token request failed') || message.includes('Failed to fetch');
+      const summary = isScriptLoadFailure
+        ? 'The browser could not load gwp.js from the Media Gateway.'
+        : isTokenFailure
+          ? 'The browser reached the player page, but token retrieval failed.'
+          : `The player could not start: ${message}`;
+
+      const details = isScriptLoadFailure || isTokenFailure
+        ? 'If you are using a self-signed certificate, open one of the URLs below in this browser, accept the certificate warning, then click Start Player again.'
+        : 'Check the Media Gateway address, confirm the service is running, and make sure the certificate has been accepted in this browser.';
+
+      showConnectionHelp({
+        title: 'Connection help',
+        summary,
+        details,
+        url: gwpScriptUrl || mediaGatewayUrl
+      });
+    }
+
+    function openMediaGatewayResource(resource) {
+      const { mediaGateway, mediaGatewayUrl, gwpScriptUrl } = getMediaGatewayUrls();
+      if (!mediaGateway) {
+        showConnectionHelp({
+          title: 'Connection help',
+          summary: 'Enter a Media Gateway address first.',
+          details: 'Then use one of the buttons below to open the Media Gateway and accept its certificate before starting the player.',
+          url: ''
+        });
+        return;
+      }
+
+      const targetUrl = resource === 'script' ? gwpScriptUrl : mediaGatewayUrl;
+      window.open(targetUrl, '_blank', 'noopener');
+      addLog(`Opened ${targetUrl}`, 'info');
+    }
+
     /**
      * Token retrieval function (required by GWP)
      */
     async function getToken(cameraId) {
       const username = document.getElementById('username').value.trim();
       const appId = document.getElementById('appId').value.trim();
-      const password = document.getElementById('password').value.trim();
+      const password = document.getElementById('password').value;
       const mediaGateway = document.getElementById('mediaGateway').value.trim();
       const credentials = `${username};${appId}:${password}`;
 
@@ -910,6 +1158,8 @@
         return;
       }
 
+      hideConnectionHelp();
+      document.getElementById('startPlayerBtn').disabled = true;
       addLog('Loading GWP library...', 'info');
 
       // Remove old script if exists
@@ -955,6 +1205,7 @@
         // Play live automatically
         player.playLive();
         addLog('Playing live stream', 'info');
+        attachStreamUsageSelector();
 
         updateControlStates();
 
@@ -964,7 +1215,8 @@
       } catch (error) {
         addLog(`Failed to start player: ${error.message}`, 'error');
         updateStatus('connectionStatus', 'Error', 'red');
-        alert(`Error: ${error.message}`);
+        document.getElementById('startPlayerBtn').disabled = false;
+        showConnectionHelpForStartupError(error);
       }
     }
 
@@ -985,6 +1237,7 @@
       player.stop();
       player.dispose();
       player = null;
+      activeStreamUsageSelector = null;
 
       addLog('Player stopped and disposed', 'success');
       updateStatus('connectionStatus', 'Disconnected', 'gray');
@@ -1507,6 +1760,9 @@
       // Player lifecycle
       document.getElementById('startPlayerBtn').addEventListener('click', startPlayer);
       document.getElementById('stopPlayerBtn').addEventListener('click', stopPlayer);
+      document.getElementById('openGwpScriptBtn').addEventListener('click', () => openMediaGatewayResource('script'));
+      document.getElementById('openMediaGatewayBtn').addEventListener('click', () => openMediaGatewayResource('media'));
+      document.getElementById('dismissConnectionHelpBtn').addEventListener('click', hideConnectionHelp);
 
       // Playback controls
       document.getElementById('playLiveBtn').addEventListener('click', playLive);
@@ -1583,6 +1839,7 @@
       document.getElementById('privacyToggleBtn').addEventListener('click', togglePrivacy);
       document.getElementById('snapshotBtn').addEventListener('click', captureSnapshot);
       document.getElementById('debugOverlayBtn').addEventListener('click', toggleDebugOverlay);
+      document.getElementById('streamUsageSelect').addEventListener('change', handleStreamUsageChange);
       document.getElementById('enableLogsBtn').addEventListener('click', toggleLogging);
 
       // Timeline
@@ -1602,6 +1859,7 @@
       });
 
       // Initialize
+      syncStreamUsageSelect(selectedStreamUsage);
       addLog('Demo initialized - ready to start', 'success');
     });
   </script>
