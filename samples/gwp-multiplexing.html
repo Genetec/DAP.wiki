@@ -459,6 +459,7 @@ player2.playLive();
     let players = [];
     let gwpScript = null;
     let gridSize = '2x2';
+    let cameraGuidDrafts = {};
 
     // ============================================================================
     // UTILITY FUNCTIONS
@@ -484,6 +485,21 @@ player2.playLive();
       }
 
       tile.className = 'camera-tile ' + status;
+    }
+
+    function getCameraInputValues() {
+      const values = {};
+      document.querySelectorAll('#cameraInputs input[id^="camera"]').forEach(input => {
+        values[input.id] = input.value;
+      });
+      return values;
+    }
+
+    function syncCameraGuidDrafts(values = getCameraInputValues()) {
+      cameraGuidDrafts = {
+        ...cameraGuidDrafts,
+        ...values
+      };
     }
 
     function getMediaGatewayUrls() {
@@ -585,7 +601,8 @@ player2.playLive();
     // GRID MANAGEMENT
     // ============================================================================
 
-    function createGrid(size) {
+    function createGrid(size, preservedCameraGuids = {}) {
+      syncCameraGuidDrafts(preservedCameraGuids);
       gridSize = size;
       const grid = document.getElementById('cameraGrid');
       grid.className = 'camera-grid grid-' + size;
@@ -611,6 +628,11 @@ player2.playLive();
           <label for="camera${i}">Camera ${i} GUID</label>
           <input type="text" id="camera${i}" placeholder="00000000-0000-0000-0000-000000000000">
         `;
+        const input = formGroup.querySelector('input');
+        input.value = cameraGuidDrafts[`camera${i}`] || '';
+        input.addEventListener('input', () => {
+          cameraGuidDrafts[input.id] = input.value;
+        });
         inputsContainer.appendChild(formGroup);
 
         // Create grid tile
@@ -623,6 +645,56 @@ player2.playLive();
           <div class="player-container" id="player-${i}"></div>
         `;
         grid.appendChild(tile);
+      }
+    }
+
+    async function startCamera(cameraGuid, playerIndex) {
+      if (!cameraGuid) {
+        updateTileStatus(playerIndex, 'error', 'No GUID');
+        return { player: null, cameraGuid: null };
+      }
+
+      updateTileStatus(playerIndex, 'connecting', 'Connecting...');
+
+      const container = document.getElementById(`player-${playerIndex}`);
+      const player = gwp.buildPlayer(container);
+
+      player.onErrorStateRaised.register((error) => {
+        console.error(`Camera ${playerIndex} error:`, error.value);
+        updateTileStatus(playerIndex, 'error', `Error: ${error.errorCode}`);
+      });
+
+      player.onStreamStatusChanged.register((event) => {
+        if (event.state === 5) { // Streaming
+          updateTileStatus(playerIndex, 'connected', 'Streaming');
+        }
+      });
+
+      try {
+        await player.startWithService(cameraGuid, mediaGatewayService);
+        player.playLive();
+
+        updateTileStatus(playerIndex, 'connected', 'Connected');
+        console.log(`Camera ${playerIndex} started successfully`);
+        return { player, cameraGuid };
+      } catch (error) {
+        const message = error?.message || 'Unexpected startup error';
+        console.error(`Failed to start camera ${playerIndex}:`, message);
+        updateTileStatus(playerIndex, 'error', message);
+
+        try {
+          player.stop();
+        } catch (stopError) {
+          console.warn(`Stop failed for camera ${playerIndex}:`, stopError);
+        }
+
+        try {
+          player.dispose();
+        } catch (disposeError) {
+          console.warn(`Dispose failed for camera ${playerIndex}:`, disposeError);
+        }
+
+        return { player: null, cameraGuid };
       }
     }
 
@@ -686,53 +758,30 @@ player2.playLive();
           cameraGuids.push(guid || null);
         }
 
-        // Start players for each camera
-        for (let i = 0; i < tileCount; i++) {
-          const cameraGuid = cameraGuids[i];
-          const playerIndex = i + 1;
+        syncCameraGuidDrafts();
 
-          if (!cameraGuid) {
-            updateTileStatus(playerIndex, 'error', 'No GUID');
-            players.push({ player: null, cameraGuid: null });
-            continue;
+        players = [];
+
+        // Start players for each camera in parallel
+        const startupResults = await Promise.allSettled(
+          cameraGuids.map((cameraGuid, index) => startCamera(cameraGuid, index + 1))
+        );
+
+        players = startupResults.map((result, index) => {
+          if (result.status === 'fulfilled') {
+            return result.value;
           }
 
-          try {
-            updateTileStatus(playerIndex, 'connecting', 'Connecting...');
+          const message = result.reason?.message || 'Unexpected startup error';
+          console.error(`Camera ${index + 1} failed unexpectedly:`, message);
+          updateTileStatus(index + 1, 'error', message);
+          return { player: null, cameraGuid: cameraGuids[index] };
+        });
 
-            const container = document.getElementById(`player-${playerIndex}`);
-            const player = gwp.buildPlayer(container);
-
-            // Register error handler
-            player.onErrorStateRaised.register((error) => {
-              console.error(`Camera ${playerIndex} error:`, error.value);
-              updateTileStatus(playerIndex, 'error', `Error: ${error.errorCode}`);
-            });
-
-            // Register stream status handler
-            player.onStreamStatusChanged.register((event) => {
-              if (event.state === 5) { // Streaming
-                updateTileStatus(playerIndex, 'connected', 'Streaming');
-              }
-            });
-
-            // Start player with shared service
-            await player.startWithService(cameraGuid, mediaGatewayService);
-            player.playLive();
-
-            players.push({ player, cameraGuid });
-            updateTileStatus(playerIndex, 'connected', 'Connected');
-            console.log(`Camera ${playerIndex} started successfully`);
-
-          } catch (error) {
-            console.error(`Failed to start camera ${playerIndex}:`, error.message);
-            updateTileStatus(playerIndex, 'error', error.message);
-            players.push({ player: null, cameraGuid });
-          }
-        }
-
+        const hasStartedPlayers = players.some(entry => entry.player);
         updateStats();
-        document.getElementById('stopBtn').disabled = false;
+        document.getElementById('startBtn').disabled = hasStartedPlayers;
+        document.getElementById('stopBtn').disabled = !hasStartedPlayers;
         console.log(`Started ${players.filter(p => p.player).length} players over 1 WebSocket connection`);
 
       } catch (error) {
@@ -778,6 +827,7 @@ player2.playLive();
 
       // Grid size change
       document.getElementById('gridSize').addEventListener('change', (e) => {
+        const preservedCameraGuids = getCameraInputValues();
         if (players.length > 0) {
           if (!confirm('Changing grid size will stop all cameras. Continue?')) {
             e.target.value = gridSize;
@@ -785,7 +835,7 @@ player2.playLive();
           }
           stopAllCameras();
         }
-        createGrid(e.target.value);
+        createGrid(e.target.value, preservedCameraGuids);
       });
 
       // Start/Stop buttons

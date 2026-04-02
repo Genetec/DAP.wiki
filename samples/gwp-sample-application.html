@@ -637,18 +637,6 @@
             <button id="debugOverlayBtn" class="btn-secondary" disabled>Show Debug Overlay</button>
           </div>
 
-          <div class="form-group">
-            <label for="streamUsageSelect">Stream Usage</label>
-            <select id="streamUsageSelect">
-              <option value="Automatic">Automatic</option>
-              <option value="Live">Live</option>
-              <option value="Recording">Recording</option>
-              <option value="Remote">Remote</option>
-              <option value="LowResolution">Low Resolution</option>
-              <option value="HighResolution">High Resolution</option>
-            </select>
-          </div>
-
           <div class="btn-group">
             <button id="enableLogsBtn" class="btn-secondary btn-full">Enable Logging</button>
           </div>
@@ -754,10 +742,11 @@
     // ============================================================================
     let player = null;
     let gwpScript = null;
-    let timelineUpdateInterval = null;
-    let lastTimelineData = null;
-    let activeStreamUsageSelector = null;
-    let selectedStreamUsage = 'Automatic';
+    let pausedStatusInterval = null;
+    let timelineEvents = [];
+    let timelineUpdateHandler = null;
+    let lastTimelineDrawAt = 0;
+    let timelineLoading = false;
 
     // ============================================================================
     // CONSTANTS & ENUMS
@@ -815,124 +804,94 @@
       31: "UnauthorizedToken"
     };
 
-    const StreamUsageOptions = Object.freeze([
-      'Automatic',
-      'Live',
-      'Recording',
-      'Remote',
-      'LowResolution',
-      'HighResolution'
-    ]);
-
     // ============================================================================
     // UTILITY FUNCTIONS
     // ============================================================================
 
-    function normalizeStreamUsage(value) {
-      return StreamUsageOptions.includes(value) ? value : 'Automatic';
+    function getTimelineRangeHours() {
+      return parseFloat(document.getElementById('timelineRange').value) || 24;
     }
 
-    function syncStreamUsageSelect(value) {
-      const streamUsageSelect = document.getElementById('streamUsageSelect');
-      if (streamUsageSelect) {
-        streamUsageSelect.value = normalizeStreamUsage(value);
+    function getTimelineBounds() {
+      const hours = getTimelineRangeHours();
+      const endTime = new Date();
+      const startTime = new Date(endTime.getTime() - (hours * 60 * 60 * 1000));
+      return { hours, startTime, endTime };
+    }
+
+    function clearPausedStatusInterval() {
+      if (pausedStatusInterval) {
+        clearInterval(pausedStatusInterval);
+        pausedStatusInterval = null;
       }
     }
 
-    function createLiteEvent() {
-      const handlers = new Set();
+    function syncTimelineCanvasSize(canvas) {
+      const width = Math.max(canvas.offsetWidth, 300);
+      if (canvas.width !== width) {
+        canvas.width = width;
+      }
+      if (canvas.height !== 60) {
+        canvas.height = 60;
+      }
+    }
 
-      return {
-        register(handler) {
-          handlers.add(handler);
-        },
-        unregister(handler) {
-          handlers.delete(handler);
-        },
-        trigger(data) {
-          handlers.forEach(handler => handler(data));
-        },
-        clear() {
-          handlers.clear();
-        }
+    function getTimelineEventBounds(event) {
+      const startTime = new Date(event.time).getTime();
+      const endTime = typeof event.duration === 'number'
+        ? startTime + (event.duration * 1000)
+        : startTime;
+      return { startTime, endTime };
+    }
+
+    function overlapsTimelineRange(event, rangeStartMs, rangeEndMs) {
+      const { startTime, endTime } = getTimelineEventBounds(event);
+      if (typeof event.duration === 'number') {
+        return startTime <= rangeEndMs && endTime >= rangeStartMs;
+      }
+      return startTime >= rangeStartMs && startTime <= rangeEndMs;
+    }
+
+    function mergeTimelineContent(event) {
+      const coverageStartMs = event.coverageStart.getTime();
+      const coverageEndMs = event.coverageEnd.getTime();
+
+      timelineEvents = timelineEvents
+        .filter(existingEvent => !overlapsTimelineRange(existingEvent, coverageStartMs, coverageEndMs))
+        .concat(event.events)
+        .sort((left, right) => new Date(left.time).getTime() - new Date(right.time).getTime());
+    }
+
+    function resetTimelineData(options = {}) {
+      const { loading = false } = options;
+      timelineEvents = [];
+      lastTimelineDrawAt = 0;
+      timelineLoading = loading;
+      const timelineCanvas = document.getElementById('timelineCanvas');
+      if (timelineCanvas) {
+        drawTimeline();
+      }
+    }
+
+    function unregisterTimelineHandler() {
+      if (player?.timelineProvider && timelineUpdateHandler) {
+        player.timelineProvider.onTimelineContentUpdated.unregister(timelineUpdateHandler);
+      }
+      timelineUpdateHandler = null;
+    }
+
+    function registerTimelineHandler() {
+      if (!player?.timelineProvider) return;
+
+      unregisterTimelineHandler();
+      timelineUpdateHandler = (event) => {
+        addLog(`Timeline updated: ${event.events.length} events`, 'info');
+        timelineLoading = false;
+        mergeTimelineContent(event);
+        drawTimeline();
       };
-    }
 
-    const streamUsageSelectorBuilder = {
-      build(defaultStreamUsage) {
-        const changeEvent = createLiteEvent();
-        const initialStreamUsage = normalizeStreamUsage(
-          selectedStreamUsage || defaultStreamUsage?.StreamUsage
-        );
-
-        const selector = {
-          _streamUsage: initialStreamUsage,
-          onRequiresStreamUsageUpdate: changeEvent,
-          get streamUsage() {
-            return this._streamUsage;
-          },
-          setStreamUsage(streamUsage) {
-            const nextStreamUsage = normalizeStreamUsage(streamUsage);
-            if (this._streamUsage === nextStreamUsage) {
-              return;
-            }
-
-            this._streamUsage = nextStreamUsage;
-            changeEvent.trigger(nextStreamUsage);
-          },
-          dispose() {
-            changeEvent.clear();
-            if (activeStreamUsageSelector === selector) {
-              activeStreamUsageSelector = null;
-            }
-          }
-        };
-
-        activeStreamUsageSelector = selector;
-        selectedStreamUsage = initialStreamUsage;
-        syncStreamUsageSelect(initialStreamUsage);
-        return selector;
-      }
-    };
-
-    function attachStreamUsageSelector() {
-      const statefulSession = player?.m_webPlayer?.session;
-      if (!statefulSession || typeof statefulSession.replaceStreamUsageSelector !== 'function') {
-        addLog('Stream usage selector is not available for this session', 'info');
-        return false;
-      }
-
-      statefulSession.m_streamUsageSelectorBuilder = streamUsageSelectorBuilder;
-      statefulSession.replaceStreamUsageSelector();
-
-      const currentStreamUsage = normalizeStreamUsage(
-        statefulSession.m_streamUsageSelector?.streamUsage || selectedStreamUsage
-      );
-      selectedStreamUsage = currentStreamUsage;
-      syncStreamUsageSelect(currentStreamUsage);
-
-      if (typeof statefulSession.onRequiresStreamUsageUpdate === 'function') {
-        statefulSession.onRequiresStreamUsageUpdate(currentStreamUsage);
-      }
-
-      addLog(`Stream usage ready: ${currentStreamUsage}`, 'info');
-      return true;
-    }
-
-    function handleStreamUsageChange() {
-      const streamUsageSelect = document.getElementById('streamUsageSelect');
-      if (!streamUsageSelect) return;
-
-      const nextStreamUsage = normalizeStreamUsage(streamUsageSelect.value);
-      selectedStreamUsage = nextStreamUsage;
-      syncStreamUsageSelect(nextStreamUsage);
-
-      if (activeStreamUsageSelector && typeof activeStreamUsageSelector.setStreamUsage === 'function') {
-        activeStreamUsageSelector.setStreamUsage(nextStreamUsage);
-        addLog(`Stream usage changed to ${nextStreamUsage}`, 'info');
-      } else {
-        addLog(`Stream usage will be ${nextStreamUsage} on next start`, 'info');
-      }
+      player.timelineProvider.onTimelineContentUpdated.register(timelineUpdateHandler);
     }
 
     /**
@@ -1158,6 +1117,10 @@
         return;
       }
 
+      if (player) {
+        disposeCurrentPlayer();
+      }
+
       hideConnectionHelp();
       document.getElementById('startPlayerBtn').disabled = true;
       addLog('Loading GWP library...', 'info');
@@ -1205,7 +1168,6 @@
         // Play live automatically
         player.playLive();
         addLog('Playing live stream', 'info');
-        attachStreamUsageSelector();
 
         updateControlStates();
 
@@ -1213,36 +1175,40 @@
         initializeTimeline();
 
       } catch (error) {
+        disposeCurrentPlayer();
+        resetPlayerStatusDisplays();
         addLog(`Failed to start player: ${error.message}`, 'error');
         updateStatus('connectionStatus', 'Error', 'red');
-        document.getElementById('startPlayerBtn').disabled = false;
+        updateControlStates();
         showConnectionHelpForStartupError(error);
       }
     }
 
-    /**
-     * Stop the player
-     */
-    function stopPlayer() {
-      if (!player) return;
+    function disposeCurrentPlayer() {
+      clearPausedStatusInterval();
+      unregisterTimelineHandler();
+      resetTimelineData();
 
-      addLog('Stopping player...', 'info');
-
-      // Clear timeline interval
-      if (timelineUpdateInterval) {
-        clearInterval(timelineUpdateInterval);
-        timelineUpdateInterval = null;
+      if (!player) {
+        return;
       }
 
-      player.stop();
-      player.dispose();
+      try {
+        player.stop();
+      } catch (error) {
+        addLog(`Player stop failed during cleanup: ${error.message}`, 'error');
+      }
+
+      try {
+        player.dispose();
+      } catch (error) {
+        addLog(`Player dispose failed during cleanup: ${error.message}`, 'error');
+      }
+
       player = null;
-      activeStreamUsageSelector = null;
+    }
 
-      addLog('Player stopped and disposed', 'success');
-      updateStatus('connectionStatus', 'Disconnected', 'gray');
-
-      // Reset all status displays
+    function resetPlayerStatusDisplays() {
       updateStatus('playerState', 'Stopped');
       updateStatus('playerMode', '-');
       updateStatus('streamStatus', '-');
@@ -1254,7 +1220,24 @@
       updateStatus('privacyStatus', '-');
       updateStatus('frameTime', '-');
       updateStatus('frameTimeUTC', '-');
+      document.getElementById('speedValue').textContent = '1.0';
+      document.getElementById('speedSlider').value = '1';
+      document.getElementById('audioToggleBtn').textContent = 'Enable Audio';
+      document.getElementById('debugOverlayBtn').textContent = 'Show Debug Overlay';
+    }
 
+    /**
+     * Stop the player
+     */
+    function stopPlayer() {
+      if (!player) return;
+
+      addLog('Stopping player...', 'info');
+      disposeCurrentPlayer();
+
+      addLog('Player stopped and disposed', 'success');
+      updateStatus('connectionStatus', 'Disconnected', 'gray');
+      resetPlayerStatusDisplays();
       updateControlStates();
     }
 
@@ -1275,11 +1258,9 @@
         updateStatus('frameTimeUTC', time.toUTCString());
 
         // Update timeline playback marker periodically (throttled to every 500ms)
-        if (!player._lastTimelineUpdate || Date.now() - player._lastTimelineUpdate > 500) {
-          player._lastTimelineUpdate = Date.now();
-          if (lastTimelineData) {
-            drawTimeline(lastTimelineData);
-          }
+        if (timelineEvents.length > 0 && Date.now() - lastTimelineDrawAt > 500) {
+          lastTimelineDrawAt = Date.now();
+          drawTimeline();
         }
       });
 
@@ -1346,8 +1327,11 @@
         addLog(`Buffering: ${Math.round(progress)}%`, 'info');
       });
 
+      registerTimelineHandler();
+
       // Update paused status periodically
-      setInterval(() => {
+      clearPausedStatusInterval();
+      pausedStatusInterval = window.setInterval(() => {
         if (player?.isStarted) {
           updateStatus('isPausedStatus', player.isPaused ? 'Yes' : 'No');
         }
@@ -1608,14 +1592,13 @@
       if (!player?.isStarted) return;
 
       const canvas = document.getElementById('timelineCanvas');
+      syncTimelineCanvasSize(canvas);
       const rect = canvas.getBoundingClientRect();
       const clickX = event.clientX - rect.left;
 
       // Calculate the time based on click position
-      const hours = parseFloat(document.getElementById('timelineRange').value) || 24;
-      const now = new Date();
-      const startTime = new Date(now.getTime() - (hours * 60 * 60 * 1000));
-      const timeRange = now.getTime() - startTime.getTime();
+      const { startTime, endTime } = getTimelineBounds();
+      const timeRange = endTime.getTime() - startTime.getTime();
 
       const clickRatio = clickX / canvas.width;
       const clickedTime = new Date(startTime.getTime() + (clickRatio * timeRange));
@@ -1635,83 +1618,73 @@
 
       // Remove the orange marker after 500ms by redrawing the timeline
       setTimeout(() => {
-        // Trigger a timeline redraw using the last saved timeline data
-        if (lastTimelineData) {
-          drawTimeline(lastTimelineData);
-        }
+        drawTimeline();
       }, 500);
     }
 
     function initializeTimeline() {
       if (!player?.isStarted) return;
 
-      const hours = parseInt(document.getElementById('timelineRange').value) || 24;
-      const now = new Date();
-      const startTime = new Date(now.getTime() - (hours * 60 * 60 * 1000));
+      const { hours, startTime, endTime } = getTimelineBounds();
+      resetTimelineData({ loading: true });
 
       // Set timeline range
-      player.timelineProvider.setTimelineRange(startTime, now);
-
-      // Register timeline update handler
-      player.timelineProvider.onTimelineContentUpdated.register((event) => {
-        addLog(`Timeline updated: ${event.events.length} events`, 'info');
-        lastTimelineData = event;
-        drawTimeline(event);
-      });
-
+      player.timelineProvider.setTimelineRange(startTime, endTime);
+      drawTimeline();
       addLog(`Timeline initialized: ${hours}h range`, 'info');
     }
 
     function updateTimelineRange() {
       if (!player?.isStarted) return;
 
-      // Clear old interval
-      if (timelineUpdateInterval) {
-        clearInterval(timelineUpdateInterval);
-      }
-
-      initializeTimeline();
+      const { hours, startTime, endTime } = getTimelineBounds();
+      timelineLoading = true;
+      player.timelineProvider.setTimelineRange(startTime, endTime);
+      drawTimeline();
+      addLog(`Timeline range updated: ${hours}h`, 'info');
     }
 
-    function drawTimeline(timelineData) {
+    function drawTimeline() {
       const canvas = document.getElementById('timelineCanvas');
       const ctx = canvas.getContext('2d');
+      const { startTime, endTime } = getTimelineBounds();
+      const rangeStartMs = startTime.getTime();
+      const rangeEndMs = endTime.getTime();
+      const visibleEvents = timelineEvents.filter(event => overlapsTimelineRange(event, rangeStartMs, rangeEndMs));
 
       // Set canvas size
-      canvas.width = canvas.offsetWidth;
-      canvas.height = 60;
+      syncTimelineCanvasSize(canvas);
 
       // Clear canvas
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      if (!timelineData || !timelineData.events.length) {
+      if (!visibleEvents.length) {
         ctx.fillStyle = '#999';
         ctx.font = '12px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('No timeline data', canvas.width / 2, canvas.height / 2);
+        ctx.fillText(timelineLoading ? 'Loading timeline...' : 'No timeline data', canvas.width / 2, canvas.height / 2);
         return;
       }
 
       // Draw timeline events
-      const hours = parseInt(document.getElementById('timelineRange').value) || 24;
-      const now = new Date();
-      const startTime = new Date(now.getTime() - (hours * 60 * 60 * 1000));
-      const timeRange = now.getTime() - startTime.getTime();
+      const timeRange = rangeEndMs - rangeStartMs;
 
-      timelineData.events.forEach(event => {
+      visibleEvents.forEach(event => {
         if (event.kind === 0) { // Recording sequence
           const eventStart = new Date(event.time);
           const eventEnd = new Date(eventStart.getTime() + (event.duration * 1000));
+          const clippedStart = Math.max(eventStart.getTime(), rangeStartMs);
+          const clippedEnd = Math.min(eventEnd.getTime(), rangeEndMs);
 
-          const x1 = ((eventStart.getTime() - startTime.getTime()) / timeRange) * canvas.width;
-          const x2 = ((eventEnd.getTime() - startTime.getTime()) / timeRange) * canvas.width;
+          const x1 = ((clippedStart - rangeStartMs) / timeRange) * canvas.width;
+          const x2 = ((clippedEnd - rangeStartMs) / timeRange) * canvas.width;
 
           ctx.fillStyle = '#4CAF50';
           ctx.fillRect(x1, 10, x2 - x1, 30);
         } else if (event.kind === 1) { // Bookmark
           const eventTime = new Date(event.time);
-          const x = ((eventTime.getTime() - startTime.getTime()) / timeRange) * canvas.width;
+          const x = ((eventTime.getTime() - rangeStartMs) / timeRange) * canvas.width;
 
           ctx.fillStyle = '#667eea';
           ctx.fillRect(x - 1, 5, 2, 40);
@@ -1719,7 +1692,7 @@
       });
 
       // Draw current time marker (red - represents "now")
-      const currentX = ((now.getTime() - startTime.getTime()) / timeRange) * canvas.width;
+      const currentX = canvas.width;
       ctx.strokeStyle = '#f44336';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1731,8 +1704,8 @@
       if (player?.lastFrameTime instanceof Date) {
         const frameTime = player.lastFrameTime.getTime();
         // Only draw if within the timeline range
-        if (frameTime >= startTime.getTime() && frameTime <= now.getTime()) {
-          const playbackX = ((frameTime - startTime.getTime()) / timeRange) * canvas.width;
+        if (frameTime >= rangeStartMs && frameTime <= rangeEndMs) {
+          const playbackX = ((frameTime - rangeStartMs) / timeRange) * canvas.width;
           ctx.strokeStyle = '#9C27B0'; // Purple
           ctx.lineWidth = 3;
           ctx.beginPath();
@@ -1839,7 +1812,6 @@
       document.getElementById('privacyToggleBtn').addEventListener('click', togglePrivacy);
       document.getElementById('snapshotBtn').addEventListener('click', captureSnapshot);
       document.getElementById('debugOverlayBtn').addEventListener('click', toggleDebugOverlay);
-      document.getElementById('streamUsageSelect').addEventListener('change', handleStreamUsageChange);
       document.getElementById('enableLogsBtn').addEventListener('click', toggleLogging);
 
       // Timeline
@@ -1859,7 +1831,7 @@
       });
 
       // Initialize
-      syncStreamUsageSelect(selectedStreamUsage);
+      drawTimeline();
       addLog('Demo initialized - ready to start', 'success');
     });
   </script>
