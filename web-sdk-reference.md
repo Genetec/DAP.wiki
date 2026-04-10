@@ -233,7 +233,7 @@ Complete list of all entity types available in Security Center. Use these values
 
 ## EventType Enumeration
 
-Reference list of system event types used when subscribing to events or filtering event streams. To raise a custom event, use the custom event ID with `/events/RaiseCustomEvent` (see [Monitoring events and alarms](web-sdk-events-and-alarms#custom-events)).
+Complete list of all system event types. Use these IDs when subscribing to events or filtering event streams. To raise a custom event, use the custom event ID with `/events/RaiseCustomEvent` (see [Monitoring events and alarms](web-sdk-events-and-alarms#custom-events)).
 
 | Event Name | ID | Can Raise | Description |
 |------------|---:|:---------:|-------------|
