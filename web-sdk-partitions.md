@@ -330,11 +330,12 @@ POST /entity?q=entity={partition-guid},AddUserAccess({user-guid})
 }
 ```
 
-**Notes:**
-- First parameter is partition GUID
-- Second parameter is user or user group GUID
-- Adds the user or user group to the partition access list
-- Requires access to the partition
+> [!NOTE]
+> - First parameter is partition GUID
+> - Second parameter is user or user group GUID
+> - Adds the user or user group to the partition access list
+> - These methods accept only `User` or `UserGroup` GUIDs. Other entity types fail.
+> - The caller must have write access to the partition and sufficient rights to modify the target user or user group.
 
 ### Remove user access from partition
 
@@ -351,9 +352,10 @@ POST /entity?q=entity={partition-guid},RemoveUserAccess({user-guid})
 }
 ```
 
-**Notes:**
-- The user loses access to this partition, even if a parent partition would otherwise grant it
-- Requires access to the partition
+> [!NOTE]
+> - The user loses access to this partition, even if a parent partition would otherwise grant it
+> - These methods accept only `User` or `UserGroup` GUIDs. Other entity types fail.
+> - The caller must have write access to the partition and sufficient rights to modify the target user or user group.
 
 ## Per-partition privilege overrides
 

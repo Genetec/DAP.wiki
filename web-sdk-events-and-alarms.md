@@ -245,7 +245,7 @@ Content-type: text/json
 ```
 
 > [!IMPORTANT]
-> Monitoring specific individual alarms is not supported. When alarm monitoring is enabled, all triggered alarms are sent to the stream. The alarm entity must have the current user as a recipient for alarm events to appear in the stream.
+> Alarm monitoring is user-scoped, not per-alarm. When enabled, the Web SDK forwards alarm-triggered and alarm-acknowledged notifications to the active stream listeners for the logged-in user. The alarm entity must have the current user as a recipient for alarm events to appear in the stream.
 
 ### Managing alarm recipients
 
@@ -393,34 +393,6 @@ GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Server 
 Acknowledge triggered alarm instances to mark them as reviewed.
 
 #### AcknowledgeAlarm
-
-Acknowledge alarm with acknowledgement type.
-
-**Acknowledge with instance ID and type:**
-```http
-GET /alarm?q=AcknowledgeAlarm({instance-id},{ack-type})
-```
-
-**Parameters:**
-- `instance-id` (int) - Instance ID returned from TriggerAlarm
-- `ack-type` - Acknowledgement type: `Ack` or `Nack`
-
-**Example:**
-```http
-GET /alarm?q=AcknowledgeAlarm(42,Ack)
-```
-
-**Response:**
-```json
-{
-  "Rsp": {
-    "Status": "Ok",
-    "Result": {
-      "Acknowledged": true
-    }
-  }
-}
-```
 
 **Acknowledge with instance ID, alarm GUID, and type:**
 ```http
@@ -651,7 +623,7 @@ GET /activealarms
 
 #### `GetActiveAlarms()` method (Legacy)
 
-Legacy endpoint for backward compatibility. Returns fewer fields than `/activealarms`.
+Legacy endpoint for backward compatibility. It does not return the same underlying data as `/activealarms`, so some values can differ in addition to the missing fields.
 
 **Get active alarms:**
 ```http
@@ -694,7 +666,7 @@ GET /alarm?q=GetActiveAlarms()
 - Uses `AckedBy` instead of `AckBy`
 - Missing fields: TriggerEventSubType, Latitude, Longitude, all *String fields, ForwardInformation
 
-**Recommendation:** Use `/activealarms` for new integrations as it provides more comprehensive alarm data.
+**Recommendation:** Use `/activealarms` for new integrations. `GetActiveAlarms()` is legacy and is not just a trimmed projection of `/activealarms`; some values can differ because the two endpoints expose different underlying data tables.
 
 ### Editing alarm context
 
@@ -878,6 +850,9 @@ GET /entity?q=entity={entityId},SupportedEvents
     }
 }
 ```
+
+> [!NOTE]
+> `SupportedEvents` shows the system events that the entity type can generate. The `RaiseEvent(...)` endpoint is not restricted to only the event names returned by `SupportedEvents`, so a manual raise can succeed for an event that the entity would not normally generate on its own.
 
 ## Custom events
 

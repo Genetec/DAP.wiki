@@ -1574,6 +1574,9 @@ Remove the current auto-unlock override from a door:
 POST /entity?q=entity={door-guid},RemoveAutoUnlockOverride()
 ```
 
+> [!NOTE]
+> If no auto-unlock override is set, `AutoUnlockOverride` can be omitted entirely from `/entity` results. Treat a missing `AutoUnlockOverride` field as "no current override".
+
 Read whether maintenance mode is currently active on a door:
 
 ```http

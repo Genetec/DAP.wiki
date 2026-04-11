@@ -41,6 +41,9 @@ or using a logical identifier:
 GET /entity?q=entity=LogicalID(Cardholder,1),Name
 ```
 
+> [!NOTE]
+> GUIDs are universal. Logical IDs are user-assigned and may be unset, so do not assume every entity can be addressed by logical ID.
+
 -   Retrieves entities by GUID or LogicalID
 -   The `LogicalID` syntax takes two parameters: the entity type and the logical number
 
@@ -405,6 +408,9 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 -   GET requests are limited by maximum URL length. If the request exceeds this limit, the server will return HTTP status code **414 URI Too Long**
 
 ## Response formats
+
+> [!NOTE]
+> These examples assume `Accept: text/json`. If you request a different media type, the Web SDK can return a different response format such as XML.
 
 ### Successful operations
 

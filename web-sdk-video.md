@@ -440,6 +440,9 @@ The parameters mean:
 - `measure` is `Seconds`, `Images`, or `None`. Use `None` to keep the stream's current measure unchanged.
 - `recording-frame-interval` is a `RecordingFrameInterval` value such as `RecordAllFrames`, `RecordAllKeyFrames`, `Record15FramePer1Second`, `Record10FramePer1Second`, `Record6FramePer1Second`, `Record5FramePer1Second`, `Record2FramePer1Second`, or `Record1FramePer1Second`.
 
+> [!NOTE]
+> These stream-write methods require write access to the parent camera and the `Modify Cameras` privilege.
+
 Not every encoder supports every setting. Use the stream capabilities and current compression values to decide which updates are valid for the target camera.
 
 #### Updating stream usage
@@ -804,21 +807,7 @@ POST /action?q=StopRecording({camera-guid},{targeted-role-guid})
 
 If you need the camera's normal archiver, start by reading `RoleGuid` or `SourceArchivers` from the camera.
 
-A legacy overload also accepts a `RecordingInitiator` value:
-
-```http
-POST /action?q=StartRecording({camera-guid},{length},Alarm)
-```
-
-This compatibility overload still works, but the guide prefers the `locked` and `targeted-role-guid` forms for new integrations.
-
 #### Camera method form
-
-Start recording:
-
-```http
-POST /entity?q=entity={camera-guid},StartRecording({length})
-```
 
 Start recording with lock:
 
@@ -1016,6 +1005,8 @@ Read one camera sequence:
 GET /entity/{sequence-guid}
 ```
 
+Read the sequence's `Cameras` property. Each item exposes `Camera`, `Dwell`, `PtzCommand`, `CommandNumber`, `PtzAuxiliary`, and `AuxiliaryNumber`.
+
 The sequence contains `CameraSequenceItem` values with:
 
 - the camera GUID
@@ -1069,7 +1060,7 @@ GET /report/Thumbnail?q=AddTimestamp({camera-guid-1},{timestamp-utc-1},{width-1}
 
 The thumbnail report returns rows that include:
 
-- `Camera` - The camera GUID
+- `Camera` - The video source GUID for the thumbnail row. This differs from the top-level camera entity GUID used in the request.
 - `Timestamp` - The UTC timestamp of the thumbnail frame
 - `Thumbnail` - Base64-encoded JPEG image data. Decode the Base64 string to get the raw JPEG bytes.
 - `Context` - The context GUID

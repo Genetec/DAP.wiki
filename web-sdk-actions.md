@@ -292,6 +292,9 @@ POST /action?q=EditCameraBookmark({camera-guid},2025-01-15T10:30:00Z,Updated des
 ```
 Updates the description of an existing bookmark at the specified timestamp.
 
+> [!NOTE]
+> Bookmark timestamps are not unique. If multiple bookmarks exist at the same timestamp on the same camera, `EditCameraBookmark(...)` updates one matching bookmark, while `DeleteCameraBookmark(...)` removes all matching bookmarks.
+
 **Parameters:**
 - `cameraGuid` (Guid): The camera entity GUID
 - `bookmarkTimestamp` (DateTime): The timestamp of the existing bookmark (MUST be UTC, DateTime.Kind must be DateTimeKind.Utc)
@@ -322,7 +325,7 @@ POST /action?q=SendPtzCommand({camera-guid},StartPanTilt,-50,0)
 >
 > Because of that, it can be insufficient in multi-network environments, including many federated-camera scenarios, where PTZ control depends on the selected network path.
 >
-> This method also does not provide coordinate-based PTZ control, click-to-center or drag-to-zoom behavior, PTZ position updates, movement start/stop notifications, or detailed PTZ transport errors.
+> This method also does not provide coordinate-based PTZ control, PTZ position updates, movement start/stop notifications, or PTZ transport errors.
 
 **Common PTZ commands:**
 

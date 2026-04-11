@@ -146,7 +146,7 @@ GET /incident?q=GetIncident({incident-guid}),Title,Notes,Category,CreatedBy,Crea
 Use `GetIncident({guid})` as the existing-incident selector. `incident({guid})` is not a valid selector on `/incident`.
 
 > [!IMPORTANT]
-> `GET /incident?q=GetIncident(...)` is not side-effect-free. The query-based route internally re-saves the incident, which updates `LastModificationTime` and `LastModifiedBy`. If you need a read that does not modify the incident, use `GET /incident/{incident-guid}` instead.
+> `GET /incident?q=GetIncident(...)` changes the incident's modification metadata. The `LastModificationTime` and `LastModifiedBy` values returned by that same query can still reflect the earlier state. Use `GET /incident/{incident-guid}` when you need a read that preserves the incident or when you need to confirm the current modification metadata.
 
 **Response:**
 ```json
@@ -460,6 +460,9 @@ PUT /incident?q=GetIncident({incident-guid}),GetAttachedData(investigation)
 
 This call must use `PUT`. `GET /incident?q=...GetAttachedData(...)` is rejected because method calls are not allowed in the GET query endpoint.
 
+> [!IMPORTANT]
+> `GetAttachedData(...)` and `GetTileRecording()` are not side-effect-free reads. These `PUT /incident?q=GetIncident(...),...` calls update the incident's modification metadata.
+
 **Response:**
 ```json
 {
@@ -663,6 +666,9 @@ PUT /incident?q=Title=Test,Category=NonExistent,Guid
 ## Incident retention management
 
 Incident retention is also managed through the **SystemConfiguration** entity, not through the `/incident` endpoint.
+
+> [!IMPORTANT]
+> `GetRetentionPeriods()` and `SetRetentionPeriods(...)` require a Security Center administrator account.
 
 Use the same `SystemConfiguration` GUID:
 

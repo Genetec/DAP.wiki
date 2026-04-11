@@ -210,7 +210,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 ### Access control activity reports
 
-**Shared Characteristics:** Reports in this group share the same base filters and 13-column response format. They query activity events with time ranges and event filtering.
+**Shared Characteristics:** All reports in this group except `ZoneActivity` share the same base filters and 13-column response format. `ZoneActivity` is documented separately because it returns additional zone-specific columns.
 
 | Report Type | Purpose | Primary entity filter |
 |-------------|---------|-----------------------|
@@ -370,7 +370,7 @@ Most Access Control activity reports share the same base structure, filters, and
 
 ### Common characteristics
 
-Reports in this group share the same filters and return the same 13-column response format.
+Reports in this group share the same filters and 13-column response format except for `ZoneActivity`, which is documented separately below.
 
 #### Shared filters (collection-based access control reports)
 
@@ -407,7 +407,7 @@ GET /report/DoorActivity?q=Doors@{door-guid},TimeRange.SetTimeRange(2025-01-01T0
 GET /report/DoorActivity?q=Doors@00000000-0000-0000-0000-000000000007,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
 
-#### Shared response format (all access control reports)
+#### Shared response format (most access control reports)
 
 The response includes the following columns:
 
@@ -2944,12 +2944,13 @@ GET /report/IntrusionUnitActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,
 | `UserGuid` | Guid | The GUID of the user executing the task (required). Used for privilege checking. | `UserGuid={user-guid}` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=1000` |
 
-**Important Notes:**
-- Both `TaskGuid` and `UserGuid` are **required** parameters
-- The executing user must have privileges to run the specified saved task
-- `ExecuteSavedTask` depends on server-side support for saved-task execution. If that capability is unavailable, the request fails with `Query unsuccessful: SystemNotRunning`.
-- The response schema is dynamic and depends on the underlying report type configured in the saved task
-- Column names are determined by the saved task configuration
+> [!NOTE]
+> - Both `TaskGuid` and `UserGuid` are **required** parameters
+> - The executing user must have privileges to run the specified saved task
+> - `ExecuteSavedTask` depends on server-side support for saved-task execution. If that capability is unavailable, the request fails with `Query unsuccessful: SystemNotRunning`.
+> - For the dedicated saved-task endpoints, see [Executing saved tasks](web-sdk-tasks).
+> - The response schema is dynamic and depends on the underlying report type configured in the saved task
+> - Column names are determined by the saved task configuration
 
 #### Response format (dynamic schema)
 
