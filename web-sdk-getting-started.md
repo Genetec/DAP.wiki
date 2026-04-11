@@ -292,6 +292,7 @@ curl -X GET "https://your-server:4590/WebSdk/report/CardholderConfiguration?q=Fi
 ## Response format
 
 All Web SDK responses follow a consistent structure.
+The examples below use `Accept: text/json`. Legacy media types such as `application/jsonrequest` use a different response structure.
 
 ### Standard response structure
 
@@ -403,13 +404,6 @@ The Web SDK uses the same TLS certificate as the Security Center server hosting 
 
 > [!TIP]
 > To use a different TLS certificate for the Web SDK without changing the main server certificate, host the Web SDK role on a dedicated expansion server and configure that server with the desired certificate through Server Admin.
-
-**TLS version requirements:**
-
-- **Minimum version:** TLS 1.2
-- **Not supported:** TLS 1.0, TLS 1.1
-
-Clients must support TLS 1.2 or newer to connect to the Web SDK over HTTPS.
 
 **Self-signed certificate behavior**
 

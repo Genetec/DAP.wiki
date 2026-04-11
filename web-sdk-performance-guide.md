@@ -175,7 +175,7 @@ POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),entity={partit
 
 Both produce the same result. The first form is shorter because it chains method calls on the same entity without repeating `entity=`. Calls are processed in order, which matters when operations depend on each other.
 
-**Limitation:** Query string length limits.
+**Limitation:** Query string length limits. Split very large batched requests into smaller chunks before the URL approaches client or server limits.
 
 ## Session management
 
