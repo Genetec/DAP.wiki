@@ -897,16 +897,16 @@ GET /entity?q=entity={camera-guid},PtzCapabilities.NumberOfPresets,PtzCapabiliti
 | Family | Common commands | `parameter1` | `parameter2` |
 |--------|------------------|--------------|--------------|
 | Pan and tilt | `StartPanTilt`, `StopPanTilt` | Horizontal speed for `StartPanTilt` | Vertical speed for `StartPanTilt` |
-| Zoom | `StartZoom`, `StopZoom` | `0` = zoom in, `1` = zoom out for `StartZoom` | Zoom speed |
-| Focus | `StartFocus`, `StopFocus` | `0` = near, `1` = far for `StartFocus` | Focus speed |
-| Iris | `StartIris`, `StopIris` | `0` = open, `1` = close for `StartIris` | Iris speed |
+| Zoom | `StartZoom`, `StopZoom` | Direction for `StartZoom` (`0` = zoom in, `1` = zoom out) | Speed for `StartZoom` (`1` to `100`) |
+| Focus | `StartFocus`, `StopFocus` | Direction for `StartFocus` (`0` = near, `1` = far) | Speed for `StartFocus` (`1` to `100`) |
+| Iris | `StartIris`, `StopIris` | Direction for `StartIris` (`0` = open, `1` = close) | Speed for `StartIris` (`1` to `100`) |
 | Presets | `GoToPreset`, `SetPreset`, `ClearPreset` | Preset ID | `0` |
 | Preset tours | `StartPresetTour`, `StopPresetTour` | Tour ID for `StartPresetTour` | `0` |
 | Patterns | `StartPattern`, `StopPattern`, `RunPattern`, `ClearPattern` | Pattern ID | `0` |
 | Auxiliary | `SetAuxiliary`, `ClearAuxiliary` | Auxiliary ID | `0` |
 | Single-shot and menu commands | `Home`, `Flip`, `Enter`, menu commands | Usually `0` | Usually `0` |
 
-For the speed-based commands, the public SDK documents speeds from `1` to `100`.
+For `StartPanTilt`, use signed values in the `-100` to `100` range for horizontal and vertical speeds. For `StartZoom`, `StartFocus`, and `StartIris`, use `parameter1` as the direction code and `parameter2` as the speed.
 
 The public `PtzCommandType` enum also contains advanced and vendor-specific commands such as `SpecificCommand`, `Vcr`, `RunTour`, `RunSequence`, `Sequence`, `Lock`, `OverrideLock`, `GoToNormalizedPosition`, and `GoToImagePosition`.
 

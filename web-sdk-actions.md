@@ -334,15 +334,15 @@ POST /action?q=SendPtzCommand({camera-guid},StartPanTilt,-50,0)
 - `StopPanTilt` - Stop pan/tilt movement
 
 **Zoom Control:**
-- `StartZoom` - Start zooming (parameter1: zoom speed, negative = zoom out, positive = zoom in)
+- `StartZoom` - Start zooming (parameter1: direction, `0` = zoom in, `1` = zoom out; parameter2: speed from `1` to `100`)
 - `StopZoom` - Stop zooming
 
 **Focus Control:**
-- `StartFocus` - Start focus adjustment (parameter1: focus direction, negative = near, positive = far)
+- `StartFocus` - Start focus adjustment (parameter1: direction, `0` = near, `1` = far; parameter2: speed from `1` to `100`)
 - `StopFocus` - Stop focus adjustment
 
 **Iris Control:**
-- `StartIris` - Start iris adjustment (parameter1: iris direction, negative = close, positive = open)
+- `StartIris` - Start iris adjustment (parameter1: direction, `0` = open, `1` = close; parameter2: speed from `1` to `100`)
 - `StopIris` - Stop iris adjustment
 
 **Preset Control:**
@@ -365,7 +365,7 @@ POST /action?q=SendPtzCommand({camera-guid},StartPanTilt,-50,0)
 POST /action?q=SendPtzCommand({camera-guid},StartPanTilt,-50,0)
 
 # Zoom in at 75% speed
-POST /action?q=SendPtzCommand({camera-guid},StartZoom,75,0)
+POST /action?q=SendPtzCommand({camera-guid},StartZoom,0,75)
 
 # Go to preset 5
 POST /action?q=SendPtzCommand({camera-guid},GoToPreset,5,0)
@@ -374,7 +374,7 @@ POST /action?q=SendPtzCommand({camera-guid},GoToPreset,5,0)
 POST /action?q=SendPtzCommand({camera-guid},Home,0,0)
 
 # Focus far
-POST /action?q=SendPtzCommand({camera-guid},StartFocus,50,0)
+POST /action?q=SendPtzCommand({camera-guid},StartFocus,1,50)
 
 # Stop all movement
 POST /action?q=SendPtzCommand({camera-guid},StopPanTilt,0,0)
@@ -383,8 +383,8 @@ POST /action?q=SendPtzCommand({camera-guid},StopPanTilt,0,0)
 **Parameters:**
 - `camera` (Guid): The PTZ camera entity GUID
 - `commandType` (PtzCommandType enum): The PTZ command to execute. Possible values: `StartPanTilt`, `StopPanTilt`, `StartZoom`, `StopZoom`, `StartFocus`, `StopFocus`, `StartIris`, `StopIris`, `GoToPreset`, `SetPreset`, `ClearPreset`, `Home`, `StartPattern`, `StopPattern`, `RunPattern`, `ClearPattern`, `StartPresetTour`, `StopPresetTour` (case-insensitive)
-- `parameter1` (int): Command-specific parameter - for `StartPanTilt`: horizontal speed (-100 to 100), for `StartZoom`/`StartFocus`/`StartIris`: speed/direction (negative values reverse direction), for preset/pattern commands: preset or pattern number
-- `parameter2` (int): Command-specific parameter - for `StartPanTilt`: vertical speed (-100 to 100), for most other commands: 0 or unused
+- `parameter1` (int): Command-specific parameter - for `StartPanTilt`: horizontal speed (`-100` to `100`), for `StartZoom`: direction (`0` = zoom in, `1` = zoom out), for `StartFocus`: direction (`0` = near, `1` = far), for `StartIris`: direction (`0` = open, `1` = close), for preset/pattern commands: preset or pattern number
+- `parameter2` (int): Command-specific parameter - for `StartPanTilt`: vertical speed (`-100` to `100`), for `StartZoom`/`StartFocus`/`StartIris`: speed (`1` to `100`), for most other commands: `0` or unused
 
 ### Video protection
 
