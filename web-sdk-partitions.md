@@ -27,36 +27,33 @@ Partitions break a system into smaller, independent sections. This reduces what 
 
 ## Understanding default partitions
 
-You can override the default partition placement for your session by calling `/creationpartition`. This is optional in standard deployments but required in partition-isolated environments.
+You can override the default partition placement for your current Web SDK session by calling `/creationpartition`.
+
+If the logged-on user cannot create entities in the default partition, set `/creationpartition` to one or more accessible partitions before you create new entities.
 
 > [!IMPORTANT]
-> In Security Center SaaS (Classic) and partition-isolated deployments, users typically do NOT have access to the root partition. In these environments, **you MUST call `/creationpartition` once per session before creating entities**, otherwise entity creation will fail with a privilege error.
+> In Security Center SaaS (Classic) and other partition-isolated deployments, users often do not have access to the root partition. In those environments, call `/creationpartition` before creating entities.
 >
-> Without calling `/creationpartition`:
-> - Entity creation attempts will fail
-> - Error: "Logged-on user does not have sufficient privileges"
-> - The system tries to create in the root partition (which the user cannot access)
+> Otherwise, do not rely on the create response alone. Depending on the deployment and entity type, the request can fail because the default partition is not writable, or the entity can be created in the default partition and the current user may not be able to see or manage it afterward.
 
 **Session behavior:**
-- The setting is stored in your Web SDK session
-- Sessions are identified by credentials (username and password) and Application ID
-- All requests with the same credentials share the same session
-- Sessions expire after 5 minutes of inactivity
-- When a session expires, the `/creationpartition` setting is lost
+- The setting is stored in the current Web SDK session
+- Requests authenticated with the same username, password, and Application ID reuse that session
+- If the session ends, call `/creationpartition` again before creating more entities
 
 **Recommended approach:**
 
-Since there is **no way for clients to detect session expiration**, use one of these strategies:
+If your integration creates entities in partition-isolated environments, use one of these patterns:
 
-1. **Startup + Keep-Alive (Recommended):**
-   - Call `/creationpartition` when your application starts
-   - Implement session keep-alive (send a request every 4 minutes)
-   - The partition setting will never be lost
+1. **Set once and keep the session alive**
+  - Call `/creationpartition` when your application starts or when it establishes the session it will reuse for create operations.
+  - Send the keep-alive request `GET /` to the base URL before the inactivity timeout if you need that session to remain active.
+  - This avoids repeating the partition call before every create request.
 
-2. **Always Set Before Creating:**
-   - Call `/creationpartition` immediately before creating entities
-   - Ensures partition is always set, even after expiration
-   - Adds overhead to every creation workflow
+2. **Set it immediately before each create workflow**
+  - Call `/creationpartition` directly before the create request.
+  - This is the safest choice when you cannot guarantee that the previous session is still active.
+  - It adds one extra request to each create workflow.
 
 ## Setting default creation partitions
 
@@ -83,8 +80,9 @@ POST /creationpartition/{partition-guid-1},{partition-guid-2},{partition-guid-3}
 
 **Notes:**
 - You can set multiple default partitions
-- Entities created after this call will be placed in these partitions
-- This setting persists only for the duration of your session (5 minutes of inactivity ends the session; start a new session and set creation partitions again)
+- Entities created after this call are placed in these partitions
+- This setting persists only for the duration of the current Web SDK session
+- To change the set later in the same session, POST `/creationpartition/...` again with the new partition GUIDs. There is no separate clear endpoint; to restore default root-partition placement, POST the root partition GUID `00000000-0000-0000-0000-00000000000b`.
 - If you do not set creation partitions, new entities follow the default partition assignment
 - Applies only to entity types that support partitions; other entity types ignore this setting
 - When you create a partition while this is set, that new partition is inserted into the partitions you specified
@@ -106,6 +104,8 @@ HTTP status is 200; rely on `Rsp.Status` and `SdkErrorCode` to detect the failur
 
 
 ## Querying partitions
+
+Use these requests to list partitions and inspect their properties, members, and user access.
 
 ### List all partitions
 
@@ -197,6 +197,8 @@ GET /entity?q=entity={partition-guid},Members
 
 ## Entity partition membership
 
+Use these requests to see which partitions contain an entity and to change that membership.
+
 ### Get which partitions an entity belongs to
 
 ```http
@@ -241,6 +243,7 @@ POST /entity?q=entity={partition-guid},AddMember({entity-guid})
 **Notes:**
 - First parameter is the partition GUID
 - Second parameter is the entity GUID to add
+- The target entity must support partitions
 - Requires access to the partition and the Modify partition properties privilege
 
 ### Remove entity from partition
@@ -260,9 +263,12 @@ POST /entity?q=entity={partition-guid},RemoveMember({entity-guid})
 
 **Notes:**
 - Removes the entity from the specified partition
+- The target entity must support partitions
 - Requires access to the partition and the Modify partition properties privilege
 
 ## Creating partitions
+
+Create partitions through `/entity?q=entity=NewEntity(Partition)...`, then add members and user access as needed.
 
 ### Create a new partition
 
@@ -289,6 +295,8 @@ POST /entity?q=entity=NewEntity(Partition),Name=Building B,Description=Entities 
 - Newly created partitions start with no members
 
 ## User access control
+
+Partition access determines which users and groups can see the entities inside a partition.
 
 ### Get users with access to partition
 
@@ -353,13 +361,17 @@ POST /entity?q=entity={partition-guid},RemoveUserAccess({user-guid})
 ```
 
 > [!NOTE]
-> - The user loses access to this partition, even if a parent partition would otherwise grant it
+> - `RemoveUserAccess(...)` removes the direct access entry on this partition. If the user or user group still inherits access from a parent partition, it continues to appear in `UserAccesses` and retains effective access. To deny effective access on a child partition when a parent grants it, use a privilege override (see [Per-partition privilege overrides](#per-partition-privilege-overrides)).
 > - These methods accept only `User` or `UserGroup` GUIDs. Other entity types fail.
 > - The caller must have write access to the partition and sufficient rights to modify the target user or user group.
 
 ## Per-partition privilege overrides
 
+Use privilege overrides when partition visibility is not enough and you need different privilege states inside one partition.
+
 Partition access controls whether a user can see entities in a partition. Privilege overrides go further by controlling what specific privileges a user has within that partition. For example, a user might have the "Modify cardholders" privilege globally but have it denied on a specific partition.
+
+See [Privilege GUIDs](web-sdk-reference#privilege-guids) for the `{privilege-guid}` values used by these calls.
 
 ### Get privilege overrides for a user
 
@@ -414,8 +426,9 @@ GET /entity?q=entity={partition-guid},GetPrivilegeExceptionPossibleStates({user-
 ```
 
 **Notes:**
-- Returns `"Denied, Granted"` when the user has the privilege assigned
-- Returns `"None"` when the user has no privileges assigned, meaning an override cannot be created
+- Use this call to confirm that the state you want to set is allowed for that privilege on that partition
+- Typical responses include `Denied`, `Granted`, or both as a comma-separated string
+- Privileges of type `Task` cannot be used for partition exceptions
 
 ### Create or update a privilege override
 
@@ -434,7 +447,8 @@ POST /entity?q=entity={partition-guid},CreateOrUpdatePartitionException({user-gu
 
 **Notes:**
 - `{state}` is `Granted` or `Denied`
-- The user must have privileges assigned; if the possible states result is `None`, this call fails
+- The target user or user group must already have access to the partition
+- This call sets the selected privilege and its child privileges on that partition
 - Cannot create overrides for administrators
 - Updates the existing override if one already exists for this privilege
 
@@ -453,21 +467,9 @@ POST /entity?q=entity={partition-guid},RemovePartitionException({user-guid},{pri
 }
 ```
 
-**Failure response (parent privilege has an override):**
-```json
-{
-  "Rsp": {
-    "Status": "Fail",
-    "Result": {
-      "SdkErrorCode": "InvalidOperation",
-      "Message": "Cannot remove this partition exception, as it has a parent partition exception."
-    }
-  }
-}
-```
-
 **Notes:**
-- Privileges are organized in a hierarchy. If a parent privilege has an override on this partition, you cannot remove the child privilege's override without first removing the parent's override.
+- The target user or user group must already have access to the partition
+- Privileges are organized in a hierarchy. If a parent privilege has an override on this partition, remove the parent override first.
 
 ### Set configuration privilege overrides in bulk
 
@@ -486,11 +488,14 @@ POST /entity?q=entity={partition-guid},SetConfigurationPrivilegesPartitionExcept
 
 **Notes:**
 - `{read-only}` is `true` or `false`
+- The target user or user group must already have access to the partition
 - When `true`: grants all view privileges and denies all modify privileges for the partition
 - When `false`: grants all configuration privileges for the partition
 - This is a bulk operation that sets overrides for many privileges at once
 
 ## Complete workflow examples
+
+These end-to-end examples show the normal request order for creation, reassignment, and access changes.
 
 ### Multi-tenant entity creation
 
@@ -552,9 +557,9 @@ POST /entity?q=entity={building-b-partition-guid},AddUserAccess({user-guid})
 POST /entity?q=entity={building-c-partition-guid},AddUserAccess({user-guid})
 ```
 
-## Common patterns
+## Assigning entities in bulk
 
-### Bulk entity assignment
+When you need to add many entities to the same partition, you can chain method calls in one request.
 
 Add multiple entities to a partition in a single request by chaining method calls on the same entity:
 
@@ -578,13 +583,13 @@ Security Center automatically creates two special partitions (see [Well-Known En
 
 **GUID:** `00000000-0000-0000-0000-00000000000b`
 
-The root partition contains everything by default, and all users can see it unless you create additional partitions.
+The root partition is the default top-level partition.
 
 **Characteristics:**
-- Contains all entities by default
+- Holds new partition-supporting entities by default when no creation-partition override is set
 - Cannot be deleted
 - Acts as the top-level partition in the hierarchy
-- In partition-isolated or SaaS deployments, users may not have access to the root partition
+- Some deployments do not grant all users access to the root partition
 
 ### System partition
 
@@ -601,12 +606,10 @@ The system partition contains essential system entities and cannot be modified.
 
 - Partition settings are session-specific and reset on session expiration
 - Entities must belong to at least one partition
-- Partition hierarchy depth is not limited by the API but may have practical system limits
-- User access changes may take a few seconds to propagate in large systems
 
 ## See also
 
-- [Getting Started](web-sdk-getting-started) - Session management and authentication
-- [Entity Operations](web-sdk-entity-operations) - Creating and managing entities
-- [Referencing Entities](web-sdk-referencing-entities) - Entity discovery and querying
-- [Performance Guide](web-sdk-performance-guide) - Session keep-alive and optimization
+- [Getting started with Security Center Web SDK](web-sdk-getting-started) - Session management and authentication
+- [The /entity endpoint](web-sdk-entity-operations) - Creating and managing entities
+- [Referencing entities](web-sdk-referencing-entities) - Entity discovery and querying
+- [Optimizing Web SDK performance](web-sdk-performance-guide) - Session keep-alive and optimization

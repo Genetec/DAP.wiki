@@ -18,6 +18,8 @@ Common use cases include:
 
 ## Retrieving custom card formats
 
+Use these endpoints when you need to inspect existing format definitions before reusing, exporting, or updating them.
+
 ### GET /customCardFormats/all
 
 Retrieves all custom card formats configured in the system.
@@ -142,6 +144,8 @@ GET /customCardFormats/getByName/Demo Format With Fields_Imported
 
 ## Creating custom card formats
 
+Create operations accept a full `CardFormat` XML document that defines the new credential format.
+
 ### POST /customCardFormats/add
 
 Creates a new custom card format from XML definition.
@@ -149,6 +153,8 @@ Creates a new custom card format from XML definition.
 **Request body:** XML string containing the card format definition.
 
 The XML must use a `CardFormat` document root. The most reliable way to build a valid request body is to export an existing custom card format, edit its values, and reuse that `CardFormat` XML.
+
+Send the request body as UTF-8 or plain ASCII text. A UTF-16 encoded body can fail with `There is an error in XML document (1, 1)`.
 
 **Example:**
 ```http
@@ -158,7 +164,7 @@ Content-Type: text/plain
 
 **Minimal XML body:**
 ```xml
-<?xml version="1.0" encoding="utf-16"?>
+<?xml version="1.0" encoding="utf-8"?>
 <CardFormat xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Version="1.0.0">
   <Name>MyCustomFormat</Name>
   <FormatLength>26</FormatLength>
@@ -194,6 +200,8 @@ Do not send a `CustomCardFormat` root. Use `CardFormat` as shown above.
 > [!NOTE]
 > Format names must be unique within the system.
 
+After the call returns `Ok`, read the format back with `getByName/{name}` to obtain the assigned `Id` and `FormatID`. The create response itself does not return them.
+
 **Response (success):**
 ```json
 {
@@ -217,7 +225,10 @@ PUT /customCardFormats/updateById/1104
 Content-Type: text/plain
 ```
 
-Send the full updated `CardFormat` XML in the request body. Use the same `CardFormat` XML structure as the create operation.
+Send a full exported `CardFormat` XML document in the request body.
+
+> [!IMPORTANT]
+> The reliable update path is: export an existing format, edit the exported XML, then send that full document back to an `updateBy...` route. A shorter create-style XML body can be rejected with `The format name '{name}' already exists` even when the route target is the existing format.
 
 ### PUT /customCardFormats/updateByFormatId/{formatId}
 
@@ -291,11 +302,13 @@ DELETE /customCardFormats/deleteByName/My Custom Format
 ```
 
 > [!IMPORTANT]
-> Deleting a card format converts existing credentials that use it to undecoded Wiegand. The raw bit data is preserved, but the field names and decoded values are lost. The credential remains active and functional, but its format changes to `UndecodedWiegand` with `FormatId` set to the raw format GUID (`00000000-0000-0000-0000-000000000000`).
+> Deleting a card format converts existing credentials that use it to undecoded Wiegand. The raw bit data is preserved, but the field names and decoded values are lost. In the credential's `Format` object, `Type` becomes `UndecodedWiegand` and `FormatId` changes to the raw-format GUID `00000000-0000-0000-0000-000000000000`. The credential remains active. If you call `GetCredentialFormatId()` afterward, it can still return the deleted custom format GUID.
 
 ## Exporting custom card formats
 
 Export card format definitions to XML files for backup or sharing.
+
+Exported XML is also the safest starting point for update requests.
 
 > [!IMPORTANT]
 > Export operations write files **on the Web SDK server**, not the client machine. The file path in the request body must be accessible to the Web SDK service account on the server.

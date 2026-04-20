@@ -24,10 +24,9 @@ The `/entity` endpoint supports retrieving, updating, creating, deleting, and ex
 -   Use `DELETE` to delete an entity
 -   The operations are encoded in the `q=` parameter (no JSON body)
 
-> [!IMPORTANT]
-> When using curl for POST requests, include the `Content-Length: 0` header since there is no request body. Without this header, curl will fail with HTTP 411 "Length Required" error. Other HTTP clients handle this automatically.
-
 ## Retrieving properties
+
+Use these patterns when you want to read entity data without changing it.
 
 ### Retrieve a specific entity by GUID or logical ID
 
@@ -38,14 +37,14 @@ GET /entity?q=entity={entityGuid},Name,Description
 or using a logical identifier:
 
 ```http
-GET /entity?q=entity=LogicalID(Cardholder,1),Name
+GET /entity?q=entity=LogicalId(Cardholder,1),Name
 ```
 
 > [!NOTE]
 > GUIDs are universal. Logical IDs are user-assigned and may be unset, so do not assume every entity can be addressed by logical ID.
 
--   Retrieves entities by GUID or LogicalID
--   The `LogicalID` syntax takes two parameters: the entity type and the logical number
+-   Retrieves entities by GUID or `LogicalId(...)`
+-   The `LogicalId` syntax takes two parameters: the entity type and the logical number
 
 ### Field projection syntax
 
@@ -57,7 +56,7 @@ GET /entity?q=entity={entityGuid},EntityType,ModifiedOn,CustomField1
 
 -   Fields must be listed explicitly after the `entity=...` portion
 -   Property names are case-insensitive. Custom field names are case-sensitive.
--   You must specify at least one field to retrieve
+-   If you omit projection fields, the request succeeds but returns no data
 
 ### Multiple entities in single request
 
@@ -68,7 +67,7 @@ GET /entity?q=entity={guid1},Name,entity={guid2},Name,Description
 ```
 
 ```http
-GET /entity?q=entity=LogicalID(Cardholder,12),Name,MobilePhoneNumber
+GET /entity?q=entity=LogicalId(Cardholder,12),Name,MobilePhoneNumber
 ```
 
 ```http
@@ -92,6 +91,8 @@ For comprehensive custom field documentation including creation, deletion, filte
 
 ## Update operations
 
+Use `POST` when the request changes one or more properties on an existing entity.
+
 ### Update fields (requires `POST`)
 
 ```http
@@ -103,6 +104,8 @@ POST /entity?q=entity={guid},Name=New Name,Description=Updated description
 -   No request body is used
 
 ## Modifying multi-value fields
+
+Multi-value fields use special syntax because the same request can add, remove, clear, or read multiple values.
 
 ### What are multi-value fields?
 
@@ -211,6 +214,8 @@ POST /entity?q=entity={doorGuid},UnlockSchedules-{scheduleGuid1}-{scheduleGuid2}
 
 ## Method execution
 
+Use method calls when the entity exposes behavior that is not expressed as a simple property write.
+
 ### Execute a method on an entity
 
 ```http
@@ -221,6 +226,8 @@ POST /entity?q=entity={doorGuid},SetBuzzerState(true)
 -   Only entity-supported methods are allowed
 
 ## Create operations
+
+Creation requests start with `NewEntity(...)` and can initialize properties in the same query.
 
 ### Create a new entity
 
@@ -268,23 +275,33 @@ POST /entity?q=entity=NewEntity(CustomEntity,{descriptorGuid}),Name=My Custom En
 
 ## Delete operations
 
+Use the `DELETE` route when you want to remove a single entity by identifier.
+
 ### Delete an entity
 
 ```http
 DELETE /entity/{guid}
 ```
 
--   Deletes the entity identified by GUID or LogicalID
+-   Deletes the entity identified by GUID or `LogicalId(...)`
+
+To delete by logical ID, use the logical-ID expression as the path value:
+
+```http
+DELETE /entity/LogicalId(Cardholder,42)
+```
 
 > [!NOTE]
 > Invalid identifiers return `InvalidValue`. Non-existent entities return `UnableToRetrieveEntity`.
 
 ## Combined operations
 
+You can combine multiple targets and operations in one `POST` request when you need a single transaction.
+
 ### Mixed request: create, update, and retrieve multiple entities
 
 ```http
-POST /entity?q=entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,LastName=Smith,Guid,entity=LogicalID(Credential,42),Name=My Credential,entity={entityGuid},Name,Description
+POST /entity?q=entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,LastName=Smith,Guid,entity=LogicalId(Credential,42),Name=My Credential,entity={entityGuid},Name,Description
 ```
 
 -   This request creates a cardholder, updates a credential, and retrieves fields from another entity
@@ -294,7 +311,7 @@ POST /entity?q=entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,Las
 > [!IMPORTANT]
 > One `/entity?q=...` request is all-or-nothing. If any operation in the request fails, the whole request fails and the earlier changes from that same request are rolled back. This also applies when the request switches targets with multiple `entity=` segments or creates a new entity and then initializes it.
 
-**Performance tip:** For best practices on batch operations and optimizing multi-entity requests, see the [Performance Guide](web-sdk-performance-guide).
+**Performance tip:** For optimization guidance on batch and multi-entity requests, see [Optimizing Web SDK performance](web-sdk-performance-guide).
 
 ## Examples
 
@@ -399,7 +416,6 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 
 -   Property names are case-insensitive, but custom field names are case-sensitive. Values preserve their original casing
 -   Custom field names with spaces or special characters are not supported
--   You must specify at least one field to retrieve
 -   The endpoint supports **GET** for reading field values and **POST** for applying updates
 -   Use **GET** when retrieving entity data only
 -   Use **POST** when modifying one or more fields or multi-value fields
@@ -476,7 +492,7 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
     "Status": "Fail",
     "Result": {
       "SdkErrorCode": "UnableToRetrieveEntity",
-      "Message": "Could not get the entity, does it exist? Guid: 12345678-1234-1234-1234-123456789999"
+      "Message": "Could not get the entity, does it exists? Guid: 12345678-1234-1234-1234-123456789999"
     }
   }
 }
@@ -514,18 +530,19 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 
 The `?q=` syntax is the **primary operational interface** for entity management. It's the only way to create, update, execute methods, and modify multi-value fields.
 
-The following endpoints provide **read-only** convenience access:
+These endpoints provide **read-only** convenience access:
 
 **GET /entity/{id}**
 
 -   Returns ALL properties (base + type-specific) of a single entity
--   Base properties: Name, Description, LogicalID, Guid, EntityType, CreatedOn, etc.
+-   Base properties: Name, Description, LogicalId, Guid, EntityType, CreatedOn, etc.
 -   Type-specific properties: FirstName, LastName (Cardholder), IsLocked (Door), etc.
--   Supports both GUID and LogicalID format: `LogicalID(EntityType,ID)`
+-   Supports both GUID and `LogicalId` format: `LogicalId(EntityType,ID)`
+-   Returns the full entity payload; if you only need a few fields, prefer `GET /entity?q=entity={id},Field1,Field2` to reduce response size
 
 **GET /entity/basic/{id}**
 
--   Returns only base class properties (Name, Description, LogicalID, Guid, EntityType, CreatedOn, etc.)
+-   Returns only basic properties (Name, Description, LogicalId, Guid, EntityType, CreatedOn, etc.)
 -   No type-specific properties included
 
 **GET /entity/exists/{id}**
@@ -535,7 +552,5 @@ The following endpoints provide **read-only** convenience access:
 
 ## See also
 
-- [Referencing Entities](web-sdk-referencing-entities) - Entity discovery, search, and GUID formats
-- [Custom Fields](web-sdk-custom-fields) - Working with custom entity properties
-- [Performance Guide](web-sdk-performance-guide) - Optimization tips for entity operations
-- [Under the Hood](web-sdk-under-the-hood) - Technical architecture and reflection-based endpoints
+- [Referencing entities](web-sdk-referencing-entities) - Entity discovery, search, and GUID formats
+- [Understanding Web SDK internals](web-sdk-under-the-hood) - Advanced query behavior and route limitations

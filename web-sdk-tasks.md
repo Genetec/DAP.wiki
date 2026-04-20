@@ -2,6 +2,9 @@
 
 Saved tasks are report queries stored in Security Center that you can retrieve and execute through the Web SDK. Tasks are either public (visible to all users) or private (visible only to the user who created them).
 
+> [!NOTE]
+> All task routes on this page require saved-task execution from the Web SDK to be enabled on the server. If it is disabled, every listing and execution request fails with `Feature is not enabled.`
+
 ## Listing saved tasks
 
 Retrieve the list of saved tasks available to the authenticated user.
@@ -52,9 +55,6 @@ POST /tasks/execute/{task-guid}
 ```
 
 Replace `{task-guid}` with the GUID returned from the listing endpoints.
-
-> [!IMPORTANT]
-> POST requests require the `Content-Length: 0` header since there is no request body. Without this header, the request fails with HTTP 411 "Length Required".
 
 **Optional query parameter:**
 
@@ -107,9 +107,6 @@ POST /tasks/private/execute/{task-type}/{task-name}
 ```
 
 Replace `{task-type}` with the report category display label from the task listing (e.g., `Door Activity`) and `{task-name}` with the task name. URL-encode spaces in both values.
-
-> [!IMPORTANT]
-> POST requests require the `Content-Length: 0` header since there is no request body. Without this header, the request fails with HTTP 411 "Length Required".
 
 **Optional query parameter:**
 

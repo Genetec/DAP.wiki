@@ -20,9 +20,6 @@ POST /action?q=MethodName({arg1},{arg2})
 - Multiple methods can be executed in a single request
 - Method names are case-insensitive
 
-> [!IMPORTANT]
-> When using curl for POST requests, include the `Content-Length: 0` header since there is no request body. Without this header, curl will fail with HTTP 411 "Length Required" error. Other HTTP clients handle this automatically.
-
 ### Multiple method calls
 
 Execute multiple actions in a single request by separating methods with commas:
@@ -45,9 +42,10 @@ POST /action?q=UnlockDoor({door-guid}),StartRecording({camera-guid},00:05:00)
 - Reduced network overhead (one HTTP request instead of multiple)
 - Actions execute sequentially in the order specified
 - If a method fails, the request returns immediately with `Rsp.Status: "Fail"` and remaining methods are not executed
-- Earlier successful side effects are not rolled back
 
 ## Access control actions
+
+Use these methods for door, area, output, and shunting operations in access-control workflows.
 
 ### Door control
 
@@ -55,19 +53,13 @@ POST /action?q=UnlockDoor({door-guid}),StartRecording({camera-guid},00:05:00)
 ```http
 POST /action?q=UnlockDoor({door-guid})
 ```
-Unlocks the specified door.
+Performs a manual unlock on the specified door.
 
 **Parameters:**
 - `door` (Guid): The door entity GUID to unlock
 
-**Open a door (momentary unlock):**
-```http
-POST /action?q=Open({door-guid})
-```
-Momentarily unlocks the door, allowing one-time access.
-
-**Parameters:**
-- `door` (Guid): The door entity GUID to open momentarily
+> [!NOTE]
+> `Open({door-guid})` is an alternate name for the same action. Use whichever name is clearer for your integration.
 
 **Set door maintenance mode:**
 ```http
@@ -154,7 +146,7 @@ Temporarily unlocks (`true`) or locks (`false`) a floor for a duration that star
 - `relativeTimeUnit` (SdkRelativeTimeUnit enum): The duration unit. Use `Hour`, `Minute`, or `Day`
 - `relativeTimeValue` (int): The number of `relativeTimeUnit` units to apply
 
-**Monitoring action results:** To monitor door state changes and access events in real-time after executing door actions, see the [Events and Alarms Guide](web-sdk-events-and-alarms) for event subscription details.
+**Monitoring action results:** To monitor door state changes and access events in real time after you execute door actions, see [Monitoring events and alarms](web-sdk-events-and-alarms).
 
 ### Area and people count management
 
@@ -226,6 +218,8 @@ Shunts (`true`) or unshunts (`false`) input devices across one or more access po
 
 ## Video actions
 
+These methods control recording, bookmarks, PTZ, and video protection.
+
 ### Recording control
 
 **Start recording:**
@@ -238,9 +232,6 @@ Starts manual recording on the camera for the specified duration (TimeSpan forma
 - `camera` (Guid): The camera entity GUID to start recording on
 - `recordingLength` (TimeSpan): The desired recording duration (format: hours:minutes:seconds, e.g., 00:10:00 for 10 minutes)
 - `locked` (bool): `true` to lock the recording (prevents automatic deletion and uses the `OnLocked` recording state), `false` for normal recording (uses the `On` state)
-
-> [!NOTE]
-> If the camera's recording mode is configured as Off in the archiver role, the recording request is silently ignored. The Web SDK can still return `Rsp.Status: "Ok"` for this no-op case, so verify the camera's `RecordingState` if you need to confirm that recording actually started. When `locked` is `true`, the recording cannot be stopped by a Security Desk user until the requested duration has elapsed. If multiple recording requests overlap, the archiver continues recording until all requested durations have expired.
 
 **Start recording on a specific archiver:**
 ```http
@@ -400,12 +391,18 @@ Protects video footage from automatic deletion. Parameters: camera GUID(s), star
 
 **Parameters:**
 - `cameraGuids` (IEnumerable<Guid>): List of camera entity GUIDs to protect. Use `{guid}` for one camera, or `{{guid1},{guid2}}` for multiple cameras.
-- `startTime` (DateTime): The start time of the video sequence to protect (UTC, DateTimeKind.Utc or DateTimeKind.Local)
-- `endTime` (DateTime): The end time of the video sequence to protect (UTC, DateTimeKind.Utc or DateTimeKind.Local)
-- `duration` (TimeSpan): The duration for which the video should be protected (format: days.hours:minutes:seconds, e.g., 365.00:00:00 for 1 year). Minimum duration is 1 day. Use TimeSpan.MaxValue to protect indefinitely
+- `startTime` (DateTime): The start time of the video sequence to protect
+- `endTime` (DateTime): The end time of the video sequence to protect
+- `duration` (TimeSpan): The duration for which the video should be protected (format: days.hours:minutes:seconds, e.g., `365.00:00:00` for 1 year)
 
-> [!NOTE]
-> `startTime` must be strictly earlier than `endTime`, and `endTime` cannot be in the future. DateTime values must include timezone information (for example, the `Z` suffix for UTC). A DateTime without timezone information is rejected.
+> [!IMPORTANT]
+> `AddVideoProtection` and `RemoveVideoProtection` validate the time window and duration before the call runs. The following inputs are rejected:
+> - `startTime` or `endTime` with no timezone information (UTC `Z` suffix, for example).
+> - `startTime` not earlier than `endTime`.
+> - `endTime` in the future.
+> - `duration` less than one day.
+>
+> When validation fails, the Web SDK returns `Status: "Fail"` with the generic message "Exception has been thrown by the target of an invocation." and does not identify the offending parameter.
 
 **Remove video protection:**
 ```http
@@ -430,6 +427,8 @@ Removes video protection from the specified time range. Accepts single or multip
 
 ## Intrusion actions
 
+Use these requests to arm areas, manage alarms, and control intrusion devices and zones.
+
 ### Area control
 
 **Arm intrusion area:**
@@ -440,7 +439,7 @@ Arms the intrusion area with custom arming configuration.
 
 **Parameters:**
 - `area-guid` (Guid): The intrusion area entity GUID
-- `armingData` (ArmingData): Arming configuration object with the following constructor parameters:
+- `armingData` (ArmingData): Arming configuration object. Use the `ArmingData(...)` constructor with these parameters:
   - `scope` (ArmScope enum): `Master` or `Perimeter` - defines the arming scope
   - `timing` (ArmTiming enum): `Instant`, `DefaultDelay`, or `CustomDelay` - defines when the area will arm
   - `customDelay` (TimeSpan): Custom delay duration (e.g., `00:05:00` for 5 minutes) - only used when timing is `CustomDelay`
@@ -575,6 +574,8 @@ Disarms all zones within the specified intrusion area.
 
 ## Security Desk actions
 
+These methods send notifications and control what Security Desk displays for specific recipients.
+
 ### Notifications
 
 **Send message to Security Desk user:**
@@ -600,6 +601,9 @@ Sends an email to the specified recipient with a message body.
 **Parameters:**
 - `recipient` (Guid): The user, user group, cardholder, cardholder group, or visitor entity GUID to send email to
 - `message` (string): The email message content
+
+> [!NOTE]
+> When `recipient` is a user, cardholder, or visitor entity GUID, that entity must be active. If it is inactive, the call still returns `Status: "Ok"`, so a successful response does not confirm delivery.
 
 **Send email to address directly:**
 ```http
@@ -627,12 +631,12 @@ Plays the specified sound file on the user's Security Desk instance.
 ```http
 POST /action?q=DisplayEntityInSecurityDesk({user-guid},{entity-guid},true)
 ```
-Displays an entity (camera, door, etc.) in the user's Security Desk. Third parameter: `true` to force display (overrides current tile), `false` to display only if tile is available.
+Displays an entity (camera, door, and so on) in the user's Security Desk. Third parameter: `true` to force the display, `false` to avoid forcing it.
 
 **Parameters:**
 - `recipient` (Guid): The user or user group entity GUID to send the action to
 - `entity` (Guid): The entity GUID to be displayed (camera, door, etc.)
-- `forceDisplay` (bool): `true` to force display in a tile (overrides current content), `false` to display only in a free tile
+- `forceDisplay` (bool): `true` to force the display, `false` to avoid forcing it
 
 **Display with audio:**
 ```http
@@ -643,8 +647,8 @@ Displays entity with audio enabled. Fourth parameter: `true` enables audio, `fal
 **Parameters:**
 - `recipient` (Guid): The user or user group entity GUID to send the action to
 - `entity` (Guid): The entity GUID to be displayed
-- `forceDisplay` (bool): `true` to force display in a tile, `false` to display only in a free tile
-- `enableAudio` (bool): `true` to automatically enable audio for cameras that support it, `false` to disable audio
+- `forceDisplay` (bool): `true` to force the display, `false` to avoid forcing it
+- `enableAudio` (bool): `true` to enable audio, `false` to disable audio
 
 **Display to multiple users:**
 ```http
@@ -655,7 +659,7 @@ Displays multiple entities to multiple users simultaneously.
 **Parameters:**
 - `recipients` (IEnumerable<Guid>): List of user or user group entity GUIDs to send the action to (for multiple values, use `{{guid1},{guid2}}`)
 - `entities` (IEnumerable<Guid>): List of entity GUIDs to be displayed (for multiple values, use `{{guid1},{guid2}}`)
-- `forceDisplay` (bool): `true` to force display in tiles, `false` to display only in free tiles
+- `forceDisplay` (bool): `true` to force the display, `false` to avoid forcing it
 
 ### Tile and monitor management
 
@@ -679,10 +683,9 @@ Displays custom XML content in tile 5 on monitor 1. Fourth parameter: `true` to 
 - `monitorId` (int): The monitor's logical ID
 - `tileId` (int): The tile number in which the content should be displayed
 - `xmlContent` (string): The content to be displayed in XML format
-- `forceDisplay` (bool): `true` to force display (switches to an existing/new Monitoring page if needed), `false` to display only if the active page can accommodate it
+- `forceDisplay` (bool): `true` to force the display, `false` to avoid forcing it
 
 > [!NOTE]
-> If `tileId` is omitted, the content is displayed in the first available tile. Omitting `forceDisplay` is equivalent to `false`.
 > URL-encode XML characters in `xmlContent` (for example, `<` as `%3C`, `>` as `%3E`, `&` as `%26`).
 
 **Clear tile:**
@@ -777,6 +780,8 @@ Clears the content from the specified analog monitor.
 
 ## System actions
 
+These operations start macros, execute plans, and distribute reports.
+
 ### Macro control
 
 **Start macro:**
@@ -861,6 +866,8 @@ Emails a report to multiple users.
 ---
 
 ## LPR actions
+
+These methods protect reads and hits or trigger LPR processing.
 
 ### LPR protection
 
@@ -982,6 +989,8 @@ Triggers past-read matching for the specified LPR Manager role.
 
 ## Parking actions
 
+Use these methods to correct inventory or trigger enforcement workflows.
+
 ### Parking management
 
 **Reset parking zone inventory:**
@@ -1020,6 +1029,8 @@ Triggers violation enforcement actions for the specified parking sessions. Use `
 
 ## Video management actions
 
+These requests manage video units, archive statistics, and unit ownership.
+
 ### Video unit operations
 
 **Reconnect video unit:**
@@ -1057,7 +1068,7 @@ Deletes a ghost camera. Second parameter: `true` to delete related archives, `fa
 
 **Parameters:**
 - `ghostCameraId` (Guid): The ghost camera entity GUID to delete
-- `deleteRelatedArchives` (bool): `true` to delete the related archives (default), `false` to keep archives (ghost camera will reappear if archives are kept)
+- `deleteRelatedArchives` (bool): `true` to delete the related archives, `false` to keep them
 
 **Change unit password:**
 ```http
@@ -1077,15 +1088,12 @@ Requests Security Center to generate and apply new passwords for multiple units.
 **Parameters:**
 - `unitsGuids` (IEnumerable<Guid>): List of video unit entity GUIDs to update (for multiple values, use `{{guid1},{guid2},{guid3}}`)
 
-> [!NOTE]
-> For these password-change actions, `Rsp.Status: "Ok"` confirms that the request was accepted. The device-side password update completes asynchronously.
-
 ### Unit move actions
 
-These actions move units from one role owner to another. They are the Web SDK equivalent of Config Tool move-unit workflows.
+These actions move a unit from one role owner to another. They are the Web SDK equivalent of the Config Tool move-unit workflows.
 
-> [!NOTE]
-> Move unit actions require administrator privileges.
+> [!IMPORTANT]
+> Move-unit actions are limited to administrators. The destination role must also match the unit family: Access Manager for access control units, Intrusion Manager for intrusion units, LPR Manager for LPR and patroller units, and Archiver for video units.
 
 **Move an access control unit:**
 ```http
@@ -1195,7 +1203,7 @@ Action methods use the same data type formats as entity operations:
 - **String**: Plain text (URL encode if contains special characters)
 - **Integer**: Numeric value
 
-**See also:** [Parameter Types and Formats](web-sdk-reference#parameter-types-and-formats) for complete data type documentation.
+**See also:** [Parameter Types and Formats](web-sdk-referencing-entities#parameter-types-and-formats) for complete data type documentation.
 
 ## Common error scenarios
 
@@ -1243,9 +1251,7 @@ Action methods use the same data type formats as entity operations:
 
 ## See also
 
-- **[Getting Started Guide](web-sdk-getting-started)** - Authentication and session basics
-- **[Entity Operations Guide](web-sdk-entity-operations)** - Entity management and q= syntax
-- **[Events and Alarms Guide](web-sdk-events-and-alarms)** - Event monitoring and alarm operations
-- **[Entity Reference](web-sdk-reference)** - Data types and entity properties
-- **[Under the Hood](web-sdk-under-the-hood)** - Technical architecture and method reflection
-- **[Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN)** - Complete action examples
+- [Getting started with Security Center Web SDK](web-sdk-getting-started) - Authentication and session basics
+- [The /entity endpoint](web-sdk-entity-operations) - Related entity operations and shared `q=` syntax
+- [Understanding Web SDK internals](web-sdk-under-the-hood) - Advanced query behavior and route limitations
+- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN) - Complete action examples

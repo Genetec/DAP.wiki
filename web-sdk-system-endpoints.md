@@ -63,7 +63,7 @@ Replace `{item-name}` with the name of the license item (e.g., `Camera`, `Door`,
 }
 ```
 
-An invalid item name returns HTTP 400.
+An invalid or wrongly-cased item name returns HTTP 400 with an HTML error body rather than a JSON `Rsp` envelope.
 
 ---
 
@@ -95,7 +95,7 @@ GET /GetWebTokenEncoded
 **Response fields:**
 
 - **Success**: `true` if the token was generated successfully
-- **Token**: The JWT token as a Base64-encoded string
+- **Token**: The JWT token string in compact serialized form
 - **ErrorDescription**: `null` on success, or an error message if token generation failed
 
 ### Getting a decoded token
@@ -128,9 +128,9 @@ Returns the JWT payload as a JSON object instead of the encoded token string.
 
 **Token claims:**
 
-- **http://genetec.com/Claims/Name**: The display name of the authenticated user
-- **http://genetec.com/Claims/UserId**: The GUID of the authenticated user (without hyphens)
-- **http://genetec.com/Claims/IsAdmin**: `1` if the user is an administrator, `0` otherwise
+- `http://genetec.com/Claims/Name`: The display name of the authenticated user
+- `http://genetec.com/Claims/UserId`: The GUID of the authenticated user (without hyphens)
+- `http://genetec.com/Claims/IsAdmin`: `1` if the user is an administrator, `0` otherwise
 - **nbf**: The "not before" timestamp (Unix epoch seconds)
 - **exp**: The token expiration timestamp (Unix epoch seconds)
 - **iat**: The "issued at" timestamp (Unix epoch seconds)
@@ -141,7 +141,7 @@ Returns the JWT payload as a JSON object instead of the encoded token string.
 
 ## Exception handling
 
-Control how the Web SDK handles exceptions from reflected method calls and collection operations during `q=` query processing.
+Control how the Web SDK handles exceptions from method calls and collection updates during `q=` query processing.
 
 ```http
 POST /ignoreremoteexception/{state}
@@ -149,16 +149,14 @@ POST /ignoreremoteexception/{state}
 
 Replace `{state}` with `true` or `false`.
 
-- **true**: Exceptions from method calls and collection operations are suppressed. The failed operation is omitted from the response and the request returns `Rsp.Status="Ok"`.
+- **true**: Exceptions from method calls and collection updates are suppressed. The failed operation is omitted from the response and the request returns `Rsp.Status="Ok"` when the remaining query segments succeed.
 - **false**: Exceptions are reported normally as `Rsp.Status="Fail"`. This is the default behavior.
 
 > [!NOTE]
-> This flag does not affect property read errors, property write errors, or query parsing errors. Those always fail regardless of this setting.
+> This flag does not affect property read errors, property write errors, query parsing errors, or indexed collection reads such as `Credentials[0]`. Those still fail regardless of this setting.
 
 > [!WARNING]
-> This is a global server-wide setting. Changing it affects all Web SDK sessions, not just the current session.
->
-> POST requests require the `Content-Length: 0` header since there is no request body. Without this header, the request fails with HTTP 411 "Length Required".
+> This flag is process-wide on the Web SDK instance. Setting it from one session affects every other caller on that instance until it is changed again. Set it back to `false` when you are done.
 
 **Successful response:**
 

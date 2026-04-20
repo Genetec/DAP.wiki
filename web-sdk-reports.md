@@ -56,6 +56,8 @@ Configuration queries are documented in [Referencing entities](web-sdk-referenci
 
 ## Report endpoint structure
 
+Use this syntax when you already know the report type and need to apply filters in the `q=` parameter.
+
 ### Basic format
 
 ```http
@@ -66,11 +68,13 @@ GET /report/{reportType}?q={filters}
 - `{reportType}` - The type of activity report (e.g., `CardholderActivity`, `DoorActivity`)
 - `{filters}` - Comma-separated filter expressions
 
-> [!NOTE]
-> Some reports depend on specific roles or services running in Security Center. If the required service is unavailable, the report returns a `DispatchFailed` or `SystemNotRunning` error.
+**Response statuses:**
+- `Ok` — the query parsed, ran, and returned the full result within `MaximumResultCount`.
+- `TooManyResults` — more results exist than the limit. The response returns `MaximumResultCount + 1` rows so the client can detect truncation.
+- `Partial` — the query parsed and ran, but at least one targeted role or subsystem did not answer. The result set may be incomplete.
+- `Fail` — the request was not processed. The error message in `Rsp.Result` identifies the cause, such as a missing `q=` parameter, an unknown filter name, or a malformed filter argument.
 
-> [!NOTE]
-> When results exceed `MaximumResultCount`, the response status is `TooManyResults` instead of `Ok`. The result set may contain one extra row so the client can detect truncation.
+Always check `Rsp.Status` before treating the result as complete.
 
 ### Filter syntax
 
@@ -126,6 +130,8 @@ GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},TimeRange.SetTime
 ---
 
 ## Time range filtering
+
+Most activity reports accept `TimeRange.SetTimeRange(...)`. Choose the overload that matches the timestamps or duration you have.
 
 ### SetTimeRange overloads
 
@@ -206,6 +212,8 @@ TimeRange.SetTimeRange(2025-01-10T09:00:00-05:00,2025-01-10T17:00:00-05:00)
 
 ## Available activity reports
 
+The sections below group report types by the kind of data they return so you can choose the right endpoint before building filters.
+
 Reports are organized by functional similarity. Reports in the same group share common filters and response structures.
 
 ### Access control activity reports
@@ -227,7 +235,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 | Report Type | Purpose | Key Features |
 |-------------|---------|--------------|
-| `TimeAttendanceActivity` | Calculate time spent in areas by cardholders | Separate attendance schema, uses `Areas` and `Cardholders`, does not support `MaximumResultCount` |
+| `TimeAttendanceActivity` | Calculate time spent in areas by cardholders | Separate attendance schema, uses `Areas` and `Cardholders` |
 
 ### Video event reports
 
@@ -335,11 +343,6 @@ Reports are organized by functional similarity. Reports in the same group share 
 | `ExecuteSavedTask` | Execute saved task report configurations | Dynamic schema, pre-configured queries, privilege-based execution |
 | `Custom` | Execute custom queries with flexible event filtering | Custom events, entity expansion, extensible properties |
 
-### Other reports
-
-| Report Type | Purpose | Category |
-|-------------|---------|----------|
-
 ---
 
 ## Report-specific filters
@@ -390,7 +393,7 @@ Reports in this group share the same filters and 13-column response format excep
 | `SortOrder` | string | No | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `MaximumResultCount` | int | No | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
-| `CustomFields` | string | No | Custom field filters to apply to the query. | `CustomFields.Add(fieldId,value)` |
+| `CustomFields` | string | No | Custom field filters to apply to the query. | `CustomFields@CustomField({custom-field-guid},value)` |
 
 **Valid query examples:**
 
@@ -409,7 +412,7 @@ GET /report/DoorActivity?q=Doors@00000000-0000-0000-0000-000000000007,TimeRange.
 
 #### Shared response format (most access control reports)
 
-The response includes the following columns:
+The response includes these columns:
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -442,7 +445,7 @@ The response includes the following columns:
 
 ### Example requests
 
-The following examples demonstrate common query patterns. Replace `{EntityCollection}` with the appropriate filter name from the table above (e.g., `Cardholders`, `Doors`, `Areas`).
+These examples demonstrate common query patterns. Replace `{EntityCollection}` with the appropriate filter name from the table above (e.g., `Cardholders`, `Doors`, `Areas`).
 
 **Basic query with time range:**
 ```http
@@ -552,14 +555,11 @@ GET /report/ZoneActivity?q=Zones@{zone-guid},TimeRange.SetTimeRange(2025-01-01T0
 | `DayStartOffset` | TimeSpan | Sets the local day start time offset. Default is midnight (00:00:00). Use format `HH:MM:SS`. | `DayStartOffset=08:00:00` |
 | `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `QueryTimeout` | int | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
-| `CustomFields` | string | Custom field filters to apply to the query. | `CustomFields.Add(fieldId,value)` |
-
-> [!NOTE]
-> `MaximumResultCount` is not supported for this report type.
+| `CustomFields` | string | Custom field filters to apply to the query. | `CustomFields@CustomField({custom-field-guid},value)` |
 
 #### Response format
 
-The response includes the following columns:
+The response includes these columns:
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -1592,6 +1592,8 @@ GET /report/ActivityTrailsReport?q=InitiatorEntities@{user-guid},TimeRange.SetTi
 
 ## License plate recognition (LPR) reports
 
+These reports cover reads, hits, patroller activity, parking activity, and related images.
+
 ### LprRead
 
 **Purpose:** Query license plate reads captured by LPR units or patrollers.
@@ -2298,6 +2300,8 @@ GET /report/LpmImage?q=Add({event-guid},{entity-guid},Camera,2025-01-01T00:00:00
 
 ## Health monitoring and system reports
 
+Use these reports to investigate health events, availability metrics, and hardware inventory.
+
 ### HealthEvents
 
 **Purpose:** Query health event history of the system. Tracks system health events including errors, warnings, and recovery notifications across all system components.
@@ -2490,6 +2494,8 @@ GET /report/HardwareInventoryReport?q=SourceTypes@Video,MaximumResultCount=50
 
 ## Compliance reports
 
+These reports help you identify inactive credentials and inactive cardholders over a time range.
+
 ### UnusedCredentials
 
 **Purpose:** Find credentials that have not been used during a specified time period. Useful for compliance auditing and identifying inactive credentials.
@@ -2533,6 +2539,8 @@ GET /report/UnusedCardholders?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 ---
 
 ## Alarm management reports
+
+Use these reports when you need alarm history, acknowledgments, or investigation details.
 
 ### AlarmActivity
 
@@ -2579,7 +2587,7 @@ GET /report/UnusedCardholders?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 | ExternalInstanceID | int | External instance ID (for a federated alarm). |
 | InvestigatedBy | string | GUID string of who investigated the alarm, empty GUID if no investigation. |
 | InvestigatedTime | string | Time (UTC) at which the alarm was investigated. ISO 8601 format (null or min value if never investigated). |
-| State | int | State integer value of the alarm (0=Active, 1=Acknowledged, 2=Cleared, etc.). |
+| State | int | State integer from the `AlarmState` enum: `0` = `None`, `1` = `Active`, `2` = `Acked`, `3` = `SourceConditionInvestigating`, `4` = `AknowledgeRequired`. |
 | HasSourceCondition | bool | Whether the alarm has a source condition. |
 | Priority | int | Priority integer value of the alarm. |
 | DynamicContext | string | Dynamic Context of the alarm. |
@@ -2635,6 +2643,8 @@ GET /report/AlarmActivity?q=MaximumResultCount=10
 
 ## Incident management reports
 
+Use this report to search incident history instead of reading incidents one by one through `/incident`.
+
 ### Incident
 
 **Purpose:** Query incident records created in Security Center. Incidents can be created from alarms, manually by operators, or from other sources. Returns comprehensive incident information including description, timestamps, references, and attached data.
@@ -2651,7 +2661,10 @@ GET /report/AlarmActivity?q=MaximumResultCount=10
 | `EventType` | int | Event type that triggered the incident. | `EventType=10` |
 | `AlarmInstance` | int | Alarm instance ID to filter by. | `AlarmInstance=42` |
 | `CreationTimeRange` | string | Incident creation time range filter. | `CreationTimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `ModificationTimeRange` | string | Incident modification time range filter. | `ModificationTimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
+| `Notes` | string | Filter by incident note text. Combine with `NotesSearchMode`. | `Notes=left unlocked` |
+| `NotesSearchMode` | string | Search mode for `Notes`. Values: `StartsWith`, `Contains`, `EndsWith`, `Is`, `DoesNotStartWith`, `DoesNotEndWith`, `DoesNotContain`, `IsNot`. | `NotesSearchMode=Contains` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
 #### Response format
@@ -2673,6 +2686,8 @@ GET /report/AlarmActivity?q=MaximumResultCount=10
 | Category | string | The category of the incident. |
 | AttachedData | string | An XML string that represents the attached video sequence to the incident |
 | Title | string | The title of the incident. |
+| Latitude | double | Latitude coordinate of the incident location. `0.0` when not set. |
+| Longitude | double | Longitude coordinate of the incident location. `0.0` when not set. |
 
 #### HTTP request examples
 
@@ -2697,6 +2712,8 @@ GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23
 ---
 
 ## Visitor management reports
+
+These reports cover both visitor records and visitor activity.
 
 ### Visitor
 
@@ -2776,11 +2793,11 @@ GET /report/Visitor?q=FirstName=David,FirstNameSearchMode=Is,MaximumResultCount=
 | `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
-| `CustomFields` | string | Custom field filters to apply to the query. | `CustomFields.Add(fieldId,value)` |
+| `CustomFields` | string | Custom field filters to apply to the query. | `CustomFields@CustomField({custom-field-guid},value)` |
 
 #### Response format
 
-The response includes the following columns:
+The response includes these columns:
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -2930,6 +2947,8 @@ GET /report/IntrusionUnitActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,
 
 ## Advanced reports
 
+Use these reports when you need saved-task execution or custom report behavior that does not fit the standard report types.
+
 ### ExecuteSavedTask
 
 **Purpose:** Execute a saved task report configuration and retrieve its results. This report runs a pre-configured query (saved task) and returns the results as if running that task manually.
@@ -2990,22 +3009,22 @@ GET /report/ExecuteSavedTask?q=TaskGuid={saved-task-guid},UserGuid={user-guid},M
 | `CustomReportId` | Guid | Identifies the custom report type. Useful for distinguishing different custom report configurations. | `CustomReportId={report-guid}` |
 | `QueryEntities` | Guid | Collection of entity GUIDs to include in the query. Entities are automatically expanded based on their type. | `QueryEntities@{entity-guid-1}@{entity-guid-2}` |
 | `EventTypes` | int | Collection of standard event types to filter by (does not include custom events). | `EventTypes@CardholderAccessGranted@DoorForceOpen` |
-| `CustomEvents` | int | Collection of custom event IDs to filter by. Custom event IDs are positive integers in the API (internally stored as negative). | `CustomEvents@1001@1002` |
-| `FilterData` | string | Custom filter data string for extended filtering logic. Format depends on implementation. | `FilterData=custom-filter-expression` |
+| `CustomEvents` | int | Collection of custom event IDs to filter by. Use the positive IDs exposed by the API. | `CustomEvents@1001@1002` |
+| `FilterData` | string | Custom filter data string for extended filtering logic. Format depends on the custom report configuration. | `FilterData=custom-filter-expression` |
 | `ExcludedExpansionEntities` | Guid | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=1000` |
 
 **Important Notes:**
-- `CustomEvents` accepts positive integer IDs (e.g., 1001), which are internally converted to negative values for custom event identification
+- `CustomEvents` accepts positive integer IDs (for example, `1001`)
 - `EventTypes` and `CustomEvents` are separate filters - use both if you need to combine standard and custom events
 - `QueryEntities` can include Federation role GUIDs to propagate queries to Security Center Federation
 - The response schema depends on the underlying custom report configuration
-- If FilterData is used, its format and behavior depend on the custom report implementation
+- If FilterData is used, its format and behavior depend on the custom report configuration
 
 #### Response format (dynamic schema)
 
-The response format is determined by the custom report configuration and may vary based on the entities and events being queried. The table structure is merged from the internal query results.
+The response format is determined by the custom report configuration and may vary based on the entities and events being queried.
 
 **Common characteristics:**
 - Schema is dynamic and based on the query configuration
@@ -3038,11 +3057,10 @@ GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excl
 
 ## See also
 
-- **[Web SDK Getting Started](web-sdk-getting-started)** - Authentication and setup
-- **[Referencing entities](web-sdk-referencing-entities)** - Entity configuration query documentation
-- **[Web SDK Under the Hood](web-sdk-under-the-hood)** - Technical deep-dive on Web SDK architecture
-- **[Web SDK Performance Guide](web-sdk-performance-guide)** - Optimization strategies
-- **[Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN)** - Ready-to-use example requests for all report types
+- [Getting started with Security Center Web SDK](web-sdk-getting-started) - Authentication and setup
+- [Understanding Web SDK internals](web-sdk-under-the-hood) - Advanced query behavior and route limitations
+- [Optimizing Web SDK performance](web-sdk-performance-guide) - Optimization strategies
+- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN) - Ready-to-use example requests for report types
 
 ---
 

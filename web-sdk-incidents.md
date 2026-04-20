@@ -12,7 +12,7 @@ The incident endpoint provides operations for creating, reading, and updating in
 - Update existing incident properties
 - Support for batch incident creation
 - Link incidents to alarms, events, and entities
-- Attach data and recordings to incidents
+- Read attached data and tile recording metadata
 - Geographic location support
 - Category management via SystemConfiguration entity
 - Uses `q=` parameter for create, update, and projected read operations
@@ -35,6 +35,8 @@ To search and list incidents, use the `Incident` report described in [The /repor
 > DELETE and POST methods are not supported on the `/incident` endpoint.
 
 ## Creating incidents
+
+Use `PUT` requests to create incidents and initialize fields in the same `q=` string.
 
 ### Basic incident creation
 
@@ -131,9 +133,11 @@ PUT /incident?q=Title=Access Denied Event,Event=10,Source={door-guid},EventEntit
 - `Source` - Entity that raised the event
 
 > [!NOTE]
-> `Event` accepts valid EventType enum names and numeric values. See [Events and Alarms Guide](web-sdk-events-and-alarms#event-reference-table) for common EventType values.
+> `Event` accepts valid EventType enum names and numeric values. For common EventType values, see [Monitoring events and alarms](web-sdk-events-and-alarms#eventtype-reference).
 
 ## Reading incidents
+
+Use `GET` requests to retrieve incident data, either as selected fields or as the full incident object.
 
 ### Read specific fields
 
@@ -258,6 +262,8 @@ GET /incident?q=GetIncident({incident-guid}),CreatedBy,CreationTime,LastModified
 
 ## Incident properties reference
 
+The table below separates writable properties from server-managed metadata.
+
 ### Complete property list
 
 | Property | Type | Read/Write | Default Value | Description |
@@ -320,6 +326,8 @@ PUT /incident?q=GetIncident({incident-guid}),Notes=Case reassigned,Category=Secu
 
 ## Linking incidents to alarms and events
 
+These patterns help you create incidents that preserve the original alarm or event context.
+
 ### Linking to alarm instance
 
 When an alarm triggers and you want to create a follow-up incident:
@@ -371,24 +379,31 @@ PUT /incident?q=Title=Access Violation,Event=11,Source={door-guid},EventEntities
 - AlarmTriggered (2)
 - AlarmAcknowledged (3)
 
-See [Events and Alarms Guide](web-sdk-events-and-alarms#event-reference-table) for complete list.
+For the complete list, see the event reference table in the events and alarms article.
 
 ### Complete alarm-to-incident workflow
 
 **Automated workflow example:**
 
-```http
-# 1. Trigger alarm
-GET /alarm?q=TriggerAlarm({alarm-guid},{door-guid})
+1. Trigger the alarm.
 
-# Response: { "alarminstanceid": 42 }
+    ```http
+    GET /alarm?q=TriggerAlarm({alarm-guid},{door-guid})
+    ```
 
-# 2. Create incident linked to alarm
-PUT /incident?q=Title=Door Breach Investigation,Notes=Forced door entry detected,AlarmInstance=42,Event=29,Source={door-guid},EventEntities@{door-guid},References@{alarm-guid}@{door-guid},Timestamp=2025-01-15T10:30:00Z,Category=Security,Guid
+    The response includes `alarminstanceid: 42`.
 
-# 3. Optionally acknowledge alarm
-GET /alarm?q=ForceAcknowledgeAlarm(42,{alarm-guid})
-```
+2. Create the incident linked to the alarm.
+
+    ```http
+    PUT /incident?q=Title=Door Breach Investigation,Notes=Forced door entry detected,AlarmInstance=42,Event=29,Source={door-guid},EventEntities@{door-guid},References@{alarm-guid}@{door-guid},Timestamp=2025-01-15T10:30:00Z,Category=Security,Guid
+    ```
+
+3. Optionally acknowledge the alarm.
+
+    ```http
+    GET /alarm?q=ForceAcknowledgeAlarm(42,{alarm-guid})
+    ```
 
 ## Geographic location support
 
@@ -446,7 +461,7 @@ GET /incident?q=GetIncident({incident-guid}),Location
 
 ## Incident attachments
 
-The endpoint exposes read methods for incident attached data and tile recording metadata.
+The endpoint exposes read methods for incident attached data and tile recording metadata. Attachment setters are not available through `/incident?q=...`.
 
 ### Attached data
 
@@ -458,10 +473,10 @@ Retrieve custom key-value data attached to incidents, organized by "attachment k
 PUT /incident?q=GetIncident({incident-guid}),GetAttachedData(investigation)
 ```
 
-This call must use `PUT`. `GET /incident?q=...GetAttachedData(...)` is rejected because method calls are not allowed in the GET query endpoint.
+This call must use `PUT`. `GET` and `POST` do not work for this method.
 
 > [!IMPORTANT]
-> `GetAttachedData(...)` and `GetTileRecording()` are not side-effect-free reads. These `PUT /incident?q=GetIncident(...),...` calls update the incident's modification metadata.
+> `GetAttachedData(...)` and `GetTileRecording()` are not side-effect-free reads. These `PUT /incident?q=GetIncident(...),...` calls update the incident's modification metadata, including `LastModificationTime`.
 
 **Response:**
 ```json
@@ -480,6 +495,8 @@ This call must use `PUT`. `GET /incident?q=...GetAttachedData(...)` is rejected 
 }
 ```
 
+When no data exists for that attachment kind, `GetAttachedData(...)` returns an empty array.
+
 ### Attached recordings
 
 Retrieve tile recordings linked to incidents.
@@ -490,7 +507,7 @@ Retrieve tile recordings linked to incidents.
 PUT /incident?q=GetIncident({incident-guid}),GetTileRecording()
 ```
 
-This call must use `PUT`. `GET /incident?q=...GetTileRecording()` is rejected because method calls are not allowed in the GET query endpoint.
+This call must use `PUT`. `GET` and `POST` do not work for this method.
 
 **Response:**
 ```json
@@ -504,7 +521,9 @@ This call must use `PUT`. `GET /incident?q=...GetTileRecording()` is rejected be
 }
 ```
 
-`SetAttachedData(...)` and `SetAttachedRecordingData(...)` are not callable through the `/incident` query string parser.
+When no tile recording is attached, `GetTileRecording()` returns an empty object.
+
+`SetAttachedData(...)` is not supported in `/incident?q=...` requests.
 
 ## Incident category management
 
@@ -538,13 +557,10 @@ GET /entity?q=entity=00000000-0000-0000-0000-000000000007,GetIncidentCategories(
 ### Add new category
 
 ```http
-POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(Emergency Response)
-```
-
-**URL encoding note:** If category name contains spaces or special characters, URL encode it:
-```http
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(Emergency%20Response)
 ```
+
+URL-encode category names that contain spaces or special characters.
 
 **Response:**
 ```json
@@ -567,17 +583,14 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(E
 Rename an existing category:
 
 ```http
-POST /entity?q=entity=00000000-0000-0000-0000-000000000007,EditIncidentCategory(Security,Security Incidents)
+POST /entity?q=entity=00000000-0000-0000-0000-000000000007,EditIncidentCategory(Security,Security%20Incidents)
 ```
 
 **Parameters:**
 - First parameter: Original category name
 - Second parameter: New category name
 
-**URL encoding example:**
-```http
-POST /entity?q=entity=00000000-0000-0000-0000-000000000007,EditIncidentCategory(Security,Security%20Incidents)
-```
+URL-encode category names that contain spaces or special characters.
 
 **Response:**
 ```json
@@ -596,7 +609,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,EditIncidentCategory(
 - `false` - Original category not found or new name already exists
 
 > [!IMPORTANT]
-> Renaming a category updates the category list but does not update existing incidents. Incidents with the old category name must be updated explicitly.
+> Renaming a category updates the category list but does not update existing incidents. Incidents keep the old category string, and `GET /incident?q=GetIncident(...)` then fails with `Unknown category` for those incidents. Use `GET /incident/{incident-guid}` to read them, and update the incident category explicitly if you need projected query reads to work again.
 
 ### Remove category
 
@@ -623,8 +636,8 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,RemoveIncidentCategor
 > [!IMPORTANT]
 > - Removing a category does **not** delete incidents using that category
 > - Incidents with a removed category retain the category value
-> - Removed category will not appear in category dropdown/autocomplete
-> - Query-based reads (`GET /incident?q=GetIncident(...)`) will fail with "Unknown category" for incidents that reference a removed category. Use `GET /incident/{incident-guid}` to read these incidents.
+> - The removed category will not appear in category dropdown/autocomplete
+> - Query-based reads (`GET /incident?q=GetIncident(...)`) fail with `Unknown category` for incidents that still reference a category name that no longer exists in the category list. The same behavior occurs after renaming a category. Use `GET /incident/{incident-guid}` to read these incidents.
 
 ### Category validation on incident creation
 
@@ -634,7 +647,8 @@ When creating an incident with a category:
 ```http
 PUT /incident?q=Title=Test,Category=Security,Guid
 ```
-✅ Success
+
+**Result:** The request succeeds.
 
 **Invalid category (does not exist):**
 ```http
@@ -654,14 +668,19 @@ PUT /incident?q=Title=Test,Category=NonExistent,Guid
 }
 ```
 
-**Solution:** Add category before creating incident:
-```http
-# Step 1: Add category
-POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(NonExistent)
+**Solution:** Add the category, then create the incident.
 
-# Step 2: Create incident
-PUT /incident?q=Title=Test,Category=NonExistent,Guid
-```
+1. Add the category.
+
+    ```http
+    POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(NonExistent)
+    ```
+
+2. Create the incident.
+
+    ```http
+    PUT /incident?q=Title=Test,Category=NonExistent,Guid
+    ```
 
 ## Incident retention management
 
@@ -711,6 +730,9 @@ Use `true` to keep incidents indefinitely, or `false` to use the numeric retenti
 
 `SetRetentionPeriods` returns the full retention settings object after the change:
 
+> [!NOTE]
+> The field `EnableAudiTrailLogging` is the actual name returned by the server (the missing `t` in "Audit" is a known historical quirk in the product, not a documentation typo).
+
 ```json
 {
   "SetRetentionPeriods": {
@@ -730,6 +752,8 @@ Use `true` to keep incidents indefinitely, or `false` to use the numeric retenti
 
 ## Batch operations
 
+Use batching when you need to create or read several incidents in one request.
+
 ### Batch incident creation
 
 Create multiple incidents in a single request using the `NewIncident` keyword:
@@ -745,7 +769,7 @@ PUT /incident?q=Title=Incident 1,Notes=First incident,Category=Security,NewIncid
 4. Final incident is created when request completes
 
 > [!IMPORTANT]
-> Batch incident creation is not all-or-nothing. Each incident is created before the request moves on to the next `NewIncident` block. If a later block fails, incidents that were already created remain created. If you need to track partial success, request `Guid` for each incident in the batch.
+> Batch incident creation is not all-or-nothing. Each incident is created before the request moves on to the next `NewIncident` block. If a later block fails, incidents that were already created remain created. A failed response does not necessarily return the GUIDs of the incidents that were already committed, so reconcile partial success by reading the created incidents back or by querying the `Incident` report.
 
 **Response (without Guid requested):**
 ```json
@@ -833,6 +857,8 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
 > When the same method is called multiple times in one request, the response contains only the last result. Verify the final state with `GetIncidentCategories()` to confirm all categories were added.
 
 ## Error handling
+
+These response shapes show the most common success and failure patterns returned by `/incident`.
 
 ### Successful operation
 
@@ -995,6 +1021,8 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(S
 
 ## Permissions
 
+The required privilege depends on whether you are creating, reading, or modifying incidents.
+
 ### Required privileges
 
 **Create incidents:**
@@ -1027,9 +1055,6 @@ For complete incident operation examples and integration patterns, see the [Post
 
 ## See also
 
-- **[Getting Started Guide](web-sdk-getting-started)** - Authentication and session basics
-- **[Entity Operations Guide](web-sdk-entity-operations)** - Understanding q= syntax and data types
-- **[Events and Alarms Guide](web-sdk-events-and-alarms)** - Event monitoring and alarm operations
-- **[Actions Guide](web-sdk-actions)** - Action endpoint for operational commands
-- **[Entity Reference](web-sdk-reference)** - Data types and formats
-- **[Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN)** - Complete incident examples
+- [Getting started with Security Center Web SDK](web-sdk-getting-started) - Authentication and session basics
+- [The /entity endpoint](web-sdk-entity-operations) - Related entity operations used for categories and retention
+- [The /action endpoint](web-sdk-actions) - Operational commands related to incidents

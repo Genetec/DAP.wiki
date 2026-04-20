@@ -60,12 +60,12 @@ GET /customEntityType/all
 - **NameKey**: The localization resource key for the type name, or `null` if not localized
 - **SingleInstance**: `true` if only one entity of this type is allowed in the system, `false` if multiple entities are allowed
 - **Capabilities**: Comma-separated list of capabilities. Possible values include `None`, `CreateDelete`, `MapSupport`, `CanBeFederated`, `IsVisible`, `MaintenanceMode`, and `HasRunningState`.
-- **Version**: The version of the custom entity type descriptor, with `Major`, `Minor`, `Build`, and `Revision` fields. `Build` and `Revision` are `-1` when not set.
-- **Icon**, **LargeIcon**, **SmallIcon**: Icon file paths, or `null` if no icons are defined
+- **Version**: The version of the custom entity type descriptor, with `Major`, `Minor`, `Build`, `Revision`, `MajorRevision`, and `MinorRevision` fields. `Build`, `Revision`, `MajorRevision`, and `MinorRevision` can be `-1` for types versioned only at the `Major.Minor` level.
+- **Icon**, **LargeIcon**, **SmallIcon**: Icon URIs (typically `file:///` paths on the server), or `null` if no icons are defined. These are server-local references, not fetchable client-side URLs.
 - **ResourceManagerTypeName**: The assembly-qualified name of the resource manager for localized strings, or `null` if not localized
 - **ViewPrivilege**, **AddPrivilege**, **DeletePrivilege**, **ModifyPrivilege**: Privilege descriptors that control access to entities of this type. Each contains the privilege `Id` and whether it is a global or entity-level privilege.
 - **SupportedEvents**: List of event type names that entities of this type can raise
-- **SupportedCustomEvents**: List of custom event IDs that entities of this type can raise. These are returned as negative integers (e.g., `-6`)
+- **SupportedCustomEvents**: List of custom event IDs that entities of this type can raise. Values are typically positive integers matching IDs assigned when the custom event was created. Some system-defined types also return negative integers (for example, `Automation rule` returns `[-6]`); negative IDs cannot be created through the Web SDK.
 - **AuditableProperties**: List of properties that are tracked for audit purposes. Each entry contains:
   - **Path**: The path from the root to the audited section (e.g., `root/ExpireTimeUtc`)
   - **Name**: The display name of the property
@@ -84,7 +84,7 @@ Retrieve a single custom entity type by its GUID.
 GET /customEntityType/{custom-entity-type-id}
 ```
 
-Replace `{custom-entity-type-id}` with the GUID of the custom entity type descriptor. The response contains the same fields as a single entry from the listing endpoint.
+Replace `{custom-entity-type-id}` with the GUID of the custom entity type descriptor. `Rsp.Result` contains the same descriptor fields as a single entry from the listing endpoint.
 
 ## Creating a custom entity
 

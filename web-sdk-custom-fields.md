@@ -16,33 +16,32 @@ Custom fields are user-defined properties that can be added to Security Center e
 
 ## Supported data types
 
-Custom fields support the following data types:
+Custom fields support these data types:
 
 | Data Type | Description | Example Value | Notes |
 |-----------|-------------|---------------|-------|
-| `Text` | String value | "Engineering" | Default empty string if not set |
-| `Numeric` | Integer value | 12345 | Default 0 if not set |
-| `Boolean` | True/false value | true | Default false if not set |
+| `Text` | String value | "Engineering" | Defaults to empty string if omitted |
+| `Numeric` | Integer value | 12345 | Signed 32-bit integer |
+| `Boolean` | True/false value | true | None |
 | `DateTime` | Date and time | "2025-01-15T10:30:00+08:00" | ISO 8601 format, supports timezone |
 | `Date` | Date only | "2025-01-15T00:00:00Z" | Time is always midnight UTC |
-| `Decimal` | Decimal number | 99.99 | For currency or precise values |
-| `Image` | Binary image data | Base64-encoded | Cannot be read via GET |
+| `Decimal` | Decimal number | 99.99 | Up to 15 significant digits |
+| `Image` | Binary image data | Base64-encoded | Write not supported through the Web SDK |
 | `Entity` | Reference to another entity | GUID | Links to Security Center entity |
 
 ## Creating custom fields
+
+Use the custom-field creation route to add one field definition to a specific entity type.
 
 ### POST /customField/{entityType}/{customFieldName}/{dataType}/{defaultValue}
 
 Creates a new custom field for the specified entity type.
 
-> [!IMPORTANT]
-> When using curl for POST or PUT requests, include the `Content-Length: 0` header since there is no request body. Without this header, curl will fail with HTTP 411 "Length Required" error. Other HTTP clients handle this automatically.
-
 **Parameters:**
 - `entityType` - Entity type (e.g., Cardholder, Credential, Door)
 - `customFieldName` - Name of the custom field (spaces are accepted but limit `q=` access; see [Limitations](#limitations-and-important-notes))
 - `dataType` - Data type (Text, Numeric, Boolean, DateTime, Date, Decimal, Image, Entity)
-- `defaultValue` - Default value when not set (optional for Image and Entity types). When omitting the default, include a trailing slash: `POST /customField/Cardholder/MyField/Image/`
+- `defaultValue` - Default value applied at creation. Required for `Numeric`, `Boolean`, `DateTime`, `Date`, and `Decimal`. Optional for `Text`, `Image`, and `Entity`; omit with a trailing slash, for example `POST /customField/Cardholder/MyField/Image/`.
 
 **Examples:**
 
@@ -222,6 +221,8 @@ POST /entity?q=entity={entity-guid},FirstName=Jane,DepartmentCode=Marketing,Badg
 
 ## Deleting custom fields
 
+Delete the field definition only after confirming it is no longer needed on any entity of that type.
+
 ### DELETE /customField/{entityType}/{customFieldName}
 
 Deletes a custom field definition. This removes the custom field from all entities of the specified type.
@@ -246,6 +247,9 @@ DELETE /customField/Cardholder/OldFieldName
 ## Filtering by custom fields
 
 Custom fields can be used as filters in EntityConfiguration reports.
+
+> [!NOTE]
+> Filtering by a `DateTime` custom field is not supported. A `CustomField(...)` expression that targets a `DateTime`-typed field fails with `SdkErrorCode: InvalidOperation` and a message that names the rejected field.
 
 ### Syntax
 
@@ -339,7 +343,7 @@ Use the `Guid` value from the `CustomField` object in report filter queries.
 
 ## Custom field properties
 
-When retrieving entity data, each custom field includes the following properties:
+When retrieving entity data, each custom field includes these properties:
 
 **Core properties:**
 - `Name` (string) - Custom field name
@@ -361,13 +365,14 @@ When retrieving entity data, each custom field includes the following properties
 
 ## Limitations and important notes
 
-1. **Image fields cannot be read via GET**
-   - Attempting to read Image custom fields returns error: `"SdkErrorCode": "InvalidOperation", "Message": "Getting a value on an image custom fields is not supported."`
-   - Image fields must be accessed through other mechanisms
+1. **Image custom fields can be read through `/entity?q=` but not written through the Web SDK.**
+   - Use `GET /entity?q=entity={guid},FieldName` to read the value; it is returned as Base64.
+   - The dedicated `GET /customField/{entityId}/{customFieldName}` route rejects Image reads.
+   - No documented Web SDK path accepts writes to Image values. Populate them through another mechanism.
 
 2. **Field names with spaces or special characters have limitations**
    - Custom fields CAN be created with spaces in names via `/customField` endpoints (URL-encode the name in the path, e.g., `Audit%20Field`)
-   - However, they CANNOT be accessed using the `q=` query syntax (e.g., `/entity?q=entity={guid},Field Name` will fail)
+  - However, they CANNOT be accessed using the `q=` query syntax. Even if you URL-encode the spaces (for example, `/entity?q=entity={guid},Audit%20Field`), the request fails.
    - Recommendation: Use camelCase or underscore naming for maximum compatibility
    - Examples: `DepartmentCode`, `Badge_Number`, `EmployeeID`
 
@@ -379,9 +384,9 @@ When retrieving entity data, each custom field includes the following properties
    - When you create a custom field with a default value, existing entities receive that value
    - New entities created after the custom field exists will also receive the default value
 
-5. **DateTime filtering not supported in Web SDK queries**
-   - You cannot filter custom fields by DateTime values using the `/entity` endpoint query syntax
-   - DateTime filtering IS supported in EntityConfiguration reports
+5. **Use report endpoints for custom-field filtering**
+  - The `/entity` endpoint reads or updates entities that you already identified. It does not perform cross-entity filtering.
+  - To filter entities by a custom field value, use a configuration report such as `/report/EntityConfiguration` or `/report/CardholderConfiguration`.
 
 6. **Custom field GUIDs required for filtering**
    - Report filters require the custom field GUID, not the name
@@ -397,4 +402,4 @@ When retrieving entity data, each custom field includes the following properties
 ## See also
 
 - [Entity Operations](web-sdk-entity-operations) - General entity CRUD operations
-- [Referencing Entities](web-sdk-referencing-entities) - Entity queries and filtering
+- [Referencing entities](web-sdk-referencing-entities) - Entity queries and filtering

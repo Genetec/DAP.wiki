@@ -1,10 +1,10 @@
 # Understanding Web SDK internals
 
-For developers who want to understand how `q=` queries are interpreted, which SDK surfaces they can reach, and where the query syntax has limits.
+For developers who want to understand how `q=` requests are interpreted, which public SDK surfaces they can reach, and where the syntax has practical limits.
 
 ## How the Web SDK works
 
-The Web SDK exposes Security Center over HTTP. Some routes provide fixed REST operations, and some routes accept a `q=` query string that is interpreted against a specific SDK object or workflow.
+The Web SDK exposes Security Center over HTTP. Some routes provide fixed REST operations, and some routes accept a `q=` query string that is split into top-level filters and resolved against a specific route target.
 
 ### Architecture overview
 
@@ -42,11 +42,11 @@ The main limits are:
 
 | Web SDK endpoint | Verb | Target | Behavior |
 |------------------|------|--------|----------|
-| `/entity?q=...` | `GET` or `POST` | Current entity selected by the query | Reads and writes entity members, collections, and nested objects. The route wraps the request in a transaction. |
+| `/entity?q=...` | `GET` or `POST` | Current entity selected by the query | Reads and writes entity members, collections, and nested objects. On write requests, the route opens one SDK transaction for the whole request. |
 | `/alarm?q=...` | `GET` | `AlarmManager` | Calls alarm-manager methods. Some method results are returned under fixed keys such as `alarminstanceid`, `Acknowledged`, and `IsActive`. |
 | `/action?q=...` | `POST` | `ActionManager` | Calls action-manager methods and returns any non-null results. |
 | `/report/{reportType}?q=...` | `GET` | Report query created for `reportType` | Creates the report query, applies the filters from `q=`, launches the query, and optionally projects entity fields through `ReturnFields@...`. |
-| `/incident?q=...` | `GET` or `PUT` | Incident workflow | Creates or loads incidents, applies filters to the current incident, and sends incidents as they are processed. |
+| `/incident?q=...` | `GET` or `PUT` | Incident workflow | Creates or loads incidents, applies filters to the current incident, and sends incidents as they are completed. |
 
 ### Common direct endpoints
 
@@ -68,19 +68,23 @@ These routes do not use the generic member-access pattern from `q=`:
 
 ### How `q=` requests are processed
 
+The controller first splits `q=` on top-level commas. Commas inside method calls, constructor calls, and collection literals stay inside the same filter, so values such as `SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)` and `{guid-1,guid-2}` are not broken apart.
+
+Each filter is then passed to the reflection layer, which classifies it as a property read, property assignment, collection operation, or method call and resolves it against the current route target.
+
 At a high level, each `q=` route:
 
-1. Splits the query into comma-delimited filters.
-2. Resolves the route-specific target object.
-3. Applies each filter as a property read, property set, collection update, or method call.
+1. Chooses the route-specific target object or workflow.
+2. Splits the query into top-level comma-delimited filters.
+3. Resolves each filter against the current object as a property read, property set, collection update, or method call.
 4. Serializes the response according to the `Accept` header.
 
 The route-specific differences matter:
 
 - `/entity` requires the query to select an entity before other filters are applied.
-- `/alarm` calls `AlarmManager` and reshapes some results.
-- `/action` calls `ActionManager` and returns a list of method results.
-- `/report` creates a report query first, then runs it.
+- `/alarm` forwards each filter sequentially to `AlarmManager` and reshapes some method results under fixed keys.
+- `/action` forwards each filter sequentially to `ActionManager` and returns the non-null method results.
+- `/report` creates the selected report query object, applies the filters, then executes the query once.
 - `/incident` supports the `NewIncident` keyword and `GetIncident(...)` in addition to member access on the current incident.
 
 ### Examples
@@ -201,34 +205,27 @@ GET /entity?q=entity={cardholder-guid},FirstName,LastName,BuildingCode,Departmen
 POST /entity?q=entity={cardholder-guid},BuildingCode=B-101,Department=Engineering
 ```
 
-When the current object is an entity, the Web SDK checks for a matching custom field before it checks SDK properties.
+When the current object is an entity, the reflection layer checks for a matching custom field on that entity type before it checks SDK properties.
 
 > [!IMPORTANT]
-> If a custom field name matches an SDK property name on the same entity type, the custom field wins.
+> If a custom field name matches an SDK property name on the same entity type, the custom field wins for both reads and writes.
 
 Example:
+
 ```http
-# If entity has custom field "Name" AND SDK property "Name"
+# If the entity has a custom field named Name and also the SDK property Name
 GET /entity?q=entity={guid},Name
-# Returns: Custom field value (not SDK property)
 ```
+
+That request resolves to the custom field, not to the SDK property.
 
 Other points to keep in mind:
 
 - Custom fields are matched by exact name and entity type.
-- SDK properties are checked only if no custom field matches.
 - The supported custom-field value types are `Text`, `Numeric`, `Boolean`, `DateTime`, `Decimal`, `Image`, `Entity`, and `Date`.
-
-Inside `q=`, the property token is limited by the query grammar to letters, digits, underscores, and dots.
-
-In practice, avoid dots in custom-field names used through `q=`. Inside `q=`, the first dot starts nested-property navigation, so a dotted custom-field name is interpreted differently.
-
-- Valid: `BuildingCode`, `Employee_ID`
-- Avoid in `q=`: `Group.SubField`
-- Invalid: `Building Code`, `Cost-Center`, `Field@Name`
-
-> [!NOTE]
-> The dedicated `/customField/...` routes are more permissive because the name is supplied as a route segment, not as a `q=` token.
+- Inside `q=`, member names share the same token grammar as SDK property names. In practice, the safe characters are letters, digits, and underscores. A dot starts nested-member navigation, spaces and hyphens do not fit the member token, and characters such as `@`, `[`, and `{` are already used by the query syntax.
+- If you plan to access a custom field through `q=`, prefer simple names without spaces or punctuation.
+- If you need broader naming or want to avoid ambiguity, use the dedicated `/customField/...` routes.
 
 ### Dot notation for nested properties
 
@@ -242,7 +239,9 @@ GET /entity?q=entity={cardholder-guid},Status.ActivationDate,Status.ExpirationDa
 GET /entity?q=entity={door-guid},DoorForced.IsActive,DoorHeld.TriggerTime
 ```
 
-The Web SDK resolves each segment in order. When you set a nested property, it can create a missing intermediate object if that type can be instantiated.
+The reflector resolves each segment from left to right. On a write, if an intermediate object is `null` and its type can be created with a default constructor, the Web SDK creates that object, assigns it back to the parent property, and then continues down the path.
+
+If the intermediate type cannot be created or cannot be assigned back to the parent property, the write fails.
 
 ### Method invocation
 
@@ -314,11 +313,13 @@ Supply the class name with constructor arguments, followed by an optional proper
 
 Constructor arguments follow the same positional rules as method arguments.
 
-Examples keep initializer braces and commas unencoded for readability. Replace placeholders such as `{camera-guid}` with real values. When sending the actual request, URL-encode braces and commas, or use a client option such as `curl.exe --globoff`.
+Examples keep initializer braces and commas unencoded for readability. Replace placeholders such as `{camera-guid}` with real values.
 
 ### Parameter type limitations
 
 Not all SDK methods are callable through the Web SDK. A method call can succeed only when every argument can be created from the query string.
+
+The binder works by trying to convert each argument to the target SDK type. In practice, the reliable binding paths are scalar conversions, GUID and entity resolution, collection literals, and constructor expressions for SDK classes.
 
 Common binding paths include:
 
@@ -331,23 +332,21 @@ Common binding paths include:
 | SDK classes with public constructors | `Add(CameraMapObject(){LinkedEntity={camera-guid},Latitude=45.5,Longitude=103.8})` |
 | `List<Guid>` as a single collection literal | `SetParkingZoneRules({guid-1,guid-2})` |
 
-The Web SDK also has conversion paths for types such as `Guid`, `DateTime`, collections, constructor expressions, and custom-field filters.
-
 For collection-valued method parameters, pass the entire list as one argument. `SetParkingZoneRules({guid-1},{guid-2})` is a two-argument call, not a single `List<Guid>` argument.
+
+The reliable parameter shapes are primitives, enums, `Guid`, `DateTime`, `TimeSpan`, entity references, collection literals, and SDK classes that you can construct directly in the query.
 
 Important constraints:
 
 | Limitation | Reason |
 |------|--------|
-| Most interface parameters | Do not assume `q=` can create an implementation from a query string |
-| Abstract class parameters | `q=` cannot create an abstract type directly |
-| Types without a public constructor and without a simple scalar form | `q=` has no direct way to create the value from the query |
+| Most interface parameters | The binder does not know which concrete type to instantiate |
+| Abstract class parameters | The binder cannot instantiate an abstract type |
+| Types without a simple scalar form or accessible constructor path | The binder has no direct way to create the value from the query |
 
-The reliable parameter shapes are primitives, enums, `Guid`, `DateTime`, `TimeSpan`, entity references, collection literals, and SDK classes that you can construct directly in the query.
+Treat interface-typed or abstract parameters as unsupported unless you already have a tested request shape for that exact method.
 
-If a method parameter is interface-typed, treat it as unsupported unless you already have a tested request shape for that exact method.
-
-Entity and entity-subclass parameters are resolved from GUIDs or `LogicalId(...)` expressions when the target SDK member expects an entity type.
+When the target SDK member expects an entity value, use a GUID or `LogicalId(...)` expression.
 
 To determine whether a method is callable:
 
@@ -517,7 +516,7 @@ Genetec.Sdk.Queries.Video.MotionQuery+MotionMask(2,2,true)
 
 Fully qualified nested types work the same way. The Web SDK resolves the outer type first, then the nested type.
 
-When constructing raw URLs manually, encode `+` as `%2B`. Many HTTP clients treat an unencoded `+` in the query string as a space before the Web SDK interprets it.
+When constructing raw URLs manually, encode `+` as `%2B`. In query strings, an unencoded `+` is commonly interpreted as a space before the Web SDK parses the request.
 
 ---
 
@@ -581,7 +580,7 @@ The important distinction is position: `@` is structural immediately after a col
 
 Use URL encoding for transport-level characters such as spaces, braces, `+`, or non-ASCII characters. Use Base64 for image and byte-array values.
 
-**See also:** [Character Escaping](web-sdk-entity-operations#character-escaping) in the Entity Operations guide for complete escaping rules and examples.
+**See also:** [Character escaping](web-sdk-entity-operations#character-escaping) in [The /entity endpoint](web-sdk-entity-operations) for complete escaping rules and examples.
 
 ### GUID resolution
 
@@ -731,17 +730,17 @@ For the routes covered in this article, handled failures usually return HTTP `20
 
 `Partial` and `TooManyResults` are produced by report queries.
 
-## Transactional behavior
+## Request scope
 
 Only the `/entity` route opens a Platform SDK transaction for the whole request.
 
 | Endpoint | Request transaction | Behavior |
 |----------|---------------------|----------|
-| `/entity` | Yes | Treats the whole request as one transaction. If the request succeeds, the changes are committed. If it fails, the request is rolled back. |
+| `/entity` | Yes | Creates one SDK transaction for the request, commits it on success, and rolls it back if the request fails. |
 | `/alarm` | No | Splits `q=` into method calls and executes them sequentially on `AlarmManager`. |
 | `/action` | No | Splits `q=` into method calls and executes them sequentially on `ActionManager`. |
 | `/report/{report-type}` | No | Builds a report query, applies filters, launches it once, and serializes the result. |
-| `/incident` | No | Creates or loads incidents sequentially and submits each completed incident before continuing. |
+| `/incident` | No generic request transaction | Creates or loads incidents sequentially and sends each completed incident before continuing. |
 
 ### What `/entity` guarantees
 
@@ -749,7 +748,7 @@ Use `POST` for property assignments, collection updates, and entity creation.
 
 `GET /entity?q=...` can still execute methods, but it cannot assign properties, modify collections, or create entities.
 
-A single `/entity` request is one transaction, even when it touches multiple `entity=` segments or creates a new entity and then initializes it.
+A single `/entity` request is one SDK transaction, even when it touches multiple `entity=` segments or creates a new entity and then initializes it.
 
 ```http
 POST /entity?q=entity={guid},Name=NewName,Description=NewDesc
@@ -757,7 +756,7 @@ POST /entity?q=entity={guid-1},Name=Name1,entity={guid-2},Name=Name2
 POST /entity?q=entity=NewEntity(Cardholder),FirstName=John,LastName=Doe
 ```
 
-If any operation in that request fails, the request returns a failure response and rolls back the active transaction. When the failure comes from an inner SDK exception, the message is wrapped as `Transaction Failed: ...`.
+If any operation in that request fails, the route returns a failure response and rolls back the active transaction. When the failure comes from an inner SDK exception, the message is wrapped as `Transaction Failed: ...`.
 
 ### What the other routes do not guarantee
 
@@ -767,7 +766,7 @@ For `/alarm` and `/action`, earlier method calls are not undone if a later metho
 
 For `/incident`, each completed incident is sent before the request moves on to the next one. If a later step fails, any incident that was already sent is not rolled back.
 
-For `/report/{report-type}`, the important status behavior is the response status, not transactionality. Report results can return `Ok`, `Partial`, or `TooManyResults`.
+For `/report/{report-type}`, the important status behavior is the response status. Report results can return `Ok`, `Partial`, or `TooManyResults`.
 
 ### Failure responses
 
@@ -801,6 +800,8 @@ GET /entity?q=entity={id},MemberName
 ```
 
 `/entity/{id}` gives you the full serialized entity. `/entity/basic/{id}` returns only the properties declared on the base `Entity` type, wrapped under an `Entity` object. A targeted `q=` read is useful once you already know the member name you want to test.
+
+Inside `q=`, entity references are resolved in two stages: the resolver first tries to parse a GUID, and if that does not match, it looks for `LogicalId(EntityType,number)` and resolves it through `SdkEngine.GetEntity(entityType, logicalId)`. The `EntityType` token in `LogicalId(...)` is case-insensitive.
 
 ### Matching names to the SDK
 
@@ -837,7 +838,7 @@ These patterns use valid public members from the SDK surface. They still depend 
 
 ### Creating and configuring a cardholder
 
-Use one `/entity` transaction for creation and simple property initialization:
+Use one `/entity` request for creation and simple property initialization:
 
 ```http
 POST /entity?q=entity=NewEntity(Cardholder),FirstName=John,LastName=Doe,EmailAddress=john.doe@example.com
@@ -916,7 +917,6 @@ Both produce the same result. The first form is shorter because all calls target
 
 ## See also
 
-- [Web SDK Getting Started](web-sdk-getting-started)
-- [Web SDK Entity Operations](web-sdk-entity-operations)
-- [Web SDK Reference](web-sdk-reference)
-- [Web SDK Reports](web-sdk-reports)
+- [Getting started with Security Center Web SDK](web-sdk-getting-started)
+- [Reference](web-sdk-reference)
+- [Reports](web-sdk-reports)

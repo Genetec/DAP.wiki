@@ -116,6 +116,8 @@ GET /report/EntityConfiguration?q=EntityTypes@VideoUnit,Page=1,PageSize=10,Retur
 
 ## Configuration
 
+The configuration surface covers the unit, stream, and camera settings you are most likely to read or update through the Web SDK.
+
 ### Video units and peripherals
 
 The Web SDK exposes `VideoUnit` directly.
@@ -441,9 +443,9 @@ The parameters mean:
 - `recording-frame-interval` is a `RecordingFrameInterval` value such as `RecordAllFrames`, `RecordAllKeyFrames`, `Record15FramePer1Second`, `Record10FramePer1Second`, `Record6FramePer1Second`, `Record5FramePer1Second`, `Record2FramePer1Second`, or `Record1FramePer1Second`.
 
 > [!NOTE]
-> These stream-write methods require write access to the parent camera and the `Modify Cameras` privilege.
+> These stream-write methods require write access to the parent camera and the `Modify Cameras` privilege. The `{schedule-guid}` must match an existing `VideoCompressions` entry on the stream. An unknown schedule fails with `InvalidValue: "The specified schedule guid is invalid"`.
 
-Not every encoder supports every setting. Use the stream capabilities and current compression values to decide which updates are valid for the target camera.
+Not every encoder supports every setting. Use the stream capabilities and current compression values to decide which updates are valid for the target camera. `SetKeyFrameInterval` is not supported on compression types that do not use key frames (for example, JPEG streams); calling it fails with `InvalidOperation: "The Video Compression type selected does not support key frame interval"`.
 
 #### Updating stream usage
 
@@ -695,6 +697,8 @@ POST /entity?q=entity={camera-guid},PtzIdleCommand=None,PtzIdleActionNumber=0,Pt
 The Web SDK does not expose the speaker selector, microphone selector, streaming-status output, tampering settings, enhanced PTZ, or image rotation as direct camera property reads.
 
 ## Operations
+
+Once the camera and stream configuration is in place, use these operations to work with bookmarks, recording, PTZ, thumbnails, privacy protection, and blocking.
 
 ### Bookmarks
 
@@ -1382,5 +1386,4 @@ POST /entity?q=entity={camera-guid},Unblock({start-utc},{end-utc})
 
 - [Actions](web-sdk-actions)
 - [Reports](web-sdk-reports)
-- [Referencing entities](web-sdk-referencing-entities)
 - [Reference](web-sdk-reference)

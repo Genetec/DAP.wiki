@@ -4,7 +4,7 @@ The Security Center Web SDK is an HTTP-based API that allows applications to int
 
 ## What is the Web SDK?
 
-The Web SDK is a specialized Security Center role that acts as an HTTP API gateway. It allows HTTP clients to interact with Security Center using standard HTTP requests.
+The Web SDK is a specialized Security Center role that acts as an HTTP API gateway. It allows applications to interact with Security Center using standard HTTP requests.
 
 **Key capabilities:**
 - **Entity management**: Create, read, update, and delete Security Center entities (cardholders, credentials, visitors, access rules, etc.)
@@ -51,7 +51,7 @@ flowchart LR
 >
 > The Web SDK does not support cross-origin requests from browsers. Browser JavaScript cannot call the Web SDK directly. To build a browser-based application, route Web SDK requests through your own backend server acting as a proxy.
 >
-> If SSL is enabled on the Web SDK role, the server presents a self-signed certificate by default. Your HTTP client will refuse to connect until you explicitly handle this. See [TLS certificate](#tls-certificate) for your options.
+> If SSL is enabled on the Web SDK role, the server presents a self-signed certificate by default. The first HTTPS request will fail until you explicitly trust that certificate or disable verification for testing. See [TLS certificate](#tls-certificate) for your options.
 
 ### Sessions explained
 
@@ -66,30 +66,30 @@ When you make your first authenticated request, the Web SDK creates a **session*
 Sessions are tied to the unique combination of **(credentials + Application ID + Web SDK instance)**.
 
 > [!IMPORTANT]
-> Multiple client applications using the same credentials and Application ID connecting to the **same Web SDK instance** will **share the same session**.
+> Multiple applications using the same credentials and Application ID and connecting to the **same Web SDK instance** will **share the same session**.
 
 **Shared session example:**
 
 ```
-Client A: user1 + appID1 → http://server:4590/WebSdk/
-Client B: user1 + appID1 → http://server:4590/WebSdk/
+Application A: user1 + appID1 → http://server:4590/WebSdk/
+Application B: user1 + appID1 → http://server:4590/WebSdk/
 
-Result: Both clients share one session
+Result: Both applications share one session
 ```
 
 **Implications of shared sessions:**
-- Settings configured by Client A (like `/creationpartition`) affect Client B
-- Event subscriptions from Client A are shared with Client B
-- Session timeout is reset by activity from either client
-- Both clients see the same session state
+- Settings configured by Application A (like `/creationpartition`) affect Application B
+- Event subscriptions from Application A are shared with Application B
+- Session timeout is reset by activity from either application
+- Both applications see the same session state
 
 **Separate sessions (load balancing):**
 
 When connecting to **different Web SDK instances**, sessions are completely independent:
 
 ```
-Client A: user1 + appID1 → http://server1:4590/WebSdk/  (Session 1)
-Client B: user1 + appID1 → http://server2:4590/WebSdk/  (Session 2)
+Application A: user1 + appID1 → http://server1:4590/WebSdk/  (Session 1)
+Application B: user1 + appID1 → http://server2:4590/WebSdk/  (Session 2)
 
 Result: Two separate sessions
 ```
@@ -101,11 +101,12 @@ Result: Two separate sessions
 | **First request** | Session created, connection established to Security Center |
 | **Subsequent requests** | Session reused, cached data returned when available |
 | **5 minutes of inactivity** | Session expires and is cleaned up |
-| **Any request** | Resets the 5-minute inactivity timer |
+| **Keep-alive request `GET /`** | Canonical request to reset the 5-minute inactivity timer |
+| **Any other authenticated request** | Also resets the 5-minute inactivity timer |
 | **Event subscription with open stream** | Automatic keep-alive every 1 minute (session never expires) |
 
 > [!IMPORTANT]
-> Settings like `/creationpartition` are session-specific. After 5 minutes of inactivity the session ends and these settings are cleared. Always call `/creationpartition` before operations if your session may have expired.
+> Settings like `/creationpartition` are session-specific. After 5 minutes of inactivity the session ends and these settings are cleared. Use `GET /` when you intentionally want to keep the session alive, and call `/creationpartition` again before operations if your session may have expired.
 
 ## Authentication
 
@@ -113,7 +114,7 @@ The Web SDK uses HTTP Basic Authentication with a specific credential format tha
 
 ### Authentication format
 
-Every request must include an Authorization header with the following format:
+Every request must include an Authorization header in this format:
 
 ```
 Authorization: Basic [Base64-encoded credentials]
@@ -167,9 +168,9 @@ YXBpdXNlcjtLeHNEMTF6NzQzSGY1R3E5bXYzKzVla3h6ZW1sQ2lVWGtURlk1YmExTk9HY0xDbUdzdHQy
 Authorization: Basic YXBpdXNlcjtLeHNEMTF6NzQzSGY1R3E5bXYzKzVla3h6ZW1sQ2lVWGtURlk1YmExTk9HY0xDbUdzdHQybjB6WUU5TnNOaW12Om15cGFzc3dvcmQ=
 ```
 
-### Example authentication requests
+### Example authentication request
 
-**Using curl:**
+**Command-line example:**
 ```bash
 curl -X GET "https://server:4590/WebSdk/" \
   -H "Authorization: Basic YXBpdXNlcjtLeHNEMTF6NzQzSGY1R3E5bXYzKzVla3h6ZW1sQ2lVWGtURlk1YmExTk9HY0xDbUdzdHQybjB6WUU5TnNOaW12Om15cGFzc3dvcmQ=" \
@@ -177,7 +178,7 @@ curl -X GET "https://server:4590/WebSdk/" \
 ```
 
 > [!IMPORTANT]
-> When using curl for POST or PUT requests without a request body, include the `Content-Length: 0` header. Without this header, requests will fail with HTTP 411 "Length Required" error.
+> For `POST` or `PUT` requests without a request body, send `Content-Length: 0` or an explicit empty body. Otherwise, some request builders produce a request shape that triggers HTTP 411 `Length Required`. This is not a special Web SDK semantic rule.
 >
 > ```bash
 > curl -X POST "https://server:4590/WebSdk/action?q=UnlockDoor({door-guid})" \
@@ -193,8 +194,8 @@ curl -X GET "https://server:4590/WebSdk/" \
 - **Always use HTTPS** in production to protect credentials in transit
 
 **Session security:**
-- Sessions are tied to (credentials + Application ID + Web SDK instance) combination
-- Multiple client applications using the same credentials connecting to the **same Web SDK instance** will share the same session
+- Sessions are tied to the `(credentials + Application ID + Web SDK instance)` combination
+- Multiple applications using the same credentials and connecting to the **same Web SDK instance** will share the same session
 - Shared sessions mean shared state and shared settings (like `/creationpartition`)
 - Use separate user accounts or different Application IDs when session isolation is needed on the same instance
 
@@ -225,7 +226,7 @@ curl -X GET "https://your-server:4590/WebSdk/" \
 **Common errors:**
 - **Connection refused**: Web SDK role is not running, or the firewall is blocking port 4590
 - **HTTP 401**: Missing Authorization header or unsupported authentication scheme
-- **HTTP 403**: Invalid credentials, user lacks "Log on using the SDK" privilege, or certificate type mismatch
+- **HTTP 403**: Invalid credentials, malformed `username;applicationId:password` content, user lacks "Log on using the SDK" privilege, or certificate type mismatch
 
 **Having connection or authentication issues?** See the [Troubleshooting Guide](web-sdk-troubleshooting) for detailed solutions.
 
@@ -337,7 +338,7 @@ The Web SDK supports both JSON and XML responses. Control the format using the A
 
 | Accept Header    | Format | Performance | Recommendation |
 |-----------------|--------|-------------|----------------|
-| `text/json`     | JSON   | **Fastest** | ✅ **Use this** |
+| `text/json`     | JSON   | **Fastest** | Recommended |
 | `application/jsonrequest` | JSON (legacy) | Slower | For legacy compatibility (SC 5.7 and earlier) |
 | `text/xml`      | XML    | Slower | When XML required |
 | `application/xml` | XML  | Slower | For legacy compatibility |
@@ -357,14 +358,14 @@ The Web SDK uses HTTP status codes primarily for transport-level errors. Busines
 | **200 OK** | All successful requests and most business logic failures. Check `Rsp.Status` for actual result |
 | **301 Moved Permanently** | `GET /events` redirects to the streaming endpoint on the streaming port |
 | **401 Unauthorized** | Missing Authorization header or unsupported authentication scheme |
-| **403 Forbidden** | Invalid credentials, user lacks required privileges, certificate type mismatch, or license connection limit exceeded |
+| **403 Forbidden** | Invalid credentials, malformed `username;applicationId:password` content, user lacks required privileges, certificate type mismatch, or license connection limit exceeded |
 | **404 Not Found** | Resource not found (e.g., task with unknown type or name) |
-| **411 Length Required** | POST or PUT request without a Content-Length header |
+| **411 Length Required** | A body-less POST or PUT request that omitted `Content-Length: 0` or an empty body |
 | **414 URI Too Long** | Query string exceeds maximum URL length |
 | **500 Internal Server Error** | Catastrophic server error (check Web SDK role logs) |
 
 > [!IMPORTANT]
-> The Web SDK intentionally returns HTTP 200 for most operations, even failures. This design ensures clients always receive a parseable response body with error details. Always check `Rsp.Status` in the response body to determine success or failure.
+> The Web SDK intentionally returns HTTP 200 for most operations, even failures. This design ensures callers still receive a parseable response body with error details. Always check `Rsp.Status` in the response body to determine success or failure.
 
 ## Web SDK role setup
 
@@ -382,7 +383,7 @@ Before using the Web SDK, you need to create an instance of the Web-based SDK ro
    4. Enter the **Entity description**.
    5. If you use partitions, select a **Partition** for the role. Partitions are logical groupings used to control the visibility of entities. Only users of the specified partition can view or modify the role.
    6. Click **Next**.
-   7. On the Creation summary page, review the information and then click **Create** or **Back** to make changes. The following message is displayed after creating the Web-based SDK role: *The operation was successful.*
+  7. On the Creation summary page, review the information, then click **Create** or **Back** to make changes. After the role is created, Config Tool displays *The operation was successful.*
    8. Click **Close**.
 
 ### Configuration tabs
@@ -408,15 +409,15 @@ The Web SDK uses the same TLS certificate as the Security Center server hosting 
 **Self-signed certificate behavior**
 
 > [!WARNING]
-> If SSL is enabled, your client will almost certainly fail to connect on the first attempt. This is not a bug. Read this section before writing any connection code.
+> If SSL is enabled, the first HTTPS connection attempt will almost certainly fail until the certificate is trusted or verification is explicitly disabled for testing. Read this section before writing any connection code.
 
-Because the default certificate is self-signed, no public Certificate Authority has verified it. Every HTTP client, whether it is a mobile app, a Python script, a Java application, or a .NET service, refuses to connect to a server presenting an untrusted certificate. The connection fails before any data is exchanged.
+Because the default certificate is self-signed, no public Certificate Authority has verified it. Most HTTP libraries and tools reject a server that presents an untrusted certificate, so the connection fails before any data is exchanged.
 
 This is expected behavior. It is not a problem with Security Center. It requires a deliberate configuration step on your side before you can connect.
 
-**Option 1: Disable certificate verification in your HTTP client**
+**Option 1: Disable certificate verification for testing**
 
-Every HTTP client has a setting to skip certificate verification. Use this only on a private, isolated network.
+Most HTTP libraries and tools expose a way to skip certificate verification. Use this only on a private, isolated network.
 
 **curl:**
 
@@ -459,21 +460,21 @@ fetch("https://YOUR-SERVER:4590/WebSdk/", { agent });
 ```
 
 > [!NOTE]
-> Disabling certificate verification means your client will not verify the identity of the server. If your network is exposed to the internet, consider installing the certificate in your trusted store or replacing it with a CA-signed certificate instead.
+> Disabling certificate verification means the calling application does not verify the identity of the server. If your network is exposed to the internet, consider installing the certificate in a trusted store or replacing it with a CA-signed certificate instead.
 
-**Option 2: Install the Security Center certificate in your client's trusted store**
+**Option 2: Install the Security Center certificate in a trusted store**
 
-Export the certificate from the Security Center server and install it in the trusted certificate store on every machine that connects to the Web SDK. Once installed, your HTTP client treats the certificate as trusted and connects without errors.
+Export the certificate from the Security Center server and install it in the trusted certificate store on every machine that connects to the Web SDK. Once installed, applications on that machine treat the certificate as trusted and connect without errors.
 
-Installing the certificate on the Security Center server does not make client machines trust it. It must be installed on each connecting device, or distributed through a device management tool.
+Installing the certificate on the Security Center server does not make other machines trust it. It must be installed on each connecting device, or distributed through a device management tool.
 
 **Option 3: Replace the default certificate with a CA-signed certificate**
 
-Replace the default self-signed certificate on the Security Center server with one issued by a trusted Certificate Authority. The TLS certificate is configured through Server Admin on the machine hosting the Security Center server. Once replaced, clients connect without any additional configuration.
+Replace the default self-signed certificate on the Security Center server with one issued by a trusted Certificate Authority. The TLS certificate is configured through Server Admin on the machine hosting the Security Center server. Once replaced, applications connect without any additional trust override.
 
 **Common certificate error messages**
 
-If your client throws one of these errors, the cause is the untrusted certificate. The fix is on your side, not on the server.
+If your application or HTTP library returns one of these errors, the cause is the untrusted certificate. The fix is on the requesting side, not on the server.
 
 - `SSL certificate problem: self-signed certificate`
 - `SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.`
@@ -525,16 +526,16 @@ Each **unique combination of (credentials + Application ID + Web SDK instance)**
 
 **Example scenarios:**
 
-1. **Multiple clients, same credentials, same Web SDK instance:**
+1. **Multiple applications, same credentials, same Web SDK instance:**
    ```
-   Client A: user1 + appID1 → http://server:4590/WebSdk/
-   Client B: user1 + appID1 → http://server:4590/WebSdk/
+  Application A: user1 + appID1 → http://server:4590/WebSdk/
+  Application B: user1 + appID1 → http://server:4590/WebSdk/
 
    Total = 1 connection (shared session)
    ```
-   Both clients share the same session.
+  Both applications share the same session.
 
-2. **Single client, load balancing across 3 Web SDK instances:**
+2. **Single application, load balancing across 3 Web SDK instances:**
    ```
    user1 + appID1 → http://server1:4590/WebSdk/ = 1 connection
    user1 + appID1 → http://server2:4590/WebSdk/ = 1 connection
@@ -564,10 +565,10 @@ Each **unique combination of (credentials + Application ID + Web SDK instance)**
 
 | Scenario | Sessions | Connections |
 |----------|----------|-------------|
-| 2 clients, same credentials, same instance | 1 shared | 1 |
-| 2 clients, same credentials, different instances | 2 separate | 2 |
-| 2 clients, different users, same instance | 2 separate | 2 |
-| 2 clients, different Application IDs, same instance | 2 separate | 2 |
+| 2 applications, same credentials, same instance | 1 shared | 1 |
+| 2 applications, same credentials, different instances | 2 separate | 2 |
+| 2 applications, different users, same instance | 2 separate | 2 |
+| 2 applications, different Application IDs, same instance | 2 separate | 2 |
 
 **License capacity planning:**
 
@@ -592,7 +593,7 @@ When the license connection limit is reached, new connection attempts will fail 
 
 ## High availability and load balancing
 
-Security Center supports role failover and multiple Web SDK instances for high availability and scalability. However, it is critical to understand that **your client application is responsible for managing connections** in both scenarios.
+Security Center supports role failover and multiple Web SDK instances for high availability and scalability. However, it is critical to understand that **your integration is responsible for managing connections** in both scenarios.
 
 ### Failover
 
@@ -607,13 +608,13 @@ Role failover is a backup operating mode managed by the Security Center Director
 > [!IMPORTANT]
 > Security Center does **NOT** automatically redirect your API requests to the failover server. When failover occurs:
 > - The Directory switches the role to a secondary server
-> - **Your client application must detect the connection failure**
-> - **Your client application must reconnect to the new active server**
+> - **Your integration must detect the connection failure**
+> - **Your integration must reconnect to the new active server**
 > - There is no automatic request redirection
 
 **Implementation requirements:**
 
-Your client application must implement:
+Your integration must implement:
 - Connection retry logic to detect when the primary server is unavailable
 - Discovery mechanism to identify which server is currently hosting the active role
 - Automatic reconnection to the new active server
@@ -626,9 +627,9 @@ Your client application must implement:
 For scalability, you can create multiple independent Web-based SDK roles in the same Security Center system:
 
 - **Same server with different ports:**
-  - Role 1: `http://server:4590/WebSdk/`
-  - Role 2: `http://server:4591/WebSdk/`
-  - Role 3: `http://server:4592/WebSdk/`
+  - Role 1: `http://server:4590/WebSdk/` (streaming on 4591)
+  - Role 2: `http://server:4600/WebSdk/` (streaming on 4601)
+  - Role 3: `http://server:4700/WebSdk/` (streaming on 4701)
 
 - **Different expansion servers:**
   - Role 1: `http://server1:4590/WebSdk/`
@@ -636,26 +637,31 @@ For scalability, you can create multiple independent Web-based SDK roles in the 
   - Role 3: `http://server3:4590/WebSdk/`
 
 - **Combination of both:**
-  - Role 1: `http://server1:4590/WebSdk/`
-  - Role 2: `http://server1:4591/WebSdk/`
+  - Role 1: `http://server1:4590/WebSdk/` (streaming on 4591)
+  - Role 2: `http://server1:4600/WebSdk/` (streaming on 4601)
   - Role 3: `http://server2:4590/WebSdk/`
+
+> [!NOTE]
+> Each Web SDK role on the same server needs its own API port and its own streaming port. The default streaming port is `4591`, so assigning another role's API port to `4591` conflicts with Role 1's default streaming listener.
 
 > [!IMPORTANT]
 > Security Center does **NOT** automatically distribute or load balance requests across multiple Web SDK roles. Each role is completely independent.
-> **Your client application must:**
+> **Your integration must:**
 > - Decide which Web SDK role instance to connect to
 > - Distribute requests across multiple instances (if desired)
 > - Implement your own load balancing strategy (round-robin, least-connections, etc.)
 > - Manage separate sessions for each role instance
 
-### Summary
+### Failover and load balancing responsibilities
 
-| Feature | What Security Center Does | What Your Client Must Do |
+Use this comparison to separate what Security Center handles for you from what your integration must handle.
+
+| Feature | What Security Center Does | What Your Integration Must Do |
 |---------|--------------------------|--------------------------|
 | **Failover** | Directory automatically switches role to secondary server when primary fails | Detect connection failure, discover new active server, reconnect, and re-authenticate |
 | **Load Balancing** | Nothing - each Web SDK role is independent | Choose which role instance to connect to, distribute requests, implement load balancing strategy |
 
-**Key takeaway:** Security Center provides the infrastructure (failover mechanism, multiple role support), but **your client application is responsible for all connection management and request distribution logic**.
+**Key takeaway:** Security Center provides the infrastructure (failover mechanism, multiple role support), but **your integration is responsible for all connection management and request distribution logic**.
 
 ## Rate limiting
 
@@ -666,11 +672,13 @@ The Web SDK does not implement rate limiting. Your request throughput is limited
 
 ## Tools and resources
 
+Use these resources when you want working requests or a fast way to validate your setup.
+
 ### Postman collection
 
-We provide a comprehensive Postman collection with example requests for all Web SDK endpoints:
+A Postman collection with example requests is available for the Web SDK endpoints:
 
-**Documentation:** https://documenter.getpostman.com/view/26277955/2s9YeK5VtN
+For complete request examples, see the [Postman collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN).
 
 The collection includes:
 - Pre-configured authentication
@@ -680,19 +688,18 @@ The collection includes:
 
 ### Testing tools
 
-**Recommended tools:**
-- **Postman** - Full-featured API client with collection support
+**Common tools:**
+- **Postman** - Full-featured API tool with collection support
 - **curl** - Command-line testing and scripting
 
 ### Next steps
 
-Now that you understand the basics, explore these topics:
+After you verify connectivity and authentication, these articles cover the next common tasks:
 
-- **[Entity Operations](web-sdk-entity-operations)** - CRUD operations, batch updates, multi-value fields
-- **[Events and Alarms](web-sdk-events-and-alarms)** - Real-time event streaming and alarm monitoring
-- **[Referencing Entities](web-sdk-referencing-entities)** - Entity discovery, search capabilities, and parameter formats
-- **[Performance Guide](web-sdk-performance-guide)** - Optimization strategies and caching
-- **[Troubleshooting](web-sdk-troubleshooting)** - Common issues and solutions
+- [The /entity endpoint](web-sdk-entity-operations) - CRUD operations, batch updates, and multi-value fields
+- [Monitoring events and alarms](web-sdk-events-and-alarms) - Real-time event streaming and alarm monitoring
+- [Referencing entities](web-sdk-referencing-entities) - Entity discovery, search capabilities, and parameter formats
+- [Optimizing Web SDK performance](web-sdk-performance-guide) - Optimization strategies and caching
 
 ## Web SDK endpoint reference
 

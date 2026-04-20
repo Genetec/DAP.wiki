@@ -4,6 +4,8 @@ A macro in Security Center is an entity that contains C# code. Macros run server
 
 ## Querying macros
 
+Start by listing macro entities and reading their stored source, draft state, and active execution data.
+
 ### List all macros
 
 ```http
@@ -51,12 +53,16 @@ GET /entity?q=entity={macro-guid},Name,SourceCode,IsDraft,RunningState,DefaultPa
 
 **Available fields:**
 - `Name` - Macro name
-- `SourceCode` - The C# source code
+- `SourceCode` - The C# source code currently stored on the macro
 - `IsDraft` - When `true`, the macro cannot be executed
-- `RunningState` - Current state: `Running`, `NotRunning`, or `Warning`
+- `RunningState` - A coarse macro status field. Use `/activemacrosdetails` when you need the active execution instances and execution IDs.
 - `DefaultParameters` - Array of default parameter values for the macro's execution context
 
+Newly created macros start with template source code that still contains `throw new NotImplementedException();`, so replace or edit it before you expect useful execution behavior.
+
 ## Creating macros
+
+Create the macro entity first, then replace the default source with your own code.
 
 ### Create a macro
 
@@ -76,7 +82,7 @@ POST /entity?q=entity=NewEntity(Macro),Name=MyMacro,Guid
 }
 ```
 
-The macro is created with default source code. Use `SetSourceCode` to replace it.
+The macro is created with default template source code. Use `SetSourceCode` to replace it.
 
 ### Set source code
 
@@ -94,9 +100,10 @@ POST /entity?q=entity={macro-guid},SetSourceCode({url-encoded-source-code})
 ```
 
 **Notes:**
+- Pass the URL-encoded source directly. Do not wrap it in `%22...%22`.
 - The source code must be URL-encoded
 - The macro is compiled when the source code is set, unless the macro is in draft mode. Draft macros store the source without compiling; compilation occurs when the macro is published.
-- If compilation fails, the call returns an error
+- If compilation fails, the call returns an error and the previously stored source remains in place
 - Only administrators can set macro source code
 
 ### Create a macro with source code
@@ -106,6 +113,8 @@ You can combine creation and source code in a single request:
 ```http
 POST /entity?q=entity=NewEntity(Macro),Name=MyMacro,SetSourceCode({url-encoded-source-code}),Guid
 ```
+
+Use the same unquoted `SetSourceCode({url-encoded-source-code})` form here.
 
 ## Draft and publish
 
@@ -143,11 +152,11 @@ POST /entity?q=entity={macro-guid},PublishMacro()
 }
 ```
 
-This sets `IsDraft` to `false` and recompiles the source code. If compilation fails, the call returns an error.
+This sets `IsDraft` to `false` and recompiles the source code. If compilation fails, the call returns an error and the macro stays in draft state.
 
 ## Starting macros
 
-Both methods start the macro using its default parameters. The Web SDK does not support passing custom parameter values at execution time or changing default parameter values. Configure default parameters through Config Tool or the Platform SDK.
+Both methods start the macro using its default parameters. The Web SDK does not support passing custom parameter values at execution time. Configure default parameters through Config Tool or the Platform SDK.
 
 ### Using the action endpoint
 
@@ -234,6 +243,8 @@ Unlike `StopMacro`, `AbortInstance` is called on the macro entity and requires b
 
 ## Monitoring running macros
 
+Use the active-macro endpoints to see which macros are currently running and which execution IDs they were assigned. When you need execution IDs for stop or correlation flows, prefer `/activemacrosdetails`.
+
 ### List running macro GUIDs
 
 ```http
@@ -313,4 +324,4 @@ GET /entity?q=entity=00000000-0000-0000-0000-000000000007,GetMacroAssemblyRefere
 
 - [Actions](web-sdk-actions#macro-control) - StartMacro and StopMacro action reference
 - [Entity Operations](web-sdk-entity-operations) - Creating and managing entities
-- [Referencing Entities](web-sdk-referencing-entities) - Entity discovery and querying
+- [Referencing entities](web-sdk-referencing-entities) - Entity discovery and querying

@@ -4,6 +4,8 @@ This guide provides strategies for optimizing your Web SDK integration. Followin
 
 ## Response format optimization
 
+Choose the response format first. It affects payload size and parse cost for every request.
+
 ### Use JSON format
 
 **Always use `text/json` for optimal performance.**
@@ -12,7 +14,7 @@ The Web SDK supports both JSON and XML, but JSON provides significantly better p
 
 | Format | Accept Header | Performance Impact |
 |--------|--------------|-------------------|
-| **JSON** | `text/json` | ✅ **Fastest** - Recommended |
+| **JSON** | `text/json` | Fastest - Recommended |
 | JSON (legacy) | `application/jsonrequest` | Slower - For SC 5.7 compatibility |
 | XML | `text/xml` | Slower - Only when required |
 | XML (legacy) | `application/xml` | Slower - For SC 5.7 compatibility |
@@ -28,6 +30,8 @@ Accept: text/json
 **Performance gain:** JSON responses are typically 30-40% smaller and parse faster than XML.
 
 ## Field projection
+
+Field projection is the simplest way to reduce payload size when you only need a few properties.
 
 ### Request only what you need
 
@@ -72,6 +76,8 @@ Use `/entity/{guid}` only when:
 - Creating complete backups
 
 ## Batch operations
+
+Batching reduces round trips and request overhead when you work with many entities.
 
 ### Read multiple entities in one request
 
@@ -179,7 +185,7 @@ Both produce the same result. The first form is shorter because it chains method
 
 ## Session management
 
-Understanding and optimizing session management is critical for Web SDK performance. For detailed session architecture and authentication, see the [Getting Started Guide](web-sdk-getting-started#session-management).
+Understanding and optimizing session management is critical for Web SDK performance. For detailed session architecture and authentication, see [Getting started with Security Center Web SDK](web-sdk-getting-started#sessions-explained).
 
 ### How sessions work
 
@@ -207,13 +213,13 @@ When you make your first authenticated request, the Web SDK creates a session th
 
 ### Keeping the session alive
 
-To prevent session expiration during idle periods, send a request to the base URL at an interval shorter than the 5-minute timeout:
+To prevent session expiration during idle periods, send the keep-alive request to the base URL at an interval shorter than the 5-minute timeout:
 
 ```http
 GET /
 ```
 
-This resets the inactivity timer without adding meaningful load.
+This resets the inactivity timer without adding meaningful load. Any other authenticated request also resets the timer, but `GET /` is the canonical keep-alive request.
 
 If your application uses event subscriptions, the open connection already keeps the session active. No additional keep-alive is needed while a subscription is open.
 
@@ -405,6 +411,8 @@ GET /report/CardholderConfiguration?q=Page=1,PageSize=1000,DownloadAllRelatedDat
 
 ## Query optimization
 
+Apply report filters in the request so the server returns only the data your application actually needs.
+
 ### Use specific filters
 
 If a report exposes filters for the data you need, include them in the request instead of retrieving a broader result set and filtering it in your application.
@@ -420,7 +428,6 @@ GET /report/CardholderConfiguration?q=FirstName=John,FirstNameSearchMode=Contain
 
 ## See also
 
-- **[Getting Started Guide](web-sdk-getting-started)** - Session lifecycle details
-- **[Entity Operations Guide](web-sdk-entity-operations)** - Batch operation syntax
-- **[Troubleshooting Guide](web-sdk-troubleshooting)** - Performance issue diagnosis
-- **[Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN)** - Example requests
+- [The /entity endpoint](web-sdk-entity-operations) - Batch operation syntax
+- [Resolving common Web SDK errors](web-sdk-troubleshooting) - Performance issue diagnosis
+- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN) - Example requests

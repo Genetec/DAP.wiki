@@ -15,6 +15,8 @@ One concept is especially important: access is granted or denied to people, not 
 
 ## Model
 
+This model is the foundation for the request patterns and examples later in the guide.
+
 ### Core model
 
 The access-control model can be summarized like this:
@@ -380,10 +382,10 @@ The guide uses these practical rules:
 
 - numeric constructor formats use decimal values unless the request explicitly uses raw or XML-based undecoded Wiegand
 - `{raw-data}` is hexadecimal text without `0x`
-- PIN values are numeric text and preserve leading zeroes
+- PIN values are numeric text, but `KeypadCredentialFormat(...)` can bind to a numeric overload unless you quote the PIN value
 - custom card formats and FASC-N formats depend on exact field names and field representations
 
-One limitation matters for PIN workflows: the Web SDK exposes the fixed `16`-digit maximum, but not the configured minimum PIN length. If the minimum length matters, get it from the system administrator or handle the creation error returned by the server.
+One limitation matters for PIN workflows: the Web SDK enforces the fixed `16`-digit maximum, but not the configured minimum PIN length. If the minimum length matters, get it from the system administrator or handle the creation error returned by the server. When a PIN starts with `0`, use the quoted form `KeypadCredentialFormat(%22{pin}%22)` so the stored PIN keeps that leading zero.
 
 For custom formats, look up the definition first and then build the field map from that definition. For more information, see [Working with Custom Card Formats](web-sdk-custom-card-formats).
 
@@ -397,7 +399,7 @@ The placeholders used in credential creation requests are not interchangeable. E
 | `{company-id}` | The company or facility portion used by that specific card format | Decimal integer |
 | `{number}` | The card number portion of the credential | Decimal integer |
 | `{card-id}` | The card identifier portion of the credential | Decimal integer in the constructor forms shown above |
-| `{pin}` | The keypad PIN | Numeric text |
+| `{pin}` | The keypad PIN | Numeric text. Use `%22{pin}%22` inside `KeypadCredentialFormat(...)` when leading zeroes must be preserved |
 | `{license-plate}` | The plate text | Plain text |
 | `{raw-data}` | The raw card payload for raw or undecoded Wiegand credentials | Hexadecimal text without `0x` |
 | `{bit-length}` | The number of bits represented by the credential payload | Decimal integer |
@@ -639,7 +641,7 @@ GET /report/EntityConfiguration?q=EntityTypes@CardholderGroup,Name={group-name},
 Search doors by entity type:
 
 ```http
-GET /report/EntityConfiguration?q=EntityTypes@Door,PageSize=10,ReturnFields@Name
+GET /report/EntityConfiguration?q=EntityTypes@Door,Page=1,PageSize=10,ReturnFields@Name
 ```
 
 Search areas by entity type:
@@ -751,7 +753,7 @@ POST /entity?q=entity={visitor-guid},Status.Activate()
 ```
 
 > [!NOTE]
-> After `Status.Activate()`, do not assume the planned timing values remain unchanged. The active-visitor lifecycle can replace `Arrival` and `Status.ActivationDate` with the actual check-in time, and `Departure` / `Status.ExpirationDate` may no longer keep the planned end time.
+> After `Status.Activate()`, do not assume the planned timing values remain unchanged. The active-visitor lifecycle can replace `Arrival` and `Status.ActivationDate` with the actual check-in time, and it can clear `Departure` or stop returning `Status.ExpirationDate` as the planned end time.
 
 Check out a visitor:
 
@@ -809,8 +811,10 @@ GET /report/Visitor?q=VisitorStates@Archived,Email={email}
 Create a PIN credential:
 
 ```http
-POST /entity?q=entity=NewEntity(Credential),Name={name},Format=KeypadCredentialFormat({pin}),Guid
+POST /entity?q=entity=NewEntity(Credential),Name={name},Format=KeypadCredentialFormat(%22{pin}%22),Guid
 ```
+
+Use the quoted form shown above when leading zeroes matter. Without quotes, a value such as `01234567890123456` can bind to the numeric overload, lose its leading zero, and then be stored as the 16-digit PIN `1234567890123456`.
 
 Create a standard 26-bit credential:
 
@@ -872,7 +876,7 @@ Create a credential using a custom card format:
 POST /entity?q=entity=NewEntity(Credential),Name={name},Format=CustomCredentialFormat({format-guid},{{field-name,value}}),Guid
 ```
 
-The `{format-guid}` is the custom card format GUID (see [Custom Card Formats](web-sdk-custom-card-formats)). The field names and values must match the format definition exactly.
+The `{format-guid}` is the custom card format GUID. The field names and values must match the format definition exactly.
 
 Create a FASC-N 75-bit credential:
 
@@ -921,7 +925,7 @@ Read the current credential format GUID for an undecoded/custom Wiegand credenti
 GET /entity?q=entity={credential-guid},GetCredentialFormatId()
 ```
 
-This helper is only useful when the credential is already stored as `UndecodedWiegand`.
+This helper is mainly useful for `UndecodedWiegand` and custom-format troubleshooting. It returns the format GUID currently associated with the credential, which can differ from `Format.FormatId`. For example, after a custom card format is deleted, the credential's `Format.FormatId` can fall back to the raw-format GUID while `GetCredentialFormatId()` still returns the deleted custom format GUID.
 
 Try to reinterpret an undecoded/custom Wiegand credential as another compatible format:
 
@@ -1181,7 +1185,7 @@ Update the door-held trigger time:
 POST /entity?q=entity={door-guid},DoorHeld.TriggerTime={seconds}
 ```
 
-`DoorHeld.IsActive` must already be `true` before you change `DoorHeld.TriggerTime`.
+`DoorHeld.TriggerTime` cannot be changed while `DoorHeld.IsActive=false`. Either enable `DoorHeld.IsActive` first, or set `DoorHeld.IsActive=true` and `DoorHeld.TriggerTime={seconds}` in the same request.
 
 > [!NOTE]
 > Door timing constraints:
@@ -1527,6 +1531,38 @@ Archived visitor results include lifecycle details that matter to visitor-manage
 
 Deleting archived visitors is not supported through Web SDK `q=` requests.
 
+#### Example checkout workflow
+
+Check out an active visitor, find the archived record, and reconcile the credential:
+
+1. Check the visitor out:
+
+   ```http
+   POST /entity?q=entity={active-visitor-guid},Checkout()
+   ```
+
+2. Search for the archived record by the attributes you already have:
+
+   ```http
+   GET /report/Visitor?q=VisitorStates@Archived,LastName={last-name},LastNameSearchMode=Is,MaximumResultCount=10
+   ```
+
+   The archived record returns a different `Guid` than the original active visitor.
+
+3. Read the formerly assigned credential:
+
+   ```http
+   GET /entity?q=entity={credential-guid},CardholderGuid,State
+   ```
+
+   `CardholderGuid` is now the empty GUID and `State` is `Active`.
+
+4. Deactivate the credential if your workflow requires it:
+
+   ```http
+   POST /entity?q=entity={credential-guid},State=Inactive
+   ```
+
 ### Live actions versus configuration
 
 Use `/action` when you want to perform a live operational command such as:
@@ -1549,14 +1585,16 @@ People counting keeps track of whether a person is considered inside or outside 
 
 For Web SDK integrations, the practical consequence is:
 
-- use access rules, areas, and doors to model normal movement
-- use `/action` when you need to correct runtime state after an exception, operator intervention, or data mismatch
+- Use access rules, areas, and doors to model normal movement
+- Use `/action` when you need to correct runtime state after an exception, operator intervention, or data mismatch
 
 The most important runtime correction actions are:
 
 - `ForgiveAntipassback({cardholder-guid})`
 - `ModifyPeopleCount({area-guid},{cardholder-guid},true|false)`
 - `ResetPeopleCount({area-guid})`
+
+Do not assume `ModifyPeopleCount(...)` always produces an immediate visible `PeopleCount` change. The SDK explicitly states that hardware antipassback can ignore this correction. Also note that `ResetPeopleCount(...)` affects nested areas as well.
 
 ### Working with live access-control actions
 
@@ -1575,7 +1613,7 @@ POST /entity?q=entity={door-guid},RemoveAutoUnlockOverride()
 ```
 
 > [!NOTE]
-> If no auto-unlock override is set, `AutoUnlockOverride` can be omitted entirely from `/entity` results. Treat a missing `AutoUnlockOverride` field as "no current override".
+> If no auto-unlock override is set, the Web SDK does not return one consistent empty response. In mixed `/entity` reads, `AutoUnlockOverride` can be omitted from `Result`. When `AutoUnlockOverride` is the only requested member, the response can be `Ok` with no `Result` object at all. Treat both cases as "no current override".
 
 Read whether maintenance mode is currently active on a door:
 
@@ -1639,6 +1677,8 @@ Enable the door-held trigger and set its threshold:
 POST /entity?q=entity={door-guid},DoorHeld.IsActive=true,DoorHeld.TriggerTime={seconds}
 ```
 
+If you later need to disable the trigger again, send `DoorHeld.IsActive=false` in a separate request.
+
 Other operational access-control actions that are often relevant in integrations include:
 
 - `OverrideLockingScheduleOnDoor({door-guid},{unlock},{start-time},{end-time})`
@@ -1646,4 +1686,4 @@ Other operational access-control actions that are often relevant in integrations
 - `ModifyPeopleCount({area-guid},{cardholder-guid},true|false)`
 - `ResetPeopleCount({area-guid})`
 
-In those action shapes, `unlock=true` unlocks during the override period and `unlock=false` locks during the override period. `start-time` and `end-time` are the UTC bounds of the override. For floor overrides, `all-floors=true` applies the override to every floor on the elevator. In `ModifyPeopleCount({area-guid},{cardholder-guid},true|false)`, `true` simulates an in access and `false` simulates an out access.
+In the schedule-override action shapes, `unlock=true` requests the free-access variant of the override and `unlock=false` requests the controlled-access variant. `start-time` and `end-time` are the UTC bounds of the override. Use `all-floors=true` for the elevator-wide floor-override variant. These are runtime schedule overrides, not direct replacements for `UnlockDoor(...)` or `Open(...)`. Successful override calls do not necessarily surface as immediate changes to door `IsLocked` or to the persisted `UnlockSchedules` / `UnlockExceptionSchedules` collections. In `ModifyPeopleCount({area-guid},{cardholder-guid},true|false)`, `true` simulates an in access and `false` simulates an out access.

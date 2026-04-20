@@ -4,6 +4,8 @@ The Web SDK provides comprehensive real-time event monitoring capabilities, allo
 
 ## Event subscriptions
 
+Use event subscriptions to control which live notifications the current session receives.
+
 ### Subscribe to events
 
 To monitor events in real-time, you must first subscribe to the events you want to receive. You can subscribe to events from specific entities or from all entities of a given type.
@@ -41,7 +43,7 @@ GET /events/subscribe?q=event(Camera,CameraMotion)
 
 **Monitor access events for a specific door:**
 ```http
-GET /events/subscribe?q=event(LogicalID(Door,1),AccessGranted)
+GET /events/subscribe?q=event(LogicalId(Door,1),AccessGranted)
 ```
 
 **Monitor multiple event types:**
@@ -100,12 +102,14 @@ GET /events/subscribed
 
 ## Real-time event streaming
 
+After subscriptions are in place, open the event stream to receive those notifications as they occur.
+
 ### Opening the event stream
 
 To receive real-time events, open an HTTP event stream:
 
 ```http
-GET /events/
+GET /events
 ```
 
 The server will redirect this request to the streaming port (default: 4591) and establish a persistent connection for event delivery.
@@ -136,11 +140,11 @@ POST /events/closeconnection/{connectionId}
    ```
    Subscribe to the events you want to receive. Without subscriptions, the stream will be empty.
 
-2. **Client Initiates Connection**:
+2. **Application initiates the connection**:
    ```http
    GET /events
    ```
-   Client sends GET request to `/events` on the Web SDK port (default: 4590)
+  The application sends a `GET` request to `/events` on the Web SDK port (default: 4590).
 
 3. **Server Redirect** (HTTP 301):
    ```
@@ -148,8 +152,8 @@ POST /events/closeconnection/{connectionId}
    ```
    Server responds with `301 Moved Permanently`, redirecting to the streaming port (default: 4591) with an encoded session ID
 
-4. **Client Follows Redirect**:
-   Client follows the redirect to the streaming port.
+4. **Application follows the redirect**:
+  The application follows the redirect to the streaming port.
 
 5. **Stream Established**:
    Server responds with:
@@ -180,7 +184,7 @@ POST /events/closeconnection/{connectionId}
 - The stream is persistent - it stays open until explicitly closed or the session expires
 - Events are only sent for active subscriptions on the current session
 - The ConnectionId in the response header is used to close the connection
-- Client must support HTTP redirects and persistent connections
+- The application must support HTTP redirects and persistent connections
 - Session keep-alive is automatic when you have both an active subscription and an open stream (1 minute intervals)
 
 ### Event stream format
@@ -217,6 +221,8 @@ Content-type: text/json
 - `Event` - Detailed event information including source entity types and related entities
 
 ## Alarm monitoring
+
+Alarm monitoring adds alarm notifications to the same live stream used for regular events.
 
 ### Enable alarm monitoring
 
@@ -277,12 +283,12 @@ GET /entity?q=entity={alarm-guid},IsRecipient({user-or-group-guid})
 
 Returns `true` if the entity is a direct recipient or is a member (at any depth) of a user group that is a recipient. Use this to check whether a specific user will receive the alarm.
 
-**Check if a user is a member of a recipient group:**
+**Check whether a user is a recipient (directly or via a group):**
 ```http
-POST /entity?q=entity={alarm-guid},Recipients.Contains({user-guid})
+GET /entity?q=entity={alarm-guid},Recipients.Contains({user-guid})
 ```
 
-Returns `true` if the user is a member (at any depth) of a recipient group. Returns `false` for the recipient group entity itself. Use `IsRecipient` instead if you need to check both direct recipients and group members.
+Returns `true` when the specified user is either a direct user recipient or a member (at any depth) of a user-group recipient. To test whether a specific entity GUID is itself a direct recipient (for example a user group recipient), use `IsRecipient({entity-guid})`.
 
 ## Alarm operations
 
@@ -321,6 +327,9 @@ GET /alarm?q=TriggerAlarm({alarm-guid})
 }
 ```
 
+> [!IMPORTANT]
+> Treat `alarminstanceid` as the authoritative success check. A value of `-1` means the trigger did not create an alarm instance. Missing recipients are one common cause, but they are not the only one. Do not pass `-1` into follow-up methods such as `InvestigateAlarm`, `EditAlarmContext`, `ForwardAlarm`, or `AcknowledgeAlarm`.
+
 **With source entity:**
 ```http
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-entity-guid})
@@ -349,11 +358,8 @@ GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Server 
 - `ForwardedRecipients@{user-guid1}@{user-guid2}` - Users/groups to receive alarm
 - `Urls@https://example.com/ticket` - Additional context links
 
-> [!NOTE]
-> All attributes must be inside the `DynamicAlarmContent(...){...}` block.
-
-> [!NOTE]
-> Do not wrap the context string in quotes. Quote characters inside `DynamicAlarmContent(...)` are preserved literally in the stored content.
+> [!IMPORTANT]
+> Keep all attributes inside the `DynamicAlarmContent(...){...}` block, and do not wrap the context string in quotes. Quote characters inside `DynamicAlarmContent(...)` are preserved literally in the stored content. These trigger variants can still return `alarminstanceid: -1`, so verify the returned instance ID before assuming the call created an alarm instance.
 
 #### Advanced triggering options
 
@@ -366,12 +372,18 @@ GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},1,true)
 - Third parameter: Acknowledgement condition ID (integer)
 - Fourth parameter: User acknowledgement required (boolean)
 
+> [!NOTE]
+> This overload can create an alarm instance with `HasSourceCondition: true` in `/activealarms`. If `AcknowledgeAlarm(...)` reports success but the alarm remains active, clear the source condition with `ClearSourceCondition({source-entity-guid},{acknowledgement-condition-id})` and then acknowledge the instance again.
+
 **With geographic coordinates:**
 ```http
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Perimeter alarm),GeoCoordinate(45.5020,-73.5680))
 ```
 
 **GeoCoordinate format:** `GeoCoordinate(latitude,longitude)` in decimal degrees
+
+> [!NOTE]
+> This overload can still return `alarminstanceid: -1`, so verify the returned instance ID before assuming the location was stored on the alarm instance.
 
 **With forwarded recipients:**
 ```http
@@ -393,6 +405,16 @@ GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Server 
 Acknowledge triggered alarm instances to mark them as reviewed.
 
 #### AcknowledgeAlarm
+
+**Acknowledge with instance ID and type:**
+```http
+GET /alarm?q=AcknowledgeAlarm({instance-id},{ack-type})
+```
+
+Use this form when you already have the alarm instance ID and do not need to repeat the alarm GUID.
+
+> [!NOTE]
+> This two-argument overload is supported for backward compatibility. Prefer the three-argument form in new integrations because it matches the current SDK signature.
 
 **Acknowledge with instance ID, alarm GUID, and type:**
 ```http
@@ -426,9 +448,6 @@ GET /alarm?q=AcknowledgeAlarm({{instance-id-1,alarm-guid-1},{instance-id-2,alarm
 ```
 
 In this form, each inner pair is one `{instance-id,alarm-guid}` entry. Use it when the instances belong to different alarm entities.
-
-> [!NOTE]
-> If you are using curl to test bulk alarm operations, add `--globoff` to prevent curl from expanding `{...}` syntax into multiple requests.
 
 #### ForceAcknowledgeAlarm
 
@@ -494,12 +513,15 @@ GET /alarm?q=ForwardAlarm({instance-id},{recipient-guid})
 
 **Parameters:**
 - `instance-id` (int) - Alarm instance ID
-- `recipient-guid` (GUID) - User or user group GUID (wrapped in curly braces)
+- `recipient-guid` (GUID list) - User or user group GUID list. Even one recipient uses GUID-list syntax: `{user-guid}`
 
 **Example:**
 ```http
 GET /alarm?q=ForwardAlarm(42,{00000000-0000-0000-0000-000000000003})
 ```
+
+> [!NOTE]
+> The second argument is still a GUID list when you forward to one recipient. `ForwardAlarm(42,user-guid)` does not match the method. Use `ForwardAlarm(42,{user-guid})` instead.
 
 **Response:**
 ```json
@@ -766,27 +788,80 @@ GET /alarm?q=ClearSourceCondition({source-entity-guid},{acknowledgement-conditio
 ```
 
 > [!NOTE]
-> Required for alarms triggered with acknowledgement conditions before they can be acknowledged.
+> Use the same `source-entity-guid` and `acknowledgement-condition-id` that were passed to `TriggerAlarm(...)`. If the alarm instance still shows a source condition and remains active after acknowledgement, clear the source condition and then acknowledge the instance again.
 
 ### Alarm operation examples
 
-**Complete alarm workflow:**
-```http
-# 1. Trigger alarm
-GET /alarm?q=TriggerAlarm({alarm-guid},{door-guid},DynamicAlarmContent(Door forced open){Priority=150})
-# Returns: <alarminstanceid>42</alarminstanceid>
+**Standard alarm workflow:**
 
-# 2. Forward to security team
-GET /alarm?q=ForwardAlarm(42,{security-group-guid})
+1. Trigger the alarm and capture `alarminstanceid` from the response.
 
-# 3. Mark as under investigation
-GET /alarm?q=InvestigateAlarm(42,{alarm-guid})
+  ```http
+  GET /alarm?q=TriggerAlarm({alarm-guid})
+  ```
 
-# 4. Acknowledge when resolved
-GET /alarm?q=AcknowledgeAlarm(42,{alarm-guid},Ack)
-```
+  Example response:
+
+  ```json
+  {
+    "Rsp": {
+      "Status": "Ok",
+      "Result": {
+        "alarminstanceid": 42
+      }
+    }
+  }
+  ```
+
+  If `alarminstanceid` is `-1`, stop and resolve the trigger failure before you continue.
+
+2. Forward the alarm to another recipient.
+
+  ```http
+  GET /alarm?q=ForwardAlarm(42,{security-group-guid})
+  ```
+
+3. Mark the alarm as under investigation.
+
+  ```http
+  GET /alarm?q=InvestigateAlarm(42,{alarm-guid})
+  ```
+
+4. Acknowledge the alarm when it is resolved.
+
+  ```http
+  GET /alarm?q=AcknowledgeAlarm(42,{alarm-guid},Ack)
+  ```
+
+**Workflow with acknowledgement conditions:**
+
+1. Trigger the alarm with an acknowledgement condition.
+
+  ```http
+  GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},1,true)
+  ```
+
+2. Try to acknowledge the instance.
+
+  ```http
+  GET /alarm?q=AcknowledgeAlarm({instance-id},{alarm-guid},Ack)
+  ```
+
+3. If the alarm remains active and still shows a source condition, clear that source condition.
+
+  ```http
+  GET /alarm?q=ClearSourceCondition({source-guid},1)
+  ```
+
+4. Acknowledge the instance again.
+
+  ```http
+  GET /alarm?q=AcknowledgeAlarm({instance-id},{alarm-guid},Ack)
+  ```
 
 ## Raising system events
+
+Use the event-raising endpoint when you need to generate a supported system event from an integration.
 
 ### Raise a system event
 
@@ -798,11 +873,11 @@ POST /events/RaiseEvent/{eventType}/{entityId}
 
 **Parameters:**
 - `{eventType}` - Event type name (e.g., CameraMotion, AccessGranted)
-- `{entityId}` - GUID or Logical ID of the source entity
+- `{entityId}` - GUID or `LogicalId(...)` of the source entity
 
 **Example:**
 ```http
-POST /events/RaiseEvent/CameraMotion/LogicalID(Camera,5)
+POST /events/RaiseEvent/CameraMotion/{camera-guid}
 ```
 
 **Response:**
@@ -815,13 +890,15 @@ POST /events/RaiseEvent/CameraMotion/LogicalID(Camera,5)
 ```
 
 > [!NOTE]
-> Custom event timestamps cannot be specified when raising events.
+> Not every `EventType` value can be raised through this endpoint. Unsupported event types return `Rsp.Status: "Fail"` with `SdkErrorCode: "InvalidOperation"`. You cannot override the event timestamp when you raise a system or custom event through these endpoints.
 
 ## EventType reference
 
 For a complete list of all available system events with their IDs and descriptions, see the [EventType Enumeration](web-sdk-reference#eventtype-enumeration) in the Web SDK Reference.
 
 ## Discovering entity events
+
+Before you subscribe to or raise an event, confirm which event types are associated with the target entity.
 
 ### Get supported events for an entity
 
@@ -852,7 +929,7 @@ GET /entity?q=entity={entityId},SupportedEvents
 ```
 
 > [!NOTE]
-> `SupportedEvents` shows the system events that the entity type can generate. The `RaiseEvent(...)` endpoint is not restricted to only the event names returned by `SupportedEvents`, so a manual raise can succeed for an event that the entity would not normally generate on its own.
+> `SupportedEvents` shows the system events that the entity normally generates. `RaiseEvent(...)` does not simply mirror this list, but it also does not accept every `EventType` value. Whether a manual raise succeeds depends on the event type and what the current application supports.
 
 ## Custom events
 
@@ -864,7 +941,7 @@ Custom events are user-defined events that can be created, managed, and raised t
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents.Add({eventId},{name},{entityType})
 ```
 
-- `{eventId}`: Unique numeric ID for the custom event
+- `{eventId}`: Unique integer ID for the custom event
 - `{name}`: Name of the custom event (**URL encode if it contains spaces or special characters**)
 - `{entityType}`: Entity type that can raise this custom event (e.g., Camera, Door, Cardholder)
 
@@ -984,14 +1061,7 @@ Use the `payload` form part for machine-readable metadata that should travel wit
 
 **Example:**
 ```http
-POST /events/RaiseCustomEvent/12345/LogicalID(Camera,1)/Test%20message
-```
-
-**Example with hidden payload using curl:**
-```bash
-curl -X POST "https://SERVER:4590/WebSdk/events/RaiseCustomEvent/1000/ENTITY-GUID/Visible%20message" \
-  -H "Authorization: Basic CREDENTIALS" \
-  -F 'payload={"orderId": "12345"};filename=payload'
+POST /events/RaiseCustomEvent/12345/LogicalId(Camera,1)/Test%20message
 ```
 
 **Response:**

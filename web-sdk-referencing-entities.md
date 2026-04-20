@@ -27,7 +27,7 @@ A **Logical ID** is an optional integer-based identifier that is unique within t
 -   **Format**:
 
     ```plaintext
-    LogicalID({entityType},{ID})
+    LogicalId({entityType},{ID})
     ```
 
     -   `{entityType}`: The type of the entity (e.g., `Cardholder`, `Credential`, `Area`).
@@ -36,7 +36,7 @@ A **Logical ID** is an optional integer-based identifier that is unique within t
 **Example API Query Using Logical ID**:
 
 ```http
-GET /entity?q=entity=LogicalID(Cardholder,42),Name,FirstName,LastName
+GET /entity?q=entity=LogicalId(Cardholder,42),Name,FirstName,LastName
 ```
 
 This query retrieves the cardholder with Logical ID `42`, including the fields `Name`, `FirstName`, and `LastName`.
@@ -51,7 +51,7 @@ GET /entity?q=entity={entity-guid},Name,LogicalId
 
 ## How to retrieve entity GUIDs using the Web SDK
 
-The `/report/EntityConfiguration` endpoint in the Web SDK retrieves entity GUIDs for specific entity types. GUIDs (Globally Unique Identifiers) uniquely and immutably identify entities in Security Center and are one common way to reference entities in API operations. Where entity references are supported, logical IDs can also be used with the `LogicalID({entityType},{ID})` syntax.
+The `/report/EntityConfiguration` endpoint in the Web SDK retrieves entity GUIDs for specific entity types. GUIDs (Globally Unique Identifiers) uniquely and immutably identify entities in Security Center and are one common way to reference entities in API operations. Where entity references are supported, logical IDs can also be used with the `LogicalId({entityType},{ID})` syntax.
 
 ### Endpoint overview
 
@@ -62,8 +62,8 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Page=1,PageSize=2
 
 **Parameters:**
 - **`EntityTypes@Cardholder`**: Specifies the type of entities to retrieve (see [EntityType Enumeration](web-sdk-reference#entitytype-enumeration) for all available types). You can specify multiple types with `@`, such as `EntityTypes@Cardholder@Credential`.
-- **`Page=1`** *(optional)*: Specifies the page number to retrieve. Defaults to `1` if not specified.
-- **`PageSize=2`** *(optional)*: Specifies the number of results to include per page. Defaults to `0` if not provided. A value of `0` returns all matching results without pagination.
+- **`Page=1`** *(optional)*: Specifies the page number to retrieve. Set this explicitly when paginating.
+- **`PageSize=2`** *(optional)*: Specifies the number of results per page. Set this explicitly when paginating. `PageSize=0` returns all matching results without pagination.
 
 ### Pagination behavior
 
@@ -241,7 +241,6 @@ GET /report/CardholderConfiguration?q=FirstName=John,PageSize=3,ReturnFields@Nam
 
 **Important notes:**
 - The `Guid` field is always included in the response automatically
-- Do NOT explicitly request `Guid` in ReturnFields, it will cause an error
 - Property names are case-insensitive
 - Custom field names must match exactly (case-sensitive)
 - If a requested property doesn't exist on an entity type, an error will be returned
@@ -293,7 +292,7 @@ The `/report/EntityConfiguration` endpoint supports advanced querying capabiliti
 
 1. **Name filter**
    - Search for entities by their name using `Name`. The `NameSearchMode` parameter is optional and defaults to `StartsWith` if not specified.
-   - The following search modes are available: `StartsWith`, `Contains`, `EndsWith`, `Is`, `DoesNotStartWith`, `DoesNotEndWith`, `DoesNotContain`, `IsNot`.
+  - Available search modes are `StartsWith`, `Contains`, `EndsWith`, `Is`, `DoesNotStartWith`, `DoesNotEndWith`, `DoesNotContain`, and `IsNot`.
    - **Example queries:**
      ```http
      GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Name=John
@@ -303,7 +302,7 @@ The `/report/EntityConfiguration` endpoint supports advanced querying capabiliti
 
 2. **Description filter**
    - Search for entities by their description using `Description`. The `DescriptionSearchMode` parameter is optional and defaults to `StartsWith` if not specified.
-   - The following search modes are available: `StartsWith`, `Contains`, `EndsWith`, `Is`, `DoesNotStartWith`, `DoesNotEndWith`, `DoesNotContain`, `IsNot`.
+  - Available search modes are `StartsWith`, `Contains`, `EndsWith`, `Is`, `DoesNotStartWith`, `DoesNotEndWith`, `DoesNotContain`, and `IsNot`.
    - **Example queries:**
      ```http
      GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Description=Access
@@ -399,6 +398,8 @@ This returns entities that are:
 > There is no way to create OR logic between different filter types. You cannot express "Name=John OR Description=Manager" in a single query.
 
 ## Specific endpoints
+
+Use the specialized report endpoints below when you need filters that are not available on the generic entity-configuration query.
 
 ### CardholderConfiguration
 
@@ -605,8 +606,9 @@ GET /report/CredentialConfiguration?q=FormatType@{guid1}@{guid2}
 GET /report/CredentialConfiguration?q=UnassignedOnly=true
 ```
 
-- If `true`, only returns credentials not assigned to any cardholder.
-- If `false` or omitted, all credentials are included.
+- If `true`, returns credentials not assigned to any cardholder.
+- If `false`, returns credentials assigned to a cardholder.
+- If omitted, returns both assigned and unassigned credentials.
 
 **3. UniqueIds**
 
@@ -917,8 +919,9 @@ GET /report/Visitor?q=VisitorStates@Archived,MaximumResultCount=25
 GET /report/Visitor?q=VisitorStates@Archived,FullName={value},FullNameSearchMode=Is,LastConfiguration=true
 ```
 
-- When `true`, returns only the last checkout record for a visitor.
-- When `false`, returns all matching visitor records.
+- When `true`, returns only the last checkout record per cardholder (grouped by `CardholderId`).
+- When `false`, returns every archived record.
+- Defaults to `true` if omitted.
 
 #### Common examples
 
@@ -1153,24 +1156,22 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 - Example: `EntityId=LogicalId(Area,1)`
 
 ### 4. **DateTime**
-- **Format**: ISO 8601 format or server regional format
-- **Supported formats**:
-  - `yyyy-MM-ddTHH:mm:ss` (ISO 8601, time portion required)
-  - `yyyy-MM-ddTHH:mm:ss.fff` (with milliseconds)
-  - `yyyy-MM-ddTHH:mm:ss±hh:mm` (with time zone offset)
-  - `yyyy-MM-ddTHH:mm:ssZ` (UTC with Z suffix)
-  - Server regional formats (e.g., `MM/dd/yyyy HH:mm:ss`)
-- **Important**: Time-only values (e.g., `10:30:00`) are rejected to prevent TimeSpan confusion
-- **Time Zone Handling**:
-  - DateTime values with explicit timezone (Z or ±hh:mm) are converted to UTC
-  - DateTime values without timezone are treated as UTC
-  - All stored DateTime values are in UTC
-- **Best Practice**: Always use ISO 8601 format with explicit UTC (Z suffix) for consistency
-- **Examples**:
-  - `2023-01-15T12:00:00Z` (recommended, explicit UTC)
-  - `2023-01-15T12:00:00` (treated as UTC)
+- **Recommended format**: ISO 8601 with explicit UTC, for example `2023-01-15T12:00:00Z`.
+- **Accepted input**: the parser accepts a broad range of date-time strings, including ISO 8601, server-regional formats, and date-only values (which default to midnight).
+- **Common examples**:
+  - `2023-01-15T12:00:00Z` (UTC with Z suffix)
+  - `2023-01-15T12:00:00.123Z` (with milliseconds)
   - `2023-01-15T12:00:00+01:00` (Paris time, converted to UTC: 11:00)
   - `2023-01-15T12:00:00-05:00` (New York time, converted to UTC: 17:00)
+  - `2023-01-15T12:00:00` (no timezone, treated as UTC)
+  - `2023-01-15` (date-only, defaults to midnight UTC)
+  - `MM/dd/yyyy HH:mm:ss` and other formats accepted by the server's current culture
+- **Important**: Time-only values such as `10:30:00` are rejected, so a time-only string is never confused with a `TimeSpan` argument.
+- **Time zone handling**:
+  - Values with explicit timezone (`Z` or `±hh:mm`) are converted to UTC.
+  - Values without timezone are treated as UTC.
+  - All stored values are UTC.
+- **Best practice**: prefer ISO 8601 with the `Z` suffix for predictable cross-server behavior, since server-regional formats depend on the Web SDK host's current culture.
 
 ### 5. **TimeSpan**
 - **Format**: `hh:mm:ss` or `d.hh:mm:ss` (days.hours:minutes:seconds)
@@ -1239,4 +1240,4 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 - [Entity Operations](web-sdk-entity-operations) - Creating, reading, updating entities
 - [Reports](web-sdk-reports) - Activity reports and entity configuration queries
 - [Custom Fields](web-sdk-custom-fields) - Working with custom entity properties
-- [Under the Hood](web-sdk-under-the-hood) - Technical architecture and query reflection
+- [Understanding Web SDK internals](web-sdk-under-the-hood) - Route behavior and `q=` limitations

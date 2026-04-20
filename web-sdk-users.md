@@ -20,6 +20,8 @@ Both requests return the new entity's GUID in `Rsp.Result.Guid`.
 
 ## User properties
 
+Use these properties and methods to read and update individual user accounts.
+
 ### Reading user properties
 
 ```http
@@ -38,7 +40,7 @@ GET /entity?q=entity={user-guid},Name,FirstName,LastName,Description,EmailAddres
 | `ExpirationDate` | DateTime | Read/Write | The date the account expires. Set when `ExpirationMode` is `Expiring`. |
 | `ExpirationDuration` | int | Read/Write | Days of inactivity before the account expires. Set when `ExpirationMode` is `WhenNotUsed`. |
 | `ExpirationIsInherited` | bool | Read | Whether the expiration settings are inherited from the user group. |
-| `NeedChangePassword` | bool | Read/Write | When `true`, the user is prompted to change their password on next sign-in. This value only reads back as `true` when the user has the `ChangeOwnPassword` privilege. Setting a new password clears it. |
+| `NeedChangePassword` | bool | Read/Write | Whether the user is prompted to change their password on next sign-in. |
 | `PasswordExpiration` | int | Read/Write | Number of days before the password expires. Supported range: `0` to `999`. `0` means the password does not expire. |
 | `PasswordLastModified` | DateTime | Read | The last time the password was changed. |
 | `DefaultMeasurementSystem` | `MeasurementSystemType` | Read/Write | The measurement system for the user. Values: `Metric`, `Imperial`. |
@@ -56,7 +58,7 @@ GET /entity?q=entity={user-guid},Name,FirstName,LastName,Description,EmailAddres
 | `PtzPriorities` | array | Read | PTZ camera priority entries assigned to this user. Each entry contains a camera GUID and a priority number. |
 
 > [!NOTE]
-> Passwords cannot be read. Use `SetPassword()` to set a password and `PasswordLastModified` to check when it was last changed.
+> Passwords cannot be read. Use `SetPassword()` to submit a new password value and `PasswordLastModified` to read the timestamp currently stored for that account.
 
 ### Setting account status
 
@@ -68,17 +70,19 @@ POST /entity?q=entity={user-guid},UserStatus=Activated
 ### Setting a password
 
 ```http
-POST /entity?q=entity={user-guid},SetPassword({password})
+POST /entity?q=entity={user-guid},SetPassword({url-encoded-password})
 ```
 
 > [!NOTE]
-> The password must satisfy the Security Center password complexity policy and must not exceed 32 characters. If the password is too weak or too long, the request fails with `SdkErrorCode: "InvalidValue"`.
+> Security Center enforces the password policy configured on the system and a maximum password length. URL-encode reserved characters in the password value. Passwords that fail either check are rejected.
 
 To set a password expiration in days:
 
 ```http
 POST /entity?q=entity={user-guid},PasswordExpiration=90
 ```
+
+Accepted range is `0` to `999`. Values outside that range fail.
 
 ### Setting account expiration
 
@@ -96,11 +100,16 @@ POST /entity?q=entity={user-guid},ExpirationMode=WhenNotUsed,ExpirationDuration=
 
 `ExpirationDuration` is in days. When set, `ExpirationDate` reflects the calculated expiry date.
 
+> [!NOTE]
+> `ExpirationDate` must be in the future and is stored as UTC. Values without an explicit timezone (`Z` or `±hh:mm`) are assumed to be UTC as-written, so include the offset when entering a local time. `ExpirationDuration` must be `0` or greater.
+
 To remove expiration:
 
 ```http
 POST /entity?q=entity={user-guid},ExpirationMode=DontExpire
 ```
+
+Setting `ExpirationMode=DontExpire` disables expiration, but the stored `ExpirationDate` and `ExpirationDuration` values can remain populated.
 
 ### Measurement system
 
@@ -155,7 +164,7 @@ To set an external identity system identifier:
 POST /entity?q=entity={user-guid},SetExternalUniqueId({external-id})
 ```
 
-`SetDomain()` and `SetExternalUniqueId()` are effectively write-once. The first call sets the value, and later calls do not change it. When `ExternalUniqueId` has not been set, it is omitted from the response entirely rather than returned as an empty string.
+`SetDomain()` and `SetExternalUniqueId()` can be set only once. Later calls fail and leave the stored value unchanged.
 
 ### PTZ priorities
 
@@ -187,6 +196,8 @@ DELETE /entity/{group-guid}
 ```
 
 ## User group properties
+
+User groups expose many of the same account controls, but they apply those settings to members who inherit them.
 
 ### Reading user group properties
 
@@ -238,7 +249,7 @@ POST /entity?q=entity={group-guid},IsArchiveViewingLimitationInherited=true
 
 ## Listing and searching users and groups
 
-Use `UserReport` and `UserGroupReport` to find users and groups. Both reports support `ReturnFields` to limit the returned properties. For more information, see [Referencing Entities](web-sdk-referencing-entities).
+Use `UserReport` and `UserGroupReport` to find users and groups. Both reports support `ReturnFields` to limit the returned properties. For more information, see [Referencing entities](web-sdk-referencing-entities).
 
 List all users:
 
@@ -293,6 +304,8 @@ GET /report/UserGroupReport?q=Name=operator,NameSearchMode=Contains,PageSize=50,
 
 ## Managing group membership
 
+Use these methods to add or remove direct members and to build nested group structures.
+
 ### Adding and removing members
 
 To add a user or child group to a group:
@@ -314,6 +327,8 @@ GET /entity?q=entity={group-guid},IsMember({entity-guid})
 ```
 
 Returns `{"IsMember": true}` or `{"IsMember": false}`.
+
+`IsMember(...)` follows nested group membership. If a user belongs to a child group that is itself a member of the queried parent group, `IsMember(...)` on the parent group returns `true`.
 
 ### Nesting groups
 
@@ -356,7 +371,7 @@ POST /entity?q=entity={user-or-group-guid},DisableUserWatermarking()
 To read the current watermarking configuration:
 
 > [!NOTE]
-> `UserWatermarkingConfiguration` is readable only when watermarking is enabled for that user or group.
+> Include `UserWatermarkingConfiguration` in the query only when watermarking is enabled for that user or group. If watermarking is disabled, request only the watermarking flags.
 
 ```http
 GET /entity?q=entity={user-or-group-guid},IsUserWatermarkingConfigurationEnabled,UserWatermarkingConfiguration
@@ -365,17 +380,17 @@ GET /entity?q=entity={user-or-group-guid},IsUserWatermarkingConfigurationEnabled
 The Web SDK response can include fields such as `Opacity` (`1` to `100`), `Size` (`1` to `100`), `IncludeUsername`, `IncludeCameraName`, `IncludeWorkstation`, `OverlayType` (`Single`, `Mosaic`), `MosaicOrientation` (`Horizontal`, `Diagonal`), and `OverlayPosition` (`TopLeft`, `TopCenter`, `TopRight`, `CenterLeft`, `Center`, `CenterRight`, `BottomLeft`, `BottomCenter`, `BottomRight`). Other fields are also available, including `AppearsInLive`, `AppearsInPlayback`, `AppearsInExports`, `AutoScale`, `IncludeCustomText`, `CustomText`, `Color`, and `OutlineColor`.
 
 > [!NOTE]
-> You can enable or disable watermarking through the Web SDK, but you cannot update watermarking settings through the Web SDK. Use Config Tool to change overlay settings such as opacity, size, and content.
+> The Web SDK can enable or disable watermarking, but overlay settings remain read-only. Use Config Tool to change overlay settings such as opacity, size, and content.
 
 ## Partitions
 
-Users and user groups support partition membership. To add a user or group to a partition, see [Partitions](web-sdk-partitions) for the `InsertIntoPartition` and `RemoveFromPartition` operations, which apply to all entity types including users and groups.
+Users and user groups support partition membership. To add a user or group to a partition, see [Working with partitions](web-sdk-partitions) for the `AddMember` and `RemoveMember` operations, which apply to all entity types including users and groups.
 
 The `UserGroups` property on a user returns the GUIDs of the user's direct parent groups. It does not include parent groups reached through nested group membership.
 
 ## Privileges
 
-Privileges control what a user or group is allowed to do in Security Center. Every user and group has a list of 645 privileges, each identified by a stable GUID and a state.
+Privileges control what a user or group is allowed to do in Security Center. Every user and group exposes a privilege list. Each entry has a stable GUID and a state.
 
 **Privilege states:**
 
@@ -391,7 +406,7 @@ Privileges control what a user or group is allowed to do in Security Center. Eve
 GET /entity?q=entity={user-or-group-guid},Privileges
 ```
 
-Returns an array of objects with `PrivilegeGuid` and `State` fields for all 645 privileges.
+Returns an array of objects with `PrivilegeGuid` and `State` fields.
 
 > [!NOTE]
 > `Privileges` shows the direct privilege states defined on the user or group. It does not show the final resolved privilege state after inheritance is applied, so it can differ from what Config Tool shows.
@@ -408,32 +423,32 @@ POST /entity?q=entity={user-or-group-guid},SetPrivilegeState({privilege-guid},{s
 
 | Value | Effect |
 |-------|--------|
-| `Default` | Applies the state to the specified privilege only. |
+| `Default` | Applies the state to the specified privilege. |
 | `ApplyToChildrenPrivileges` | Applies the state to the specified privilege and all of its sub-privileges. |
 
 Grant a privilege:
 
 ```http
-POST /entity?q=entity={user-guid},SetPrivilegeState(7902233c-5e84-4de1-ae6e-7803ddf42384,Granted,Default)
+POST /entity?q=entity={user-guid},SetPrivilegeState({privilege-guid},Granted,Default)
 ```
 
 Deny a privilege and all its sub-privileges:
 
 ```http
-POST /entity?q=entity={user-guid},SetPrivilegeState(7902233c-5e84-4de1-ae6e-7803ddf42384,Denied,ApplyToChildrenPrivileges)
+POST /entity?q=entity={user-guid},SetPrivilegeState({privilege-guid},Denied,ApplyToChildrenPrivileges)
 ```
 
 Reset to inherited:
 
 ```http
-POST /entity?q=entity={user-guid},SetPrivilegeState(7902233c-5e84-4de1-ae6e-7803ddf42384,Undefined,Default)
+POST /entity?q=entity={user-guid},SetPrivilegeState({privilege-guid},Undefined,Default)
 ```
 
 > [!NOTE]
 > If you change privileges on the same user identity that is currently authenticated to the Web SDK, do not assume the current session immediately reflects the change. Web SDK sessions are reused for the same credentials, Application ID, and Web SDK instance.
 
 > [!NOTE]
-> You cannot change privileges on the built-in administrator user or the built-in Administrators group. `SetPrivilegeState(...)` fails with `ReadonlyField`.
+> You cannot change privileges on the built-in administrator user or the built-in Administrators group. `SetPrivilegeState(...)` fails for those built-in accounts.
 
 ### Checking whether a user has a privilege
 
@@ -441,7 +456,7 @@ POST /entity?q=entity={user-guid},SetPrivilegeState(7902233c-5e84-4de1-ae6e-7803
 GET /entity?q=entity={user-guid},HasPrivilege({privilege-guid})
 ```
 
-Returns `{"HasPrivilege": true}` or `{"HasPrivilege": false}`. This does not report the user's granted or denied privilege state. It tells you whether the privilege exists and is supported by the current system license. To read the user's privilege state, use `Privileges`. To check whether a privilege is granted for a specific target entity, use `IsPrivilegeGranted` when that entity context matters.
+Returns `{"HasPrivilege": true}` or `{"HasPrivilege": false}`. This does not report the user's direct granted or denied state from `Privileges`. Use `Privileges` to read the direct state defined on the user or group.
 
 ### Checking whether a user can see an entity
 
@@ -453,5 +468,5 @@ Returns `{"HasAccess": true}` or `{"HasAccess": false}`. This check covers parti
 
 ## See also
 
-- [Partitions](web-sdk-partitions)
+- [The /entity endpoint](web-sdk-entity-operations)
 - [Reference](web-sdk-reference)

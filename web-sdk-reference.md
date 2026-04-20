@@ -16,7 +16,7 @@ Security Center uses specific GUIDs to identify system entities, partitions, gro
 
 | Entity | GUID | Description |
 |--------|------|-------------|
-| **Root Partition (Default)** | `00000000-0000-0000-0000-00000000000B` | Default root partition containing all entities by default |
+| **Root Partition (Default)** | `00000000-0000-0000-0000-00000000000B` | Default root partition. New entities are placed here unless a different creation partition is set for the session. |
 | **System Partition** | `00000000-0000-0000-0000-0000000000BB` | System partition containing core system entities |
 
 ### Cardholder Groups
@@ -233,7 +233,9 @@ Complete list of all entity types available in Security Center. Use these values
 
 ## EventType Enumeration
 
-Complete list of all system event types. Use these IDs when subscribing to events or filtering event streams. To raise a custom event, use the custom event ID with `/events/RaiseCustomEvent` (see [Monitoring events and alarms](web-sdk-events-and-alarms#custom-events)).
+System event types in Security Center. Use these IDs when subscribing to events or filtering event streams. To raise a custom event, use the custom event ID with `/events/RaiseCustomEvent` (see [Monitoring events and alarms](web-sdk-events-and-alarms#custom-events)).
+
+The `Can Raise` column indicates whether the event type can be raised through the Web SDK `/events/RaiseEvent` endpoint. Use a source entity whose `SupportedEvents` includes the event type. For details, see [Raise a system event](web-sdk-events-and-alarms#raise-a-system-event).
 
 | Event Name | ID | Can Raise | Description |
 |------------|---:|:---------:|-------------|
@@ -242,8 +244,8 @@ Complete list of all system event types. Use these IDs when subscribing to event
 | AlarmAcknowledged | 3 | No | Alarm acknowledged |
 | ApplicationConnected | 4 | No | Application connected |
 | ApplicationDisconnected | 5 | No | Application disconnected |
-| CameraLiveBookmarkAdded | 6 | Yes | Camera live bookmark added |
-| CameraPlaybackBookmarkAdded | 7 | Yes | Camera playback bookmark added |
+| CameraLiveBookmarkAdded | 6 | No | Camera live bookmark added |
+| CameraPlaybackBookmarkAdded | 7 | No | Camera playback bookmark added |
 | CameraMotionOn | 8 | Yes | Camera motion detected |
 | CameraMotionOff | 9 | Yes | Camera motion stopped |
 | CardholderAccessGranted | 10 | Yes | Cardholder access granted |
@@ -427,16 +429,16 @@ Complete list of all system event types. Use these IDs when subscribing to event
 | VideoAnalyticsPeopleCounting | 1058 | Yes | Video analytics people counting |
 | VideoAnalyticsPeopleCountingAlarm | 1059 | Yes | Video analytics people counting alarm |
 | VideoAnalyticsTamperingOff | 1060 | Yes | Video analytics tampering off |
-| VideoAnalyticsTemperatureDetectionOn | 1061 | Yes | Video analytics temperature detection on |
-| VideoAnalyticsTemperatureDetectionOff | 1062 | Yes | Video analytics temperature detection off |
-| VideoAnalyticsTemperatureDetectionAlarm | 1063 | Yes | Video analytics temperature detection alarm |
+| VideoAnalyticsTemperatureDetectionOn | 1061 | No | Video analytics temperature detection on |
+| VideoAnalyticsTemperatureDetectionOff | 1062 | No | Video analytics temperature detection off |
+| VideoAnalyticsTemperatureDetectionAlarm | 1063 | No | Video analytics temperature detection alarm |
 | VideoAnalyticsCrowdSize | 1064 | Yes | Video analytics crowd size |
 | FloorAccess | 1104 | Yes | Floor access |
 | AccessPointAccessGrantConfirmationRequested | 1105 | Yes | Access point access grant confirmation requested |
-| IdentityValidationSucceeded | 1106 | Yes | Identity validation succeeded |
+| IdentityValidationSucceeded | 1106 | No | Identity validation succeeded |
 | IdentityValidationSucceededBiometric | 1107 | Yes | Identity validation succeeded (biometric) |
 | IdentityValidationSucceededManual | 1108 | Yes | Identity validation succeeded (manual) |
-| IdentityValidationFailed | 1109 | Yes | Identity validation failed |
+| IdentityValidationFailed | 1109 | No | Identity validation failed |
 | IdentityValidationFailedBiometricMismatch | 1110 | Yes | Identity validation failed (biometric mismatch) |
 | IdentityValidationFailedBiometricMissing | 1111 | Yes | Identity validation failed (biometric missing) |
 | IdentityValidationFailedManual | 1112 | Yes | Identity validation failed (manual) |
@@ -655,7 +657,7 @@ Complete list of all system event types. Use these IDs when subscribing to event
 | AreaLast | 2303 | No | Area Last |
 | ElevatorWarningUnitOffline | 2304 | No | Elevator warning : unit is offline |
 | ElevatorSecuredOnSchedule | 2305 | No | Elevatur scheduled for secured access |
-| ElevatorFreeAccessOnSchedule | 2306 | Yes | Elevator scheduled for free access |
+| ElevatorFreeAccessOnSchedule | 2306 | No | Elevator scheduled for free access |
 | AlarmInvestigating | 2384 | No | Event when an Alarm is being investigated |
 | AlarmForciblyAcked | 2385 | No | Event when an Alarm is acknowledged forcibly |
 | ThreatLevelActivated | 2416 | No | Event when a threat level is activated on an area |
@@ -668,8 +670,8 @@ Complete list of all system event types. Use these IDs when subscribing to event
 | VisitorAstray | 2466 | Yes | VisitorAstray event |
 | MissingTailEscort | 2467 | Yes | Missing tail escort event |
 | DoorEntryDetected | 2480 | Yes | Door entry detected event |
-| DoorEntryDetectedAccessGrantedNoEntry | 2481 | Yes | Door entry detected with access granted no entry event |
-| DoorEntryGrantedDespiteAPBViolation | 2482 | Yes | Door entry granted despite APB violation |
+| DoorEntryDetectedAccessGrantedNoEntry | 2481 | No | Door entry detected with access granted no entry event |
+| DoorEntryGrantedDespiteAPBViolation | 2482 | No | Door entry granted despite APB violation |
 | DoorEntryAssumed | 2496 | No | Door entry assumed event |
 | OfflineSynchronizationStarted | 2512 | No | Offline unit synchronization started event |
 | OfflineSynchronizationFailure | 2513 | No | Offline unit synchronization failed event |
@@ -686,9 +688,9 @@ Complete list of all system event types. Use these IDs when subscribing to event
 | InterfaceFirmwareUpgradeCancelled | 2524 | No | Interface module firware upgrade cancelled event |
 | InterfaceFirmwareUpgradeTransferred | 2525 | No | Interface module firware upgrade transferred event |
 | DeniedByAutomationEngine | 2527 | Yes | Access denied by Synergis Softwire Automation Engine |
-| GrantConfirmationTimeout | 2528 | Yes | Access denied with valid card but timeout events |
-| PassageCountExceeded | 2529 | Yes | Access denied because of passage count exceeded |
-| SinglePersonCheckFailed | 2530 | Yes | Single person check failed |
+| GrantConfirmationTimeout | 2528 | No | Access denied with valid card but timeout events |
+| PassageCountExceeded | 2529 | No | Access denied because of passage count exceeded |
+| SinglePersonCheckFailed | 2530 | No | Single person check failed |
 | SinglePersonCheckFailedNoPresenceDetected | 2531 | Yes | Single person check failed because no presence was detected |
 | SinglePersonCheckFailedTooManyPeople | 2532 | Yes | Single person check failed because too many people were detected |
 | AccessInvalidPin | 2544 | Yes | Access denied Invalid PIN Event |
@@ -723,22 +725,22 @@ Complete list of all system event types. Use these IDs when subscribing to event
 | ArchiverDiskFull | 3072 | No | Event that indicates the Archiver Disk is full |
 | ArchiverFileProtectionSuccess | 3073 | Yes | Event that indicates the file protection for multiple cameras has been applied successfully |
 | ArchiverFileProtectionFailure | 3074 | Yes | Event that indicates the file protection for multiple cameras has failed to be applied |
-| ArchiverCanWrite | 3075 | Yes | Event that indicates that the archiver is ready to write |
-| ArchiverDatabaseLost | 3076 | Yes | Event that indicates that the archiver database connection was lost |
-| ArchiverDatabaseRecovered | 3077 | Yes | Event that indicates that the archiver database connection was recovered |
-| ArchiverDiskChanged | 3078 | Yes | Event that indicates that the archiver disk has changed |
-| ArchiverDiskLoad | 3079 | Yes | Event that indicates that the archiver database disk is busy |
-| ArchiverInvalidCustomEncryption | 3080 | Yes | Event that indicates that the archiver custom encryption is invalid |
-| ArchiverNoWrite | 3081 | Yes | Event that indicates that the archiver cannnot write |
-| ArchiverNoWriteOnSpecifiedDisk | 3082 | Yes | Event that indicates that the archiver is now writing on a specified Disk |
-| ArchiverArchivingStopped | 3083 | Yes | Event that indicates that the archiver has stopped archiving |
-| ArchiverBackupStarted | 3084 | Yes | Event that indicates that the archiver backup has started |
-| ArchiverBackupSucceeded | 3085 | Yes | Event that indicates that the archiver Backup has succeeded |
-| ArchiverBackupFailed | 3087 | Yes | Event that indicates that the archiver Backup has failed |
-| ArchiverProtectionThresholdExceeded | 3088 | Yes | Event that indicates that the archiver protection has exceeded the threshold |
-| ArchiverVrmConnectionAttempt | 3089 | Yes | Event that indicates a vrm connection attempt to the archiver vrm |
-| ArchiverVrmConnectionFailure | 3090 | Yes | Event that indicates a vrm connection to the archiver vrm has failed |
-| ArchiverPathTooLong | 3091 | Yes | Event that indicates a archiver path is too long |
+| ArchiverCanWrite | 3075 | No | Event that indicates that the archiver is ready to write |
+| ArchiverDatabaseLost | 3076 | No | Event that indicates that the archiver database connection was lost |
+| ArchiverDatabaseRecovered | 3077 | No | Event that indicates that the archiver database connection was recovered |
+| ArchiverDiskChanged | 3078 | No | Event that indicates that the archiver disk has changed |
+| ArchiverDiskLoad | 3079 | No | Event that indicates that the archiver database disk is busy |
+| ArchiverInvalidCustomEncryption | 3080 | No | Event that indicates that the archiver custom encryption is invalid |
+| ArchiverNoWrite | 3081 | No | Event that indicates that the archiver cannnot write |
+| ArchiverNoWriteOnSpecifiedDisk | 3082 | No | Event that indicates that the archiver is now writing on a specified Disk |
+| ArchiverArchivingStopped | 3083 | No | Event that indicates that the archiver has stopped archiving |
+| ArchiverBackupStarted | 3084 | No | Event that indicates that the archiver backup has started |
+| ArchiverBackupSucceeded | 3085 | No | Event that indicates that the archiver Backup has succeeded |
+| ArchiverBackupFailed | 3087 | No | Event that indicates that the archiver Backup has failed |
+| ArchiverProtectionThresholdExceeded | 3088 | No | Event that indicates that the archiver protection has exceeded the threshold |
+| ArchiverVrmConnectionAttempt | 3089 | No | Event that indicates a vrm connection attempt to the archiver vrm |
+| ArchiverVrmConnectionFailure | 3090 | No | Event that indicates a vrm connection to the archiver vrm has failed |
+| ArchiverPathTooLong | 3091 | No | Event that indicates a archiver path is too long |
 | ArchiverDatabaseFlooding | 3092 | Yes | Event that indicates the Archiver floods the database |
 | ArchiverLostConnectionWithCloudStorage | 3093 | No | A device stopped live streaming |
 | ArchiverReconnectedToCloudStorage | 3094 | No | A device stopped live streaming |
@@ -778,8 +780,8 @@ Complete list of all system event types. Use these IDs when subscribing to event
 | ParkingSessioReadEdited | 3361 | No | Event for when a parking session state transition due to an edited read |
 | ParkingSessionRuleDeleted | 3362 | No | Event for when a parking session state transitions due to the deletion of the parking rule |
 | ParkingSessionSharedPermitMatch | 3363 | No | Event for when a a vehicle sharing a permit id enters a parking zone and at the same time the other vehicle with the same permit id is also parked |
-| ParkingSessionCompletedByRuleDeleted | 3364 | Yes | Event for when the parking session completes due to rule deleted |
-| ParkingSessionCompletedManually | 3365 | Yes | Event raised when the parking session is completed Manually |
+| ParkingSessionCompletedByRuleDeleted | 3364 | No | Event for when the parking session completes due to rule deleted |
+| ParkingSessionCompletedManually | 3365 | No | Event raised when the parking session is completed Manually |
 | AudioAnalyticsCustom | 3584 | Yes | Audio Analytics Custom event |
 | DoorScheduledUnlockIgnored | 3617 | Yes | Event for ignoring a door scheduled unlock |
 | DoorWarningInterfaceTamper | 3618 | No | Event for a tempering warning of a door interface |
@@ -787,15 +789,15 @@ Complete list of all system event types. Use these IDs when subscribing to event
 | CardholderCredentialRequestComplete | 3620 | No | Event for a when a cardholder request for credential complete |
 | CardholderCredentialRequestCancelled | 3621 | No | Event for a when a cardholder request for credential is cancelled |
 | CardholderAccessPointAccessGrantConfirmationRequested | 3622 | Yes | Cardholder identity validation requested |
-| CardholderIdentityValidationSucceeded | 3623 | Yes | Cardholder identity validation succeeded |
+| CardholderIdentityValidationSucceeded | 3623 | No | Cardholder identity validation succeeded |
 | CardholderIdentityValidationSucceededBiometric | 3624 | Yes | Cardholder identity validation succeeded: Biometric match |
 | CardholderIdentityValidationSucceededManual | 3625 | Yes | Cardholder identity validation succeeded: Operator confirmation |
-| CardholderIdentityValidationFailed | 3626 | Yes | Cardholder identity validation failed |
+| CardholderIdentityValidationFailed | 3626 | No | Cardholder identity validation failed |
 | CardholderIdentityValidationFailedBiometricMismatch | 3627 | Yes | Cardholder identity validation failed: Biometric mismatch |
 | CardholderIdentityValidationFailedBiometricMissing | 3628 | Yes | Cardholder identity validation failed: Biometric profile missing |
 | CardholderIdentityValidationFailedManual | 3629 | Yes | Cardholder identity validation failed: Operator confirmation |
 | CardholderIdentityValidationFailedTimeout | 3630 | Yes | Cardholder identity validation failed: Timeout |
-| CardholderSinglePersonCheckFailed | 3631 | Yes | Cardholder single person check failed |
+| CardholderSinglePersonCheckFailed | 3631 | No | Cardholder single person check failed |
 | CardholderSinglePersonCheckFailedNoPresenceDetected | 3632 | Yes | Cardholder single person check failed because no presence was detected |
 | CardholderSinglePersonCheckFailedTooManyPeople | 3633 | Yes | Cardholder single person check failed because too many people were detected |
 | CredentialHasExpired | 3664 | Yes | Event for a when a credential has expired |
@@ -812,15 +814,15 @@ Complete list of all system event types. Use these IDs when subscribing to event
 | ExternalSystemSynchronizationCompleted | 3714 | Yes | Event for a system synchronisation that has completed from an external system |
 | ExternalSystemSynchronizationError | 3715 | Yes | Event for a system synchronisation has an error from an external system |
 | ExternalSystemSynchronizationpartiallyCompleted | 3716 | Yes | Event for a system synchronisation that has partially completed from an external system |
-| AutoActionExecute | 3717 | Yes | Event an auto action |
-| EntityWarning | 3718 | Yes | Event entity warning |
-| UserModifiedincident | 3719 | Yes | Event for when a user modified an incident |
+| AutoActionExecute | 3717 | No | Event an auto action |
+| EntityWarning | 3718 | No | Event entity warning |
+| UserModifiedincident | 3719 | No | Event for when a user modified an incident |
 | UserLoginFailed | 3720 | Yes | Event when a user failed to login |
-| unitInvalidConfig | 3721 | Yes | Event when a unit has an invalid config |
-| UnitTemperatureAlarm | 3722 | Yes | Event when a unit trigger a temperature alarm |
-| ServerLost | 3723 | Yes | Event when the server is lost |
+| unitInvalidConfig | 3721 | No | Event when a unit has an invalid config |
+| UnitTemperatureAlarm | 3722 | No | Event when a unit trigger a temperature alarm |
+| ServerLost | 3723 | No | Event when the server is lost |
 | CameraRtpPacketLostRecovery | 3724 | Yes | Event when a camera rtp lost packet was recovered |
-| InvalidatePatrollerMlpiReadsResultEvent | 3725 | Yes | Event when a pattroler mlpi read result was evalidated |
+| InvalidatePatrollerMlpiReadsResultEvent | 3725 | No | Event when a patroller MLPI read result was evaluated |
 | CardholderCredentialExpired | 3744 | Yes | Event is a Cardholder Access Refused. The cardholder credential is expired |
 | CardholderCredentialInactive | 3745 | Yes | Event is a Cardholder Access Refused. The cardholder credential is inactive |
 | CardholderCredentiallost | 3746 | Yes | Event is a Cardholder Access Refused. The cardholder credential is lost |
@@ -844,7 +846,7 @@ Complete list of all system event types. Use these IDs when subscribing to event
 | AutomationResponseAborted | 10563 | No | Automation response aborted |
 | AutomationResponseCompleted | 10564 | No | Automation response completed |
 | CameraAbnormalMotion | 10752 | Yes | Event signals an abnormal motion event |
-| CameraNominalMotion | 10753 | Yes | Event signals nominal motion event, as opposed to abnormal motion event |
+| CameraNominalMotion | 10753 | No | Event signals nominal motion event, as opposed to abnormal motion event |
 | SecretKeyEvent | 12288 | No | Events coming from the secret manager |
 | SSOAuthEvent | 12289 | No | SSOAuthEvent to troubleshootSSO authentication |
 | UnitReplacementEvent | 12290 | No | Event sent after a successful unit replacement |
@@ -878,7 +880,7 @@ Complete list of all system event types. Use these IDs when subscribing to event
 
 ## RoleType Enumeration
 
-Values for the `Type` property when creating a Role entity. Set `Type` in the same request as `NewEntity(Role)`.
+Values for the `Type` property when creating a Role entity. Set `Type` in the same request as `NewEntity(Role)`: a role cannot be created without a type, and the type cannot be changed after the role is created.
 
 | RoleType | Value | Description |
 |----------|------:|-------------|
@@ -1091,7 +1093,6 @@ Entity running state. Returned by the `RunningState` property on all entities.
 
 ## See also
 
-- [Events and Alarms Guide](web-sdk-events-and-alarms) - Complete guide to event monitoring and alarm management
 - [Entity Operations](web-sdk-entity-operations) - Working with entities using EntityType filters
 - [Partitions](web-sdk-partitions) - Understanding partition GUIDs and entity membership
 - [Getting Started](web-sdk-getting-started) - Basic Web SDK setup and configuration
