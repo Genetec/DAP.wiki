@@ -34,8 +34,8 @@ Each `ReportType` enum value creates a specific query class. Cast the returned `
 | Entity | `CredentialConfiguration` | `CredentialConfigurationQuery` | Searches for credentials |
 | Entity | `CustomEntityConfiguration` | `CustomEntityConfigurationQuery` | Searches for custom entities |
 | Entity | `EntityConfiguration` | `EntityConfigurationQuery` | Searches for entities |
-| Entity | `UserGroupReport` | `UserGroupConfigurationQuery` | Searches for user groups (requires feature flag) |
-| Entity | `UserReport` | `UserConfigurationQuery` | Searches for users (requires feature flag) |
+| Entity | `UserGroupReport` | `UserGroupConfigurationQuery` | Searches for user groups |
+| Entity | `UserReport` | `UserConfigurationQuery` | Searches for users |
 | Access control | `AccessControlRawEvent` | `AccessControlRawEventQuery` | Shows low-level events from access control hardware |
 | Access control | `AccessControlUnitActivity` | `AccessControlUnitQuery` | Shows unit status changes (online, offline, errors) |
 | Access control | `AreaActivity` | `AreaActivityQuery` | Shows entries and exits for areas |
@@ -92,10 +92,10 @@ Each `ReportType` enum value creates a specific query class. Cast the returned `
 | Assets | `AssetAreaPresence` | `AssetAreaPresenceQuery` | Shows which assets are currently in each area |
 | Assets | `AssetEvent` | `AssetEventQuery` | Shows asset movement and detection events |
 | Custom | `Custom` | `CustomQuery` | Executes a custom server-defined query |
-| Reports | `ExecuteSavedTask` | `ExecuteSavedTaskReportQuery` | Runs a saved report task configured in Config Tool (requires feature flag) |
+| Reports | `ExecuteSavedTask` | `ExecuteSavedTaskReportQuery` | Runs a saved report task configured in Config Tool |
 
 > [!NOTE]
-> Some query types require specific feature flags or licenses. If a query type is not available, `CreateReportQuery` throws a `SdkException` with `SdkError.InvalidOperation`.
+> Some query types require specific licenses or server configuration. If a query type is not available, `CreateReportQuery` throws a `SdkException` with `SdkError.InvalidOperation`.
 
 ### Entity configuration queries
 
