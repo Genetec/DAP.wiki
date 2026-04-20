@@ -10,7 +10,13 @@ Common use cases include:
 - **vCard import**: Extract contact information from standard vCard (.vcf) files
 - **Badge system migration**: Import cardholder data and credentials from legacy badge systems
 
-## Creating a cardholder fields extractor
+## How cardholder fields extractors work
+
+A cardholder fields extractor is a workspace component that you initialize and register from your module. After registration, Security Center evaluates availability and priority to populate the import menu on the cardholder page.
+
+When the operator selects the extractor, the SDK calls `GetFields(CardholderFieldsExtractorData)` and applies the returned `CardholderFields` values to the current cardholder form.
+
+## CardholderFieldsExtractor
 
 Inherit from the `CardholderFieldsExtractor` base class and implement the required abstract members. The following example creates an extractor that imports cardholder data from vCard (.vcf) contact files, a common format for employee data exported from HR systems.
 
@@ -52,7 +58,7 @@ public class VCardFieldsExtractor : CardholderFieldsExtractor
 
 When an operator clicks the import option and selects "Read vCard...", the extractor opens a file dialog, parses the selected vCard file, and returns the extracted fields to populate the cardholder record.
 
-### Required members
+### CardholderFieldsExtractor required members
 
 | Member | Description |
 |--------|-------------|
@@ -60,7 +66,7 @@ When an operator clicks the import option and selects "Read vCard...", the extra
 | `Name` | The display text shown in the import menu. Include an ellipsis (...) if the extractor shows a dialog. |
 | `GetFields(CardholderFieldsExtractorData)` | Called when the user selects this extractor. Display any required UI, extract data from the external source, and return a `CardholderFields` object, or `null` if cancelled. |
 
-### Optional members
+### CardholderFieldsExtractor optional members
 
 | Member | Default | Description |
 |--------|---------|-------------|
@@ -68,7 +74,7 @@ When an operator clicks the import option and selects "Read vCard...", the extra
 | `Priority` | `int.MaxValue` | Controls menu ordering. Lower values appear first. |
 | `IsAvailable` | `false` | Set to `true` to make the extractor available in menus. |
 
-## Implementing GetFields
+## GetFields
 
 The `GetFields` method is called on the UI thread when the user selects your extractor from the import menu. The method receives a `CardholderFieldsExtractorData` parameter containing the GUID of the cardholder being edited.
 
@@ -114,7 +120,7 @@ Fields left as `null` in the returned `CardholderFields` object do not override 
 
 The `CardholderFields` class defines the cardholder data that an extractor can populate. Set only the properties you want to update.
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `FirstName` | `string` | The cardholder's first name |
 | `LastName` | `string` | The cardholder's last name |
@@ -131,7 +137,7 @@ The `CardholderFields` class defines the cardholder data that an extractor can p
 
 To attach credentials to the cardholder, create `CredentialFields` objects and add them to the `Credentials` list.
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `CredentialGuid` | `Guid?` | GUID of an existing credential to update |
 | `CredentialType` | `CredentialType?` | The type of credential |
@@ -187,7 +193,7 @@ public class SampleModule : Module
 The extractor becomes available immediately after registration and appears in the import menu on the cardholder configuration page.
 
 > [!NOTE]
-> Cardholder fields extractors require a certificate file to load. For more information, see [About Workspace SDK certificates](workspace-sdk-certificates).
+> Cardholder fields extractors require a certificate file to load. See [About Workspace SDK certificates](workspace-sdk-certificates) for certificate requirements.
 
 ## Dynamic availability
 
@@ -216,3 +222,10 @@ When `IsAvailable` is `false`, the extractor does not appear in the import menu.
 | `Workspace` | Property | Gets the workspace after initialization |
 | `GetFields(CardholderFieldsExtractorData)` | Method (abstract) | Called to extract cardholder fields. Returns `CardholderFields` or `null`. |
 | `Initialize()` | Method (virtual) | Override to perform setup. Called when `Initialize(Workspace)` is invoked. |
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About components](workspace-sdk-components)
+- [About credential readers](workspace-sdk-credential-readers)
+- [About Workspace SDK certificates](workspace-sdk-certificates)

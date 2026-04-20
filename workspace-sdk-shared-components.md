@@ -233,3 +233,10 @@ Guid componentId = new Guid("COMPONENT-UNIQUE-ID");
 
 SharedComponent component = monitor.SharedComponents[typeId, componentId];
 ```
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About monitors](workspace-sdk-monitors)
+- [About components](workspace-sdk-components)
+- [About workspace services](workspace-sdk-services)

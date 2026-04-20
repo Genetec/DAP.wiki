@@ -1,8 +1,8 @@
-# Creating timeline providers
+# About timeline providers
 
-Timeline providers supply event data for Security Desk's timeline visualizations. Custom providers display alarm events, analytics data, or any time-series information alongside video playback. Use a timeline provider when you need to overlay custom event markers on the timeline during video review.
+Timeline providers add custom event markers to Security Desk's playback timeline. Use them when operators reviewing video also need related events, such as alarms, access activity, or analytics detections, in the same time range.
 
-The example in this guide creates an alarm timeline provider that displays active alarms as markers on the timeline. When a user acknowledges an alarm in Security Desk, the corresponding marker is removed from the timeline. This demonstrates querying historical events, inserting timeline markers, and removing them in response to real-time events.
+A timeline provider extension has two parts: a `TimelineProviderBuilder` component that you register with `Workspace.Components`, and a `TimelineProvider` instance that answers timeline queries and can push real-time updates. The example in this guide uses the public alarm sample and shows how to display active alarms as timeline markers and remove them when alarms are acknowledged.
 
 ## How timeline providers work
 
@@ -10,15 +10,15 @@ Timeline providers follow a lifecycle managed by Security Desk:
 
 1. **Registration**: Your module creates a `TimelineProviderBuilder`, calls `Initialize(Workspace)`, and registers it with `Workspace.Components`.
 
-2. **Provider instantiation**: When the timeline needs your provider, the system calls your builder's `CreateProvider()` method. Your provider constructor runs and subscribes to SDK events.
+2. **Provider instantiation**: When the timeline needs your provider, the system calls your builder's `CreateProvider()` method.
 
-3. **Querying**: When the user navigates the timeline, the system calls your `Query()` method with a time range. You query historical data, call `InsertEvents()` to add markers, then call `OnQueryCompleted()` to signal completion.
+3. **Querying**: When the user navigates the timeline, the system calls your `Query()` method with a time range. Your implementation queries historical data and calls `InsertEvent()` or `InsertEvents()` to add markers.
 
 4. **Real-time updates**: As SDK events occur, your event handlers call `InsertEvent()` or `RemoveEvent()` to update the timeline dynamically.
 
-5. **Cleanup**: When your module unloads, your provider's `Dispose()` method unsubscribes from events, and your builder is unregistered.
+`TimelineProviderBuilder` does not expose an `IsSupported` method. If your provider only applies to certain content, inspect `contentGroup.Current` inside `Query()` and return without inserting events when the current content is not relevant.
 
-## Registering providers
+## Registering timeline providers
 
 Register the builder in your module:
 
@@ -48,10 +48,10 @@ public class SampleModule : Module
 }
 ```
 
-The `Initialize(Workspace)` call is on the builder, not the provider. The builder's `CreateProvider()` method is called by the system when needed.
+The `Initialize(Workspace)` call is on the builder, not the provider. The builder's `CreateProvider()` method is called by the system when needed. Keep a module-level reference so `Unload()` can unregister the component.
 
 > [!NOTE]
-> Timeline providers require a certificate file to load. For more information, see [About Workspace SDK certificates](workspace-sdk-certificates).
+> Timeline providers require a certificate file to load. See [About Workspace SDK certificates](workspace-sdk-certificates) for certificate requirements.
 
 ## TimelineProviderBuilder
 
@@ -71,21 +71,22 @@ public class AlarmTimelineProviderBuilder : TimelineProviderBuilder
 }
 ```
 
-### TimelineProviderBuilder API
+### TimelineProviderBuilder members
 
 | Member | Type | Description |
 |--------|------|-------------|
 | `Name` | string | Component name |
 | `Title` | string | Display title in UI |
+| `Priority` | int | Display order in the timeline provider list. Lower values appear first. |
 | `UniqueId` | Guid | Unique identifier |
 | `CreateProvider()` | TimelineProvider | Factory method for provider instances |
 
 ## TimelineProvider
 
-The `TimelineProvider` class supplies timeline events. Implement event querying and real-time updates.
+The `TimelineProvider` class supplies timeline events. It has a single public entry point, `Query(...)`, plus protected helper methods for managing the timeline cache and pushing updates.
 
 ```csharp
-public class AlarmTimelineProvider : TimelineProvider, IDisposable
+public class AlarmTimelineProvider : TimelineProvider
 {
     private readonly Workspace m_workspace;
 
@@ -117,7 +118,6 @@ public class AlarmTimelineProvider : TimelineProvider, IDisposable
             });
 
             InsertEvents(events);
-            OnQueryCompleted();
         });
     }
 
@@ -128,25 +128,21 @@ public class AlarmTimelineProvider : TimelineProvider, IDisposable
             RemoveEvent(timelineEvent);
         }
     }
-
-    public void Dispose()
-    {
-        m_workspace.Sdk.AlarmAcknowledged -= OnAlarmAcknowledged;
-    }
 }
 ```
 
-### TimelineProvider API
+### TimelineProvider members
 
-| Method | Description |
-|--------|-------------|
-| `Query(ContentGroup, DateTime, DateTime)` | Abstract method to query events for time range |
-| `InsertEvent(TimelineEvent)` | Add a single event to the timeline |
-| `InsertEvents(IEnumerable<TimelineEvent>)` | Add multiple events to the timeline |
-| `GetEvents()` | Retrieve all cached timeline events |
-| `RemoveEvent(TimelineEvent)` | Remove an event from the timeline |
-| `ClearCache()` | Clear all cached events |
-| `OnQueryCompleted()` | Signal that query is complete |
+| Member | Access | Description |
+|--------|--------|-------------|
+| `Query(ContentGroup, DateTime, DateTime)` | public abstract | Query events for the current content and time range |
+| `InsertEvent(TimelineEvent)` | protected | Add a single event to the timeline |
+| `InsertEvents(IEnumerable<TimelineEvent>)` | protected | Add multiple events to the timeline |
+| `GetEvents()` | protected | Retrieve the provider's cached events |
+| `RemoveEvent(TimelineEvent)` | protected | Remove an event from the timeline |
+| `ClearCache()` | protected | Clear all cached events |
+
+The base class also exposes `OnQueryCompleted()`, but the current Workspace timeline adapter and the public DAP alarm sample do not rely on it.
 
 ## Timeline events
 
@@ -192,11 +188,11 @@ public class AlarmTimelineEvent : TimelineEvent
 }
 ```
 
-### TimelineEvent base class
+### TimelineEvent
 
 The `TimelineEvent` base class provides:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Timestamp` | DateTime | When the event occurred (required, set via constructor) |
 | `Priority` | int | Display priority, higher values appear topmost (default: 0) |
@@ -206,3 +202,12 @@ The `TimelineEvent` base class provides:
 | `GetVisual(Rect, double)` | Abstract method to create the visual representation |
 
 Add custom properties like `AlarmGuid` and `InstanceId` to your derived class.
+
+The base `TimelineEvent` equality implementation uses `Timestamp` and `Priority`. If your event type can produce multiple distinct events with the same timestamp and priority, override `Equals` and `GetHashCode()` so the timeline cache can distinguish them.
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About components](workspace-sdk-components)
+- [About workspace modules](workspace-sdk-modules)
+- [About Workspace SDK certificates](workspace-sdk-certificates)

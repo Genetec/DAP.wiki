@@ -37,7 +37,7 @@ public class MyPinnableContentBuilder : PinnableContentBuilder
 
 ### PinnableContentBuilder members
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `CreateContent()` | Method (abstract) | Create and return the visual content for the pinnable popup. |
 
@@ -72,3 +72,10 @@ public class SampleModule : Module
     }
 }
 ```
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About content builders](workspace-sdk-content-builders)
+- [About components](workspace-sdk-components)
+- [About Workspace SDK certificates](workspace-sdk-certificates)

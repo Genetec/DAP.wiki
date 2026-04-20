@@ -71,7 +71,7 @@ public class MyIncidentBuilder : IncidentBuilder
 
 ### IncidentBuilder members
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `IncidentDataType` | Property (abstract) | Unique string identifier for this incident data type. |
 | `Fields` | Property (abstract) | The list of data fields defined by this incident type. |
@@ -85,7 +85,7 @@ public class MyIncidentBuilder : IncidentBuilder
 
 Each field in the `Fields` list defines a data column for the incident type:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Name` | string | Unique identifier for the field. Used as the key in `GetFieldValue`. |
 | `DisplayName` | string | Column header displayed in incident reports. |
@@ -95,7 +95,7 @@ Each field in the `Fields` list defines a data column for the incident type:
 
 The context passed to `IsSupported` provides:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `EditMode` | bool | Whether an existing incident is being edited. |
 | `AttachmentType` | string | The type of data attached to the incident. |
@@ -106,7 +106,7 @@ The context passed to `IsSupported` provides:
 
 Incident data is stored as a list of key-value pairs:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Identifier` | string | The data entry key. Corresponds to an `IncidentField.Name`. |
 | `Data` | string | The data entry value. |
@@ -149,16 +149,16 @@ public class MyIncidentView : IncidentView
 }
 ```
 
-### Required members
+### IncidentView required members
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `IncidentDataType` | Property (abstract) | The incident data type. Must match the builder's `IncidentDataType`. |
 | `IncidentData` | Property (abstract) | The current incident data as a list of `IncidentDataEntry` objects. |
 
-### Optional members
+### IncidentView optional members
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `IncidentId` | Property (Guid?) | The incident identifier when editing an existing incident. Set by the system. |
 | `IncidentName` | Property (virtual) | The incident name. |
@@ -209,3 +209,10 @@ public class SampleModule : Module
     }
 }
 ```
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About components](workspace-sdk-components)
+- [About workspace modules](workspace-sdk-modules)
+- [About Workspace SDK certificates](workspace-sdk-certificates)

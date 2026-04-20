@@ -1,16 +1,29 @@
-# Creating tile extensions
+# About tile extensions
 
 Tile extensions add custom functionality to Security Desk's tile-based monitoring interface. The Workspace SDK provides three complementary component types for extending tiles: widgets for the right-side controls panel, views for content inside tiles, and properties for configuration tabs.
 
-## Understanding tiles
+Use a tile extension when you need to react to the currently selected tile by adding side-panel controls, in-tile visuals, or bottom configuration tabs that depend on the tile's current content.
 
-Security Desk displays content in tiles arranged on tile pages. Each tile has a `TileState` that contains the current `ContentGroup`, which in turn contains the active `Content`. Tile extensions respond to changes in this hierarchy through the shared `TilePluginContext`.
+## How tile extensions work
+
+1. Your module creates one or more tile component builders and registers them with `Workspace.Components`.
+2. Security Desk evaluates each builder against the current `TilePluginContext` by calling `IsSupported(...)`.
+3. When a builder supports the current tile context, the framework creates the tile widget, tile view, or tile properties instance through `CreateView()`.
+4. The framework calls `Update(...)` when the selected tile, content group, or current content changes.
+5. Your component updates its UI based on the current tile context.
+6. When the module unloads, it unregisters the builders.
+
+## Tile state and context
+
+Security Desk displays content in tiles arranged on tile pages. Each tile has a `TileState` that contains the current `ContentGroup`, which usually exposes the active `Content` through its `Current` property. Tile extensions respond to changes in this hierarchy through the shared `TilePluginContext`.
+
+Alarm and event tiles are a special case. `AlarmContent` and `EventContent` derive from `SourceContent`, which itself derives from `ContentGroup`. For those tile types, inspect `context.ContentGroup` to access the alarm or event metadata.
 
 ### TilePluginContext
 
 All tile components receive a `TilePluginContext` that provides access to the current tile state:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Page` | TilePage | The active tile page |
 | `TileState` | TileState | The selected tile's state |
@@ -47,7 +60,7 @@ public class MyTileWidgetBuilder : TileWidgetBuilder
 }
 ```
 
-### TileWidgetBuilder API
+### TileWidgetBuilder members
 
 | Member | Type | Description |
 |--------|------|-------------|
@@ -76,7 +89,7 @@ public class MyTileWidget : TileWidget
 }
 ```
 
-### TileWidget API
+### TileWidget members
 
 | Member | Type | Description |
 |--------|------|-------------|
@@ -129,7 +142,7 @@ public class MyTileViewBuilder : TileViewBuilder
 }
 ```
 
-### TileViewBuilder API
+### TileViewBuilder members
 
 | Member | Type | Description |
 |--------|------|-------------|
@@ -162,7 +175,7 @@ public class MyTileView : TileView
 }
 ```
 
-### TileView API
+### TileView members
 
 | Member | Type | Description |
 |--------|------|-------------|
@@ -208,7 +221,7 @@ public class MyTilePropertiesBuilder : TilePropertiesBuilder
 }
 ```
 
-### TilePropertiesBuilder API
+### TilePropertiesBuilder members
 
 | Member | Type | Description |
 |--------|------|-------------|
@@ -229,7 +242,6 @@ public class MyTileProperties : TileProperties
     private readonly MyPropertiesControl m_control = new MyPropertiesControl();
 
     public override UIElement View => m_control;
-    public override bool AutoSelectTab => true;
 
     public override void Update(TilePluginContext context)
     {
@@ -238,12 +250,11 @@ public class MyTileProperties : TileProperties
 }
 ```
 
-### TileProperties API
+### TileProperties members
 
 | Member | Type | Description |
 |--------|------|-------------|
 | `View` | UIElement | The properties panel content |
-| `AutoSelectTab` | bool | Whether to auto-select this tab when supported |
 | `Update(TilePluginContext)` | void | Called when the tile context changes |
 
 ## Registering tile components
@@ -298,7 +309,7 @@ public class SampleModule : Module
 }
 ```
 
-## Understanding tile content
+## Tile content hierarchy
 
 The `IsSupported` method determines when your tile component appears. To implement this method effectively, you need to understand how Security Desk organizes content within tiles.
 
@@ -324,7 +335,7 @@ TilePage
 
 A `ContentGroup` contains one or more `Content` objects. When a content group has multiple items, Security Desk can cycle through them automatically (content rotation).
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Contents` | ObservableCollection&lt;Content&gt; | All content items in the group |
 | `Current` | Content | The currently visible content |
@@ -337,7 +348,7 @@ A `ContentGroup` contains one or more `Content` objects. When a content group ha
 
 ### Content types
 
-`Content` is the base class for all displayable tile content. Security Center provides several derived types:
+`Content` is the base class for the displayable item exposed through `context.Content`. Security Center also provides specialized content groups for source-driven tiles such as alarms and events.
 
 | Type | Base | Description |
 |------|------|-------------|
@@ -345,14 +356,14 @@ A `ContentGroup` contains one or more `Content` objects. When a content group ha
 | `VideoContent` | EntityContent | Camera video with playback controls |
 | `MapContent` | EntityContent | Map display with zoom and center |
 | `WebContent` | Content | Web page display (has `Url`) |
-| `AlarmContent` | SourceContent | Alarm display with instance info |
-| `EventContent` | SourceContent | Event display |
+| `AlarmContent` | SourceContent (`ContentGroup`) | Alarm-focused content group with alarm metadata |
+| `EventContent` | SourceContent (`ContentGroup`) | Event-focused content group with event metadata |
 
 ### VideoContent properties
 
 `VideoContent` is the most common content type. It provides rich video control:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `EntityId` | Guid | The camera's entity identifier |
 | `VideoMode` | VideoMode | Live or Playback mode |
@@ -369,21 +380,24 @@ var group = new EntityContentGroup(cameraGuid);
 group.Initialize(Workspace);
 ```
 
-## Implementing IsSupported
+## IsSupported
 
 The `IsSupported` method receives a `TilePluginContext` and returns whether your component should appear. Check both the `ContentGroup` and its `Current` content.
 
 ### Checking content type
 
+Check the current content type directly in `IsSupported`:
+
 ```csharp
 public override bool IsSupported(TilePluginContext context)
 {
-    // Check if displaying video content
     return context.Content is VideoContent;
 }
 ```
 
 ### Checking entity type
+
+Inspect the current content and then resolve the entity when needed:
 
 ```csharp
 public override bool IsSupported(TilePluginContext context)
@@ -393,6 +407,7 @@ public override bool IsSupported(TilePluginContext context)
         var camera = Workspace.Sdk.GetEntity(video.EntityId) as Camera;
         return camera?.IsOnline == true;
     }
+
     return false;
 }
 ```
@@ -405,9 +420,11 @@ When you need to know about all content in the tile, not just the current item:
 public override bool IsSupported(TilePluginContext context)
 {
     var group = context.ContentGroup;
-    if (group == null) return false;
+    if (group == null)
+    {
+        return false;
+    }
 
-    // Check if any content in the group is video
     return group.Contents.Any(c => c is VideoContent);
 }
 ```
@@ -419,7 +436,8 @@ public override bool IsSupported(TilePluginContext context)
 {
     return context.Content is VideoContent
         || context.Content is MapContent
-        || context.Content is AlarmContent;
+        || context.ContentGroup is AlarmContent
+        || context.ContentGroup is EventContent;
 }
 ```
 
@@ -449,3 +467,10 @@ protected override void OnContentChanged()
     }
 }
 ```
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About components](workspace-sdk-components)
+- [About content builders](workspace-sdk-content-builders)
+- [About Workspace SDK certificates](workspace-sdk-certificates)

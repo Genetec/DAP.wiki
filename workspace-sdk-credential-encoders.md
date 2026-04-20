@@ -12,7 +12,15 @@ Credential encoders are used for workflows such as:
 - Sending credential data to desktop encoding stations
 - Integrating custom encoding hardware through vendor SDKs
 
-## Creating a credential encoder
+## How credential encoders work
+
+1. Your module creates the encoder component, calls `Initialize(Workspace)`, and registers it with `Workspace.Components`.
+2. Security Center selects the encoder when a compatible credential-encoding workflow needs it.
+3. The framework passes a `CredentialEncoderData` instance to `Encode(...)`.
+4. Your implementation transforms the input into the encoded output required by the target system.
+5. When the module unloads, it unregisters the encoder.
+
+## CredentialEncoder
 
 Inherit from `CredentialEncoder` and implement `Encode`.
 
@@ -40,7 +48,7 @@ public sealed class SampleCredentialEncoder : CredentialEncoder
 }
 ```
 
-### Required members
+### CredentialEncoder required members
 
 | Member | Description |
 |--------|-------------|
@@ -48,13 +56,13 @@ public sealed class SampleCredentialEncoder : CredentialEncoder
 | `UniqueId` | GUID that uniquely identifies the encoder |
 | `Encode(CredentialEncoderData)` | Called when an operator runs an encode action |
 
-### Optional members
+### CredentialEncoder optional members
 
 | Member | Default | Description |
 |--------|---------|-------------|
 | `Priority` | `int.MaxValue` | Controls ordering. Lower values appear first. |
 
-## Implementing Encode
+## Encode
 
 The `Encode` method receives a `CredentialEncoderData`
 object and returns `void`. The Access Control callers do not
@@ -69,7 +77,7 @@ not catch exceptions from your implementation.
 
 ## CredentialEncoderData properties
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Credential` | `CredentialFormat` | Credential format data to encode |
 | `Document` | `FixedDocument` | Optional print document. Built-in encode button and credential contextual action paths call encoders without a document. |
@@ -133,7 +141,7 @@ public class SampleModule : Module
 ```
 
 > [!NOTE]
-> Credential encoders require a certificate file to load. For more information, see [About Workspace SDK certificates](workspace-sdk-certificates).
+> Credential encoders require a certificate file to load. See [About Workspace SDK certificates](workspace-sdk-certificates) for certificate requirements.
 
 ## CredentialEncoder members
 
@@ -147,3 +155,11 @@ public class SampleModule : Module
 | `Workspace` | Property (inherited) | Gets the workspace after initialization |
 | `Encode(CredentialEncoderData)` | Method (abstract) | Encodes the credential data |
 | `Initialize()` | Method (virtual, inherited) | Override for component initialization |
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About components](workspace-sdk-components)
+- [About credential readers](workspace-sdk-credential-readers)
+- [About workspace modules](workspace-sdk-modules)
+- [About Workspace SDK certificates](workspace-sdk-certificates)

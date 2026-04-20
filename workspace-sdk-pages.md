@@ -2,10 +2,12 @@
 
 Pages provide UI content displayed in a monitor. Each page occupies one tab in a monitor and has its own lifecycle, from initialization through activation, deactivation, and disposal. Pages are typically opened by tasks but can also be created and added to monitors programmatically.
 
+Use a page when your extension needs a full monitor tab with its own WPF view, lifecycle, and persisted state rather than a lighter UI surface such as a widget, options page, or contextual action.
+
 ## How pages work
 
 1. The module creates a page instance and calls `Initialize(Workspace)` to set up the page
-2. `Initialize(Workspace)` validates the SDK certificate, initializes the internal instance, then calls the protected `Initialize()` method where you assign the `View`
+2. If the client is connected and the page is not a `ConfigPage` or `ReportPage`, `Initialize(Workspace)` validates the SDK certificate, initializes the internal instance, then calls the protected `Initialize()` method where you assign the `View`
 3. The page is added to a monitor's `PageCollection` through `Monitor.Pages.Add(page)`
 4. When the page becomes the active tab, the framework calls `OnActivated(Monitor)`
 5. When the page loses focus to another tab, the framework calls `OnDeactivated(Monitor)`
@@ -14,14 +16,14 @@ Pages provide UI content displayed in a monitor. Each page occupies one tab in a
 8. When the page is closed, the framework calls `Dispose()` if the page implements `IDisposable`
 
 > [!IMPORTANT]
-> This component requires a valid [SDK certificate](workspace-sdk-certificates).
+> Standard `Page` subclasses require a valid [SDK certificate](workspace-sdk-certificates) when they initialize against a connected system. `ConfigPage` and `ReportPage` are exceptions with their own lifecycle rules.
 
-## Page base class
+## Page
 
 Create a page by inheriting from `Genetec.Sdk.Workspace.Pages.Page`. Set the `View` property to a WPF `UserControl` that defines the page content:
 
 ```csharp
-public class MyPage : Page
+public class MyPage : Genetec.Sdk.Workspace.Pages.Page
 {
     protected override void Initialize()
     {
@@ -33,7 +35,7 @@ public class MyPage : Page
 `Page` implements `INotifyPropertyChanged` and extends `DependencyObject`, so it serves as the ViewModel for its view. Bind your view's controls directly to page properties and call `OnPropertyChanged()` to raise change notifications:
 
 ```csharp
-public class MyPage : Page
+public class MyPage : Genetec.Sdk.Workspace.Pages.Page
 {
     private string m_filter;
 
@@ -50,7 +52,7 @@ public class MyPage : Page
 }
 ```
 
-The SDK also provides `TilePage`, a `Page` subclass that adds tile layout management through its `Pattern` and `States` properties. Use `TilePage` when your page hosts the TileCanvas shared component. See [About shared components](workspace-sdk-shared-components) for details.
+The SDK also provides `TilePage`, a `Page` subclass that adds tile layout management through its `Pattern`, `States`, and `SynchronizeVideo` properties. Use `TilePage` when the page itself needs a tile layout and tile-state collection.
 
 ## Page properties
 
@@ -64,7 +66,7 @@ The SDK also provides `TilePage`, a `Page` subclass that adds tile layout manage
 | `IsClosed` | bool (readonly) | Whether the page has been closed. |
 | `Workspace` | Workspace | The workspace instance. Available after `Initialize(Workspace)` is called. |
 
-## Lifecycle methods
+## Page lifecycle methods
 
 | Method | Description |
 |--------|-------------|
@@ -75,7 +77,7 @@ The SDK also provides `TilePage`, a `Page` subclass that adds tile layout manage
 To clean up resources when the page is closed, implement `IDisposable` on your page class. The framework checks for `IDisposable` and calls `Dispose()` when the page is removed.
 
 ```csharp
-public class MyPage : Page, IDisposable
+public class MyPage : Genetec.Sdk.Workspace.Pages.Page, IDisposable
 {
     protected override void Initialize()
     {
@@ -111,29 +113,40 @@ Page-specific data includes anything the page needs to return to the same view t
 Override `Serialize` to return the page data as a byte array, and `Deserialize` to restore it. The serialization format is up to you. This example uses JSON:
 
 ```csharp
-protected override byte[] Serialize()
+public class SerializablePage : Genetec.Sdk.Workspace.Pages.Page
 {
-    var state = new
+    private string m_filter;
+    private Guid m_selectedEntityId;
+
+    protected override void Initialize()
     {
-        Filter = m_view.CurrentFilter,
-        SelectedEntityId = m_view.SelectedEntityId
-    };
+        View = new MyPageView { DataContext = this };
+    }
 
-    string json = JsonSerializer.Serialize(state);
-    return Encoding.UTF8.GetBytes(json);
-}
+    protected override byte[] Serialize()
+    {
+        var state = new
+        {
+            Filter = m_filter,
+            SelectedEntityId = m_selectedEntityId
+        };
 
-protected override void Deserialize(byte[] data)
-{
-    if (data == null)
-        return;
+        string json = JsonSerializer.Serialize(state);
+        return Encoding.UTF8.GetBytes(json);
+    }
 
-    string json = Encoding.UTF8.GetString(data);
+    protected override void Deserialize(byte[] data)
+    {
+        if (data == null)
+            return;
 
-    var state = JsonSerializer.Deserialize<JsonElement>(json);
+        string json = Encoding.UTF8.GetString(data);
 
-    m_view.CurrentFilter = state.GetProperty("Filter").GetString();
-    m_view.SelectedEntityId = state.GetProperty("SelectedEntityId").GetGuid();
+        var state = JsonSerializer.Deserialize<JsonElement>(json);
+
+        m_filter = state.GetProperty("Filter").GetString();
+        m_selectedEntityId = state.GetProperty("SelectedEntityId").GetGuid();
+    }
 }
 ```
 
@@ -187,10 +200,10 @@ Override `HasPrivilege()` to hide the task from the home page when the current u
 ```csharp
 public class MyPageDescriptor : PageDescriptor
 {
-    private static readonly Guid MyPrivilegeId = new Guid("MY-PRIVILEGE-GUID");
+    private static readonly Guid MyPrivilegeId = new Guid("11111111-1111-1111-1111-111111111111");
 
     public override string Name => "My Custom Page";
-    public override Guid Type => new Guid("MY-PAGE-TYPE-ID");
+    public override Guid Type => new Guid("22222222-2222-2222-2222-222222222222");
 
     public override bool HasPrivilege()
     {
@@ -219,7 +232,7 @@ Apply `PageAttribute` to your page class, passing the descriptor type. The page 
 
 ```csharp
 [Page(typeof(MyPageDescriptor))]
-public class MyPage : Page
+public class MyPage : Genetec.Sdk.Workspace.Pages.Page
 {
     protected override void Initialize()
     {
@@ -231,7 +244,7 @@ public class MyPageDescriptor : PageDescriptor
 {
     public override string Name => "My Custom Page";
 
-    public override Guid Type => new Guid("MY-PAGE-TYPE-ID");
+    public override Guid Type => new Guid("22222222-2222-2222-2222-222222222222");
 
     public override Guid CategoryId => new Guid(TaskCategories.Operation);
 
@@ -256,6 +269,15 @@ public class SampleModule : Module
         m_task.Initialize(Workspace);
         Workspace.Tasks.Register(m_task);
     }
+
+    public override void Unload()
+    {
+        if (m_task != null)
+        {
+            Workspace.Tasks.Unregister(m_task);
+            m_task = null;
+        }
+    }
 }
 ```
 
@@ -266,7 +288,10 @@ The page class must be public and have a `PageAttribute` with a valid descriptor
 By default, executing a `CreatePageTask<T>` creates a new page instance each time. To allow only one instance:
 
 ```csharp
-var task = new CreatePageTask<MyPage>(isSingleton: true);
+public CreatePageTask<MyPage> CreateSingletonTask()
+{
+    return new CreatePageTask<MyPage>(isSingleton: true);
+}
 ```
 
 When `isSingleton` is true, executing the task activates the existing page instead of creating a new one. If the page exists on a different monitor, it is moved to the active monitor.
@@ -280,6 +305,20 @@ When executed, `CreatePageTask<T>`:
 3. If no existing page is found, creates a new instance using the parameterless constructor and calls `Initialize(Workspace)`
 4. Adds the page to the active monitor's page collection
 5. Sets the page as the active page on the monitor
+
+## Legacy page extensions
+
+The Workspace assembly still exposes the older `Genetec.Sdk.Workspace.Extensions` page-extension types, but they are obsolete and should only be used when maintaining legacy code:
+
+| Legacy type | Status | Use instead |
+|-------------|--------|-------------|
+| `IPageExtension` | Obsolete | `Task` or `CreatePageTask<T>` |
+| `PageExtension` | Obsolete | `Task` or `CreatePageTask<T>` |
+| `CustomPageExtension` | Obsolete | `CreatePageTask<T>` |
+| `PageGroupExtension` | Obsolete | `TaskGroup` |
+| `Extensions.TaskCategory` | Obsolete | `Tasks.TaskCategories` |
+
+`CustomPageExtension` wraps a public page type decorated with `[Page(...)]` and opens it on the active monitor. `PageGroupExtension` creates a legacy home-page group for related page entries. New documentation and new samples should use the modern task APIs described on this page and in [About tasks](workspace-sdk-tasks).
 
 ## Page collections
 
@@ -297,9 +336,21 @@ Each `Monitor` has a `PageCollection` accessible through `Monitor.Pages`:
 Set `Monitor.ActivePage` to switch the active tab:
 
 ```csharp
-var page = new MyPage();
-page.Initialize(Workspace);
-Workspace.ActiveMonitor.Pages.Add(page);
-Workspace.ActiveMonitor.ActivePage = page;
+public void OpenPageOnActiveMonitor(Workspace workspace)
+{
+    var page = new MyPage();
+    page.Initialize(workspace);
+    workspace.ActiveMonitor.Pages.Add(page);
+    workspace.ActiveMonitor.ActivePage = page;
+}
 ```
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About workspace modules](workspace-sdk-modules)
+- [About tasks](workspace-sdk-tasks)
+- [About custom report pages](workspace-sdk-report-pages)
+- [About Workspace SDK certificates](workspace-sdk-certificates)
+- [About workspace services](workspace-sdk-services)
 

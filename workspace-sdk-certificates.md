@@ -2,6 +2,8 @@
 
 Workspace SDK integrations may include multiple components. Some of these components require a certificate, while others do not.
 
+Use this page when you need to determine whether a Workspace extension type consumes certificate instances and how to package the required `.cert` files for deployment.
+
 Each component that requires a certificate must have its own `.cert` file. The filename must match the **fully qualified class name** of the component, with a `.cert` extension.
 All certificate files must be placed in a `Certificates` folder alongside the Workspace integration binaries.
 
@@ -66,7 +68,7 @@ YourWorkspaceModule.dll
 > [!NOTE]
 > In Workspace integrations, you cannot set the certificate using `Engine.ClientCertificate`.
 > Each required component must have its `.cert` file named and placed correctly.
-> For information about the development certificate ApplicationId, see [Development vs Production Certificates](platform-sdk-certificates#development-vs-production-certificates).
+> See [Development vs Production Certificates](platform-sdk-certificates#development-vs-production-certificates) for the development certificate ApplicationId.
 
 ## Missing or invalid certificates
 
@@ -113,7 +115,6 @@ Most Workspace SDK component types require certificates. Only specific types are
 | `MapDesignerTool` | |
 | `MapDesignerWidget` | |
 | `PinnableContentBuilder` | |
-| `ReportExporterBuilder` | |
 
 **Types that do not require a certificate:**
 

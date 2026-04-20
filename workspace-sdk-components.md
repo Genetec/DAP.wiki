@@ -2,7 +2,17 @@
 
 Components are the extension points of the Workspace SDK. They allow modules to add functionality to Security Center client applications such as Security Desk and Config Tool. Each component type serves a specific purpose: rendering content in tiles, adding widgets to dashboards, extending maps, encoding credentials, and more.
 
-Not all component types are available in both applications. Dashboard widgets require Security Desk. Other component types such as map components, credential components, and image extractors are available in both applications.
+Not all component types are available in both applications. Dashboard widgets require Security Desk. Standard map components such as providers, view builders, layers, searchers, importers, and panels are available in both applications. Map designer components are specific to Config Tool. Credential components and image extractors are also available in both applications.
+
+Use this page when you need to choose the Workspace component type that matches a scenario, compare where component families run, or find the detailed page for a specific extension point.
+
+## How workspace components fit in a module
+
+1. A workspace module creates a component instance during `Load()`.
+2. The module calls `Initialize(Workspace)` on that component.
+3. The module registers it with `Workspace.Components`.
+4. Security Center discovers and uses the component when the corresponding UI or workflow needs it.
+5. When the module unloads, it unregisters the component.
 
 Shared components are a separate mechanism from
 `Workspace.Components`. Use `Workspace.SharedComponents` and
@@ -10,7 +20,7 @@ Shared components are a separate mechanism from
 components. For details, see
 [About shared components](workspace-sdk-shared-components).
 
-## Component base class
+## Component
 
 All components inherit from a specialized abstract class such as `ContentBuilder`, `TileWidgetBuilder`, or `DashboardWidgetBuilder`. These classes inherit from the `Component` base class, which provides the shared registration and initialization infrastructure.
 
@@ -18,7 +28,7 @@ Do not inherit from `Component` directly. Each specialized component class seals
 
 ### Component members
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `Name` | Property (abstract) | Display name for the component. |
 | `UniqueId` | Property (abstract) | Unique identifier for this component instance. Each component must return a distinct GUID. |
@@ -28,7 +38,7 @@ Do not inherit from `Component` directly. Each specialized component class seals
 | `Initialize(Workspace)` | Method | Initializes the component with the workspace. Call this before registering the component. |
 | `Initialize()` | Method (protected virtual) | Override to perform setup after `Workspace` is available. Called by `Initialize(Workspace)`. |
 
-## Registering components
+## Registering workspace components
 
 Register and unregister components through `Workspace.Components`:
 
@@ -61,11 +71,37 @@ public class SampleModule : Module
 | `this[Guid type, Guid id]` | Get a specific component by type and unique identifier. |
 | `Count` | The number of registered components. |
 
+## Component type identifiers
+
+`Genetec.Sdk.Workspace.Components.Components` is the static catalog of component type GUIDs used by the specialized Workspace component base classes. In normal extension code you rarely read these fields directly because each specialized component class seals `Type` for you, but the identifiers are useful when you inspect `Workspace.Components`, compare component families, or read API tables.
+
+Common identifiers include:
+
+| Identifier | Used by |
+|-----------|---------|
+| `Components.ContentBuilder` | `ContentBuilder` |
+| `Components.TileWidgetBuilder` | `TileWidgetBuilder` |
+| `Components.TileViewBuilder` | `TileViewBuilder` |
+| `Components.ImageExtractor` | `ImageExtractor` |
+| `Components.BadgePrinter` | `BadgePrinter` |
+| `Components.CredentialEncoder` | `CredentialEncoder` |
+| `Components.CredentialReader` | `CredentialReader` |
+| `Components.CardholderFieldsExtractor` | `CardholderFieldsExtractor` |
+| `Components.CustomActionBuilder` | `CustomActionBuilder` |
+| `Components.MapObjectProvider` | `MapObjectProvider` |
+| `Components.MapObjectViewBuilder` | `MapObjectViewBuilder` |
+| `Components.MapLayerBuilder` | `MapLayerBuilder` |
+| `Components.MapSearcher` | `MapSearcher` |
+| `Components.MapPanelBuilder` | `MapPanelBuilder` |
+| `Components.MapImporter` | `MapImporter` |
+
+The SDK also exposes identifiers for other specialized families such as logon providers, incidents, pinnable content builders, and timeline providers. The detailed guides for those families call out the exact `Type` value that each abstract base class returns.
+
 ## Component types
 
 The SDK provides the following component types. Each type has a dedicated abstract class to inherit from.
 
-### Tile and content components
+### Tile components and content builders
 
 These components extend Security Desk's tile-based monitoring interface.
 
@@ -76,19 +112,19 @@ These components extend Security Desk's tile-based monitoring interface.
 | Tile view | `TileViewBuilder` | Renders overlays and custom visualizations directly inside the tile area. Supports placement over video, below the toolbar, or as full-tile content. |
 | Tile properties | `TilePropertiesBuilder` | Adds configuration tabs to the bottom of the right-side controls panel alongside the built-in "General" tab. |
 
-> For content builder implementation details, see [About content builders](workspace-sdk-content-builders).
+> See [About content builders](workspace-sdk-content-builders) for content builder implementation details.
 >
-> For tile widget, tile view, and tile properties implementation details, see [Creating tile extensions](workspace-sdk-tiles).
+> See [About tile extensions](workspace-sdk-tiles) for tile widget, tile view, and tile properties implementation details.
 
-### Dashboard components
+### Dashboard widget components
 
 | Component | Base class | Description |
 |-----------|------------|-------------|
 | Dashboard widget | `DashboardWidgetBuilder` | Adds widgets to Security Desk dashboards. The builder creates `DashboardWidget` instances that provide visual content and configuration options. |
 
-> For dashboard widget implementation details, see [Creating dashboard widgets](workspace-sdk-dashboard-widgets).
+> See [About dashboard widgets](workspace-sdk-dashboard-widgets) for dashboard widget implementation details.
 
-### Map components
+### Map extension components
 
 These components extend Security Center's mapping capabilities. Map components are available in both Security Desk and Config Tool.
 
@@ -103,9 +139,9 @@ These components extend Security Center's mapping capabilities. Map components a
 | Map designer tool | `MapDesignerTool` | Adds tools to the map designer in Config Tool. |
 | Map designer widget | `MapDesignerWidget` | Adds widgets to the map designer in Config Tool. |
 
-> For map component implementation details, see [Extending maps](workspace-sdk-map-extensions).
+> See [About map extensions](workspace-sdk-map-extensions) for map component implementation details.
 
-### Credential components
+### Credential and cardholder components
 
 These components extend cardholder and credential management. They are available in both Security Desk and Config Tool.
 
@@ -116,26 +152,26 @@ These components extend cardholder and credential management. They are available
 | Credential reader | `CredentialReader` | Reads credential data from external hardware. `CardholderCredentialReader` provides a specialized variant for cardholder workflows. |
 | Cardholder fields extractor | `CardholderFieldsExtractor` | Imports cardholder data from external sources such as HR systems, vCard files, or custom integrations. Extracts fields like name, email, photo, credentials, and group assignments. |
 
-> For badge printer implementation details, see [About badge printers](workspace-sdk-badge-printers).
+> See [About badge printers](workspace-sdk-badge-printers) for badge printer implementation details.
 >
-> For credential encoder implementation details, see [About credential encoders](workspace-sdk-credential-encoders).
+> See [About credential encoders](workspace-sdk-credential-encoders) for credential encoder implementation details.
 >
-> For credential reader implementation details, see [About credential readers](workspace-sdk-credential-readers).
+> See [About credential readers](workspace-sdk-credential-readers) for credential reader implementation details.
 >
-> For cardholder fields extractor implementation details, see [About cardholder fields extractors](workspace-sdk-cardholder-fields-extractors).
+> See [About cardholder fields extractors](workspace-sdk-cardholder-fields-extractors) for cardholder fields extractor implementation details.
 
-### Image and media components
+### Image extractors and timeline providers
 
 | Component | Base class | Description |
 |-----------|------------|-------------|
 | Image extractor | `ImageExtractor` | Captures images from external sources for cardholder photos, custom fields, and entity thumbnails. Available in both Security Desk and Config Tool. |
 | Timeline provider | `TimelineProviderBuilder` | Provides data for timeline visualizations. The `TimelineProvider` class inherits from `DependencyObject`, not `Component`. Register providers through `TimelineProviderBuilder`. |
 
-> For image extractor implementation details, see [About image extractors](workspace-sdk-image-extractors).
+> See [About image extractors](workspace-sdk-image-extractors) for image extractor implementation details.
 >
-> For timeline provider implementation details, see [About timeline providers](workspace-sdk-timeline-providers).
+> See [About timeline providers](workspace-sdk-timeline-providers) for timeline provider implementation details.
 
-### Other components
+### Specialized component types
 
 | Component | Base class | Description |
 |-----------|------------|-------------|
@@ -144,10 +180,17 @@ These components extend cardholder and credential management. They are available
 | Custom action | `CustomActionBuilder` | Adds custom actions to the event-to-action system. The builder creates `CustomActionView` instances for configuring the action. |
 | Incident | `IncidentBuilder` | Adds custom incident types to the incident management system. The builder creates `IncidentView` instances for editing incident data. |
 
-> For pinnable content builder implementation details, see [About pinnable content builders](workspace-sdk-pinnable-content-builders).
+> See [About pinnable content builders](workspace-sdk-pinnable-content-builders) for pinnable content builder implementation details.
 >
-> For logon provider implementation details, see [About logon providers](workspace-sdk-logon-providers).
+> See [About logon providers](workspace-sdk-logon-providers) for logon provider implementation details.
 >
-> For custom action implementation details, see [About custom actions](workspace-sdk-custom-actions).
+> See [About custom actions](workspace-sdk-custom-actions) for custom action implementation details.
 >
-> For incident implementation details, see [About incidents](workspace-sdk-incidents).
+> See [About incidents](workspace-sdk-incidents) for incident implementation details.
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About workspace modules](workspace-sdk-modules)
+- [About workspace services](workspace-sdk-services)
+- [About Workspace SDK certificates](workspace-sdk-certificates)

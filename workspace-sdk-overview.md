@@ -2,7 +2,9 @@
 
 The Workspace SDK is a development framework for extending Security Center client applications with custom user interface components. It enables developers to add tasks, pages, widgets, and other UI elements to Security Desk and Config Tool that integrate seamlessly with the native experience.
 
-## Workspace SDK and Plugin SDK
+Use this overview when you are deciding which Workspace extension point fits your scenario and how the client-side model differs from the Plugin SDK.
+
+## How the Workspace SDK differs from the Plugin SDK
 
 Security Center supports two distinct extension models that serve different purposes:
 
@@ -79,11 +81,11 @@ The `ApplicationType` enumeration includes:
 
 Other values such as `Sdk`, `WebClient`, and `MobileClient` exist in the enumeration for internal use. Workspace modules only run in `SecurityDesk`, `ConfigTool`, and `None` contexts.
 
-## Workspace class
+## Workspace
 
 The `Workspace` class provides access to all SDK features:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Sdk` | IEngine | Platform SDK Engine instance |
 | `ApplicationType` | ApplicationType | Host application type |
@@ -107,4 +109,15 @@ The `Workspace` class also exposes events:
 - `ActiveMonitorChanged` - Fires when the active monitor changes
 - `IsMultipleMonitorChanged` - Fires when multi-monitor mode changes
 - `PagesLoaded` - Fires when all pages finish loading
+
+## See also
+
+- [About workspace modules](workspace-sdk-modules)
+- [About tasks](workspace-sdk-tasks)
+- [About pages](workspace-sdk-pages)
+- [About components](workspace-sdk-components)
+- [About workspace services](workspace-sdk-services)
+- [About configuration pages](workspace-sdk-config-pages)
+- [About tile extensions](workspace-sdk-tiles)
+- [About timeline providers](workspace-sdk-timeline-providers)
 

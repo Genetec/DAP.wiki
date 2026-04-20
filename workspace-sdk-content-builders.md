@@ -6,6 +6,8 @@ When an entity is dragged onto a tile, an event fires, or an alarm triggers, the
 
 The system iterates through all registered `ContentBuilder` components sorted by `Priority` (lowest value first). The first builder that returns a non-null result provides the content for the tile. Builders that return `null` pass control to the next builder in the chain.
 
+Use a content builder when you need to decide what a tile displays for an entity, event, alarm, or report row, or when you need to customize the built-in content returned by another builder.
+
 Content builders serve three purposes:
 
 - **Routing**: Claim specific entity types and control how they display in tiles
@@ -25,7 +27,7 @@ When something needs to display in a tile, the system follows this sequence:
 7. Returned sub-content is merged into the primary content group
 8. The tile rendering system displays the assembled content
 
-### Build methods
+### ContentBuilder build methods
 
 Content builders have two build methods, called at different stages:
 
@@ -129,7 +131,7 @@ public override Content BuildContent(ContentBuilderContext context)
 
 The `ContentBuilderContext` object provides the data needed to build content.
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Fields` | `FieldsCollection` | Field name/value pairs extracted from the input. Use `GetValueOrDefault<T>(fieldName)` to read values. Always populated for both build methods. |
 | `ContentTypes` | `ContentTypes` | The type of content being built. Always `Unspecified` for SDK-registered content builders. Use `Fields.Contains()` to identify the input type instead. |
@@ -151,10 +153,17 @@ When an entity is dragged onto a tile, the system creates a `FieldsCollection` w
 |------------|------|-------------|
 | `"Id"` | `Guid` | The GUID of the entity dragged onto the tile. |
 
-Read the entity GUID:
-
 ```csharp
-var entityId = context.Fields.GetValueOrDefault<Guid>("Id");
+public override ContentGroup BuildContentGroup(ContentBuilderContext context)
+{
+    Guid entityId = context.Fields.GetValueOrDefault<Guid>("Id");
+    if (entityId == Guid.Empty)
+        return null;
+
+    var contentGroup = new EntityContentGroup(entityId);
+    contentGroup.Initialize(Workspace);
+    return contentGroup;
+}
 ```
 
 #### Event
@@ -181,13 +190,13 @@ Module-specific event extenders add additional fields depending on the event typ
 
 For custom events, event extenders can add any custom fields. See the event extender use case in this document for an example.
 
-Read event fields:
+Inside your builder, read event fields from `context.Fields`:
 
 ```csharp
-var sourceEntity = context.Fields.GetValueOrDefault<Guid>("SourceEntityGuid");
-var eventType = context.Fields.GetValueOrDefault<EventType>("EventType");
-var eventTime = context.Fields.GetValueOrDefault<DateTime>("EventTimestamp");
-var cameraGuid = context.Fields.GetValueOrDefault<Guid>("CameraGuid");
+Guid sourceEntity = context.Fields.GetValueOrDefault<Guid>("SourceEntityGuid");
+EventType eventType = context.Fields.GetValueOrDefault<EventType>("EventType");
+DateTime eventTime = context.Fields.GetValueOrDefault<DateTime>("EventTimestamp");
+Guid cameraGuid = context.Fields.GetValueOrDefault<Guid>("CameraGuid");
 ```
 
 > [!NOTE]
@@ -210,13 +219,13 @@ When an alarm triggers content building, the `FieldsCollection` contains alarm-s
 | `"Latitude"` | `double` | Alarm location latitude, if available. |
 | `"Longitude"` | `double` | Alarm location longitude, if available. |
 
-Read alarm fields:
+Inside your builder, read alarm fields from `context.Fields`:
 
 ```csharp
-var alarmGuid = context.Fields.GetValueOrDefault<Guid>("AlarmGuid");
-var sourceGuid = context.Fields.GetValueOrDefault<Guid>("AlarmSourceGuid");
-var triggerTime = context.Fields.GetValueOrDefault<DateTime>("AlarmTriggerTime");
-var priority = context.Fields.GetValueOrDefault<int>("AlarmPriority");
+Guid alarmGuid = context.Fields.GetValueOrDefault<Guid>("AlarmGuid");
+Guid sourceGuid = context.Fields.GetValueOrDefault<Guid>("AlarmSourceGuid");
+DateTime triggerTime = context.Fields.GetValueOrDefault<DateTime>("AlarmTriggerTime");
+int priority = context.Fields.GetValueOrDefault<int>("AlarmPriority");
 ```
 
 > [!NOTE]
@@ -286,6 +295,8 @@ In this example, the builder intercepts an AED unit custom entity type and sets 
 ```csharp
 public class AedUnitContentBuilder : ContentBuilder
 {
+    private static readonly Guid AedUnitTypeId = new("B1A2C3D4-E5F6-7890-ABCD-EF1234567890");
+
     public override string Name => "AED Unit ContentBuilder";
 
     public override Guid UniqueId { get; } = new("B1A2C3D4-E5F6-7890-ABCD-EF1234567890");
@@ -299,7 +310,7 @@ public class AedUnitContentBuilder : ContentBuilder
             return null;
 
         var entity = Workspace.Sdk.GetEntity(entityId) as CustomEntity;
-        if (entity == null || entity.CustomEntityType != AedUnitCustomEntityType.Id)
+        if (entity == null || entity.CustomEntityType != AedUnitTypeId)
             return null;
 
         var contentGroup = new EntityContentGroup(entityId);
@@ -325,14 +336,14 @@ When a custom entity is dragged to a tile with no custom content builder registe
 
 The content builder intercepts the entity before the default handler and returns an `EntityContentGroup` with a customized title. The cameras still display as sub-content because `EntityContentGroup` is a built-in type the system already knows how to render. The builder only needs to customize what it cares about (the title) and the rest works automatically.
 
-### Required members
+### ContentBuilder required members
 
 | Member | Description |
 |--------|-------------|
 | `UniqueId` | A GUID that uniquely identifies this content builder. Generate a new GUID for each builder. |
 | `Name` | A display name for the component. |
 
-### Optional members
+### ContentBuilder optional members
 
 | Member | Default | Description |
 |--------|---------|-------------|
@@ -349,15 +360,30 @@ This use case combines three components: a custom event with a JSON payload, an 
 On the Platform SDK side, the analytics system raises a `CustomEventInstance` on a camera with a JSON payload in `ExtraHiddenPayload`.
 
 ```csharp
-var eventInstance = (CustomEventInstance)engine.ActionManager.BuildEvent(
-    EventType.CustomEvent, cameraGuid);
-eventInstance.Id = new CustomEventId(analyticsEventId);
-eventInstance.ExtraHiddenPayload = new AnalyticsPayload
+public sealed record AnalyticsPayload(DateTime DetectionTimestamp, string Label)
 {
-    DetectionTimestamp = DateTime.UtcNow.AddSeconds(-3),
-    Label = "Person detected in restricted zone"
-}.Serialize();
-engine.ActionManager.RaiseEvent(eventInstance);
+    public string Serialize() => JsonSerializer.Serialize(this);
+
+    public static bool TryDeserialize(string payload, out AnalyticsPayload result)
+    {
+        result = JsonSerializer.Deserialize<AnalyticsPayload>(payload);
+        return result != null;
+    }
+}
+
+public static class AnalyticsEventRaiser
+{
+    public static void RaiseAnalyticsEvent(Engine engine, Guid cameraGuid, int analyticsEventId)
+    {
+        var eventInstance = (CustomEventInstance)engine.ActionManager.BuildEvent(
+            EventType.CustomEvent, cameraGuid);
+        eventInstance.Id = new Genetec.Sdk.Entities.CustomEvents.CustomEventId(analyticsEventId);
+        eventInstance.ExtraHiddenPayload = new AnalyticsPayload(
+            DateTime.UtcNow.AddSeconds(-3),
+            "Person detected in restricted zone").Serialize();
+        engine.ActionManager.RaiseEvent(eventInstance);
+    }
+}
 ```
 
 ### Extending the event with custom fields
@@ -392,22 +418,29 @@ public class AnalyticsEventExtender : EventExtender
 The content builder reads the detection timestamp from the fields and returns a `VideoContent` configured for playback at that time.
 
 ```csharp
-public override Content BuildContent(ContentBuilderContext context)
+public sealed class AnalyticsPlaybackContentBuilder : ContentBuilder
 {
-    var timestamp = context.Fields.GetValueOrDefault<DateTime>("DetectionTimestamp");
-    if (timestamp == default)
-        return null;
+    public override string Name => "Analytics Playback ContentBuilder";
 
-    var cameraGuid = context.Fields.GetValueOrDefault<Guid>("CameraGuid");
-    if (cameraGuid == Guid.Empty)
-        return null;
+    public override Guid UniqueId { get; } = new("A5C2B09B-9BCB-4F01-AACB-119B1E6D6571");
 
-    var content = new VideoContent(cameraGuid);
-    content.Initialize(Workspace);
-    content.VideoMode = VideoMode.Playback;
-    content.SetPlaybackTimestamp(timestamp);
-    content.SetLooping(timestamp.AddSeconds(-5), timestamp.AddSeconds(10));
-    return content;
+    public override Content BuildContent(ContentBuilderContext context)
+    {
+        var timestamp = context.Fields.GetValueOrDefault<DateTime>("DetectionTimestamp");
+        if (timestamp == default)
+            return null;
+
+        var cameraGuid = context.Fields.GetValueOrDefault<Guid>("CameraGuid");
+        if (cameraGuid == Guid.Empty)
+            return null;
+
+        var content = new VideoContent(cameraGuid);
+        content.Initialize(Workspace);
+        content.VideoMode = VideoMode.Playback;
+        content.SetPlaybackTimestamp(timestamp);
+        content.SetLooping(timestamp.AddSeconds(-5), timestamp.AddSeconds(10));
+        return content;
+    }
 }
 ```
 
@@ -617,7 +650,7 @@ All built-in content types listed above have corresponding tile views registered
 > Call `Initialize(Workspace)` on every `Content` and `ContentGroup` instance after creating it. Content objects that are not initialized do not function correctly. For example:
 > ```csharp
 > var contentGroup = new EntityContentGroup(entityId);
-> contentGroup.Initialize(Workspace);
+> contentGroup.Initialize(workspace);
 > ```
 
 ### Content types you receive
@@ -635,7 +668,7 @@ These classes have internal constructors. Content builders do not create them di
 
 All `Content` subclasses share these base properties:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Title` | `string` | The display title for this content. |
 | `Icon` | `ImageSource` | The icon displayed for this content. |
@@ -656,7 +689,7 @@ Content builders can add `Content` items to a `ContentGroup.Contents` collection
 Use `ContentGroup.Clone()` to create a deep copy of an existing content group, including all its contents:
 
 ```csharp
-ContentGroup cloned = originalContentGroup.Clone();
+ContentGroup clonedGroup = originalContentGroup.Clone();
 ```
 
 The cloned group contains independent copies of each `Content` item. Modifying the cloned group or its contents does not affect the original.
@@ -732,27 +765,27 @@ public class SampleModule : Module
 ```
 
 > [!NOTE]
-> Content builders require a certificate file to load. For more information, see [About Workspace SDK certificates](workspace-sdk-certificates).
+> Content builders require a certificate file to load. See [About Workspace SDK certificates](workspace-sdk-certificates) for certificate requirements.
 
 ## Building tile content programmatically
 
 The `IContentBuilderService` allows code outside of a content builder to trigger the content building pipeline programmatically. Retrieve the service from the workspace:
 
 ```csharp
-var service = Workspace.Services.Get<IContentBuilderService>();
+IContentBuilderService contentBuilderService = workspace.Services.Get<IContentBuilderService>();
 ```
 
 Call `Build` with an entity GUID to produce a `ContentGroup` as if the entity had been dragged onto a tile:
 
 ```csharp
-ContentGroup contentGroup = service.Build(cameraGuid);
+ContentGroup contentGroup = contentBuilderService.Build(cameraGuid);
 ```
 
 The service iterates through all registered content builders in priority order and returns the first non-null result. If no builder handles the input, it returns `null`.
 
 For example, a custom map object view can call `Build` when the operator selects an entity on the map, then display the resulting content in a tile.
 
-### Build methods
+### IContentBuilderService build methods
 
 | Method | Description |
 |--------|-------------|
@@ -770,24 +803,20 @@ The `input` parameter accepts the following types. The service converts each typ
 | `FieldsCollection` | Passed directly to content builders without conversion. |
 | `DataRow` | Converts all columns to a `FieldsCollection`. If the row contains additional parameters (alarm fields, cardholder fields, camera fields), those are extracted and added to the collection. |
 | `DataRowView` | Same as `DataRow`. The underlying `DataRow` is extracted first. |
-| `string` (XML) | If no content builder handles the input, the service attempts to deserialize the string as content XML (the same format produced by `ContentGroup.Serialize`). |
+
+The following fragment assumes `workspace` and `cameraGuid` are already available:
 
 ```csharp
-// Entity GUID (most common)
-ContentGroup content = service.Build(cameraGuid);
+var contentBuilderService = workspace.Services.Get<IContentBuilderService>();
 
-// Entity object
-Camera camera = Workspace.Sdk.GetEntity(cameraGuid) as Camera;
-ContentGroup content = service.Build(camera);
+ContentGroup contentFromGuid = contentBuilderService.Build(cameraGuid);
 
-// Pre-built FieldsCollection
+Camera camera = workspace.Sdk.GetEntity(cameraGuid) as Camera;
+ContentGroup contentFromEntity = contentBuilderService.Build(camera);
+
 var fields = new FieldsCollection();
 fields.Add("Id", cameraGuid);
-ContentGroup content = service.Build(fields);
-
-// Serialized XML
-string xml = existingContentGroup.Serialize(Workspace);
-ContentGroup content = service.Build(xml);
+ContentGroup contentFromFields = contentBuilderService.Build(fields);
 ```
 
 ### ContentTypes filter
@@ -817,38 +846,47 @@ Use a re-entry guard to prevent infinite recursion. When the service iterates ba
 Your builder must have a priority lower than 250 so that it intercepts the entity before the default handler. If the priority is 251 or higher, the default handler claims the entity first and your builder is never called.
 
 ```csharp
-public override int Priority => 150;
-
-private bool m_building;
-
-public override ContentGroup BuildContentGroup(ContentBuilderContext context)
+public sealed class CheckpointContentBuilder : ContentBuilder
 {
-    if (m_building)
-        return null;
+    private static readonly Guid CheckpointTypeId = new("E8C8C98D-812C-4E6C-BD98-347D0A1A4D6A");
 
-    var entityId = context.Fields.GetValueOrDefault<Guid>("Id");
-    var entity = Workspace.Sdk.GetEntity(entityId) as CustomEntity;
-    if (entity == null || entity.CustomEntityType != MyCheckpointType.Id)
-        return null;
+    private bool m_building;
 
-    m_building = true;
-    try
+    public override string Name => "Checkpoint ContentBuilder";
+
+    public override Guid UniqueId { get; } = new("2D245B90-8D88-4C95-9F06-E3B7F50D1028");
+
+    public override int Priority => 150;
+
+    public override ContentGroup BuildContentGroup(ContentBuilderContext context)
     {
-        // Let the system build the default content
-        // for this entity. The guard causes this builder
-        // to return null during the nested call, so the
-        // default handler at priority 250 produces content.
-        var service = Workspace.Services.Get<IContentBuilderService>();
-        ContentGroup content = service.Build(entityId);
-        if (content != null)
+        if (m_building)
+            return null;
+
+        var entityId = context.Fields.GetValueOrDefault<Guid>("Id");
+        var entity = Workspace.Sdk.GetEntity(entityId) as CustomEntity;
+        if (entity == null || entity.CustomEntityType != CheckpointTypeId)
+            return null;
+
+        m_building = true;
+        try
         {
-            content.Title = $"{entity.Name} - Security Checkpoint";
+            // Let the system build the default content
+            // for this entity. The guard causes this builder
+            // to return null during the nested call, so the
+            // default handler at priority 250 produces content.
+            var service = Workspace.Services.Get<IContentBuilderService>();
+            ContentGroup content = service.Build(entityId);
+            if (content != null)
+            {
+                content.Title = $"{entity.Name} - Security Checkpoint";
+            }
+            return content;
         }
-        return content;
-    }
-    finally
-    {
-        m_building = false;
+        finally
+        {
+            m_building = false;
+        }
     }
 }
 ```
@@ -862,20 +900,20 @@ The build chain is synchronous and runs on the UI thread, so a simple boolean fi
 Serialize a `ContentGroup` to XML:
 
 ```csharp
-string xml = contentGroup.Serialize(Workspace);
+string xml = contentGroup.Serialize(workspace);
 ```
 
 Deserialize XML back to a `ContentGroup`:
 
 ```csharp
-ContentGroup contentGroup = ContentGroup.Deserialize(Workspace, xml);
+ContentGroup contentGroup = ContentGroup.Deserialize(workspace, xml);
 ```
 
 `Content` has the same methods:
 
 ```csharp
-string xml = content.Serialize(Workspace);
-Content content = Content.Deserialize(Workspace, xml);
+string xml = content.Serialize(workspace);
+Content restoredContent = Content.Deserialize(workspace, xml);
 ```
 
 Both methods return `null` if the serialization service is not available or if the XML is invalid.
@@ -884,14 +922,16 @@ Both methods return `null` if the serialization service is not available or if t
 
 The `ActionManager.DisplayInTile` method sends serialized content to a specific monitor and tile in Security Desk. This is a Platform SDK method available through `Workspace.Sdk.ActionManager`. Combined with `IContentBuilderService` and `ContentGroup.Serialize`, it enables a complete workflow: build content from an entity, serialize it, and push it to a tile on any monitor.
 
-```csharp
-// Build content from an entity using registered content builders
-var service = Workspace.Services.Get<IContentBuilderService>();
-ContentGroup contentGroup = service.Build(cameraGuid);
+The following fragment assumes `workspace`, `cameraGuid`, `monitorId`, and `tileId` are already available:
 
-// Serialize and display on monitor 1, tile 1
-string xml = contentGroup.Serialize(Workspace);
-Workspace.Sdk.ActionManager.DisplayInTile(MONITOR_ID, TILE_ID, xml);
+```csharp
+var contentBuilderService = workspace.Services.Get<IContentBuilderService>();
+ContentGroup contentGroup = contentBuilderService.Build(cameraGuid);
+if (contentGroup != null)
+{
+    string xml = contentGroup.Serialize(workspace);
+    workspace.Sdk.ActionManager.DisplayInTile(monitorId, tileId, xml);
+}
 ```
 
 ### Monitor and tile identifiers
@@ -899,14 +939,13 @@ Workspace.Sdk.ActionManager.DisplayInTile(MONITOR_ID, TILE_ID, xml);
 The `monitorId` parameter is the logical ID of a Monitor entity in Security Center. Retrieve it from the Workspace SDK:
 
 ```csharp
-int monitorId = Workspace.Monitors[0].LogicalId;
+int monitorId = workspace.Monitors[0].LogicalId;
 ```
 
 The `tileId` parameter is the 1-based index of the tile in the tile layout. When the overload without `tileId` is used, or when `tileId` is `-1`, the content displays in the first empty tile.
 
 ```csharp
-// Get the monitor logical ID and tile index
-var monitor = Workspace.Monitors[0];
+var monitor = workspace.Monitors[0];
 int monitorId = monitor.LogicalId;
 
 var tilePage = monitor.ActivePage as TilePage;
@@ -926,12 +965,11 @@ int tileCount = tilePage?.States.Count ?? 0;
 
 Use `GetTile` to retrieve the XML content of a specific tile, and `ClearTile` to remove content from a tile:
 
-```csharp
-// Get the content of tile 1 on monitor 1
-string tileXml = Workspace.Sdk.ActionManager.GetTile(MONITOR_ID, 1);
+This fragment assumes `workspace`, `monitorId`, and `tileId` are already available:
 
-// Clear the content of tile 1
-Workspace.Sdk.ActionManager.ClearTile(MONITOR_ID, 1);
+```csharp
+string tileXml = workspace.Sdk.ActionManager.GetTile(monitorId, tileId);
+workspace.Sdk.ActionManager.ClearTile(monitorId, tileId);
 ```
 
 | Method | Description |
@@ -943,14 +981,16 @@ Workspace.Sdk.ActionManager.ClearTile(MONITOR_ID, 1);
 
 The XML format represents a `TileContentGroup` with nested content elements. To display a live camera feed without using `IContentBuilderService`:
 
+This fragment assumes `workspace`, `cameraGuid`, `monitorId`, and `tileId` are already available:
+
 ```csharp
 string xml = $@"<TileContentGroup>
-  <Contents>
-    <VideoContent VideoMode=""Live"" Camera=""{cameraGuid}"" />
-  </Contents>
+    <Contents>
+        <VideoContent VideoMode=""Live"" Camera=""{cameraGuid}"" />
+    </Contents>
 </TileContentGroup>";
 
-Workspace.Sdk.ActionManager.DisplayInTile(MONITOR_ID, TILE_ID, xml);
+workspace.Sdk.ActionManager.DisplayInTile(monitorId, tileId, xml);
 ```
 
 > [!NOTE]
@@ -961,13 +1001,12 @@ Workspace.Sdk.ActionManager.DisplayInTile(MONITOR_ID, TILE_ID, xml);
 Each tile in a `TilePage` has a `TileState` that exposes the tile's current content. Access tile states through `TilePage.States`:
 
 ```csharp
-var tilePage = Workspace.Monitors[0].ActivePage as TilePage;
+var tilePage = workspace.Monitors[0].ActivePage as TilePage;
 if (tilePage != null)
 {
     foreach (TileState state in tilePage.States)
     {
-        ContentGroup content = state.Content;
-        if (content is EntityContentGroup entityGroup)
+        if (state.Content is EntityContentGroup entityGroup)
         {
             Guid entityId = entityGroup.EntityId;
         }
@@ -977,11 +1016,13 @@ if (tilePage != null)
 
 Set content on a tile by assigning to `TileState.Content`:
 
-```csharp
-var service = Workspace.Services.Get<IContentBuilderService>();
-ContentGroup contentGroup = service.Build(entityGuid);
+This fragment assumes `workspace` and `entityGuid` are already available:
 
-var tilePage = Workspace.Monitors[0].ActivePage as TilePage;
+```csharp
+var contentBuilderService = workspace.Services.Get<IContentBuilderService>();
+ContentGroup contentGroup = contentBuilderService.Build(entityGuid);
+
+var tilePage = workspace.Monitors[0].ActivePage as TilePage;
 if (tilePage != null && contentGroup != null)
 {
     tilePage.States[0].Content = contentGroup;
@@ -1012,13 +1053,11 @@ if (tilePage != null && contentGroup != null)
 Use `TilePattern.Create` to define tile layouts programmatically:
 
 ```csharp
-// Simple 2x2 grid
-TilePattern pattern = TilePattern.Create(2, 2);
+TilePattern uniform = TilePattern.Create(2, 2);
 
-// Custom layout: 3x3 grid where the second tile spans 2x2
 var rowSpans = new List<uint> { 1, 2, 1, 1, 1, 1 };
 var columnSpans = new List<uint> { 1, 2, 1, 1, 1, 1 };
-TilePattern pattern = TilePattern.Create(3, rowSpans, 3, columnSpans);
+TilePattern custom = TilePattern.Create(3, rowSpans, 3, columnSpans);
 ```
 
 | Method | Description |
@@ -1030,7 +1069,7 @@ TilePattern pattern = TilePattern.Create(3, rowSpans, 3, columnSpans);
 Assign a tile pattern to a `TilePage` to change the tile layout:
 
 ```csharp
-var tilePage = Workspace.Monitors[0].ActivePage as TilePage;
+var tilePage = workspace.Monitors[0].ActivePage as TilePage;
 if (tilePage != null)
 {
     tilePage.Pattern = TilePattern.Create(2, 3);
@@ -1054,7 +1093,7 @@ if (tilePage != null)
 
 `TilePluginContext` provides the current state of the tile to tile view builders and tile views:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Page` | `TilePage` | The active tile page. |
 | `TileState` | `TileState` | The tile state containing the content. Access `TileState.Content` to get the `ContentGroup`. |
@@ -1068,6 +1107,8 @@ To provide custom rendering, implement `TileViewBuilder` with two methods: `IsSu
 ```csharp
 public sealed class ButtonTileViewBuilder : TileViewBuilder
 {
+    private static readonly Guid ButtonEntityTypeId = new("E0B61287-FEF3-40A1-937B-7C6CA9F06879");
+
     public override string Name => "Button TileView";
 
     public override Guid UniqueId { get; } = new("E0B61287-FEF3-40A1-937B-7C6CA9F06879");
@@ -1078,13 +1119,20 @@ public sealed class ButtonTileViewBuilder : TileViewBuilder
             return false;
 
         var entity = Workspace.Sdk.GetEntity(entityGroup.EntityId) as CustomEntity;
-        return entity?.CustomEntityType == MyCustomEntityType.Id;
+        return entity?.CustomEntityType == ButtonEntityTypeId;
     }
 
     public override TileView CreateView()
     {
-        return new ButtonTileView(Workspace);
+        return new ButtonTileView();
     }
+}
+
+public sealed class ButtonTileView : TileView
+{
+    private readonly Button m_button = new Button { Content = "Open" };
+
+    public override UIElement View => m_button;
 }
 ```
 
@@ -1122,8 +1170,15 @@ Creating a custom `Content` subclass requires a matching `TileViewBuilder` to be
 | `Name` | Property (abstract) | Gets the display name for this component. |
 | `Priority` | Property (virtual) | Gets the builder ordering priority. Default is `int.MaxValue`. |
 | `Type` | Property | Gets the component type GUID (always `Components.ContentBuilder`). |
-| `IsAvailable` | Property | Gets or sets whether the builder is available. Defaults to `false`. Set to `true` after initialization to make the builder active. |
+| `IsAvailable` | Property | Gets or sets whether the builder is available. The component lifecycle synchronizes this with the host. |
 | `Workspace` | Property | Gets the workspace after initialization. |
 | `BuildContentGroup(ContentBuilderContext)` | Method (virtual) | Build primary content for a tile. Returns `ContentGroup` or `null`. |
 | `BuildContent(ContentBuilderContext)` | Method (virtual) | Build sub-content for another builder's tile. Returns `Content` or `null`. |
 | `Initialize()` | Method (virtual) | Override to perform setup. Called when `Initialize(Workspace)` is invoked. |
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About components](workspace-sdk-components)
+- [About tile extensions](workspace-sdk-tiles)
+- [About workspace services](workspace-sdk-services)

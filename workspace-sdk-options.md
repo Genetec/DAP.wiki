@@ -1,8 +1,19 @@
-# Creating options extensions
+# About options extensions
 
 Options extensions add custom settings pages to Security Desk and Config Tool preferences. They allow users to configure your module's behavior through the standard options interface.
 
-## OptionsExtension base class
+Use an options extension when your module needs persistent user-facing settings that belong in the application's preferences dialog instead of in a task, page, or configuration pane.
+
+## How options extensions work
+
+1. Your module creates an `OptionsExtension`, calls `Initialize(Workspace)`, and registers it with `Workspace.Options`.
+2. Security Desk or Config Tool displays the extension in the options dialog using its `Title`, `PageTitle`, and `Icon` properties.
+3. The framework calls `Load()` when it needs the current settings values.
+4. The operator edits the option page UI.
+5. The framework calls `Save()` when the operator applies the changes.
+6. If implemented, `RestoreToDefault()` resets the values to the extension's defaults.
+
+## OptionsExtension
 
 Create an options extension by inheriting from `Genetec.Sdk.Workspace.Options.OptionsExtension`:
 
@@ -18,7 +29,7 @@ public class MyOptions : OptionsExtension
 }
 ```
 
-### OptionsExtension API
+### OptionsExtension members
 
 | Member | Type | Description |
 |--------|------|-------------|
@@ -142,7 +153,7 @@ Add pages to a specific extension:
 AddOptionPage(page, "ParentExtensionName");
 ```
 
-### OptionPage API
+### OptionPage members
 
 | Member | Type | Description |
 |--------|------|-------------|
@@ -199,3 +210,10 @@ Bind the options page UI to extension properties. The indexer supports two-way b
 Set the page's DataContext to the options extension instance.
 
 > For a complete example, see the [OptionsExtensionSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/OptionsExtensionSample) on GitHub.
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About workspace modules](workspace-sdk-modules)
+- [About configuration pages](workspace-sdk-config-pages)
+- [About workspace services](workspace-sdk-services)

@@ -16,7 +16,7 @@ Common use cases include:
 4. The extender reads the `Event` parameter, computes values, and writes them into the `FieldsCollection`
 5. The system displays the field values in the corresponding columns
 
-## EventExtender base class
+## EventExtender
 
 Create an event extender by inheriting from `Genetec.Sdk.Workspace.Extenders.EventExtender`:
 
@@ -48,7 +48,7 @@ public class MyEventExtender : EventExtender
 | `Initialize()` | void (virtual) | Override to perform setup after `Workspace` is available |
 | `Extend(Event, FieldsCollection)` | bool (abstract) | Populate field values for an event. Return `true` if fields were modified, `false` otherwise. |
 
-## Field class
+## Field
 
 Each `Field` defines a column in the Monitoring task event list. Create fields with a name and value type.
 
@@ -109,7 +109,7 @@ public class CustomEventPayload
 }
 ```
 
-### Implementing the extender
+### EventExtender implementation
 
 The extender declares one field per payload property and populates them when a matching custom event arrives:
 
@@ -162,6 +162,7 @@ public override bool Extend(Event @event, FieldsCollection fields)
         fields["EntityName"] = entity.Name;
         return true;
     }
+
     return false;
 }
 ```
@@ -170,7 +171,7 @@ public override bool Extend(Event @event, FieldsCollection fields)
 
 The `Event` parameter in `Extend` is the same event type from the Platform SDK, providing access to:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Type` | EventType | Event type enumeration |
 | `SourceEntity` | Guid | Source entity GUID |
@@ -183,7 +184,7 @@ Cast to specific event subclasses to access additional data. For example, `Custo
 ## Registering event extenders
 
 > [!NOTE]
-> Event extenders require a certificate file to load. For more information, see [About Workspace SDK certificates](workspace-sdk-certificates).
+> Event extenders require a certificate file to load. See [About Workspace SDK certificates](workspace-sdk-certificates) for certificate requirements.
 
 Register extenders using `IEventService` in Security Desk:
 
@@ -220,3 +221,10 @@ public class SampleModule : Module
 | `UnregisterEventExtender(EventExtender)` | Unregister an event extender |
 
 > For a complete example, see the [EventExtenderSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/EventExtenderSample) on GitHub.
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About workspace services](workspace-sdk-services)
+- [About workspace commands](workspace-sdk-commands)
+- [About workspace modules](workspace-sdk-modules)

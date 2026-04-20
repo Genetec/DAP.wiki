@@ -2,7 +2,48 @@
 
 Security Desk supports multi-monitor configurations where each physical display hosts its own set of pages and content. The Workspace SDK provides APIs for working with monitors, managing pages across displays, and sharing components between monitors.
 
-## Monitor class
+Use the monitor APIs when your extension needs to open pages on a specific display, react to monitor focus changes, or coordinate content across multiple Security Desk windows.
+
+## How monitors work
+
+When developing for multi-monitor configurations:
+
+**Page placement**: Pages belong to specific monitors. Use `Workspace.ActiveMonitor` for the current context or explicitly target a monitor by ID.
+
+**Component sharing**: Use shared components for UI elements that should appear across monitors.
+
+**Event handling**: Monitor-specific events fire only for that monitor. Subscribe to workspace-level events for global notifications.
+
+**Window references**: Access `Monitor.Window` for WPF window operations, but avoid assumptions about window state in multi-monitor scenarios.
+
+### Checking multi-monitor mode
+
+```csharp
+if (Workspace.IsMultipleMonitor)
+{
+    // Handle multi-monitor scenario
+    foreach (var monitor in Workspace.Monitors)
+    {
+        InitializeMonitor(monitor);
+    }
+}
+else
+{
+    // Single monitor
+    InitializeMonitor(Workspace.DefaultMonitor);
+}
+```
+
+### Multi-monitor mode changes
+
+```csharp
+Workspace.IsMultipleMonitorChanged += (sender, args) =>
+{
+    // Respond to mode change
+};
+```
+
+## Monitor
 
 The `Monitor` class represents a display screen in Security Desk:
 
@@ -82,49 +123,69 @@ monitor.Pages.Add(page);
 monitor.ActivePage = page;
 ```
 
+## Monitor notifications
+
+`Monitor.Notifications` exposes monitor-scoped notifications. This surface is separate from `IBackgroundProcessNotificationService`, which manages background task progress for the workspace. Use monitor notifications when you want a custom notification UI tied to a specific monitor.
+
+### Notification
+
+`Genetec.Sdk.Workspace.Monitors.Notifications.Notification` is the abstract base class for monitor notifications.
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `Name` | `string` | Notification name shown by the monitor notification system. |
+| `View` | `UIElement` | WPF visual shown for the notification. |
+| `Priority` | `int` | Priority value used by the notification tray. |
+| `IsVisible` | `bool` | Whether the notification is currently visible. |
+| `Workspace` | `Workspace` | Workspace reference available after initialization. |
+| `Initialize(Workspace)` | Method | Initialize the notification before adding it to a monitor. |
+| `Dispose()` | Method | Release any resources held by the notification. |
+
+The following fragment assumes `notification` is a concrete `Notification` instance that your extension created:
+
+```csharp
+notification.Initialize(Workspace);
+
+var notifications = Workspace.ActiveMonitor.Notifications;
+notifications.Add(notification);
+
+// Later, when the notification is no longer needed:
+notifications.Remove(notification);
+notification.Dispose();
+```
+
+### NotificationCollection
+
+`Monitor.Notifications` returns a `NotificationCollection`.
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `this[int]` | `Notification` | Get a notification by index. |
+| `Count` | `int` | Number of monitor notifications. |
+| `Add(Notification)` | Method | Add a notification to the monitor. |
+| `Remove(Notification)` | Method | Remove a notification from the monitor. |
+| `Contains(Notification)` | Method | Check whether the collection already contains a notification. |
+| `GetEnumerator()` | Method | Enumerate the notifications on the monitor. |
+
+### NotificationTrayBehavior
+
+The notification namespace also exposes the `NotificationTrayBehavior` enum as part of the public API surface:
+
+| Value | Description |
+|-------|-------------|
+| `Hide` | Hide the notification tray. |
+| `Show` | Show the notification tray. |
+| `ShowNotificationsOnly` | Show the tray only when notifications are present. |
+
 ## Shared components
 
 Shared components can appear on multiple monitors or persist across the workspace. Access them through `Monitor.SharedComponents` or `Workspace.SharedComponents`.
 
-For complete shared component API details, type identifiers,
-and connection lifecycle examples, see
-[About shared components](workspace-sdk-shared-components).
+See [About shared components](workspace-sdk-shared-components) for shared component APIs, type identifiers, and connection lifecycle examples.
 
-## Multi-monitor considerations
+## See also
 
-When developing for multi-monitor configurations:
-
-**Page placement**: Pages belong to specific monitors. Use `Workspace.ActiveMonitor` for the current context or explicitly target a monitor by ID.
-
-**Component sharing**: Use shared components for UI elements that should appear across monitors.
-
-**Event handling**: Monitor-specific events fire only for that monitor. Subscribe to workspace-level events for global notifications.
-
-**Window references**: Access `Monitor.Window` for WPF window operations, but avoid assumptions about window state in multi-monitor scenarios.
-
-### Checking multi-monitor mode
-
-```csharp
-if (Workspace.IsMultipleMonitor)
-{
-    // Handle multi-monitor scenario
-    foreach (var monitor in Workspace.Monitors)
-    {
-        InitializeMonitor(monitor);
-    }
-}
-else
-{
-    // Single monitor
-    InitializeMonitor(Workspace.DefaultMonitor);
-}
-```
-
-### Multi-monitor mode changes
-
-```csharp
-Workspace.IsMultipleMonitorChanged += (sender, args) =>
-{
-    // Respond to mode change
-};
-```
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About pages](workspace-sdk-pages)
+- [About shared components](workspace-sdk-shared-components)
+- [About workspace services](workspace-sdk-services)

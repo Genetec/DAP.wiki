@@ -72,7 +72,7 @@ public class MyCredentialReader : CredentialReader
 
 ### CredentialReader members
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `IsValid` | Property (abstract) | Whether the reader is in a valid state and ready to read credentials. |
 | `OperationMode` | Property (abstract) | The current operation mode of the reader. |
@@ -133,9 +133,9 @@ public class MyCardholderReader : CardholderCredentialReader
 }
 ```
 
-### Additional members
+### CardholderCredentialReader members
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `CardholderId` | Property (Guid?) | The contextual cardholder identifier. `null` when the reader is not loaded in a cardholder context. |
 | `CarholderIdChanged` | Event | Raised when the contextual cardholder identifier changes. Note: the event name in the SDK is spelled `CarholderIdChanged` (missing 'd'). |
@@ -168,3 +168,10 @@ public class SampleModule : Module
     }
 }
 ```
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About components](workspace-sdk-components)
+- [About credential encoders](workspace-sdk-credential-encoders)
+- [About Workspace SDK certificates](workspace-sdk-certificates)

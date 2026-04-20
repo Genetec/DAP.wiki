@@ -1,8 +1,10 @@
 # About custom report pages
 
-A custom report page displays tabular data inside the standard Security Desk reporting interface. The reporting interface provides built-in support for filtering, sorting, charting, and tile display.
+A custom report page displays tabular data inside the standard Security Desk reporting interface. The reporting interface provides built-in support for filtering, sorting, charting, tile display, and export.
 
 The client-side `ReportPage` defines the columns and filters. When the operator clicks **Generate**, the framework sends a `CustomQuery` to the server-side plugin. The plugin builds a `DataTable` and returns the rows.
+
+Use a custom report page when operators need the built-in reporting experience with custom server-backed data, filters, charts, or export instead of a generic page or task.
 
 > [!IMPORTANT]
 > Custom report pages require a server-side plugin to handle queries and return data. Without a matching plugin, the report produces no results.
@@ -269,7 +271,7 @@ Register the report page by applying the `[Page]` attribute to the report page c
 
 The `[Page]` attribute serves two purposes: it associates the descriptor with the page class, and it makes the report page discoverable by the framework. The framework scans plugin assemblies for classes with `[Page]` attributes to find custom report page types. This scanning is independent of the module's `Load()` method.
 
-`CreatePageTask<T>` adds the report task to the Security Desk home page so operators can open it interactively. See [About pages](workspace-sdk-pages) for details on page descriptors and task categories.
+`CreatePageTask<T>` adds the report task to the Security Desk home page so operators can open it interactively. For details on page descriptors and task categories, see [About pages](workspace-sdk-pages).
 
 ```csharp
 [Page(typeof(MyReportDescriptor))]
@@ -323,3 +325,10 @@ public class SampleModule : Module
 ### Report automation
 
 The Report Manager role loads custom modules when executing scheduled report tasks. In this context, `Workspace.ApplicationType` is `ApplicationType.None`. The `ApplicationType` check in the example above prevents the module from registering a `CreatePageTask` (which requires a home page), but the framework still discovers the report page type through the `[Page]` attribute on the class.
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About pages](workspace-sdk-pages)
+- [About tasks](workspace-sdk-tasks)
+- [About workspace services](workspace-sdk-services)

@@ -35,7 +35,7 @@ Custom actions are designed for operations that require server-side plugin logic
 
 When the action triggers, the system sends the action to the recipients specified in the view's `Recipients` collection. The server-side plugin receives the action through the `Engine.ActionReceived` event. The `ActionReceivedEventArgs` provides:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `ActionType` | ActionType | The type of action received. Filter for `ActionType.CustomAction`. |
 | `Action` | Action | The action object. Cast to `CustomAction` to access custom action properties. |
@@ -43,14 +43,14 @@ When the action triggers, the system sends the action to the recipients specifie
 
 The `CustomAction` object exposes:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `CustomActionType` | Guid | The custom action type identifier. Match this against your descriptor's GUID. |
 | `Payload` | string | The string returned by `Serialize()` in the view. |
 | `Recipient` | Guid | The entity GUID from the view's `Recipients` collection. |
 | `SourceEvent` | Event | The event that triggered the action. Contains the event type, source entity, and timestamp. |
 
-Custom actions can also be triggered programmatically through `Engine.ActionManager.SendCustomAction()`. For more information, see [Triggering custom actions programmatically](#triggering-custom-actions-programmatically).
+Custom actions can also be triggered programmatically through `Engine.ActionManager.SendCustomAction()`. See [Triggering custom actions programmatically](#triggering-custom-actions-programmatically) for the call pattern and parameters.
 
 ### Recipients
 
@@ -78,7 +78,7 @@ public class MyActionBuilder : CustomActionBuilder
 
 ### CustomActionBuilder members
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `CustomActionType` | Property (abstract) | Unique identifier for this custom action type. Also used as the component's `UniqueId`. |
 | `Priority` | Property (virtual) | Display order when multiple custom actions are available. Lower values appear first. Defaults to `int.MaxValue`. |
@@ -89,7 +89,7 @@ public class MyActionBuilder : CustomActionBuilder
 
 The context passed to `IsSupported` provides:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `ActionType` | Guid | The custom action's type identifier. |
 | `Usage` | ActionUsage | Where the action is being configured. |
@@ -176,7 +176,7 @@ public partial class MyActionView : CustomActionView
 
 ### CustomActionView members
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `ActionName` | Property | Display name for the action in the user interface. |
 | `ActionDescription` | Property | Description text for the action in the user interface. |
@@ -300,3 +300,10 @@ public class SampleModule : Module
     }
 }
 ```
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About components](workspace-sdk-components)
+- [About contextual actions](workspace-sdk-contextual-actions)
+- [About workspace modules](workspace-sdk-modules)

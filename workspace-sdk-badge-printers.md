@@ -40,7 +40,7 @@ public class MyBadgePrinter : BadgePrinter
 
 ### BadgePrinter members
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `Priority` | Property (virtual) | Display order when multiple badge printers are available. Lower values appear first. Defaults to `int.MaxValue`. |
 | `SupportsEncoding` | Property (virtual) | Whether the printer supports encoding credentials onto badges. Defaults to `false`. |
@@ -55,7 +55,7 @@ public class MyBadgePrinter : BadgePrinter
 
 Provides the information needed to print a badge.
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Document` | FixedDocument | The badge document to send to the printer. |
 | `CardholderGuid` | Guid | The cardholder's identifier. Returns `Guid.Empty` if the cardholder is not found. |
@@ -64,7 +64,7 @@ Provides the information needed to print a badge.
 
 Extends `BadgePrinterPrintData` with credential format information for encoding operations.
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Credential` | CredentialFormat | The credential's format data to encode onto the badge. |
 
@@ -72,7 +72,7 @@ Extends `BadgePrinterPrintData` with credential format information for encoding 
 
 Represents the result of a print and enroll operation.
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Succeeded` | bool | Whether the enrollment succeeded. |
 | `Credential` | CredentialFormat | The credential's format data from the enrollment. |
@@ -105,3 +105,10 @@ public class SampleModule : Module
     }
 }
 ```
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About components](workspace-sdk-components)
+- [About workspace modules](workspace-sdk-modules)
+- [About Workspace SDK certificates](workspace-sdk-certificates)

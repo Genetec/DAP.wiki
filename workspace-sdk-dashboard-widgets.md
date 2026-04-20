@@ -1,11 +1,22 @@
-# Creating dashboard widgets
+# About dashboard widgets
 
 Dashboard widgets appear in Security Desk's dashboard pages. Operators add widgets from a picker panel that displays each widget's name, description, and thumbnail. Once placed on a dashboard, widgets provide live visual content that can refresh automatically and expose configuration options.
+
+Use a dashboard widget when operators need always-visible status, summary data, or lightweight controls on a dashboard page rather than a full page or tile extension.
 
 Creating a dashboard widget requires two classes:
 
 - `DashboardWidgetBuilder` - registered as a component, acts as a factory that creates widget instances
 - `DashboardWidget` - provides the visual content and configuration for a placed widget
+
+## How dashboard widgets work
+
+1. Your module registers a `DashboardWidgetBuilder` component.
+2. Security Desk lists the builder in the dashboard widget picker using the builder's metadata.
+3. When an operator adds the widget, the framework calls `CreateWidget(...)` to create a `DashboardWidget` instance.
+4. The widget creates its visual content through `CreateView()`.
+5. The dashboard refreshes or resizes the widget according to its capabilities and settings.
+6. When the module unloads, it unregisters the builder.
 
 ## DashboardWidgetBuilder
 
@@ -36,7 +47,7 @@ public class MyWidgetBuilder : DashboardWidgetBuilder
 
 ### DashboardWidgetBuilder members
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `Description` | Property (abstract) | Widget description displayed in the widget picker. |
 | `Thumbnail` | Property (abstract) | Preview image displayed in the widget picker. |
@@ -45,11 +56,27 @@ public class MyWidgetBuilder : DashboardWidgetBuilder
 | `IsSupported(DashboardWidgetBuilderContext)` | Method (abstract) | Return `true` when the widget can be created in the given context. |
 | `CreateWidget(DashboardWidgetBuilderContext)` | Method (abstract) | Create and return a new `DashboardWidget` instance. |
 
+### DashboardWidgetCategories
+
+The `DashboardWidgetCategories` class provides built-in category identifiers for the widget picker. Return one of these values from `DashboardWidgetBuilder.Category` to place your widget under a built-in group.
+
+| Constant | Description |
+|----------|-------------|
+| `DashboardWidgetCategories.GeneralId` | General-purpose widgets. |
+| `DashboardWidgetCategories.AccessControlId` | Access-control widgets. |
+| `DashboardWidgetCategories.VideoId` | Video-related widgets. |
+| `DashboardWidgetCategories.ReportingId` | Reporting widgets. |
+| `DashboardWidgetCategories.HealthId` | Health and status widgets. |
+
+```csharp
+public override Guid Category => DashboardWidgetCategories.VideoId;
+```
+
 ### DashboardWidgetBuilderContext
 
 The context passed to `IsSupported` and `CreateWidget` provides:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Type` | `Guid` | The widget's unique type identifier. |
 
@@ -79,9 +106,9 @@ public class MyWidget : DashboardWidget
 > [!IMPORTANT]
 > The `WidgetTypeId` must match the `UniqueId` of the corresponding `DashboardWidgetBuilder`. The system uses this identifier to associate placed widgets with their builder.
 
-### Required members
+### DashboardWidget required members
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `WidgetTypeId` | Property (abstract) | Unique identifier for this widget type. Must match the builder's `UniqueId`. |
 | `WidgetName` | Property (abstract) | Title displayed in the widget's configuration panel. |
@@ -89,7 +116,7 @@ public class MyWidget : DashboardWidget
 
 ### Size and resize
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `WidgetSize` | Property (virtual) | Default dimensions in grid cells. Defaults to 2x2. |
 | `MinWidgetSize` | Property (virtual) | Minimum dimensions in grid cells. Defaults to 2x2. |
@@ -99,7 +126,7 @@ public class MyWidget : DashboardWidget
 
 ### Display defaults
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `DefaultShowTitle` | Property (virtual) | Whether to display the title above the widget. Defaults to `false`. |
 | `DefaultTitle` | Property (virtual) | Title text displayed above the widget when `DefaultShowTitle` is `true`. Defaults to empty string. |
@@ -107,7 +134,7 @@ public class MyWidget : DashboardWidget
 
 ### Refresh
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `IsRefreshable` | Property (virtual) | Whether the widget supports refreshing. Defaults to `true`. |
 | `DefaultRefreshAutomatically` | Property (virtual) | Whether the widget refreshes on a timer by default. Defaults to `false`. |
@@ -124,7 +151,7 @@ public override UIElement CreateOptionsView()
 }
 ```
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `CreateOptionsView()` | Method (virtual) | Create a configuration panel for the widget. Returns `null` by default (no options panel). The options panel maximum width is 350 pixels. |
 | `OnModified()` | Method (protected) | Call this when the widget's configuration changes to notify the dashboard to save. |
@@ -148,14 +175,14 @@ public override void Deserialize(string value)
 }
 ```
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `Serialize()` | Method (virtual) | Return a string representing the widget's configuration. Returns `null` by default. |
 | `Deserialize(string)` | Method (virtual) | Restore the widget's configuration from a previously serialized string. |
 
 ### Lifecycle
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `Dispose()` | Method (virtual) | Called when the widget is removed from the dashboard. Override to release resources. The base implementation disposes the view and options view if they implement `IDisposable`. |
 
@@ -190,3 +217,10 @@ public class SampleModule : Module
     }
 }
 ```
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About components](workspace-sdk-components)
+- [About workspace modules](workspace-sdk-modules)
+- [About Workspace SDK certificates](workspace-sdk-certificates)

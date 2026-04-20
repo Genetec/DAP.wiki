@@ -9,7 +9,7 @@ The two most common use cases are:
 - **Plugin configuration**: Adding settings pages for plugin roles, storing data in `SpecificConfiguration` and `RestrictedConfiguration`
 - **Custom entity configuration**: Adding property pages for custom entity types, storing data in the entity's `Xml` property
 
-## Workflow
+## How configuration pages work
 
 The configuration page lifecycle follows these steps:
 
@@ -225,7 +225,7 @@ internal class PluginConfigPage : ConfigPage
 
 The `TransactionManager.ExecuteTransaction()` method wraps entity modifications in a transaction that automatically commits on success or rolls back on failure. Use it when modifying multiple entity properties to ensure atomic updates.
 
-### Configuration serialization
+### Serializing plugin role configuration
 
 Create a configuration class to serialize non-sensitive settings to JSON.
 
@@ -372,7 +372,7 @@ internal class CustomEntityConfigPage : ConfigPage
 }
 ```
 
-### Configuration serialization
+### Serializing custom entity configuration
 
 The `Xml` property is a string that accepts any serialization format. Create a data class to serialize configuration to JSON.
 
@@ -536,7 +536,7 @@ public override void Load()
 | `Deactivate()` | Method (virtual) | Called when the configuration page becomes hidden |
 | `OnPropertyChanged()` | Method | Raises property change notification for data binding |
 
-## Lifecycle methods
+## Configuration page lifecycle methods
 
 ### Refresh
 
@@ -596,3 +596,11 @@ protected override void Save()
     }.Serialize();
 }
 ```
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About workspace modules](workspace-sdk-modules)
+- [About pages](workspace-sdk-pages)
+- [About workspace services](workspace-sdk-services)
+- [About Workspace SDK certificates](workspace-sdk-certificates)

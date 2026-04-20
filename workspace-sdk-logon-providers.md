@@ -45,7 +45,7 @@ public class MyLogonProvider : LogonProvider
 
 ### LogonProvider members
 
-| Member | Kind | Description |
+| Member | Type | Description |
 |--------|------|-------------|
 | `ConfigurationName` | Property (virtual) | The logon provider configuration name. Defaults to `null`. |
 | `IsIdleMode` | Property | Whether the application is in idle mode due to operator inactivity. |
@@ -81,7 +81,7 @@ var info = new LogonInfo("server-address");
 
 ### LogonInfo properties
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Server` | string | The server address for the connection. |
 | `Username` | string | The username for authentication. |
@@ -140,3 +140,10 @@ public class SampleModule : Module
 
 > [!IMPORTANT]
 > `LogonProvider` implements `IDisposable`. Call `Dispose` when unregistering the provider to release resources.
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About components](workspace-sdk-components)
+- [About Workspace SDK certificates](workspace-sdk-certificates)
+- [About workspace modules](workspace-sdk-modules)

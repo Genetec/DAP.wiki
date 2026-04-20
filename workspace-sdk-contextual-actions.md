@@ -2,7 +2,18 @@
 
 Contextual actions appear in right-click context menus throughout Security Desk and Config Tool. They provide context-sensitive operations for entities, tiles, maps, and other UI elements.
 
-## ContextualAction base class
+Use a contextual action when the operation depends on what the operator right-clicked, such as an entity, a tile, or a map object, rather than on a standalone task or page.
+
+## How contextual actions work
+
+1. Your module creates a `ContextualAction` or `ContextualActionGroup` and initializes it with the workspace.
+2. The module retrieves `IContextualActionsService` from `Workspace.Services`.
+3. It registers the action or action group with that service.
+4. When the user opens a supported context menu, the framework evaluates whether the action applies to the current context.
+5. If the action is supported, Security Center shows it in the context menu and invokes it when the user selects it.
+6. When the module unloads, it unregisters the action or group.
+
+## ContextualAction
 
 Create a contextual action by inheriting from `Genetec.Sdk.Workspace.ContextualAction.ContextualAction`:
 
@@ -21,7 +32,7 @@ public class MyAction : ContextualAction
 }
 ```
 
-### ContextualAction API
+### ContextualAction members
 
 | Member | Type | Description |
 |--------|------|-------------|
@@ -47,7 +58,7 @@ The `ContextualActionContext` parameter indicates where the action was invoked. 
 
 Actions in Config Tool configuration panels.
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Page` | Page | The currently active configuration page |
 | `SelectedEntities` | IList\<Guid\> | GUIDs of selected entities |
@@ -68,7 +79,7 @@ Actions in entity browser dialogs and lists.
 
 Actions on map surfaces.
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `MapId` | Guid | The map GUID |
 | `Location` | GeoCoordinate | Click location on map |
@@ -81,7 +92,7 @@ Actions on map surfaces.
 
 Actions on tiles in Security Desk.
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `State` | TileState | The tile's current state |
 
@@ -91,7 +102,7 @@ Access tile content through `State.Content` which returns a `ContentGroup` conta
 
 Actions in system status displays.
 
-## Registering actions
+## Registering contextual actions
 
 Register contextual actions using `IContextualActionsService`:
 
@@ -166,12 +177,10 @@ Use `CanExecute` to control when the action appears. Return `false` to hide the 
 public override bool CanExecute(ContextualActionContext context)
 {
     return context is ConfigurationContextualActionContext configContext
-        && configContext.SelectedEntities.Select(Workspace.Sdk.GetEntity).All(ValidateEntity);
-}
-
-private bool ValidateEntity(Entity entity)
-{
-    return entity is CustomEntity customEntity && customEntity.CustomEntityType == MyCustomEntityTypeId;
+        && configContext.SelectedEntities
+            .Select(Workspace.Sdk.GetEntity)
+            .All(entity => entity is CustomEntity customEntity
+                && customEntity.CustomEntityType == MyCustomEntityTypeId);
 }
 ```
 
@@ -185,7 +194,10 @@ public override bool Execute(ContextualActionContext context)
     if (context is not ConfigurationContextualActionContext configContext)
         return false;
 
-    IEnumerable<Entity> entities = configContext.SelectedEntities.Select(Workspace.Sdk.GetEntity).Where(ValidateEntity);
+    IEnumerable<Entity> entities = configContext.SelectedEntities
+        .Select(Workspace.Sdk.GetEntity)
+        .Where(entity => entity is CustomEntity customEntity
+            && customEntity.CustomEntityType == MyCustomEntityTypeId);
 
     foreach (Entity entity in entities)
     {
@@ -197,3 +209,11 @@ public override bool Execute(ContextualActionContext context)
 ```
 
 > For a complete example, see the [ContextualActionSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/ContextualActionSample) on GitHub.
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About workspace modules](workspace-sdk-modules)
+- [About workspace services](workspace-sdk-services)
+- [About workspace commands](workspace-sdk-commands)
+- [About custom actions](workspace-sdk-custom-actions)

@@ -1,45 +1,10 @@
-# Creating workspace modules
+# About workspace modules
 
 A workspace module is the entry point for extending Security Desk or Config Tool. Modules are discovered and loaded by the host application, and they register extensions such as tasks, pages, components, and services.
 
-## Module base class
+Use a workspace module when you need a client-side entry point that registers UI extensions, shared services, or component builders as the host application starts.
 
-Create a workspace module by inheriting from `Genetec.Sdk.Workspace.Modules.Module` and overriding the `Load` and `Unload` methods:
-
-```csharp
-public class SampleModule : Module
-{
-    public override void Load()
-    {
-        // Register extensions here
-    }
-
-    public override void Unload()
-    {
-        // Clean up resources here
-    }
-}
-```
-
-### Class requirements
-
-Your module class must meet these requirements:
-
-- **Public class**: The module class must be declared `public`.
-- **Parameterless constructor**: Security Center uses reflection to instantiate modules and requires a constructor that takes no parameters. If you do not define any constructor, the implicit default constructor satisfies this requirement.
-- **Multiple modules per assembly**: A single assembly can contain multiple module classes. Security Center discovers and loads all public classes that inherit from `Module`.
-
-### Module API
-
-| Member | Type | Description |
-|--------|------|-------------|
-| `Workspace` | Workspace | The workspace instance (available after Initialize) |
-| `UniqueId` | Guid (virtual) | Module's unique identifier (defaults to Type.GUID) |
-| `Load()` | abstract void | Called when module loads; register extensions here |
-| `Unload()` | abstract void | Called when module unloads; clean up here |
-| `Initialize(Workspace)` | void | Called by the framework to set the `Workspace` property. Do not call or override this method. |
-
-## Module lifecycle
+## How modules work
 
 Modules progress through four stages:
 
@@ -77,6 +42,43 @@ private void OnLoggedOn(object sender, LoggedOnEventArgs e)
 }
 ```
 
+## Module
+
+Create a workspace module by inheriting from `Genetec.Sdk.Workspace.Modules.Module` and overriding the `Load` and `Unload` methods:
+
+```csharp
+public class SampleModule : Module
+{
+    public override void Load()
+    {
+        // Register extensions here
+    }
+
+    public override void Unload()
+    {
+        // Clean up resources here
+    }
+}
+```
+
+### Class requirements
+
+Your module class must meet these requirements:
+
+- **Public class**: The module class must be declared `public`.
+- **Parameterless constructor**: Security Center uses reflection to instantiate modules and requires a constructor that takes no parameters. If you do not define any constructor, the implicit default constructor satisfies this requirement.
+- **Multiple modules per assembly**: A single assembly can contain multiple module classes. Security Center discovers and loads all public classes that inherit from `Module`.
+
+### Module members
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `Workspace` | Workspace | The workspace instance (available after Initialize) |
+| `UniqueId` | Guid (virtual) | Module's unique identifier (defaults to Type.GUID) |
+| `Load()` | abstract void | Called when module loads; register extensions here |
+| `Unload()` | abstract void | Called when module unloads; clean up here |
+| `Initialize(Workspace)` | void | Called by the framework to set the `Workspace` property. Do not call or override this method. |
+
 ## Accessing the Platform SDK
 
 Access the Platform SDK Engine through `Workspace.Sdk`:
@@ -108,41 +110,55 @@ Modules can interact with each other through shared workspace resources:
 - **Modules**: Enumerate loaded modules through `Workspace.Modules`, though direct module-to-module dependencies are discouraged.
 
 ```csharp
-// Define a service interface that extends IService
 public interface IMyCustomService : IService
 {
     void DoSomething();
 }
 
-// Implement the service
 public class MyCustomService : IMyCustomService
 {
     public void Initialize(Workspace workspace) { }
     public void DoSomething() { /* ... */ }
 }
 
-// Module A: Register the service
-public override void Load()
+public class ProducerModule : Module
 {
-    var myService = new MyCustomService();
-    myService.Initialize(Workspace);
-    Workspace.Services.Register(myService);
+    private MyCustomService m_service;
+
+    public override void Load()
+    {
+        m_service = new MyCustomService();
+        m_service.Initialize(Workspace);
+        Workspace.Services.Register(m_service);
+    }
+
+    public override void Unload()
+    {
+        if (m_service != null)
+        {
+            Workspace.Services.Unregister(m_service);
+            m_service = null;
+        }
+    }
 }
 
-// Module B: Retrieve the service
-public override void Load()
+public class ConsumerModule : Module
 {
-    var service = Workspace.Services.Get<IMyCustomService>();
-    if (service != null)
+    public override void Load()
     {
-        service.DoSomething();
+        var service = Workspace.Services.Get<IMyCustomService>();
+        service?.DoSomething();
+    }
+
+    public override void Unload()
+    {
     }
 }
 ```
 
 Since loading order is not guaranteed, check for null when retrieving services from other modules. Consider subscribing to `Workspace.Initialized` to access services after all modules have loaded.
 
-## Registering extensions
+## Registering workspace extensions
 
 Register extensions in the `Load` method using the appropriate workspace collection:
 
@@ -176,7 +192,7 @@ public override void Load()
 | IService | `Workspace.Services` | `Register(IService)` |
 | ContextualAction | `IContextualActionsService` | `Register(ContextualAction)` |
 | EventExtender | `IEventService` | `RegisterEventExtender(EventExtender)` |
-| ConfigPage | `IConfigurationService` | `Register(...)` |
+| ConfigPage | `IConfigurationService` | `Register(ConfigPage)` |
 
 ### Application-specific registration
 
@@ -258,3 +274,10 @@ public override void Unload()
 ```
 
 The `Unload()` method is called when the workspace is disposed during normal application shutdown. Modules are unloaded in reverse order of loading. However, `Unload()` may not be called if the application crashes, is forcefully terminated, or exits abnormally. Design for graceful degradation if cleanup does not occur.
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About components](workspace-sdk-components)
+- [About workspace services](workspace-sdk-services)
+- [About tasks](workspace-sdk-tasks)

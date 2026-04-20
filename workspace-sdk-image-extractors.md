@@ -10,7 +10,13 @@ Common use cases include:
 - **Hardware integration**: Capture images from signature pads, document scanners, or badge cameras
 - **Custom workflows**: Load images from specific network locations or apply organization-specific processing
 
-## Creating an image extractor
+## How image extractors work
+
+An image extractor is a workspace component that you initialize and register from your module. After registration, Security Center evaluates `SupportsContext(ImageExtractorContext)` and `Priority` to decide which extractors to show in each image-selection workflow.
+
+When the operator selects the extractor, the SDK calls `GetImage()` and uses the returned `ImageSource` as the selected image.
+
+## ImageExtractor
 
 Inherit from the `ImageExtractor` base class and implement the required abstract members. The following example creates an extractor that imports cardholder photos from vCard (.vcf) contact files, a common format for employee data exported from HR systems.
 
@@ -46,7 +52,7 @@ public sealed class VCardImageExtractor : ImageExtractor
 
 When an operator clicks the cardholder photo and selects "Load from vCard...", the extractor opens a file dialog, parses the selected vCard file, extracts the embedded photo, and returns it for display.
 
-### Required members
+### ImageExtractor required members
 
 | Member | Description |
 |--------|-------------|
@@ -56,14 +62,14 @@ When an operator clicks the cardholder photo and selects "Load from vCard...", t
 | `GetImage()` | Called when the user selects this extractor. Display any required UI and return the captured image, or `null` if cancelled. |
 | `SupportsContext(ImageExtractorContext)` | Returns whether this extractor is available for a given context. |
 
-### Optional members
+### ImageExtractor optional members
 
 | Member | Default | Description |
 |--------|---------|-------------|
 | `Priority` | `int.MaxValue` | Controls menu ordering. Lower values appear first. |
 | `IsAvailable` | `false` | Set to `true` to make the extractor available in menus. |
 
-## Implementing GetImage
+## GetImage
 
 The `GetImage()` method is called on the UI thread when the user selects your extractor from the menu. Display dialogs, interact with hardware, or perform any operation needed to obtain an image.
 
@@ -175,7 +181,7 @@ public class SampleModule : Module
 The extractor becomes available immediately after registration and appears in image selection menus that match its supported contexts.
 
 > [!NOTE]
-> Image extractors require a certificate file to load. For more information, see [About Workspace SDK certificates](workspace-sdk-certificates).
+> Image extractors require a certificate file to load. See [About Workspace SDK certificates](workspace-sdk-certificates) for certificate requirements.
 
 ## Dynamic availability
 
@@ -205,3 +211,10 @@ When `IsAvailable` is `false`, the extractor does not appear in image selection 
 | `GetImage()` | Method (abstract) | Called to obtain an image. Returns `ImageSource` or `null`. |
 | `SupportsContext(ImageExtractorContext)` | Method (abstract) | Returns whether this extractor supports a given context |
 | `Initialize()` | Method (virtual) | Override to perform setup. Called when `Initialize(Workspace)` is invoked. |
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About components](workspace-sdk-components)
+- [About cardholder fields extractors](workspace-sdk-cardholder-fields-extractors)
+- [About Workspace SDK certificates](workspace-sdk-certificates)

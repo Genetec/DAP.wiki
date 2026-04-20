@@ -10,7 +10,23 @@ The command system enables modules to:
 > [!IMPORTANT]
 > For entity operations like unlocking doors, acknowledging alarms, or controlling PTZ cameras, use the Platform SDK or Media SDK instead of commands. Commands are designed for UI-level operations, not direct entity manipulation.
 
-## Command class
+## How workspace commands work
+
+Commands go through distinct phases when evaluated or executed:
+
+**Evaluation flow:**
+1. `Evaluating` event fires (can cancel evaluation)
+2. Command evaluates whether it can execute
+3. `Evaluated` event fires with `CanExecute` result
+
+**Execution flow:**
+1. `Executing` event fires (can cancel execution)
+2. If not cancelled, command executes
+3. `Executed` event fires
+
+The `Invalidated` event fires when a command's state changes due to context changes, such as a different entity being selected or privileges being modified.
+
+## Command
 
 The `Command` class represents an executable operation:
 
@@ -30,22 +46,6 @@ Access the command manager through `Workspace.Commands`:
 | `Evaluate(Guid, object)` | Check if command can execute |
 | `Execute(Guid, object)` | Execute command synchronously |
 | `ExecuteAsync(Guid, object, CancellationToken)` | Execute command asynchronously |
-
-## Command lifecycle
-
-Commands go through distinct phases when evaluated or executed:
-
-**Evaluation flow:**
-1. `Evaluating` event fires (can cancel evaluation)
-2. Command evaluates whether it can execute
-3. `Evaluated` event fires with `CanExecute` result
-
-**Execution flow:**
-1. `Executing` event fires (can cancel execution)
-2. If not cancelled, command executes
-3. `Executed` event fires
-
-The `Invalidated` event fires when a command's state changes due to context changes, such as a different entity being selected or privileges being modified.
 
 ## Command events
 
@@ -125,7 +125,7 @@ The `Executing` event provides the ability to intercept and cancel commands befo
 
 The `Executing` event provides `CommandCancelExecutionEventArgs`:
 
-| Property | Type | Description |
+| Member | Type | Description |
 |----------|------|-------------|
 | `Command` | Command | The command being executed |
 | `Parameter` | object | The parameter passed to the command |
@@ -217,3 +217,10 @@ The command system is designed for UI-level operations. For programmatic operati
 **Use commands for:** Intercepting user actions and triggering UI operations (display entity, select tile).
 
 **Use Platform SDK or Media SDK for:** Programmatic entity operations.
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About pages](workspace-sdk-pages)
+- [About contextual actions](workspace-sdk-contextual-actions)
+- [About workspace services](workspace-sdk-services)

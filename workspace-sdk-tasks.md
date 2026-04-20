@@ -10,7 +10,13 @@ Tasks serve several roles:
 
 Tasks do not require an SDK certificate. For the full list of component types that require certificates, see [About Workspace SDK certificates](workspace-sdk-certificates).
 
-## Task base class
+## How tasks work
+
+Register tasks from your module's `Load` method after setting their display metadata and calling `Initialize(Workspace)`. Security Center places the task on the home page according to its `CategoryId` and uses `CanExecute()` to decide whether it should be available.
+
+When an operator launches the task, or when code runs it through `ITaskService`, the SDK calls `Execute()`. Use `CreatePageTask<T>` when the task should open a page, and use a custom `Task` implementation when it should run an action directly.
+
+## Task
 
 Create a task by inheriting from `Genetec.Sdk.Workspace.Tasks.Task`:
 
@@ -26,7 +32,7 @@ public class MyTask : Task
 }
 ```
 
-## Task API
+## Task members
 
 | Member | Type | Description |
 |--------|------|-------------|
@@ -47,7 +53,7 @@ public class MyTask : Task
 | `CanExecute()` | Return true if the task can execute. Controls both executability and visibility on the home page. Tasks that return false are hidden. This method is called frequently and can return different values over time based on connection state, privileges, or other conditions. |
 | `Execute()` | Perform the task action |
 
-To restrict a task based on user privileges, check privileges through the SDK engine inside `CanExecute()`:
+To restrict a task based on user privileges, override `CanExecute()` and check privileges through the SDK engine:
 
 ```csharp
 public override bool CanExecute()
@@ -84,8 +90,11 @@ public class SampleModule : Module
 
 An overload accepts a priority value that overrides `PositionIndex`:
 
+For example:
+
 ```csharp
-m_task.Initialize(Workspace, priority: 50);
+var task = new MyTask();
+task.Initialize(workspace, priority: 50);
 ```
 
 ## Task categories
@@ -104,26 +113,31 @@ The `TaskCategories` static class defines the built-in categories:
 
 Set a task's `CategoryId` to place it under a built-in category:
 
+For example:
+
 ```csharp
 var task = new MyTask();
 task.CategoryId = new Guid(TaskCategories.Operation);
-task.Initialize(Workspace);
-Workspace.Tasks.Register(task);
+task.Initialize(workspace);
+workspace.Tasks.Register(task);
 ```
 
 ## Custom task groups
 
 Use `TaskGroup` to create a custom category. Set `parentCategoryId` to nest it under a built-in category, or use `Guid.Empty` to place it at the root level.
 
+For example:
+
 ```csharp
+ImageSource icon = new DrawingImage();
 var group = new TaskGroup(
-    uniqueId: new Guid("..."),
+    uniqueId: new Guid("00000000-0000-0000-0000-000000000001"),
     parentCategoryId: new Guid(TaskCategories.Operation),
     name: "My Tasks",
-    imageSource: myIcon,
+    imageSource: icon,
     priority: 100);
-group.Initialize(Workspace);
-Workspace.Tasks.Register(group);
+group.Initialize(workspace);
+workspace.Tasks.Register(group);
 ```
 
 Set a task's `CategoryId` property to the group's `Id` to place it in the custom group.
@@ -132,15 +146,17 @@ Set a task's `CategoryId` property to the group's `Id` to place it in the custom
 
 Tasks support parent-child nesting through the `Register` method. This is different from categories: `CategoryId` determines which category header a task appears under on the home page, while `Register` creates a direct parent-child relationship within the task tree.
 
+For example:
+
 ```csharp
 var parentTask = new MyParentTask();
-parentTask.Initialize(Workspace);
+parentTask.Initialize(workspace);
 
 var childTask = new MyChildTask();
-childTask.Initialize(Workspace);
+childTask.Initialize(workspace);
 parentTask.Register(childTask);
 
-Workspace.Tasks.Register(parentTask);
+workspace.Tasks.Register(parentTask);
 ```
 
 Use `Unregister(Task)` to remove a subtask. Unregistering a task also disposes it.
@@ -150,13 +166,23 @@ Use `Unregister(Task)` to remove a subtask. Unregistering a task also disposes i
 `Task` implements `Dispose()`. The framework disposes tasks automatically when they are unregistered through `Unregister(Task)`. Override `Dispose(bool)` to clean up resources such as event subscriptions:
 
 ```csharp
-protected override void Dispose(bool disposing)
+public class DisposableTask : Task
 {
-    if (disposing)
+    public override bool CanExecute() => true;
+
+    public override void Execute()
     {
-        // Clean up managed resources
     }
-    base.Dispose(disposing);
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            // Clean up managed resources
+        }
+
+        base.Dispose(disposing);
+    }
 }
 ```
 
@@ -164,20 +190,28 @@ protected override void Dispose(bool disposing)
 
 Use `ITaskService` to execute a registered task by its identifier:
 
+For example:
+
 ```csharp
-var taskService = Workspace.Services.Get<ITaskService>();
+var taskService = workspace.Services.Get<ITaskService>();
 taskService.Execute(taskId);
 ```
 
 To retrieve the page created by a task:
 
+For example:
+
 ```csharp
+var taskService = workspace.Services.Get<ITaskService>();
 taskService.Execute(taskId, out Page page);
 ```
 
 An async overload is also available:
 
+Inside an async method, await the task service directly:
+
 ```csharp
+var taskService = workspace.Services.Get<ITaskService>();
 Page page = await taskService.ExecuteAsync(taskId, cancellationToken);
 ```
 
@@ -186,3 +220,10 @@ Page page = await taskService.ExecuteAsync(taskId, cancellationToken);
 ## Opening pages from tasks
 
 To create a task that opens a page, see [About pages](workspace-sdk-pages).
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About pages](workspace-sdk-pages)
+- [About workspace modules](workspace-sdk-modules)
+- [About workspace services](workspace-sdk-services)

@@ -1,8 +1,18 @@
-# Using workspace services
+# About workspace services
 
 Services provide access to built-in functionality in Security Desk and Config Tool. The Workspace SDK includes services for dialogs, maps, alarms, badges, configuration, and more.
 
-## IService interface
+Use a workspace service when your extension needs to call client functionality that Security Center already exposes, or when multiple extensions in the same module need to share the same logic through a common interface.
+
+## How workspace services work
+
+1. Your module or component retrieves a built-in service from `Workspace.Services` by interface type, GUID, or unique identifier.
+2. The service exposes client functionality such as dialogs, maps, task execution, configuration display, or report creation.
+3. If you create a custom service, your module instantiates it, calls `Initialize(Workspace)`, and registers it with `Workspace.Services.Register(service)` or `Workspace.Services.Register(service, uniqueId)`.
+4. Other extensions retrieve that same custom service through the shared service collection instead of creating duplicate logic.
+5. When the module unloads, it unregisters any custom services it added by calling `Workspace.Services.Unregister(service)`.
+
+## IService
 
 All services implement `IService`:
 
@@ -19,18 +29,20 @@ Access services through `Workspace.Services`:
 
 | Method | Description |
 |--------|-------------|
-| `Get<T>()` | Get service by interface type |
+| `Get<T>()` | Get a service registered by type through `Register(IService)` |
 | `Get<T>(Guid)` | Get service by interface GUID |
-| `Get<T>(string)` | Get service by unique identifier |
-| `Register(IService)` | Register a custom service |
-| `Register(IService, string)` | Register with unique identifier |
+| `Get<T>(string)` | Get a service registered through `Register(IService, string)` |
+| `Register(IService)` | Register a custom service for type-based retrieval |
+| `Register(IService, string)` | Register with a case-sensitive unique identifier |
 | `Unregister(IService)` | Unregister a service |
 
 ### Retrieving services
 
+Retrieve built-in services directly from `Workspace.Services`:
+
 ```csharp
-var dialogService = Workspace.Services.Get<IDialogService>();
-var mapService = Workspace.Services.Get<IMapService>();
+var dialogService = workspace.Services.Get<IDialogService>();
+var mapService = workspace.Services.Get<IMapService>();
 ```
 
 ## IDialogService
@@ -45,10 +57,13 @@ Displays standard dialogs for entity selection and position picking.
 
 ### Entity browser dialog
 
+Retrieve the dialog service and show the entity browser:
+
 ```csharp
-var dialog = Workspace.Services.Get<IDialogService>();
+var dialog = workspace.Services.Get<IDialogService>();
 var types = new EntityTypeCollection { EntityType.Camera };
-var selected = dialog.ShowEntityBrowserDialog(types, null, false, SelectionMode.Single);
+IList<Guid> selectedCameraIds = dialog.ShowEntityBrowserDialog(
+    types, null, false, SelectionMode.Single);
 ```
 
 ## ITaskService
@@ -61,9 +76,11 @@ Executes tasks programmatically.
 | `Execute(Guid, out Page)` | Execute and return opened page |
 | `ExecuteAsync(Guid, CancellationToken)` | Async execution |
 
+Execute a task directly through the service:
+
 ```csharp
-var taskService = Workspace.Services.Get<ITaskService>();
-taskService.Execute(myTaskId);
+var taskService = workspace.Services.Get<ITaskService>();
+taskService.Execute(taskId);
 ```
 
 ## IMapService
@@ -74,7 +91,7 @@ Interacts with Security Center maps.
 |--------|-------------|
 | `DefaultSystemMap` | System default map GUID |
 | `GetDefaultMap()` | Get user's default map |
-| `GetSnapshotAsync(Guid, GeoView, Size, IList<Guid>, TimeSpan)` | Get map snapshot |
+| `GetSnapshotAsync(Guid, GeoView, Size, IList<Guid>, TimeSpan)` | Get a snapshot of a geo-referenced map |
 | `RegisterLayer(LayerDescriptor)` | Register custom layer |
 | `UnregisterLayer(LayerDescriptor)` | Unregister layer |
 | `LocateEntityOnMap(Guid, Guid, bool, bool)` | Center map on entity |
@@ -82,10 +99,15 @@ Interacts with Security Center maps.
 
 ### Locating entities
 
+Locate an entity on a map:
+
 ```csharp
-var mapService = Workspace.Services.Get<IMapService>();
-mapService.LocateEntityOnMap(mapGuid, entityGuid, showDialog: false, showInTile: true);
+var mapService = workspace.Services.Get<IMapService>();
+mapService.LocateEntityOnMap(
+    mapGuid, entityGuid, showMapDialogBox: false, showInMonitoringTask: true);
 ```
+
+`LocateEntityOnMap(...)` is only supported in Security Desk. Set at least one of `showMapDialogBox` or `showInMonitoringTask` to `true`.
 
 ## IEventService
 
@@ -96,7 +118,7 @@ Registers event extenders for custom event handling.
 | `RegisterEventExtender(EventExtender)` | Register extender |
 | `UnregisterEventExtender(EventExtender)` | Unregister extender |
 
-For more information, see [About event extenders](workspace-sdk-events).
+See [About event extenders](workspace-sdk-events) for extender registration and implementation details.
 
 ## IConfigurationService
 
@@ -106,8 +128,8 @@ Manages configuration pages in Config Tool.
 |--------|-------------|
 | `DisplayEntity(Guid)` | Display entity in Config Tool |
 | `DisplayEntityAsync(Guid, CancellationToken)` | Async display |
-| `Register(...)` | Register configuration page |
-| `Unregister(...)` | Unregister configuration page |
+| `Register(ConfigPage)` | Register configuration page |
+| `Unregister(ConfigPage)` | Unregister configuration page |
 
 > For a complete example, see the [ConfigPageSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/ConfigPageSample) on GitHub.
 
@@ -121,8 +143,10 @@ Controls application lifecycle.
 | `Start(ApplicationType)` | Start application |
 | `Start(ApplicationType, string)` | Start with arguments |
 
+Start Config Tool if it is not already running:
+
 ```csharp
-var shell = Workspace.Services.Get<IShellService>();
+var shell = workspace.Services.Get<IShellService>();
 if (!shell.IsRunning(ApplicationType.ConfigTool))
 {
     shell.Start(ApplicationType.ConfigTool);
@@ -141,8 +165,10 @@ Manages alarm operations.
 | `RetrieveAlarmMonitoringPage(bool)` | Get alarm page |
 | `BeforeAcknowledge` | Event before acknowledgment |
 
+Acknowledge an alarm instance:
+
 ```csharp
-var alarmService = Workspace.Services.Get<IAlarmService>();
+var alarmService = workspace.Services.Get<IAlarmService>();
 alarmService.Acknowledge(instanceId, alarmGuid, ActionType.Acknowledge);
 ```
 
@@ -152,8 +178,8 @@ Handles badge printing operations.
 
 | Method | Description |
 |--------|-------------|
-| `BeginPrint(...)` | Start async print (PrintQueue overload) |
-| `BeginPrint(...)` | Start async print (PrintDialog overload) |
+| `BeginPrint(BadgeInformation, PrintQueue, AsyncCallback, object)` | Start async print with a `PrintQueue` |
+| `BeginPrint(BadgeInformation, PrintDialog, AsyncCallback, object)` | Start async print with a `PrintDialog` |
 | `EndPrint(IAsyncResult)` | Complete print operation |
 
 > For a complete example, see the [BadgePrinterSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/BadgePrinterSample) on GitHub.
@@ -166,10 +192,98 @@ Accesses the Security Desk vault for stored files.
 |--------|-------------|
 | `VaultPath` | Vault folder path |
 | `VaultFolder` | Vault DirectoryInfo |
-| `GetVaultItemsAsync()` | Get all vault items |
-| `GetVaultVideoItemsAsync()` | Get video items |
-| `GetVaultSnapshopItemsAsync()` | Get snapshot items |
-| `GetVaultFolderItemsAsync()` | Get folder items |
+| `GetVaultItemsAsync(CancellationToken)` | Get all vault items |
+| `GetVaultVideoItemsAsync(CancellationToken)` | Get video items |
+| `GetVaultSnapshopItemsAsync(CancellationToken)` | Get snapshot items |
+| `GetVaultFolderItemsAsync(CancellationToken)` | Get folder items |
+
+The service is the entry point. The returned item model types live in the `Genetec.Sdk.Workspace.Vault` namespace.
+
+### Vault item model
+
+All vault item queries return either `IVaultItem` values or one of the specialized vault item types below.
+
+### IVaultItem and VaultItem
+
+`IVaultItem` exposes the common metadata for every vault item. The abstract `VaultItem` base class provides the same shared properties for concrete implementations.
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `Name` | `string` | Display name of the vault item. |
+| `DateModified` | `DateTime` | Last modified timestamp. |
+| `Filepath` | `string` | Full path on disk. |
+| `ItemType` | `VaultItemType` | Item kind (`Folder`, `Snapshot`, `Video`, or `Unknown`). |
+
+### FolderItem
+
+`FolderItem` represents a vault directory.
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `DirectoryInfo` | `DirectoryInfo` | Directory information for the folder. |
+| `GetVaultItemsAsync(CancellationToken)` | Method | Enumerate the contents of that folder. |
+
+### FileVaultItem
+
+`FileVaultItem` is the abstract base class for file-backed vault items such as snapshots and videos.
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `Extension` | `string` | File extension. |
+| `FileInfo` | `FileInfo` | File information for the underlying vault file. |
+| `Size` | `long` | File size in bytes. |
+
+### SnapshotItem
+
+`SnapshotItem` inherits `FileVaultItem` and represents a snapshot stored in the vault.
+
+### VideoItem
+
+`VideoItem` inherits `FileVaultItem` and adds video-specific metadata.
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `Length` | `TimeSpan?` | Video duration when available. |
+| `IsEncrypted` | `bool` | Whether the video file is encrypted. |
+| `Watermark` | `string` | Watermark information. |
+| `IsAsf` | `bool` | Whether the file is in ASF format. |
+| `IsMp4` | `bool` | Whether the file is in MP4 format. |
+| `IsValid` | `bool` | Whether the video metadata is valid. |
+| `IsWatermarked` | `bool` | Whether the video includes a watermark. |
+
+### VaultItemType
+
+Use `VaultItemType` to branch on the item returned by the vault service.
+
+| Value | Description |
+|-------|-------------|
+| `Unknown` | Item type could not be determined. |
+| `Folder` | Folder item. |
+| `Snapshot` | Snapshot item. |
+| `Video` | Video item. |
+
+### Enumerating vault items
+
+```csharp
+var vaultService = workspace.Services.Get<IVaultService>();
+var items = await vaultService.GetVaultItemsAsync(CancellationToken.None);
+
+foreach (var item in items)
+{
+    switch (item.ItemType)
+    {
+        case VaultItemType.Folder:
+            var folder = (FolderItem)item;
+            break;
+        case VaultItemType.Snapshot:
+            var snapshot = (SnapshotItem)item;
+            break;
+        case VaultItemType.Video:
+            var video = (VideoItem)item;
+            break;
+    }
+}
+```
 
 ## IIncidentService
 
@@ -177,8 +291,8 @@ Creates and edits incidents.
 
 | Method | Description |
 |--------|-------------|
-| `Create(...)` | Display incident creation dialog |
-| `Edit(...)` | Display incident edit dialog |
+| `Create(IncidentCreationParamters)` | Display the incident creation dialog and return the created incident |
+| `Edit(Guid)` | Display the incident edit dialog for an incident ID and return the dialog result |
 
 ## IReportService
 
@@ -189,8 +303,10 @@ Generates reports.
 | `CreateReport(Guid, string, FieldsCollection)` | Create report with type GUID, name, and filter fields |
 | `CreateReportAsync(Guid, string, FieldsCollection, CancellationToken)` | Async creation |
 
+Create a report page through the report service:
+
 ```csharp
-var reportService = Workspace.Services.Get<IReportService>();
+var reportService = workspace.Services.Get<IReportService>();
 var fields = new FieldsCollection();
 fields.Add("Cameras", new[] { cameraGuid });
 var reportPage = reportService.CreateReport(ReportTypes.CameraEvent, "Camera Events", fields);
@@ -224,7 +340,7 @@ Registers contextual actions for right-click menus.
 | `Unregister(ContextualAction)` | Unregister action |
 | `Unregister(ContextualActionGroup)` | Unregister group |
 
-For more information, see [About contextual actions](workspace-sdk-contextual-actions).
+See [About contextual actions](workspace-sdk-contextual-actions) for action and action group registration details.
 
 ## IContentBuilderService
 
@@ -244,7 +360,7 @@ Manages background process notifications.
 | `Notifications` | Current notifications |
 | `AddProcess(string)` | Add process, returns token |
 | `AddProcess(string, ImageSource)` | Add with icon |
-| `AddProcess(string, ImageSource, Action)` | Add with callback |
+| `AddProcess(string, ImageSource, Action<Guid>)` | Add with detail callback |
 | `EndProcess(Guid, BackgroundProcessResult)` | End process with result |
 | `EndProcess(Guid, BackgroundProcessResult, string)` | End process with result and message |
 | `UpdateProgress(Guid, double)` | Update progress percentage (0.0 to 100.0) |
@@ -253,17 +369,41 @@ Manages background process notifications.
 | `ClearProcess(Guid)` | Clear specific process |
 | `ClearCompletedProcesses()` | Clear all completed |
 | `GetNotification(Guid)` | Get notification by token |
-| `CollectionChanged` | Event for collection changes |
-| `ProcessStatusChanged` | Event for status changes |
+| `CollectionChanged` | Event raised when the notification collection changes |
+| `ProcessStatusChanged` | Event raised when a process status changes |
+
+### IBackgroundProcessNotification
+
+The `Notifications` collection and `GetNotification(Guid)` return background notification items that expose the current state of each tracked process.
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `Id` | `Guid` | Notification token returned by `AddProcess(...)`. |
+| `Name` | `string` | Display name of the background process. |
+| `Icon` | `ImageSource` | Optional icon shown with the notification. |
+| `Progress` | `double?` | Progress percentage when available. |
+| `Result` | `BackgroundProcessResult?` | Final result after the process completes. |
+| `ShowDetailedProgressCallback` | `Action<Guid>` | Optional callback used to open a detailed-progress view. |
+
+Inspect a tracked background process notification:
+
+```csharp
+var service = workspace.Services.Get<IBackgroundProcessNotificationService>();
+var notification = service.GetNotification(token);
+if (notification?.Progress is double progress)
+{
+    Debug.WriteLine($"{notification.Name}: {progress}%");
+}
+```
 
 ### Background process example
 
+Report progress directly through the notification service:
+
 ```csharp
-var service = Workspace.Services.Get<IBackgroundProcessNotificationService>();
+var service = workspace.Services.Get<IBackgroundProcessNotificationService>();
 var token = service.AddProcess("Processing...");
-// Do work
 service.UpdateProgress(token, 50.0);
-// Complete
 service.EndProcess(token, BackgroundProcessResult.Success, "Done");
 ```
 
@@ -278,13 +418,15 @@ Custom services provide shared functionality across modules. Define a service in
 Create an interface that extends `IService`:
 
 ```csharp
+public sealed record AnalysisPoint(DateTime Timestamp, double Value);
+
 public interface IAnalysisService : IService
 {
     IList<AnalysisPoint> GetAnalysisData(Guid entityId, DateTime start, DateTime end);
 }
 ```
 
-### Implementing the service
+### Custom service implementation
 
 Implement the interface with the `Initialize` method:
 
@@ -302,7 +444,7 @@ public sealed class AnalysisService : IAnalysisService
     {
         // Implementation using Workspace.Sdk for entity access
         var entity = Workspace.Sdk.GetEntity(entityId);
-        // Return analysis data
+        return new List<AnalysisPoint>();
     }
 }
 ```
@@ -338,18 +480,31 @@ public class SampleModule : Module
 
 Other modules or components retrieve the service by interface type:
 
+Retrieve the service and run the query:
+
 ```csharp
-var analysisService = Workspace.Services.Get<IAnalysisService>();
-var data = analysisService.GetAnalysisData(cameraId, startTime, endTime);
+var analysisService = workspace.Services.Get<IAnalysisService>();
+IList<AnalysisPoint> analysis = analysisService.GetAnalysisData(
+    cameraId, startTime, endTime);
 ```
 
 ### Service with unique identifier
 
 Register with a unique ID when multiple implementations exist:
 
-```csharp
-Workspace.Services.Register(service, "myModule.analysisService");
+Register and resolve the service by unique identifier:
 
-// Retrieve by ID
-var service = Workspace.Services.Get<IAnalysisService>("myModule.analysisService");
+```csharp
+workspace.Services.Register(service, "myModule.analysisService");
+IAnalysisService resolvedService = workspace.Services.Get<IAnalysisService>(
+    "myModule.analysisService");
 ```
+
+## See also
+
+- [About the Workspace SDK](workspace-sdk-overview)
+- [About configuration pages](workspace-sdk-config-pages)
+- [About content builders](workspace-sdk-content-builders)
+- [About custom report pages](workspace-sdk-report-pages)
+- [About pages](workspace-sdk-pages)
+- [About tasks](workspace-sdk-tasks)
