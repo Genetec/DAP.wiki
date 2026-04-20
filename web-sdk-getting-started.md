@@ -526,40 +526,46 @@ Each **unique combination of (credentials + Application ID + Web SDK instance)**
 
 **Example scenarios:**
 
-1. **Multiple applications, same credentials, same Web SDK instance:**
-   ```
-  Application A: user1 + appID1 → http://server:4590/WebSdk/
-  Application B: user1 + appID1 → http://server:4590/WebSdk/
+**Scenario 1: Multiple applications, same credentials, same Web SDK instance**
 
-   Total = 1 connection (shared session)
-   ```
-  Both applications share the same session.
+```
+Application A: user1 + appID1 → http://server:4590/WebSdk/
+Application B: user1 + appID1 → http://server:4590/WebSdk/
 
-2. **Single application, load balancing across 3 Web SDK instances:**
-   ```
-   user1 + appID1 → http://server1:4590/WebSdk/ = 1 connection
-   user1 + appID1 → http://server2:4590/WebSdk/ = 1 connection
-   user1 + appID1 → http://server3:4590/WebSdk/ = 1 connection
+Total = 1 connection (shared session)
+```
 
-   Total = 3 connections (separate sessions)
-   ```
-   Even though you're using the same credentials, each Web SDK instance has its own session.
+Both applications share the same session.
 
-3. **Different users on the same instance:**
-   ```
-   user1 + appID1 → http://server:4590/WebSdk/ = 1 connection
-   user2 + appID1 → http://server:4590/WebSdk/ = 1 connection
+**Scenario 2: Single application, load balancing across 3 Web SDK instances**
 
-   Total = 2 connections (separate sessions)
-   ```
+```
+user1 + appID1 → http://server1:4590/WebSdk/ = 1 connection
+user1 + appID1 → http://server2:4590/WebSdk/ = 1 connection
+user1 + appID1 → http://server3:4590/WebSdk/ = 1 connection
 
-4. **Different Application IDs on the same instance:**
-   ```
-   user1 + appID1 → http://server:4590/WebSdk/ = 1 connection
-   user1 + appID2 → http://server:4590/WebSdk/ = 1 connection
+Total = 3 connections (separate sessions)
+```
 
-   Total = 2 connections (separate sessions)
-   ```
+Even though you're using the same credentials, each Web SDK instance has its own session.
+
+**Scenario 3: Different users on the same instance**
+
+```
+user1 + appID1 → http://server:4590/WebSdk/ = 1 connection
+user2 + appID1 → http://server:4590/WebSdk/ = 1 connection
+
+Total = 2 connections (separate sessions)
+```
+
+**Scenario 4: Different Application IDs on the same instance**
+
+```
+user1 + appID1 → http://server:4590/WebSdk/ = 1 connection
+user1 + appID2 → http://server:4590/WebSdk/ = 1 connection
+
+Total = 2 connections (separate sessions)
+```
 
 **Session and connection comparison:**
 
