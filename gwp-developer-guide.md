@@ -662,11 +662,11 @@ const ptz = webPlayer.ptzControl;
 ptz.goToPreset(1); // Preset 1 is configured for the main entrance
 
 // Follow a suspicious individual
-ptz.startPanTilt(0.3, -0.2); // Pan right and tilt down
+ptz.startPanTilt(30, -20); // Pan right and tilt down
 setTimeout(() => ptz.stopPanTilt(), 5000); // Stop after 5 seconds
 
 // Zoom in for a closer look
-ptz.startZoom(0.5); // Slowly zoom in
+ptz.startZoom(50); // Slowly zoom in
 setTimeout(() => ptz.stopZoom(), 3000); // Stop after 3 seconds
 ```
 
@@ -696,9 +696,9 @@ The GWP supports Pan-Tilt-Zoom (PTZ) control for compatible cameras.
 
 ```javascript
 const ptz = webPlayer.ptzControl;
-ptz.startPanTilt(0.5, 0.3);  // Start panning and tilting
+ptz.startPanTilt(50, 30);  // Start panning and tilting
 ptz.stopPanTilt();          // Stop movement
-ptz.startZoom(1);           // Zoom in
+ptz.startZoom(100);         // Zoom in
 ptz.stopZoom();             // Stop zooming
 ptz.goToPreset(1);          // Move to a preset position
 ```
@@ -1254,7 +1254,7 @@ webPlayer.setPtzMode(true);
 
 // Perform PTZ operations with reduced latency
 const ptz = webPlayer.ptzControl;
-ptz.startPanTilt(0.5, 0);
+ptz.startPanTilt(50, 0);
 
 // Disable when done to reduce server load
 webPlayer.setPtzMode(false);

@@ -591,9 +591,9 @@ Interface for controlling PTZ cameras.
 
 | Method | Parameters | Description |
 |--------|------------|-------------|
-| `startPanTilt()` | `panSpeed: number, tiltSpeed: number` | Start pan/tilt movement (speeds 0-100%) |
+| `startPanTilt()` | `panSpeed: number, tiltSpeed: number` | Start pan/tilt movement (signed integer speeds in the `-100` to `100` range) |
 | `stopPanTilt()` | - | Stop pan/tilt movement |
-| `startZoom()` | `zoomSpeed: number` | Start zoom movement (speed 0-100%) |
+| `startZoom()` | `zoomSpeed: number` | Start zoom movement (signed integer speed in the `-100` to `100` range) |
 | `stopZoom()` | - | Stop zoom movement |
 | `goToPreset()` | `preset: number` | Move to preset position |
 | `goHome()` | - | Move to home position |
@@ -612,11 +612,11 @@ Interface for controlling PTZ cameras.
 const ptz = webPlayer.ptzControl;
 
 // Pan and tilt
-ptz.startPanTilt(0.5, 0.3);  // 50% pan, 30% tilt
+ptz.startPanTilt(50, 30);  // Pan right and tilt up
 setTimeout(() => ptz.stopPanTilt(), 3000);
 
 // Zoom
-ptz.startZoom(0.8);  // 80% zoom speed
+ptz.startZoom(80);  // Zoom in at 80% speed
 setTimeout(() => ptz.stopZoom(), 2000);
 
 // Presets
