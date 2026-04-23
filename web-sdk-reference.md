@@ -159,7 +159,12 @@ Privilege GUIDs are stable system-wide identifiers. Use these values with `SetPr
 
 ---
 
-## EntityType Enumeration
+## Enumerations
+
+> [!NOTE]
+> Use these names exactly as shown when constructing requests and parsing responses. Some contain unconventional spellings that must be preserved.
+
+### EntityType Enumeration
 
 Complete list of all entity types available in Security Center. Use these values in queries, filters, and entity creation operations.
 
@@ -231,7 +236,7 @@ Complete list of all entity types available in Security Center. Use these values
 
 ---
 
-## EventType Enumeration
+### EventType Enumeration
 
 System event types in Security Center. Use these IDs when subscribing to events or filtering event streams. To raise a custom event, use the custom event ID with `/events/RaiseCustomEvent` (see [Monitoring events and alarms](web-sdk-events-and-alarms#custom-events)).
 
@@ -540,7 +545,7 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | HealthMonitoringEventLiveHealthMonitoringRecovered | 1840 | No | Health monitoring event LiveHealthMonitoringRecovered |
 | HealthMonitoringEventLiveHealthMonitoringStopped | 1841 | No | Health monitoring event LiveHealthMonitoringStopped |
 | HealthMonitoringEventLowArchiveSpace | 1842 | No | Health monitoring event LowArchiveSpace |
-| HealthMonitoringEventLowArchiveSpaceRecovered | 1843 | No | Health monitoring event ApplicationConnecCameraTimeDriftted |
+| HealthMonitoringEventLowArchiveSpaceRecovered | 1843 | No | Health monitoring event LowArchiveSpaceRecovered |
 | HealthMonitoringEventLowDatabaseSpace | 1844 | No | Health monitoring event LowDatabaseSpace |
 | HealthMonitoringEventLowDatabaseSpaceRecovered | 1845 | No | Health monitoring event LowDatabaseSpaceRecovered |
 | HealthMonitoringEventOffloadFailed | 1846 | No | Health monitoring event OffloadFailed |
@@ -563,7 +568,7 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | HealthMonitoringEventTransmissionRecovered | 1863 | No | Health monitoring event TransmissionRecovered |
 | HealthMonitoringEventUnauthorizedDisk | 1864 | No | Health monitoring event UnauthorizedDisk |
 | HealthMonitoringEventUnauthorizedDiskRecovered | 1865 | No | Health monitoring event UnauthorizedDiskRecovered |
-| HealthMonitoringEventUnitConnectionFailed | 1866 | No | Health monitoring event LowDatabaseSpaceRecovered |
+| HealthMonitoringEventUnitConnectionFailed | 1866 | No | Health monitoring event UnitConnectionFailed |
 | HealthMonitoringEventUnitConnectionRestored | 1867 | No | Health monitoring event UnitConnectionRestored |
 | HealthMonitoringEventUnitConnectionStopped | 1868 | No | Health monitoring event UnitConnectionStopped |
 | HealthMonitoringEventUnitTricklingFailure | 1869 | No | Health monitoring event UnitTricklingFailure |
@@ -678,15 +683,15 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | OfflineSynchronizationSuccess | 2514 | No | Offline unit synchronization succeeded event |
 | UnitFirmwareUpgradeStarted | 2515 | No | Unit firmware upgrade started event |
 | UnitFirmwareUpgradeSuccess | 2516 | No | Unit firmware upgrade success event |
-| UnitFirmwareUpgradeFailure | 2517 | No | Unit firware upgrade failure event |
-| UnitFirmwareUpgradeScheduled | 2518 | No | Unit firware upgrade scheduled event |
-| UnitFirmwareUpgradeCancelled | 2519 | No | Unit firware upgrade cancelled event |
-| InterfaceFirmwareUpgradeStarted | 2520 | No | Interface module firware upgrade started event |
-| InterfaceFirmwareUpgradeSuccess | 2521 | No | Interface module firware upgrade success event |
-| InterfaceFirmwareUpgradeFailure | 2522 | No | Interface module firware upgrade failure event |
-| InterfaceFirmwareUpgradeScheduled | 2523 | No | Interface module firware upgrade scheduled event |
-| InterfaceFirmwareUpgradeCancelled | 2524 | No | Interface module firware upgrade cancelled event |
-| InterfaceFirmwareUpgradeTransferred | 2525 | No | Interface module firware upgrade transferred event |
+| UnitFirmwareUpgradeFailure | 2517 | No | Unit firmware upgrade failure event |
+| UnitFirmwareUpgradeScheduled | 2518 | No | Unit firmware upgrade scheduled event |
+| UnitFirmwareUpgradeCancelled | 2519 | No | Unit firmware upgrade cancelled event |
+| InterfaceFirmwareUpgradeStarted | 2520 | No | Interface module firmware upgrade started event |
+| InterfaceFirmwareUpgradeSuccess | 2521 | No | Interface module firmware upgrade success event |
+| InterfaceFirmwareUpgradeFailure | 2522 | No | Interface module firmware upgrade failure event |
+| InterfaceFirmwareUpgradeScheduled | 2523 | No | Interface module firmware upgrade scheduled event |
+| InterfaceFirmwareUpgradeCancelled | 2524 | No | Interface module firmware upgrade cancelled event |
+| InterfaceFirmwareUpgradeTransferred | 2525 | No | Interface module firmware upgrade transferred event |
 | DeniedByAutomationEngine | 2527 | Yes | Access denied by Synergis Softwire Automation Engine |
 | GrantConfirmationTimeout | 2528 | No | Access denied with valid card but timeout events |
 | PassageCountExceeded | 2529 | No | Access denied because of passage count exceeded |
@@ -878,7 +883,7 @@ The `Can Raise` column indicates whether the event type can be raised through th
 
 ---
 
-## RoleType Enumeration
+### RoleType Enumeration
 
 Values for the `Type` property when creating a Role entity. Set `Type` in the same request as `NewEntity(Role)`: a role cannot be created without a type, and the type cannot be changed after the role is created.
 
@@ -922,7 +927,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 
 ---
 
-## AccessRuleType Enumeration
+### AccessRuleType Enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -931,7 +936,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 
 ---
 
-## AlarmState Enumeration
+### AlarmState Enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -943,7 +948,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 
 ---
 
-## CardholderState Enumeration
+### CardholderState Enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -955,7 +960,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 
 ---
 
-## CredentialState Enumeration
+### CredentialState Enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -968,7 +973,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 
 ---
 
-## CredentialType Enumeration
+### CredentialType Enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -980,7 +985,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 
 ---
 
-## DeviceType Enumeration
+### DeviceType Enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -1001,7 +1006,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 
 ---
 
-## DoorType Enumeration
+### DoorType Enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -1011,7 +1016,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 
 ---
 
-## InputState Enumeration
+### InputState Enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -1025,7 +1030,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 
 ---
 
-## OutputState Enumeration
+### OutputState Enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -1035,7 +1040,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 
 ---
 
-## RecordingMode Enumeration
+### RecordingMode Enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -1046,7 +1051,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 
 ---
 
-## RecordingState Enumeration
+### RecordingState Enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -1059,7 +1064,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 
 ---
 
-## State Enumeration
+### State Enumeration
 
 Entity running state. Returned by the `RunningState` property on all entities.
 
@@ -1071,7 +1076,7 @@ Entity running state. Returned by the `RunningState` property on all entities.
 
 ---
 
-## UserStatus Enumeration
+### UserStatus Enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -1080,7 +1085,7 @@ Entity running state. Returned by the `RunningState` property on all entities.
 
 ---
 
-## ZoneState Enumeration
+### ZoneState Enumeration
 
 | Value | Description |
 |-------|-------------|
