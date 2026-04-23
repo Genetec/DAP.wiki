@@ -1,7 +1,8 @@
 ﻿This document provides practical examples and explanations for the Genetec Web Player (GWP) API. For conceptual information and getting started guides, see the [Genetec Web Player Developer Guide](gwp-developer-guide).
 
-**GWP Version:** 1.12.41
-**Security Center Compatibility:** 5.10+ (dewarping requires 5.10.2+)
+To check the GWP version bundled with your Media Gateway, call `gwp.version()` at runtime.
+
+Security Center compatibility: 5.10+ (dewarping requires 5.10.2+)
 
 ## TypeScript Definitions
 
@@ -11,7 +12,7 @@ For full type definitions, IDE autocomplete, and IntelliSense support, download 
 https://<MediaGatewayAddress>/media/v2/files/gwp.d.ts
 ```
 
-**For TypeScript/JavaScript projects:**
+For TypeScript/JavaScript projects:
 ```javascript
 // Reference the type definitions from your Media Gateway
 /// <reference path="https://<MediaGatewayAddress>/media/v2/files/gwp.d.ts" />
@@ -33,8 +34,6 @@ This API Reference complements the TypeScript definitions by providing:
 - **Best practices** and usage patterns
 - **Gotchas and warnings**
 
-----------
-
 ## Table of Contents
 
 - [TypeScript Definitions](#typescript-definitions)
@@ -50,8 +49,6 @@ This API Reference complements the TypeScript definitions by providing:
 - [Events Reference](#events-reference)
 - [Error Codes Quick Reference](#error-codes-quick-reference)
 
-----------
-
 ## gwp Module
 
 The global GWP module provides factory methods for creating players and services.
@@ -60,29 +57,27 @@ The global GWP module provides factory methods for creating players and services
 
 Creates a new web player instance.
 
-**Signature:**
+Signature:
 ```typescript
 buildPlayer(container: HTMLDivElement): IWebPlayer
 ```
 
-**Parameters:**
+Parameters:
 - `container` - Empty HTML div element where the player will be embedded
 
-**Returns:** `IWebPlayer` instance
+Returns: `IWebPlayer` instance
 
-**Example:**
+Example:
 ```javascript
 const divContainer = document.getElementById('playerContainer');
 const webPlayer = gwp.buildPlayer(divContainer);
 ```
 
----
-
 ### gwp.buildMediaGatewayService()
 
 Creates a Media Gateway service for multiplexing multiple players over a single WebSocket connection.
 
-**Signature:**
+Signature:
 ```typescript
 buildMediaGatewayService(
     url: string,
@@ -90,66 +85,58 @@ buildMediaGatewayService(
 ): Promise<IMediaGatewayService>
 ```
 
-**Parameters:**
+Parameters:
 - `url` - Media Gateway endpoint URL (e.g., `https://gateway.example.com/media`)
 - `tokenRetriever` - Function that retrieves tokens for cameras
 
-**Returns:** Promise resolving to `IMediaGatewayService`
-
----
+Returns: Promise resolving to `IMediaGatewayService`
 
 ### gwp.enableLogs()
 
 Enables GWP console logging for debugging.
 
-**Signature:**
+Signature:
 ```typescript
 enableLogs(intense?: boolean): string
 ```
 
-**Parameters:**
+Parameters:
 - `intense` (optional) - Enable verbose/debug level logging. Default: `false`
 
-**Returns:** Confirmation string
+Returns: Confirmation string
 
-**Example:**
+Example:
 ```javascript
 gwp.enableLogs();        // Standard logging
 gwp.enableLogs(true);    // Verbose logging
 ```
 
----
-
 ### gwp.disableLogs()
 
 Disables GWP console logging (warnings and errors still shown).
 
-**Signature:**
+Signature:
 ```typescript
 disableLogs(): string
 ```
 
-**Returns:** Confirmation string
-
----
+Returns: Confirmation string
 
 ### gwp.version()
 
 Returns the GWP library version number.
 
-**Signature:**
+Signature:
 ```typescript
 version(): string
 ```
 
-**Returns:** Version string (e.g., "1.12.41")
+Returns: Version string (e.g., "1.12.41")
 
-**Example:**
+Example:
 ```javascript
 console.log('GWP Version:', gwp.version());
 ```
-
-----------
 
 ## IWebPlayer Interface
 
@@ -161,7 +148,7 @@ The main interface for controlling a video player instance.
 
 Initializes connection to a Media Gateway for a specific camera.
 
-**Signature:**
+Signature:
 ```typescript
 start(
     camera: string,
@@ -171,17 +158,17 @@ start(
 ): Promise<void>
 ```
 
-**Parameters:**
+Parameters:
 - `camera` - Camera GUID in 8-4-4-4-12 format
 - `mediaGatewayEndpoint` - Media Gateway URL
 - `tokenRetriever` - Function returning authentication token
 - `serverVersion` (optional) - Security Center version
 
-**Returns:** Promise that resolves when connection is established
+Returns: Promise that resolves when connection is established
 
-**Throws:** Error if connection fails
+Throws: Error if connection fails
 
-**Example:**
+Example:
 ```javascript
 await webPlayer.start(
     '00000001-0000-babe-0000-080023e940c6',
@@ -190,13 +177,11 @@ await webPlayer.start(
 );
 ```
 
----
-
 #### startWithService()
 
 Starts the player using an existing Media Gateway service (for multiplexing).
 
-**Signature:**
+Signature:
 ```typescript
 startWithService(
     camera: string,
@@ -205,222 +190,196 @@ startWithService(
 ): Promise<void>
 ```
 
-**Parameters:**
+Parameters:
 - `camera` - Camera GUID
 - `mediaGatewayService` - Existing Media Gateway service instance
 - `serverVersion` (optional) - Security Center version
 
-**Returns:** Promise that resolves when connection is established
-
----
+Returns: Promise that resolves when connection is established
 
 #### stop()
 
 Stops the current stream and disconnects from the Media Gateway.
 
-**Signature:**
+Signature:
 ```typescript
 stop(): void
 ```
 
-**Notes:**
+Notes:
 - Player can be restarted with a different camera using `start()`
 - Player resources are retained for reuse
-
----
 
 #### dispose()
 
 Stops and completely releases the player, removing it from the DOM.
 
-**Signature:**
+Signature:
 ```typescript
 dispose(): void
 ```
 
-**Notes:**
+Notes:
 - Player instance becomes unusable after disposal
 - Unregister all event handlers before disposing
 - DOM container is cleared
-
----
 
 #### playLive()
 
 Switches to live streaming mode.
 
-**Signature:**
+Signature:
 ```typescript
 playLive(): void
 ```
 
-**Notes:**
+Notes:
 - No effect if already playing live
 - Play speed is always 1x in live mode
 - PTZ controls are available in live mode
-
----
 
 #### seek()
 
 Seeks to a specific time in playback mode.
 
-**Signature:**
+Signature:
 ```typescript
 seek(seekTime: Date): void
 ```
 
-**Parameters:**
+Parameters:
 - `seekTime` - Target playback time
 
-**Notes:**
+Notes:
 - Switches to playback mode if in live
 - If no recording exists at seek time, plays nearest available recording
 - Play speed and pause state are preserved
-
----
 
 #### pause()
 
 Pauses the player.
 
-**Signature:**
+Signature:
 ```typescript
 pause(): void
 ```
 
-**Notes:**
+Notes:
 - In live mode: switches to playback at current time
 - Use `playLive()` to return to live, not `resume()`
-
----
 
 #### resume()
 
 Resumes playback from paused state.
 
-**Signature:**
+Signature:
 ```typescript
 resume(): void
 ```
 
-**Notes:**
+Notes:
 - Resumes at the last played frame
 - Uses the last set play speed
-
----
 
 #### setPlaySpeed()
 
 Sets the playback speed.
 
-**Signature:**
+Signature:
 ```typescript
 setPlaySpeed(playSpeed: number): void
 ```
 
-**Parameters:**
+Parameters:
 - `playSpeed` - Speed value. Valid ranges:
   - Forward: 0.01 to 100
   - Reverse: -100 to -0.01
 
-**Notes:**
+Notes:
 - Only works in playback mode
 - Reverse playback uses keyframes only (recommend -6x minimum)
 - High speeds (>6x) use keyframes only
 
-**Example:**
+Example:
 ```javascript
 webPlayer.setPlaySpeed(2);    // 2x forward
 webPlayer.setPlaySpeed(-6);   // 6x reverse
 webPlayer.setPlaySpeed(0.5);  // Half speed
 ```
 
----
-
 #### setAudioEnabled()
 
 Enables or disables audio playback.
 
-**Signature:**
+Signature:
 ```typescript
 setAudioEnabled(isAudioEnabled: boolean): void
 ```
 
-**Parameters:**
+Parameters:
 - `isAudioEnabled` - `true` to enable, `false` to disable
 
-**Notes:**
+Notes:
 - Only works if audio is available
 - Should be called in response to user action (browser requirement)
-
----
 
 #### setPtzMode()
 
 Enables or disables PTZ low-latency mode.
 
-**Signature:**
+Signature:
 ```typescript
 setPtzMode(ptzMode: boolean): void
 ```
 
-**Parameters:**
+Parameters:
 - `ptzMode` - `true` to enable, `false` to disable
 
-**Notes:**
+Notes:
 - Reduces latency at the expense of stream quality
 - May trigger transcoding
 - Disable when PTZ control is not needed
-
----
 
 #### togglePrivacy()
 
 Toggles privacy protection on/off.
 
-**Signature:**
+Signature:
 ```typescript
 togglePrivacy(): void
 ```
 
-**Notes:**
+Notes:
 - Availability depends on camera configuration and user privileges
-
----
 
 #### showDebugOverlay()
 
 Shows or hides the diagnostic overlay.
 
-**Signature:**
+Signature:
 ```typescript
 showDebugOverlay(show: boolean): void
 ```
 
-**Parameters:**
+Parameters:
 - `show` - `true` to show, `false` to hide
 
-**Alternative:** Use Ctrl+Shift+A keyboard shortcut
-
----
+Alternative: Use Ctrl+Shift+A keyboard shortcut
 
 #### getSnapshot()
 
 Captures a snapshot of the currently displayed frame.
 
-**Signature:**
+Signature:
 ```typescript
 getSnapshot(): ImageData | null
 ```
 
-**Returns:** `ImageData` object or `null` if no frame available
+Returns: `ImageData` object or `null` if no frame available
 
-**Notes:**
+Notes:
 - Includes video watermarking
 - Does not include digital zoom or dewarping
-
----
 
 ### IWebPlayer Properties
 
@@ -441,8 +400,6 @@ All properties are read-only.
 | `isAudioEnabled` | `boolean` | Whether audio is currently enabled |
 | `isPrivacyProtected` | `boolean` | Whether privacy protection is active |
 
----
-
 ### IWebPlayer Events
 
 All events use the `ILiteEvent<T>` interface for registration:
@@ -458,7 +415,7 @@ interface ILiteEvent<T> {
 
 Fired when a fatal error occurs.
 
-**Event Data:** `ErrorStatusEvent`
+Event data: `ErrorStatusEvent`
 ```typescript
 {
     errorCode: ErrorCode,    // Error code number
@@ -467,7 +424,7 @@ Fired when a fatal error occurs.
 }
 ```
 
-**Example:**
+Example:
 ```javascript
 webPlayer.onErrorStateRaised.register((error) => {
     console.error(`Error ${error.errorCode}: ${error.value}`);
@@ -477,21 +434,17 @@ webPlayer.onErrorStateRaised.register((error) => {
 });
 ```
 
----
-
 #### onFrameRendered
 
 Fired periodically when frames are rendered (throttled to ~250ms).
 
-**Event Data:** `Date` - Frame timestamp
-
----
+Event data: `Date` - Frame timestamp
 
 #### onStreamStatusChanged
 
 Fired when the streaming connection status changes.
 
-**Event Data:** `StreamingConnectionStatusChangeEvent`
+Event data: `StreamingConnectionStatusChangeEvent`
 ```typescript
 {
     state: StreamingConnectionStatus,  // Status code
@@ -499,13 +452,11 @@ Fired when the streaming connection status changes.
 }
 ```
 
----
-
 #### onPlayerStateChanged
 
 Fired when the player state changes.
 
-**Event Data:** `PlayerStateChangeEvent`
+Event data: `PlayerStateChangeEvent`
 ```typescript
 {
     playerState: PlayerState,  // State code
@@ -513,75 +464,61 @@ Fired when the player state changes.
 }
 ```
 
----
-
 #### onPlaySpeedChanged
 
 Fired when play speed changes.
 
-**Event Data:** `PlaySpeedChangeEvent`
+Event data: `PlaySpeedChangeEvent`
 ```typescript
 {
     playSpeed: number  // New play speed
 }
 ```
 
----
-
 #### onAudioStateChanged
 
 Fired when audio playback state changes.
 
-**Event Data:** `AudioStateChangeEvent`
+Event data: `AudioStateChangeEvent`
 ```typescript
 {
     isAudioEnabled: boolean  // Whether audio is enabled
 }
 ```
 
----
-
 #### onAudioAvailabilityChanged
 
 Fired when audio availability changes.
 
-**Event Data:** `AudioAvailabilityChangeEvent`
+Event data: `AudioAvailabilityChangeEvent`
 ```typescript
 {
     isAudioAvailable: boolean  // Whether audio is available
 }
 ```
 
----
-
 #### onPlayerModeChanged
 
 Fired when switching between live and playback modes.
 
-**Event Data:** `PlayerModeChangeEvent`
+Event data: `PlayerModeChangeEvent`
 ```typescript
 {
     playerMode: PlayerMode  // 'live' or 'playback'
 }
 ```
 
----
-
 #### onBufferingProgress
 
 Fired during playback buffering.
 
-**Event Data:** `number` - Buffering progress (0-100%)
-
----
+Event data: `number` - Buffering progress (0-100%)
 
 #### onPrivacyProtectionChanged
 
 Fired when privacy protection state changes.
 
-**Event Data:** `void`
-
-----------
+Event data: `void`
 
 ## IPtzControl Interface
 
@@ -628,8 +565,6 @@ ptz.runPattern(1);  // Run pattern #1
 ptz.stop();         // Stop all movement
 ```
 
-----------
-
 ## IDigitalZoomControl Interface
 
 Interface for digital zoom functionality.
@@ -660,8 +595,6 @@ Interface for digital zoom functionality.
 | `stop()` | - | Reset to full image (1x zoom) |
 | `snapshot()` | - | Returns `ImageData \| null` of zoomed view |
 
-----------
-
 ## IDewarperControl Interface
 
 Interface for fisheye dewarping.
@@ -687,8 +620,6 @@ Interface for fisheye dewarping.
 | `gotoZoom()` | `zoomFactor: number` | Set zoom factor (1-20) |
 | `stopDewarping()` | - | Return to original warped image |
 
-----------
-
 ## ITimelineProvider Interface
 
 Interface for accessing timeline events (bookmarks, sequences).
@@ -699,16 +630,16 @@ Interface for accessing timeline events (bookmarks, sequences).
 
 Sets the range of interest for timeline events.
 
-**Signature:**
+Signature:
 ```typescript
 setTimelineRange(startTime: Date, endTime: Date): void
 ```
 
-**Parameters:**
+Parameters:
 - `startTime` - Start of range
 - `endTime` - End of range (can be in the future)
 
-**Notes:**
+Notes:
 - Range cannot exceed 72 hours
 - Recommended maximum: 24 hours
 - If end time is in future, periodic live updates will be received
@@ -719,7 +650,7 @@ setTimelineRange(startTime: Date, endTime: Date): void
 
 Fired when timeline content changes.
 
-**Event Data:** `TimelineContentEvent`
+Event data: `TimelineContentEvent`
 ```typescript
 {
     coverageStart: Date,           // Start of updated coverage
@@ -728,7 +659,7 @@ Fired when timeline content changes.
 }
 ```
 
-**TimelineEvent Structure:**
+TimelineEvent Structure:
 ```typescript
 {
     time: Date,                    // Event time
@@ -738,7 +669,7 @@ Fired when timeline content changes.
 }
 ```
 
-**Example:**
+Example:
 ```javascript
 webPlayer.timelineProvider.setTimelineRange(
     new Date('2024-01-01T00:00:00Z'),
@@ -757,16 +688,12 @@ webPlayer.timelineProvider.onTimelineContentUpdated.register((event) => {
 });
 ```
 
-----------
-
 ## IMediaGatewayService Interface
 
 Represents a connection to a Media Gateway server for multiplexing multiple players.
 
 > [!NOTE]
 > This is an advanced feature. Most applications should use `webPlayer.start()` directly.
-
-----------
 
 ## Enumerations
 
@@ -799,8 +726,6 @@ Error codes for fatal errors.
 | `UnsupportedOmnicastFederationRole` | 34 | Federation role not supported |
 | `UpdateSessionError` | 1000 | Invalid stream state |
 
----
-
 ### PlayerState
 
 Player operational states.
@@ -822,8 +747,6 @@ Player operational states.
 | `Error` | 12 | Error occurred |
 | `InsufficientSecurityInformation` | 13 | Stream encrypted, can't decrypt |
 
----
-
 ### StreamingConnectionStatus
 
 Connection status values (see complete list in TypeScript definitions).
@@ -836,8 +759,6 @@ Common values:
 | `Streaming` | 5 | Successfully streaming |
 | `UnauthorizedToken` | 31 | Token denied |
 
----
-
 ### PlayerMode
 
 Player mode enumeration.
@@ -846,8 +767,6 @@ Player mode enumeration.
 |------|-------|-------------|
 | `live` | "live" | Live streaming mode |
 | `playback` | "playback" | Playback mode |
-
----
 
 ### TimelineEventKind
 
@@ -858,8 +777,6 @@ Timeline event type enumeration.
 | `RecordingSequence` | 0 | Available archive sequence |
 | `Bookmark` | 1 | User bookmark |
 
----
-
 ### PtzFocusDistance
 
 Focus distance enumeration for PTZ focus control.
@@ -869,8 +786,6 @@ Focus distance enumeration for PTZ focus control.
 | `Near` | 0 | Focus near |
 | `Far` | 1 | Focus far |
 
----
-
 ### PtzIrisOperation
 
 Iris operation enumeration for PTZ iris control.
@@ -879,8 +794,6 @@ Iris operation enumeration for PTZ iris control.
 |-----------|-------|-------------|
 | `Open` | 0 | Open iris |
 | `Close` | 1 | Close iris |
-
-----------
 
 ## Event Types
 
@@ -894,8 +807,6 @@ Iris operation enumeration for PTZ iris control.
 }
 ```
 
----
-
 ### StreamingConnectionStatusChangeEvent
 
 ```typescript
@@ -904,8 +815,6 @@ Iris operation enumeration for PTZ iris control.
     value: string
 }
 ```
-
----
 
 ### PlayerStateChangeEvent
 
@@ -916,8 +825,6 @@ Iris operation enumeration for PTZ iris control.
 }
 ```
 
----
-
 ### PlaySpeedChangeEvent
 
 ```typescript
@@ -925,8 +832,6 @@ Iris operation enumeration for PTZ iris control.
     playSpeed: number
 }
 ```
-
----
 
 ### AudioStateChangeEvent
 
@@ -936,8 +841,6 @@ Iris operation enumeration for PTZ iris control.
 }
 ```
 
----
-
 ### AudioAvailabilityChangeEvent
 
 ```typescript
@@ -946,8 +849,6 @@ Iris operation enumeration for PTZ iris control.
 }
 ```
 
----
-
 ### PlayerModeChangeEvent
 
 ```typescript
@@ -955,8 +856,6 @@ Iris operation enumeration for PTZ iris control.
     playerMode: PlayerMode  // 'live' or 'playback'
 }
 ```
-
----
 
 ### TimelineContentEvent
 
@@ -967,8 +866,6 @@ Iris operation enumeration for PTZ iris control.
     events: TimelineEvent[]
 }
 ```
-
----
 
 ### TimelineEvent
 
@@ -981,8 +878,6 @@ Iris operation enumeration for PTZ iris control.
 }
 ```
 
-----------
-
 ## Type Definitions
 
 ### TokenRetrieverFct
@@ -993,12 +888,12 @@ Function type for retrieving authentication tokens.
 type TokenRetrieverFct = (camera: string) => Promise<string>
 ```
 
-**Parameters:**
+Parameters:
 - `camera` - Camera GUID
 
-**Returns:** Promise resolving to token string
+Returns: Promise resolving to token string
 
-**Example:**
+Example:
 ```javascript
 const getTokenFct = async (cameraId) => {
     const response = await fetch(`${mediaGateway}/v2/token/${cameraId}`, {
@@ -1010,8 +905,6 @@ const getTokenFct = async (cameraId) => {
     return await response.text();
 };
 ```
-
-----------
 
 ## Notes
 
