@@ -16,7 +16,7 @@ Config Tool displays in role diagnostics
 Role RunningState updated (green/yellow/red)
 ```
 
-**Key concepts:**
+Key concepts:
 - Multiple state contexts can be active simultaneously
 - States appear in Config Tool diagnostics
 - Error states change role's RunningState to "Not Running" (red)
@@ -43,11 +43,11 @@ public class PluginStateEntry
 }
 ```
 
-**Constructor parameters:**
+Constructor parameters:
 - `context` - Unique identifier for this state (e.g., "Connection", "Database"). Cannot be null or empty.
 - `message` - User-friendly description of the state. Set to empty string to clear the context.
 
-**Properties (set after construction):**
+Properties (set after construction):
 - `IsWarning` - Indicates warning state (yellow)
 - `IsError` - Indicates error state (red). When true, `IsWarning` is ignored.
 - `Exception` - Optional exception details
@@ -67,7 +67,7 @@ public enum DiagnosticLogMessageParsingMode
 }
 ```
 
-**ParseAnyGuid (default):**
+ParseAnyGuid (default):
 
 Detects GUIDs in any format, with or without curly brackets. Both formats become clickable entity links.
 
@@ -76,7 +76,7 @@ Detects GUIDs in any format, with or without curly brackets. Both formats become
 ModifyPluginState(new PluginStateEntry("Status", $"Camera {cameraGuid} is offline"));
 ```
 
-**ParseGuidsWithBrackets:**
+ParseGuidsWithBrackets:
 
 Only detects GUIDs explicitly wrapped in curly brackets `{...}`. Use this when your message contains text that resembles a GUID but is not an entity reference.
 
@@ -91,7 +91,7 @@ var state = new PluginStateEntry("Status",
 ModifyPluginState(state);
 ```
 
-**NoParsing:**
+NoParsing:
 
 Disables all GUID parsing. All text displays as plain text with no clickable links.
 
@@ -141,12 +141,12 @@ protected void ModifyEntityState(Guid entityId, PluginStateEntry state);
 protected void ModifyEntityState(Guid entityId, PluginStateEntry state, bool isRunningStateSettable);
 ```
 
-**Parameters:**
+Parameters:
 - `entityId` - The GUID of the entity to attach the state to
 - `state` - The state entry to report
 - `isRunningStateSettable` - When true (default), the entity's `RunningState` is updated based on the state entry. Set to false to report diagnostics without affecting the entity's running state.
 
-**Requirements:**
+Requirements:
 - The entity must be owned by your plugin (`entity.OwnerRole == PluginGuid`)
 - Or the entity must be the plugin role itself
 
@@ -213,7 +213,7 @@ ModifyPluginState(new PluginStateEntry("Database", "Database operational"));
 ModifyPluginState(new PluginStateEntry("Hardware", "All devices online"));
 ```
 
-**Effect on role:**
+Effect on role:
 - Role shows green (Running) if no error/warning states
 - State appears in diagnostics as informational
 
@@ -232,12 +232,12 @@ ModifyPluginState(new PluginStateEntry("Performance",
     "Query response time exceeds threshold") { IsWarning = true });
 ```
 
-**Effect on role:**
+Effect on role:
 - Role shows yellow (Warning)
 - State appears in diagnostics with warning icon
 - Plugin continues to operate
 
-**When to use:**
+When to use:
 - Recoverable errors
 - Degraded performance
 - Partial failures
@@ -258,12 +258,12 @@ ModifyPluginState(new PluginStateEntry("License",
     "License validation failed") { IsError = true });
 ```
 
-**Effect on role:**
+Effect on role:
 - Role shows red (Not Running)
 - State appears in diagnostics with error icon
 - Plugin may be non-functional
 
-**When to use:**
+When to use:
 - Connection failures
 - Database errors
 - License/certificate issues
@@ -281,7 +281,7 @@ ModifyPluginState(new PluginStateEntry("Hardware", "All devices online"));
 ModifyPluginState(new PluginStateEntry("License", "Valid"));
 ```
 
-**Common context names:**
+Common context names:
 - `"Connection"` - External system connectivity
 - `"Database"` - Database status
 - `"Hardware"` - Hardware device status
@@ -290,7 +290,7 @@ ModifyPluginState(new PluginStateEntry("License", "Valid"));
 - `"Performance"` - Performance metrics
 - `"Startup"` - Initialization status
 
-**Context best practices:**
+Context best practices:
 - Use descriptive, consistent names
 - One context per subsystem
 - Clear context scope
@@ -309,16 +309,16 @@ ModifyPluginState(new PluginStateEntry("Connection",
 ModifyPluginState(new PluginStateEntry("Connection", string.Empty));
 ```
 
-**When to clear:**
+When to clear:
 - Condition resolved
 - Subsystem recovered
 - Error no longer applicable
 
 > [!IMPORTANT]
 > - Must use same context string to clear
-- Empty message clears the state
-- Cleared states don't appear in diagnostics
-- All states cleared on plugin restart
+> - Empty message clears the state
+> - Cleared states don't appear in diagnostics
+> - All states cleared on plugin restart
 
 ## State Lifecycle
 
@@ -399,12 +399,12 @@ private async Task AttemptReconnect()
 
 The Plugin Host aggregates all plugin states:
 
-**Aggregation rules:**
+Aggregation rules:
 - Any error state → Role shows red (Not Running)
 - Any warning state (no errors) → Role shows yellow (Warning)
 - All success/cleared states → Role shows green (Running)
 
-**Example:**
+Example:
 ```csharp
 // Plugin reports multiple states
 ModifyPluginState(new PluginStateEntry("Connection", "Connected")); // Green
@@ -417,16 +417,16 @@ ModifyPluginState(new PluginStateEntry("Hardware",
 
 ## Viewing States in Config Tool
 
-**Path:** System → Roles → [Plugin Role] → Diagnostics
+Path: System → Roles → [Plugin Role] → Diagnostics
 
-**What's displayed:**
+What's displayed:
 - Role's aggregated RunningState (green/yellow/red icon)
 - List of all active states by context
 - State messages
 - Timestamps
 - Exception details (if provided)
 
-**States are NOT:**
+States are NOT:
 - Persisted in database
 - Available through SDK queries
 - Visible to end users (Config Tool only)

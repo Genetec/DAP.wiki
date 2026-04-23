@@ -16,7 +16,7 @@ Runs on highest priority available server
 Fails over to next server if current fails
 ```
 
-**Key concepts:**
+Key concepts:
 - Plugins are roles that can run on multiple servers
 - Priority determines which server runs the plugin
 - Automatic failover to next priority server on failure
@@ -29,9 +29,9 @@ Fails over to next server if current fails
 
 Servers are assigned to plugin roles in Config Tool:
 
-**Path:** System → Roles → [Plugin Role] → Properties → Servers
+Path: System → Roles → [Plugin Role] → Properties → Servers
 
-**Administrators can:**
+Administrators can:
 - Add/remove servers
 - Set server priorities
 - Enable/disable automatic failover
@@ -47,7 +47,7 @@ Priority 2: Secondary server (backup)
 Priority 3: Tertiary server (last resort)
 ```
 
-**Automatic failover behavior:**
+Automatic failover behavior:
 - Plugin runs on highest priority available server
 - If that server fails, plugin fails over to next priority
 - When higher priority server recovers, plugin can failover back (if enabled)
@@ -66,12 +66,12 @@ protected override void OnPluginLoaded()
 }
 ```
 
-**When enabled:**
+When enabled:
 - Plugin always runs on highest priority available server
 - Automatically fails back to higher priority servers when they recover
 - Good for active-passive failover scenarios
 
-**When disabled:**
+When disabled:
 - Plugin stays on current server until failure
 - Manual intervention required to switch servers
 - Good for active-active scenarios
@@ -88,7 +88,7 @@ Guid currentServer = GetCurrentServer();
 SetCurrentServer(targetServerGuid);
 ```
 
-**Use cases:**
+Use cases:
 - Maintenance operations
 - Load balancing
 - Testing
@@ -113,7 +113,7 @@ protected override void OnPluginLoaded()
 }
 ```
 
-**Returns:**
+Returns:
 - Server GUID
 
 ### GetServersInfo()
@@ -135,7 +135,7 @@ protected override void OnPluginLoaded()
 }
 ```
 
-**ServerInfos properties:**
+ServerInfos properties:
 - `Order` - Server priority order (lower numbers = higher priority)
 - `NetworkBinding` - Network binding configuration for the server
 
@@ -151,7 +151,7 @@ private void AddBackupServer(Guid serverGuid)
 }
 ```
 
-**Considerations:**
+Considerations:
 - Server must exist in system
 - Duplicate adds are ignored
 - Priority assigned automatically (lowest available)
@@ -169,7 +169,7 @@ private void RemoveServer(Guid serverGuid)
 }
 ```
 
-**Considerations:**
+Considerations:
 - Cannot remove server if plugin is currently running on it
 - Must switch to different server first
 - Config Tool reflects change immediately
@@ -186,7 +186,7 @@ private void FailoverToBackup(Guid backupServerGuid)
 }
 ```
 
-**Behavior:**
+Behavior:
 - Stops plugin on current server
 - Starts plugin on target server
 - May cause brief service interruption
@@ -207,7 +207,7 @@ protected override void OnPluginLoaded()
 }
 ```
 
-**Effect:**
+Effect:
 - `true` - Auto-failover to highest priority available server
 - `false` - Stay on current server until failure
 
@@ -228,11 +228,11 @@ protected override void OnPluginLoaded()
 }
 ```
 
-**Returns:**
+Returns:
 - `X509Certificate2` - A clone of the server's certificate
 - `null` - If no certificate is available
 
-**Usage notes:**
+Usage notes:
 - Returns a cloned certificate to prevent disposal of the original
 - Use for validating server identity or establishing secure connections
 - The certificate belongs to the Security Center server hosting the plugin
@@ -262,15 +262,15 @@ protected override void OnPluginLoaded()
 }
 ```
 
-**Returns:**
+Returns:
 - `Dictionary<Guid, List<NetworkCard>>` - Server GUID mapped to list of network cards
 - `null` - If the role entity cannot be found
 
-**NetworkCard properties:**
+NetworkCard properties:
 - `MacAddress` - The MAC address of the network card (or "Any" for default binding)
 - `IpAddress` - The IPv4 address of the network card
 
-**Usage notes:**
+Usage notes:
 - Always includes an "Any" option with empty IP address for default network binding
 - Use to allow administrators to select specific network interfaces
 - Useful for plugins that need to bind to specific network adapters
@@ -295,15 +295,15 @@ private void ConfigureNetworkBinding(Guid serverGuid, NetworkCard selectedCard)
 }
 ```
 
-**Parameters:**
+Parameters:
 - `serverId` - The GUID of the server to configure
 - `networkCard` - The network card to bind to
 
-**Returns:**
+Returns:
 - `true` - Network card was set successfully
 - `false` - Role entity not found
 
-**Usage notes:**
+Usage notes:
 - Setting MAC address to "Any" clears the network binding (uses default)
 - Changes are persisted to the role configuration
 - The server must be in the role's server list
@@ -334,7 +334,7 @@ protected override void OnPluginLoaded()
 }
 ```
 
-**When rejected:**
+When rejected:
 - Plugin stops on rejected server
 - Security Center attempts to start plugin on next priority server
 - Rejection reason logged and visible in Config Tool
@@ -355,7 +355,7 @@ protected override void OnPluginLoaded()
 }
 ```
 
-**When to use:**
+When to use:
 - After validating server requirements
 - Confirms plugin can run on this server
 - Good practice for explicit acceptance
@@ -364,7 +364,7 @@ protected override void OnPluginLoaded()
 
 ### Common Validation Scenarios
 
-**Hardware requirements:**
+Hardware requirements:
 ```csharp
 private bool ValidateServerRequirements()
 {
@@ -386,7 +386,7 @@ private bool ValidateServerRequirements()
 }
 ```
 
-**Resource requirements:**
+Resource requirements:
 ```csharp
 private bool ValidateServerRequirements()
 {
@@ -410,7 +410,7 @@ private bool ValidateServerRequirements()
 }
 ```
 
-**Software requirements:**
+Software requirements:
 ```csharp
 private bool ValidateServerRequirements()
 {
@@ -458,13 +458,13 @@ Plugin running on Server B
 
 > [!IMPORTANT]
 > - Complete lifecycle executes on each server
-- No state automatically transferred between servers
-- Must persist state externally (database, file share)
-- Each instance is independent
+> - No state automatically transferred between servers
+> - Must persist state externally (database, file share)
+> - Each instance is independent
 
 ### Persisting State Across Failover
 
-**Use database:**
+Use database:
 ```csharp
 public class MyPlugin : Plugin, IPluginDatabaseSupport
 {
@@ -485,7 +485,7 @@ public class MyPlugin : Plugin, IPluginDatabaseSupport
 }
 ```
 
-**Use configuration:**
+Use configuration:
 ```csharp
 protected override void OnPluginLoaded()
 {
@@ -520,7 +520,7 @@ protected override void OnPluginLoaded()
 }
 ```
 
-**Use cases:**
+Use cases:
 - Stateless query processing
 - Parallel data processing
 - Distributed workloads
