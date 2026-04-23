@@ -123,7 +123,7 @@ If the `tileId` exceeds the number of tiles in the current pattern and `forceDis
 
 The `forceDisplay` parameter controls how Security Desk places content when the active page cannot accommodate it. The behavior differs between `DisplayEntityInSecurityDesk` and `DisplayInTile`.
 
-**DisplayEntityInSecurityDesk:**
+### DisplayEntityInSecurityDesk
 
 Security Desk searches for a monitoring task that has enough tiles, following this priority order:
 
@@ -136,7 +136,7 @@ If no suitable monitoring task exists, Security Desk creates a new one with a de
 
 When `forceDisplay` is `false`, the content is placed in free tiles only. When `forceDisplay` is `true`, the content can replace existing tile content.
 
-**DisplayInTile:**
+### DisplayInTile
 
 When `forceDisplay` is `false`, Security Desk uses the active page on the target monitor. If the requested tile does not exist or the active page is not a monitoring task, the content is not displayed.
 
@@ -157,14 +157,14 @@ engine.ActionManager.DisplayEntityInSecurityDesk(userB, camera, forceDisplay: tr
 
 Tiles are numbered starting from 1 in row-major order. The numbering follows the tile pattern applied to the monitoring task. For example, in a 2x2 pattern:
 
-```
+```text
 [1][2]
 [3][4]
 ```
 
 In a pattern with spanning tiles:
 
-```
+```text
 [1][2][3]
 [  4 ][5]
 ```
@@ -200,7 +200,7 @@ The following content types are supported:
 
 For the complete content class hierarchy and properties, see [About content builders](workspace-sdk-content-builders).
 
-**Display a live camera:**
+### Display a live camera
 
 ```csharp
 string xml = $"<TileContentGroup><Contents><VideoContent VideoMode=\"Live\" Camera=\"{cameraGuid}\"/></Contents></TileContentGroup>";
@@ -208,7 +208,7 @@ string xml = $"<TileContentGroup><Contents><VideoContent VideoMode=\"Live\" Came
 engine.ActionManager.DisplayInTile(monitorId, 1, xml);
 ```
 
-**Display a playback stream starting at a specific time:**
+### Display a playback stream starting at a specific time
 
 ```csharp
 string xml = $"<TileContentGroup><Contents><VideoContent VideoMode=\"Playback\" Camera=\"{cameraGuid}\" CurrentTime=\"{startTime.ToUniversalTime().Ticks}\"/></Contents></TileContentGroup>";

@@ -1,8 +1,6 @@
 ﻿When building a .NET application that integrates with **Genetec Security Center**, it is important to reference the **Security Center SDK assemblies** properly at compile time and ensure they are correctly resolved at runtime. This section explains best practices for referencing the assemblies, why `CopyLocal` must be disabled, and how to configure your application to load the assemblies dynamically at runtime.
 
----
-
-## Compile-Time References
+## Compile-time references
 
 At compile time, your project must reference the required `Genetec.Sdk.*.dll` assemblies to enable access to the SDK types and APIs. These assemblies are installed as part of the **Security Center SDK**, and the installer automatically creates two environment variables:
 
@@ -37,9 +35,7 @@ For example:
 
 The `<Private>False</Private>` setting corresponds to `CopyLocal=False` in Visual Studio.
 
----
-
-## Why `CopyLocal` Must Be Set to `False`
+## Why `CopyLocal` must be set to `False`
 
 When you reference SDK assemblies, **you must not copy them to your application's output directory**. Setting `CopyLocal=False` (or `<Private>False</Private>`) ensures that these assemblies remain where the SDK installer placed them, and they are not redundantly included in your application's deployment.
 
@@ -51,9 +47,7 @@ When you reference SDK assemblies, **you must not copy them to your application'
 2. **Smaller Deployment Footprint**
    Copying and shipping SDK assemblies increases your deployment size and creates maintenance overhead. Leaving `CopyLocal=False` ensures your deployment package remains lean and avoids including unnecessary files.
 
----
-
-## Runtime Assembly Resolution
+## Runtime assembly resolution
 
 External applications must **not include or redistribute the `Genetec.Sdk.*.dll` files** in their output or deployment folders. Instead, the **Security Center SDK must be properly installed on every target machine using the official installer**, or your application can use the SDK assemblies already included with the Security Center installation if Security Center is present.
 
@@ -83,26 +77,22 @@ You must call the appropriate `Initialize()` method early in your application’
 > [!NOTE]
 > Internal integrations such as plugins and workspace modules run inside the Security Center process and automatically use the SDK assemblies already included with Security Center. They do not require a separate SDK installation or a custom assembly resolver.
 
----
+## Important notes
 
-## Important Notes
-
-- **Reference Only SDK Assemblies:**
+- **Reference only SDK assemblies:**
   You must only reference assemblies that are explicitly part of the SDK (`Genetec.Sdk.*.dll`) as documented. Do not reference other DLLs you may find in the Security Center SDK or installation directories. These are internal assemblies not intended for external use.
 
-- **Runtime and Compile-Time Versions May Differ:**
+- **Runtime and compile-time versions may differ:**
   It is expected that the version of the SDK assemblies present on the machine at runtime may be newer than the version you compiled against. The SDK is designed to maintain backward compatibility, so your application continues to work as long as no breaking changes have been introduced in the newer version.
 
-- **Environment Variables:**
+- **Environment variables:**
   The `GSC_SDK` and `GSC_SDK_CORE` environment variables are automatically created by the SDK installer. You should never hardcode paths.
 
-- **SDK Assemblies Already Included with Security Center:**
+- **SDK assemblies already included with Security Center:**
   The Security Center installation itself already includes the SDK assemblies, placed in its installation directory. On a machine where Security Center is installed, there is no need to also install the separate SDK package just to run an integration. Your application can resolve and load the SDK assemblies directly from the Security Center installation folder if needed. The registry keys created by the Security Center installer can also be used by your assembly resolver to locate the correct installation path.
 
-- **Internal Integrations:**
+- **Internal integrations:**
   Internal integrations such as plugins and Workspace modules run inside the Security Center process and use the SDK assemblies bundled with Security Center. They do not require a separate SDK installation or custom assembly resolver.
-
----
 
 ## Summary
 

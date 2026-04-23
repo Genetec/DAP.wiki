@@ -14,14 +14,14 @@ You only need to initialize the `DiagnosticServer` if you want to expose the Dia
 Basic logging in the SDK uses `.gconfig` files and `Logger` instances.
 This does not require the `DiagnosticServer`.
 
-### Setting Up Log Traces for an External Application
+### Setting up log traces for an external application
 
 1. **Create a Configuration File**
 
    - Name it after your executable, including `.exe` and with `.gconfig` suffix.
    - Example: for `MyApp.exe`, create:
 
-     ```
+     ```text
      MyApp.exe.gconfig
      ```
 
@@ -71,14 +71,14 @@ The SDK provides the following log targets:
 
 Outputs log messages to the console window.
 
-**Settings:**
+#### Settings
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `TraceExceptionStacks` | bool | `true` | Include full exception stack traces |
 | `IncludeThreadId` | bool | `true` | Include thread ID in output |
 
-**Example:**
+#### Example
 
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.ConsoleTarget, Genetec">
@@ -96,7 +96,7 @@ Outputs log messages to the console window.
 
 Writes log messages to flat text files. Files are created in a `Logs` folder by default.
 
-**Settings:**
+#### Settings
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
@@ -113,7 +113,7 @@ Writes log messages to flat text files. Files are created in a `Logs` folder by 
 | `reuseFiles` | bool | `true` | Reuse existing log files (vs. always create new) |
 | `prefixWithMachineName` | bool | `false` | Prefix file names with machine name |
 
-**Example:**
+#### Example
 
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.LogFileTarget, Genetec">
@@ -133,18 +133,18 @@ Writes log messages to flat text files. Files are created in a `Logs` folder by 
 
 Writes log messages to the Windows Event Log.
 
-**Settings:**
+#### Settings
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `EventViewerLoggerName` | string | (system default) | Custom event log source name |
 
-**Severity mapping:**
+#### Severity mapping
 - `Error`, `Fatal` → Windows Event Log Error
 - `Information`, `Performance`, `Debug` → Windows Event Log Information
 - `Warning` → Windows Event Log Warning
 
-**Example:**
+#### Example
 
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.EventLogTarget, Genetec">
@@ -161,7 +161,7 @@ Writes log messages to the Windows Event Log.
 
 Writes log messages to a SQL Server database. Automatically creates the required `LogEntry` table.
 
-**Settings:**
+#### Settings
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
@@ -172,7 +172,7 @@ Writes log messages to a SQL Server database. Automatically creates the required
 | `MaxNumberOfErrors` | int | `10` | Max connection errors before disabling target |
 | `MaxWorkItems` | int | `2000` | Max queued log entries |
 
-**Example:**
+#### Example
 
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.SqlServerLogTarget, Genetec">
@@ -192,7 +192,7 @@ Writes log messages to a SQL Server database. Automatically creates the required
 
 Writes log messages to XML files with `.gtrace` extension.
 
-**Settings:**
+#### Settings
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
@@ -202,7 +202,7 @@ Writes log messages to XML files with `.gtrace` extension.
 | `totalMaximumFileSizeInMegabytes` | int | `1024` | Maximum total size of all log files |
 | `retentionPeriodInDays` | int | `-1` (disabled) | Delete files older than this many days |
 
-**Example:**
+#### Example
 
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.XmlLogTarget, Genetec">
@@ -222,14 +222,14 @@ Writes log messages to XML files with `.gtrace` extension.
 
 Outputs log messages to the debug output window (visible in Visual Studio when debugging).
 
-**Settings:**
+#### Settings
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `TraceWithoutDebugger` | bool | `false` | Output even when no debugger is attached |
 | `HideExceptionStack` | bool | `false` | Show only exception messages without stack traces |
 
-**Example:**
+#### Example
 
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.DebugTarget, Genetec">
@@ -247,7 +247,7 @@ Outputs log messages to the debug output window (visible in Visual Studio when d
 
 Writes log messages using Event Tracing for Windows (ETW).
 
-**Settings:**
+#### Settings
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
@@ -255,7 +255,7 @@ Writes log messages using Event Tracing for Windows (ETW).
 | `autoRegisterEventLog` | bool | `false` | Automatically register the event log provider |
 | `eventLogMaxSizeInMegabyte` | int | `100` | Maximum event log size in MB |
 
-**Example:**
+#### Example
 
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.EtwLogTarget, Genetec">
@@ -274,13 +274,13 @@ Writes log messages using Event Tracing for Windows (ETW).
 
 Exports log messages using the OpenTelemetry Protocol (OTLP). Requires an OTLP-compatible collector endpoint.
 
-**Settings:**
+#### Settings
 
 This target uses the standard OpenTelemetry OTLP exporter configuration through environment variables:
 - `OTEL_EXPORTER_OTLP_ENDPOINT` - The OTLP collector endpoint
 - `OTEL_EXPORTER_OTLP_HEADERS` - Headers for authentication
 
-**Example:**
+#### Example
 
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.OtlpTarget, Genetec">
@@ -329,8 +329,6 @@ This configuration:
 - Summarizes repeated log messages that occur within 5 seconds
 - Only writes logs from AppDomains whose name starts with "MyPlugin"
 
----
-
 ## Traces element
 
 Each `<logTarget>` contains a `<traces>` element, which defines which loggers and severity levels this log target listens to.
@@ -339,12 +337,12 @@ You can think of `<traces>` as a filter for the specific log target.
 Only log messages that match a `loggerName` and a specified `severity` inside `<traces>` will be written to that log target.
 Messages that do not match any `<add />` in `<traces>` are ignored by that target, but may still go to other targets.
 
-#### Scope
+### Scope
 
 The `<traces>` element is scoped **per log target**.
 Each log target has its own `<traces>` block, and its filtering applies only to that target.
 
-#### Logger Name
+### Logger name
 
 The `loggerName` refers to the **fully qualified logger name**, which typically includes the namespace and optionally the class name.
 For example:
@@ -353,15 +351,13 @@ For example:
 - `Genetec.Dap.MyClass` : matches only the logger for the specific class.
 - Wildcards (`*`) can be used for broader matching, such as `Genetec.*.Samples`.
 
-#### Multiple `<add />` Elements
+### Multiple `<add />` elements
 
 You can include **multiple `<add />` elements inside a single `<traces>` block**.
 Each one specifies a `loggerName` and a `severity`.
 All `<add />` elements are cumulative: if any of them matches a log message, that message is written to the target.
 
----
-
-### Example: Single `<add />`
+### Example: single `<add />`
 
 ```xml
 <traces>
@@ -369,7 +365,7 @@ All `<add />` elements are cumulative: if any of them matches a log message, tha
 </traces>
 ```
 
-### Example: Multiple `<add />`
+### Example: multiple `<add />`
 
 ```xml
 <traces>
@@ -378,16 +374,14 @@ All `<add />` elements are cumulative: if any of them matches a log message, tha
 </traces>
 ```
 
----
-
-## The Logger Class
+## The Logger class
 
 The `Logger` class is used in your application code to emit log messages at different severity levels.
 It works in conjunction with the `.gconfig` file, which defines where and which messages are written.
 
 You can create either an **instance logger** or a **class logger**, depending on your use case.
 
-### Instance Logger
+### Instance logger
 
 Use an instance logger when you want a logger tied to a specific instance of your class.
 
@@ -413,7 +407,7 @@ class InstanceLogger : IDisposable
 }
 ```
 
-### Class (Static) Logger
+### Class (static) logger
 
 Use a class logger when you want a single logger shared across all instances of a class.
 
@@ -429,7 +423,7 @@ static class StaticLogger
 }
 ```
 
-### Logging Methods
+### Logging methods
 
 The `Logger` class provides methods to log at each severity level:
 
@@ -447,7 +441,7 @@ Each of these methods can accept:
 - An `Exception` and optional message.
 - A `TraceEntry` object for advanced scenarios.
 
-### Example Usage
+### Example usage
 
 ```csharp
 _logger.TraceDebug("Operation completed: {0}", operationId);
@@ -459,9 +453,7 @@ _logger.TraceError(new InvalidOperationException(), "Unexpected error.");
 - The `Logger` implements `IDisposable`. You should dispose instance loggers when no longer needed.
 - Class loggers remain valid for the lifetime of the application.
 
----
-
-## Log Severities
+## Log severities
 
 Available severity levels:
 
@@ -476,24 +468,22 @@ Available severity levels:
 
 Combine severities with `|`, e.g.:
 
-```
+```text
 Warning | Error | Fatal
 ```
-
----
 
 ## DiagnosticServer
 
 The `DiagnosticServer` provides a web-based console that lets you view logs interactively and execute annotated debug methods at runtime.
 It is not required for basic logging.
 
-### What It Does
+### What it does
 
 - Hosts the web-based Diagnostic Console.
 - Lists logs in real-time.
 - Enables execution of debug methods marked with `DebugMethodAttribute`.
 
-### Example Initialization
+### Example initialization
 
 ```csharp
 const int diagnosticServerPort = 4523;
@@ -505,11 +495,11 @@ DiagnosticServer.Instance.InitializeServer(diagnosticServerPort, webServerPort);
 - There is no default `webServerPort`. You must specify it explicitly.
 - Requires administrative privileges to bind ports.
 
-### Accessing the Console
+### Accessing the console
 
 After initialization, open the console in your browser:
 
-```
+```text
 http://localhost:<webServerPort>/Console
 ```
 
@@ -529,9 +519,7 @@ if (DiagnosticServer.IsInstanceCreated && DiagnosticServer.Instance.IsInitialize
 }
 ```
 
----
-
-## Using Debug Methods
+## Using debug methods
 
 Debug methods are application methods annotated to be discoverable and executable through the Diagnostic Console.
 
@@ -543,12 +531,14 @@ Debug methods are application methods annotated to be discoverable and executabl
 - If the class uses a static logger, methods must be `static`.
 - If the class uses an instance logger, methods must be instance methods.
 
-### Unique DisplayName per Class
+### Unique DisplayName per class
 
 Each debug method must have a unique `DisplayName` within the same class.
 Different classes may reuse the same `DisplayName`.
 
 ### Attributes
+
+Use these attributes to expose debug methods in the Diagnostic Console and control how they appear.
 
 #### `DebugMethodAttribute`
 
@@ -569,7 +559,9 @@ Groups the method into a category:
 
 ### Examples
 
-#### Instance Debug Method
+These examples show the minimum attribute usage for instance and static debug methods.
+
+#### Instance debug method
 
 ```csharp
 [DebugMethod(DisplayName = "Instance Debug", Description = "Sample instance method")]
@@ -580,7 +572,7 @@ public string InstanceDebug()
 }
 ```
 
-#### Static Debug Method
+#### Static debug method
 
 ```csharp
 [DebugMethod(DisplayName = "Static Debug", Description = "Sample static method")]
@@ -591,9 +583,7 @@ public static string StaticDebug()
 }
 ```
 
----
-
-## Configuring Logging for Security Desk and Config Tool
+## Configuring logging for Security Desk and Config Tool
 
 To adjust logging for built-in Security Center applications, modify:
 

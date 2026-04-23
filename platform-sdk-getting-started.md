@@ -18,7 +18,7 @@ The SDK certificate file must be in a folder named `Certificates` at the same di
 
 Example folder structure:
 
-```
+```text
 MyApplication/
 ├── MyApp.exe
 └── Certificates/
@@ -91,11 +91,11 @@ await engine.LogOnAsync(server, username, password);
 await engine.LoginManager.LogOnAsync(server, username, password);
 ```
 
-**When to use Engine methods:**
+### When to use Engine methods
 
 Use `engine.LogOnAsync()` directly for cleaner code. This is the standard pattern for SDK applications.
 
-**When to use LoginManager methods:**
+### When to use LoginManager methods
 
 Access `engine.LoginManager` when you need to:
 
@@ -192,14 +192,14 @@ All three method families support the same authentication modes:
 
 | Feature | LogOnAsync | BeginLogOn | LogOn |
 |---------|------------|------------|-------|
-| Username and password | ✓ | ✓ | ✓ |
-| Windows credential | ✓ | ✓ | ✓ |
-| Security token | ✓ | ✓ | ✓ |
-| Supervisor credentials | ✓ | ✓ | ✓ |
-| Custom port | ✓ (via server string) | ✓ (port parameter) | ✓ (port parameter) |
-| Certificate parameter | ✗ | ✗ | ✓ |
+| Username and password | Yes | Yes | Yes |
+| Windows credential | Yes | Yes | Yes |
+| Security token | Yes | Yes | Yes |
+| Supervisor credentials | Yes | Yes | Yes |
+| Custom port | Yes (via server string) | Yes (port parameter) | Yes (port parameter) |
+| Certificate parameter | No | No | Yes |
 
-**Custom port syntax:**
+#### Custom port syntax
 
 All methods support custom ports. Specify the port in the server string for all methods:
 
@@ -213,12 +213,12 @@ The `BeginLogOn` and `LogOn` methods also provide explicit `port` parameter over
 engine.LogOn("server", username, password, port: 5501);
 ```
 
-**Avoid legacy patterns:**
+#### Avoid legacy patterns
 
 **Do not write polling loops.** This is a common antipattern with APM methods:
 
 ```csharp
-// ❌ WRONG - Do not do this
+// Incorrect pattern - do not do this
 engine.BeginLogOn(server, username, password);
 while (!engine.IsConnected)
 {
@@ -228,10 +228,10 @@ while (!engine.IsConnected)
 
 This pattern is inefficient, blocks threads unnecessarily, and ignores connection failures.
 
-**Use async/await with LogOnAsync:**
+#### Use async/await with LogOnAsync
 
 ```csharp
-// ✅ CORRECT
+// Correct pattern
 ConnectionStateCode result = await engine.LogOnAsync(server, username, password);
 
 if (result == ConnectionStateCode.Success)
@@ -280,7 +280,9 @@ await engine.LogOnAsync(server, username, password);
 
 ### Connection parameters
 
-**Server address**
+Use these parameters to build the server address and credential values passed to logon calls.
+
+#### Server address
 
 The first parameter specifies the Directory server. Pass:
 
@@ -288,7 +290,7 @@ The first parameter specifies the Directory server. Pass:
 - An IP address: `"192.168.1.100"`
 - An empty string to connect to `localhost`
 
-**Credentials**
+#### Credentials
 
 Standard authentication uses a Security Center username and password. The user must have the "Log on using the SDK" privilege.
 
@@ -307,7 +309,7 @@ ConnectionStateCode result = await engine.LogOnAsync(
     "password");
 ```
 
-**Domain credentials with LogOn**
+#### Domain credentials with LogOn
 
 When you pass `domain\username` or `user@domain` to `LogOn`/`LogOnAsync`, the SDK uses password-based domain credentials (not Windows integrated auth).  
 For Windows integrated authentication, use `LogOnUsingWindowsCredential*`.
@@ -801,7 +803,7 @@ When `AutoReconnect` is `true`, the SDK reconnects in the background. The `Logge
 
 The SDK distinguishes between transient errors that may resolve with retries and permanent errors that require fixing the underlying issue. This distinction determines which errors trigger automatic reconnection and which do not.
 
-**Transient errors (SDK retries automatically):**
+#### Transient errors (SDK retries automatically)
 
 These errors indicate temporary problems that may resolve on subsequent attempts:
 
@@ -815,7 +817,7 @@ These errors indicate temporary problems that may resolve on subsequent attempts
 - `DirectoryRedirect` - Load balancer redirected to another Directory
 - `NewConnection` or `NewBackupConnection` - Connection status notifications
 
-**Permanent errors (SDK does not retry automatically):**
+#### Permanent errors (SDK does not retry automatically)
 
 These errors indicate configuration problems that will not resolve without changes:
 
@@ -865,7 +867,7 @@ This distinction helps applications provide appropriate error messages and avoid
 
 Security Center supports directory redundancy through failover directories and load balancing. The SDK handles these mechanisms automatically, requiring no manual intervention from client applications.
 
-**Directory load balancing:**
+#### Directory load balancing
 
 When multiple Directory servers are configured in a Security Center system, the Directory Manager distributes connection requests across all available directories in a round-robin fashion. When a client connects, the Directory Manager may redirect the connection to a different Directory server.
 
@@ -880,11 +882,11 @@ During connection, the SDK handles redirection automatically:
 
 The redirection is transparent. Applications do not need to handle `DirectoryRedirect` differently from other connection progress events.
 
-**Directory failover:**
+#### Directory failover
 
 Security Center systems can include failover Directory servers configured in the Directory Manager role. When connection to the primary Directory is lost, the SDK automatically attempts to connect to a failover directory.
 
-**Critical: Failover requires successful initial connection**
+#### Critical: Failover requires successful initial connection
 
 The failover directory list is obtained from the Directory Manager DURING the initial successful connection. The SDK stores this list internally for use if connection is lost later.
 
@@ -903,7 +905,7 @@ Connection scenarios:
    - Application must handle initial connection failure
    - SDK retries the same primary directory address up to `ConnectionRetry` times
 
-**Where the failover list is stored:**
+#### Where the failover list is stored
 
 The failover directory list is stored in two locations:
 
@@ -919,7 +921,7 @@ The configuration persists:
 
 Each Engine instance reads the cached failover list on startup. If the primary Directory is unavailable during initial connection, the SDK tries cached failover directories if available. After a successful connection to any Directory, the SDK updates the cached failover list with current configuration from the Directory Manager.
 
-**The failover process (after initial connection):**
+#### The failover process (after initial connection)
 
 1. Connection to primary Directory is lost (`LoggedOff` event fires with `AutoReconnect=true`)
 2. SDK automatically attempts to connect to each configured failover directory from the stored list
@@ -927,7 +929,7 @@ Each Engine instance reads the cached failover list on startup. If the primary D
 4. When connection to failover directory succeeds, `LoggedOn` event fires
 5. Application resumes normal operation on the failover Directory
 
-**Initial connection reliability:**
+#### Initial connection reliability
 
 Since failover only works after the first successful connection, consider these approaches for initial connection reliability:
 
@@ -970,11 +972,11 @@ Since failover only works after the first successful connection, consider these 
 
    See [Antipatterns to avoid](#antipatterns-to-avoid) for common mistakes when handling connection failures.
 
-**No manual failover required:**
+#### No manual failover required
 
 Applications should not implement custom failover or retry logic. The SDK automatically manages failover after obtaining the directory list. Simply handle the `LoggedOn` event to resume operations after automatic failover completes.
 
-**Detecting which Directory you are connected to:**
+#### Detecting which Directory you are connected to
 
 Use `ActualDirectoryEndPoint` to determine the current Directory server:
 
@@ -989,11 +991,11 @@ engine.LoginManager.LoggedOn += (sender, e) =>
 
 When load balancing redirects the connection or failover switches to a backup directory, `ActualDirectoryEndPoint` differs from `OriginalDirectoryEndpoint`.
 
-**Connection state during failover:**
+#### Connection state during failover
 
 During failover, `IsConnected` returns `false` until connection to a failover directory succeeds. The `LogonStatusChanged` event reports progress during failover attempts.
 
-**Preventing load balancing and failover:**
+#### Preventing load balancing and failover
 
 In rare cases where an application must connect to a specific Directory server, disable redirection and failover before logging on:
 
@@ -1010,9 +1012,13 @@ This bypasses load balancing and prevents automatic failover. The SDK connects o
 
 ## Antipatterns to avoid
 
+These examples highlight common connection patterns that interfere with the SDK's built-in connection management.
+
 ### Do not write custom retry logic
 
-**❌ WRONG - Wrapping LogOnAsync in a retry loop:**
+The SDK already handles retries, so review these patterns before you add your own retry loop.
+
+#### Incorrect pattern - Wrapping LogOnAsync in a retry loop
 
 ```csharp
 // DO NOT DO THIS
@@ -1030,7 +1036,7 @@ for (int attempt = 0; attempt < maxAttempts; attempt++)
 
 This creates a double-retry situation. The SDK already retries internally based on `ConnectionRetry`. Wrapping `LogOnAsync` in your own loop means if `ConnectionRetry` is 10, and your loop attempts 10 times, the application makes 100 connection attempts (10 × 10).
 
-**✅ CORRECT - Use the built-in ConnectionRetry property:**
+#### Correct pattern - Use the built-in ConnectionRetry property
 
 ```csharp
 // Set the retry count once
@@ -1044,7 +1050,9 @@ The SDK manages timing, exponential backoff, and connection state internally. Cu
 
 ### Do not poll IsConnected in a loop
 
-**❌ WRONG - Polling connection state after BeginLogOn:**
+Use these examples to avoid blocking connection-state polling.
+
+#### Incorrect pattern - Polling connection state after BeginLogOn
 
 ```csharp
 // DO NOT DO THIS
@@ -1058,7 +1066,7 @@ while (!engine.IsConnected)
 
 This blocking pattern wastes CPU cycles and prevents the application from responding to user input. It also ignores connection failures, causing the loop to run indefinitely if logon fails.
 
-**✅ CORRECT - Use LogOnAsync with await:**
+#### Correct pattern - Use LogOnAsync with await
 
 ```csharp
 var result = await engine.LogOnAsync(server, username, password);
@@ -1087,7 +1095,9 @@ engine.LogOn(server, username, password);
 
 ### Do not write custom reconnection handlers
 
-**❌ WRONG - Manually calling LogOnAsync after connection loss:**
+Use these patterns to let the SDK handle reconnection without conflicting retry logic.
+
+#### Incorrect pattern - Manually calling LogOnAsync after connection loss
 
 ```csharp
 // DO NOT DO THIS
@@ -1100,7 +1110,7 @@ engine.LoginManager.LoggedOff += async (sender, e) =>
 
 The SDK automatically reconnects when `e.AutoReconnect` is true. Manual reconnection attempts interfere with the SDK's internal connection management and may cause multiple simultaneous connection attempts.
 
-**✅ CORRECT - Let the SDK handle reconnection:**
+#### Correct pattern - Let the SDK handle reconnection
 
 ```csharp
 engine.LoginManager.LoggedOff += (sender, e) =>

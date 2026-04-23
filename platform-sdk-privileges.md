@@ -97,6 +97,8 @@ For newly created users with undefined privileges, if they belong to a user grou
 
 ## Querying privileges
 
+Use the SecurityManager APIs to inspect the privilege definitions that are currently available in the system.
+
 ### Listing all privileges in the system
 
 Use `GetPrivilegeDefinitions()` to retrieve all privilege definitions:

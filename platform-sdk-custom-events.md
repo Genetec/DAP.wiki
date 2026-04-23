@@ -123,6 +123,8 @@ CustomEventUpdateResult[] results = await customEventService.AddAsync(event1, ev
 
 ## Retrieving custom events
 
+After creating custom events, you can inspect the full collection or retrieve individual definitions by identifier.
+
 ### Getting all custom events
 
 ```csharp

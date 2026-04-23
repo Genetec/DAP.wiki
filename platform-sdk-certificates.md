@@ -7,7 +7,7 @@ SDK certificates are tied to a unique **part number**, which must also be includ
 > [!NOTE]
 > Plugin roles and Workspace components have specific certificate requirements. See [Plugin SDK Certificates](plugin-sdk-certificates) and [Workspace SDK Certificates](workspace-sdk-certificates).
 
-## Certificate Format
+## Certificate format
 
 The SDK certificate is an XML file. Here is an example of its content:
 
@@ -23,7 +23,7 @@ The SDK certificate is an XML file. Here is an example of its content:
 - **ApplicationName**: Name of the integration
 - **ApplicationId**: Encrypted string uniquely identifying this integration. It is validated by Security Center against the system license
 
-## Certificate Location and Naming
+## Certificate location and naming
 
 The SDK certificate file must be placed in a folder named `Certificates` located next to your application’s `.exe` file. The certificate file must have the same name as your `.exe` file, with `.cert` appended.
 
@@ -48,24 +48,24 @@ ConnectionStateCode state = await engine.LogOnAsync(server, username, password);
 
 The ApplicationId is **not sensitive**, because it is encrypted and can only be used when paired with the specific part number in the Security Center license. However, hardcoding it in your code is **not recommended** because it couples configuration data with your code and makes maintenance more difficult. Using the external `.cert` file instead keeps the ApplicationId separate and allows it to be updated without rebuilding the application.
 
-## License Part Number and Concurrent Connections
+## License part number and concurrent connections
 
 The **part number** associated with your SDK certificate must be added to the Security Center license. This part number enables your specific integration to connect to the Directory.
 
 The part number also defines the maximum number of **simultaneous concurrent connections** allowed for your integration. If your application attempts to open more connections than the license allows, the connection will be denied.
 
-## Key Properties of SDK Certificates
+## Key properties of SDK certificates
 
 - Certificates have **no expiration date**
 - Certificates do **not need to be renewed**
 - Certificates are **independent of Security Center version**
 - Certificates are specific to the integration they were issued for and cannot be reused across different applications
 
-## Development vs Production Certificates
+## Development vs production certificates
 
 Genetec provides a special **development SDK certificate** for development purposes. The development certificate uses the following ApplicationId:
 
-```
+```text
 KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv
 ```
 
@@ -129,10 +129,9 @@ This allows you to verify which SDK integrations are currently connected and con
 To obtain an SDK certificate, you must be enrolled in the **Genetec Development Acceleration Program (DAP)**.
 As part of the DAP process, you will specify your company and integration details. Genetec will issue a `.cert` file and indicate which part number must be included in the customer's Security Center license.
 
-More information on the DAP can be found here:
-[https://www.genetec.com/partners/sdk-dap](https://www.genetec.com/partners/sdk-dap)
+For more information, see [Genetec Development Acceleration Program (DAP) on the Genetec website](https://www.genetec.com/partners/sdk-dap).
 
 ## See also
 
-- [Plugin SDK Certificates](plugin-sdk-certificates)
-- [Workspace SDK Certificates](workspace-sdk-certificates)
+- [Plugin SDK Certificates](plugin-sdk-certificates): Certificate requirements for plugin roles.
+- [Workspace SDK Certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

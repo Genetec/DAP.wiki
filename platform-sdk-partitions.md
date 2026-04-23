@@ -15,6 +15,8 @@ For a user to modify a camera, they need both access to the camera's partition a
 
 ## Adding entities to partitions
 
+Use either the partition API or the entity API depending on which object you already have in scope.
+
 ### Using Partition.AddMember
 
 Add an entity to a partition using the `AddMember()` method:
@@ -70,6 +72,8 @@ Pass `null` for unused slots.
 
 ## Removing entities from partitions
 
+Removing membership uses the same two-sided API pattern as adding membership.
+
 ### Using Partition.RemoveMember
 
 ```csharp
@@ -105,6 +109,8 @@ camera.InsertIntoPartition(newPartitionGuid);
 
 ## Querying partition membership
 
+These APIs let you inspect partition membership from either the partition or the entity side.
+
 ### Getting partition members
 
 Retrieve all entities in a partition:
@@ -136,6 +142,8 @@ foreach (Guid partitionGuid in partitions)
 ```
 
 ## User access to partitions
+
+Partition access controls who can see entities in a partition. Privileges still control what actions that person can perform.
 
 ### Granting partition access
 
