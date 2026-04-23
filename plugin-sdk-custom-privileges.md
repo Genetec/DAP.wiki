@@ -185,7 +185,7 @@ The `type` attribute for Description and Detail elements:
 
 License requirements prevent a privilege from being granted when the required licenses are not present. The privilege still appears in the Config Tool UI, but it is denied and cannot be granted. This feature has **limited use for custom privileges** because license names must match internal Genetec license identifiers.
 
-**How license requirements work:**
+How license requirements work:
 
 - Within a single `RequiredLicensesGroup`, licenses use OR logic (any one license satisfies the group)
 - Between multiple `RequiredLicensesGroup` elements, AND logic applies (all groups must be satisfied)
@@ -211,7 +211,7 @@ In this example, the privilege requires (VideoAnalytics OR AdvancedVideoAnalytic
 
 Privilege dependencies enforce that certain privileges must be granted before a dependent privilege can be granted. This feature is **useful for custom privileges** because you can reference your own custom privilege GUIDs.
 
-**How privilege dependencies work:**
+How privilege dependencies work:
 
 - A privilege with dependencies cannot be granted unless all required privileges are also granted
 - All required privileges across all `RequiredPrivilegeGroup` elements use AND logic (every privilege must be granted)
@@ -229,7 +229,7 @@ Privilege dependencies enforce that certain privileges must be granted before a 
 </Privilege>
 ```
 
-**Common use case:** Create a base "View" privilege and require it for "Modify", "Add", and "Delete" privileges:
+Common use case: Create a base "View" privilege and require it for "Modify", "Add", and "Delete" privileges:
 
 ```xml
 <!-- Base view privilege -->
@@ -285,7 +285,7 @@ Define custom images as Base64-encoded data in the `Resources` section, then ref
 </ModulePrivileges>
 ```
 
-**Base64 encoding guidance:**
+Base64 encoding guidance:
 
 - For best compatibility, use PNG format
 - Use 16x16 pixels for typical privilege icons
@@ -311,7 +311,7 @@ Define an image resource that maps to a built-in icon, then reference by the res
 
 This method is useful when you want to use descriptive names in your privilege definitions while mapping to built-in icons.
 
-**Common SmallImage values for privileges:**
+Common SmallImage values for privileges:
 
 | Icon name | Description |
 |-----------|-------------|
@@ -340,7 +340,7 @@ This method is useful when you want to use descriptive names in your privilege d
 
 The full `SmallImage` enumeration contains approximately 750 values covering various Security Center entity types and operations.
 
-**Fallback behavior:**
+Fallback behavior:
 
 If an image reference cannot be resolved (name not found in resources and not a valid SmallImage value), Security Center uses the default `Privilege` icon.
 

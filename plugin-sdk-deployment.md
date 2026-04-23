@@ -19,17 +19,17 @@ Security Center supports two registration methods:
 
 Before diving into registration methods, it's important to understand what you're deploying:
 
-**Plugin (Server-side):**
+Plugin (Server-side):
 - Custom server-side role that performs background tasks, integrations, or logic execution
 - Requires a `ServerModule` DLL
 - Optionally includes a `ClientModule` DLL for configuration in Config Tool
 
-**Workspace Module (Client-side):**
+Workspace Module (Client-side):
 - Purely client-side extension with no backend logic
 - Runs only inside Security Desk or Config Tool
 - Requires a `ClientModule` DLL
 
-**Combined Plugin:**
+Combined Plugin:
 - Single DLL that contains both server and client logic
 - Uses the same DLL path for both `ServerModule` and `ClientModule`
 - Simplifies deployment but requires the DLL to contain both types of logic
@@ -44,12 +44,12 @@ Starting with Security Center 5.13, **XML configuration files are the recommende
 
 Plugin information is stored in the Windows Registry under:
 
-**Primary location (64-bit):**
+Primary location (64-bit):
 ```
 HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\
 ```
 
-**Compatibility location (32-bit):**
+Compatibility location (32-bit):
 ```
 HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Genetec\Security Center\Plugins\
 ```
@@ -71,10 +71,10 @@ Each plugin gets its own subkey under these locations.
 
 .NET plugins require two additional configuration keys: `Client` and `NetCore`.
 
-**`NetCore`:**
+`NetCore`:
 Set to `True` to indicate the ServerModule targets .NET rather than .NET Framework.
 
-**`Client`:**
+`Client`:
 Points to a .NET Framework 4.8 assembly used for plugin discovery in Config Tool.
 
 When you add a plugin role in Config Tool, it scans registered assemblies to find classes with the `[PluginProperty]` attribute. Because Config Tool runs on .NET Framework 4.8, it cannot load .NET assemblies. The `Client` assembly provides a .NET Framework-compatible stub that Config Tool can load to discover your plugin, while the actual plugin logic runs in the .NET ServerModule.
@@ -83,7 +83,7 @@ For the complete architecture explanation, see [Plugin components](plugin-sdk-ne
 
 ### Registry Examples
 
-**Basic Plugin Example:**
+Basic Plugin Example:
 ```
 Key: HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\MyPlugin
 
@@ -93,7 +93,7 @@ ServerModule = C:\Program Files\Genetec\Plugins\MyPlugin\MyPlugin.dll
 AddFoldersToAssemblyProbe = True
 ```
 
-**Workspace Module Example:**
+Workspace Module Example:
 ```
 Key: HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\MyWorkspaceModule
 
@@ -103,7 +103,7 @@ ClientModule = C:\Program Files\Genetec\Plugins\MyModule\MyModule.dll
 AddFoldersToAssemblyProbe = True
 ```
 
-**Combined Plugin (Single DLL):**
+Combined Plugin (Single DLL):
 ```
 Key: HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\MyUnifiedPlugin
 
@@ -114,7 +114,7 @@ ClientModule = C:\Program Files\Genetec\Plugins\MyPlugin\MyPlugin.dll
 AddFoldersToAssemblyProbe = True
 ```
 
-**.NET Plugin:** (5.13+ only)
+.NET Plugin: (5.13+ only)
 ```
 Key: HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\MyModernPlugin
 
@@ -169,7 +169,7 @@ All plugins and workspace modules use the same XML structure:
 
 ### XML Configuration Examples
 
-**Basic Plugin:**
+Basic Plugin:
 ```xml
 <PluginInstallation>
   <Version>1</Version>
@@ -181,7 +181,7 @@ All plugins and workspace modules use the same XML structure:
 </PluginInstallation>
 ```
 
-**Workspace Module:**
+Workspace Module:
 ```xml
 <PluginInstallation>
   <Version>1</Version>
@@ -193,7 +193,7 @@ All plugins and workspace modules use the same XML structure:
 </PluginInstallation>
 ```
 
-**Combined Plugin (Single DLL):**
+Combined Plugin (Single DLL):
 ```xml
 <PluginInstallation>
   <Version>1</Version>
@@ -214,7 +214,7 @@ For details on building .NET plugins, see [Building .NET plugins](plugin-sdk-net
 
 ### .NET Configuration
 
-**XML Configuration:**
+XML Configuration:
 ```xml
 <PluginInstallation>
   <Version>1</Version>
@@ -230,7 +230,7 @@ For details on building .NET plugins, see [Building .NET plugins](plugin-sdk-net
 
 The `NetCore` key with value `True` tells Security Center that **only the server module** is built for .NET 8 or later and should be loaded in the .NET runtime environment. The client assembly must still be built for .NET Framework 4.8 so Config Tool can list the plugin when adding a new plugin role.
 
-**Registry Configuration:**
+Registry Configuration:
 ```
 Key: HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\MyNetCorePlugin
 
@@ -242,7 +242,7 @@ NetCore = True
 AddFoldersToAssemblyProbe = True
 ```
 
-**Configuration Key Clarification:**
+Configuration Key Clarification:
 - `ServerModule`: Points to the .NET plugin DLL that runs in GenetecPlugin.exe
 - `Client`: Points to the .NET Framework 4.8 assembly used for discovery by Config Tool (not a traditional client module)
 
@@ -271,19 +271,19 @@ If you're using Security Center 5.13 or later, you don't need to worry about cho
 
 ### For New Projects (5.13+)
 
-**Recommended approach:** Use XML files directly
+Recommended approach: Use XML files directly
 - Create XML files in the appropriate directory for your Security Center version
 - No registry access required
 - Better security and maintainability
 
 ### For Cross-Version Compatibility
 
-**Recommended approach:** Deploy both methods simultaneously
+Recommended approach: Deploy both methods simultaneously
 1. Create registry entries (works on all versions)
 2. Create XML files (for 5.13+ optimization)
 3. Let Security Center handle the migration automatically
 
-**Benefits:**
+Benefits:
 - Works on all Security Center versions
 - Registry provides backup if XML files are accidentally deleted
 - No version detection logic needed in deployment scripts
@@ -291,7 +291,7 @@ If you're using Security Center 5.13 or later, you don't need to worry about cho
 
 ### For Legacy Systems (Pre-5.13)
 
-**Required approach:** Registry only
+Required approach: Registry only
 - Only the Windows Registry method is supported
 - Administrative access required for registry modification
 
@@ -315,7 +315,7 @@ Follow these steps to deploy a .NET plugin:
 > [!WARNING]
 > Never include Genetec SDK assemblies (`Genetec.Sdk.dll`, `Genetec.Sdk.Plugin.dll`, etc.) in your deployment folder. Security Center provides these assemblies at runtime. Including copies causes version conflicts and unpredictable behavior. Ensure your project references use `<Private>False</Private>` to prevent SDK assemblies from being copied to the output folder.
 
-**Example deployment folder structure:**
+Example deployment folder structure:
 ```
 C:\Program Files\Genetec\Plugins\MyPlugin\
 ├── MyPlugin.ServerModule.dll         # .NET server module
@@ -330,18 +330,18 @@ C:\Program Files\Genetec\Plugins\MyPlugin\
 
 Set `AddFoldersToAssemblyProbe` to `True` if your plugin depends on additional DLLs located in the same folder as your main plugin DLL.
 
-**When needed:**
+When needed:
 - Your plugin uses third-party libraries
 - Your plugin has custom dependencies not in the GAC
 - Your DLLs are not in the standard application directories
 
-**What it does:**
+What it does:
 - Instructs .NET to search the plugin's directory for dependencies
 - All dependency DLLs must be in the same directory as the plugin DLL (not in subfolders)
 - Only searches the immediate folder (not recursive)
 - Required for most plugins with external dependencies
 
-**If omitted:**
+If omitted:
 - Dependencies will only be resolved from application base directory and GAC
 - Plugin will fail to load if dependencies can't be found
 - Failure is silent - no error messages in the UI
@@ -350,17 +350,17 @@ Set `AddFoldersToAssemblyProbe` to `True` if your plugin depends on additional D
 
 The `NetCore` flag is only needed for .NET plugins (Security Center 5.13+):
 
-**What it does:**
+What it does:
 - Tells Security Center that **only the server module** is built for .NET 8 or later
 - Server module runs in .NET runtime environment
 - Client assembly still runs in .NET Framework 4.8 environment so Config Tool can list it
 
-**When to use:**
+When to use:
 - Your server module targets .NET 8 or later
 - Your client assembly targets .NET Framework 4.8 (required for Config Tool discovery)
 - You want .NET performance and features server-side
 
-**Architecture Impact:**
+Architecture Impact:
 - Server module (.NET): Contains actual plugin logic and runs in GenetecPlugin.exe
 - Client assembly (.NET Framework 4.8): Contains only plugin descriptors for Config Tool discovery
 
@@ -368,35 +368,35 @@ The `NetCore` flag is only needed for .NET plugins (Security Center 5.13+):
 
 ### How to Verify Plugin Registration
 
-**For Plugins:**
+For Plugins:
 1. Open Config Tool
 2. Navigate to the **Plugins** task
 3. Click **Add an entity** → **Plugin**
 4. Your plugin should appear in the available types list
 
-**For Workspace Modules:**
+For Workspace Modules:
 1. Open Config Tool or Security Desk
 2. Go to **Help** → **About** → **Installed Components**
 3. Your client module DLL should be listed
 
 ### Common Issues and Solutions
 
-**Plugin not appearing in Config Tool:**
+Plugin not appearing in Config Tool:
 - Check that `ServerModule` path points to a valid DLL
 - Verify plugin class has `[PluginProperty]` attribute
 - Ensure plugin class has a public parameterless constructor
 - Check that `Enabled` is set to `"True"`
 
-**Workspace module not loading:**
+Workspace module not loading:
 - Verify `ClientModule` path points to a valid DLL
 - Check **Installed Components** list in About dialog
 
-**Dependencies not loading:**
+Dependencies not loading:
 - Set `AddFoldersToAssemblyProbe` to `True`
 - Verify all dependency DLLs are in the same folder as the main DLL
 - Consider using a custom assembly resolver for complex scenarios
 
-**Silent failures:**
+Silent failures:
 - Enable logging for troubleshooting:
   - `Genetec.Platform.Common.Core.PluginInstaller`
   - `Genetec.Platform.Common.PluginInstaller`
@@ -421,12 +421,12 @@ To completely uninstall a plugin or workspace module:
 
 ### Important Removal Notes
 
-**For 5.13+ systems:**
+For 5.13+ systems:
 - XML files take precedence - plugin will continue loading if only the registry is deleted
 - Deleting XML files also deletes corresponding registry entries automatically
 - If you delete only the XML file while Security Center is offline, but leave the registry entry, the XML file will be recreated on startup
 
-**For pre-5.13 systems:**
+For pre-5.13 systems:
 - Only need to delete registry entries and DLLs
 - No automatic recreation behavior
 

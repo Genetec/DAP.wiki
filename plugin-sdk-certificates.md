@@ -4,11 +4,11 @@ All plugin roles **require an SDK certificate** to connect to Security Center. T
 
 Unlike Platform SDK applications where you can set the `ApplicationId` programmatically, plugins rely on **file-based certificate discovery**.
 
-## Certificate File Naming
+## Certificate file naming
 
 The certificate file must be named after the **fully qualified class name** of the plugin, followed by `.cert`:
 
-```
+```text
 {Namespace}.{ClassName}.cert
 ```
 
@@ -29,21 +29,21 @@ namespace Genetec.Dap.CodeSamples
 
 The certificate file must be named:
 
-```
+```text
 Genetec.Dap.CodeSamples.MyPlugin.cert
 ```
 
-## Certificate Location
+## Certificate location
 
 The certificate file must be placed in a **`Certificates`** folder located in the same directory as the plugin DLL:
 
-```
+```text
 YourPlugin.dll
 └── Certificates/
     └── Genetec.Dap.CodeSamples.MyPlugin.cert
 ```
 
-## How the Plugin SDK Locates Certificates
+## How the Plugin SDK locates certificates
 
 When a plugin role initializes, the Plugin SDK:
 

@@ -28,12 +28,12 @@ Visual Studio builds all projects in the solution regardless of target framework
 
 Modern .NET plugins have different runtime requirements for server and client machines:
 
-**Server (runs the plugin):**
+Server (runs the plugin):
 - Security Center 5.13 or later
 - .NET 8 runtime (or later) installed
 - The .NET runtime is included with Security Center 5.13+
 
-**Client machines (Config Tool, Security Desk):**
+Client machines (Config Tool, Security Desk):
 - .NET Framework 4.8 (included with Windows)
 - No .NET runtime required
 - Client and ClientModule assemblies run in the existing .NET Framework environment
@@ -65,11 +65,11 @@ A single project contains both the Module class (Workspace SDK) and the Plugin c
 <TargetFrameworks>net481;net8.0-windows</TargetFrameworks>
 ```
 
-**Outputs:**
+Outputs:
 - `net481\MyPlugin.dll` → register as `Client` AND `ClientModule`
 - `net8.0-windows\MyPlugin.dll` → register as `ServerModule`
 
-**Registration:**
+Registration:
 ```xml
 <PluginInstallation>
   <Version>2</Version>
@@ -85,18 +85,18 @@ A single project contains both the Module class (Workspace SDK) and the Plugin c
 
 Note that `Client` and `ClientModule` point to the same DLL.
 
-**When to use:**
+When to use:
 - You want the simplest project structure
 - Plugin and Module code is mostly framework-agnostic
 - You are comfortable using `#if` directives for framework-specific code
 
-**Limitation:** All code must compile for both frameworks.
+Limitation: All code must compile for both frameworks.
 
 ## Option 2: Two projects (ServerModule multi-targets)
 
 The ClientModule is in a separate project. The ServerModule multi-targets, and its net481 output serves as the Client.
 
-**Projects:**
+Projects:
 - **ClientModule** (net481) - Module class (Workspace SDK)
 - **ServerModule** (multi-target) - Plugin class
 
@@ -110,12 +110,12 @@ MyPlugin/
     └── MyPlugin.cs                  # Plugin class
 ```
 
-**Outputs:**
+Outputs:
 - `ClientModule\net481\MyPlugin.ClientModule.dll` → register as `ClientModule`
 - `ServerModule\net481\MyPlugin.ServerModule.dll` → register as `Client`
 - `ServerModule\net8.0-windows\MyPlugin.ServerModule.dll` → register as `ServerModule`
 
-**Registration:**
+Registration:
 ```xml
 <PluginInstallation>
   <Version>2</Version>
@@ -129,17 +129,17 @@ MyPlugin/
 </PluginInstallation>
 ```
 
-**When to use:**
+When to use:
 - ClientModule is complex enough to warrant a separate project
 - Plugin code can compile for both frameworks
 
-**Limitation:** Plugin code must compile for both frameworks.
+Limitation: Plugin code must compile for both frameworks.
 
 ## Option 3: Three projects (no multi-target)
 
 Each component is a separate project. The Client is a stub with empty implementations, and the ServerModule targets only .NET.
 
-**Projects:**
+Projects:
 - **ClientModule** (net481) - Module class (Workspace SDK)
 - **Client** (net481) - Stub Plugin class
 - **ServerModule** (net8.0-windows) - Full Plugin implementation
@@ -157,7 +157,7 @@ MyPlugin/
     └── MyPlugin.cs                  # Full Plugin implementation
 ```
 
-**Registration:**
+Registration:
 ```xml
 <PluginInstallation>
   <Version>2</Version>
@@ -171,12 +171,12 @@ MyPlugin/
 </PluginInstallation>
 ```
 
-**When to use:**
+When to use:
 - Plugin needs .NET-only APIs without conditional compilation
 - You prefer clean code without `#if` directives
 - ServerModule has significant .NET-specific logic
 
-**Limitation:** More projects to maintain. Client and ServerModule must share the PluginDescriptor via linked files or a shared project (which produces no output and does not count as an additional project).
+Limitation: More projects to maintain. Client and ServerModule must share the PluginDescriptor via linked files or a shared project (which produces no output and does not count as an additional project).
 
 ## Summary
 
@@ -278,7 +278,7 @@ Both approaches compile source files directly into each consuming project. No se
 
 A linked file is a reference to a source file that lives in another location. The file stays in its original project folder, but MSBuild compiles it as part of any project that links to it.
 
-**How it works:**
+How it works:
 
 The `<Compile Include="...">` element tells MSBuild to compile a file. The `Link` attribute controls how the file appears in Solution Explorer. When you build, MSBuild reads the file from its original location and compiles it into the current project.
 
@@ -292,13 +292,13 @@ In Visual Studio: Right-click project → **Add** → **Existing Item** → sele
 
 Visual Studio displays linked files with a shortcut arrow icon in Solution Explorer.
 
-**When to use linked files:**
+When to use linked files:
 
 - Sharing one or two files between projects
 - Quick setup with minimal project changes
 - File already exists in another project
 
-**Considerations:**
+Considerations:
 
 - The original file must exist at build time or the build fails
 - Editing the file in either project modifies the same source
@@ -309,7 +309,7 @@ Visual Studio displays linked files with a shortcut arrow icon in Solution Explo
 
 A shared project is a special Visual Studio project type that contains only source files. It produces no DLL. Instead, all files in the shared project are compiled directly into each project that references it.
 
-**How it works:**
+How it works:
 
 A shared project consists of two files:
 - `.shproj` - the project file that Visual Studio loads
@@ -317,13 +317,13 @@ A shared project consists of two files:
 
 When a project imports the `.projitems` file, MSBuild includes all listed source files during compilation. Each consuming project compiles its own copy of the code.
 
-**Creating a shared project:**
+Creating a shared project:
 
 1. In Visual Studio, add a new project using the **Shared Project** template
 2. Name it `MyPlugin.Shared`
 3. Add your `PluginDescriptor` class and any shared types
 
-**Referencing a shared project:**
+Referencing a shared project:
 
 In both `MyPlugin.Client.csproj` and `MyPlugin.ServerModule.csproj`, add:
 
@@ -333,13 +333,13 @@ In both `MyPlugin.Client.csproj` and `MyPlugin.ServerModule.csproj`, add:
 
 In Visual Studio: Right-click **References** (or **Dependencies**) → **Add Shared Project Reference** → select the shared project.
 
-**When to use shared projects:**
+When to use shared projects:
 
 - Sharing multiple files between projects
 - Files need conditional compilation based on target framework
 - Clear organization in Solution Explorer
 
-**Considerations:**
+Considerations:
 
 - Each consuming project compiles the shared code independently
 - You can use `#if` directives for framework-specific code since files compile in each project's context
@@ -359,7 +359,7 @@ In Visual Studio: Right-click **References** (or **Dependencies**) → **Add Sha
 
 Each project type requires different SDK references:
 
-**Client assembly (stub only):**
+Client assembly (stub only):
 ```xml
 <ItemGroup>
   <Reference Include="Genetec.Sdk">
@@ -373,7 +373,7 @@ Each project type requires different SDK references:
 </ItemGroup>
 ```
 
-**ServerModule (.NET):**
+ServerModule (.NET):
 ```xml
 <ItemGroup>
   <Reference Include="Genetec.Sdk.Plugin">
@@ -384,7 +384,7 @@ Each project type requires different SDK references:
 </ItemGroup>
 ```
 
-**ClientModule (Workspace SDK):**
+ClientModule (Workspace SDK):
 ```xml
 <ItemGroup>
   <Reference Include="Genetec.Sdk">
@@ -412,19 +412,19 @@ The `GSC_SDK` environment variable points to the .NET Framework SDK assemblies. 
 
 When using multi-targeting or shared projects, the same source files compile for both .NET Framework 4.8 and .NET. Keep these considerations in mind:
 
-**API compatibility:**
+API compatibility:
 - Shared code must use APIs available in both frameworks
 - Use `#if NET8_0_OR_GREATER` directives for framework-specific code
 - The compiler will catch incompatible API usage at build time
 
-**NuGet packages:**
+NuGet packages:
 - Packages must support both target frameworks (check the package's supported frameworks)
 - Use conditional package references if a package only supports one framework:
   ```xml
   <PackageReference Include="SomePackage" Version="1.0.0" Condition="'$(TargetFramework)' == 'net8.0-windows'" />
   ```
 
-**Separate projects approach:**
+Separate projects approach:
 - ServerModule can use any .NET package without restrictions
 - Client and ClientModule are limited to .NET Framework-compatible packages
 - No shared code restrictions since projects are independent
