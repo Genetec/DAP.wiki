@@ -2,7 +2,7 @@
 
 This guide provides detailed instructions for integrating the GWP into your application, including setup, authentication, and usage examples for advanced features like PTZ control, timeline management, and diagnostics.
 
-**Additional Documentation:**
+Additional Documentation:
 - **[GWP API Reference](gwp-api-reference)** - Complete technical API reference with all interfaces, methods, properties, events, and enumerations
 - **[Sample Application](gwp-sample-application)** - Comprehensive working example demonstrating all GWP features, perfect for testing and debugging
 
@@ -54,7 +54,7 @@ This guide provides detailed instructions for integrating the GWP into your appl
     -   Security Center user credentials.
 3.  **Environment Requirements:**
     
-    -   Supported Browsers: Chrome, Firefox, Edge, Safari, Internet Explorer 11.
+    -   Supported Browsers: Chrome, Firefox, Edge, Safari.
 4.  **Camera GUIDs:** Unique identifiers for the cameras you wish to stream.
     
 
@@ -109,7 +109,7 @@ For PTZ camera control functionality, the following table maps GWP PTZ methods t
 
 ----------
 
-**Configuration Note:** All privileges can be configured in Security Center Config Tool under User Management. Ensure that users or user groups are granted the necessary privileges and have access rights to the partitions containing the cameras they need to access.
+Configuration Note: All privileges can be configured in Security Center Config Tool under User Management. Ensure that users or user groups are granted the necessary privileges and have access rights to the partitions containing the cameras they need to access.
 
 ----------
 
@@ -191,7 +191,7 @@ startPlayer();
 
 If you see CORS errors, configure the Media Gateway to allow your origin. See the [Troubleshooting](#troubleshooting) section.
 
-**Next Steps:** Continue reading for detailed information on authentication, privileges, PTZ control, playback, and advanced features.
+Next steps: Continue reading for detailed information on authentication, privileges, PTZ control, playback, and advanced features.
 
 ----------
 
@@ -240,7 +240,7 @@ The Genetec Web Player connects to a specific Media Gateway **agent**. You must 
 
 If you have multiple Media Gateway agents, you are responsible for implementing load balancing logic in your application. The GWP does not automatically load balance between agents.
 
-**Simple Approach:** Alternate between agents in a round-robin fashion.
+Simple Approach: Alternate between agents in a round-robin fashion.
 
 **Advanced Load Balancing** should consider:
 
@@ -249,7 +249,7 @@ If you have multiple Media Gateway agents, you are responsible for implementing 
 3. **Network Topology** - Avoid long-distance redirection; prefer geographically closer agents
 4. **Agent Health** - Monitor agent availability and route away from unhealthy agents
 
-**Example:**
+Example:
 
 ```javascript
 const mediaGatewayAgents = [
@@ -283,17 +283,17 @@ To connect to the Media Gateway and stream video, the GWP requires a security to
 
 Tokens can be obtained via the Media Gateway's `/v2/token/{cameraId}` endpoint.
 
-**API Endpoint:**
+API Endpoint:
 
 ```
 GET /v2/token/{cameraId}
 ```
 
-**Headers:**
+Headers:
 
 -   `Authorization: Basic <Base64(username;sdkCertificate:password)>`
 
-**Example:**
+Example:
 
 ```javascript
 const getTokenFct = async (cameraId) => {
@@ -338,13 +338,13 @@ const divContainer = document.getElementById('playerContainer');
 const webPlayer = gwp.buildPlayer(divContainer);
 ```
 
-**At this stage:**
+At this stage:
 - The player displays a black background
 - No connection to Media Gateway has been established
 - The player tries to use as much space as possible in the div element
 - **Now is the time to register event handlers** before starting the player
 
-**Next steps:** Either start the player or dispose of it.
+Next steps: Either start the player or dispose of it.
 
 #### 2. Starting the Player
 
@@ -354,30 +354,30 @@ The `start()` method initializes the connection with a Media Gateway for a speci
 await webPlayer.start(cameraGuid, mediaGatewayEndpoint, getTokenFct);
 ```
 
-**Parameters:**
+Parameters:
 
 -   `cameraGuid`: The unique identifier of the camera in 8-4-4-4-12 format (e.g., `"00000001-0000-babe-0000-080023e940c6"`)
 -   `mediaGatewayEndpoint`: The Media Gateway's public address (e.g., `"https://hostname.com/media"`)
 -   `getTokenFct`: A callback function returning a token (see [Authentication](#authentication))
 
-**This call returns a Promise:**
+This call returns a Promise:
 - Succeeds once initialization and connection to Media Gateway is complete
 - Fails if connection cannot be established (invalid parameters, network issues, or token problems)
 - You cannot use the player until the promise completes
 
-**Alternative:** Use `startWithService()` for WebSocket multiplexing (see [Advanced: Multiplexing Multiple Players](#advanced-multiplexing-multiple-players))
+Alternative: Use `startWithService()` for WebSocket multiplexing (see [Advanced: Multiplexing Multiple Players](#advanced-multiplexing-multiple-players))
 
 #### 3. Using the Player
 
 Once started, all player commands can be called. Commands are immediate but are queued internally and handled asynchronously.
 
-**Playing a Live Stream:**
+Playing a Live Stream:
 
 ```javascript
 webPlayer.playLive();
 ```
 
-**Playback Controls:**
+Playback Controls:
 
 ```javascript
 // Seek to a specific time
@@ -392,7 +392,7 @@ webPlayer.setPlaySpeed(2);    // Fast-forward at 2x speed
 webPlayer.setPlaySpeed(-6);   // Reverse playback at 6x speed
 ```
 
-**Other Controls:**
+Other Controls:
 
 ```javascript
 // Enable audio
@@ -408,7 +408,7 @@ webPlayer.togglePrivacy();
 webPlayer.showDebugOverlay(true);
 ```
 
-**Next steps:** Either stop the player or dispose of it when done.
+Next steps: Either stop the player or dispose of it when done.
 
 #### 4. Stopping the Player
 
@@ -418,7 +418,7 @@ Calling `stop()` on a started player will stop and clear any stream currently be
 webPlayer.stop();
 ```
 
-**After stopping:**
+After stopping:
 - No video will be displayed (black background)
 - You can `start()` again with a different camera or Media Gateway
 - It's generally better to reuse a player for performance and to avoid changing the web page layout
@@ -600,14 +600,14 @@ webPlayer.onStreamStatusChanged.register((status) => {
 
 ### Recoverable vs Non-Recoverable Errors
 
-**Recoverable Errors:**
+Recoverable Errors:
 Most streaming problems are considered recoverable, and the player will automatically go back to a valid state when the issue is resolved:
 - Connection timeouts
 - Network interruptions
 - Temporary server issues
 - Camera temporarily offline
 
-**Non-Recoverable Errors:**
+Non-Recoverable Errors:
 Some errors require you to manually restart the player (call `stop()`, then `start()` again):
 
 | Status | Code | Description | Required Action |
@@ -707,12 +707,12 @@ ptz.goToPreset(1);          // Move to a preset position
 
 The Timeline API allows you to query and display playback metadata, including recorded video sequences and user bookmarks. The API is designed for graphical timeline representations and focuses on a "range of interest" (the visible portion of the timeline).
 
-**Important Limitations:**
+Important Limitations:
 - **Maximum range:** 72 hours between start and end time
 - **Recommended range:** 24 hours or less for optimal performance
 - The API does not provide user actions (like adding bookmarks) - use the Web SDK or REST SDK for those operations
 
-**Setting Timeline Range:**
+Setting Timeline Range:
 
 You must set a range of interest before receiving timeline updates. The range can include future times for live updates:
 
@@ -726,7 +726,7 @@ webPlayer.timelineProvider.setTimelineRange(startTime, endTime);
 > [!IMPORTANT]
 > Register your event handler BEFORE calling `setTimelineRange()` to avoid missing initial data.
 
-**Handling Timeline Updates:**
+Handling Timeline Updates:
 
 The `onTimelineContentUpdated` event fires whenever the timeline content changes within your range of interest:
 
@@ -749,7 +749,7 @@ webPlayer.timelineProvider.onTimelineContentUpdated.register((event) => {
 });
 ```
 
-**Timeline Event Structure:**
+Timeline Event Structure:
 
 ```typescript
 interface TimelineContentEvent {
@@ -766,7 +766,7 @@ interface TimelineEvent {
 }
 ```
 
-**Understanding Coverage:**
+Understanding Coverage:
 
 The `coverageStart` and `coverageEnd` define which part of the timeline was updated. This can be smaller than your range of interest - areas outside the coverage are considered untouched:
 
@@ -777,7 +777,7 @@ The `coverageStart` and `coverageEnd` define which part of the timeline was upda
 //                 data before 10:00 and after 14:00 remains unchanged
 ```
 
-**Handling Overlapping Sequences:**
+Handling Overlapping Sequences:
 
 Sequences may overlap between updates. You must merge overlapping sequences to build the complete timeline:
 
@@ -789,7 +789,7 @@ function mergeSequences(existingSequences, newSequences) {
 }
 ```
 
-**Live Updates:**
+Live Updates:
 
 If the `endTime` is in the future, you'll periodically receive updates for new live recordings:
 
@@ -802,7 +802,7 @@ webPlayer.timelineProvider.setTimelineRange(now, future);
 // You'll receive updates as new recordings become available
 ```
 
-**Timeline Dynamics:**
+Timeline Dynamics:
 
 Timeline content can change in real-time:
 - Sequences may get shorter, longer, or disappear
@@ -810,7 +810,7 @@ Timeline content can change in real-time:
 - Retention policies may delete old archives
 - Multiple sources (camera, auxiliary archivers) create overlapping sequences
 
-**The "Near-Live" Gap:**
+The "Near-Live" Gap:
 
 There's typically a small gap (a few seconds) between the last recorded sequence and "live" time. This is the time it takes for live frames to be written to the archiver and become available for playback. This gap is called the "near-live" period.
 
@@ -818,13 +818,13 @@ There's typically a small gap (a few seconds) between the last recorded sequence
 
 The GWP supports digital zoom when available (check if `webPlayer.digitalZoomControl` is non-null). Digital zoom allows users to magnify specific regions of the video for detailed viewing.
 
-**Key Features:**
+Key Features:
 - Zoom factor from 1x (no zoom) to 20x maximum
 - Navigate around the zoomed image
 - Optional preview canvas showing the zoomed region
 - Can zoom into black bars when video aspect ratio doesn't match container
 
-**Basic Usage:**
+Basic Usage:
 
 ```javascript
 const zoom = webPlayer.digitalZoomControl;
@@ -850,7 +850,7 @@ if (zoom) {
 }
 ```
 
-**Digital Zoom Preview:**
+Digital Zoom Preview:
 
 The optional preview canvas shows an overview of the full image with the zoomed region highlighted:
 
@@ -868,19 +868,19 @@ canvas.style.left = '10px';
 canvas.style.border = '2px solid white';
 ```
 
-**Default User Interactions:**
+Default User Interactions:
 
 The GWP provides built-in mouse/touch interactions for convenience:
 
-**On Player Canvas:**
+On Player Canvas:
 - **Click and drag:** Moves the zoomed view - the center follows the cursor position
 - **Mouse wheel:** Not implemented by default (you must implement this yourself if needed)
 
-**On Preview Canvas:**
+On Preview Canvas:
 - **Click:** Centers the zoomed view on the clicked point
 - **Drag:** Continuously updates the center as you drag
 
-**Customizing or Disabling Interactions:**
+Customizing or Disabling Interactions:
 
 You can override default interactions by intercepting JavaScript events during the capture phase:
 
@@ -892,7 +892,7 @@ divContainer.addEventListener('mousedown', (event) => {
 }, true);  // true = capture phase
 ```
 
-**Implementing Mouse Wheel Zoom:**
+Implementing Mouse Wheel Zoom:
 
 The GWP doesn't handle mouse wheel by default. Here's a complete implementation:
 
@@ -911,7 +911,7 @@ divContainer.addEventListener('wheel', (event) => {
 }, { passive: false });
 ```
 
-**Taking Snapshots of Zoomed View:**
+Taking Snapshots of Zoomed View:
 
 ```javascript
 // Snapshot of the zoomed portion only
@@ -935,13 +935,13 @@ if (imageData) {
 
 When a fisheye lens is configured for a camera in Security Center, the GWP can dewarp the image to simulate a PTZ camera experience. This feature is available when `webPlayer.dewarperControl` is non-null (requires Media Gateway 5.10.2+).
 
-**Important Notes:**
+Important Notes:
 - Dewarping is performed in the browser and can be resource-intensive
 - Frame rate is limited to 10 fps when dewarping is enabled
 - Supports common circular fisheye lenses (Acti and Euklis oval lenses may show slight distortion)
 - Replaces digital zoom when available
 
-**Basic Usage:**
+Basic Usage:
 
 ```javascript
 const dewarper = webPlayer.dewarperControl;
@@ -968,7 +968,7 @@ if (dewarper) {
 }
 ```
 
-**Dewarping Preview:**
+Dewarping Preview:
 
 The preview shows the full fisheye image with the dewarped region highlighted. By default, it appears in the upper-left corner:
 
@@ -993,7 +993,7 @@ canvas.style.color = 'rgba(255, 255, 0, 0.3)';      // Yellow tint inside visibl
 canvas.style.borderColor = 'red';                    // Red border around visible zone
 ```
 
-**CSS Customization Table:**
+CSS Customization Table:
 
 | CSS Property | Effect |
 |--------------|--------|
@@ -1001,22 +1001,22 @@ canvas.style.borderColor = 'red';                    // Red border around visibl
 | `border-color` (on preview canvas) | Color of the border outlining the visible zone |
 | `color` (on main dewarper canvas) | Background color outside the fisheye circle |
 
-**Default User Interactions:**
+Default User Interactions:
 
 The dewarper provides built-in mouse interactions for both preview and main canvas:
 
-**On Preview Canvas:**
+On Preview Canvas:
 - **Mouse wheel up:** Increases zoom by 0.5x (up to maximum of 20x)
 - **Mouse wheel down:** Decreases zoom by 0.5x (down to minimum of 1x)
   - **Note:** Reducing zoom to 1.0x automatically calls `stopDewarping()` and returns to the original warped stream
 - **Left-click:** Calls `gotoXY()` to center the dewarped view at the clicked point
 - **Click and drag:** Continuously updates center position - the dewarped view follows the cursor
 
-**On Main Dewarped Video Canvas:**
+On Main Dewarped Video Canvas:
 - **Mouse wheel:** Zoom in/out (same behavior as preview)
 - **Click and drag:** Simulates `gotoPanTilt()` - horizontal movement sets pan degrees, vertical movement sets tilt degrees
 
-**Overriding Default Behaviors:**
+Overriding Default Behaviors:
 
 All default interactions can be overridden by intercepting events during the capture phase:
 
@@ -1032,7 +1032,7 @@ divContainer.addEventListener('wheel', (event) => {
 
 Capture still images from the video stream using the `getSnapshot()` method. This returns an `ImageData` object containing the last displayed frame, or `null` if no frame is available.
 
-**Basic Snapshot:**
+Basic Snapshot:
 
 ```javascript
 // Get snapshot from main player (includes watermarking, no zoom/dewarping)
@@ -1054,17 +1054,17 @@ if (imageData) {
 }
 ```
 
-**Snapshot Comparison:**
+Snapshot Comparison:
 
 Different snapshot sources include different elements:
 
 | Source | Includes Watermark | Includes Zoom/Dewarping |
 |--------|-------------------|-------------------------|
-| `webPlayer.getSnapshot()` | ✅ Yes | ❌ No |
-| `digitalZoomControl.snapshot()` | ❌ No | ✅ Yes (zoomed view only) |
-| `dewarperControl.snapshot()` | ❌ No | ✅ Yes (dewarped view only) |
+| `webPlayer.getSnapshot()` | Yes | No |
+| `digitalZoomControl.snapshot()` | No | Yes (zoomed view only) |
+| `dewarperControl.snapshot()` | No | Yes (dewarped view only) |
 
-**Display Snapshot in Page:**
+Display Snapshot in Page:
 
 ```javascript
 function displaySnapshot(imageData) {
@@ -1118,13 +1118,13 @@ webPlayer.onPrivacyProtectionChanged.register(() => {
 
 The GWP supports audio streaming when the camera provides an AAC audio codec stream.
 
-**Requirements:**
+Requirements:
 - **Codec:** Only AAC audio is currently supported
 - **Live Audio:** Camera must have a microphone
 - **Playback Audio:** "Audio recording" must be enabled in the camera configuration (disabled by default in Security Center)
 - **User Privileges:** User must have appropriate audio viewing privileges
 
-**Checking Audio Availability:**
+Checking Audio Availability:
 
 ```javascript
 // Check if audio is available for this camera
@@ -1145,7 +1145,7 @@ webPlayer.onAudioAvailabilityChanged.register((event) => {
 > [!NOTE]
 > `isAudioAvailable` checks camera capabilities and user privileges, but it doesn't guarantee audio is present at the current moment.
 
-**Enabling Audio Playback:**
+Enabling Audio Playback:
 
 ```javascript
 // Enable audio playback
@@ -1170,7 +1170,7 @@ webPlayer.onAudioStateChanged.register((event) => {
 
 Modern browsers prevent audio from playing automatically without user interaction. If you try to enable audio on page load or without a user action, the browser will likely block it.
 
-**Best Practices:**
+Best Practices:
 1. **Only enable audio in response to user actions** (button click, touch event, etc.)
 2. **Never auto-enable audio** on page load or player start
 3. **Provide UI controls** for users to explicitly enable/disable audio
@@ -1197,14 +1197,14 @@ webPlayer.onAudioStateChanged.register((event) => {
 });
 ```
 
-**Browser Autoplay Consequences:**
+Browser Autoplay Consequences:
 
 If you attempt to enable audio without user interaction:
 - The browser may blacklist your page from playing audio
 - Future audio enable attempts may also be blocked
 - Users may need to manually adjust browser permissions to restore audio
 
-**Handling Autoplay Failures:**
+Handling Autoplay Failures:
 
 There's no direct event for autoplay blocking. If audio doesn't play after enabling it, assume the browser blocked it and prompt the user to click an audio button.
 
@@ -1218,7 +1218,7 @@ In Security Center, cameras can provide multiple stream configurations labeled b
 4. **Low Resolution** - Lower quality for bandwidth savings
 5. **High Resolution** - Highest quality available
 
-**Automatic Stream Selection:**
+Automatic Stream Selection:
 
 By default, GWP uses automatic stream selection in live mode, choosing the appropriate stream based on player size:
 
@@ -1231,20 +1231,20 @@ By default, GWP uses automatic stream selection in live mode, choosing the appro
 // The stream automatically switches when the player is resized
 ```
 
-**Configuration:**
+Configuration:
 
 Stream selection is configured in the Media Gateway configuration page in Config Tool. You can choose:
 - Specific stream usage (e.g., always use High Resolution)
 - Automatic mode with custom thresholds
 
-**Transcoding:**
+Transcoding:
 
 If the browser doesn't support the camera's codec, the Media Gateway can transcode the stream. Transcoding configuration in Media Gateway settings:
 - **Never** - No transcoding (some streams may be unplayable)
 - **For PTZ Only** - Transcode only when PTZ mode is enabled
 - **Always** - Allow transcoding for unsupported codecs
 
-**PTZ Low-Latency Mode:**
+PTZ Low-Latency Mode:
 
 Enable PTZ mode to prioritize low latency over stream quality (may trigger transcoding):
 
@@ -1267,7 +1267,7 @@ webPlayer.setPtzMode(false);
 
 The GWP includes a built-in diagnostic overlay for troubleshooting stream issues. The overlay displays real-time information about the stream, including codec, resolution, frame rate, latency, and connection state.
 
-**Enable/Disable the Overlay:**
+Enable/Disable the Overlay:
 
 ```javascript
 // Show the diagnostic overlay
@@ -1279,7 +1279,7 @@ webPlayer.showDebugOverlay(false);
 // Toggle with keyboard shortcut: Ctrl+Shift+A (when player canvas has focus)
 ```
 
-**Overlay Information Includes:**
+Overlay Information Includes:
 - Tile ID and camera information
 - Video codec and resolution
 - Frame rate (current and average)
@@ -1291,7 +1291,7 @@ webPlayer.showDebugOverlay(false);
 > [!IMPORTANT]
 > The diagnostic overlay's appearance and content may change in future versions. It is intended for troubleshooting only, not for production use.
 
-**Enable GWP Console Logs:**
+Enable GWP Console Logs:
 
 For detailed debugging information in the browser console:
 
@@ -1306,10 +1306,10 @@ gwp.enableLogs(true);
 gwp.disableLogs();
 ```
 
-**Log Filtering:**
+Log Filtering:
 All GWP logs are prefixed with the 🐹 emoji for easy filtering in the browser console.
 
-**Browser-Specific Behavior:**
+Browser-Specific Behavior:
 - **Chrome:** GWP logs appear as "Info" level
 - **Firefox:** GWP logs appear as "Logs" and "Info" levels
 
@@ -1402,13 +1402,13 @@ async function setupMultiplePlayers() {
 
 #### Benefits and Considerations
 
-**Benefits:**
+Benefits:
 - Reduced number of WebSocket connections
 - Lower network overhead
 - Better resource utilization
 - Improved performance with many simultaneous players
 
-**Considerations:**
+Considerations:
 - Single point of failure: if the shared WebSocket connection fails, all players are affected
 - More complex error handling
 - Players must connect to the same Media Gateway agent
@@ -1490,15 +1490,15 @@ The following are the most frequently encountered issues by developers:
 
 ### 1. Browser Blocks Untrusted Certificate (Self-Signed Certificate)
 
-**Symptoms:**
+Symptoms:
 - Browser shows security warning or blocks connection
 - "Your connection is not private" or "NET::ERR_CERT_AUTHORITY_INVALID" error
 - Unable to load `gwp.js` or connect to Media Gateway
 - Console shows certificate errors
 
-**Cause:** The Media Gateway is using a self-signed SSL certificate that the browser doesn't trust.
+Cause: The Media Gateway is using a self-signed SSL certificate that the browser doesn't trust.
 
-**Solutions:**
+Solutions:
 
 1. **Accept the Certificate in Browser (Development/Testing Only)**
    - Navigate directly to the Media Gateway URL in your browser: `https://<MediaGatewayAddress>`
@@ -1526,15 +1526,15 @@ The following are the most frequently encountered issues by developers:
 
 ### 2. 401 Unauthorized - Invalid Credentials, Privileges, or Access Rights
 
-**Symptoms:**
+Symptoms:
 - HTTP 401 Unauthorized error when retrieving token
 - Error code 16 (InsufficientPrivilege)
 - Video player fails to start or shows permission error
 - "Access denied" messages
 
-**Cause:** Authentication failure due to incorrect credentials, missing privileges, or lack of partition access.
+Cause: Authentication failure due to incorrect credentials, missing privileges, or lack of partition access.
 
-**Solutions:**
+Solutions:
 
 **A. Check Credentials**
 1. Verify username and password are correct
@@ -1571,7 +1571,7 @@ See the complete [Security Center Privileges](#security-center-privileges) secti
 2. Ensure the camera exists and is online in Security Center
 3. Check that the camera is assigned to a partition the user can access
 
-**Testing Steps:**
+Testing Steps:
 ```javascript
 // Test token retrieval
 const testToken = async () => {
@@ -1599,15 +1599,15 @@ const testToken = async () => {
 
 ### 3. CORS (Cross-Origin Resource Sharing) Errors
 
-**Symptoms:**
+Symptoms:
 - Browser console shows CORS errors
 - "Access to fetch/XMLHttpRequest blocked by CORS policy" error
 - "No 'Access-Control-Allow-Origin' header is present"
 - Token retrieval or WebSocket connection fails
 
-**Cause:** The Media Gateway is not configured to allow requests from your web application's origin.
+Cause: The Media Gateway is not configured to allow requests from your web application's origin.
 
-**Solutions:**
+Solutions:
 
 1. **Configure Media Gateway CORS Settings**
 
@@ -1646,7 +1646,7 @@ const testToken = async () => {
 4. **Check for Multiple Origins**
    - If testing from multiple locations (localhost, staging, production), add all origins
 
-**Common CORS Mistakes:**
+Common CORS Mistakes:
 - Forgetting to restart Media Gateway after config change
 - Origin mismatch (e.g., `http` vs `https`, different port numbers)
 - Trailing slashes in origin URLs
@@ -1658,16 +1658,16 @@ See the complete [CORS Configuration](#cross-origin-resource-sharing-cors) secti
 
 ### 4. GWP.js Version Mismatch
 
-**Symptoms:**
+Symptoms:
 - Unexpected errors or exceptions
 - Missing methods or properties
 - Features not working as documented
 - "undefined is not a function" errors
 - Inconsistent behavior
 
-**Cause:** The `gwp.js` file version doesn't match the Media Gateway/Security Center version.
+Cause: The `gwp.js` file version doesn't match the Media Gateway/Security Center version.
 
-**Solutions:**
+Solutions:
 
 1. **Always Load from Media Gateway**
 
@@ -1677,9 +1677,9 @@ See the complete [CORS Configuration](#cross-origin-resource-sharing-cors) secti
    ```
 
    **Incorrect approaches:**
-   - ❌ Using a downloaded/cached copy from a different Security Center version
-   - ❌ Hosting `gwp.js` on your own server
-   - ❌ Loading from a different Media Gateway than you're connecting to
+   - Using a downloaded or cached copy from a different Security Center version
+   - Hosting `gwp.js` on your own server
+   - Loading from a different Media Gateway than you are connecting to
 
 2. **Verify Version Match**
    ```javascript
@@ -1706,7 +1706,7 @@ See the complete [CORS Configuration](#cross-origin-resource-sharing-cors) secti
      <script src="https://<MediaGatewayAddress>/media/v2/files/gwp.js?v=5.12"></script>
      ```
 
-**Prevention:**
+Prevention:
 - Always reference `gwp.js` from the Media Gateway server
 - Don't download and host `gwp.js` separately
 - Document the Security Center version your application is tested with
@@ -1725,20 +1725,20 @@ Enable GWP logs and use browser developer tools to diagnose issues:
 gwp.enableLogs(true);
 ```
 
-**Check the Browser Console:**
+Check the Browser Console:
 1. Open Developer Tools (F12)
 2. Go to Console tab
 3. Look for error messages, warnings, or GWP logs
 4. Note error codes and descriptions
 
-**Check Network Tab:**
+Check Network Tab:
 1. Open Developer Tools (F12)
 2. Go to Network tab
 3. Filter for WebSocket connections (WS/WSS)
 4. Check for failed requests or CORS errors
 5. Verify token retrieval requests succeed
 
-**Check the Debug Overlay:**
+Check the Debug Overlay:
 
 ```javascript
 // Show diagnostic overlay on the player
