@@ -392,7 +392,7 @@ The `UserGroups` property on a user returns the GUIDs of the user's direct paren
 
 Privileges control what a user or group is allowed to do in Security Center. Every user and group exposes a privilege list. Each entry has a stable GUID and a state.
 
-**Privilege states:**
+### Privilege states
 
 | State | Meaning |
 |-------|---------|

@@ -6,7 +6,7 @@ The Security Center Web SDK is an HTTP-based API that allows applications to int
 
 The Web SDK is a specialized Security Center role that acts as an HTTP API gateway. It allows applications to interact with Security Center using standard HTTP requests.
 
-**Key capabilities:**
+Key capabilities:
 - **Entity management**: Create, read, update, and delete Security Center entities (cardholders, credentials, visitors, access rules, etc.)
 - **Real-time events**: Subscribe to and receive live event streams
 - **Report execution**: Query and filter historical events
@@ -39,7 +39,7 @@ flowchart LR
     App -->|HTTP/HTTPS| WebSDK --> SC
 ```
 
-**How it works:**
+How it works:
 
 1. **Your application** makes HTTP requests to the Web SDK Role
 2. **Web SDK Role** authenticates your requests and creates a session
@@ -61,14 +61,14 @@ When you make your first authenticated request, the Web SDK creates a **session*
 - **Tracks subscriptions** to real-time events
 - **Persists your context** like creation partition settings
 
-**How sessions are identified:**
+How sessions are identified:
 
 Sessions are tied to the unique combination of **(credentials + Application ID + Web SDK instance)**.
 
 > [!IMPORTANT]
 > Multiple applications using the same credentials and Application ID and connecting to the **same Web SDK instance** will **share the same session**.
 
-**Shared session example:**
+Shared session example:
 
 ```
 Application A: user1 + appID1 → http://server:4590/WebSdk/
@@ -77,13 +77,13 @@ Application B: user1 + appID1 → http://server:4590/WebSdk/
 Result: Both applications share one session
 ```
 
-**Implications of shared sessions:**
+Implications of shared sessions:
 - Settings configured by Application A (like `/creationpartition`) affect Application B
 - Event subscriptions from Application A are shared with Application B
 - Session timeout is reset by activity from either application
 - Both applications see the same session state
 
-**Separate sessions (load balancing):**
+Separate sessions (load balancing):
 
 When connecting to **different Web SDK instances**, sessions are completely independent:
 
@@ -94,7 +94,7 @@ Application B: user1 + appID1 → http://server2:4590/WebSdk/  (Session 2)
 Result: Two separate sessions
 ```
 
-**Session lifecycle:**
+Session lifecycle:
 
 | Event | Behavior |
 |-------|----------|
@@ -133,44 +133,44 @@ Where:
 
 ### Requirements
 
-**User account:**
+User account:
 - Must be a **local Security Center user** (Active Directory users cannot log on to the Web SDK)
 - Must have the **"Log on using the SDK"** privilege enabled
 
-**SDK certificate:**
+SDK certificate:
 - Required for all Web SDK connections
 - Must be included in your Security Center license
 - Application ID must match your environment type:
   - **Development systems**: Use development certificate
   - **Demo/Production systems**: Use production certificate (request via [DAP program](https://www.genetec.com/partners/sdk-dap))
 
-**Certificate mismatch:** Using a development certificate on a production system (or vice versa) will always result in HTTP 403 Forbidden errors.
+Certificate mismatch: Using a development certificate on a production system (or vice versa) will always result in HTTP 403 Forbidden errors.
 
 ### Step-by-step authentication
 
-**1. Obtain your credentials:**
+1. Obtain your credentials:
 - Username: `apiuser`
 - Password: `mypassword`
 - Application ID: `KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv`
 
-**2. Combine into credential string:**
+2. Combine into credential string:
 ```
 apiuser;KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv:mypassword
 ```
 
-**3. Base64 encode the string:**
+3. Base64 encode the string:
 ```
 YXBpdXNlcjtLeHNEMTF6NzQzSGY1R3E5bXYzKzVla3h6ZW1sQ2lVWGtURlk1YmExTk9HY0xDbUdzdHQybjB6WUU5TnNOaW12Om15cGFzc3dvcmQ=
 ```
 
-**4. Include in HTTP header:**
+4. Include in HTTP header:
 ```
 Authorization: Basic YXBpdXNlcjtLeHNEMTF6NzQzSGY1R3E5bXYzKzVla3h6ZW1sQ2lVWGtURlk1YmExTk9HY0xDbUdzdHQybjB6WUU5TnNOaW12Om15cGFzc3dvcmQ=
 ```
 
 ### Example authentication request
 
-**Command-line example:**
+Command-line example:
 ```bash
 curl -X GET "https://server:4590/WebSdk/" \
   -H "Authorization: Basic YXBpdXNlcjtLeHNEMTF6NzQzSGY1R3E5bXYzKzVla3h6ZW1sQ2lVWGtURlk1YmExTk9HY0xDbUdzdHQybjB6WUU5TnNOaW12Om15cGFzc3dvcmQ=" \
@@ -189,11 +189,11 @@ curl -X GET "https://server:4590/WebSdk/" \
 
 ### Security considerations
 
-**Credential protection:**
+Credential protection:
 - Basic Authentication only Base64-encodes credentials (not encrypted)
 - **Always use HTTPS** in production to protect credentials in transit
 
-**Session security:**
+Session security:
 - Sessions are tied to the `(credentials + Application ID + Web SDK instance)` combination
 - Multiple applications using the same credentials and connecting to the **same Web SDK instance** will share the same session
 - Shared sessions mean shared state and shared settings (like `/creationpartition`)
@@ -214,7 +214,7 @@ curl -X GET "https://your-server:4590/WebSdk/" \
   -H "Accept: text/json"
 ```
 
-**Expected response (HTTP 200):**
+Expected response (HTTP 200):
 ```json
 {
   "Rsp": {
@@ -223,7 +223,7 @@ curl -X GET "https://your-server:4590/WebSdk/" \
 }
 ```
 
-**Common errors:**
+Common errors:
 - **Connection refused**: Web SDK role is not running, or the firewall is blocking port 4590
 - **HTTP 401**: Missing Authorization header or unsupported authentication scheme
 - **HTTP 403**: Invalid credentials, malformed `username;applicationId:password` content, user lacks "Log on using the SDK" privilege, or certificate type mismatch
@@ -240,7 +240,7 @@ curl -X GET "https://your-server:4590/WebSdk/entity?q=entity={cardholder-guid},N
   -H "Accept: text/json"
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -255,7 +255,7 @@ curl -X GET "https://your-server:4590/WebSdk/entity?q=entity={cardholder-guid},N
 }
 ```
 
-**What this demonstrates:**
+What this demonstrates:
 - Field projection (requesting specific fields)
 - Entity querying by GUID
 - Session creation (first request creates your session)
@@ -271,7 +271,7 @@ curl -X GET "https://your-server:4590/WebSdk/report/CardholderConfiguration?q=Fi
   -H "Accept: text/json"
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -284,7 +284,7 @@ curl -X GET "https://your-server:4590/WebSdk/report/CardholderConfiguration?q=Fi
 }
 ```
 
-**What this demonstrates:**
+What this demonstrates:
 - Report endpoint usage
 - Filtering and search modes
 - Pagination
@@ -306,7 +306,7 @@ The examples below use `Accept: text/json`. Legacy media types such as `applicat
 }
 ```
 
-**Status values:**
+Status values:
 
 | Status | Description |
 |--------|-------------|
@@ -318,7 +318,7 @@ The examples below use `Accept: text/json`. Legacy media types such as `applicat
 > [!IMPORTANT]
 > The Web SDK returns HTTP 200 for most requests, including failures. Always check `Rsp.Status` in the response body to determine the actual result of your request. Do not rely solely on the HTTP status code.
 
-**Failure response example:**
+Failure response example:
 
 ```json
 {
@@ -344,7 +344,7 @@ The Web SDK supports both JSON and XML responses. Control the format using the A
 | `application/xml` | XML  | Slower | For legacy compatibility |
 | `*/*`           | XML    | Slower | Default (not recommended) |
 
-**Recommendation:** Always use `Accept: text/json` for best performance.
+Recommendation: Always use `Accept: text/json` for best performance.
 
 > [!NOTE]
 > The legacy JSON media type is `application/jsonrequest`, not `application/json`. If you send `Accept: application/json`, the server can fall back to XML.
@@ -419,19 +419,19 @@ This is expected behavior. It is not a problem with Security Center. It requires
 
 Most HTTP libraries and tools expose a way to skip certificate verification. Use this only on a private, isolated network.
 
-**curl:**
+curl:
 
 ```bash
 curl -k https://YOUR-SERVER:4590/WebSdk/
 ```
 
-**Python:**
+Python:
 
 ```python
 requests.get("https://YOUR-SERVER:4590/WebSdk/", verify=False)
 ```
 
-**C# (.NET):**
+C# (.NET):
 
 ```csharp
 var handler = new HttpClientHandler();
@@ -439,7 +439,7 @@ handler.ServerCertificateCustomValidationCallback = (message, cert, chain, error
 var client = new HttpClient(handler);
 ```
 
-**Java:**
+Java:
 
 ```java
 SSLContext sslContext = SSLContext.getInstance("TLS");
@@ -451,7 +451,7 @@ sslContext.init(null, new TrustManager[]{new X509TrustManager() {
 HttpClient client = HttpClient.newBuilder().sslContext(sslContext).build();
 ```
 
-**Node.js:**
+Node.js:
 
 ```javascript
 const https = require("https");
@@ -502,7 +502,7 @@ For example:
 - With TLS enabled:
   `https://{server}:4590/WebSdk/`
 
-**Security recommendation:** Always use HTTPS (TLS) in production environments to protect authentication credentials and sensitive data.
+Security recommendation: Always use HTTPS (TLS) in production environments to protect authentication credentials and sensitive data.
 
 > [!NOTE]
 > The base URI is required. Requests to `http://server:4590/` without the base URI path return HTTP 404 Not Found.
@@ -517,14 +517,14 @@ Click the **Resources** tab to configure the servers assigned to this role.
 
 Your Security Center license specifies the number of concurrent SDK connections allowed. Understanding how connections are counted is critical for license compliance and capacity planning.
 
-**How connections are counted:**
+How connections are counted:
 
 Each **unique combination of (credentials + Application ID + Web SDK instance)** counts as **one concurrent connection** against your license.
 
 > [!IMPORTANT]
 > The same user + Application ID connecting to different Web SDK instances counts as multiple connections.
 
-**Example scenarios:**
+Example scenarios:
 
 **Scenario 1: Multiple applications, same credentials, same Web SDK instance**
 
@@ -567,7 +567,7 @@ user1 + appID2 → http://server:4590/WebSdk/ = 1 connection
 Total = 2 connections (separate sessions)
 ```
 
-**Session and connection comparison:**
+Session and connection comparison:
 
 | Scenario | Sessions | Connections |
 |----------|----------|-------------|
@@ -576,22 +576,22 @@ Total = 2 connections (separate sessions)
 | 2 applications, different users, same instance | 2 separate | 2 |
 | 2 applications, different Application IDs, same instance | 2 separate | 2 |
 
-**License capacity planning:**
+License capacity planning:
 
 If your license allows 5 concurrent SDK connections, you can have up to 5 different (user + Application ID + Web SDK instance) combinations connected simultaneously.
 
-**Load balancing impact:**
+Load balancing impact:
 
 When implementing load balancing with multiple Web SDK instances:
 - Each instance connected with the same credentials consumes one license connection
 - If you load balance across 3 instances with the same user + Application ID, you consume 3 connections
 - Plan your license capacity accordingly when deploying multiple Web SDK instances
 
-**Connection limit exceeded:**
+Connection limit exceeded:
 
 When the license connection limit is reached, new connection attempts will fail with **HTTP 403 Forbidden**.
 
-**Example:**
+Example:
 - License allows 5 concurrent connections
 - 5 connections are currently active
 - A 6th connection attempt returns HTTP 403
@@ -603,7 +603,7 @@ Security Center supports role failover and multiple Web SDK instances for high a
 
 ### Failover
 
-**How failover works:**
+How failover works:
 
 Role failover is a backup operating mode managed by the Security Center Directory. When you assign multiple servers to a Web SDK role:
 
@@ -618,7 +618,7 @@ Role failover is a backup operating mode managed by the Security Center Director
 > - **Your integration must reconnect to the new active server**
 > - There is no automatic request redirection
 
-**Implementation requirements:**
+Implementation requirements:
 
 Your integration must implement:
 - Connection retry logic to detect when the primary server is unavailable
@@ -628,7 +628,7 @@ Your integration must implement:
 
 ### Load balancing
 
-**Multiple Web SDK role instances:**
+Multiple Web SDK role instances:
 
 For scalability, you can create multiple independent Web-based SDK roles in the same Security Center system:
 
@@ -667,7 +667,7 @@ Use this comparison to separate what Security Center handles for you from what y
 | **Failover** | Directory automatically switches role to secondary server when primary fails | Detect connection failure, discover new active server, reconnect, and re-authenticate |
 | **Load Balancing** | Nothing - each Web SDK role is independent | Choose which role instance to connect to, distribute requests, implement load balancing strategy |
 
-**Key takeaway:** Security Center provides the infrastructure (failover mechanism, multiple role support), but **your integration is responsible for all connection management and request distribution logic**.
+Key takeaway: Security Center provides the infrastructure (failover mechanism, multiple role support), but **your integration is responsible for all connection management and request distribution logic**.
 
 ## Rate limiting
 
@@ -694,7 +694,7 @@ The collection includes:
 
 ### Testing tools
 
-**Common tools:**
+Common tools:
 - **Postman** - Full-featured API tool with collection support
 - **curl** - Command-line testing and scripting
 

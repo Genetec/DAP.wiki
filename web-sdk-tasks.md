@@ -9,19 +9,19 @@ Saved tasks are report queries stored in Security Center that you can retrieve a
 
 Retrieve the list of saved tasks available to the authenticated user.
 
-**List public tasks:**
+### List public tasks
 
 ```http
 GET /tasks/public
 ```
 
-**List private tasks:**
+### List private tasks
 
 ```http
 GET /tasks/private
 ```
 
-**Response:**
+### Response
 
 ```json
 {
@@ -38,7 +38,7 @@ GET /tasks/private
 }
 ```
 
-**Response fields:**
+### Response fields
 
 - **Guid**: The unique identifier for the saved task
 - **Name**: The display name of the saved task
@@ -56,7 +56,7 @@ POST /tasks/execute/{task-guid}
 
 Replace `{task-guid}` with the GUID returned from the listing endpoints.
 
-**Optional query parameter:**
+### Optional query parameter
 
 - **maxResultCount**: Optional positive integer. Limits the number of results returned. If omitted, the server applies its own report-manager limit.
 
@@ -64,7 +64,7 @@ Replace `{task-guid}` with the GUID returned from the listing endpoints.
 POST /tasks/execute/{task-guid}?maxResultCount=100
 ```
 
-**Successful response:**
+### Successful response
 
 ```json
 {
@@ -77,7 +77,7 @@ POST /tasks/execute/{task-guid}?maxResultCount=100
 
 The `Result` array contains the report query results. The structure varies depending on the report type. The response status can also be `TooManyResults` or `Partial` instead of `Ok`.
 
-**Error response:**
+### Error response
 
 ```json
 {
@@ -94,13 +94,13 @@ The `Result` array contains the report query results. The structure varies depen
 
 Execute a saved task using its type and name instead of its GUID.
 
-**Execute a public task:**
+### Execute a public task
 
 ```http
 POST /tasks/public/execute/{task-type}/{task-name}
 ```
 
-**Execute a private task:**
+### Execute a private task
 
 ```http
 POST /tasks/private/execute/{task-type}/{task-name}
@@ -108,11 +108,11 @@ POST /tasks/private/execute/{task-type}/{task-name}
 
 Replace `{task-type}` with the report category display label from the task listing (e.g., `Door Activity`) and `{task-name}` with the task name. URL-encode spaces in both values.
 
-**Optional query parameter:**
+### Optional query parameter
 
 - **maxResultCount**: Limits the number of results returned.
 
-**Error response when the task is not found (HTTP 404):**
+### Error response when the task is not found (HTTP 404)
 
 ```json
 {

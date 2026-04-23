@@ -10,7 +10,7 @@ Use event subscriptions to control which live notifications the current session 
 
 To monitor events in real-time, you must first subscribe to the events you want to receive. You can subscribe to events from specific entities or from all entities of a given type.
 
-**Subscribe to events from a specific entity:**
+Subscribe to events from a specific entity:
 
 ```http
 GET /events/subscribe?q=event({source},{eventType})
@@ -19,7 +19,7 @@ GET /events/subscribe?q=event({source},{eventType})
 - `{source}`: Entity GUID or Logical ID of the specific entity
 - `{eventType}`: The type of event to monitor
 
-**Subscribe to events from all entities of a type:**
+Subscribe to events from all entities of a type:
 
 ```http
 GET /events/subscribe?q=event({entityType},{eventType})
@@ -28,7 +28,7 @@ GET /events/subscribe?q=event({entityType},{eventType})
 - `{entityType}`: The entity type (e.g., Camera, Door, Cardholder)
 - `{eventType}`: The type of event to monitor
 
-**Subscribe to multiple events in a single request:**
+Subscribe to multiple events in a single request:
 
 ```http
 GET /events/subscribe?q=event({source1},{eventType1}),event({source2},{eventType2}),event({source3},{eventType3})
@@ -36,17 +36,17 @@ GET /events/subscribe?q=event({source1},{eventType1}),event({source2},{eventType
 
 ### Example subscriptions
 
-**Monitor camera motion events for all cameras:**
+Monitor camera motion events for all cameras:
 ```http
 GET /events/subscribe?q=event(Camera,CameraMotion)
 ```
 
-**Monitor access events for a specific door:**
+Monitor access events for a specific door:
 ```http
 GET /events/subscribe?q=event(LogicalId(Door,1),AccessGranted)
 ```
 
-**Monitor multiple event types:**
+Monitor multiple event types:
 ```http
 GET /events/subscribe?q=event(Camera,CameraMotion),event(Door,AccessGranted),event(User,UserLoggedOn)
 ```
@@ -67,7 +67,7 @@ To retrieve the list of all active event subscriptions:
 GET /events/subscribed
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -92,7 +92,7 @@ GET /events/subscribed
 }
 ```
 
-**Notes:**
+Notes:
 - Each item represents one event type subscription
 - `Entities` contains all entity GUIDs subscribed for that event type
 - Returns empty result if no active subscriptions
@@ -116,7 +116,7 @@ The server will redirect this request to the streaming port (default: 4591) and 
 
 ### Connection management
 
-**Close a specific connection:**
+Close a specific connection:
 
 ```http
 POST /events/closeconnection/{connectionId}
@@ -128,11 +128,11 @@ POST /events/closeconnection/{connectionId}
 
 ### How HTTP event streaming works
 
-**Prerequisites:**
+Prerequisites:
 - Must be authenticated with valid credentials
 - Subscribe to desired events before or after opening the stream (events are only sent for active subscriptions)
 
-**Connection Flow:**
+Connection Flow:
 
 1. **Subscribe to Events** (optional but recommended):
    ```http
@@ -180,7 +180,7 @@ POST /events/closeconnection/{connectionId}
    POST /events/closeconnection/{connectionId}
    ```
 
-**Important Notes:**
+Important Notes:
 - The stream is persistent - it stays open until explicitly closed or the session expires
 - Events are only sent for active subscriptions on the current session
 - The ConnectionId in the response header is used to close the connection
@@ -191,7 +191,7 @@ POST /events/closeconnection/{connectionId}
 
 When you open the stream with `GET /events`, the server returns:
 
-**Initial Response Headers:**
+Initial Response Headers:
 ```http
 HTTP/1.0 200
 Expires: Thu, 1 Jan 1998 00:00:00 GMT
@@ -202,7 +202,7 @@ Content-type: multipart/mixed; boundary=--GENETECBOUNDARY
 
 The `ConnectionId` header contains the unique identifier for this connection, which can be used to close it later.
 
-**Event Format:**
+Event Format:
 
 Events are delivered as JSON within multipart boundaries, wrapped in the standard `Rsp` envelope:
 
@@ -214,7 +214,7 @@ Content-type: text/json
 --GENETECBOUNDARY
 ```
 
-**Key Fields:**
+Key Fields:
 - `EventType` - Type of event (e.g., CameraMotion, AccessGranted)
 - `SourceGuid` - Entity that triggered the event
 - `Timestamp` - When the event occurred (UTC)
@@ -228,12 +228,12 @@ Alarm monitoring adds alarm notifications to the same live stream used for regul
 
 When alarm monitoring is enabled, triggered alarms are included in the event stream alongside regular events.
 
-**Enable alarm monitoring:**
+Enable alarm monitoring:
 ```http
 POST /events/alarmMonitoring/on
 ```
 
-**Disable alarm monitoring:**
+Disable alarm monitoring:
 ```http
 POST /events/alarmMonitoring/off
 ```
@@ -257,33 +257,33 @@ Content-type: text/json
 
 Alarm events are only sent to users who are configured as recipients on the alarm entity. Use the `Recipients` collection on the alarm entity to manage recipients.
 
-**Add a recipient:**
+Add a recipient:
 ```http
 POST /entity?q=entity={alarm-guid},Recipients.Add({user-or-group-guid},00:00:00)
 ```
 
-**Parameters:**
+Parameters:
 - First parameter (Guid): The user or user group entity GUID to add as a recipient
 - Second parameter (TimeSpan): The forward delay before the alarm is escalated to this recipient (use `00:00:00` for immediate delivery)
 
-**Remove a recipient:**
+Remove a recipient:
 ```http
 POST /entity?q=entity={alarm-guid},Recipients.Remove({user-or-group-guid})
 ```
 
-**Clear all recipients:**
+Clear all recipients:
 ```http
 POST /entity?q=entity={alarm-guid},Recipients.Clear()
 ```
 
-**Check if a user is a recipient (includes group membership):**
+Check if a user is a recipient (includes group membership):
 ```http
 GET /entity?q=entity={alarm-guid},IsRecipient({user-or-group-guid})
 ```
 
 Returns `true` if the entity is a direct recipient or is a member (at any depth) of a user group that is a recipient. Use this to check whether a specific user will receive the alarm.
 
-**Check whether a user is a recipient (directly or via a group):**
+Check whether a user is a recipient (directly or via a group):
 ```http
 GET /entity?q=entity={alarm-guid},Recipients.Contains({user-guid})
 ```
@@ -294,9 +294,9 @@ Returns `true` when the specified user is either a direct user recipient or a me
 
 The `/alarm` endpoint provides operations for triggering, acknowledging, investigating, and forwarding alarm instances.
 
-**HTTP Method:** GET (uses `q=` parameter for operations)
+HTTP method: GET (uses `q=` parameter for operations)
 
-**Endpoint format:**
+Endpoint format:
 ```http
 GET /alarm?q=MethodName(arg1,arg2,...)
 ```
@@ -310,12 +310,12 @@ Create new alarm instances. All `TriggerAlarm()` variants return an alarm instan
 
 #### Basic alarm trigger
 
-**Minimal trigger (alarm only):**
+Minimal trigger (alarm only):
 ```http
 GET /alarm?q=TriggerAlarm({alarm-guid})
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -330,29 +330,29 @@ GET /alarm?q=TriggerAlarm({alarm-guid})
 > [!IMPORTANT]
 > Treat `alarminstanceid` as the authoritative success check. A value of `-1` means the trigger did not create an alarm instance. Missing recipients are one common cause, but they are not the only one. Do not pass `-1` into follow-up methods such as `InvestigateAlarm`, `EditAlarmContext`, `ForwardAlarm`, or `AcknowledgeAlarm`.
 
-**With source entity:**
+With source entity:
 ```http
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-entity-guid})
 ```
 
 #### Triggering with context
 
-**With context string:**
+With context string:
 ```http
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Door forced open))
 ```
 
-**With priority and attached entities:**
+With priority and attached entities:
 ```http
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Server room breach){Priority=100,AttachedEntities@{entity-guid1}@{entity-guid2}})
 ```
 
-**Parameters:**
+Parameters:
 - `alarm` (GUID or LogicalID) - Alarm entity to trigger
 - `sourceEntity` (GUID or LogicalID) - Originating entity (use `00000000-0000-0000-0000-000000000000` if none)
 - `DynamicAlarmContent(text)` - Context wrapper with optional attributes
 
-**DynamicAlarmContent attributes (all optional):**
+DynamicAlarmContent attributes (all optional):
 - `Priority` (int 1-255) - Override alarm priority
 - `AttachedEntities@{guid1}@{guid2}` - Link entities to alarm instance
 - `ForwardedRecipients@{user-guid1}@{user-guid2}` - Users/groups to receive alarm
@@ -363,39 +363,39 @@ GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Server 
 
 #### Advanced triggering options
 
-**With acknowledgement settings:**
+With acknowledgement settings:
 ```http
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},1,true)
 ```
 
-**Parameters:**
+Parameters:
 - Third parameter: Acknowledgement condition ID (integer)
 - Fourth parameter: User acknowledgement required (boolean)
 
 > [!NOTE]
 > This overload can create an alarm instance with `HasSourceCondition: true` in `/activealarms`. If `AcknowledgeAlarm(...)` reports success but the alarm remains active, clear the source condition with `ClearSourceCondition({source-entity-guid},{acknowledgement-condition-id})` and then acknowledge the instance again.
 
-**With geographic coordinates:**
+With geographic coordinates:
 ```http
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Perimeter alarm),GeoCoordinate(45.5020,-73.5680))
 ```
 
-**GeoCoordinate format:** `GeoCoordinate(latitude,longitude)` in decimal degrees
+GeoCoordinate format: `GeoCoordinate(latitude,longitude)` in decimal degrees
 
 > [!NOTE]
 > This overload can still return `alarminstanceid: -1`, so verify the returned instance ID before assuming the location was stored on the alarm instance.
 
-**With forwarded recipients:**
+With forwarded recipients:
 ```http
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Critical alert){ForwardedRecipients@{user-guid1}@{user-guid2}})
 ```
 
-**With URLs for additional context:**
+With URLs for additional context:
 ```http
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Incident logged){Urls@https://tickets.example.com/INC-42})
 ```
 
-**Combined example with all attributes:**
+Combined example with all attributes:
 ```http
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Server room breach){Priority=200,AttachedEntities@{camera-guid}@{door-guid},ForwardedRecipients@{supervisor-guid},Urls@https://tickets.example.com/INC-100})
 ```
@@ -406,7 +406,7 @@ Acknowledge triggered alarm instances to mark them as reviewed.
 
 #### AcknowledgeAlarm
 
-**Acknowledge with instance ID and type:**
+Acknowledge with instance ID and type:
 ```http
 GET /alarm?q=AcknowledgeAlarm({instance-id},{ack-type})
 ```
@@ -416,33 +416,33 @@ Use this form when you already have the alarm instance ID and do not need to rep
 > [!NOTE]
 > This two-argument overload is supported for backward compatibility. Prefer the three-argument form in new integrations because it matches the current SDK signature.
 
-**Acknowledge with instance ID, alarm GUID, and type:**
+Acknowledge with instance ID, alarm GUID, and type:
 ```http
 GET /alarm?q=AcknowledgeAlarm({instance-id},{alarm-guid},{ack-type})
 ```
 
-**Parameters:**
+Parameters:
 - `instance-id` (int) - Alarm instance ID
 - `alarm-guid` (GUID) - Alarm entity GUID
 - `ack-type` - Acknowledgement type: `Ack` or `Nack`
 
-**Example:**
+Example:
 ```http
 GET /alarm?q=AcknowledgeAlarm(42,{c319de11-3fb9-4c42-b4ee-1745c7287799},Ack)
 ```
 
-**Acknowledgement Types:**
+Acknowledgement Types:
 - `Ack` - Standard acknowledgement
 - `Nack` - Alternative acknowledgement
 
-**Acknowledge multiple instances of the same alarm:**
+Acknowledge multiple instances of the same alarm:
 ```http
 GET /alarm?q=AcknowledgeAlarm({instance-id-1,instance-id-2},{ack-type})
 ```
 
 Use this form when you already have multiple instance IDs for the same alarm and want to acknowledge them in one request.
 
-**Acknowledge multiple alarms in one request:**
+Acknowledge multiple alarms in one request:
 ```http
 GET /alarm?q=AcknowledgeAlarm({{instance-id-1,alarm-guid-1},{instance-id-2,alarm-guid-2}},{ack-type})
 ```
@@ -453,16 +453,16 @@ In this form, each inner pair is one `{instance-id,alarm-guid}` entry. Use it wh
 
 Force acknowledge alarm, bypassing acknowledgement conditions and requirements.
 
-**Force acknowledge alarm:**
+Force acknowledge alarm:
 ```http
 GET /alarm?q=ForceAcknowledgeAlarm({instance-id},{alarm-guid})
 ```
 
-**Parameters:**
+Parameters:
 - `instance-id` (int) - Instance ID returned from TriggerAlarm
 - `alarm-guid` (GUID) - Alarm entity GUID
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -476,16 +476,16 @@ GET /alarm?q=ForceAcknowledgeAlarm({instance-id},{alarm-guid})
 
 Mark alarms as under investigation.
 
-**Investigate alarm:**
+Investigate alarm:
 ```http
 GET /alarm?q=InvestigateAlarm({instance-id},{alarm-guid})
 ```
 
-**Parameters:**
+Parameters:
 - `instance-id` (int) - Alarm instance ID
 - `alarm-guid` (GUID) - Alarm entity GUID
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -495,7 +495,7 @@ GET /alarm?q=InvestigateAlarm({instance-id},{alarm-guid})
 }
 ```
 
-**Investigate multiple alarms in one request:**
+Investigate multiple alarms in one request:
 ```http
 GET /alarm?q=InvestigateAlarm({{instance-id-1,alarm-guid-1},{instance-id-2,alarm-guid-2}})
 ```
@@ -506,16 +506,16 @@ Each inner pair identifies one alarm instance to mark as under investigation.
 
 Forward alarm instances to additional recipients.
 
-**Forward alarm:**
+Forward alarm:
 ```http
 GET /alarm?q=ForwardAlarm({instance-id},{recipient-guid})
 ```
 
-**Parameters:**
+Parameters:
 - `instance-id` (int) - Alarm instance ID
 - `recipient-guid` (GUID list) - User or user group GUID list. Even one recipient uses GUID-list syntax: `{user-guid}`
 
-**Example:**
+Example:
 ```http
 GET /alarm?q=ForwardAlarm(42,{00000000-0000-0000-0000-000000000003})
 ```
@@ -523,7 +523,7 @@ GET /alarm?q=ForwardAlarm(42,{00000000-0000-0000-0000-000000000003})
 > [!NOTE]
 > The second argument is still a GUID list when you forward to one recipient. `ForwardAlarm(42,user-guid)` does not match the method. Use `ForwardAlarm(42,{user-guid})` instead.
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -533,7 +533,7 @@ GET /alarm?q=ForwardAlarm(42,{00000000-0000-0000-0000-000000000003})
 }
 ```
 
-**Forward alarm to multiple recipients:**
+Forward alarm to multiple recipients:
 ```http
 GET /alarm?q=ForwardAlarm({instance-id},{recipient-guid-1,recipient-guid-2})
 ```
@@ -548,12 +548,12 @@ Retrieve all currently active alarms in the system. Two endpoints are available:
 
 Modern endpoint that returns comprehensive alarm data with additional fields.
 
-**Get active alarms:**
+Get active alarms:
 ```http
 GET /activealarms
 ```
 
-**Response (JSON with `Accept: text/json`):**
+Response (JSON with `Accept: text/json`):
 ```json
 {
   "Rsp": {
@@ -594,9 +594,9 @@ GET /activealarms
 }
 ```
 
-**Key fields:**
+Key fields:
 
-**Core alarm information:**
+Core alarm information:
 - `InstanceID` (int) - Unique alarm instance ID
 - `Guid` (GUID) - Alarm entity GUID
 - `TriggerEntity` (GUID) - Source entity that triggered the alarm
@@ -605,12 +605,12 @@ GET /activealarms
 - `TriggerTime` (DateTime) - When alarm was triggered
 - `CreationTime` (DateTime) - When alarm instance was created
 
-**State and priority:**
+State and priority:
 - `State` (byte) - Alarm state (1 = Active, 2 = Acknowledged, etc.)
 - `Priority` (byte) - Alarm priority (1-255, lower = higher priority)
 - `HasSourceCondition` (bool) - Whether alarm has a source condition
 
-**Acknowledgment information:**
+Acknowledgment information:
 - `AckTime` (DateTime) - When alarm was acknowledged (null if not acknowledged)
 - `AckBy` (GUID) - User who acknowledged the alarm
 - `AckByString` (string) - Username of acknowledging user
@@ -618,11 +618,11 @@ GET /activealarms
 - `SourceAckBy` (GUID) - Original acknowledging user (for federated alarms)
 - `SourceAckByString` (string) - Original acknowledging username
 
-**Investigation:**
+Investigation:
 - `InvestigatedBy` (GUID) - User who investigated the alarm
 - `InvestigatedTime` (DateTime) - When alarm was investigated
 
-**Context and location:**
+Context and location:
 - `DynamicContent` (string) - Serialized XML containing the context message and alarm attributes. Parse the `<Context>` element to extract the plain-text context string. Use `GetActiveAlarms()` instead if you need the context as a plain string (returned in the `DynamicContext` field).
 - `DynamicContextBy` (GUID) - User who set dynamic context
 - `DynamicContextByString` (string) - Username who set context
@@ -631,7 +631,7 @@ GET /activealarms
 - `Latitude` (double) - Geographic latitude (if available)
 - `Longitude` (double) - Geographic longitude (if available)
 
-**Forwarding information:**
+Forwarding information:
 - `ForwardInformation` (string) - JSON-encoded string containing forwarding details. Parse the string to access `ForwardCount` and `Forwards` array containing:
   - `ForwardedBy` (GUID) - User who forwarded
   - `ForwardedByString` (string) - Forwarding username
@@ -639,7 +639,7 @@ GET /activealarms
   - `ForwardedToString` (string array) - Recipient usernames
   - `ForwardedTime` (DateTime) - When forwarded
 
-**Other fields:**
+Other fields:
 - `ExternalInstanceID` (int) - External system instance ID
 - `OfflinePeriod` (int) - Offline period type
 
@@ -647,12 +647,12 @@ GET /activealarms
 
 Legacy endpoint for backward compatibility. It does not return the same underlying data as `/activealarms`, so some values can differ in addition to the missing fields.
 
-**Get active alarms:**
+Get active alarms:
 ```http
 GET /alarm?q=GetActiveAlarms()
 ```
 
-**Response (JSON with `Accept: text/json`):**
+Response (JSON with `Accept: text/json`):
 ```json
 {
   "Rsp": {
@@ -682,34 +682,34 @@ GET /alarm?q=GetActiveAlarms()
 }
 ```
 
-**Differences from `/activealarms`:**
+Differences from `/activealarms`:
 - Uses `Alarm` instead of `Guid`
 - Uses `AckedTime` instead of `AckTime`
 - Uses `AckedBy` instead of `AckBy`
 - Missing fields: TriggerEventSubType, Latitude, Longitude, all *String fields, ForwardInformation
 
-**Recommendation:** Use `/activealarms` for new integrations. `GetActiveAlarms()` is legacy and is not just a trimmed projection of `/activealarms`; some values can differ because the two endpoints expose different underlying data tables.
+Recommendation: Use `/activealarms` for new integrations. `GetActiveAlarms()` is legacy and is not just a trimmed projection of `/activealarms`; some values can differ because the two endpoints expose different underlying data tables.
 
 ### Editing alarm context
 
 Modify the context message of an existing alarm instance.
 
-**Edit alarm context:**
+Edit alarm context:
 ```http
 GET /alarm?q=EditAlarmContext({instance-id},{alarm-guid},Updated context message)
 ```
 
-**Parameters:**
+Parameters:
 - `instance-id` (int) - Alarm instance ID
 - `alarm-guid` (GUID) - Alarm entity GUID
 - Context message (string) - New context text
 
-**Example:**
+Example:
 ```http
 GET /alarm?q=EditAlarmContext(42,{c319de11-3fb9-4c42-b4ee-1745c7287799},Investigation complete)
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -723,12 +723,12 @@ GET /alarm?q=EditAlarmContext(42,{c319de11-3fb9-4c42-b4ee-1745c7287799},Investig
 
 Acknowledge all active alarms at once.
 
-**Force acknowledge all alarms:**
+Force acknowledge all alarms:
 ```http
 GET /alarm?q=ForceAcknowledgeAllAlarms()
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -742,15 +742,15 @@ GET /alarm?q=ForceAcknowledgeAllAlarms()
 
 Check if a specific alarm is currently active.
 
-**Check if alarm is active:**
+Check if alarm is active:
 ```http
 GET /alarm?q=IsActive({alarm-guid})
 ```
 
-**Parameters:**
+Parameters:
 - `alarm-guid` (GUID) - Alarm entity GUID
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -768,16 +768,16 @@ Returns `True` if alarm has active instances, `False` otherwise.
 
 Clear acknowledgement source conditions for alarms triggered with acknowledgement condition requirements.
 
-**Clear source condition:**
+Clear source condition:
 ```http
 GET /alarm?q=ClearSourceCondition({source-entity-guid},{acknowledgement-condition-id})
 ```
 
-**Parameters:**
+Parameters:
 - `source-entity-guid` (GUID) - Source entity GUID
 - `acknowledgement-condition-id` (int) - Acknowledgement condition ID
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -792,7 +792,7 @@ GET /alarm?q=ClearSourceCondition({source-entity-guid},{acknowledgement-conditio
 
 ### Alarm operation examples
 
-**Standard alarm workflow:**
+Standard alarm workflow:
 
 1. Trigger the alarm and capture `alarminstanceid` from the response.
 
@@ -833,7 +833,7 @@ GET /alarm?q=ClearSourceCondition({source-entity-guid},{acknowledgement-conditio
   GET /alarm?q=AcknowledgeAlarm(42,{alarm-guid},Ack)
   ```
 
-**Workflow with acknowledgement conditions:**
+Workflow with acknowledgement conditions:
 
 1. Trigger the alarm with an acknowledgement condition.
 
@@ -871,16 +871,16 @@ Raise system events:
 POST /events/RaiseEvent/{eventType}/{entityId}
 ```
 
-**Parameters:**
+Parameters:
 - `{eventType}` - Event type name (e.g., CameraMotion, AccessGranted)
 - `{entityId}` - GUID or `LogicalId(...)` of the source entity
 
-**Example:**
+Example:
 ```http
 POST /events/RaiseEvent/CameraMotion/{camera-guid}
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -908,7 +908,7 @@ To determine which system events an entity can generate:
 GET /entity?q=entity={entityId},SupportedEvents
 ```
 
-**Example response:**
+Example response:
 ```json
 {
     "Rsp": {
@@ -948,12 +948,12 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents.Add({eve
 > [!IMPORTANT]
 > The `eventId` must be unique across all custom events. Duplicate names are allowed.
 
-**Example (simple name):**
+Example (simple name):
 ```http
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents.Add(12345,TemperatureAlert,Camera)
 ```
 
-**Example (name with spaces - URL encoded):**
+Example (name with spaces - URL encoded):
 ```http
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents.Add(12346,Temperature%20Alert%20High,Camera)
 ```
@@ -965,7 +965,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents.Add(1234
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents-{eventId}
 ```
 
-**Example:**
+Example:
 ```http
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents-12345
 ```
@@ -976,7 +976,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents-12345
 GET /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents
 ```
 
-**Example response:**
+Example response:
 ```json
 {
     "Rsp": {
@@ -1002,7 +1002,7 @@ GET /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents
 GET /entity?q=entity={entityId},SupportedCustomEvents
 ```
 
-**Example response:**
+Example response:
 ```json
 {
     "Rsp": {
@@ -1024,7 +1024,7 @@ GET /entity?q=entity={entityId},SupportedCustomEvents
 
 ### Raise a custom event
 
-**Without message:**
+Without message:
 ```http
 POST /events/RaiseCustomEvent/{customEventId}/{entityId}/
 ```
@@ -1032,12 +1032,12 @@ POST /events/RaiseCustomEvent/{customEventId}/{entityId}/
 > [!NOTE]
 > When raising a custom event without a message, a trailing slash is required after the entity ID. Without the trailing slash, the server returns HTTP 307 instead of processing the request.
 
-**With custom message:**
+With custom message:
 ```http
 POST /events/RaiseCustomEvent/{customEventId}/{entityId}/{message}
 ```
 
-**With hidden payload:**
+With hidden payload:
 
 To attach hidden metadata that is not visible to operators in the Monitoring task, send a multipart form request with a `payload` form part:
 
@@ -1054,17 +1054,17 @@ Content-Disposition: form-data; name="payload"; filename="payload"
 
 Use the `payload` form part for machine-readable metadata that should travel with the event but should not appear in the visible Monitoring message.
 
-**Parameters:**
+Parameters:
 - `{customEventId}` - Custom event ID
 - `{entityId}` - GUID or Logical ID of the source entity
 - `{message}` - Visible message displayed in the Monitoring task (URL encode if it contains spaces)
 
-**Example:**
+Example:
 ```http
 POST /events/RaiseCustomEvent/12345/LogicalId(Camera,1)/Test%20message
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {

@@ -10,7 +10,7 @@ Retrieve every custom entity type registered in the system.
 GET /customEntityType/all
 ```
 
-**Response:**
+### Response
 
 ```json
 {
@@ -53,7 +53,7 @@ GET /customEntityType/all
 }
 ```
 
-**Response fields:**
+### Response fields
 
 - **Id**: The unique identifier for the custom entity type
 - **Name**: The display name of the custom entity type
@@ -94,7 +94,7 @@ Create an instance of a custom entity type using the standard entity creation sy
 POST /entity?q=entity=NewEntity(CustomEntity,{custom-entity-type-id}),Name=MyEntity,Guid
 ```
 
-**Response:**
+### Response
 
 ```json
 {
@@ -142,7 +142,7 @@ Replace `{custom-entity-type-id}` with the GUID of the custom entity type descri
 > [!IMPORTANT]
 > This operation requires an administrator account. It also fails if entities of the custom type still exist in the system. Delete all entities of the type before removing the type descriptor.
 
-**Successful response:**
+### Successful response
 
 ```json
 {
