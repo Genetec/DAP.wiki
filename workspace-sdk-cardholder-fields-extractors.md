@@ -78,37 +78,6 @@ When an operator clicks the import option and selects "Read vCard...", the extra
 
 The `GetFields` method is called on the UI thread when the user selects your extractor from the import menu. The method receives a `CardholderFieldsExtractorData` parameter containing the GUID of the cardholder being edited.
 
-In the vCard extractor, `GetFields` displays a file dialog and parses the selected file:
-
-```csharp
-public override CardholderFields GetFields(CardholderFieldsExtractorData data)
-{
-    var dialog = new OpenFileDialog
-    {
-        Filter = "vCard files (*.vcf)|*.vcf|All files (*.*)|*.*",
-        Title = "Open vCard File"
-    };
-
-    if (dialog.ShowDialog() != true)
-        return null;
-
-    VCard vCardInfo = VCardReader.ReadVCard(dialog.FileName);
-    if (vCardInfo != null)
-    {
-        return new CardholderFields
-        {
-            FirstName = vCardInfo.FirstName,
-            LastName = vCardInfo.LastName,
-            Email = vCardInfo.Emails.FirstOrDefault(),
-            Picture = vCardInfo.Picture,
-            Description = vCardInfo.Note
-        };
-    }
-
-    return null;
-}
-```
-
 Return `null` if the user cancels the operation or if the data cannot be extracted. The system handles null returns gracefully and leaves the cardholder unchanged.
 
 Fields left as `null` in the returned `CardholderFields` object do not override the existing values on the cardholder. Set only the fields you want to update.
