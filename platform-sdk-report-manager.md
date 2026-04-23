@@ -60,7 +60,7 @@ Each `ReportType` enum value creates a specific query class. Cast the returned `
 | Video | `TransferHistoryDetailsReport` | `TransferHistoryDetailsQuery` | Shows individual file transfers with success or failure details |
 | Video | `TransferHistoryReport` | `TransferHistoryQuery` | Shows transfer job attempts and completion status |
 | Video | `VideoFile` | `VideoFileQuery` | Lists recorded files with size and duration |
-| Video | `VideoMotion` | `VideoMotionQuery` | Lists time ranges with detected motion |
+| Video | `VideoMotion` | `MotionQuery` | Lists time ranges with detected motion |
 | Video | `VideoSequence` | `SequenceQuery` | Lists available recording time ranges |
 | Parking/ALPR | `Inventory` | `InventoryQuery` | Shows current permit and vehicle inventory |
 | Parking/ALPR | `LpmDailyUsage` | `LpmDailyUsageQuery` | Shows how many reads and hits each patroller recorded per day |
@@ -132,7 +132,7 @@ foreach (DataRow row in results.Data.Rows)
 }
 ```
 
-**When to use entity search queries:**
+#### When to use entity search queries
 - Loading entities to read or modify properties
 - Building entity pickers, dropdowns, or lists in UIs
 - Bulk entity operations (iterate through cameras, cardholders, doors, etc.)
@@ -298,10 +298,10 @@ foreach (DataRow row in results.Data.Rows)
 
 Activity results contain entity GUIDs but do not load entities into cache. To efficiently resolve entities from large activity result sets, use one of these patterns:
 
-**Inefficient pattern (avoid):**
+##### Inefficient pattern (avoid)
 
 ```csharp
-// ❌ Fetches from Directory per row
+// Inefficient: fetches from Directory per row
 foreach (DataRow row in activityResults.Data.Rows)
 {
     Guid cardholderGuid = row.Field<Guid>(AccessControlReportQuery.CardholderGuidColumnName);
@@ -310,7 +310,7 @@ foreach (DataRow row in activityResults.Data.Rows)
 }
 ```
 
-**Efficient pattern: Batch-load specific entities**
+##### Efficient pattern: Batch-load specific entities
 
 Extract unique GUIDs from activity results and use `EntityConfigurationQuery` with `EntityGuids` to load only those entities into cache:
 
@@ -378,7 +378,7 @@ query.DownloadAllRelatedData = true;
 query.StrictResults = false; // default
 ```
 
-**Batching large GUID sets:**
+##### Batching large GUID sets
 
 ```csharp
 const int batchSize = 1000;
@@ -396,7 +396,7 @@ for (int i = 0; i < uniqueCardholderGuids.Count; i += batchSize)
 // All entities now cached; process activity results
 ```
 
-**Using GuidsOnly for counting or GUID collection**
+##### Using GuidsOnly for counting or GUID collection
 
 Set `GuidsOnly = true` when you only need entity identifiers without loading entity data into cache:
 
@@ -444,7 +444,7 @@ Activity and event queries use `MaximumResultCount` to limit results. The server
 
 See the Query Reference for per-query filter properties. Use `IncludedExpansionEntities` to filter by area membership and traverse the entity hierarchy; see [About entity expansion](#about-entity-expansion).
 
-## Creating and Executing Queries
+## Creating and executing queries
 
 Always use the **asynchronous pattern** when executing queries:
 
@@ -482,17 +482,17 @@ The SDK provides three ways to execute queries. Choose based on your query type 
 | `BeginQuery`/`EndQuery` | All | No | No | Merged DataTable |
 | `QueryAsync` | Report + LPM workflows only | No | Yes (CancellationToken) | Separate chunks per role |
 
-**Use `QueryAsync` when:**
+#### Use `QueryAsync` when
 - You need `CancellationToken` support
 - Your query type is supported (access control, LPM, health, audit trails, custom reports)
 - You want to handle results from each role separately
 
-**Use `BeginQuery`/`EndQuery` when:**
+#### Use `BeginQuery`/`EndQuery` when
 - Your query type is not supported by `QueryAsync` (video, alarm, entity configuration, visitor, incident)
 - You need streaming results via `callbackPerQuery`
 - You want results merged into a single DataTable automatically
 
-**Use `Query()` only when:**
+#### Use `Query()` only when
 - You explicitly need synchronous execution
 - You understand it blocks the calling thread
 
@@ -535,7 +535,7 @@ ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, cts
 
 When you execute a query, Security Center dispatches it to one or more **roles** that can fulfill the request. Each role processes its portion of the query independently and returns results separately. Understanding this architecture explains why `QueryAsync` returns a list of result chunks rather than a single result set.
 
-**Query dispatch flow:**
+##### Query dispatch flow
 
 1. The client SDK sends the query to the Directory
 2. The Directory identifies which roles can handle this query type
@@ -545,7 +545,7 @@ When you execute a query, Security Center dispatches it to one or more **roles**
 6. The client SDK collects results from all roles
 7. `QueryAsync` returns when all roles have responded (or timed out)
 
-**Which roles receive a query depends on the query type and target entities:**
+##### Which roles receive a query depends on the query type and target entities
 
 | Query Type | Dispatched To |
 |------------|---------------|
@@ -556,7 +556,7 @@ When you execute a query, Security Center dispatches it to one or more **roles**
 | Audit/Activity trails | Directory (single source) |
 | Custom reports | Roles registered for the custom report type |
 
-**Example: Door activity across multiple Access Managers**
+##### Example: Door activity across multiple Access Managers
 
 If your system has three Access Manager roles, each managing different doors:
 - Access Manager 1: Doors A, B, C
@@ -565,31 +565,21 @@ If your system has three Access Manager roles, each managing different doors:
 
 A door activity query for doors A, D, and G is dispatched to all three Access Managers. Each returns its results as a separate chunk. The `Results` list contains three items, one from each Access Manager.
 
-```
-┌─────────────┐     Query: Doors A, D, G      ┌──────────────────┐
-│             │ ─────────────────────────────▶│    Directory     │
-│   Client    │                               └────────┬─────────┘
-│     SDK     │                                        │
-│             │                         ┌──────────────┼──────────────┐
-└─────────────┘                         │              │              │
-       ▲                                ▼              ▼              ▼
-       │                         ┌──────────┐  ┌──────────┐  ┌──────────┐
-       │                         │ Access   │  │ Access   │  │ Access   │
-       │                         │ Manager 1│  │ Manager 2│  │ Manager 3│
-       │                         │ (Door A) │  │ (Door D) │  │ (Door G) │
-       │                         └────┬─────┘  └────┬─────┘  └────┬─────┘
-       │                              │             │             │
-       │         Results chunk 1      │             │             │
-       │◀─────────────────────────────┘             │             │
-       │         Results chunk 2                    │             │
-       │◀───────────────────────────────────────────┘             │
-       │         Results chunk 3                                  │
-       │◀─────────────────────────────────────────────────────────┘
-       │
-  ┌────┴────┐
-  │ Results │  Contains 3 chunks, one per Access Manager
-  │  List   │
-  └─────────┘
+```mermaid
+sequenceDiagram
+        participant Client as Client SDK
+        participant Directory as Directory
+        participant AM1 as Access Manager 1
+        participant AM2 as Access Manager 2
+        participant AM3 as Access Manager 3
+
+        Client->>Directory: Query doors A, D, and G
+        Directory->>AM1: Dispatch query for door A
+        Directory->>AM2: Dispatch query for door D
+        Directory->>AM3: Dispatch query for door G
+        AM1-->>Client: Results chunk 1
+        AM2-->>Client: Results chunk 2
+        AM3-->>Client: Results chunk 3
 ```
 
 #### Understanding ReportQueryAsyncResult
@@ -666,7 +656,7 @@ For queries handled by the Directory (such as audit trails), `QueryResultSource`
 
 Each result chunk includes `Progress` and `ProgressState` properties that indicate the delivery status of that chunk.
 
-**ProgressState values:**
+##### ProgressState values
 
 | Value | Description |
 |-------|-------------|
@@ -675,7 +665,7 @@ Each result chunk includes `Progress` and `ProgressState` properties that indica
 | `Timeout` | The role did not respond within the timeout period |
 | `WaitingForResults` | Internal state indicating the query is still processing (not normally seen in final results) |
 
-**Progress property:**
+##### Progress property
 
 The `Progress` property is an integer (0-100) representing the percentage of data that had been received from that role when the chunk was generated.
 
@@ -698,7 +688,7 @@ foreach (var chunk in result.Results)
 
 The `Results` list contains multiple entries when:
 
-**1. Multiple roles handle the query**
+##### 1. Multiple roles handle the query
 
 If your query targets entities managed by different roles, each role returns its results separately.
 
@@ -721,7 +711,7 @@ foreach (var chunk in result.Results)
 }
 ```
 
-**2. Federated systems**
+##### 2. Federated systems
 
 When connected to a Security Center Federation, queries can be forwarded to child systems. Each federated system returns its results as a separate chunk.
 
@@ -741,7 +731,7 @@ foreach (var chunk in result.Results)
 }
 ```
 
-**3. Large result sets (batched delivery)**
+##### 3. Large result sets (batched delivery)
 
 For very large result sets, a single role may send results in multiple batches. Each batch appears as a separate entry in the `Results` list with the same `QueryResultSource` but different `Progress` values.
 
@@ -760,7 +750,9 @@ foreach (var group in chunksBySource)
 
 #### Processing results
 
-**Simple case: Single chunk expected**
+Use these patterns to handle both simple and multi-chunk query results correctly.
+
+##### Simple case: Single chunk expected
 
 For queries targeting entities managed by a single role:
 
@@ -786,7 +778,7 @@ if (result.Results.Any())
 }
 ```
 
-**General case: Handle multiple chunks**
+##### General case: Handle multiple chunks
 
 For queries that may return results from multiple sources:
 
@@ -832,7 +824,7 @@ foreach (var chunk in result.Results)
 Console.WriteLine($"Processed {totalRows} total rows from {result.Results.Count} sources");
 ```
 
-**Merging results from multiple chunks**
+##### Merging results from multiple chunks
 
 If you need a unified view of all results:
 
@@ -897,7 +889,7 @@ int successfulChunks = result.Results.Count(c => c.ProgressState == ReportQueryR
 Console.WriteLine($"Received {successfulChunks} successful result chunks");
 ```
 
-**SubReportQueryResult properties:**
+##### SubReportQueryResult properties
 
 | Property | Type | Description |
 |----------|------|-------------|
@@ -1029,7 +1021,7 @@ public class DoorActivityRecord
 
 `QueryAsync` supports the following query types. Using it with unsupported types throws a `SdkException` with `SdkError.InvalidOperation`.
 
-**Access control activity:**
+##### Access control activity
 - `DoorActivityQuery` (`ReportType.DoorActivity`)
 - `AreaActivityQuery` (`ReportType.AreaActivity`)
 - `ZoneActivityQuery` (`ReportType.ZoneActivity`)
@@ -1041,15 +1033,15 @@ public class DoorActivityRecord
 - `AccessControlRawEventQuery` (`ReportType.AccessControlRawEvent`)
 - `TimeAttendanceQuery` (`ReportType.TimeAttendanceActivity`)
 
-**Intrusion:**
+##### Intrusion
 - `IntrusionAreaActivityQuery` (`ReportType.IntrusionAreaActivity`)
 - `IntrusionUnitQuery` (`ReportType.IntrusionUnitActivity`)
 
-**Audit and activity trails:**
+##### Audit and activity trails
 - `AuditTrailQuery` (`ReportType.AuditTrailsReport`)
 - `ActivityTrailsQuery` (`ReportType.ActivityTrailsReport`)
 
-**LPM (parking/ALPR):**
+##### LPM (parking/ALPR)
 - `ReadQuery` (`ReportType.LprRead`)
 - `HitQuery` (`ReportType.LprHit`)
 - `ReadByIdQuery` (`ReportType.LprReadById`)
@@ -1065,21 +1057,21 @@ public class DoorActivityRecord
 - `ParkingZoneActivityQuery` (`ReportType.ParkingZoneActivity`)
 - `LpmImageReportQuery` (`ReportType.LpmImage`)
 
-**Health monitoring:**
+##### Health monitoring
 - `HealthEventQuery` (`ReportType.HealthEvents`)
 - `HealthStatisticsQuery` (`ReportType.HealthStatistics`)
 
-**Assets:**
+##### Assets
 - `AssetEventQuery` (`ReportType.AssetEvent`)
 - `AssetAreaPresenceQuery` (`ReportType.AssetAreaPresence`)
 
-**Configuration:**
+##### Configuration
 - `CameraConfigurationQuery` (`ReportType.CameraConfiguration`)
 - `UnusedCardholderQuery` (`ReportType.UnusedCardholders`)
 - `UnusedCredentialQuery` (`ReportType.UnusedCredentials`)
 - `HardwareInventoryQuery` (`ReportType.HardwareInventoryReport`)
 
-**Custom:**
+##### Custom
 - `CustomQuery` (`ReportType.Custom`)
 - `ExecuteSavedTaskReportQuery` (`ReportType.ExecuteSavedTask`)
 
@@ -1089,7 +1081,7 @@ public class DoorActivityRecord
 > - **Video queries**: `SequenceQuery`, `VideoFileQuery`, `MotionQuery`, `BookmarkEventQuery`, `MotionEventQuery`, `RecordingEventQuery`, `CameraEventQuery`, `BlockingVideoEventQuery`, `FileDeletionEventQuery`, `ArchiverEventQuery`, `CameraIntegrityQuery`, `VideoThumbnailQuery`, `ArchiverStatisticsQuery`, `ArchiveTransferQuery`, `TransferHistoryQuery`, `TransferHistoryDetailsQuery`
 > - **Other queries**: `AlarmActivityQuery`, `VisitorQuery`, `IncidentSdkQuery`
 
-## Filter Behavior
+## Filter behavior
 
 **All query filters are combined using AND logic.** When you set multiple filter properties, the query returns only results that match ALL specified criteria.
 
@@ -1102,7 +1094,7 @@ query.AccessStatus.Add(CardholderState.Active);     // AND
 query.CardholderGroupIds.Add(employeesGroupGuid);   // Must be active Smith in employees group
 ```
 
-### Collection-Based Filters
+### Collection-based filters
 
 For collection-based filter properties, items within the SAME collection use **OR** logic:
 
@@ -1127,7 +1119,7 @@ For non-paginated queries (activity/event queries), `MaximumResultCount` control
 > [!NOTE]
 > For entity configuration queries, `MaximumResultCount` only caps how many rows the query returns. It does not limit which entity changes are reported by `EntitiesAdded`, `EntitiesInvalidated`, or `EntitiesRemoved`.
 
-### How TooManyResults Detection Works
+### How TooManyResults detection works
 
 The server internally requests `MaximumResultCount + 1` results. If more results exist than the requested limit:
 1. The server detects that `ResultCount > MaximumResultCount`
@@ -1155,7 +1147,7 @@ if (results.Error == ReportError.TooManyResults)
 > [!IMPORTANT]
 > When `TooManyResults` is returned, your result set is incomplete. You should either increase `MaximumResultCount` or break down the query into smaller time ranges to retrieve all data.
 
-## Query Result Properties
+## Query result properties
 
 | Property | Type | Description |
 |----------|------|-------------|
@@ -1168,7 +1160,7 @@ if (results.Error == ReportError.TooManyResults)
 | `QueryId` | `int` | Unique identifier (cookie) for the query |
 | `SubQueryErrors` | `ReadOnlyCollection<SubQueryDetail>` | Errors from federated sub-queries |
 
-## Common Base Properties
+## Common base properties
 
 All queries inherit from `ReportQuery`:
 
@@ -1236,6 +1228,6 @@ The following query types use `IncludedAreas` and `ExcludedAreas` for similar fu
 
 ---
 
-## Query Reference
+## Query reference
 
 For detailed documentation of all query types, filters, and result schemas, see [ReportManager Query Reference](platform-sdk-report-manager-query-reference).
