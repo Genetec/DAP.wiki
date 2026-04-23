@@ -293,9 +293,14 @@ Custom entity configuration pages target `EntityType.CustomEntity` and filter by
 
 ### Creating a custom entity configuration page
 
+Replace `YOUR-CUSTOM-ENTITY-TYPE-ID` with the GUID of your custom entity type descriptor.
+
 ```csharp
 internal class CustomEntityConfigPage : ConfigPage
 {
+    private static readonly Guid CustomEntityTypeId =
+        new Guid("YOUR-CUSTOM-ENTITY-TYPE-ID");
+
     private CustomEntity m_customEntity;
     private string m_location;
     private DateTime m_installationDate;
@@ -307,7 +312,7 @@ internal class CustomEntityConfigPage : ConfigPage
         set
         {
             if (Workspace.Sdk.GetEntity(value) is CustomEntity entity
-                && entity.CustomEntityType == YOUR-CUSTOM-ENTITY-TYPE-ID)
+                && entity.CustomEntityType == CustomEntityTypeId)
             {
                 m_customEntity = entity;
                 IsVisible = true;
@@ -393,8 +398,6 @@ public class EntityConfiguration
     public string Serialize() => JsonConvert.SerializeObject(this);
 }
 ```
-
-Replace `YOUR-CUSTOM-ENTITY-TYPE-ID` with the GUID that identifies your custom entity type.
 
 ## Creating the view
 
@@ -538,6 +541,8 @@ public override void Load()
 
 ## Configuration page lifecycle methods
 
+These lifecycle hooks control when the page loads entity state, validates edits, and reacts to visibility changes.
+
 ### Refresh
 
 Called when the page needs to display the entity's current configuration. This occurs:
@@ -556,7 +561,7 @@ protected override void Refresh()
 }
 ```
 
-### Activate and Deactivate
+### Activate and deactivate
 
 Called when the user switches between configuration tabs.
 
@@ -566,12 +571,12 @@ Called when the user switches between configuration tabs.
 ```csharp
 protected override void Activate()
 {
-    m_workspace.Sdk.EventReceived += OnEventReceived;
+    Workspace.Sdk.EventReceived += OnEventReceived;
 }
 
 protected override void Deactivate()
 {
-    m_workspace.Sdk.EventReceived -= OnEventReceived;
+    Workspace.Sdk.EventReceived -= OnEventReceived;
 }
 ```
 
