@@ -1761,14 +1761,14 @@
       document.getElementById('speed16xBtn').addEventListener('click', () => setPlaySpeed(16));
 
       // PTZ controls
-      document.getElementById('ptzNW').addEventListener('mousedown', () => ptzPanTilt(-0.5, 0.5));
-      document.getElementById('ptzN').addEventListener('mousedown', () => ptzPanTilt(0, 0.5));
-      document.getElementById('ptzNE').addEventListener('mousedown', () => ptzPanTilt(0.5, 0.5));
-      document.getElementById('ptzW').addEventListener('mousedown', () => ptzPanTilt(-0.5, 0));
-      document.getElementById('ptzE').addEventListener('mousedown', () => ptzPanTilt(0.5, 0));
-      document.getElementById('ptzSW').addEventListener('mousedown', () => ptzPanTilt(-0.5, -0.5));
-      document.getElementById('ptzS').addEventListener('mousedown', () => ptzPanTilt(0, -0.5));
-      document.getElementById('ptzSE').addEventListener('mousedown', () => ptzPanTilt(0.5, -0.5));
+      document.getElementById('ptzNW').addEventListener('mousedown', () => ptzPanTilt(-50, 50));
+      document.getElementById('ptzN').addEventListener('mousedown', () => ptzPanTilt(0, 50));
+      document.getElementById('ptzNE').addEventListener('mousedown', () => ptzPanTilt(50, 50));
+      document.getElementById('ptzW').addEventListener('mousedown', () => ptzPanTilt(-50, 0));
+      document.getElementById('ptzE').addEventListener('mousedown', () => ptzPanTilt(50, 0));
+      document.getElementById('ptzSW').addEventListener('mousedown', () => ptzPanTilt(-50, -50));
+      document.getElementById('ptzS').addEventListener('mousedown', () => ptzPanTilt(0, -50));
+      document.getElementById('ptzSE').addEventListener('mousedown', () => ptzPanTilt(50, -50));
       document.getElementById('ptzStop').addEventListener('click', ptzStopPanTilt);
 
       // Stop pan/tilt on mouseup
@@ -1779,10 +1779,10 @@
         }
       });
 
-      document.getElementById('zoomInBtn').addEventListener('mousedown', () => ptzZoom(0.5));
+      document.getElementById('zoomInBtn').addEventListener('mousedown', () => ptzZoom(50));
       document.getElementById('zoomInBtn').addEventListener('mouseup', ptzStopZoom);
       document.getElementById('zoomInBtn').addEventListener('mouseleave', ptzStopZoom);
-      document.getElementById('zoomOutBtn').addEventListener('mousedown', () => ptzZoom(-0.5));
+      document.getElementById('zoomOutBtn').addEventListener('mousedown', () => ptzZoom(-50));
       document.getElementById('zoomOutBtn').addEventListener('mouseup', ptzStopZoom);
       document.getElementById('zoomOutBtn').addEventListener('mouseleave', ptzStopZoom);
 
