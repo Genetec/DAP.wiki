@@ -8,21 +8,21 @@ Understanding the distinction between reports and entity searches is critical:
 
 ### Activity reports (this guide)
 
-**Purpose:** Query historical events, activities, and time-based data
+Purpose: Query historical events, activities, and time-based data
 
-**Examples:**
+Examples:
 - "Show me all door access events in the last hour"
 - "Which cardholders accessed Building A yesterday?"
 - "List all unused credentials in the past 30 days"
 - "Show time attendance data for specific areas"
 
-**Characteristics:**
+Characteristics:
 - Time-based queries (start/end times)
 - Event-driven data
 - Historical/audit information
 - Activity trails and logs
 
-**Report Types:**
+Report Types:
 - `CardholderActivity`
 - `DoorActivity`
 - `AreaActivity`
@@ -32,16 +32,16 @@ Understanding the distinction between reports and entity searches is critical:
 
 ### Entity configuration searches (see referencing entities)
 
-**Purpose:** Find entities for CRUD operations
+Purpose: Find entities for CRUD operations
 
-**Examples:**
+Examples:
 - "Find all cardholders named John"
 - "List all doors in partition X"
 - "Get all active users"
 - "Find cameras in a specific area"
 - "List all access rules for a cardholder"
 
-**Report Types:**
+Report Types:
 - `EntityConfiguration` - Search for any entity type
 - `CardholderConfiguration` - Search for cardholders with specific criteria
 - `CredentialConfiguration` - Search for credentials
@@ -64,15 +64,15 @@ Use this syntax when you already know the report type and need to apply filters 
 GET /report/{reportType}?q={filters}
 ```
 
-**Components:**
+Components:
 - `{reportType}` - The type of activity report (e.g., `CardholderActivity`, `DoorActivity`)
 - `{filters}` - Comma-separated filter expressions
 
-**Response statuses:**
-- `Ok` — the query parsed, ran, and returned the full result within `MaximumResultCount`.
-- `TooManyResults` — more results exist than the limit. The response returns `MaximumResultCount + 1` rows so the client can detect truncation.
-- `Partial` — the query parsed and ran, but at least one targeted role or subsystem did not answer. The result set may be incomplete.
-- `Fail` — the request was not processed. The error message in `Rsp.Result` identifies the cause, such as a missing `q=` parameter, an unknown filter name, or a malformed filter argument.
+Response statuses:
+- `Ok`: the query parsed, ran, and returned the full result within `MaximumResultCount`.
+- `TooManyResults`: more results exist than the limit. The response returns `MaximumResultCount + 1` rows so the client can detect truncation.
+- `Partial`: the query parsed and ran, but at least one targeted role or subsystem did not answer. The result set may be incomplete.
+- `Fail`: the request was not processed. The error message in `Rsp.Result` identifies the cause, such as a missing `q=` parameter, an unknown filter name, or a malformed filter argument.
 
 Always check `Rsp.Status` before treating the result as complete.
 
@@ -98,7 +98,7 @@ Activity reports use specialized filters for time ranges and event filtering:
 GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),Events@AccessGranted,MaximumResultCount=100
 ```
 
-**Response:**
+Response:
 
 ```json
 {
@@ -169,44 +169,44 @@ TimeRange.SetTimeRange(7.00:00:00)
 
 ### Time range examples
 
-**Last 24 hours (using two timestamps):**
+Last 24 hours (using two timestamps):
 ```http
 TimeRange.SetTimeRange(2025-01-10T00:00:00Z,2025-01-11T00:00:00Z)
 ```
 
-**Last 24 hours (using TimeSpan):**
+Last 24 hours (using TimeSpan):
 ```http
 TimeRange.SetTimeRange(1.00:00:00)
 ```
 
-**Specific hour:**
+Specific hour:
 ```http
 TimeRange.SetTimeRange(2025-01-10T14:00:00Z,2025-01-10T15:00:00Z)
 ```
 
-**Last 7 days:**
+Last 7 days:
 ```http
 TimeRange.SetTimeRange(7.00:00:00)
 ```
 
-**From specific date to now:**
+From specific date to now:
 ```http
 TimeRange.SetTimeRange(2025-01-01T00:00:00Z)
 ```
 
 ### Time zone considerations
 
-**UTC timestamps (recommended):**
+UTC timestamps (recommended):
 ```http
 TimeRange.SetTimeRange(2025-01-10T14:00:00Z,2025-01-10T15:00:00Z)
 ```
 
-**Local time with offset:**
+Local time with offset:
 ```http
 TimeRange.SetTimeRange(2025-01-10T09:00:00-05:00,2025-01-10T17:00:00-05:00)
 ```
 
-**Best practice:** Always use UTC (with `Z` suffix) to avoid time zone ambiguity
+Best practice: Always use UTC (with `Z` suffix) to avoid time zone ambiguity
 
 ---
 
@@ -218,7 +218,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 ### Access control activity reports
 
-**Shared Characteristics:** All reports in this group except `ZoneActivity` share the same base filters and 13-column response format. `ZoneActivity` is documented separately because it returns additional zone-specific columns.
+Shared characteristics: All reports in this group except `ZoneActivity` share the same base filters and 13-column response format. `ZoneActivity` is documented separately because it returns additional zone-specific columns.
 
 | Report Type | Purpose | Primary entity filter |
 |-------------|---------|-----------------------|
@@ -239,7 +239,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 ### Video event reports
 
-**Shared Characteristics:** All reports share video event structure with 10-column response format including camera, timestamp, and event details.
+Shared characteristics: All reports share video event structure with 10-column response format including camera, timestamp, and event details.
 
 | Report Type | Purpose | Key Differences |
 |-------------|---------|-----------------|
@@ -252,7 +252,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 ### Video sequence and file reports
 
-**Shared Characteristics:** Video-related queries with camera and time range filtering.
+Shared characteristics: Video-related queries with camera and time range filtering.
 
 | Report Type | Purpose | Unique Features |
 |-------------|---------|-----------------|
@@ -312,7 +312,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 ### Intrusion management reports
 
-**Shared Characteristics:** Both reports share the same 11-column response format with intrusion-specific filters for areas and units.
+Shared characteristics: Both reports share the same 11-column response format with intrusion-specific filters for areas and units.
 
 | Report Type | Purpose | Entity Collection Filter |
 |-------------|---------|--------------------------|
@@ -395,7 +395,7 @@ Reports in this group share the same filters and 13-column response format excep
 | `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
 | `CustomFields` | string | No | Custom field filters to apply to the query. | `CustomFields@CustomField({custom-field-guid},value)` |
 
-**Valid query examples:**
+Valid query examples:
 
 *CardholderActivity:*
 ```http
@@ -447,42 +447,42 @@ The response includes these columns:
 
 These examples demonstrate common query patterns. Replace `{EntityCollection}` with the appropriate filter name from the table above (e.g., `Cardholders`, `Doors`, `Areas`).
 
-**Basic query with time range:**
+Basic query with time range:
 ```http
 GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
 
-**Query multiple entities:**
+Query multiple entities:
 ```http
 GET /report/DoorActivity?q=Doors@{door-guid-1}@{door-guid-2},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
 
-**Filter by specific events:**
+Filter by specific events:
 ```http
 GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},Events@CardholderAccessGranted@CardholderAccessRefused,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
 
-**Clear default events and add specific events:**
+Clear default events and add specific events:
 ```http
 GET /report/DoorActivity?q=Doors@{door-guid},Events*@DoorForcedOpen@DoorOpenedForTooLong,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
 
-**Query by area (expand to all doors in area):**
+Query by area (expand to all doors in area):
 ```http
 GET /report/DoorActivity?q=Doors@{area-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
 
-**Query all entities in system:**
+Query all entities in system:
 ```http
 GET /report/AreaActivity?q=Areas@{system-config-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),MaximumResultCount=1000
 ```
 
-**Combine multiple filters:**
+Combine multiple filters:
 ```http
 GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},Events@CardholderAccessGranted@CardholderAccessRefused,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),SortOrder=Descending,MaximumResultCount=500
 ```
 
-**Access control unit activity:**
+Access control unit activity:
 ```http
 GET /report/AccessControlUnitActivity?q=Units@{unit-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),MaximumResultCount=100
 ```
@@ -493,7 +493,7 @@ Use `Units@{unit-guid}` to focus the report on one access control unit.
 
 ## ZoneActivity report
 
-**Purpose:** Query zone activity events including zone violations, arming/disarming, and zone status changes.
+Purpose: Query zone activity events including zone violations, arming/disarming, and zone status changes.
 
 > [!NOTE]
 > ZoneActivity has a unique 19-column response format that extends the standard Access Control format with additional zone-specific fields (EventId, TimeStampUtc, TimeStampLocal, TimeZoneId, ZoneId, OfflinePeriod).
@@ -502,7 +502,7 @@ Use `Units@{unit-guid}` to focus the report on one access control unit.
 
 All standard Access Control filters apply (see above), using the `Zones` collection filter.
 
-**Special Notes:**
+Special Notes:
 - If Area GUID is used, all zones attached to the area will be queried
 - If SystemConfiguration GUID is used, all zones in the system will be queried
 
@@ -540,7 +540,7 @@ GET /report/ZoneActivity?q=Zones@{zone-guid},TimeRange.SetTimeRange(2025-01-01T0
 
 ### TimeAttendanceActivity
 
-**Purpose:** Calculate time spent in areas for time & attendance tracking. Reports if a cardholder was in a desired area during a specific time.
+Purpose: Calculate time spent in areas for time & attendance tracking. Reports if a cardholder was in a desired area during a specific time.
 
 > [!IMPORTANT]
 > Both `Areas` and `Cardholders` filters are required for this report type.
@@ -574,22 +574,22 @@ The response includes these columns:
 
 #### Filter examples
 
-**Basic time attendance query:**
+Basic time attendance query:
 ```http
 GET /report/TimeAttendanceActivity?q=Areas@{area-guid},Cardholders@{cardholder-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-08T00:00:00Z)
 ```
 
-**Set day start offset (8 AM):**
+Set day start offset (8 AM):
 ```http
 GET /report/TimeAttendanceActivity?q=Areas@{area-guid},Cardholders@{cardholder-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-08T00:00:00Z),DayStartOffset=08:00:00
 ```
 
-**Multiple areas and cardholders:**
+Multiple areas and cardholders:
 ```http
 GET /report/TimeAttendanceActivity?q=Areas@{area-1}@{area-2},Cardholders@{ch-1}@{ch-2},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-08T00:00:00Z)
 ```
 
-**Track cardholder group:**
+Track cardholder group:
 ```http
 GET /report/TimeAttendanceActivity?q=Areas@{area-guid},Cardholders@{cardholder-group-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-08T00:00:00Z)
 ```
@@ -603,7 +603,7 @@ GET /report/TimeAttendanceActivity?q=Areas@{area-guid},Cardholders@{cardholder-g
 
 ### VideoSequence
 
-**Purpose:** Query video sequences from cameras. Returns time periods when video is available, including start and end times for each sequence.
+Purpose: Query video sequences from cameras. Returns time periods when video is available, including start and end times for each sequence.
 
 > [!NOTE]
 > Sequence query results are not influenced by the security level of the user, meaning it will include results when the camera was blocked. To query blocking video events, see BlockingVideoEvent.
@@ -624,16 +624,16 @@ The response returns a JSON object with a `results` array containing sequence da
 | Name | Type | Description |
 |--------|------|-------------|
 | `CameraGuid` | string | The unique identifier (GUID string) of the camera. |
-| `ArchiveSourceGuid` | string | Unsupported, internal use only. The unique identifier (GUID string) of the Archiver Agent entity. |
+| `ArchiveSourceGuid` | string | The unique identifier (GUID string) of the Archiver Agent entity. |
 | `StartTime` | string | The start time (UTC) of the video sequence. ISO 8601 format. |
 | `EndTime` | string | The end time (UTC) of the video sequence. ISO 8601 format. |
-| `Capabilities` | int | Unsupported, internal use only. Capabilities integer value. |
+| `Capabilities` | int | Capabilities integer value. |
 | `TimeZone` | string | The timezone of the device. |
 | `EncoderGuid` | string | The unique identifier (GUID string) of the VideoUnit (video encoder). |
-| `UsageGuid` | string | Unsupported, internal use only. The stream usage GUID string. |
-| `OriginGuid` | string | Unsupported, internal use only. The unique identifier (GUID string) of the origin. |
-| `MediaTypeGuid` | string | Unsupported, internal use only. The media type GUID string. |
-| `OriginType` | int | Unsupported, internal use only. The origin type integer value. |
+| `UsageGuid` | string | The stream usage GUID string. |
+| `OriginGuid` | string | The unique identifier (GUID string) of the origin. |
+| `MediaTypeGuid` | string | The media type GUID string. |
+| `OriginType` | int | The origin type integer value. |
 
 #### Examples
 
@@ -659,7 +659,7 @@ GET /report/VideoSequence?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01
 
 ### Bookmark
 
-**Purpose:** Query video bookmark events. Bookmarks are markers placed on video timelines to identify important moments.
+Purpose: Query video bookmark events. Bookmarks are markers placed on video timelines to identify important moments.
 
 #### Filters
 
@@ -685,7 +685,7 @@ The response returns a JSON object with a `results` array containing bookmark ev
 | `Value` | int | The value associated with the event. |
 | `Notes` | string | The bookmark description/notes. |
 | `XMLData` | string | Additional XML data associated with the bookmark. |
-| `Capabilities` | int | The capabilities integer value. This is for internal use only. |
+| `Capabilities` | int | The capabilities integer value. |
 | `TimeZone` | string | The timezone of the device. |
 | `Thumbnail` | string | Thumbnail image data as base64 string (if available). |
 
@@ -719,7 +719,7 @@ GET /report/Bookmark?q=Events@42001,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,
 
 ### MotionEvent
 
-**Purpose:** Query video motion detection events. Returns motion events detected on camera video streams.
+Purpose: Query video motion detection events. Returns motion events detected on camera video streams.
 
 #### Filters
 
@@ -745,7 +745,7 @@ The response returns a JSON object with a `results` array containing motion even
 | `Value` | int | The motion percentage value (0-100). |
 | `Notes` | string | Additional notes. |
 | `XMLData` | string | Additional XML data associated with the motion event. |
-| `Capabilities` | int | The capabilities integer value. This is for internal use only. |
+| `Capabilities` | int | The capabilities integer value. |
 | `TimeZone` | string | The timezone of the device. |
 | `Thumbnail` | string | Thumbnail image data as base64 string (if available). |
 
@@ -779,9 +779,9 @@ GET /report/MotionEvent?q=MotionThreshold=75,TimeRange.SetTimeRange(2025-01-12T0
 
 ### VideoFile
 
-**Purpose:** Query video archive files. Returns information about physical video files stored on archivers, including file paths, sizes, and protection status.
+Purpose: Query video archive files. Returns information about physical video files stored on archivers, including file paths, sizes, and protection status.
 
-**Time range behavior:** The `TimeRange` filter matches video files whose recording period overlaps with the specified range. A file is included if it spans over the lower bound of `TimeRange` or starts and ends within the range.
+Time range behavior: The `TimeRange` filter matches video files whose recording period overlaps with the specified range. A file is included if it spans over the lower bound of `TimeRange` or starts and ends within the range.
 
 The `SecondStartTime` filter restricts which files are returned by adding an upper limit on file start times. Only files that start before `SecondStartTime` are included.
 
@@ -857,7 +857,7 @@ GET /report/VideoFile?q=IsInfiniteProtection=true,TimeRange.SetTimeRange(2025-01
 
 ### VideoMotion
 
-**Purpose:** Query video motion periods. Returns time ranges when motion was detected in camera video, different from MotionEvent which returns individual motion events.
+Purpose: Query video motion periods. Returns time ranges when motion was detected in camera video, different from MotionEvent which returns individual motion events.
 
 #### Filters
 
@@ -879,16 +879,16 @@ The response returns a JSON object with a `results` array containing motion peri
 | Name | Type | Description |
 |--------|------|-------------|
 | `CameraGuid` | string | The unique identifier (GUID string) of the camera. |
-| `ArchiveSourceGuid` | string | Unsupported, internal use only. The unique identifier (GUID string) of the Archiver Agent entity. |
+| `ArchiveSourceGuid` | string | The unique identifier (GUID string) of the Archiver Agent entity. |
 | `StartTime` | string | The start time (UTC) of the motion period. ISO 8601 format. |
 | `EndTime` | string | The end time (UTC) of the motion period. ISO 8601 format. |
-| `Capabilities` | int | Unsupported, internal use only. Capabilities integer value. |
+| `Capabilities` | int | Capabilities integer value. |
 | `TimeZone` | string | The timezone of the device. |
 | `EncoderGuid` | string | The unique identifier (GUID string) of the VideoUnit (video encoder). |
-| `UsageGuid` | string | Unsupported, internal use only. The stream usage GUID string. |
-| `OriginGuid` | string | Unsupported, internal use only. The unique identifier (GUID string) of the origin. |
-| `MediaTypeGuid` | string | Unsupported, internal use only. The media type GUID string. |
-| `OriginType` | int | Unsupported, internal use only. The origin type integer value. |
+| `UsageGuid` | string | The stream usage GUID string. |
+| `OriginGuid` | string | The unique identifier (GUID string) of the origin. |
+| `MediaTypeGuid` | string | The media type GUID string. |
+| `OriginType` | int | The origin type integer value. |
 
 #### Examples
 
@@ -908,7 +908,7 @@ GET /report/VideoMotion?q=MotionThreshold=50,ConsecutivesFrames=3,TimeRange.SetT
 
 ### FileDeletionEvent
 
-**Purpose:** Query video file deletion events. Returns events when video files were deleted from archive storage.
+Purpose: Query video file deletion events. Returns events when video files were deleted from archive storage.
 
 #### Filters
 
@@ -935,7 +935,7 @@ The response returns a JSON object with a `results` array containing file deleti
 | `Value` | int | The value associated with the event. |
 | `Notes` | string | Additional notes about the file deletion. |
 | `XMLData` | string | Additional XML data associated with the file deletion event. |
-| `Capabilities` | int | The capabilities integer value. This is for internal use only. |
+| `Capabilities` | int | The capabilities integer value. |
 | `TimeZone` | string | The timezone of the device. |
 
 #### Examples
@@ -956,7 +956,7 @@ GET /report/FileDeletionEvent?q=FileFilter=camera01,TimeRange.SetTimeRange(2025-
 
 ### RecordingEvent
 
-**Purpose:** Query video recording start/stop events. Returns events when cameras started or stopped recording.
+Purpose: Query video recording start/stop events. Returns events when cameras started or stopped recording.
 
 #### Filters
 
@@ -983,7 +983,7 @@ The response returns a JSON object with a `results` array containing recording e
 | `Value` | int | The value associated with the event. |
 | `Notes` | string | Additional notes. |
 | `XMLData` | string | Additional XML data associated with the recording event. |
-| `Capabilities` | int | The capabilities integer value. This is for internal use only. |
+| `Capabilities` | int | The capabilities integer value. |
 | `TimeZone` | string | The timezone of the device. |
 
 #### Examples
@@ -1004,7 +1004,7 @@ GET /report/RecordingEvent?q=StartRecordingFilter=true,TimeRange.SetTimeRange(20
 
 ### CameraEvent
 
-**Purpose:** Query camera events. Returns various camera-related events such as state changes, configuration changes, and camera-specific notifications.
+Purpose: Query camera events. Returns various camera-related events such as state changes, configuration changes, and camera-specific notifications.
 
 #### Filters
 
@@ -1031,7 +1031,7 @@ The response returns a JSON object with a `results` array containing camera even
 | `Value` | int | The value associated with the event. |
 | `Notes` | string | Additional notes or description of the camera event. |
 | `XMLData` | string | Additional XML data associated with the camera event. |
-| `Capabilities` | int | The capabilities integer value. This is for internal use only. |
+| `Capabilities` | int | The capabilities integer value. |
 | `TimeZone` | string | The timezone of the device. |
 
 #### Examples
@@ -1052,7 +1052,7 @@ GET /report/CameraEvent?q=DescriptionFilter=offline,TimeRange.SetTimeRange(2025-
 
 ### CameraConfiguration
 
-**Purpose:** Query camera configuration information including manufacturer, model, stream settings, recording parameters, network settings, and retention policies.
+Purpose: Query camera configuration information including manufacturer, model, stream settings, recording parameters, network settings, and retention policies.
 
 #### Filters
 
@@ -1105,7 +1105,7 @@ GET /report/CameraConfiguration?q=Cameras@{camera-guid}
 
 ### BlockingVideoEvent
 
-**Purpose:** Query blocking video events. These events occur when a camera is blocked or unblocked due to security level restrictions. The XMLData column contains the security level of the user who blocked the camera (UserLevel) and at which level the camera was blocked (BlockLevel).
+Purpose: Query blocking video events. These events occur when a camera is blocked or unblocked due to security level restrictions. The XMLData column contains the security level of the user who blocked the camera (UserLevel) and at which level the camera was blocked (BlockLevel).
 
 #### Filters
 
@@ -1128,7 +1128,7 @@ GET /report/CameraConfiguration?q=Cameras@{camera-guid}
 | `Value` | int | The value associated with the event. |
 | `Notes` | string | Additional notes. |
 | `XMLData` | string | XML data containing UserLevel and BlockLevel information. |
-| `Capabilities` | int | The capabilities integer value. This is for internal use only. |
+| `Capabilities` | int | The capabilities integer value. |
 | `TimeZone` | string | The timezone. |
 | `Thumbnail` | string | Base64 encoded thumbnail data (if available). |
 
@@ -1150,7 +1150,7 @@ GET /report/BlockingVideoEvent?q=Cameras@{camera-guid-1}@{camera-guid-2},TimeRan
 
 ### Thumbnail
 
-**Purpose:** Query video thumbnails for cameras. Returns thumbnail images for specified timestamps or time ranges. This is useful for generating thumbnail strips or retrieving thumbnails at specific points in time.
+Purpose: Query video thumbnails for cameras. Returns thumbnail images for specified timestamps or time ranges. This is useful for generating thumbnail strips or retrieving thumbnails at specific points in time.
 
 > [!NOTE]
 > This query uses method calls rather than simple filters for specifying search criteria.
@@ -1163,7 +1163,7 @@ GET /report/BlockingVideoEvent?q=Cameras@{camera-guid-1}@{camera-guid-2},TimeRan
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-**Special Methods:**
+Special Methods:
 - `AddTimestamp(camera, timestamp, width)` - Query thumbnail at specific timestamp
 - `AddTimestamp(camera, timestamp, width, context)` - Query thumbnail at specific timestamp with context
 - `AddTimestampRange(camera, start, end, thumbnailCount, width)` - Query thumbnails in time range
@@ -1197,7 +1197,7 @@ GET /report/Thumbnail?q=Cameras@{camera-guid},MaximumResultCount=50
 
 ### ArchiverStatisticsReport
 
-**Purpose:** Query archiver statistics including camera counts, disk space usage, network traffic, and cloud archive information. Querying statistics will return refreshed data.
+Purpose: Query archiver statistics including camera counts, disk space usage, network traffic, and cloud archive information. Querying statistics will return refreshed data.
 
 #### Filters
 
@@ -1249,7 +1249,7 @@ GET /report/ArchiverStatisticsReport?q=Archivers@{archiver-role-guid-1}@{archive
 
 ### ArchiverEvent
 
-**Purpose:** Query archiver events such as archiver state changes, disk space warnings, and other archiver-related events.
+Purpose: Query archiver events such as archiver state changes, disk space warnings, and other archiver-related events.
 
 #### Filters
 
@@ -1287,7 +1287,7 @@ GET /report/ArchiverEvent?q=Archivers@{archiver-role-guid},TimeRange.SetTimeRang
 
 ### CameraIntegrity
 
-**Purpose:** Query camera integrity checks. This query returns events from the Camera Integrity Monitor Analysis Module when camera integrity changes are detected (such as tampering, obstruction, or scene changes).
+Purpose: Query camera integrity checks. This query returns events from the Camera Integrity Monitor Analysis Module when camera integrity changes are detected (such as tampering, obstruction, or scene changes).
 
 > [!NOTE]
 > This query will not return any results unless the Camera Integrity Monitor Analysis Module is enabled and one or more cameras are being monitored.
@@ -1329,7 +1329,7 @@ GET /report/CameraIntegrity?q=Cameras@{camera-guid}
 
 ### ArchiveTransferReport
 
-**Purpose:** Query archive transfer groups and their current state. Returns information about transfer groups including their type, status, and timing information.
+Purpose: Query archive transfer groups and their current state. Returns information about transfer groups including their type, status, and timing information.
 
 #### Filters
 
@@ -1375,7 +1375,7 @@ GET /report/ArchiveTransferReport?q=OnlyActiveTransfers=true
 
 ### TransferHistoryReport
 
-**Purpose:** Query archive transfer attempt history. Returns historical records of transfer group attempts including their trigger reason, type, result, and retry information.
+Purpose: Query archive transfer attempt history. Returns historical records of transfer group attempts including their trigger reason, type, result, and retry information.
 
 #### Filters
 
@@ -1423,7 +1423,7 @@ GET /report/TransferHistoryReport?q=TransferGroupsToQuery@{guid},ResultsCount=10
 
 ### TransferHistoryDetailsReport
 
-**Purpose:** Query detailed information about specific archive transfer attempts. Returns collection-level details for transfer attempts including transfer results, error codes, and data transferred.
+Purpose: Query detailed information about specific archive transfer attempts. Returns collection-level details for transfer attempts including transfer results, error codes, and data transferred.
 
 #### Filters
 
@@ -1463,7 +1463,7 @@ GET /report/TransferHistoryDetailsReport?q=TransferAttemptIds@{row-id1}@{row-id2
 
 ### AuditTrailsReport
 
-**Purpose:** Query audit trails on entities. Returns a history of all modifications made to entities including who made the change, when it was made, what was changed, and the old/new values.
+Purpose: Query audit trails on entities. Returns a history of all modifications made to entities including who made the change, when it was made, what was changed, and the old/new values.
 
 > [!NOTE]
 > This query does not support custom field filtering.
@@ -1526,7 +1526,7 @@ GET /report/AuditTrailsReport?q=EntityTypes@{type1}@{type2},TimeRange.SetTimeRan
 
 ### ActivityTrailsReport
 
-**Purpose:** Query activity trails to track user and system activities across the system. Returns information about who (initiator) did what (activity) to which entity (impacted), when, and from where.
+Purpose: Query activity trails to track user and system activities across the system. Returns information about who (initiator) did what (activity) to which entity (impacted), when, and from where.
 
 #### Filters
 
@@ -1596,7 +1596,7 @@ These reports cover reads, hits, patroller activity, parking activity, and relat
 
 ### LprRead
 
-**Purpose:** Query license plate reads captured by LPR units or patrollers.
+Purpose: Query license plate reads captured by LPR units or patrollers.
 
 #### Filters
 
@@ -1660,7 +1660,7 @@ GET /report/LprRead?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:
 
 ### LprHit
 
-**Purpose:** Query license plate hits (reads that matched hotlist rules). Returns comprehensive hit information including full details for up to two associated reads plus hit metadata.
+Purpose: Query license plate hits (reads that matched hotlist rules). Returns comprehensive hit information including full details for up to two associated reads plus hit metadata.
 
 #### Filters
 
@@ -1770,7 +1770,7 @@ GET /report/LprHit?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:5
 
 ### PatrollerPositions
 
-**Purpose:** Query GPS position history for patrollers. Tracks patroller movements over time.
+Purpose: Query GPS position history for patrollers. Tracks patroller movements over time.
 
 #### Filters
 
@@ -1805,7 +1805,7 @@ GET /report/PatrollerPositions?q=TimeRange.SetTimeRange(2025-01-15T12:00:00Z,202
 
 ### LpmDailyUsage
 
-**Purpose:** Query daily usage statistics for patrollers. Provides operational metrics including operating time, stop time, and application usage patterns.
+Purpose: Query daily usage statistics for patrollers. Provides operational metrics including operating time, stop time, and application usage patterns.
 
 #### Filters
 
@@ -1841,7 +1841,7 @@ GET /report/LpmDailyUsage?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-
 
 ### LprReadById
 
-**Purpose:** Query a specific license plate read by its unique identifier.
+Purpose: Query a specific license plate read by its unique identifier.
 
 #### Filters
 
@@ -1906,7 +1906,7 @@ GET /report/LprReadById?q=ReadId={read-guid},UnitSource={lpr-unit-guid},TimeRang
 
 ### LprHitById
 
-**Purpose:** Query a specific license plate hit by its unique identifier.
+Purpose: Query a specific license plate hit by its unique identifier.
 
 #### Filters
 
@@ -2017,7 +2017,7 @@ GET /report/LprHitById?q=HitId={hit-guid},UnitSource={lpr-unit-guid},TimeRange.S
 
 ### ParkingSession
 
-**Purpose:** Query parking session information including entry/exit times, durations, violations, and payment status.
+Purpose: Query parking session information including entry/exit times, durations, violations, and payment status.
 
 #### Filters
 
@@ -2072,7 +2072,7 @@ GET /report/ParkingSession?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01
 
 ### ParkingSessionById
 
-**Purpose:** Query a specific parking session by its unique identifier.
+Purpose: Query a specific parking session by its unique identifier.
 
 #### Filters
 
@@ -2122,7 +2122,7 @@ GET /report/ParkingSessionById?q=ParkingSession={session-guid},TimeRange.SetTime
 
 ### ParkingZoneOccupancy
 
-**Purpose:** Query real-time and historical occupancy information for parking zones.
+Purpose: Query real-time and historical occupancy information for parking zones.
 
 #### Filters
 
@@ -2146,7 +2146,7 @@ GET /report/ParkingZoneOccupancy?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2
 
 ### ParkingZoneActivity
 
-**Purpose:** Query activity events within parking zones including entries, exits, and violations.
+Purpose: Query activity events within parking zones including entries, exits, and violations.
 
 #### Filters
 
@@ -2171,7 +2171,7 @@ GET /report/ParkingZoneActivity?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,20
 
 ### Inventory
 
-**Purpose:** Query LPR inventory records for permit management and vehicle tracking.
+Purpose: Query LPR inventory records for permit management and vehicle tracking.
 
 #### Filters
 
@@ -2196,7 +2196,7 @@ GET /report/Inventory?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T2
 
 ### LpmLoginRecorderPerPatroller
 
-**Purpose:** Query patroller login/logout history. Tracks when patrollers log in and out of the LPM system for audit and operational reporting.
+Purpose: Query patroller login/logout history. Tracks when patrollers log in and out of the LPM system for audit and operational reporting.
 
 #### Filters
 
@@ -2226,7 +2226,7 @@ GET /report/LpmLoginRecorderPerPatroller?q=TimeRange.SetTimeRange(2025-01-01T00:
 
 ### LpmReadsHitsStatsPerDay
 
-**Purpose:** Query daily statistics for LPR reads and hits. Provides aggregated counts of reads, hits, enforced hits, rejected hits per day for analysis and reporting.
+Purpose: Query daily statistics for LPR reads and hits. Provides aggregated counts of reads, hits, enforced hits, rejected hits per day for analysis and reporting.
 
 #### Filters
 
@@ -2259,7 +2259,7 @@ GET /report/LpmReadsHitsStatsPerDay?q=TimeRange.SetTimeRange(2025-01-01T00:00:00
 
 ### LpmImage
 
-**Purpose:** Query full-size images associated with LPR reads or hits. Retrieves all image types including LPR images, context images, overview/tire images, and their thumbnails.
+Purpose: Query full-size images associated with LPR reads or hits. Retrieves all image types including LPR images, context images, overview/tire images, and their thumbnails.
 
 #### Filters
 
@@ -2304,7 +2304,7 @@ Use these reports to investigate health events, availability metrics, and hardwa
 
 ### HealthEvents
 
-**Purpose:** Query health event history of the system. Tracks system health events including errors, warnings, and recovery notifications across all system components.
+Purpose: Query health event history of the system. Tracks system health events including errors, warnings, and recovery notifications across all system components.
 
 #### Filters
 
@@ -2369,7 +2369,7 @@ GET /report/HealthEvents?q=Sources@{entity-guid},TimeRange.SetTimeRange(2025-01-
 
 ### HealthStatistics
 
-**Purpose:** Query health statistics and availability metrics for system entities. Returns uptime, downtime, MTTR, MTBF, and availability percentages.
+Purpose: Query health statistics and availability metrics for system entities. Returns uptime, downtime, MTTR, MTBF, and availability percentages.
 
 #### Filters
 
@@ -2419,7 +2419,7 @@ GET /report/HealthStatistics?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-
 
 ### HardwareInventoryReport
 
-**Purpose:** Query hardware inventory for units, controllers, expanders, locksets, and readers in the system. Returns detailed hardware information including firmware versions, IP addresses, upgrade status, and encryption status.
+Purpose: Query hardware inventory for units, controllers, expanders, locksets, and readers in the system. Returns detailed hardware information including firmware versions, IP addresses, upgrade status, and encryption status.
 
 #### Filters
 
@@ -2498,7 +2498,7 @@ These reports help you identify inactive credentials and inactive cardholders ov
 
 ### UnusedCredentials
 
-**Purpose:** Find credentials that have not been used during a specified time period. Useful for compliance auditing and identifying inactive credentials.
+Purpose: Find credentials that have not been used during a specified time period. Useful for compliance auditing and identifying inactive credentials.
 
 #### Filters
 
@@ -2519,7 +2519,7 @@ GET /report/UnusedCredentials?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 
 ### UnusedCardholders
 
-**Purpose:** Find cardholders that have had no activity during a specified time period. Useful for compliance auditing and identifying inactive accounts.
+Purpose: Find cardholders that have had no activity during a specified time period. Useful for compliance auditing and identifying inactive accounts.
 
 #### Filters
 
@@ -2544,7 +2544,7 @@ Use these reports when you need alarm history, acknowledgments, or investigation
 
 ### AlarmActivity
 
-**Purpose:** Query alarm events including triggers, acknowledgments, and investigations. In standard Web SDK JSON responses, this report returns the main alarm rows shown below. Dynamic alarm content can affect fields such as `DynamicContext`, but the related attached-entity, URL, and forward details are not returned as separate tables in the standard response.
+Purpose: Query alarm events including triggers, acknowledgments, and investigations. In standard Web SDK JSON responses, this report returns the main alarm rows shown below. Dynamic alarm content can affect fields such as `DynamicContext`, but the related attached-entity, URL, and forward details are not returned as separate tables in the standard response.
 
 #### Filters
 
@@ -2570,7 +2570,7 @@ Use these reports when you need alarm history, acknowledgments, or investigation
 
 #### Response format
 
-**Main Table (Table 0):**
+Main Table (Table 0):
 
 | Name | Type | Description |
 |------|------|-------------|
@@ -2594,47 +2594,47 @@ Use these reports when you need alarm history, acknowledgments, or investigation
 
 #### Example requests
 
-**Query all recent alarms:**
+Query all recent alarms:
 ```http
 GET /report/AlarmActivity?q=TriggeredTimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z),MaximumResultCount=100
 ```
 
-**Query specific alarm:**
+Query specific alarm:
 ```http
 GET /report/AlarmActivity?q=Alarms@{alarm-guid},TriggeredTimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z)
 ```
 
-**Query alarms by acknowledgment time:**
+Query alarms by acknowledgment time:
 ```http
 GET /report/AlarmActivity?q=AcknowlegedTimeRange.SetTimeRange(2025-11-12T00:00:00Z,2025-11-13T23:59:59Z),MaximumResultCount=50
 ```
 
-**Query alarms acknowledged by specific user:**
+Query alarms acknowledged by specific user:
 ```http
 GET /report/AlarmActivity?q=AckBy@{user-guid},TriggeredTimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z)
 ```
 
-**Query alarms by trigger event:**
+Query alarms by trigger event:
 ```http
 GET /report/AlarmActivity?q=TriggerEvents={ManualAction,AlarmAcknowledged},MaximumResultCount=100
 ```
 
-**Query alarms by custom field:**
+Query alarms by custom field:
 ```http
 GET /report/AlarmActivity?q=CustomFields@CustomField({custom-field-guid},MatchMe),MaximumResultCount=100
 ```
 
-**Query alarms by state:**
+Query alarms by state:
 ```http
 GET /report/AlarmActivity?q=States@Active@Acked,TriggeredTimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z)
 ```
 
-**Query alarms by dynamic context:**
+Query alarms by dynamic context:
 ```http
 GET /report/AlarmActivity?q=DynamicContext=test,DynamicContextSearchMode=Contains,TriggeredTimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z)
 ```
 
-**Query without time range (queries all alarms):**
+Query without time range (queries all alarms):
 ```http
 GET /report/AlarmActivity?q=MaximumResultCount=10
 ```
@@ -2647,7 +2647,7 @@ Use this report to search incident history instead of reading incidents one by o
 
 ### Incident
 
-**Purpose:** Query incident records created in Security Center. Incidents can be created from alarms, manually by operators, or from other sources. Returns comprehensive incident information including description, timestamps, references, and attached data.
+Purpose: Query incident records created in Security Center. Incidents can be created from alarms, manually by operators, or from other sources. Returns comprehensive incident information including description, timestamps, references, and attached data.
 
 > [!NOTE]
 > This query does not support custom field filtering.
@@ -2717,7 +2717,7 @@ These reports cover both visitor records and visitor activity.
 
 ### Visitor
 
-**Purpose:** Query visitor entity records, including activation, check-in, check-out, escort, and current visitor state information.
+Purpose: Query visitor entity records, including activation, check-in, check-out, escort, and current visitor state information.
 
 #### Filters
 
@@ -2764,19 +2764,19 @@ The response includes these fields:
 
 #### Example requests
 
-**Query active visitors:**
+Query active visitors:
 ```http
 GET /report/Visitor?q=VisitorStates@Active,MaximumResultCount=100
 ```
 
-**Query visitors named David:**
+Query visitors named David:
 ```http
 GET /report/Visitor?q=FirstName=David,FirstNameSearchMode=Is,MaximumResultCount=10
 ```
 
 ### VisitorActivity
 
-**Purpose:** Query visitor access events. This report tracks visitor check-in, check-out, and access activity.
+Purpose: Query visitor access events. This report tracks visitor check-in, check-out, and access activity.
 
 #### Filters
 
@@ -2817,17 +2817,17 @@ The response includes these columns:
 
 #### Example requests
 
-**Query all visitor activity:**
+Query all visitor activity:
 ```http
 GET /report/VisitorActivity?q=TimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z),MaximumResultCount=100
 ```
 
-**Query specific visitor:**
+Query specific visitor:
 ```http
 GET /report/VisitorActivity?q=Visitor={visitor-guid},TimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z)
 ```
 
-**Query all visitors:**
+Query all visitors:
 ```http
 GET /report/VisitorActivity?q=TimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z)
 ```
@@ -2857,7 +2857,7 @@ Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical fil
 | `MaximumResultCount` | int | No | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
 
-**IMPORTANT REQUIREMENTS:**
+IMPORTANT REQUIREMENTS:
 - **Entity Collection Filter is MANDATORY**: You MUST provide at least one entity GUID (IntrusionAreas or IntrusionUnits). Queries without entity filters will return empty results.
 - **At least one filter is REQUIRED** for all reports to work.
 
@@ -2881,13 +2881,13 @@ Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical fil
 
 ### IntrusionAreaActivity
 
-**Purpose:** Query intrusion detection area activity events including area armed/disarmed, zone violations, and intrusion alarms.
+Purpose: Query intrusion detection area activity events including area armed/disarmed, zone violations, and intrusion alarms.
 
 #### Filters
 
 Uses the shared intrusion filters listed above with `IntrusionAreas` as the entity collection filter.
 
-**Entity Expansion:**
+Entity Expansion:
 - If an Area entity GUID is provided, all intrusion areas attached to that area will be queried
 - If the SystemConfiguration entity GUID is provided, all intrusion areas in the system will be queried
 
@@ -2897,17 +2897,17 @@ Returns 11 columns as documented in the shared response format above. Focus on `
 
 #### HTTP request examples
 
-**Query specific intrusion areas:**
+Query specific intrusion areas:
 ```http
 GET /report/IntrusionAreaActivity?q=IntrusionAreas@{area-guid-1}@{area-guid-2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),MaximumResultCount=100
 ```
 
-**Query all intrusion areas with specific events:**
+Query all intrusion areas with specific events:
 ```http
 GET /report/IntrusionAreaActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),Events*@IntrusionDetected@Tamper,MaximumResultCount=500
 ```
 
-**Query areas within a logical area:**
+Query areas within a logical area:
 ```http
 GET /report/IntrusionAreaActivity?q=IntrusionAreas@{logical-area-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),SortOrder=Descending
 ```
@@ -2916,7 +2916,7 @@ GET /report/IntrusionAreaActivity?q=IntrusionAreas@{logical-area-guid},TimeRange
 
 ### IntrusionUnitActivity
 
-**Purpose:** Query intrusion unit activity events including unit status changes such as AC fail, battery fail, unit lost, communication errors, and tamper events.
+Purpose: Query intrusion unit activity events including unit status changes such as AC fail, battery fail, unit lost, communication errors, and tamper events.
 
 #### Filters
 
@@ -2928,17 +2928,17 @@ Returns 11 columns as documented in the shared response format above. Focus on `
 
 #### HTTP request examples
 
-**Query specific intrusion units:**
+Query specific intrusion units:
 ```http
 GET /report/IntrusionUnitActivity?q=IntrusionUnits@{unit-guid-1}@{unit-guid-2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),MaximumResultCount=100
 ```
 
-**Query all intrusion units with specific events:**
+Query all intrusion units with specific events:
 ```http
 GET /report/IntrusionUnitActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),Events*@UnitLost@BatteryFail,MaximumResultCount=500
 ```
 
-**Monitor unit health events:**
+Monitor unit health events:
 ```http
 GET /report/IntrusionUnitActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),Events*@AcFail@BatteryFail@CommunicationError,SortOrder=Descending
 ```
@@ -2951,9 +2951,9 @@ Use these reports when you need saved-task execution or custom report behavior t
 
 ### ExecuteSavedTask
 
-**Purpose:** Execute a saved task report configuration and retrieve its results. This report runs a pre-configured query (saved task) and returns the results as if running that task manually.
+Purpose: Execute a saved task report configuration and retrieve its results. This report runs a pre-configured query (saved task) and returns the results as if running that task manually.
 
-**Use Case:** Use this report to programmatically execute saved tasks (scheduled reports) that were created in Security Center Config Tool, allowing automated retrieval of complex pre-configured report data without manually specifying all filter parameters.
+Use Case: Use this report to programmatically execute saved tasks (scheduled reports) that were created in Security Center Config Tool, allowing automated retrieval of complex pre-configured report data without manually specifying all filter parameters.
 
 #### Filters
 
@@ -2975,32 +2975,32 @@ Use these reports when you need saved-task execution or custom report behavior t
 
 The response format varies based on the underlying saved task configuration. The columns and data types are determined at runtime by inspecting the saved task's report type and configuration.
 
-**Response structure:**
+Response structure:
 - Header row contains column names and types from the saved task's report definition
 - Data rows contain the actual query results
 - If the task has never been executed or has no column definitions, the schema is built dynamically from the first query execution
 
 #### Example requests
 
-**Execute a saved task:**
+Execute a saved task:
 ```http
 GET /report/ExecuteSavedTask?q=TaskGuid={saved-task-guid},UserGuid={user-guid}
 ```
 
-**Execute with result limit:**
+Execute with result limit:
 ```http
 GET /report/ExecuteSavedTask?q=TaskGuid={saved-task-guid},UserGuid={user-guid},MaximumResultCount=500
 ```
 
-**Example:** If the saved task is configured to run a CardholderActivity report, the response will contain the same columns as CardholderActivity (Timestamp, EventType, CardholderGuid, etc.). If it's an LPR report, you'll get LPR-specific columns.
+Example: If the saved task is configured to run a CardholderActivity report, the response will contain the same columns as CardholderActivity (Timestamp, EventType, CardholderGuid, etc.). If it's an LPR report, you'll get LPR-specific columns.
 
 ---
 
 ### Custom
 
-**Purpose:** Execute custom report queries with flexible event filtering and entity targeting. This report provides a generic query interface for custom events and entity-based filtering with extensible properties.
+Purpose: Execute custom report queries with flexible event filtering and entity targeting. This report provides a generic query interface for custom events and entity-based filtering with extensible properties.
 
-**Use Case:** Use this report for building custom dashboards, retrieving specific event combinations, filtering by custom events (user-defined events), and creating specialized queries that don't fit standard report types.
+Use Case: Use this report for building custom dashboards, retrieving specific event combinations, filtering by custom events (user-defined events), and creating specialized queries that don't fit standard report types.
 
 #### Filters
 
@@ -3015,7 +3015,7 @@ GET /report/ExecuteSavedTask?q=TaskGuid={saved-task-guid},UserGuid={user-guid},M
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=1000` |
 
-**Important Notes:**
+Important Notes:
 - `CustomEvents` accepts positive integer IDs (for example, `1001`)
 - `EventTypes` and `CustomEvents` are separate filters - use both if you need to combine standard and custom events
 - `QueryEntities` can include Federation role GUIDs to propagate queries to Security Center Federation
@@ -3026,29 +3026,29 @@ GET /report/ExecuteSavedTask?q=TaskGuid={saved-task-guid},UserGuid={user-guid},M
 
 The response format is determined by the custom report configuration and may vary based on the entities and events being queried.
 
-**Common characteristics:**
+Common characteristics:
 - Schema is dynamic and based on the query configuration
 - Empty results may not return column definitions
 - Column types depend on the entities and events in the query
 
 #### Example requests
 
-**Query entities with custom events:**
+Query entities with custom events:
 ```http
 GET /report/Custom?q=QueryEntities@{door-guid}@{camera-guid},CustomEvents@1001@1002,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),MaximumResultCount=100
 ```
 
-**Query with standard and custom events:**
+Query with standard and custom events:
 ```http
 GET /report/Custom?q=QueryEntities@{entity-guid},EventTypes@CardholderAccessGranted@DoorForceOpen,CustomEvents@1001,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Query with custom report ID and filter data:**
+Query with custom report ID and filter data:
 ```http
 GET /report/Custom?q=CustomReportId={report-guid},QueryEntities@{entity-guid},FilterData=custom-expression,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),MaximumResultCount=500
 ```
 
-**Query excluding specific entities:**
+Query excluding specific entities:
 ```http
 GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excluded-guid-1}@{excluded-guid-2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
