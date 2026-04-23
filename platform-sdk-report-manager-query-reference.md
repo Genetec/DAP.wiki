@@ -10,7 +10,7 @@
 
 ### EntityConfigurationQuery
 
-**ReportType:** `EntityConfiguration`
+Report type: `EntityConfiguration`
 
 General-purpose entity search.
 
@@ -33,7 +33,7 @@ General-purpose entity search.
 
 ### CardholderConfigurationQuery
 
-**ReportType:** `CardholderConfiguration`
+Report type: `CardholderConfiguration`
 
 Search for cardholders with access control-specific filters.
 
@@ -60,7 +60,7 @@ Search for cardholders with access control-specific filters.
 
 ### CredentialConfigurationQuery
 
-**ReportType:** `CredentialConfiguration`
+Report type: `CredentialConfiguration`
 
 Search for credentials.
 
@@ -77,7 +77,7 @@ Inherits all `EntityConfigurationQuery` filters, plus:
 
 ### UserConfigurationQuery
 
-**ReportType:** `UserReport`
+Report type: `UserReport`
 
 Search for Security Center users.
 
@@ -102,7 +102,7 @@ Search for Security Center users.
 
 ### UserGroupConfigurationQuery
 
-**ReportType:** `UserGroupReport`
+Report type: `UserGroupReport`
 
 Search for user groups.
 
@@ -121,7 +121,7 @@ Search for user groups.
 
 ### AccessRuleConfigurationQuery
 
-**ReportType:** `AccessRuleConfiguration`
+Report type: `AccessRuleConfiguration`
 
 Search for access rules.
 
@@ -131,7 +131,7 @@ Search for access rules.
 
 ### CustomEntityConfigurationQuery
 
-**ReportType:** `CustomEntityConfiguration`
+Report type: `CustomEntityConfiguration`
 
 Search for custom entities. Inherits from `EntityConfigurationQuery`.
 
@@ -167,9 +167,9 @@ All Access Control activity queries return these columns:
 
 ### DoorActivityQuery
 
-**ReportType:** `DoorActivity`
+Report type: `DoorActivity`
 
-**Filters:**
+Filters:
 
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
@@ -177,9 +177,9 @@ All Access Control activity queries return these columns:
 
 ### AreaActivityQuery
 
-**ReportType:** `AreaActivity`
+Report type: `AreaActivity`
 
-**Filters:**
+Filters:
 
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
@@ -187,9 +187,9 @@ All Access Control activity queries return these columns:
 
 ### CardholderActivityQuery
 
-**ReportType:** `CardholderActivity`
+Report type: `CardholderActivity`
 
-**Filters:**
+Filters:
 
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
@@ -197,9 +197,9 @@ All Access Control activity queries return these columns:
 
 ### CredentialActivityQuery
 
-**ReportType:** `CredentialActivity`
+Report type: `CredentialActivity`
 
-**Filters:**
+Filters:
 
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
@@ -207,9 +207,9 @@ All Access Control activity queries return these columns:
 
 ### ElevatorActivityQuery
 
-**ReportType:** `ElevatorActivity`
+Report type: `ElevatorActivity`
 
-**Filters:**
+Filters:
 
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
@@ -217,15 +217,15 @@ All Access Control activity queries return these columns:
 
 ### ZoneActivityQuery
 
-**ReportType:** `ZoneActivity`
+Report type: `ZoneActivity`
 
-**Filters:**
+Filters:
 
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
 | `Zones` | `Collection<Guid>` | Zone GUIDs or `SystemConfiguration.SystemConfigurationGuid` |
 
-**Additional Result Columns:**
+Additional Result Columns:
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -238,9 +238,9 @@ All Access Control activity queries return these columns:
 
 ### VisitorActivityQuery
 
-**ReportType:** `VisitorActivity`
+Report type: `VisitorActivity`
 
-**Filters:**
+Filters:
 
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
@@ -248,9 +248,9 @@ All Access Control activity queries return these columns:
 
 ### AccessControlUnitQuery
 
-**ReportType:** `AccessControlUnitActivity`
+Report type: `AccessControlUnitActivity`
 
-**Filters:**
+Filters:
 
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
@@ -258,15 +258,15 @@ All Access Control activity queries return these columns:
 
 ### IntrusionAreaActivityQuery
 
-**ReportType:** `IntrusionAreaActivity`
+Report type: `IntrusionAreaActivity`
 
-**Filters:**
+Filters:
 
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
 | `IntrusionAreas` | `Collection<Guid>` | IntrusionArea GUIDs, Area GUIDs, or `SystemConfiguration.SystemConfigurationGuid` |
 
-**Result Columns:**
+Result Columns:
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -282,21 +282,21 @@ All Access Control activity queries return these columns:
 
 ### IntrusionUnitQuery
 
-**ReportType:** `IntrusionUnitActivity`
+Report type: `IntrusionUnitActivity`
 
 Query intrusion unit activity events.
 
 ---
 
-## Alarm and Video Queries
+## Alarm queries
 
-For complete documentation of Alarm, Video, Audit Trail, and other query types, see the sections below.
+This section covers queries that return alarm activity and history.
 
 ### AlarmActivityQuery
 
-**ReportType:** `AlarmActivity`
+Report type: `AlarmActivity`
 
-**Filters:**
+Filters:
 
 | Filter Property | Type | Description |
 |-----------------|------|-------------|
@@ -314,7 +314,7 @@ For complete documentation of Alarm, Video, Audit Trail, and other query types, 
 | `DynamicContext` | `string` | Dynamic context filter |
 | `User` | `Guid` | Recipient user |
 
-**Result Columns:**
+Result Columns:
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -335,5 +335,311 @@ For complete documentation of Alarm, Video, Audit Trail, and other query types, 
 | Priority | `byte` | Alarm priority |
 | DynamicContext | `string` | Dynamic context |
 
----
+## Video queries
+
+All video queries inherit the `Cameras` filter from the `VideoQuery` base class and the `TimeRange`, `MaximumResultCount`, `QueryTimeout`, and `SortOrder` filters from `ReportQuery`. Each section below documents only the class-specific filters.
+
+### Common video event result schema
+
+`BookmarkEventQuery`, `CameraEventQuery`, `MotionEventQuery`, `RecordingEventQuery`, `BlockingVideoEventQuery`, and `FileDeletionEventQuery` all inherit from `VideoEventQuery` and return the same result schema:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| CameraGuid | `Guid` | Camera where the event occurred |
+| ArchiveSourceGuid | `Guid` | Archiver Agent entity |
+| EventTime | `DateTime` | Event time (UTC), ISO 8601 |
+| EventType | `uint` | Event type code |
+| Value | `uint` | Event-specific value |
+| Notes | `string` | Event notes or description |
+| XMLData | `string` | Additional XML data |
+| Capabilities | `uint` | Event capabilities flags |
+| TimeZone | `string` | Camera timezone |
+| Thumbnail | `byte[]` | Thumbnail image bytes, base64-encoded in JSON responses |
+
+### BookmarkEventQuery
+
+Report type: `Bookmark`
+
+Filters:
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `DescriptionFilter` | `string` | Filter bookmarks by description, partial match |
+
+### CameraEventQuery
+
+Report type: `CameraEvent`
+
+Filters:
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `DescriptionFilter` | `string` | Filter events by description, partial match |
+| `ValueFilter` | `int` | Filter by event value |
+
+### MotionEventQuery
+
+Report type: `MotionEvent`
+
+Filters:
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `MotionThreshold` | `int` | Minimum motion threshold |
+
+### RecordingEventQuery
+
+Report type: `RecordingEvent`
+
+Filters:
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `StartRecordingFilter` | `bool` | Include recording-start events |
+| `StopRecordingFilter` | `bool` | Include recording-stop events |
+
+### BlockingVideoEventQuery
+
+Report type: `BlockingVideoEvent`
+
+Uses only inherited filters. Returns the common video event result schema.
+
+### FileDeletionEventQuery
+
+Report type: `FileDeletionEvent`
+
+Filters:
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `DateTimeFilter` | `DateTime` | File-deletion date filter |
+| `FileFilter` | `string` | File-name filter |
+
+### SequenceQuery
+
+Report type: `VideoSequence`
+
+Returns time periods when recorded video is available for the selected cameras.
+
+Uses only inherited filters.
+
+Result Columns:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| CameraGuid | `Guid` | Camera GUID |
+| ArchiveSourceGuid | `Guid` | Archiver Agent entity |
+| StartTime | `DateTime` | Sequence start (UTC) |
+| EndTime | `DateTime` | Sequence end (UTC) |
+| Capabilities | `uint` | Sequence capabilities flags |
+| TimeZone | `string` | Camera timezone |
+| EncoderGuid | `Guid` | Video encoder (VideoUnit) |
+| UsageGuid | `Guid` | Stream usage identifier |
+| OriginGuid | `Guid` | Origin entity identifier |
+| MediaTypeGuid | `Guid` | Media type identifier |
+| OriginType | `int` | Origin type code |
+
+### MotionQuery
+
+Report type: `VideoMotion`
+
+Returns video sequences that contain motion matching the filter. Inherits from `SequenceQuery` and returns the same result schema as `SequenceQuery`.
+
+Filters:
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `ConsecutivesFrames` | `int` | Minimum consecutive frames of motion |
+| `Mask` | `MotionMask` | Motion-detection mask |
+| `MotionThreshold` | `int` | Motion threshold, 0 to 100 |
+| `TimeBetweenFrames` | `int` | Minimum time between frames, in milliseconds |
+
+### VideoFileQuery
+
+Report type: `VideoFile`
+
+Lists recorded video files on an Archiver.
+
+Filters:
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `IsInfiniteProtection` | `bool` | Include only files with infinite protection |
+| `ProtectionEndDate` | `DateTime` | Protection end-date filter |
+| `SecondStartTime` | `DateTime` | Secondary time filter |
+| `VideoProtectionStates` | `IList<VideoProtectionState>` | Filter by protection states |
+
+Result Columns:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| CameraGuid | `Guid` | Camera GUID |
+| ArchiveSourceGuid | `Guid` | Archiver Agent entity |
+| StartTime | `DateTime` | File start (UTC) |
+| EndTime | `DateTime` | File end (UTC) |
+| FilePath | `string` | Absolute path on the Archiver |
+| FileSize | `decimal` | File size in bytes |
+| MetadataPath | `string` | Associated metadata path |
+| ProtectionStatus | `uint` | Protection state code |
+| InfiniteProtection | `bool` | Infinite protection flag |
+| Drive | `string` | Drive letter |
+| Error | `uint` | Error code if applicable |
+| ProtectionEndDateTime | `DateTime` | Protection end time |
+
+### VideoThumbnailQuery
+
+Report type: `Thumbnail`
+
+Returns thumbnail images for cameras at specific times. Uses only inherited filters.
+
+### CameraConfigurationQuery
+
+Report type: `CameraConfiguration`
+
+Searches for cameras by configuration attributes.
+
+Uses only inherited filters.
+
+Result Columns:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| Guid | `Guid` | Camera GUID |
+| Manufacturer | `string` | Camera manufacturer |
+| Model | `string` | Camera model |
+| StreamUsage | `string` | Primary stream usage |
+| Schedule | `string` | Associated schedule |
+| VideoFormat | `string` | Video format |
+| Resolution | `string` | Resolution, for example 1920x1080 |
+| RecordingMode | `string` | Recording mode |
+| Failover1RecordingMode | `string` | Failover 1 recording mode |
+| Failover2RecordingMode | `string` | Failover 2 recording mode |
+| NetworkSetting | `string` | Network setting |
+| MulticastAddress | `string` | Multicast address |
+| Port | `string` | Port |
+| Trickling | `string` | Trickling configuration |
+| BitRate | `int` | Bit rate, in kbps |
+| ImageQuality | `int` | Image quality |
+| KeyFrameInterval | `int` | Key frame interval |
+| KeyFrameIntervalUnits | `int` | Key frame interval units |
+| FrameRate | `int` | Frame rate |
+| UnitFirmwareVersion | `string` | Unit firmware version |
+| UnitIpAddress | `string` | Unit IP address |
+| RetentionPeriod | `int` | Retention period |
+| Failover1RetentionPeriod | `int` | Failover 1 retention period |
+| Failover2RetentionPeriod | `int` | Failover 2 retention period |
+| MotionDetection | `string` | Motion detection state |
+| PrivacyProtection | `string` | Privacy protection state |
+| BoostOnManualRecording | `string` | Quality boost on manual recording state |
+| BoostOnMotionRecording | `string` | Quality boost on motion recording state |
+| PostEventRecordingTime | `int` | Post-event recording time |
+| PreEventRecordingTime | `int` | Pre-event recording time |
+| PrimaryArchivingStreamUsage | `string` | Primary archiving stream usage |
+| Failover1ArchivingStreamUsage | `string` | Failover 1 archiving stream usage |
+| Failover2ArchivingStreamUsage | `string` | Failover 2 archiving stream usage |
+
+### CameraIntegrityQuery
+
+Report type: `CameraIntegrity`
+
+Returns video tampering detection events. Uses only inherited filters. Requires the camera-integrity feature to be enabled on the target cameras.
+
+## Archive and transfer queries
+
+These queries return archiver events and statistics, and the history of archive transfer jobs. They use filters specific to Archiver roles and transfer groups rather than the `Cameras` filter used by video queries.
+
+### ArchiverEventQuery
+
+Report type: `ArchiverEvent`
+
+Returns archiver status change events.
+
+Filters:
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `Archivers` | `List<Guid>` | Archiver role GUIDs |
+| `Events` | `List<EventType>` | Event types to include |
+
+### ArchiverStatisticsQuery
+
+Report type: `ArchiverStatisticsReport`
+
+Returns storage usage and performance statistics for an Archiver.
+
+Filters:
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `Archivers` | `Collection<Guid>` | Archiver role GUIDs |
+
+Result Columns:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| RoleId | `Guid` | Archiver role GUID |
+| ServerId | `Guid` | Server hosting the role |
+| ActiveCameras | `int` | Active camera count |
+| ArchivingCameras | `int` | Archiving camera count |
+| LoadPercent | `double` | Load percentage |
+| ReceivingRate | `ulong` | Receiving rate |
+| WritingRate | `ulong` | Writing rate |
+| ArchivingSpan | `TimeSpan` | Archiving span |
+| AvailableSpace | `long` | Available storage bytes |
+| FreeSpace | `long` | Free storage bytes |
+| UsedSpace | `long` | Used storage bytes |
+| ComputerNetworkTrafficIn | `ulong` | Computer inbound network traffic |
+| ComputerNetworkTrafficOut | `ulong` | Computer outbound network traffic |
+| CloudArchivesUploadSpeedInBytesPerSecond | `ulong` | Cloud upload speed in bytes per second |
+| CloudArchivesUploadSpeedStartTime | `DateTime` | Cloud upload speed measurement start |
+| CloudArchivesUploadSpeedEndTime | `DateTime` | Cloud upload speed measurement end |
+| CloudArchivesBacklogFilesCount | `ulong` | Cloud backlog file count |
+| CloudArchivesBacklogOldestFileStartTime | `DateTime` | Cloud backlog oldest file time |
+| CloudArchivesBacklogSizeInBytes | `ulong` | Cloud backlog size in bytes |
+
+### ArchiveTransferQuery
+
+Report type: `ArchiveTransferReport`
+
+Lists archive transfers that are scheduled, running, or completed.
+
+Filters:
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `TransferGroupIds` | `Collection<Guid>` | Transfer group GUIDs |
+| `OnlyActiveTransfers` | `bool` | Include only active transfers |
+| `TotalDuration` | `TimeSpan` | Duration filter |
+
+### TransferHistoryQuery
+
+Report type: `TransferHistoryReport`
+
+Returns transfer job attempts and completion status.
+
+Filters:
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `ResultsCount` | `int?` | Result count filter |
+| `RowId` | `long?` | Row ID filter |
+| `ResultsTimeRange` | `DateTimeRange` | Time range filter |
+| `TransferGroupsToQuery` | `List<Guid>` | Transfer group GUIDs |
+| `TransferResultsFilter` | `List<TransferResult>` | Filter by result values |
+| `TransferTypeFilter` | `List<TransferType>` | Filter by transfer type |
+| `TriggerReasonFilter` | `List<TriggerReason>` | Filter by trigger reason |
+
+### TransferHistoryDetailsQuery
+
+Report type: `TransferHistoryDetailsReport`
+
+Returns individual file transfers with success or failure details.
+
+Filters:
+
+| Filter Property | Type | Description |
+|-----------------|------|-------------|
+| `TransferGroupId` | `Guid` | Transfer group GUID |
+| `TransferAttemptIds` | `List<long>` | Transfer attempt IDs |
+| `CollectionIds` | `List<Guid>` | Collection GUIDs |
 
