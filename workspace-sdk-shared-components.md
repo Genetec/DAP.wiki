@@ -223,17 +223,6 @@ public class SamplePageWithProperties : TilePage
 }
 ```
 
-## Retrieving a shared component by unique identifier
-
-Each monitor has one instance of each shared component type. The type indexer returns a collection, so use `FirstOrDefault()` to retrieve the instance. To retrieve a specific instance by its unique identifier, use the two-key indexer:
-
-```csharp
-Guid typeId = SharedComponents.TileCanvas;
-Guid componentId = new Guid("COMPONENT-UNIQUE-ID");
-
-SharedComponent component = monitor.SharedComponents[typeId, componentId];
-```
-
 ## See also
 
 - [About the Workspace SDK](workspace-sdk-overview)
