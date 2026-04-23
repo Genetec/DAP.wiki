@@ -608,7 +608,7 @@ The response returns a JSON object with a `results` array containing sequence da
 | Name | Type | Description |
 |--------|------|-------------|
 | `CameraGuid` | string | The unique identifier (GUID string) of the camera. |
-| `ArchiveSourceGuid` | string | The unique identifier (GUID string) of the Archiver Agent entity. |
+| `ArchiveSourceGuid` | string | The unique identifier (GUID string) of the source archiver. |
 | `StartTime` | string | The start time (UTC) of the video sequence. ISO 8601 format. |
 | `EndTime` | string | The end time (UTC) of the video sequence. ISO 8601 format. |
 | `Capabilities` | int | Capabilities integer value. |
@@ -855,7 +855,7 @@ The response returns a JSON object with a `results` array containing motion peri
 | Name | Type | Description |
 |--------|------|-------------|
 | `CameraGuid` | string | The unique identifier (GUID string) of the camera. |
-| `ArchiveSourceGuid` | string | The unique identifier (GUID string) of the Archiver Agent entity. |
+| `ArchiveSourceGuid` | string | The unique identifier (GUID string) of the source archiver. |
 | `StartTime` | string | The start time (UTC) of the motion period. ISO 8601 format. |
 | `EndTime` | string | The end time (UTC) of the motion period. ISO 8601 format. |
 | `Capabilities` | int | Capabilities integer value. |
@@ -1225,7 +1225,7 @@ Purpose: Query archiver events such as archiver state changes, disk space warnin
 
 | Name | Type | Description |
 |--------|------|-------------|
-| `ArchiveSourceGuid` | string | The unique identifier (GUID string) of the archiver. |
+| `ArchiveSourceGuid` | string | The unique identifier (GUID string) of the source archiver. |
 | `EventTime` | string | The time when event triggered. ISO 8601 format in UTC. |
 | `EventType` | int | The event type integer value. |
 
@@ -1311,7 +1311,7 @@ Purpose: Query archive transfer groups and their current state. Returns informat
 | `LastTransferEnd` | string | Last transfer end time. ISO 8601 format. |
 | `LastTransferStatus` | int | Last transfer status integer value. |
 | `NextTransferStart` | string | Next transfer start time. ISO 8601 format. |
-| `ArchiveSourceGuid` | string | The unique identifier (GUID string) of the archive source. |
+| `ArchiveSourceGuid` | string | The unique identifier (GUID string) of the source archiver. |
 
 #### Examples
 
