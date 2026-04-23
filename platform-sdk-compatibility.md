@@ -42,35 +42,37 @@ If a workspace module or plugin is compiled with version 5.8 and then deployed t
 
 ## Common questions
 
-**Do I need to recompile my external application every time Security Center is upgraded?**  
+Use these questions and answers to validate compatibility decisions during upgrades.
+
+### Do I need to recompile my external application every time Security Center is upgraded?
 Not necessarily. If there are no breaking changes in the APIs your application uses and if the application is executed with a compatible runtime SDK version (within the backward compatibility window), it can continue to work. However, thorough testing after each Security Center upgrade is always recommended.
 
-**What determines if my external application can connect to Security Center?**  
+### What determines if my external application can connect to Security Center?
 Compatibility is determined by the runtime SDK version used when the application runs, not by the version of the SDK used to compile the application. Security Center checks the SDK version of the connecting client at runtime.
 
-**How do I check which runtime SDK version my application is using?**  
+### How do I check which runtime SDK version my application is using?
 The runtime SDK version is determined by the SDK assemblies present on the machine where your application runs. You can inspect the file version of Genetec SDK DLLs in your application's bin directory or use reflection in your code to log the loaded assembly versions.
 
-**Does backward compatibility apply to plugins or workspace modules?**  
+### Does backward compatibility apply to plugins or workspace modules?
 No. The backward compatibility feature in Security Center applies only to external applications that connect as clients. Plugins and workspace modules are loaded using the SDK assemblies provided by the Security Center installation and must be compatible with the version installed on the system.
 
-**What happens if there are breaking changes between SDK versions?**  
+### What happens if there are breaking changes between SDK versions?
 If your code relies on SDK methods, properties, or behaviors that have been removed or changed, your application or plugin may fail to load, throw runtime errors, or behave unexpectedly. Review SDK release notes and test your integrations thoroughly when upgrading.
 
-**How do I enable backward compatibility in Security Center?**  
+### How do I enable backward compatibility in Security Center?
 Backward compatibility must be explicitly enabled by an administrator using the Security Center Admin Console. Only then will the server accept client connections from runtime SDKs up to three major versions behind the current system version.
 
-**Can I use the same plugin or workspace binary across different Security Center versions?**  
+### Can I use the same plugin or workspace binary across different Security Center versions?
 You can, as long as there are no breaking changes in the SDK APIs your code relies on. There is no enforced backward compatibility window for plugins or workspace modules, so testing on each target version is essential.
 
-**Can I copy the SDK DLLs with my application or integration?**  
+### Can I copy the SDK DLLs with my application or integration?
 No. Copying SDK DLLs with your application is not supported and may not work. You must install the official Security Center SDK on each target machine, use the provided environment variables and registry keys for resolution, and load the assemblies dynamically at runtime as described above.
 
-**What should I do after a Security Center upgrade to ensure my integrations still work?**
+### What should I do after a Security Center upgrade to ensure my integrations still work?
 Confirm the runtime SDK versions, review the Security Center release notes for breaking changes, test all integration features, and, for external applications, ensure backward compatibility is enabled if you are using a supported older runtime SDK.
 
 ## See also
 
-- **[Referencing SDK Assemblies](platform-sdk-referencing-assemblies)** - Assembly resolution and runtime loading
-- **[SDK Certificates](platform-sdk-certificates)** - Certificate requirements for SDK connections
-- **[Deploying Plugins](plugin-sdk-deployment)** - Deploying internal integrations
+- [Referencing SDK Assemblies](platform-sdk-referencing-assemblies): Assembly resolution and runtime loading
+- [SDK Certificates](platform-sdk-certificates): Certificate requirements for SDK connections
+- [Deploying Plugins](plugin-sdk-deployment): Deploying internal integrations

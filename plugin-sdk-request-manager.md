@@ -23,7 +23,7 @@ sequenceDiagram
     ClientRM-->>Client: TResponse
 ```
 
-**Key concepts:**
+Key concepts:
 - Request/response communication pattern (RPC-style)
 - Type-safe request and response classes
 - Requests target a recipient entity GUID
@@ -32,24 +32,24 @@ sequenceDiagram
 
 ## Use Cases
 
-**Custom configuration pages:**
+Custom configuration pages:
 - Page requests current settings
 - Plugin returns configuration
 - Page sends updated settings
 - Plugin validates and applies
 
-**Custom tasks:**
+Custom tasks:
 - User triggers task in Security Desk
 - Task sends command to plugin
 - Plugin executes operation
 - Returns result to task
 
-**Inter-plugin communication:**
+Inter-plugin communication:
 - One plugin requests data from another
 - Plugins coordinate actions
 - Share state or resources
 
-**Diagnostics and testing:**
+Diagnostics and testing:
 - Test connections
 - Query internal state
 - Trigger operations
@@ -79,7 +79,7 @@ private StatusResponse HandleGetStatus(GetStatusRequest request)
 }
 ```
 
-**When to use:**
+When to use:
 - Fast operations (< 100ms)
 - No I/O required
 - Simple data retrieval
@@ -126,7 +126,7 @@ private async Task<TestConnectionResponse> HandleTestConnectionAsync(
 }
 ```
 
-**When to use:**
+When to use:
 - Slow operations (> 100ms)
 - I/O operations (database, network)
 - Long-running tasks
@@ -159,7 +159,7 @@ public class RequestManagerContext
 
 ### Usage Examples
 
-**Cancellation support:**
+Cancellation support:
 ```csharp
 private async Task<Response> HandleRequestAsync(
     Request request,
@@ -176,7 +176,7 @@ private async Task<Response> HandleRequestAsync(
 }
 ```
 
-**User-specific logic:**
+User-specific logic:
 ```csharp
 private Response HandleRequest(Request request, RequestManagerContext context)
 {
@@ -194,7 +194,7 @@ private Response HandleRequest(Request request, RequestManagerContext context)
 }
 ```
 
-**Timeout handling:**
+Timeout handling:
 ```csharp
 private async Task<Response> HandleRequestAsync(
     Request request,
@@ -249,7 +249,7 @@ private void HandleComplexRequest(
 }
 ```
 
-**When to use:**
+When to use:
 - Need manual control over completion
 - Complex error handling
 - Progress reporting scenarios
@@ -331,7 +331,7 @@ public class DeviceInfo
 }
 ```
 
-**Requirements:**
+Requirements:
 - Must be `[Serializable]`
 - Must be able to serialize/deserialize (JSON or binary)
 - Keep classes simple (POCOs)
@@ -519,7 +519,7 @@ private StatusResponse HandleGetStatus(GetStatusRequest request)
 }
 ```
 
-**Exception handling:**
+Exception handling:
 - Exceptions are serialized and sent to client
 - Client receives exception details
 - Use exceptions for unexpected errors
@@ -531,7 +531,7 @@ Request handlers run on a background thread, not the engine thread.
 Use `Engine.QueueUpdate()` or `Engine.QueueUpdateAndWait()` when work
 needs to update entities or other Engine state.
 
-**If handler spawns async work:**
+If handler spawns async work:
 
 ```csharp
 private void HandleLongOperation(
@@ -565,7 +565,7 @@ protected virtual SdkFederationActionResponse OnSdkFederationActionRequestReceiv
     SdkFederationActionRequest request)
 ```
 
-**Returns:** `null` by default. Override to handle requests.
+Returns: `null` by default. Override to handle requests.
 
 ### SdkFederationActionRequest
 
@@ -646,7 +646,7 @@ public class MyPlugin : Plugin
 }
 ```
 
-**Usage notes:**
+Usage notes:
 - Use JSON or another serialization format for request/response payloads
 - Return `null` if your plugin does not handle federated requests
 - Handle exceptions and return error responses rather than throwing
@@ -654,8 +654,8 @@ public class MyPlugin : Plugin
 
 ## See also
 
-- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
-- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading for async request handlers
-- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - When to register handlers
-- **[Plugin SDK Configuration](plugin-sdk-configuration)** - Configuration request pattern
-- **[Logging](platform-sdk-logging)** - Request logging
+- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
+- [Plugin SDK Threading](plugin-sdk-threading): Threading for async request handlers
+- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): When to register handlers
+- [Plugin SDK Configuration](plugin-sdk-configuration): Configuration request pattern
+- [Logging](platform-sdk-logging): Request logging

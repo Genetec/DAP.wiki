@@ -547,7 +547,7 @@ protected override void OnPluginLoaded()
 
 ## See also
 
-- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
-- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Lifecycle during failover
-- **[Plugin SDK Database](plugin-sdk-database)** - Persisting state across servers
-- **[Plugin SDK State Management](plugin-sdk-state-management)** - Reporting server status
+- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
+- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): Lifecycle during failover
+- [Plugin SDK Database](plugin-sdk-database): Persisting state across servers
+- [Plugin SDK State Management](plugin-sdk-state-management): Reporting server status

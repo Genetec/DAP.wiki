@@ -38,13 +38,13 @@ These values determine the URL format and whether you test with HTTP or HTTPS in
 
 Open a command prompt **on the server hosting the Web-based SDK role** and send the appropriate request based on your SSL setting.
 
-**If SSL is OFF:**
+#### If SSL is OFF
 
 ```bash
 curl -v http://localhost:4590/WebSdk/
 ```
 
-**If SSL is ON:**
+#### If SSL is ON
 
 ```bash
 curl -v -k https://localhost:4590/WebSdk/
@@ -75,13 +75,13 @@ Do not test report queries, entity operations, or any other API endpoint before 
 
 Still on the same server, send the same request again but replace localhost with the server's actual hostname or IP address.
 
-**If SSL is OFF:**
+#### If SSL is OFF
 
 ```bash
 curl -v http://YOUR-SERVER:4590/WebSdk/
 ```
 
-**If SSL is ON:**
+#### If SSL is ON
 
 ```bash
 curl -v -k https://YOUR-SERVER:4590/WebSdk/
@@ -95,13 +95,13 @@ This step also validates that the hostname resolves correctly on the server itse
 
 Only after the localhost test and the hostname-or-IP test succeed, send the same request from the machine that will be connecting to the Web SDK.
 
-**If SSL is OFF:**
+#### If SSL is OFF
 
 ```bash
 curl -v http://YOUR-SERVER:4590/WebSdk/
 ```
 
-**If SSL is ON:**
+#### If SSL is ON
 
 ```bash
 curl -v -k https://YOUR-SERVER:4590/WebSdk/
@@ -111,8 +111,6 @@ If this test fails while the localhost test and the hostname-or-IP test succeede
 
 > [!WARNING]
 > Never share passwords, credentials, or Application IDs in plain text over email or in support tickets. If you need to share request output for diagnostic purposes, redact all credentials before sending.
-
----
 
 ## Fixing connection refused errors
 
@@ -138,19 +136,17 @@ If you cannot connect to the Web SDK server, verify these points in order:
    - If using a domain name, confirm it resolves correctly
    - If needed, connect directly using the server's IP address
 
----
-
 ## Fixing HTTP 404 Not Found errors
 
 If the Web SDK returns HTTP 404, verify that your URL includes the base URI path. The default base URI is `WebSdk`.
 
-**Incorrect:**
+### Incorrect
 
 ```text
 http://server:4590/
 ```
 
-**Correct:**
+### Correct
 
 ```text
 http://server:4590/WebSdk/
@@ -158,11 +154,11 @@ http://server:4590/WebSdk/
 
 If you changed the base URI in the Web SDK role properties, use the configured value instead of `WebSdk`.
 
----
-
 ## Fixing SSL certificate trust errors
 
-**Symptoms:**
+Use this section to diagnose and resolve certificate-trust errors during Web SDK development.
+
+### Symptoms
 - `SSL certificate problem: self-signed certificate`
 - `SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.`
 - `The remote certificate is invalid according to the validation procedure`
@@ -170,7 +166,7 @@ If you changed the base URI in the Web SDK role properties, use the configured v
 - Connection works on the server itself but fails from your application
 - Connection works only when certificate verification is skipped
 
-**What is happening:**
+### What is happening
 
 The Web SDK is presenting the Security Center server's self-signed certificate. The machine making the request does not trust that certificate and refuses the connection. The server is working correctly. The fix is on the requesting side.
 
@@ -202,8 +198,6 @@ If this returns an HTTP response, the Web SDK is reachable and certificate trust
 
 For more information, see [Getting Started with Security Center Web SDK](web-sdk-getting-started#tls-certificate).
 
----
-
 ## Fixing HTTP 401 Unauthorized errors
 
 A 401 error means the server did not receive an acceptable Authorization header. This occurs when the header is missing or when the authentication scheme is not recognized.
@@ -225,7 +219,7 @@ If the header does start with `Basic ` but the decoded credential content is wro
    Authorization: Basic BASE64-ENCODED-CREDENTIALS
    ```
 
-**Authentication format details:**
+### Authentication format details
 
 The Web SDK uses HTTP Basic Authentication with the Application ID included.
 
@@ -236,8 +230,6 @@ The Web SDK uses HTTP Basic Authentication with the Application ID included.
 - Password: `mypassword`
 - Combined: `apiuser;KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv:mypassword`
 - Base64 encode the combined string and use it in the Authorization header
-
----
 
 ## Fixing HTTP 403 Forbidden errors
 
@@ -261,8 +253,6 @@ A 403 error means the Web SDK accepted the Basic authentication scheme but rejec
 - Valid SDK certificate with matching Application ID
 - Certificate type must match the system environment
 
----
-
 ### Checking user privileges
 
 **Problem**: The account does not have the **Log on using the SDK** privilege.
@@ -275,7 +265,7 @@ A 403 error means the Web SDK accepted the Basic authentication scheme but rejec
 4. Restart the Web-based SDK role
 5. Retry the request after the role is active
 
-**How to restart the Web-based SDK role:**
+#### How to restart the Web-based SDK role
 
 1. In Config Tool, go to System, then Roles
 2. Right-click the Web-based SDK role
@@ -286,8 +276,6 @@ A 403 error means the Web SDK accepted the Basic authentication scheme but rejec
 
 > [!NOTE]
 > The reference page lists this privilege as `SDK logon`. See [Reference](web-sdk-reference#privilege-guids) if you need the GUID for API-side checks.
-
----
 
 ### Confirming the certificate type matches the system
 

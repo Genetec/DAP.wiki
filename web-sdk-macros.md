@@ -12,7 +12,7 @@ Start by listing macro entities and reading their stored source, draft state, an
 GET /report/EntityConfiguration?q=EntityTypes@Macro,Page=1,PageSize=100
 ```
 
-**Response:**
+#### Response
 ```json
 {
   "Rsp": {
@@ -35,7 +35,7 @@ GET /report/EntityConfiguration?q=EntityTypes@Macro,Page=1,PageSize=100
 GET /entity?q=entity={macro-guid},Name,SourceCode,IsDraft,RunningState,DefaultParameters
 ```
 
-**Response:**
+#### Response
 ```json
 {
   "Rsp": {
@@ -51,7 +51,7 @@ GET /entity?q=entity={macro-guid},Name,SourceCode,IsDraft,RunningState,DefaultPa
 }
 ```
 
-**Available fields:**
+#### Available fields
 - `Name` - Macro name
 - `SourceCode` - The C# source code currently stored on the macro
 - `IsDraft` - When `true`, the macro cannot be executed
@@ -70,7 +70,7 @@ Create the macro entity first, then replace the default source with your own cod
 POST /entity?q=entity=NewEntity(Macro),Name=MyMacro,Guid
 ```
 
-**Response:**
+#### Response
 ```json
 {
   "Rsp": {
@@ -90,7 +90,7 @@ The macro is created with default template source code. Use `SetSourceCode` to r
 POST /entity?q=entity={macro-guid},SetSourceCode({url-encoded-source-code})
 ```
 
-**Response:**
+#### Response
 ```json
 {
   "Rsp": {
@@ -99,7 +99,7 @@ POST /entity?q=entity={macro-guid},SetSourceCode({url-encoded-source-code})
 }
 ```
 
-**Notes:**
+#### Notes
 - Pass the URL-encoded source directly. Do not wrap it in `%22...%22`.
 - The source code must be URL-encoded
 - The macro is compiled when the source code is set, unless the macro is in draft mode. Draft macros store the source without compiling; compilation occurs when the macro is published.
@@ -126,7 +126,7 @@ A macro in draft state cannot be executed. Use `SetMacroToDraft` and `PublishMac
 POST /entity?q=entity={macro-guid},SetMacroToDraft()
 ```
 
-**Response:**
+#### Response
 ```json
 {
   "Rsp": {
@@ -143,7 +143,7 @@ This sets `IsDraft` to `true`. Only administrators can set macros to draft.
 POST /entity?q=entity={macro-guid},PublishMacro()
 ```
 
-**Response:**
+#### Response
 ```json
 {
   "Rsp": {
@@ -164,7 +164,7 @@ Both methods start the macro using its default parameters. The Web SDK does not 
 POST /action?q=StartMacro({macro-guid})
 ```
 
-**Response:**
+#### Response
 ```json
 {
   "Rsp": {
@@ -182,7 +182,7 @@ This starts the macro but does not return the execution ID. To get the execution
 POST /entity?q=entity={macro-guid},Execute()
 ```
 
-**Response:**
+#### Response
 ```json
 {
   "Rsp": {
@@ -196,7 +196,7 @@ POST /entity?q=entity={macro-guid},Execute()
 
 This starts the macro and returns the execution ID in the response. Use this execution ID to stop the specific instance.
 
-**Notes:**
+#### Notes
 - The same macro can have multiple instances running at the same time
 - Each instance gets a unique execution ID
 
@@ -210,7 +210,7 @@ There are two ways to stop a running macro instance. Both require the execution 
 POST /action?q=StopMacro({execution-id})
 ```
 
-**Response:**
+#### Response
 ```json
 {
   "Rsp": {
@@ -226,7 +226,7 @@ POST /action?q=StopMacro({execution-id})
 POST /entity?q=entity={macro-guid},AbortInstance({execution-id})
 ```
 
-**Response:**
+#### Response
 ```json
 {
   "Rsp": {
@@ -237,7 +237,7 @@ POST /entity?q=entity={macro-guid},AbortInstance({execution-id})
 
 Unlike `StopMacro`, `AbortInstance` is called on the macro entity and requires both the macro GUID and the execution ID.
 
-**Notes:**
+#### Notes
 - Get execution IDs from `/activemacrosdetails` or from the `Execute()` response
 - Both methods stop the same execution instance
 
@@ -251,7 +251,7 @@ Use the active-macro endpoints to see which macros are currently running and whi
 GET /activemacros
 ```
 
-**Response:**
+#### Response
 ```json
 {
   "Rsp": {
@@ -271,7 +271,7 @@ The result is an empty array when no macros are running. If the same macro has m
 GET /activemacrosdetails
 ```
 
-**Response:**
+#### Response
 ```json
 {
   "Rsp": {
@@ -288,7 +288,7 @@ GET /activemacrosdetails
 }
 ```
 
-**Response fields:**
+#### Response fields
 - **Entity** - The GUID of the macro entity
 - **ExecutionId** - The unique identifier for this execution instance
 - **Instigator** - The GUID of the user who started the macro
@@ -304,7 +304,7 @@ Retrieve the list of assembly references configured for macro compilation in sys
 GET /entity?q=entity=00000000-0000-0000-0000-000000000007,GetMacroAssemblyReferences()
 ```
 
-**Response:**
+### Response
 ```json
 {
   "Rsp": {
@@ -316,12 +316,12 @@ GET /entity?q=entity=00000000-0000-0000-0000-000000000007,GetMacroAssemblyRefere
 }
 ```
 
-**Notes:**
+### Notes
 - The entity `00000000-0000-0000-0000-000000000007` is the system configuration entity
 - Returns an array of assembly reference strings configured for macro compilation
 
 ## See also
 
-- [Actions](web-sdk-actions#macro-control) - StartMacro and StopMacro action reference
-- [Entity Operations](web-sdk-entity-operations) - Creating and managing entities
-- [Referencing entities](web-sdk-referencing-entities) - Entity discovery and querying
+- [Actions](web-sdk-actions#macro-control): StartMacro and StopMacro action reference
+- [Entity Operations](web-sdk-entity-operations): Creating and managing entities
+- [Referencing entities](web-sdk-referencing-entities): Entity discovery and querying

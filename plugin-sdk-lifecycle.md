@@ -58,7 +58,9 @@ flowchart TB
 
 ## Constructor
 
-**What's available:**
+The constructor runs early in the lifecycle, so keep the work here minimal and deterministic.
+
+### What's available
 - Engine - null
 - Logger - null
 - PluginGuid - Guid.Empty
@@ -80,7 +82,7 @@ Do not access `Engine`, `Logger`, or `PluginGuid` in the constructor.
 
 Called by the plugin host.
 
-**What happens:**
+### What happens
 - `Engine`, `PluginGuid`, `Logger`, and `Culture` are set
 - Report filters are applied from `SupportedQueries` and `SupportedCustomReports`
 - Query and entity event handlers are registered
@@ -92,14 +94,14 @@ This work is handled by the base `Plugin` class.
 
 First lifecycle method where you can use the Engine.
 
-**What's available:**
+### What's available
 - Engine - fully initialized
 - Logger - ready to use
 - PluginGuid - your role GUID
 - Culture - current culture
 - Database - may not be ready (if using database support)
 
-**What to do:**
+### What to do
 ```csharp
 protected override void OnPluginLoaded()
 {
@@ -126,7 +128,7 @@ protected override void OnPluginLoaded()
 }
 ```
 
-**What not to do:**
+### What not to do
 - Do not start background workers yet
 - Do not access the database yet (if using database support)
 - Do not perform long-running initialization
@@ -135,11 +137,11 @@ protected override void OnPluginLoaded()
 
 Called after the database layer starts (if supported). The database state can still be connecting.
 
-**What's available:**
+### What's available
 - Engine - fully initialized
 - Database state - may still be connecting (if using database support)
 
-**What to do:**
+### What to do
 ```csharp
 protected override void OnPluginStart()
 {
@@ -154,7 +156,7 @@ protected override void OnPluginStart()
 }
 ```
 
-**This is the right place to:**
+### This is the right place to
 - Start background workers
 - Begin periodic tasks
 - Start data processing
@@ -166,7 +168,7 @@ For database-dependent work, wait for `DatabaseState.Connected` in `OnDatabaseSt
 
 Called when the plugin is shutting down.
 
-**What to do:**
+### What to do
 ```csharp
 protected override void Dispose(bool disposing)
 {
@@ -190,7 +192,7 @@ protected override void Dispose(bool disposing)
 }
 ```
 
-**Critical rules:**
+### Critical rules
 - Unsubscribe from events
 - Stop background workers
 - Dispose managed resources
@@ -210,7 +212,7 @@ When a plugin implements `IPluginDatabaseSupport`, initialization happens in thi
 8. OnDatabaseStateChanged() notifications for database state changes
 9. OnPluginStart() is called
 
-**This means:**
+### This means
 - In `OnPluginLoaded()`, database may not be ready
 - `OnPluginStart()` does not guarantee `DatabaseState.Connected`
 - Use `OnDatabaseStateChanged()` to wait for `DatabaseState.Connected`
@@ -222,7 +224,7 @@ See [Plugin SDK Database](plugin-sdk-database) for details.
 Lifecycle methods are called by the plugin host. Callbacks from timers and task
 continuations run on background threads.
 
-**Key points:**
+### Key points
 - Use `Engine.QueueUpdate()` or `Engine.QueueUpdateAndWait()` to update entities from background work
 
 Example: queue an entity update from a timer callback.
@@ -242,10 +244,10 @@ See [Plugin SDK Threading](plugin-sdk-threading) for detailed threading patterns
 
 ## See also
 
-- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture and components
-- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading model, QueueUpdate, async patterns
-- **[Plugin SDK Events](plugin-sdk-events)** - Event subscription and handling
-- **[Plugin SDK Queries](plugin-sdk-queries)** - Query processing called during runtime
-- **[Plugin SDK Database](plugin-sdk-database)** - Database initialization timing
-- **[Plugin SDK State Management](plugin-sdk-state-management)** - Reporting state during lifecycle
+- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture and components
+- [Plugin SDK Threading](plugin-sdk-threading): Threading model, QueueUpdate, async patterns
+- [Plugin SDK Events](plugin-sdk-events): Event subscription and handling
+- [Plugin SDK Queries](plugin-sdk-queries): Query processing called during runtime
+- [Plugin SDK Database](plugin-sdk-database): Database initialization timing
+- [Plugin SDK State Management](plugin-sdk-state-management): Reporting state during lifecycle
 

@@ -6,8 +6,6 @@ Additional Documentation:
 - **[GWP API Reference](gwp-api-reference)** - Complete technical API reference with all interfaces, methods, properties, events, and enumerations
 - **[Sample Application](gwp-sample-application)** - Comprehensive working example demonstrating all GWP features, perfect for testing and debugging
 
-----------
-
 ## 2. Architecture
 
 - **Client:**  
@@ -27,8 +25,6 @@ Additional Documentation:
   2. Token retrieval is handled via a callback function.
   3. Video/audio streams are delivered directly to the browser.
 
-----------
-
 ## Features
 
 -   **Live and Playback Video Streaming:** Access real-time and recorded video feeds.
@@ -39,8 +35,6 @@ Additional Documentation:
 -   **Fisheye Dewarping:** Correct fisheye distortions for a traditional PTZ-like experience.
 -   **Timeline API:** Access bookmarks and motion detection events.
 -   **Diagnostics:** Tools for debugging and monitoring.
-
-----------
 
 ## Prerequisites
 
@@ -57,8 +51,6 @@ Additional Documentation:
     -   Supported Browsers: Chrome, Firefox, Edge, Safari.
 4.  **Camera GUIDs:** Unique identifiers for the cameras you wish to stream.
     
-
-----------
 
 ## Security Center Privileges
 
@@ -107,11 +99,7 @@ For PTZ camera control functionality, the following table maps GWP PTZ methods t
 > [!NOTE]
 > PTZ privileges are hierarchical. The parent privilege "View live video" must be granted before any PTZ motor privileges can take effect.
 
-----------
-
 Configuration Note: All privileges can be configured in Security Center Config Tool under User Management. Ensure that users or user groups are granted the necessary privileges and have access rights to the partitions containing the cameras they need to access.
-
-----------
 
 ## Quick Start
 
@@ -193,8 +181,6 @@ If you see CORS errors, configure the Media Gateway to allow your origin. See th
 
 Next steps: Continue reading for detailed information on authentication, privileges, PTZ control, playback, and advanced features.
 
-----------
-
 ## Installation
 
 ### 1. Add GWP to Your Project
@@ -225,8 +211,6 @@ console.log(gwp.version());
 ```
 
 The version displayed should match your Security Center/Media Gateway version to ensure full compatibility.
-
-----------
 
 ## Media Gateway Configuration
 
@@ -270,8 +254,6 @@ function getNextMediaGatewayAgent() {
 const mediaGatewayEndpoint = getNextMediaGatewayAgent();
 await webPlayer.start(cameraGuid, mediaGatewayEndpoint, getTokenFct);
 ```
-
-----------
 
 ## Authentication
 
@@ -320,8 +302,6 @@ const getTokenFct = async (cameraId) => {
 - GWP relies on Security Center users for authentication and token retrieval.
 - The token is what authorizes and scopes access to video streams.
 - All user privileges are enforced by the Media Gateway based on the Security Center user account used for token generation.
-
-----------
 
 ## Creating and Managing the Player
 
@@ -435,8 +415,6 @@ webPlayer.dispose();
 > - The player instance becomes completely unusable after disposal
 - Unregister all event handlers before disposing
 - The DOM container is cleared
-
-----------
 
 ## Error Handling
 
@@ -559,8 +537,6 @@ webPlayer.onStreamStatusChanged.register((status) => {
 
 Refer to the `StreamingConnectionStatus` enum in the TypeScript definitions for a complete list of connection status codes.
 
-----------
-
 ## Connection Life Cycle and Recovery
 
 ### Overview
@@ -647,8 +623,6 @@ webPlayer.onStreamStatusChanged.register((status) => {
 3. **Provide User Feedback:** Display meaningful messages during reconnection attempts
 4. **Implement Retry Logic:** For non-recoverable errors, consider implementing exponential backoff retry
 5. **Avoid Automatic Retries on User Errors:** Don't auto-retry if the error is due to insufficient privileges or invalid configuration
-
-----------
 
 ## Advanced Features
 
@@ -1413,8 +1387,6 @@ Considerations:
 - More complex error handling
 - Players must connect to the same Media Gateway agent
 
-----------
-
 ## Limitations
 
 1.  **Audio:** Only AAC audio codec is supported. For playback, "audio recording" must be enabled in the camera configuration (disabled by default in Security Center).
@@ -1423,8 +1395,6 @@ Considerations:
 4.  **Dewarping Frame Rate:** When dewarping is enabled, frame rate is limited to 10 fps due to browser processing requirements.
 5.  **Dewarping Lens Support:** Dewarping currently supports common circular fisheye lenses. Oval lenses (such as Acti and Euklis) may show slight distortion. Special viewing modes (e.g., Panorama effect) are not yet supported.
 6.  **CORS Configuration:** The Media Gateway must be configured to accept requests from your web application's origin. See the [CORS Configuration](#cross-origin-resource-sharing-cors) section.
-
-----------
 
 ## Cross-Origin Resource Sharing (CORS)
 
@@ -1476,8 +1446,6 @@ For custom web applications that integrate GWP, administrators can specify allow
 
 In this configuration, only the domains `example1.com`, `example2.com`, and `web.example3.com` can request video streams from the Media Gateway.
 
-----------
-
 ## Troubleshooting
 
 This section covers common issues and their solutions when working with the Genetec Web Player.
@@ -1485,8 +1453,6 @@ This section covers common issues and their solutions when working with the Gene
 ### Most Common Issues
 
 The following are the most frequently encountered issues by developers:
-
----
 
 ### 1. Browser Blocks Untrusted Certificate (Self-Signed Certificate)
 
@@ -1521,8 +1487,6 @@ Solutions:
 
 > [!IMPORTANT]
 > Self-signed certificates should only be used in development/testing environments. Production environments should always use certificates from trusted Certificate Authorities.
-
----
 
 ### 2. 401 Unauthorized - Invalid Credentials, Privileges, or Access Rights
 
@@ -1595,8 +1559,6 @@ const testToken = async () => {
 };
 ```
 
----
-
 ### 3. CORS (Cross-Origin Resource Sharing) Errors
 
 Symptoms:
@@ -1653,8 +1615,6 @@ Common CORS Mistakes:
 - Using IP address in code but domain name in CORS config (or vice versa)
 
 See the complete [CORS Configuration](#cross-origin-resource-sharing-cors) section for more details.
-
----
 
 ### 4. GWP.js Version Mismatch
 
@@ -1714,8 +1674,6 @@ Prevention:
 
 See the [Installation](#installation) section for more details.
 
----
-
 ### Using Browser Developer Tools
 
 Enable GWP logs and use browser developer tools to diagnose issues:
@@ -1768,8 +1726,6 @@ If issues persist after trying the solutions above:
    - Network tab screenshots showing failed requests
 
 3. **Contact Genetec Support** with the diagnostic information
-
-----------
 
 ### Additional Debugging Tips
 

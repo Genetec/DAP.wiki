@@ -20,14 +20,14 @@ The Web SDK supports both JSON and XML, but JSON provides significantly better p
 | XML (legacy) | `application/xml` | Slower - For SC 5.7 compatibility |
 | Default | `*/*` | Slowest - Uses XML |
 
-**Example:**
+Example:
 
 ```http
 GET /entity?q=entity={guid},Name,Description
 Accept: text/json
 ```
 
-**Performance gain:** JSON responses are typically 30-40% smaller and parse faster than XML.
+Performance gain: JSON responses are typically 30-40% smaller and parse faster than XML.
 
 ## Field projection
 
@@ -35,23 +35,23 @@ Field projection is the simplest way to reduce payload size when you only need a
 
 ### Request only what you need
 
-**Problem:** Retrieving all entity properties wastes bandwidth and processing time.
+Problem: Retrieving all entity properties wastes bandwidth and processing time.
 
-**Solution:** Use field projection to specify exactly which properties you need.
+Solution: Use field projection to specify exactly which properties you need.
 
 ### Comparison
 
-**Inefficient (retrieves all properties):**
+Inefficient (retrieves all properties):
 ```http
 GET /entity/{cardholder-guid}
 ```
 
-**Efficient (retrieves only needed properties):**
+Efficient (retrieves only needed properties):
 ```http
 GET /entity?q=entity={cardholder-guid},FirstName,LastName,EmailAddress,MobilePhoneNumber
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -81,25 +81,25 @@ Batching reduces round trips and request overhead when you work with many entiti
 
 ### Read multiple entities in one request
 
-**Problem:** Making separate requests for each entity causes network overhead.
+Problem: Making separate requests for each entity causes network overhead.
 
-**Solution:** Batch multiple entity queries into a single request.
+Solution: Batch multiple entity queries into a single request.
 
 ### Reading multiple entities
 
-**Inefficient (3 separate requests):**
+Inefficient (3 separate requests):
 ```http
 GET /entity?q=entity={cardholder1},FirstName,LastName
 GET /entity?q=entity={cardholder2},FirstName,LastName
 GET /entity?q=entity={cardholder3},FirstName,LastName
 ```
 
-**Efficient (1 batched request):**
+Efficient (1 batched request):
 ```http
 GET /entity?q=entity={cardholder1},FirstName,LastName,entity={cardholder2},FirstName,LastName,entity={cardholder3},FirstName,LastName
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -132,7 +132,7 @@ You can query different entity types in the same request:
 GET /entity?q=entity={cardholder},FirstName,LastName,EmailAddress,entity={credential},Name,ActivationDate,State
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -155,12 +155,12 @@ GET /entity?q=entity={cardholder},FirstName,LastName,EmailAddress,entity={creden
 
 ### Updating multiple entities
 
-**Efficient batch update:**
+Efficient batch update:
 ```http
 POST /entity?q=entity={cardholder1},EmailAddress=new1@example.com,entity={cardholder2},EmailAddress=new2@example.com,entity={cardholder3},EmailAddress=new3@example.com
 ```
 
-**Benefits:**
+Benefits:
 - Reduces network overhead
 - Minimizes latency
 - Improves server resource utilization
@@ -181,7 +181,7 @@ POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),entity={partit
 
 Both produce the same result. The first form is shorter because it chains method calls on the same entity without repeating `entity=`. Calls are processed in order, which matters when operations depend on each other.
 
-**Limitation:** Query string length limits. Split very large batched requests into smaller chunks before the URL approaches client or server limits.
+Limitation: Query string length limits. Split very large batched requests into smaller chunks before the URL approaches client or server limits.
 
 ## Session management
 
@@ -225,12 +225,12 @@ If your application uses event subscriptions, the open connection already keeps 
 
 ### Session isolation
 
-**Recommendation:** Use one Security Center user account per application.
+Recommendation: Use one Security Center user account per application.
 
-**Why:**
+Why:
 - Sessions are shared when the same credentials and application ID are used, which avoids duplicate caches
 
-**Example architecture:**
+Example architecture:
 ```
 Application A → user_app_a@example.com → Session A → Cache A
 Application B → user_app_b@example.com → Session B → Cache B
@@ -239,13 +239,13 @@ Application C → user_app_c@example.com → Session C → Cache C
 
 ### Session-specific settings
 
-**Critical:** Some settings are session-scoped and lost when sessions expire:
+Critical: Some settings are session-scoped and lost when sessions expire:
 
 - `/creationpartition/{partitionIds}` - Default partition for entity creation
 - Entity cache contents
 - Event subscriptions
 
-**Best practice:**
+Best practice:
 - Call `/creationpartition` before creating entities (don't assume it persists)
 - Re-subscribe to events if session was recreated
 - Implement session detection in your application
@@ -256,14 +256,14 @@ The Web SDK maintains an in-memory entity cache per session. Understanding and l
 
 ### How the cache works
 
-**First request for an entity:**
+First request for an entity:
 1. Web SDK receives request
 2. Queries Security Center Directory
 3. Loads entity data
 4. Stores in cache
 5. Returns to client
 
-**Subsequent requests for same entity (cache hit):**
+Subsequent requests for same entity (cache hit):
 1. Web SDK receives request
 2. Returns from cache
 3. No Directory query needed
@@ -280,7 +280,7 @@ This applies to the entities returned by the report. Related entities linked to 
 
 If you need the returned GUIDs to match the filter exactly, also use `StrictResults=true`.
 
-**Example workflow:**
+Example workflow:
 
 ```http
 # Step 1: Run the report and load the full data for the returned cardholders
@@ -292,13 +292,13 @@ GET /entity?q=entity={cardholder1},FirstName,LastName,entity={cardholder2},First
 
 ### When to use DownloadAllRelatedData
 
-**Use when:**
+Use when:
 - Bulk operations on many entities
 - Exporting data
 - Generating reports
 - Processing large batches
 
-**Don't use when:**
+Don't use when:
 - Querying single entities
 - Only need GUID list (not full entity data)
 - Memory constrained environments
@@ -306,12 +306,12 @@ GET /entity?q=entity={cardholder1},FirstName,LastName,entity={cardholder2},First
 
 ### Cache scope
 
-**What's cached per session:**
+What's cached per session:
 - Entity data loaded via `/entity` queries
 - Entities loaded via `DownloadAllRelatedData=true`
 - Related entities automatically loaded with main entity
 
-**What's NOT cached:**
+What's NOT cached:
 - Report results (`/report` endpoints)
 - Event stream data
 
@@ -319,7 +319,7 @@ GET /entity?q=entity={cardholder1},FirstName,LastName,entity={cardholder2},First
 
 If you only need basic entity information, **don't use** `DownloadAllRelatedData=true`:
 
-**Basic properties available without full entity load:**
+Basic properties available without full entity load:
 - Guid
 - Name
 - Description
@@ -329,7 +329,7 @@ If you only need basic entity information, **don't use** `DownloadAllRelatedData
 - IsOnline
 - CustomFields (metadata only)
 
-**Example (efficient for basic info):**
+Example (efficient for basic info):
 ```http
 GET /report/CardholderConfiguration?q=Page=1,PageSize=100
 # Returns GUIDs only, no full entity data loaded
@@ -352,7 +352,7 @@ GET /report/{reportType}?q=Page={page},PageSize={pageSize}
 
 The Web SDK uses a **PageSize + 1** pattern to indicate more results:
 
-**More pages available:**
+More pages available:
 ```json
 {
   "Rsp": {
@@ -364,7 +364,7 @@ The Web SDK uses a **PageSize + 1** pattern to indicate more results:
 }
 ```
 
-**Last page:**
+Last page:
 ```json
 {
   "Rsp": {
@@ -382,7 +382,7 @@ There is no single recommended page size that fits every deployment.
 
 Start with a conservative value, then increase it based on observed behavior in your environment.
 
-**Factors affecting page size:**
+Factors affecting page size:
 - Network bandwidth
 - Memory constraints
 - Processing time requirements
@@ -396,12 +396,12 @@ Combine pagination with `DownloadAllRelatedData` for optimal bulk processing:
 GET /report/CardholderConfiguration?q=Page=1,PageSize=1000,DownloadAllRelatedData=true
 ```
 
-**Result:**
+Result:
 - Returns 1000 cardholder GUIDs (or PageSize + 1 if more exist)
 - Loads complete data for all 1000 cardholders into cache
 - Subsequent entity queries are served from cache
 
-**Endpoints supporting pagination:**
+Endpoints supporting pagination:
 - `/report/EntityConfiguration`
 - `/report/CardholderConfiguration`
 - `/report/CredentialConfiguration`
@@ -419,15 +419,15 @@ If a report exposes filters for the data you need, include them in the request i
 
 You can combine multiple filters in the same request. Filters use AND logic.
 
-**Example:**
+Example:
 ```http
 GET /report/CardholderConfiguration?q=FirstName=John,FirstNameSearchMode=Contains,AccessStatus@Active,Page=1,PageSize=100
 ```
 
-**Result:** Only active cardholders with "John" in first name.
+Result: Only active cardholders with "John" in first name.
 
 ## See also
 
-- [The /entity endpoint](web-sdk-entity-operations) - Batch operation syntax
-- [Resolving common Web SDK errors](web-sdk-troubleshooting) - Performance issue diagnosis
-- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN) - Example requests
+- [The /entity endpoint](web-sdk-entity-operations): Batch operation syntax
+- [Resolving common Web SDK errors](web-sdk-troubleshooting): Performance issue diagnosis
+- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Example requests

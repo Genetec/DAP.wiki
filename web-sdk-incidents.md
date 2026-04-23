@@ -6,7 +6,7 @@ The `/incident` endpoint provides programmatic control over Security Center inci
 
 The incident endpoint provides operations for creating, reading, and updating incidents.
 
-**Key characteristics:**
+Key characteristics:
 - Create new incidents with field initialization
 - Read existing incident data
 - Update existing incident properties
@@ -19,7 +19,7 @@ The incident endpoint provides operations for creating, reading, and updating in
 
 To search and list incidents, use the `Incident` report described in [The /report endpoint](web-sdk-reports#incident-management-reports).
 
-**Important limitations:**
+Important limitations:
 - Incidents **cannot be deleted** via the Web SDK
 - Updating incidents requires the Modify reported incidents privilege
 - Category management uses the SystemConfiguration entity, not the `/incident` endpoint
@@ -46,7 +46,7 @@ Create a new incident and retrieve its GUID:
 PUT /incident?q=Title=Security Breach,Notes=Unauthorized access detected,Guid
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -63,12 +63,12 @@ PUT /incident?q=Title=Security Breach,Notes=Unauthorized access detected,Guid
 
 ### Setting incident properties during creation
 
-**All writable incident properties:**
+All writable incident properties:
 ```http
 PUT /incident?q=Title=Perimeter Breach,Notes=Motion detected in restricted area,Category=Security,FormattedText=<p>Detailed notes</p>,Source={camera-guid},Timestamp=2025-01-15T10:30:00Z,References@{entity-guid1}@{entity-guid2},Guid
 ```
 
-**Key properties:**
+Key properties:
 - `Title` (string) - Incident title
 - `Notes` (string) - Investigation notes and details
 - `Category` (string) - Incident category (must exist in system)
@@ -91,7 +91,7 @@ PUT /incident?q=Title=Perimeter Breach,Notes=Motion detected in restricted area,
 PUT /incident?q=Title=Door Forced Open,Notes=Maintenance required,Category=Security,Guid
 ```
 
-**If category doesn't exist:**
+If category doesn't exist:
 ```json
 {
   "Rsp": {
@@ -104,7 +104,7 @@ PUT /incident?q=Title=Door Forced Open,Notes=Maintenance required,Category=Secur
 }
 ```
 
-**Solution:** Add the category first using SystemConfiguration entity (see [Incident Category Management](#incident-category-management)).
+Solution: Add the category first using SystemConfiguration entity (see [Incident Category Management](#incident-category-management)).
 
 ### Creating incident from alarm
 
@@ -114,7 +114,7 @@ Link incident to a triggered alarm:
 PUT /incident?q=Title=Alarm Investigation,AlarmInstance=42,Source={alarm-guid},References@{alarm-guid}@{source-entity-guid},Guid
 ```
 
-**Parameters:**
+Parameters:
 - `AlarmInstance` - Instance ID returned from `TriggerAlarm()`
 - `Source` - Alarm entity GUID
 - `References` - Related entities
@@ -127,7 +127,7 @@ Associate incident with a specific event type:
 PUT /incident?q=Title=Access Denied Event,Event=10,Source={door-guid},EventEntities@{cardholder-guid}@{credential-guid},References@{door-guid},Guid
 ```
 
-**Parameters:**
+Parameters:
 - `Event` - EventType value (numeric or enum name, e.g., `10` or `None`)
 - `EventEntities` - Collection of entities involved in the event
 - `Source` - Entity that raised the event
@@ -152,7 +152,7 @@ Use `GetIncident({guid})` as the existing-incident selector. `incident({guid})` 
 > [!IMPORTANT]
 > `GET /incident?q=GetIncident(...)` changes the incident's modification metadata. The `LastModificationTime` and `LastModifiedBy` values returned by that same query can still reflect the earlier state. Use `GET /incident/{incident-guid}` when you need a read that preserves the incident or when you need to confirm the current modification metadata.
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -178,7 +178,7 @@ GET /incident/{incident-guid}
 
 `GET /incident/{incident-guid}` does not support field projection. It always returns the full incident object.
 
-**Response includes all incident properties:**
+Response includes all incident properties:
 ```json
 {
   "Rsp": {
@@ -214,7 +214,7 @@ Query multiple incidents in one request:
 GET /incident?q=GetIncident({guid1}),Title,Category,GetIncident({guid2}),Title,Category,GetIncident({guid3}),Title,Category
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -245,7 +245,7 @@ Retrieve creation and modification metadata:
 GET /incident?q=GetIncident({incident-guid}),CreatedBy,CreationTime,LastModifiedBy,LastModificationTime
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -309,7 +309,7 @@ Update properties on an existing incident using `GetIncident({guid})` with PUT:
 PUT /incident?q=GetIncident({incident-guid}),Notes=Updated investigation notes
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -337,7 +337,7 @@ When an alarm triggers and you want to create a follow-up incident:
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid})
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -362,14 +362,14 @@ Associate incident with specific event occurrence:
 PUT /incident?q=Title=Access Violation,Event=11,Source={door-guid},EventEntities@{cardholder-guid}@{credential-guid}@{door-guid},References@{door-guid}@{cardholder-guid},Timestamp=2025-01-15T10:30:15Z,Guid
 ```
 
-**Fields explained:**
+Fields explained:
 - `Event` - EventType value (name or numeric)
 - `Source` - Entity that raised the event
 - `EventEntities` - All entities involved (cardholder, credential, door, etc.)
 - `References` - Primary entities for incident context
 - `Timestamp` - Exact time event occurred
 
-**Common EventType values:**
+Common EventType values:
 - AccessGranted (35)
 - AccessRefused (36)
 - CardholderAccessGranted (10)
@@ -383,7 +383,7 @@ For the complete list, see the event reference table in the events and alarms ar
 
 ### Complete alarm-to-incident workflow
 
-**Automated workflow example:**
+Automated workflow example:
 
 1. Trigger the alarm.
 
@@ -415,12 +415,12 @@ Incidents support geographic coordinates for mapping incident locations.
 PUT /incident?q=Title=Outdoor Incident,Notes=Perimeter breach,References@{camera-guid},Location=GeoCoordinate(45.5017,-73.5673),Guid
 ```
 
-**GeoCoordinate format:**
+GeoCoordinate format:
 ```
 GeoCoordinate(latitude,longitude)
 ```
 
-**Parameters:**
+Parameters:
 - `latitude` - Decimal degrees (e.g., 45.5017 for Montreal)
 - `longitude` - Decimal degrees (e.g., -73.5673 for Montreal)
 
@@ -430,7 +430,7 @@ GeoCoordinate(latitude,longitude)
 GET /incident?q=GetIncident({incident-guid}),Location
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -449,12 +449,12 @@ GET /incident?q=GetIncident({incident-guid}),Location
 
 ### Use cases for location
 
-**Mobile incidents:**
+Mobile incidents:
 - Patroller incidents with GPS coordinates
 - Mobile asset tracking incidents
 - Outdoor perimeter breaches
 
-**Integration with maps:**
+Integration with maps:
 - Display incidents on facility maps
 - Geographic clustering analysis
 - Proximity-based incident correlation
@@ -478,7 +478,7 @@ This call must use `PUT`. `GET` and `POST` do not work for this method.
 > [!IMPORTANT]
 > `GetAttachedData(...)` and `GetTileRecording()` are not side-effect-free reads. These `PUT /incident?q=GetIncident(...),...` calls update the incident's modification metadata, including `LastModificationTime`.
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -509,7 +509,7 @@ PUT /incident?q=GetIncident({incident-guid}),GetTileRecording()
 
 This call must use `PUT`. `GET` and `POST` do not work for this method.
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -529,7 +529,7 @@ When no tile recording is attached, `GetTileRecording()` returns an empty object
 
 Incident categories must exist in the system before they can be assigned to incidents. Category management is performed through the **SystemConfiguration entity** (see [Well-Known Entity GUIDs](web-sdk-reference#well-known-entity-guids)), not the `/incident` endpoint.
 
-**SystemConfiguration GUID:** `00000000-0000-0000-0000-000000000007`
+SystemConfiguration GUID: `00000000-0000-0000-0000-000000000007`
 
 ### Get all categories
 
@@ -537,7 +537,7 @@ Incident categories must exist in the system before they can be assigned to inci
 GET /entity?q=entity=00000000-0000-0000-0000-000000000007,GetIncidentCategories()
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -562,7 +562,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(E
 
 URL-encode category names that contain spaces or special characters.
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -574,7 +574,7 @@ URL-encode category names that contain spaces or special characters.
 }
 ```
 
-**Result values:**
+Result values:
 - `true` - Category added successfully
 - `false` - Category already exists
 
@@ -586,13 +586,13 @@ Rename an existing category:
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,EditIncidentCategory(Security,Security%20Incidents)
 ```
 
-**Parameters:**
+Parameters:
 - First parameter: Original category name
 - Second parameter: New category name
 
 URL-encode category names that contain spaces or special characters.
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -604,7 +604,7 @@ URL-encode category names that contain spaces or special characters.
 }
 ```
 
-**Result values:**
+Result values:
 - `true` - Category renamed successfully
 - `false` - Original category not found or new name already exists
 
@@ -617,7 +617,7 @@ URL-encode category names that contain spaces or special characters.
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,RemoveIncidentCategory(Maintenance)
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -629,7 +629,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,RemoveIncidentCategor
 }
 ```
 
-**Result values:**
+Result values:
 - `true` - Category removed successfully
 - `false` - Category not found
 
@@ -643,19 +643,19 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,RemoveIncidentCategor
 
 When creating an incident with a category:
 
-**Valid category (exists in system):**
+Valid category (exists in system):
 ```http
 PUT /incident?q=Title=Test,Category=Security,Guid
 ```
 
-**Result:** The request succeeds.
+Result: The request succeeds.
 
-**Invalid category (does not exist):**
+Invalid category (does not exist):
 ```http
 PUT /incident?q=Title=Test,Category=NonExistent,Guid
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -668,7 +668,7 @@ PUT /incident?q=Title=Test,Category=NonExistent,Guid
 }
 ```
 
-**Solution:** Add the category, then create the incident.
+Solution: Add the category, then create the incident.
 
 1. Add the category.
 
@@ -762,7 +762,7 @@ Create multiple incidents in a single request using the `NewIncident` keyword:
 PUT /incident?q=Title=Incident 1,Notes=First incident,Category=Security,NewIncident,Title=Incident 2,Notes=Second incident,Category=Security,NewIncident,Title=Incident 3,Notes=Third incident,Category=Security
 ```
 
-**How it works:**
+How it works:
 1. Properties before first `NewIncident` create the first incident
 2. Each `NewIncident` keyword triggers creation of the previous incident and starts a new one
 3. Properties after a `NewIncident` apply to that new incident
@@ -771,7 +771,7 @@ PUT /incident?q=Title=Incident 1,Notes=First incident,Category=Security,NewIncid
 > [!IMPORTANT]
 > Batch incident creation is not all-or-nothing. Each incident is created before the request moves on to the next `NewIncident` block. If a later block fails, incidents that were already created remain created. A failed response does not necessarily return the GUIDs of the incidents that were already committed, so reconcile partial success by reading the created incidents back or by querying the `Incident` report.
 
-**Response (without Guid requested):**
+Response (without Guid requested):
 ```json
 {
   "Rsp": {
@@ -780,12 +780,12 @@ PUT /incident?q=Title=Incident 1,Notes=First incident,Category=Security,NewIncid
 }
 ```
 
-**To retrieve GUIDs of created incidents:**
+To retrieve GUIDs of created incidents:
 ```http
 PUT /incident?q=Title=Incident 1,Category=Security,Guid,NewIncident,Title=Incident 2,Category=Security,Guid
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -810,7 +810,7 @@ Query multiple incidents with different fields:
 GET /incident?q=GetIncident({guid1}),Title,Category,CreationTime,GetIncident({guid2}),Title,Notes,GetIncident({guid3}),AlarmInstance,Source
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -836,12 +836,12 @@ GET /incident?q=GetIncident({guid1}),Title,Category,CreationTime,GetIncident({gu
 
 ### Batch category operations
 
-**Add multiple categories:**
+Add multiple categories:
 ```http
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,AddIncidentCategory(Security),AddIncidentCategory(Safety),AddIncidentCategory(Operational)
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -889,7 +889,7 @@ These response shapes show the most common success and failure patterns returned
 
 ### Common errors
 
-**Invalid category:**
+Invalid category:
 ```json
 {
   "Rsp": {
@@ -902,7 +902,7 @@ These response shapes show the most common success and failure patterns returned
 }
 ```
 
-**Using GET method for incident creation:**
+Using GET method for incident creation:
 ```json
 {
   "Rsp": {
@@ -915,7 +915,7 @@ These response shapes show the most common success and failure patterns returned
 }
 ```
 
-**Invalid property name:**
+Invalid property name:
 ```json
 {
   "Rsp": {
@@ -928,7 +928,7 @@ These response shapes show the most common success and failure patterns returned
 }
 ```
 
-**Invalid GUID format:**
+Invalid GUID format:
 ```json
 {
   "Rsp": {
@@ -941,7 +941,7 @@ These response shapes show the most common success and failure patterns returned
 }
 ```
 
-**Incident not found:**
+Incident not found:
 ```json
 {
   "Rsp": {
@@ -954,7 +954,7 @@ These response shapes show the most common success and failure patterns returned
 }
 ```
 
-**Permission denied (create incidents):**
+Permission denied (create incidents):
 ```json
 {
   "Rsp": {
@@ -967,7 +967,7 @@ These response shapes show the most common success and failure patterns returned
 }
 ```
 
-**Permission denied (modify incidents):**
+Permission denied (modify incidents):
 ```json
 {
   "Rsp": {
@@ -980,7 +980,7 @@ These response shapes show the most common success and failure patterns returned
 }
 ```
 
-**Missing query parameter:**
+Missing query parameter:
 ```json
 {
   "Rsp": {
@@ -993,7 +993,7 @@ These response shapes show the most common success and failure patterns returned
 }
 ```
 
-**Invalid Event value (unrecognized enum name):**
+Invalid Event value (unrecognized enum name):
 ```json
 {
   "Rsp": {
@@ -1006,7 +1006,7 @@ These response shapes show the most common success and failure patterns returned
 }
 ```
 
-**Unsupported attached-data setter call:**
+Unsupported attached-data setter call:
 ```json
 {
   "Rsp": {
@@ -1025,18 +1025,18 @@ The required privilege depends on whether you are creating, reading, or modifyin
 
 ### Required privileges
 
-**Create incidents:**
+Create incidents:
 - Privilege: Report incidents
 - Operations: PUT with new incident
 
-**View incidents:**
+View incidents:
 - Operations: GET operations
 
-**Update incidents:**
+Update incidents:
 - Privilege: Modify reported incidents
 - Operations: PUT with `GetIncident({guid})` to modify existing incidents
 
-**Manage categories:**
+Manage categories:
 - Privilege: Modify incident categories
 - Operations: `AddIncidentCategory`, `EditIncidentCategory`, `RemoveIncidentCategory`
 
@@ -1055,6 +1055,6 @@ For complete incident operation examples and integration patterns, see the [Post
 
 ## See also
 
-- [Getting started with Security Center Web SDK](web-sdk-getting-started) - Authentication and session basics
-- [The /entity endpoint](web-sdk-entity-operations) - Related entity operations used for categories and retention
-- [The /action endpoint](web-sdk-actions) - Operational commands related to incidents
+- [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication and session basics
+- [The /entity endpoint](web-sdk-entity-operations): Related entity operations used for categories and retention
+- [The /action endpoint](web-sdk-actions): Operational commands related to incidents

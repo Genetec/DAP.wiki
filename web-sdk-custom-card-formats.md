@@ -24,12 +24,12 @@ Use these endpoints when you need to inspect existing format definitions before 
 
 Retrieves all custom card formats configured in the system.
 
-**Example:**
+Example:
 ```http
 GET /customCardFormats/all
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -80,41 +80,41 @@ GET /customCardFormats/all
 
 Retrieves a custom card format by its internal ID.
 
-**Example:**
+Example:
 ```http
 GET /customCardFormats/getById/1104
 ```
 
-**Response:** Same structure as individual format in `/all` response.
+Response: Same structure as individual format in `/all` response.
 
 ### GET /customCardFormats/getByFormatId/{formatId}
 
 Retrieves a custom card format by its FormatID (GUID).
 
-**Example:**
+Example:
 ```http
 GET /customCardFormats/getByFormatId/dfeb4481-ddd0-49fd-96e9-c14392466ecc
 ```
 
-**Response:** Same structure as individual format.
+Response: Same structure as individual format.
 
 ### GET /customCardFormats/getByName/{name}
 
 Retrieves a custom card format by its name.
 
-**Example:**
+Example:
 ```http
 GET /customCardFormats/getByName/Demo Format With Fields_Imported
 ```
 
-**Response:** Same structure as individual format.
+Response: Same structure as individual format.
 
 > [!NOTE]
 > URL-encode names with spaces (e.g., `Demo%20Format%20With%20Fields_Imported`).
 
 ## Custom card format properties
 
-**Core properties:**
+Core properties:
 - `Id` (int) - Internal identifier
 - `FormatID` (GUID) - Unique format identifier
 - `Name` (string) - Format name
@@ -123,7 +123,7 @@ GET /customCardFormats/getByName/Demo Format With Fields_Imported
 - `Description` (string) - Format description
 - `FormatString` (string) - Optional format string representation
 
-**Format fields:**
+Format fields:
 - `FieldMask` (int array) - Bit positions for this field
 - `Mask` (string) - Human-readable mask (e.g., "5-10")
 - `Name` (string) - Field name
@@ -136,7 +136,7 @@ GET /customCardFormats/getByName/Demo Format With Fields_Imported
 - `MinRange`, `MaxRange` - Range values if applicable
 - `FixedValue`, `FieldFixedValue` - Fixed value if applicable
 
-**Parity checks:**
+Parity checks:
 - `Mask` (string) - Bit range for parity calculation
 - `ParityPosition` (int) - Bit position of parity bit
 - `Priority` (int) - Priority order for multiple parity checks
@@ -150,19 +150,19 @@ Create operations accept a full `CardFormat` XML document that defines the new c
 
 Creates a new custom card format from XML definition.
 
-**Request body:** XML string containing the card format definition.
+Request body: XML string containing the card format definition.
 
 The XML must use a `CardFormat` document root. The most reliable way to build a valid request body is to export an existing custom card format, edit its values, and reuse that `CardFormat` XML.
 
 Send the request body as UTF-8 or plain ASCII text. A UTF-16 encoded body can fail with `There is an error in XML document (1, 1)`.
 
-**Example:**
+Example:
 ```http
 POST /customCardFormats/add
 Content-Type: text/plain
 ```
 
-**Minimal XML body:**
+Minimal XML body:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <CardFormat xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Version="1.0.0">
@@ -202,7 +202,7 @@ Do not send a `CustomCardFormat` root. Use `CardFormat` as shown above.
 
 After the call returns `Ok`, read the format back with `getByName/{name}` to obtain the assigned `Id` and `FormatID`. The create response itself does not return them.
 
-**Response (success):**
+Response (success):
 ```json
 {
   "Rsp": {
@@ -219,7 +219,7 @@ Custom card formats can be updated using ID, FormatID, or Name.
 
 Updates a card format by its internal ID.
 
-**Example:**
+Example:
 ```http
 PUT /customCardFormats/updateById/1104
 Content-Type: text/plain
@@ -234,7 +234,7 @@ Send a full exported `CardFormat` XML document in the request body.
 
 Updates a card format by its FormatID (GUID).
 
-**Example:**
+Example:
 ```http
 PUT /customCardFormats/updateByFormatId/dfeb4481-ddd0-49fd-96e9-c14392466ecc
 ```
@@ -245,14 +245,14 @@ The request body uses the same `CardFormat` XML structure as `updateById`.
 
 Updates a card format by its name.
 
-**Example:**
+Example:
 ```http
 PUT /customCardFormats/updateByName/My Custom Format
 ```
 
 The request body uses the same `CardFormat` XML structure as `updateById`.
 
-**Response (success):**
+Response (success):
 ```json
 {
   "Rsp": {
@@ -269,7 +269,7 @@ Custom card formats can be deleted using ID, FormatID, or Name.
 
 Deletes a card format by its internal ID.
 
-**Example:**
+Example:
 ```http
 DELETE /customCardFormats/deleteById/1104
 ```
@@ -278,7 +278,7 @@ DELETE /customCardFormats/deleteById/1104
 
 Deletes a card format by its FormatID (GUID).
 
-**Example:**
+Example:
 ```http
 DELETE /customCardFormats/deleteByFormatId/dfeb4481-ddd0-49fd-96e9-c14392466ecc
 ```
@@ -287,12 +287,12 @@ DELETE /customCardFormats/deleteByFormatId/dfeb4481-ddd0-49fd-96e9-c14392466ecc
 
 Deletes a card format by its name.
 
-**Example:**
+Example:
 ```http
 DELETE /customCardFormats/deleteByName/My Custom Format
 ```
 
-**Response (success):**
+Response (success):
 ```json
 {
   "Rsp": {
@@ -317,9 +317,9 @@ Exported XML is also the safest starting point for update requests.
 
 Exports a card format to an XML file by its internal ID.
 
-**Request body:** Server-side file path where XML should be saved.
+Request body: Server-side file path where XML should be saved.
 
-**Example:**
+Example:
 ```http
 POST /customCardFormats/exportById/1104
 Content-Type: text/plain
@@ -327,13 +327,13 @@ Content-Type: text/plain
 C:\ServerExports\MyCardFormat.xml
 ```
 
-**Result:** Creates `C:\ServerExports\MyCardFormat.xml` **on the Web SDK server**.
+Result: Creates `C:\ServerExports\MyCardFormat.xml` **on the Web SDK server**.
 
 ### POST /customCardFormats/exportByFormatId/{formatId}
 
 Exports a card format by its FormatID (GUID).
 
-**Example:**
+Example:
 ```http
 POST /customCardFormats/exportByFormatId/dfeb4481-ddd0-49fd-96e9-c14392466ecc
 Content-Type: text/plain
@@ -345,7 +345,7 @@ C:\ServerExports\MyCardFormat.xml
 
 Exports a card format by its name.
 
-**Example:**
+Example:
 ```http
 POST /customCardFormats/exportByName/My Custom Format
 Content-Type: text/plain
@@ -353,7 +353,7 @@ Content-Type: text/plain
 C:\ServerExports\MyCardFormat.xml
 ```
 
-**Response (success):**
+Response (success):
 ```json
 {
   "Rsp": {
@@ -370,11 +370,11 @@ Custom card formats support three types of identifiers:
 2. **FormatID (GUID)** - Unique GUID identifier for the format
 3. **Name (string)** - Human-readable format name
 
-**Recommendation:** Use FormatID for programmatic access as it remains stable across systems. Use Name for user-friendly lookups.
+Recommendation: Use FormatID for programmatic access as it remains stable across systems. Use Name for user-friendly lookups.
 
 ## Error responses
 
-**Format not found:**
+Format not found:
 ```json
 {
   "Rsp": {
@@ -387,7 +387,7 @@ Custom card formats support three types of identifiers:
 }
 ```
 
-**Invalid ID:**
+Invalid ID:
 ```json
 {
   "Rsp": {
@@ -400,7 +400,7 @@ Custom card formats support three types of identifiers:
 }
 ```
 
-**XML validation error:**
+XML validation error:
 ```json
 {
   "Rsp": {
@@ -415,6 +415,6 @@ Custom card formats support three types of identifiers:
 
 ## See also
 
-- [Built-in Card Format GUIDs](web-sdk-reference#built-in-card-formats) - GUIDs for standard card formats (Wiegand 26, Corporate 1000, CSN 32, etc.)
-- [Entity Operations](web-sdk-entity-operations) - General entity CRUD operations
-- [Custom Fields](web-sdk-custom-fields) - Custom entity properties
+- [Built-in Card Format GUIDs](web-sdk-reference#built-in-card-formats): GUIDs for standard card formats (Wiegand 26, Corporate 1000, CSN 32, etc.)
+- [Entity Operations](web-sdk-entity-operations): General entity CRUD operations
+- [Custom Fields](web-sdk-custom-fields): Custom entity properties

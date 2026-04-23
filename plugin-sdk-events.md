@@ -4,7 +4,7 @@ Plugins can subscribe to and receive events from Security Center entities. This 
 
 For general event and action concepts, see [Platform SDK Events](platform-sdk-events) and [Platform SDK Actions](platform-sdk-actions).
 
-## Event Subscription Methods
+## Event subscription methods
 
 Plugins have two ways to declare which events they want to receive:
 
@@ -44,7 +44,7 @@ public class MyPlugin : Plugin
 }
 ```
 
-**When to use:**
+#### When to use
 - Event types are known at compile time
 - Event subscription does not change during plugin lifetime
 - Cleaner separation between declaration and handling
@@ -68,12 +68,12 @@ protected override void OnPluginLoaded()
 }
 ```
 
-**When to use:**
+#### When to use
 - Event types depend on configuration
 - Event subscription changes at runtime
 - Need to add/remove event types dynamically
 
-### Event Filter Methods
+### Event filter methods
 
 The Engine provides several methods for managing event filters:
 
@@ -104,20 +104,20 @@ List<EventType> currentFilter = Engine.GetEventFilter();
 
 Understanding when to use each approach:
 
-**SupportedEventSubscription (property override):**
+#### SupportedEventSubscription (property override)
 - Read by the plugin host at initialization time
 - Sets the initial event filter before `OnPluginLoaded()` runs
 - Cannot be changed at runtime
 - Returns an empty list by default (no events)
 - Best for static, known event types
 
-**SetEventFilter (Engine method):**
+#### SetEventFilter (Engine method)
 - Called at runtime, typically in `OnPluginLoaded()`
 - Replaces any events set by `SupportedEventSubscription`
 - Can be modified throughout plugin lifetime
 - Best for dynamic, configuration-driven subscriptions
 
-**How they interact:**
+#### How they interact
 
 ```csharp
 public class MyPlugin : Plugin
@@ -148,13 +148,15 @@ public class MyPlugin : Plugin
 }
 ```
 
-**Recommendations:**
+#### Recommendations
 - Use `SupportedEventSubscription` when event types are fixed and known at compile time
 - Use `SetEventFilter()` when event types depend on configuration or change at runtime
 - Do not use both unless you intend for `SetEventFilter()` to override `SupportedEventSubscription`
 - Use `AddToEventFilter()` to extend the current filter without replacing it
 
 ## Receiving Events
+
+After the plugin registers its subscriptions, handle incoming events through the engine callback and dispatch them based on the event type.
 
 ### EventReceived Handler
 
@@ -414,8 +416,8 @@ public class AccessEvent
 
 ## See also
 
-- **[Platform SDK Events](platform-sdk-events)** - Subscribing to system events
-- **[Platform SDK Actions](platform-sdk-actions)** - Handling actions
-- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading patterns for event handlers
-- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Event handler registration timing
-- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
+- [Platform SDK Events](platform-sdk-events): Subscribing to system events
+- [Platform SDK Actions](platform-sdk-actions): Handling actions
+- [Plugin SDK Threading](plugin-sdk-threading): Threading patterns for event handlers
+- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): Event handler registration timing
+- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture

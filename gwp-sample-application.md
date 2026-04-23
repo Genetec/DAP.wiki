@@ -28,7 +28,7 @@ The sample application includes:
 
 The application uses a three-panel layout:
 
-```
+```text
 ┌─────────────┬──────────────────┬─────────────┐
 │   Controls  │   Video Player   │   Status    │
 │   (Left)    │   & Timeline     │   & Logs    │
@@ -43,6 +43,8 @@ The application uses a three-panel layout:
 The layout is responsive and adapts to mobile devices.
 
 ## Key Implementation Patterns
+
+Use these patterns to structure the sample application and event-handling flow.
 
 ### Event Handler Registration
 
@@ -88,7 +90,7 @@ player = null;
 
 ## See also
 
-- [Genetec Web Player Developer Guide](gwp-developer-guide) - Comprehensive guide to GWP features
-- [GWP API Reference](gwp-api-reference) - Complete API documentation
-- [GWP Multiplexing Sample](gwp-multiplexing-sample) - Multi-camera grid demo with shared WebSocket
-- [Media Gateway Developer Guide](media-gateway-developer-guide) - Setting up Media Gateway
+- [Genetec Web Player Developer Guide](gwp-developer-guide): Comprehensive guide to GWP features
+- [GWP API Reference](gwp-api-reference): Complete API documentation
+- [GWP Multiplexing Sample](gwp-multiplexing-sample): Multi-camera grid demo with shared WebSocket
+- [Media Gateway Developer Guide](media-gateway-developer-guide): Setting up Media Gateway

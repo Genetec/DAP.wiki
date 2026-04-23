@@ -1,4 +1,4 @@
-﻿# Working with custom fields
+# Working with custom fields
 
 Custom fields allow you to extend Security Center entities with additional properties specific to your business needs. This guide covers creating custom fields, reading/writing values, filtering by custom fields, and important limitations.
 
@@ -6,7 +6,7 @@ Custom fields allow you to extend Security Center entities with additional prope
 
 Custom fields are user-defined properties that can be added to Security Center entities. They allow you to store additional information beyond the standard entity properties.
 
-**Common use cases:**
+### Common use cases
 - Employee badge numbers
 - Department codes
 - Building access levels
@@ -37,13 +37,13 @@ Use the custom-field creation route to add one field definition to a specific en
 
 Creates a new custom field for the specified entity type.
 
-**Parameters:**
+#### Parameters
 - `entityType` - Entity type (e.g., Cardholder, Credential, Door)
 - `customFieldName` - Name of the custom field (spaces are accepted but limit `q=` access; see [Limitations](#limitations-and-important-notes))
 - `dataType` - Data type (Text, Numeric, Boolean, DateTime, Date, Decimal, Image, Entity)
 - `defaultValue` - Default value applied at creation. Required for `Numeric`, `Boolean`, `DateTime`, `Date`, and `Decimal`. Optional for `Text`, `Image`, and `Entity`; omit with a trailing slash, for example `POST /customField/Cardholder/MyField/Image/`.
 
-**Examples:**
+#### Examples
 
 ```http
 POST /customField/Cardholder/DepartmentCode/Text/IT
@@ -52,11 +52,11 @@ POST /customField/Cardholder/IsContractor/Boolean/false
 POST /customField/Cardholder/LastTrainingDate/DateTime/DateTime.Now
 ```
 
-**Special default values:**
+#### Special default values
 - `DateTime.Now` - Current local time
 - `DateTime.UtcNow` - Current UTC time
 
-**Response (success):**
+#### Response (success)
 ```json
 {
   "Rsp": {
@@ -65,7 +65,7 @@ POST /customField/Cardholder/LastTrainingDate/DateTime/DateTime.Now
 }
 ```
 
-**Response (error - field already exists):**
+#### Response (error - field already exists)
 ```json
 {
   "Rsp": {
@@ -83,16 +83,18 @@ There are two methods to read custom field values: dedicated endpoints and entit
 
 ### Method 1: Dedicated endpoint (recommended for single field)
 
+Use this method when you want to read a single custom field through a dedicated endpoint.
+
 #### GET /customField/{entityId}/{customFieldName}
 
 Retrieves the value of a specific custom field for an entity.
 
-**Example:**
+##### Example
 ```http
 GET /customField/{entity-guid}/DepartmentCode
 ```
 
-**Response:**
+##### Response
 ```json
 {
   "Rsp": {
@@ -104,7 +106,7 @@ GET /customField/{entity-guid}/DepartmentCode
 }
 ```
 
-**Data type preservation:**
+##### Data type preservation
 - Text fields return strings: `"Value": "Engineering"`
 - Numeric fields return numbers: `"Value": 12345`
 - Boolean fields return booleans: `"Value": true`
@@ -116,7 +118,9 @@ Custom fields can be queried like standard entity properties using the `/entity`
 
 #### GET /entity?q=entity={guid},CustomFieldName
 
-**Examples:**
+Use this query form when you need to read a custom field through the generic entity endpoint.
+
+##### Examples
 
 Read single custom field:
 ```http
@@ -136,7 +140,7 @@ GET /entity?q=entity={entity-guid},Name,FirstName,LastName,DepartmentCode,BadgeN
 > [!IMPORTANT]
 > If a custom field name matches a standard entity property name on the same entity type, the custom field is returned first in `/entity?q=...`. For example, if an entity has a custom field named `Name`, `GET /entity?q=entity={guid},Name` returns the custom field value, not the built-in `Name` property. Use the `/customField/...` endpoint when you need unambiguous custom-field access.
 
-**Response:**
+##### Response
 ```json
 {
   "Rsp": {
@@ -158,11 +162,13 @@ There are two methods to set custom field values: dedicated endpoints and entity
 
 ### Method 1: Dedicated endpoint (recommended for single update)
 
+Use this method when you want to update a single custom field through a dedicated endpoint.
+
 #### PUT /customField/{entityId}/{customFieldName}/{value}
 
 Sets the value of a specific custom field.
 
-**Examples:**
+##### Examples
 
 ```http
 PUT /customField/{entity-guid}/DepartmentCode/Engineering
@@ -171,14 +177,14 @@ PUT /customField/{entity-guid}/IsContractor/true
 PUT /customField/{entity-guid}/LastTrainingDate/2025-01-15T10:30:00
 ```
 
-**Value conversion:**
+##### Value conversion
 - Text: Any string value
 - Numeric: Integer string (e.g., "12345")
 - Boolean: "true" or "false" (case-insensitive)
 - DateTime: ISO 8601 string, or "DateTime.Now", or "DateTime.UtcNow"
 - Decimal: Decimal string (e.g., "99.99")
 
-**Response:**
+##### Response
 ```json
 {
   "Rsp": {
@@ -193,7 +199,9 @@ Custom fields can be updated like standard entity properties using the `/entity`
 
 #### POST /entity?q=entity={guid},CustomFieldName=value
 
-**Examples:**
+Use this query form when you need to update a custom field through the generic entity endpoint.
+
+##### Examples
 
 Update single custom field:
 ```http
@@ -210,7 +218,7 @@ Update custom fields and standard properties:
 POST /entity?q=entity={entity-guid},FirstName=Jane,DepartmentCode=Marketing,BadgeNumber=99999
 ```
 
-**Response:**
+##### Response
 ```json
 {
   "Rsp": {
@@ -227,12 +235,12 @@ Delete the field definition only after confirming it is no longer needed on any 
 
 Deletes a custom field definition. This removes the custom field from all entities of the specified type.
 
-**Example:**
+#### Example
 ```http
 DELETE /customField/Cardholder/OldFieldName
 ```
 
-**Response:**
+#### Response
 ```json
 {
   "Rsp": {
@@ -257,7 +265,7 @@ Custom fields can be used as filters in EntityConfiguration reports.
 GET /report/{EntityType}Configuration?q=CustomFields@CustomField(customFieldGuid,value)
 ```
 
-**Parameters:**
+#### Parameters
 - `customFieldGuid` - GUID of the custom field (not the field name)
 - `value` - Value to filter by
 
@@ -266,24 +274,26 @@ GET /report/{EntityType}Configuration?q=CustomFields@CustomField(customFieldGuid
 
 ### Examples
 
-**Filter cardholders by single custom field:**
+Use these examples to adapt the pattern in this section to your scenario.
+
+#### Filter cardholders by single custom field
 ```http
 GET /report/CardholderConfiguration?q=CustomFields@CustomField({custom-field-guid},IT)
 ```
 
-**Filter by multiple custom fields (logical AND):**
+#### Filter by multiple custom fields (logical AND)
 ```http
 GET /report/CardholderConfiguration?q=CustomFields@CustomField({custom-field-guid},IT)@CustomField({custom-field-guid-2},true)
 ```
 
 Returns only entities where DepartmentCode = "IT" AND IsContractor = true.
 
-**Combine with entity type filter:**
+#### Combine with entity type filter
 ```http
 GET /report/EntityConfiguration?q=EntityTypes@Cardholder,CustomFields@CustomField({custom-field-guid},Sales)
 ```
 
-**Response:**
+#### Response
 ```json
 {
   "Rsp": {
@@ -345,7 +355,7 @@ Use the `Guid` value from the `CustomField` object in report filter queries.
 
 When retrieving entity data, each custom field includes these properties:
 
-**Core properties:**
+### Core properties
 - `Name` (string) - Custom field name
 - `Guid` (GUID) - Unique identifier for the custom field
 - `EntityType` (enum) - Entity type this field applies to
@@ -353,7 +363,7 @@ When retrieving entity data, each custom field includes these properties:
 - `Value` (varies) - Current value for this entity
 - `DefaultValue` (varies) - Default value when not set
 
-**Configuration properties:**
+### Configuration properties
 - `Mandatory` (boolean) - Whether field is required
 - `Unique` (boolean) - Whether values must be unique
 - `IsEncrypted` (boolean) - Whether values are encrypted
@@ -401,5 +411,5 @@ When retrieving entity data, each custom field includes these properties:
 
 ## See also
 
-- [Entity Operations](web-sdk-entity-operations) - General entity CRUD operations
-- [Referencing entities](web-sdk-referencing-entities) - Entity queries and filtering
+- [Entity Operations](web-sdk-entity-operations): General entity CRUD operations
+- [Referencing entities](web-sdk-referencing-entities): Entity queries and filtering

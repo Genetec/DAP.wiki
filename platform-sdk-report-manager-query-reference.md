@@ -141,8 +141,6 @@ Search for custom entities. Inherits from `EntityConfigurationQuery`.
 | `StatusFlagFilters` | `List<int>` | Status flag filters to apply |
 | `LastCustomEntityUpdateTimeRange` | `TimeRange` | Filter by last update time |
 
----
-
 ## Access Control Activity Queries
 
 ### Common Result Schema
@@ -285,8 +283,6 @@ Result Columns:
 Report type: `IntrusionUnitActivity`
 
 Query intrusion unit activity events.
-
----
 
 ## Alarm queries
 

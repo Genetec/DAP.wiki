@@ -11,7 +11,7 @@ flowchart TB
     C --> D[Plugin uses connection string for data access]
 ```
 
-**Database state machine:**
+Database state machine:
 ```mermaid
 stateDiagram-v2
     [*] --> Startup
@@ -42,7 +42,7 @@ stateDiagram-v2
     Error --> Startup: Retry
 ```
 
-**Key concepts:**
+Key concepts:
 - Security Center manages database lifecycle
 - Plugin provides schema and logic via DatabaseManager
 - Each plugin role instance gets its own database
@@ -60,7 +60,7 @@ public class MyPlugin : Plugin, IPluginDatabaseSupport
 }
 ```
 
-**Interface requirements:**
+Interface requirements:
 - Must provide a `DatabaseManager` instance
 - DatabaseManager defines schema, upgrades, and cleanup
 - Security Center calls DatabaseManager methods at appropriate times
@@ -95,15 +95,15 @@ public class MyDatabaseManager : DatabaseManager
 }
 ```
 
-**Default value:** `true`
+Default value: `true`
 
-**When `true` (default):**
+When `true` (default):
 - Database is created in single-user mode
 - Prevents other connections during creation
 - Provides exclusive access for schema setup
 - Recommended for most scenarios
 
-**When `false`:**
+When `false`:
 - Database is created in multi-user mode
 - Other connections may access the database during creation
 - Use when single-user mode causes issues with your database setup
@@ -128,7 +128,7 @@ flowchart TB
     F --> H2[9. OnPluginStart called]
 ```
 
-**Critical timing:**
+Critical timing:
 - In `OnPluginLoaded()`, database may not be ready
 - `OnPluginStart()` does not guarantee `DatabaseState.Connected`
 - Use `OnDatabaseStateChanged()` to wait for `DatabaseState.Connected`
@@ -185,12 +185,12 @@ public override void SetDatabaseInformation(DatabaseConfiguration config)
 }
 ```
 
-**DatabaseConfiguration properties:**
+DatabaseConfiguration properties:
 - `ConnectionString` - SQL Server connection string (does not include credentials if using SqlCredential)
 - `DatabaseCredential` - SqlCredential for authentication (null if using Windows integrated security)
 - `CreateSqlDatabaseConnection()` - Creates a configured SqlConnection ready for use
 
-**When called:**
+When called:
 - Before the database layer starts
 - Before `OnPluginStart()`
 
@@ -232,7 +232,7 @@ public override void OnDatabaseStateChanged(DatabaseNotification notification)
 }
 ```
 
-**DatabaseNotification properties:**
+DatabaseNotification properties:
 - `State` - Current database state
 
 ## Database Cleanup
@@ -260,7 +260,7 @@ public override IEnumerable<DatabaseCleanupThreshold> GetDatabaseCleanupThreshol
 }
 ```
 
-**DatabaseCleanupThreshold constructor:**
+DatabaseCleanupThreshold constructor:
 ```csharp
 DatabaseCleanupThreshold(string name, string title, bool defaultIsEnabled = true, int defaultRetentionPeriod = 90)
 ```
@@ -366,7 +366,7 @@ public override IEnumerable<DatabaseUpgradeItem> GetDatabaseUpgradeItems()
 }
 ```
 
-**DatabaseUpgradeItem constructor:**
+DatabaseUpgradeItem constructor:
 ```csharp
 DatabaseUpgradeItem(int sourceVersion, int targerVersion, string upgradeScript)
 ```
@@ -379,14 +379,14 @@ DatabaseUpgradeItem(int sourceVersion, int targerVersion, string upgradeScript)
 > The parameter name `targerVersion` contains a typo in the SDK API. Use this exact spelling when using named parameters.
 
 
-**How upgrades work:**
+How upgrades work:
 - Security Center tracks current database version
 - Applies upgrades sequentially (1 -> 2 -> 3 -> 4)
 - Each upgrade runs in a transaction
 - If upgrade fails, database stays at previous version
 - Upgrades run during database state transitions and can still be in progress when `OnPluginStart()` runs
 
-**Version numbering rules:**
+Version numbering rules:
 
 - Each upgrade specifies source and target versions
 - Upgrades must be sequential (no gaps)
@@ -480,24 +480,24 @@ private async Task<List<EventRecord>> GetRecentEventsAsync(int count)
 
 Administrators configure database settings in Config Tool:
 
-**Path:** **System** > **Roles** > **PLUGIN-ROLE** > **Resources** > **Database**
+Path: **System** > **Roles** > **PLUGIN-ROLE** > **Resources** > **Database**
 
 Replace PLUGIN-ROLE with your plugin role name.
 
-**Configurable settings:**
+Configurable settings:
 - SQL Server instance
 - Database name (auto-generated, can be changed)
 - Connection encryption
 - Cleanup thresholds and schedules
 
-**Database capabilities:**
+Database capabilities:
 - Database resources are added to the role when `IPluginDatabaseSupport` is implemented
 - Database encryption support is available with `IPluginDatabaseSupport`
 
 ## See also
 
-- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
-- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading for database operations
-- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Database initialization timing
-- **[Plugin SDK State Management](plugin-sdk-state-management)** - Reporting database state
-- **[Logging](platform-sdk-logging)** - Database operation logging
+- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
+- [Plugin SDK Threading](plugin-sdk-threading): Threading for database operations
+- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): Database initialization timing
+- [Plugin SDK State Management](plugin-sdk-state-management): Reporting database state
+- [Logging](platform-sdk-logging): Database operation logging

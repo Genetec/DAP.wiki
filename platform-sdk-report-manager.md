@@ -1226,8 +1226,6 @@ The following query types use `IncludedAreas` and `ExcludedAreas` for similar fu
 - `ActivityTrailsQuery`
 - `AuditTrailQuery`
 
----
-
 ## Query reference
 
 For detailed documentation of all query types, filters, and result schemas, see [ReportManager Query Reference](platform-sdk-report-manager-query-reference).

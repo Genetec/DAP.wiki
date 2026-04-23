@@ -52,8 +52,6 @@ Report Types:
 
 Configuration queries are documented in [Referencing entities](web-sdk-referencing-entities).
 
----
-
 ## Report endpoint structure
 
 Use this syntax when you already know the report type and need to apply filters in the `q=` parameter.
@@ -126,8 +124,6 @@ Response:
 ```
 
 
-
----
 
 ## Time range filtering
 
@@ -207,8 +203,6 @@ TimeRange.SetTimeRange(2025-01-10T09:00:00-05:00,2025-01-10T17:00:00-05:00)
 ```
 
 Best practice: Always use UTC (with `Z` suffix) to avoid time zone ambiguity
-
----
 
 ## Available activity reports
 
@@ -343,8 +337,6 @@ Shared characteristics: Both reports share the same 11-column response format wi
 | `ExecuteSavedTask` | Execute saved task report configurations | Dynamic schema, pre-configured queries, privilege-based execution |
 | `Custom` | Execute custom queries with flexible event filtering | Custom events, entity expansion, extensible properties |
 
----
-
 ## Report-specific filters
 
 This section documents filters and response formats for all report types. Reports are grouped by similarity to avoid repetition.
@@ -364,8 +356,6 @@ To query activity for all entities of a type without enumerating individual GUID
 | `AccessControlUnitActivity` | `Units@00000000-0000-0000-0000-000000000007` |
 
 For `DoorActivity` and `ElevatorActivity`, you can also pass an Area GUID to query all entities attached to that area.
-
----
 
 ## Access control activity reports
 
@@ -489,8 +479,6 @@ GET /report/AccessControlUnitActivity?q=Units@{unit-guid},TimeRange.SetTimeRange
 
 Use `Units@{unit-guid}` to focus the report on one access control unit.
 
----
-
 ## ZoneActivity report
 
 Purpose: Query zone activity events including zone violations, arming/disarming, and zone status changes.
@@ -535,8 +523,6 @@ Special Notes:
 ```http
 GET /report/ZoneActivity?q=Zones@{zone-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
-
----
 
 ### TimeAttendanceActivity
 
@@ -593,8 +579,6 @@ Track cardholder group:
 ```http
 GET /report/TimeAttendanceActivity?q=Areas@{area-guid},Cardholders@{cardholder-group-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-08T00:00:00Z)
 ```
-
----
 
 ## Video management reports
 
@@ -655,8 +639,6 @@ GET /report/VideoSequence?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01
 GET /report/VideoSequence?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),MaximumResultCount=100
 ```
 
----
-
 ### Bookmark
 
 Purpose: Query video bookmark events. Bookmarks are markers placed on video timelines to identify important moments.
@@ -715,8 +697,6 @@ GET /report/Bookmark?q=DescriptionFilter=suspect,TimeRange.SetTimeRange(2025-01-
 GET /report/Bookmark?q=Events@42001,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
----
-
 ### MotionEvent
 
 Purpose: Query video motion detection events. Returns motion events detected on camera video streams.
@@ -774,8 +754,6 @@ GET /report/MotionEvent?q=MotionThreshold=50,TimeRange.SetTimeRange(2025-01-12T0
 ```http
 GET /report/MotionEvent?q=MotionThreshold=75,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),MaximumResultCount=100
 ```
-
----
 
 ### VideoFile
 
@@ -853,8 +831,6 @@ GET /report/VideoFile?q=VideoProtectionStates@Protected,TimeRange.SetTimeRange(2
 GET /report/VideoFile?q=IsInfiniteProtection=true,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
----
-
 ### VideoMotion
 
 Purpose: Query video motion periods. Returns time ranges when motion was detected in camera video, different from MotionEvent which returns individual motion events.
@@ -904,8 +880,6 @@ GET /report/VideoMotion?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-1
 GET /report/VideoMotion?q=MotionThreshold=50,ConsecutivesFrames=3,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
----
-
 ### FileDeletionEvent
 
 Purpose: Query video file deletion events. Returns events when video files were deleted from archive storage.
@@ -951,8 +925,6 @@ GET /report/FileDeletionEvent?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025
 ```http
 GET /report/FileDeletionEvent?q=FileFilter=camera01,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
-
----
 
 ### RecordingEvent
 
@@ -1000,8 +972,6 @@ GET /report/RecordingEvent?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01
 GET /report/RecordingEvent?q=StartRecordingFilter=true,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
----
-
 ### CameraEvent
 
 Purpose: Query camera events. Returns various camera-related events such as state changes, configuration changes, and camera-specific notifications.
@@ -1047,8 +1017,6 @@ GET /report/CameraEvent?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13
 ```http
 GET /report/CameraEvent?q=DescriptionFilter=offline,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
-
----
 
 ### CameraConfiguration
 
@@ -1101,8 +1069,6 @@ GET /report/CameraConfiguration?q=Cameras@{camera-guid-1}@{camera-guid-2},Maximu
 GET /report/CameraConfiguration?q=Cameras@{camera-guid}
 ```
 
----
-
 ### BlockingVideoEvent
 
 Purpose: Query blocking video events. These events occur when a camera is blocked or unblocked due to security level restrictions. The XMLData column contains the security level of the user who blocked the camera (UserLevel) and at which level the camera was blocked (BlockLevel).
@@ -1145,8 +1111,6 @@ GET /report/BlockingVideoEvent?q=Cameras@{camera-guid},TimeRange.SetTimeRange(20
 ```http
 GET /report/BlockingVideoEvent?q=Cameras@{camera-guid-1}@{camera-guid-2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
-
----
 
 ### Thumbnail
 
@@ -1192,8 +1156,6 @@ GET /report/Thumbnail?q=Cameras@{camera-guid}
 ```http
 GET /report/Thumbnail?q=Cameras@{camera-guid},MaximumResultCount=50
 ```
-
----
 
 ### ArchiverStatisticsReport
 
@@ -1245,8 +1207,6 @@ GET /report/ArchiverStatisticsReport?q=Archivers@{archiver-role-guid},MaximumRes
 GET /report/ArchiverStatisticsReport?q=Archivers@{archiver-role-guid-1}@{archiver-role-guid-2}
 ```
 
----
-
 ### ArchiverEvent
 
 Purpose: Query archiver events such as archiver state changes, disk space warnings, and other archiver-related events.
@@ -1282,8 +1242,6 @@ GET /report/ArchiverEvent?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-
 ```http
 GET /report/ArchiverEvent?q=Archivers@{archiver-role-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
-
----
 
 ### CameraIntegrity
 
@@ -1324,8 +1282,6 @@ GET /report/CameraIntegrity?q=Cameras@{camera-guid},MaximumResultCount=100
 ```http
 GET /report/CameraIntegrity?q=Cameras@{camera-guid}
 ```
-
----
 
 ### ArchiveTransferReport
 
@@ -1370,8 +1326,6 @@ GET /report/ArchiveTransferReport?q=MaximumResultCount=100
 ```http
 GET /report/ArchiveTransferReport?q=OnlyActiveTransfers=true
 ```
-
----
 
 ### TransferHistoryReport
 
@@ -1419,8 +1373,6 @@ GET /report/TransferHistoryReport?q=ResultsTimeRange=DateTimeRange(2025-01-12T00
 GET /report/TransferHistoryReport?q=TransferGroupsToQuery@{guid},ResultsCount=10
 ```
 
----
-
 ### TransferHistoryDetailsReport
 
 Purpose: Query detailed information about specific archive transfer attempts. Returns collection-level details for transfer attempts including transfer results, error codes, and data transferred.
@@ -1458,8 +1410,6 @@ GET /report/TransferHistoryDetailsReport?q=TransferGroupId={transfer-group-guid}
 ```http
 GET /report/TransferHistoryDetailsReport?q=TransferAttemptIds@{row-id1}@{row-id2}
 ```
-
----
 
 ### AuditTrailsReport
 
@@ -1521,8 +1471,6 @@ GET /report/AuditTrailsReport?q=QueryEntities@{entity-guid},TimeRange.SetTimeRan
 ```http
 GET /report/AuditTrailsReport?q=EntityTypes@{type1}@{type2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
-
----
 
 ### ActivityTrailsReport
 
@@ -1587,8 +1535,6 @@ GET /report/ActivityTrailsReport?q=ImpactedEntities@{entity-guid},TimeRange.SetT
 ```http
 GET /report/ActivityTrailsReport?q=InitiatorEntities@{user-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
-
----
 
 ## License plate recognition (LPR) reports
 
@@ -1655,8 +1601,6 @@ Purpose: Query license plate reads captured by LPR units or patrollers.
 ```http
 GET /report/LprRead?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),SourceIds@{lpr-unit-guid},MaximumResultCount=100
 ```
-
----
 
 ### LprHit
 
@@ -1766,8 +1710,6 @@ Purpose: Query license plate hits (reads that matched hotlist rules). Returns co
 GET /report/LprHit?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),HitTypes@Hotlist,MaximumResultCount=100
 ```
 
----
-
 ### PatrollerPositions
 
 Purpose: Query GPS position history for patrollers. Tracks patroller movements over time.
@@ -1800,8 +1742,6 @@ Purpose: Query GPS position history for patrollers. Tracks patroller movements o
 ```http
 GET /report/PatrollerPositions?q=TimeRange.SetTimeRange(2025-01-15T12:00:00Z,2025-01-15T13:00:00Z),Patrollers@{patroller-guid},MaximumResultCount=1000
 ```
-
----
 
 ### LpmDailyUsage
 
@@ -1836,8 +1776,6 @@ Purpose: Query daily usage statistics for patrollers. Provides operational metri
 ```http
 GET /report/LpmDailyUsage?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),PatrollerId={patroller-guid},MaximumResultCount=31
 ```
-
----
 
 ### LprReadById
 
@@ -1901,8 +1839,6 @@ Purpose: Query a specific license plate read by its unique identifier.
 ```http
 GET /report/LprReadById?q=ReadId={read-guid},UnitSource={lpr-unit-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)
 ```
-
----
 
 ### LprHitById
 
@@ -2013,8 +1949,6 @@ Purpose: Query a specific license plate hit by its unique identifier.
 GET /report/LprHitById?q=HitId={hit-guid},UnitSource={lpr-unit-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)
 ```
 
----
-
 ### ParkingSession
 
 Purpose: Query parking session information including entry/exit times, durations, violations, and payment status.
@@ -2068,8 +2002,6 @@ Purpose: Query parking session information including entry/exit times, durations
 GET /report/ParkingSession?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ParkingZones@{zone-guid},MaximumResultCount=100
 ```
 
----
-
 ### ParkingSessionById
 
 Purpose: Query a specific parking session by its unique identifier.
@@ -2118,8 +2050,6 @@ Purpose: Query a specific parking session by its unique identifier.
 GET /report/ParkingSessionById?q=ParkingSession={session-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)
 ```
 
----
-
 ### ParkingZoneOccupancy
 
 Purpose: Query real-time and historical occupancy information for parking zones.
@@ -2141,8 +2071,6 @@ Returns occupancy data including zone capacity, current occupancy, timestamps, a
 ```http
 GET /report/ParkingZoneOccupancy?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ParkingZones@{zone-guid}
 ```
-
----
 
 ### ParkingZoneActivity
 
@@ -2167,8 +2095,6 @@ Returns activity records including timestamps, plate numbers, activity types, an
 GET /report/ParkingZoneActivity?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ParkingZones@{zone-guid},MaximumResultCount=200
 ```
 
----
-
 ### Inventory
 
 Purpose: Query LPR inventory records for permit management and vehicle tracking.
@@ -2191,8 +2117,6 @@ Returns inventory records including plate information, permit status, and associ
 ```http
 GET /report/Inventory?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),MaximumResultCount=100
 ```
-
----
 
 ### LpmLoginRecorderPerPatroller
 
@@ -2221,8 +2145,6 @@ Purpose: Query patroller login/logout history. Tracks when patrollers log in and
 ```http
 GET /report/LpmLoginRecorderPerPatroller?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),PatrollerId={patroller-guid},MaximumResultCount=100
 ```
-
----
 
 ### LpmReadsHitsStatsPerDay
 
@@ -2254,8 +2176,6 @@ Purpose: Query daily statistics for LPR reads and hits. Provides aggregated coun
 ```http
 GET /report/LpmReadsHitsStatsPerDay?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),MaximumResultCount=365
 ```
-
----
 
 ### LpmImage
 
@@ -2290,13 +2210,9 @@ Purpose: Query full-size images associated with LPR reads or hits. Retrieves all
 GET /report/LpmImage?q=Add({event-guid},{entity-guid},Camera,2025-01-01T00:00:00Z,true,false,{role-guid}),MaximumResultCount=100
 ```
 
----
 
 
 
-
-
----
 
 ## Health monitoring and system reports
 
@@ -2365,8 +2281,6 @@ GET /report/HealthEvents?q=OnlyCurrentlyActiveEvents=true,MaximumResultCount=100
 GET /report/HealthEvents?q=Sources@{entity-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)
 ```
 
----
-
 ### HealthStatistics
 
 Purpose: Query health statistics and availability metrics for system entities. Returns uptime, downtime, MTTR, MTBF, and availability percentages.
@@ -2414,8 +2328,6 @@ GET /report/HealthStatistics?q=Sources@{role-guid1}@{role-guid2},TimeRange.SetTi
 ```http
 GET /report/HealthStatistics?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),MaximumResultCount=50
 ```
-
----
 
 ### HardwareInventoryReport
 
@@ -2490,8 +2402,6 @@ GET /report/HardwareInventoryReport?q=Entities@{unit-guid}
 GET /report/HardwareInventoryReport?q=SourceTypes@Video,MaximumResultCount=50
 ```
 
----
-
 ## Compliance reports
 
 These reports help you identify inactive credentials and inactive cardholders over a time range.
@@ -2515,8 +2425,6 @@ Purpose: Find credentials that have not been used during a specified time period
 GET /report/UnusedCredentials?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-02-01T00:00:00Z),MaximumResultCount=500
 ```
 
----
-
 ### UnusedCardholders
 
 Purpose: Find cardholders that have had no activity during a specified time period. Useful for compliance auditing and identifying inactive accounts.
@@ -2535,8 +2443,6 @@ Purpose: Find cardholders that have had no activity during a specified time peri
 ```http
 GET /report/UnusedCardholders?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-02-01T00:00:00Z),MaximumResultCount=500
 ```
-
----
 
 ## Alarm management reports
 
@@ -2639,8 +2545,6 @@ Query without time range (queries all alarms):
 GET /report/AlarmActivity?q=MaximumResultCount=10
 ```
 
----
-
 ## Incident management reports
 
 Use this report to search incident history instead of reading incidents one by one through `/incident`.
@@ -2708,8 +2612,6 @@ GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23
 ```http
 GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),Guids@{incident-guid}
 ```
-
----
 
 ## Visitor management reports
 
@@ -2832,8 +2734,6 @@ Query all visitors:
 GET /report/VisitorActivity?q=TimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z)
 ```
 
----
-
 ## Intrusion management reports
 
 Intrusion Management reports track intrusion detection events from intrusion areas and intrusion units. Both reports share the same 11-column response structure.
@@ -2877,8 +2777,6 @@ IMPORTANT REQUIREMENTS:
 | `CardholderId` | Guid | The GUID for the cardholder involved in the event |
 | `InitiatorId` | Guid | The GUID for the entity that caused the event |
 
----
-
 ### IntrusionAreaActivity
 
 Purpose: Query intrusion detection area activity events including area armed/disarmed, zone violations, and intrusion alarms.
@@ -2912,8 +2810,6 @@ Query areas within a logical area:
 GET /report/IntrusionAreaActivity?q=IntrusionAreas@{logical-area-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),SortOrder=Descending
 ```
 
----
-
 ### IntrusionUnitActivity
 
 Purpose: Query intrusion unit activity events including unit status changes such as AC fail, battery fail, unit lost, communication errors, and tamper events.
@@ -2942,8 +2838,6 @@ Monitor unit health events:
 ```http
 GET /report/IntrusionUnitActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),Events*@AcFail@BatteryFail@CommunicationError,SortOrder=Descending
 ```
-
----
 
 ## Advanced reports
 
@@ -2993,8 +2887,6 @@ GET /report/ExecuteSavedTask?q=TaskGuid={saved-task-guid},UserGuid={user-guid},M
 ```
 
 Example: If the saved task is configured to run a CardholderActivity report, the response will contain the same columns as CardholderActivity (Timestamp, EventType, CardholderGuid, etc.). If it's an LPR report, you'll get LPR-specific columns.
-
----
 
 ### Custom
 
@@ -3053,16 +2945,12 @@ Query excluding specific entities:
 GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excluded-guid-1}@{excluded-guid-2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
----
-
 ## See also
 
-- [Getting started with Security Center Web SDK](web-sdk-getting-started) - Authentication and setup
-- [Understanding Web SDK internals](web-sdk-under-the-hood) - Advanced query behavior and route limitations
-- [Optimizing Web SDK performance](web-sdk-performance-guide) - Optimization strategies
-- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN) - Ready-to-use example requests for report types
-
----
+- [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication and setup
+- [Understanding Web SDK internals](web-sdk-under-the-hood): Advanced query behavior and route limitations
+- [Optimizing Web SDK performance](web-sdk-performance-guide): Optimization strategies
+- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Ready-to-use example requests for report types
 
 
 

@@ -16,7 +16,7 @@ Stored in Security Center database
 Plugin reads on startup and monitors for changes
 ```
 
-**Key points:**
+Key points:
 - Configuration is stored per-role instance
 - Multiple instances of same plugin have separate configurations
 - Changes persist across plugin restarts
@@ -47,12 +47,12 @@ public class MyPluginDescriptor : PluginDescriptor
 }
 ```
 
-**When applied:**
+When applied:
 - Applied when plugin role is first created in Config Tool
 - Not applied to existing roles (preserves customization)
 - If `SpecificDefaultConfig` returns empty string, no default applied
 
-**Serialization format:**
+Serialization format:
 - JSON is recommended (human-readable, well-supported)
 - XML is also supported
 - Binary formats work but harder to troubleshoot
@@ -110,7 +110,7 @@ private void ApplyConfiguration(PluginConfig config)
 }
 ```
 
-**Best practices:**
+Best practices:
 - Always handle missing/invalid configuration gracefully
 - Log configuration values (except secrets)
 - Validate configuration values
@@ -133,13 +133,13 @@ private void UpdateConfiguration(PluginConfig config)
 }
 ```
 
-**When to update:**
+When to update:
 - In response to request from config page
 - After auto-discovery of settings
 - To persist runtime state changes
 - When defaults need adjustment
 
-**Considerations:**
+Considerations:
 - Updates trigger `EntitiesInvalidated` event
 - Other plugin instances will see the change
 - Changes are immediately visible in Config Tool
@@ -183,7 +183,7 @@ protected override void Dispose(bool disposing)
 }
 ```
 
-**When fired:**
+When fired:
 - Configuration changed in Config Tool
 - Configuration updated programmatically by SDK client
 - Any other role property changed
@@ -240,7 +240,7 @@ private bool ValidateConfiguration(PluginConfig config, out string error)
 }
 ```
 
-**Validation strategies:**
+Validation strategies:
 - Validate on load and on change
 - Report errors via `ModifyPluginState()`
 - Fall back to safe defaults on validation failure
@@ -254,14 +254,14 @@ private bool ValidateConfiguration(PluginConfig config, out string error)
 For sensitive data, use **`RestrictedConfiguration`** instead:
 
 ```csharp
-// ❌ WRONG - Plaintext password in SpecificConfiguration
+// WRONG - Plaintext password in SpecificConfiguration
 public class PluginConfig
 {
     public string ServerUrl { get; set; }
     public string Password { get; set; }  // DON'T DO THIS!
 }
 
-// ✅ CORRECT - Use RestrictedConfiguration for credentials
+// CORRECT - Use RestrictedConfiguration for credentials
 protected override void OnPluginLoaded()
 {
     // Load non-sensitive config from SpecificConfiguration
@@ -288,7 +288,7 @@ protected override void OnPluginLoaded()
 | `RestrictedConfiguration.AdminConfigXml` | Admin config | XML | Plaintext | Plugin or administrators |
 | `RestrictedConfiguration` (methods) | Credentials | SecureString | Secure | Plugin only (read), admin (write) |
 
-**Best practice:** Store non-sensitive configuration in `SpecificConfiguration`, sensitive credentials in `RestrictedConfiguration` using `GetPrivateValue()`/`SetPrivateValue()` methods.
+Best practice: Store non-sensitive configuration in `SpecificConfiguration`, sensitive credentials in `RestrictedConfiguration` using `GetPrivateValue()`/`SetPrivateValue()` methods.
 
 ## Configuration Migration
 
@@ -350,7 +350,7 @@ private PluginConfig MigrateConfiguration(PluginConfig config)
 }
 ```
 
-**Migration best practices:**
+Migration best practices:
 - Include schema version in configuration
 - Support migrating from any previous version
 - Log migrations
@@ -359,7 +359,7 @@ private PluginConfig MigrateConfiguration(PluginConfig config)
 
 Custom config pages can read/write configuration via RequestManager:
 
-**Plugin side:**
+Plugin side:
 ```csharp
 protected override void OnPluginLoaded()
 {
@@ -403,7 +403,7 @@ See [Plugin SDK Request Manager](plugin-sdk-request-manager) for request/respons
 
 ## See also
 
-- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
-- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - When to load configuration
-- **[Plugin SDK Request Manager](plugin-sdk-request-manager)** - Config page communication
-- **[SDK Transactions](platform-sdk-transactions)** - Updating configuration
+- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
+- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): When to load configuration
+- [Plugin SDK Request Manager](plugin-sdk-request-manager): Config page communication
+- [SDK Transactions](platform-sdk-transactions): Updating configuration

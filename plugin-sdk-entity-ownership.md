@@ -16,7 +16,7 @@ This ownership model allows Security Center to track which plugin is responsible
 
 When you create an entity from within a plugin using `engine.CreateEntity()`, the SDK **automatically** applies ownership:
 
-**What happens automatically:**
+What happens automatically:
 - The entity is assigned to your plugin's role as the owner
 - The entity is marked as `Synchronised = true`
 - Hierarchical entities (areas, doors, access points, elevators, zones) are automatically added to the plugin's root area
@@ -64,7 +64,7 @@ else if (ownerType == RoleType.Archiver)
 // ... other role types
 ```
 
-**Common RoleType values:**
+Common RoleType values:
 - `RoleType.Plugin` - Plugin role
 - `RoleType.SecurityCenter` - Federation (from another Security Center system)
 - `RoleType.Archiver` - Archiver role
@@ -108,10 +108,10 @@ if (entity.Synchronised)
 
 Plugin-owned entities do **not** automatically have their running state managed. The plugin must explicitly set and maintain the `RunningState` property.
 
-**Why entities appear "red" in Config Tool:**
+Why entities appear "red" in Config Tool:
 When a plugin creates an entity but doesn't set its running state, the entity appears offline (red) in Config Tool because its running state defaults to `State.NotRunning`.
 
-**Solution - Set Running State:**
+Solution - Set Running State:
 ```csharp
 engine.TransactionManager.ExecuteTransaction(() =>
 {
@@ -123,7 +123,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 });
 ```
 
-**Alternative - Use ModifyEntityState:**
+Alternative - Use ModifyEntityState:
 
 For entities that need to display diagnostic information in Config Tool, use `ModifyEntityState()` instead of setting `RunningState` directly. This method updates both the running state and displays diagnostic messages. See [About plugin state management](plugin-sdk-state-management) for details.
 
@@ -135,7 +135,7 @@ ModifyEntityState(deviceEntityId, new PluginStateEntry("Status", "Online"));
 > [!NOTE]
 > `ModifyEntityState()` only works for entities owned by your plugin or the plugin role itself.
 
-**Updating Running State:**
+Updating Running State:
 ```csharp
 // The plugin should update running state based on its operational status
 if (pluginIsOperational)
@@ -163,14 +163,14 @@ Plugin-owned entities follow the plugin's lifecycle:
 
 Hierarchical entity types (areas, doors, access points, elevators, zones) created by plugins are automatically added to a **plugin root area**.
 
-**Purpose of Plugin Root Area:**
+Purpose of Plugin Root Area:
 - Organizes all hierarchical entities owned by the plugin
 - Automatically created when the first hierarchical entity is created
 - Named after the plugin role
 - Hidden from UI when empty
 - Managed automatically by the SDK
 
-**Hierarchical Entity Types:**
+Hierarchical Entity Types:
 - Area
 - Door
 - Access Point
@@ -191,12 +191,12 @@ Hierarchical entity types (areas, doors, access points, elevators, zones) create
 
 Plugin-owned entities **cannot be deleted from Config Tool** by administrators. Only the owning plugin can delete them using `engine.DeleteEntity()`.
 
-**Why this restriction exists:**
+Why this restriction exists:
 - Prevents data inconsistency when external deletions occur without the plugin's knowledge
 - Ensures the plugin maintains control over its managed entities
 - Allows the plugin to perform cleanup operations before deletion
 
-**Deleting Plugin-Owned Entities:**
+Deleting Plugin-Owned Entities:
 ```csharp
 // Only the owning plugin can delete its entities
 engine.TransactionManager.ExecuteTransaction(() =>
@@ -205,7 +205,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 });
 ```
 
-**Attempting Deletion from Another Context:**
+Attempting Deletion from Another Context:
 If a different plugin or external application tries to delete a plugin-owned synchronized entity, the operation will fail with a `SdkException(SdkError.ReadonlyField)`.
 
 ## Releasing Entity Ownership
@@ -230,7 +230,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 });
 ```
 
-**What Happens When You Call ReleaseOwnership():**
+What Happens When You Call ReleaseOwnership():
 1. `Synchronised` is set to `false`
 2. The plugin's ownership information is removed
 3. The entity is removed from the plugin's root area (if applicable)
@@ -240,13 +240,13 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 Areas have special behavior when releasing ownership because they may contain child entities. When you call `ReleaseOwnership()` on an area:
 
-**Area Release Behavior:**
+Area Release Behavior:
 - The area itself releases ownership
 - **All child entities** also release ownership recursively
 - This ensures consistent ownership state for the entire hierarchy
 - Access points, doors, elevators, and zones under the area are all released
 
-**Example:**
+Example:
 ```csharp
 engine.TransactionManager.ExecuteTransaction(() =>
 {
@@ -261,13 +261,13 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 ### Scenario 1: Entity Appears Red in Config Tool
 
-**Problem:**
+Problem:
 ```csharp
 var userGroup = (UserGroup)engine.CreateEntity("My Group", EntityType.UserGroup);
 // Entity appears red/offline in Config Tool
 ```
 
-**Solution:**
+Solution:
 ```csharp
 engine.TransactionManager.ExecuteTransaction(() =>
 {
@@ -276,12 +276,12 @@ engine.TransactionManager.ExecuteTransaction(() =>
 });
 ```
 
-**Explanation:** Plugin-owned entities default to `State.NotRunning` which appears red/offline in Config Tool. Always set `RunningState = State.Running` when creating entities.
+Explanation: Plugin-owned entities default to `State.NotRunning` which appears red/offline in Config Tool. Always set `RunningState = State.Running` when creating entities.
 
 ## See also
 
-- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
-- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Entity creation during lifecycle events
-- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading for entity operations
-- **[Plugin SDK State Management](plugin-sdk-state-management)** - Reporting plugin and entity health
-- **[SDK Transactions](platform-sdk-transactions)** - Transaction requirements for entity operations
+- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
+- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): Entity creation during lifecycle events
+- [Plugin SDK Threading](plugin-sdk-threading): Threading for entity operations
+- [Plugin SDK State Management](plugin-sdk-state-management): Reporting plugin and entity health
+- [SDK Transactions](platform-sdk-transactions): Transaction requirements for entity operations

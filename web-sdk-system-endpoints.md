@@ -12,7 +12,7 @@ Retrieve the current and maximum allowed counts for licensed items in the system
 GET /licenseItemUsage
 ```
 
-**Response:**
+#### Response
 
 ```json
 {
@@ -49,7 +49,7 @@ GET /licenseItemUsage/{item-name}
 
 Replace `{item-name}` with the name of the license item (e.g., `Camera`, `Door`, `Cardholder`). The name is case-sensitive and must match exactly.
 
-**Response:**
+#### Response
 
 ```json
 {
@@ -65,8 +65,6 @@ Replace `{item-name}` with the name of the license item (e.g., `Camera`, `Door`,
 
 An invalid or wrongly-cased item name returns HTTP 400 with an HTML error body rather than a JSON `Rsp` envelope.
 
----
-
 ## Web tokens
 
 Generate signed JWT tokens for the authenticated session. The tokens contain Genetec-specific claims that identify the user, their administrator status, and the issuing Security Center system.
@@ -77,7 +75,7 @@ Generate signed JWT tokens for the authenticated session. The tokens contain Gen
 GET /GetWebTokenEncoded
 ```
 
-**Response:**
+#### Response
 
 ```json
 {
@@ -92,7 +90,7 @@ GET /GetWebTokenEncoded
 }
 ```
 
-**Response fields:**
+#### Response fields
 
 - **Success**: `true` if the token was generated successfully
 - **Token**: The JWT token string in compact serialized form
@@ -106,7 +104,7 @@ GET /GetWebTokenDecoded
 
 Returns the JWT payload as a JSON object instead of the encoded token string.
 
-**Response:**
+#### Response
 
 ```json
 {
@@ -126,7 +124,7 @@ Returns the JWT payload as a JSON object instead of the encoded token string.
 }
 ```
 
-**Token claims:**
+#### Token claims
 
 - `http://genetec.com/Claims/Name`: The display name of the authenticated user
 - `http://genetec.com/Claims/UserId`: The GUID of the authenticated user (without hyphens)
@@ -136,8 +134,6 @@ Returns the JWT payload as a JSON object instead of the encoded token string.
 - **iat**: The "issued at" timestamp (Unix epoch seconds)
 - **iss**: The token issuer identifier
 - **aud**: The intended audience for the token
-
----
 
 ## Exception handling
 
@@ -158,7 +154,7 @@ Replace `{state}` with `true` or `false`.
 > [!WARNING]
 > This flag is process-wide on the Web SDK instance. Setting it from one session affects every other caller on that instance until it is changed again. Set it back to `false` when you are done.
 
-**Successful response:**
+### Successful response
 
 ```json
 {
@@ -168,7 +164,7 @@ Replace `{state}` with `true` or `false`.
 }
 ```
 
-**Error response for invalid state value:**
+### Error response for invalid state value
 
 ```json
 {

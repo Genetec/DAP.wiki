@@ -26,6 +26,8 @@ This sample demonstrates how to display multiple cameras simultaneously over a s
 
 ## Key Implementation
 
+Use this section to build the shared service and wire the sample together.
+
 ### 1. Create Shared Service
 
 Create one Media Gateway service that all players will share:
@@ -77,14 +79,16 @@ player3.seek(timestamp);
 
 ## When to Use Multiplexing
 
-**Use multiplexing when:**
+Use these guidelines to decide whether multiplexing fits your deployment.
+
+### Use multiplexing when
 - Displaying 4+ cameras simultaneously
 - Building video walls or dashboards
 - Connection count is limited
 - Network efficiency is important
 - All cameras connect to the same Media Gateway
 
-**Use individual connections when:**
+### Use individual connections when
 - Displaying 1-3 cameras
 - Cameras connect to different Media Gateways
 - Isolation is critical (one failure shouldn't affect others)
@@ -99,6 +103,6 @@ player3.seek(timestamp);
 
 ## See also
 
-- [Genetec Web Player Developer Guide](gwp-developer-guide) - Complete GWP documentation
-- [Web Player Sample Application](gwp-sample-application) - Comprehensive single-player demo
-- [GWP API Reference](gwp-api-reference) - Full API documentation
+- [Genetec Web Player Developer Guide](gwp-developer-guide): Complete GWP documentation
+- [Web Player Sample Application](gwp-sample-application): Comprehensive single-player demo
+- [GWP API Reference](gwp-api-reference): Full API documentation

@@ -494,8 +494,8 @@ private void MonitorPerformance()
 
 ## See also
 
-- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
-- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - When to report states
-- **[About plugin entity ownership](plugin-sdk-entity-ownership)** - Understanding which entities support ModifyEntityState
-- **[Plugin SDK Database](plugin-sdk-database)** - Database state reporting
-- **[Logging](platform-sdk-logging)** - Complementary logging
+- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
+- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): When to report states
+- [About plugin entity ownership](plugin-sdk-entity-ownership): Understanding which entities support ModifyEntityState
+- [Plugin SDK Database](plugin-sdk-database): Database state reporting
+- [Logging](platform-sdk-logging): Complementary logging

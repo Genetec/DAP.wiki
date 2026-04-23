@@ -63,8 +63,6 @@ These GUIDs identify the standard card formats built into Security Center. Use t
 | **FASC-N 75-bit** | `00000000-0000-0000-0000-000000000900` | Federal Agency Smart Credential Number 75-bit format |
 | **FASC-N 200-bit** | `00000000-0000-0000-0000-000000000A00` | Federal Agency Smart Credential Number 200-bit format |
 
----
-
 ## Privilege GUIDs
 
 Privilege GUIDs are stable system-wide identifiers. Use these values with `SetPrivilegeState` and `HasPrivilege` on user and user group entities. For usage examples, see [Users and user groups](web-sdk-users).
@@ -157,8 +155,6 @@ Privilege GUIDs are stable system-wide identifiers. Use these values with `SetPr
 |-----------|------|
 | View maps | `f645d890-21a4-4bb8-82ff-1c58e2cd4a94` |
 
----
-
 ## Enumerations
 
 > [!NOTE]
@@ -233,8 +229,6 @@ Complete list of all entity types available in Security Center. Use these values
 | InterfaceModule | 62 | No | Yes | Access control interface module entity |
 | TransferGroup | 63 | Yes | Yes | Transfer group entity |
 | EventFilterConfiguration | 64 | No | No | Event filter configuration entity |
-
----
 
 ### EventType Enumeration
 
@@ -881,8 +875,6 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | RequestFileTransferConnection | 12372 | No | Request for the federating system to create a file transfer connection |
 
 
----
-
 ### RoleType Enumeration
 
 Values for the `Type` property when creating a Role entity. Set `Type` in the same request as `NewEntity(Role)`: a role cannot be created without a type, and the type cannot be changed after the role is created.
@@ -925,16 +917,12 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | ReverseTunnelServer | 35 | Reverse Tunnel Server |
 | AutomationManager | 36 | Automation Manager |
 
----
-
 ### AccessRuleType Enumeration
 
 | Value | Description |
 |-------|-------------|
 | Permanent | Permanent access rule (default) |
 | Temporary | Temporary access rule |
-
----
 
 ### AlarmState Enumeration
 
@@ -946,8 +934,6 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | SourceConditionInvestigating | Alarm with source condition is being investigated |
 | AknowledgeRequired | Alarm is waiting to be acknowledged after source condition cleared |
 
----
-
 ### CardholderState Enumeration
 
 | Value | Description |
@@ -957,8 +943,6 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | Expired | Cardholder is expired |
 | Lost | Cardholder is lost (obsolete) |
 | Stolen | Cardholder is stolen (obsolete) |
-
----
 
 ### CredentialState Enumeration
 
@@ -971,8 +955,6 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | Stolen | Credential has been stolen |
 | Requested | Credential has been requested |
 
----
-
 ### CredentialType Enumeration
 
 | Value | Description |
@@ -982,8 +964,6 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | UndecodedWiegand | Undecoded Wiegand card |
 | LicensePlate | License plate recognition |
 | CardRequest | Card request |
-
----
 
 ### DeviceType Enumeration
 
@@ -1004,8 +984,6 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | VideoUnitOutput | Video unit output |
 | AnalogMonitor | Analog monitor |
 
----
-
 ### DoorType Enumeration
 
 | Value | Description |
@@ -1013,8 +991,6 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | None | Standard door |
 | Mobile | Mobile door |
 | Offline | Offline door |
-
----
 
 ### InputState Enumeration
 
@@ -1028,8 +1004,6 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | Unavailable | Input unavailable |
 | TroubleOff | Trouble off |
 
----
-
 ### OutputState Enumeration
 
 | Value | Description |
@@ -1037,8 +1011,6 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | Unknown | State not known |
 | Normal | Normal state |
 | Active | Active state |
-
----
 
 ### RecordingMode Enumeration
 
@@ -1048,8 +1020,6 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | Continuous | Continuous archiving |
 | OnMotionOrManual | Archiving on motion detection or manual trigger |
 | Manual | Manual archiving only |
-
----
 
 ### RecordingState Enumeration
 
@@ -1062,8 +1032,6 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | OnAboutToStop | About to stop recording |
 | Problem | Not archiving due to archiver problem |
 
----
-
 ### State Enumeration
 
 Entity running state. Returned by the `RunningState` property on all entities.
@@ -1074,16 +1042,12 @@ Entity running state. Returned by the `RunningState` property on all entities.
 | NotRunning | Entity is not running |
 | Warning | Entity is in warning state |
 
----
-
 ### UserStatus Enumeration
 
 | Value | Description |
 |-------|-------------|
 | Activated | User is activated |
 | Deactivated | User is deactivated |
-
----
 
 ### ZoneState Enumeration
 
@@ -1094,12 +1058,10 @@ Entity running state. Returned by the `RunningState` property on all entities.
 | Trouble | Zone is troubled |
 | Unknown | Zone state is unknown |
 
----
-
 ## See also
 
-- [Entity Operations](web-sdk-entity-operations) - Working with entities using EntityType filters
-- [Partitions](web-sdk-partitions) - Understanding partition GUIDs and entity membership
-- [Getting Started](web-sdk-getting-started) - Basic Web SDK setup and configuration
+- [Entity Operations](web-sdk-entity-operations): Working with entities using EntityType filters
+- [Partitions](web-sdk-partitions): Understanding partition GUIDs and entity membership
+- [Getting Started](web-sdk-getting-started): Basic Web SDK setup and configuration
 
 

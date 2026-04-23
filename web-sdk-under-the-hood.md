@@ -15,7 +15,7 @@ flowchart TB
     C --> D[Security Center Directory]
 ```
 
-**Key point:** `/entity?q=...` is the broadest `q=` route, but it does not expose every SDK member automatically. A request succeeds only when the target member is available through the route, the supplied values can be converted to the expected types, and the caller has the required permissions.
+Key point: `/entity?q=...` is the broadest `q=` route, but it does not expose every SDK member automatically. A request succeeds only when the target member is available through the route, the supplied values can be converted to the expected types, and the caller has the required permissions.
 
 ### What this means for you
 
@@ -31,8 +31,6 @@ The main limits are:
 - Each `q=` route targets a specific object type or workflow.
 - Not every parameter type can be created from a query string.
 - Permissions and SDK validation still apply after the query is parsed.
-
----
 
 ## How `q=` endpoints map to SDK objects
 
@@ -134,8 +132,6 @@ To discover what a `q=` route can access:
 2. Look up the corresponding public SDK type.
 3. Use the member names and signatures from that type when building the query.
 
----
-
 ## Understanding the SDK entity model
 
 Security Center entities such as cardholders, doors, cameras, alarms, schedules, and maps are represented as SDK classes.
@@ -173,8 +169,6 @@ To discover the members available for a specific entity:
 1. Call `GET /entity/{guid}` to confirm the entity type.
 2. Look up the matching SDK class in the SDK reference.
 3. Use those property and method names in `/entity?q=...`.
-
----
 
 ## Dynamic property and method access
 
@@ -355,8 +349,6 @@ To determine whether a method is callable:
 3. Treat interface, abstract, or unsupported parameter types as not callable through `q=`
 4. Test the request against a live system, because permissions and SDK business rules are enforced after binding
 
----
-
 ## Working with collections
 
 Collection updates are driven by the first control character that follows the collection name.
@@ -461,8 +453,6 @@ Some entities expose a read-only collection property and separate methods for mo
 
 When a collection property is read-only, always check whether the entity exposes dedicated methods for the same concept.
 
----
-
 ## Advanced query features
 
 Beyond basic property access, the Web SDK can also construct SDK objects inline.
@@ -517,8 +507,6 @@ Genetec.Sdk.Queries.Video.MotionQuery+MotionMask(2,2,true)
 Fully qualified nested types work the same way. The Web SDK resolves the outer type first, then the nested type.
 
 When constructing raw URLs manually, encode `+` as `%2B`. In query strings, an unencoded `+` is commonly interpreted as a space before the Web SDK parses the request.
-
----
 
 ## Type system and conversions
 
@@ -580,7 +568,7 @@ The important distinction is position: `@` is structural immediately after a col
 
 Use URL encoding for transport-level characters such as spaces, braces, `+`, or non-ASCII characters. Use Base64 for image and byte-array values.
 
-**See also:** [Character escaping](web-sdk-entity-operations#character-escaping) in [The /entity endpoint](web-sdk-entity-operations) for complete escaping rules and examples.
+See also: [Character escaping](web-sdk-entity-operations#character-escaping) in [The /entity endpoint](web-sdk-entity-operations) for complete escaping rules and examples.
 
 ### GUID resolution
 
@@ -634,8 +622,6 @@ Content-Type: text/plain
 ```
 
 The multipart part name must match the token from the query string, including the leading `$`.
-
----
 
 ## Response serialization formats
 

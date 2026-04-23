@@ -25,7 +25,7 @@ The `UserMacro` class is the C# code you write that inherits from `Genetec.Sdk.S
 - Parameter properties (input values)
 - SDK access for interacting with Security Center
 
-**Key characteristics:**
+Key characteristics:
 - Written in C#
 - **Run server-side** on the Security Center server (not on client machines)
 - Have full access to the Platform SDK
@@ -70,7 +70,7 @@ flowchart TB
     M --> N[10. Framework disposes macro instance]
 ```
 
-**Key Points:**
+Key Points:
 - The constructor runs **before** any initialization
 - `Execute()` is where your main logic lives
 - `CleanUp()` **always** executes, even on exceptions
@@ -170,7 +170,7 @@ public class MyMacro : UserMacro
 }
 ```
 
-**Initialization order:**
+Initialization order:
 1. Constructor called (nothing initialized yet)
 2. Macro framework sets `Sdk`, `MacroLogger`, `InstanceGuid`, etc.
 3. Macro framework sets your parameter properties
@@ -180,7 +180,7 @@ public class MyMacro : UserMacro
 
 A macro file can contain multiple classes to organize complex logic. However, the macro runtime requires exactly one entry point class.
 
-**Requirements:**
+Requirements:
 - Exactly one class must inherit from `UserMacro` (or `UserMacroWithSetup`)
 - Additional classes must be regular C# classes that do not inherit from `UserMacro`
 - Helper classes can be static classes, utility classes, data models, or extension methods
@@ -289,14 +289,14 @@ public class MyMacro : UserMacro
 
 ### SingleInstance
 
-**Type:** `bool` (default: `false`)
+Type: `bool` (default: `false`)
 
 When `true`, only one instance of this specific macro can run at a time. If another execution request is made while an instance is already running, the new request will be ignored.
 
 > [!IMPORTANT]
 > This applies per-macro, not globally. Other macros can still run concurrently.
 
-**Use when:**
+Use when:
 - The macro modifies shared state or resources specific to its purpose
 - Multiple instances of the same macro would conflict with each other
 - The macro performs resource-intensive operations that shouldn't run concurrently
@@ -321,7 +321,7 @@ public class ConfigUpdateMacro : UserMacro
 
 ### KeepRunningAfterExecute
 
-**Type:** `bool` (default: `false`)
+Type: `bool` (default: `false`)
 
 When `true`, the macro continues running after the `Execute()` method completes. This is essential for event-driven macros that need to respond to ongoing system events.
 
@@ -363,14 +363,14 @@ public class AlarmMonitorMacro : UserMacro
 
 ### Run64Bit
 
-**Type:** `bool` (default: `false`)
+Type: `bool` (default: `false`)
 
 Controls whether the macro runs in a 64-bit or 32-bit process.
 
 - When `true`, the macro runs in a 64-bit process
 - When `false` (default), the macro runs in a 32-bit process
 
-**Use `Run64Bit = true` when:**
+Use `Run64Bit = true` when:
 - The macro needs more than 2GB of memory
 - The macro uses 64-bit native libraries
 - The macro performs memory-intensive operations (large datasets, image processing, etc.)
@@ -397,14 +397,14 @@ public class LargeDataProcessingMacro : UserMacro
 
 ### RequestAdminRights
 
-**Type:** `bool` (default: `false`)
+Type: `bool` (default: `false`)
 
 When `true`, the macro requests elevated privileges to run with administrative rights.
 
 - Required when the macro needs to perform privileged operations
 - The macro process will run with elevated permissions
 
-**Use when:**
+Use when:
 - The macro needs to access protected system resources
 - The macro performs operations that require administrative privileges
 - The macro interacts with Windows services or system-level components
@@ -431,7 +431,7 @@ public class SystemConfigMacro : UserMacro
 
 ### MacroGroup
 
-**Type:** `string` (default: empty/null)
+Type: `string` (default: empty/null)
 
 Defines which application domain (AppDomain) the macro runs in. All macros with the same `MacroGroup` value share the same AppDomain and SDK Engine instance.
 
@@ -440,7 +440,7 @@ Defines which application domain (AppDomain) the macro runs in. All macros with 
 - Macros in the same group share resources but are isolated from other groups
 - Different groups run in separate processes, providing isolation
 
-**Use when:**
+Use when:
 - You need to isolate macros from each other
 - Different macros have conflicting dependencies or assemblies
 - You want to prevent one macro's failures from affecting another
@@ -582,7 +582,7 @@ public override void Execute()
 }
 ```
 
-**Log Levels:**
+Log Levels:
 - `TraceInformation()` - General information
 - `TraceDebug()` - Detailed debugging information
 - `TraceWarning()` - Warning messages
@@ -796,12 +796,12 @@ public class EventAwareMacro : UserMacro
 }
 ```
 
-**Events:**
+Events:
 - `Started` - Raised when the macro execution begins
 - `Completed` - Raised when the macro completes normally
 - `Aborted` - Raised when the macro is aborted or fails
 
-**MacroEventArgs Properties:**
+MacroEventArgs Properties:
 - `InstanceGuid` - The unique execution instance ID
 - `MacroGuid` - The macro entity GUID
 - `RuntimeException` - The exception that caused failure (if any)
@@ -895,7 +895,7 @@ protected override void CleanUp()
 }
 ```
 
-**Alternative Pattern:** Use synchronous `ExecuteTransaction()` directly:
+Alternative Pattern: Use synchronous `ExecuteTransaction()` directly:
 
 ```csharp
 public override void Execute()
@@ -915,13 +915,13 @@ public override void Execute()
 }
 ```
 
-**Automatic Rollback Scenarios:**
+Automatic Rollback Scenarios:
 
 1. **Exception during transaction:** Transaction is automatically rolled back by `ExecuteTransaction()` or `ExecuteTransactionAsync()`
 2. **Uncommitted transaction at macro end:** If you manually create a transaction but don't commit it before the macro ends, `CleanUp()` automatically rolls it back
 3. **Manual transaction with exception:** If using `CreateTransaction()` / `CommitTransaction()` and an exception occurs, you must handle rollback explicitly (unless using the `rollBackOnFailure: true` parameter)
 
-**Best Practice:** Always complete transactions explicitly using `ExecuteTransaction()` / `ExecuteTransactionAsync()` or by calling `CommitTransaction()` after `CreateTransaction()`. The automatic rollback in `CleanUp()` is a safety mechanism, not the primary way to manage transactions.
+Best Practice: Always complete transactions explicitly using `ExecuteTransaction()` / `ExecuteTransactionAsync()` or by calling `CommitTransaction()` after `CreateTransaction()`. The automatic rollback in `CleanUp()` is a safety mechanism, not the primary way to manage transactions.
 
 ## Design-Time vs Runtime Detection
 
@@ -964,7 +964,7 @@ public class DesignAwareMacro : UserMacro
 - During actual macro execution
 - Inside `Execute()` and `CleanUp()` methods
 
-**Use this to:**
+Use this to:
 - Avoid expensive initialization during design-time
 - Prevent side effects when Config Tool inspects the macro
 - Skip resource allocation that's only needed at runtime
@@ -1012,7 +1012,7 @@ public class MyDebuggableMacro : UserMacro
 }
 ```
 
-**How it works:**
+How it works:
 
 1. Add `Debugger.Launch()` at the beginning of your `Execute()` method
 2. Run the macro from Config Tool (manually or via Event-to-Action)
@@ -1021,7 +1021,7 @@ public class MyDebuggableMacro : UserMacro
 5. Set breakpoints in your code and step through execution
 6. Debug normally using Visual Studio's debugging tools
 
-**Tips:**
+Tips:
 
 - Use `if (!Debugger.IsAttached)` to avoid re-launching if already debugging
 - Remove or comment out `Debugger.Launch()` before deploying to production
@@ -1045,7 +1045,7 @@ public override void Execute()
 
 If you prefer not to modify your macro code, you can manually attach Visual Studio to the macro process:
 
-**Steps:**
+Steps:
 
 1. **On the Security Center server**, open Visual Studio
 2. Go to **Debug** > **Attach to Process...** (or press `Ctrl+Alt+P`)
@@ -1057,7 +1057,7 @@ If you prefer not to modify your macro code, you can manually attach Visual Stud
 5. Set breakpoints in your macro code
 6. Trigger the macro execution from Config Tool
 
-**Tips:**
+Tips:
 
 - If your macro uses `Run64Bit = false` (default), attach to **GenetecMacroSubprocess32.exe**
 - If your macro uses `Run64Bit = true`, attach to **GenetecMacroSubprocess64.exe**
@@ -1065,11 +1065,11 @@ If you prefer not to modify your macro code, you can manually attach Visual Stud
 - For first-time execution, the subprocess may not exist until the macro starts
 - Consider using `Debugger.Launch()` for easier one-time debugging, and manual attach for production troubleshooting
 
-**Debugging Managed Code:**
+Debugging Managed Code:
 
 When attaching, ensure you select **Managed (.NET Framework)** as the code type in the "Attach to Process" dialog.
 
-**Remote Debugging:**
+Remote Debugging:
 
 If Visual Studio is running on your development machine (not the server), you can use **Visual Studio Remote Debugging**:
 
@@ -1125,22 +1125,22 @@ If your macro makes changes to the system (creates entities, changes door states
 
 ### Common issues
 
-**Macro does not start:**
+Macro does not start:
 - Check if macro is in Draft mode (toggle off in Config Tool)
 - Verify user has "Execute macros" privilege
 - Review event logs for "Macro aborted" events with error details
 
-**Macro hangs or runs too long:**
+Macro hangs or runs too long:
 - Check for infinite loops without delays
 - Verify that blocking operations (network calls, file I/O) complete
 - Use System Status > Macros to stop the macro manually
 - Add timeouts to long-running operations
 
-**SDK operations fail:**
+SDK operations fail:
 - Verify entities exist before accessing them
 - Ensure entity types match expected types (cast safely)
 
-**Parameters are null or incorrect:**
+Parameters are null or incorrect:
 - Verify default execution context is configured in Config Tool
 - Check if event-to-action or scheduled task overrides context correctly
 - Initialize properties with default values in code as a fallback
@@ -1151,7 +1151,7 @@ If your macro makes changes to the system (creates entities, changes door states
 
 Change the default macro class name from `myMacro` to something descriptive and unique. Log messages show the class name, making it easier to identify which macro is executing. Stack traces and error messages become clearer when class names are unique. While the system supports multiple macros with identical class names (each compiles to a separate assembly), unique names improve maintainability.
 
-**Poor example - default name, not descriptive:**
+Poor example - default name, not descriptive:
 
 ```csharp
 public class myMacro : UserMacro
@@ -1160,7 +1160,7 @@ public class myMacro : UserMacro
 }
 ```
 
-**Better example - descriptive and unique:**
+Better example - descriptive and unique:
 
 ```csharp
 public class SendEmailOnAlarmMacro : UserMacro
@@ -1173,7 +1173,7 @@ public class SendEmailOnAlarmMacro : UserMacro
 
 Always keep in mind that your macro executes on the **Security Center server**. File paths refer to the server's file system, not the client's. Network resources must be accessible from the server.
 
-**Incorrect approach - assumes client file system:**
+Incorrect approach - assumes client file system:
 
 ```csharp
 public override void Execute()
@@ -1182,7 +1182,7 @@ public override void Execute()
 }
 ```
 
-**Correct approaches:**
+Correct approaches:
 
 ```csharp
 public override void Execute()
@@ -1262,7 +1262,7 @@ public override void Execute()
 }
 ```
 
-**Remember:**
+Remember:
 - `CleanUp()` is always called, even if `Execute()` throws an exception
 - Re-throwing the exception marks the macro as failed
 - Active transactions are automatically rolled back if the macro fails
@@ -1273,7 +1273,7 @@ public override void Execute()
 
 For advanced scenarios requiring custom application domain configuration, inherit from `UserMacroWithSetup` instead of `UserMacro`.
 
-**Purpose:** Control which application domain your macro runs in.
+Purpose: Control which application domain your macro runs in.
 
 ```csharp
 using Genetec.Sdk.Scripting;
@@ -1298,12 +1298,12 @@ public class MyAdvancedMacro : UserMacroWithSetup
 }
 ```
 
-**When to use `UserMacroWithSetup`:**
+When to use `UserMacroWithSetup`:
 - You need to isolate macros in separate application domains
 - One macro triggers events that another macro handles (avoid cross-domain issues)
 - Performance optimization by grouping related macros (see Performance Optimization section)
 
-**Configuration:**
+Configuration:
 1. Create your macro inheriting from `UserMacroWithSetup`
 2. In Config Tool, open the macro's **Default execution context** tab
 3. Set the **ApplicationDomain** field (e.g., "MyMacroGroup")
@@ -1459,7 +1459,7 @@ The application domain also requires initialization on first use. The runtime cr
 
 You can improve macro startup performance by grouping macros in the same ApplicationDomain and keeping the domain initialized with a persistent macro.
 
-**Strategy:** Keep one macro running continuously to prevent the application domain from unloading, which keeps compiled binaries cached in memory.
+Strategy: Keep one macro running continuously to prevent the application domain from unloading, which keeps compiled binaries cached in memory.
 
 #### Step 1: Create a StayAlive Macro
 
@@ -1510,12 +1510,12 @@ Create a Scheduled Task to start the StayAlive macro automatically:
 5. Select **Macro**: Your StayAlive macro
 6. Save the scheduled task
 
-**Result:** When the Directory starts, the StayAlive macro launches and keeps the application domain alive. All macros in `MyMacroGroup` will start faster because the domain is already loaded and warmed up.
+Result: When the Directory starts, the StayAlive macro launches and keeps the application domain alive. All macros in `MyMacroGroup` will start faster because the domain is already loaded and warmed up.
 
 > [!IMPORTANT]
 > The StayAlive pattern is an advanced optimization technique. Only use it when you have a clear performance need and understand how to monitor and stop the macro if necessary. Ensure your StayAlive macro has no resource leaks.
 
-**Benefits:**
+Benefits:
 - Reduced cold-start time for macros in the group
 - Compiled macro binaries remain cached in memory
 - Shared SDK Engine instance reduces memory overhead
@@ -1540,7 +1540,7 @@ If you don't see your macro's logs:
 3. Select the logger and add it
 4. Choose the log level (Info, Debug, Warning, Error)
 
-**If your macro doesn't appear in the logger list:**
+If your macro doesn't appear in the logger list:
 
 1. Add a `MacroLogger.TraceInformation()` call in your macro's `Execute()` method
 2. Run the macro **at least once**
@@ -1580,7 +1580,7 @@ public class ProductionMacro : UserMacro
 }
 ```
 
-**Log Levels:**
+Log Levels:
 
 | Method | Level | Use For |
 |--------|-------|---------|
@@ -1589,7 +1589,7 @@ public class ProductionMacro : UserMacro
 | `TraceWarning()` | Warning | Recoverable issues or unexpected conditions |
 | `TraceError()` | Error | Errors and exceptions that prevent normal operation |
 
-**Tips:**
+Tips:
 - Use meaningful log messages that help diagnose issues
 - Include relevant context (entity GUIDs, parameter values, etc.)
 - Log at appropriate levels (avoid excessive Debug logging in production)
@@ -1599,7 +1599,7 @@ public class ProductionMacro : UserMacro
 
 Macros run server-side under the Macro Agent process. Starting in Security Center 5.8, macros can run with **limited access rights** to prevent security risks. On new installations, this is enabled by default. If you upgraded from a pre-5.8 system, ensure this setting is enabled in Genetec Server Admin under Directory settings ("Run macros with limited access rights").
 
-**With limited access rights enabled:**
+With limited access rights enabled:
 - Macros run in a restricted context
 - Cannot create Admin user accounts
 - Cannot perform certain high-risk configuration changes
@@ -1626,11 +1626,11 @@ The exact list of loaded assemblies depends on the Security Center version and o
 
 To use macros, the Security Center system requires the **Macro SDK** license feature. Macros do not require SDK development certificates.
 
-**What you need:**
+What you need:
 - Security Center system with the "Macro SDK" license feature enabled
 - No SDK development certificate required
 
 ## See also
 
-- [Platform SDK overview](platform-sdk-overview) - Working with the Platform SDK
-- [SDK Transactions](platform-sdk-transactions) - Transaction management
+- [Platform SDK overview](platform-sdk-overview): Working with the Platform SDK
+- [SDK Transactions](platform-sdk-transactions): Transaction management

@@ -1,4 +1,4 @@
-﻿# About plugin queries
+# About plugin queries
 
 Plugins respond to queries from clients (Security Desk, Config Tool, Web SDK). Understanding the query flow is essential for proper implementation.
 
@@ -20,7 +20,7 @@ sequenceDiagram
     Directory-->>Client: Return results
 ```
 
-**Key points:**
+### Key points
 - Directory distributes queries to roles that registered supported report types
 - SDK filters queries using `SupportedQueries` and `SupportedCustomReports`
 - Plugin receives only queries it supports
@@ -48,6 +48,8 @@ public override List<ReportQueryType> SupportedQueries =>
 
 ## Processing Queries
 
+The query handler is the entry point for all plugin-side query processing.
+
 ### OnQueryReceived()
 
 This abstract method must be implemented by all plugins:
@@ -59,12 +61,12 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 }
 ```
 
-**Method is called when:**
+#### Method is called when
 - A query matching `SupportedQueries` is received
 - For `Custom` queries, `CustomReportId` matches `SupportedCustomReports`
 - Client is waiting for response
 
-**Query execution considerations:**
+#### Query execution considerations
 - Return quickly or offload long-running work
 - Use async work for long-running queries
 
@@ -117,6 +119,8 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 
 ## Sending Query Results
 
+Send results in one or more batches, then explicitly signal completion so the client can stop waiting.
+
 ### Result Flow
 
 ```mermaid
@@ -143,7 +147,7 @@ var results = new ReportQueryResults(ReportQueryType.DoorActivity)
 Engine.ReportManager.SendQueryResult(args.MessageId, results);
 ```
 
-**Key points:**
+#### Key points
 - Can be called multiple times for the same query (streaming results)
 - Each call sends a batch of data
 - Client receives results incrementally
@@ -164,7 +168,7 @@ Engine.ReportManager.SendQueryCompleted(
 );
 ```
 
-**Parameters:**
+#### Parameters
 - `successful` - true if query succeeded, false if error
 - `error` - `ReportError` enumeration value
 - `errorDetail` - Optional error details for client
@@ -194,7 +198,7 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 
 If the client report defines a custom `ReportFilter`, the query also includes the serialized custom filter payload in `CustomQuery.FilterData`. The payload format is application-defined. Use the same format on the client and server.
 
-**Custom query workflow:**
+### Custom query workflow
 1. Add `ReportQueryType.Custom` to `SupportedQueries`
 2. Override `SupportedCustomReports` with your report GUIDs
 3. Check `CustomReportId` in `OnQueryReceived()`
@@ -221,7 +225,7 @@ protected override void OnQueryCancelled(ReportQueryCancelledEventArgs args)
 | `QueryId` | `Guid` | Unique identifier matching `ReportQuery.QueryId` of the original query. |
 | `SystemsToCancel` | `IEnumerable<Guid>` | External systems for which this query should be cancelled. Check if your `PluginGuid` is in this list. |
 
-**Cancellation notes:**
+#### Cancellation notes
 - Cancellations are informational - no response required
 - May come from clients or from Directory timeouts
 - Use to clean up resources for long-running queries
@@ -274,6 +278,8 @@ See the `ReportQueryType` enum for the complete list.
 
 ## Query Performance Considerations
 
+For large datasets, structure the response so the client can start processing before the full result set is ready.
+
 ### Chunking Results
 
 For large result sets, send data in chunks:
@@ -300,7 +306,7 @@ for (int i = 0; i < allResults.Count; i += ChunkSize)
 
 ## See also
 
-- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin architecture
-- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading considerations for query handlers
-- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - When queries are processed
-- **[SDK Transactions](platform-sdk-transactions)** - Entity operations in query processing
+- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
+- [Plugin SDK Threading](plugin-sdk-threading): Threading considerations for query handlers
+- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): When queries are processed
+- [SDK Transactions](platform-sdk-transactions): Entity operations in query processing

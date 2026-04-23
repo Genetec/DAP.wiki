@@ -14,7 +14,7 @@ Role.RestrictedConfiguration
     └── DeletePrivateValue()
 ```
 
-**Key differences from SpecificConfiguration:**
+Key differences from SpecificConfiguration:
 
 | Feature | SpecificConfiguration | RestrictedConfiguration |
 |---------|----------------------|------------------------|
@@ -26,35 +26,35 @@ Role.RestrictedConfiguration
 
 ## When to Use
 
-**Use RestrictedConfiguration for:**
-- ✅ Passwords and API keys
-- ✅ Authentication tokens
-- ✅ Certificates and private keys
-- ✅ Admin-only configuration
-- ✅ Sensitive connection strings
+Use RestrictedConfiguration for:
+- Passwords and API keys
+- Authentication tokens
+- Certificates and private keys
+- Admin-only configuration
+- Sensitive connection strings
 
-**Use SpecificConfiguration for:**
-- ✅ Server URLs and endpoints
-- ✅ Polling intervals and timeouts
-- ✅ Feature flags and options
-- ✅ Non-sensitive settings
-- ✅ User-configurable options
+Use SpecificConfiguration for:
+- Server URLs and endpoints
+- Polling intervals and timeouts
+- Feature flags and options
+- Non-sensitive settings
+- User-configurable options
 
 ## AdminConfigXml
 
 Administrator-only configuration storage.
 
-**Storage format:** The property stores a string value. While technically you can store any string format, the API is designed for XML and includes special handling for XML serialization (carriage return normalization for XML deserializers).
+Storage format: The property stores a string value. While technically you can store any string format, the API is designed for XML and includes special handling for XML serialization (carriage return normalization for XML deserializers).
 
-**Recommended:** Use XML format as intended by the API design.
+Recommended: Use XML format as intended by the API design.
 
 ### Access Control
 
-**Reading AdminConfigXml:**
+Reading AdminConfigXml:
 - Plugin itself (running in plugin role context)
 - Administrator users
 
-**Writing AdminConfigXml:**
+Writing AdminConfigXml:
 - Plugin itself (running in plugin role context)
 - Administrator users
 
@@ -155,14 +155,14 @@ Private values store credentials as `SecureString` with restricted access.
 
 ### Access Control
 
-**Reading Private Values:**
-- ✅ Only the plugin itself (verified by GUID match)
-- ❌ Administrators CANNOT read
-- ❌ Other plugins CANNOT read
+Reading Private Values:
+- Allowed: the plugin itself (verified by GUID match)
+- Not allowed: administrators
+- Not allowed: other plugins
 
-**Writing/Deleting Private Values:**
-- ✅ Plugin itself
-- ✅ Administrators (but cannot read back)
+Writing/Deleting Private Values:
+- Allowed: the plugin itself
+- Allowed: administrators (but they cannot read the value back)
 
 This allows administrators to SET credentials without being able to READ them.
 
@@ -556,7 +556,7 @@ protected override void OnPluginLoaded()
 
 ## See also
 
-- **[Plugin SDK Configuration](plugin-sdk-configuration)** - General plugin configuration
-- **[Plugin SDK Overview](plugin-sdk-overview)** - Plugin fundamentals
-- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Plugin initialization and disposal
-- **[Plugin SDK Request Manager](plugin-sdk-request-manager)** - Handling configuration requests from clients
+- [Plugin SDK Configuration](plugin-sdk-configuration): General plugin configuration
+- [Plugin SDK Overview](plugin-sdk-overview): Plugin fundamentals
+- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): Plugin initialization and disposal
+- [Plugin SDK Request Manager](plugin-sdk-request-manager): Handling configuration requests from clients

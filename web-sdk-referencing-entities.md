@@ -55,12 +55,12 @@ The `/report/EntityConfiguration` endpoint in the Web SDK retrieves entity GUIDs
 
 ### Endpoint overview
 
-**Endpoint:**
+Endpoint:
 ```http
 GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Page=1,PageSize=2
 ```
 
-**Parameters:**
+Parameters:
 - **`EntityTypes@Cardholder`**: Specifies the type of entities to retrieve (see [EntityType Enumeration](web-sdk-reference#entitytype-enumeration) for all available types). You can specify multiple types with `@`, such as `EntityTypes@Cardholder@Credential`.
 - **`Page=1`** *(optional)*: Specifies the page number to retrieve. Set this explicitly when paginating.
 - **`PageSize=2`** *(optional)*: Specifies the number of results per page. Set this explicitly when paginating. `PageSize=0` returns all matching results without pagination.
@@ -107,7 +107,7 @@ This response shows that the page size limit (`2`) was exceeded, and an addition
 GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Page=2,PageSize=2
 ```
 
-**Response:**
+Response:
 ```json
 {
     "Rsp": {
@@ -143,7 +143,7 @@ This response shows that there are no additional pages. The status "Ok" indicate
 
 To retrieve all results, iterate through pages until the status changes from `"TooManyResults"` to `"Ok"`.
 
-**Important notes:**
+Important notes:
 - When `Status` is `"TooManyResults"`, the last result is duplicated on the next page
 - Remove the last result when processing pages (except the final page)
 - Maximum recommended PageSize is 1000 for performance
@@ -151,28 +151,28 @@ To retrieve all results, iterate through pages until the status changes from `"T
 
 ### Property projection with ReturnFields
 
-**Available in:** Security Center 5.13.3 and later
+Available in: Security Center 5.13.3 and later
 
 By default, entity configuration queries return only entity GUIDs. You can use the `ReturnFields` parameter to include specific entity properties in the response.
 
-**Syntax:**
+Syntax:
 ```http
 GET /report/EntityConfiguration?q=EntityTypes@Cardholder,PageSize=3,ReturnFields@Name@FirstName@LastName
 ```
 
-**Parameters:**
+Parameters:
 - `ReturnFields@Property1@Property2@...` - List of property names separated by `@`
 - Works with both standard properties and custom fields
 - Property names are case-insensitive
 
 `ReturnFields` accepts direct property names and custom field names only. Nested paths such as `Status.State` are not supported.
 
-**Example request:**
+Example request:
 ```http
 GET /report/EntityConfiguration?q=EntityTypes@Cardholder,PageSize=2,ReturnFields@Name@FirstName@LastName@EmailAddress
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -197,7 +197,7 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,PageSize=2,ReturnFields
 }
 ```
 
-**Retrieving custom fields:**
+Retrieving custom fields:
 
 You can include custom field values in the response by specifying the custom field name:
 
@@ -205,7 +205,7 @@ You can include custom field values in the response by specifying the custom fie
 GET /report/EntityConfiguration?q=EntityTypes@Cardholder,PageSize=3,ReturnFields@Name@DepartmentCode@BadgeNumber
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -222,7 +222,7 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,PageSize=3,ReturnFields
 }
 ```
 
-**Supported report types:**
+Supported report types:
 
 ReturnFields works with all configuration report types:
 - `EntityConfiguration` - General entity queries
@@ -234,30 +234,30 @@ ReturnFields works with all configuration report types:
 - `CustomEntityConfiguration` - Custom entity queries
 - And other entity-specific configuration report types
 
-**Example with CardholderConfiguration:**
+Example with CardholderConfiguration:
 ```http
 GET /report/CardholderConfiguration?q=FirstName=John,PageSize=3,ReturnFields@Name@EmailAddress@MobilePhoneNumber
 ```
 
-**Important notes:**
+Important notes:
 - The `Guid` field is always included in the response automatically
 - Property names are case-insensitive
 - Custom field names must match exactly (case-sensitive)
 - If a requested property doesn't exist on an entity type, an error will be returned
 - When querying multiple entity types, all requested properties must exist on ALL entity types in the results
 
-**Mixed entity type queries:**
+Mixed entity type queries:
 
 When using `EntityConfiguration` with multiple entity types, ensure all requested properties exist on all entity types:
 
-**This will fail:**
+This will fail:
 ```http
 GET /report/EntityConfiguration?q=EntityTypes@Cardholder@Camera,ReturnFields@Name@FirstName
 ```
 
 The query above will fail because `Camera` entities don't have a `FirstName` property. Only request properties that are common to all entity types in the query:
 
-**This will succeed:**
+This will succeed:
 ```http
 GET /report/EntityConfiguration?q=EntityTypes@Cardholder@Camera,ReturnFields@Name@Description
 ```
@@ -333,7 +333,7 @@ This query retrieves `Cardholder` entities with the name `John` (starting with "
 
 The Web SDK uses different logical operators depending on the context:
 
-**Between different filter types (AND logic):**
+Between different filter types (AND logic):
 
 When you specify multiple different filters, they are combined with AND logic, all conditions must be met:
 
@@ -343,7 +343,7 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Name=John,Description=M
 
 This returns entities that are Cardholders **AND** have Name starting with "John" **AND** have Description starting with "Manager".
 
-**Within a single multi-value filter (OR logic):**
+Within a single multi-value filter (OR logic):
 
 When you specify multiple values for the same filter using `@`, they are combined with OR logic. Any condition can be met:
 
@@ -355,7 +355,7 @@ This returns entities that are **EITHER** Cardholder **OR** Camera.
 
 `CustomFields` is the exception. When you specify multiple `@CustomField(...)` values, they are combined with AND logic because each value adds another custom field condition that must be met.
 
-**Examples of OR logic within filters:**
+Examples of OR logic within filters:
 
 - **EntityTypes** - Multiple entity types:
   ```http
@@ -381,7 +381,7 @@ This returns entities that are **EITHER** Cardholder **OR** Camera.
   ```
   Returns credentials with format1 OR format2.
 
-**Combining AND and OR logic:**
+Combining AND and OR logic:
 
 You can combine both types of logic in a single query:
 
@@ -618,7 +618,7 @@ GET /report/CredentialConfiguration?q=UniqueIds@CredentialFormat(...)
 
 Filters credentials by formatted or encoded identifier. Use this to search for credentials by card number, facility code, or other credential identifiers.
 
-**Accepted formats:**
+Accepted formats:
 
 - **WiegandStandardCredentialFormat({facility},{cardId})** - Standard 26-bit Wiegand
   ```http
@@ -654,7 +654,7 @@ Filters credentials by formatted or encoded identifier. Use this to search for c
   GET /report/CredentialConfiguration?q=UniqueIds@KeypadCredentialFormat(1234)
   ```
 
-**Important notes:**
+Important notes:
 - Values are **decimal numbers**, not hexadecimal
 - All parameters must be specified for the format
 - Use ReturnFields to get additional credential details in the response
@@ -959,7 +959,7 @@ GET /report/Visitor?q=VisitorStates@Active,ReturnFields@FirstName
 
 This endpoint allows searching for users with specific filters.
 
-**Endpoint:**
+Endpoint:
 ```http
 GET /report/UserReport?q={filters}
 ```
@@ -1076,7 +1076,7 @@ GET /report/UserReport?q=SecurityLevelLowerBound=3,SecurityLevelLowerBoundOperat
 
 This endpoint allows searching for user groups with specific filters.
 
-**Endpoint:**
+Endpoint:
 ```http
 GET /report/UserGroupReport?q={filters}
 ```
@@ -1237,7 +1237,7 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 
 ## See also
 
-- [Entity Operations](web-sdk-entity-operations) - Creating, reading, updating entities
-- [Reports](web-sdk-reports) - Activity reports and entity configuration queries
-- [Custom Fields](web-sdk-custom-fields) - Working with custom entity properties
-- [Understanding Web SDK internals](web-sdk-under-the-hood) - Route behavior and `q=` limitations
+- [Entity Operations](web-sdk-entity-operations): Creating, reading, updating entities
+- [Reports](web-sdk-reports): Activity reports and entity configuration queries
+- [Custom Fields](web-sdk-custom-fields): Working with custom entity properties
+- [Understanding Web SDK internals](web-sdk-under-the-hood): Route behavior and `q=` limitations

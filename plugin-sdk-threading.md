@@ -4,17 +4,17 @@ Plugins use a dedicated engine thread for entity operations and lifecycle method
 
 ## Threading Overview
 
-```
+```text
 Plugin starts on engine thread
-    |
+    ↓
 OnPluginLoaded and OnPluginStart run on engine thread
-    |
+    ↓
 Engine write operations must run on engine thread
-    |
+    ↓
 External threads must queue work to engine thread
 ```
 
-**Key principles:**
+### Key principles
 - Write operations (create, update, delete entities) must run on the engine thread
 - Entity cache reads are thread-safe but have I/O considerations (see below)
 - Lifecycle methods `OnPluginLoaded` and `OnPluginStart` run on the engine thread
@@ -22,7 +22,7 @@ External threads must queue work to engine thread
 - Most other callbacks (event handlers, query handlers, request handlers) run on background threads
 - External callbacks (`System.Timers.Timer`, Task continuations, ThreadPool work items) run on different threads
 
-**GetEntity and I/O:**
+### GetEntity and I/O
 - `GetEntity(guid)` or `GetEntity(guid, query: true)` - May query the server if entity is not cached (I/O operation)
 - `GetEntity(guid, query: false)` - Returns only from cache, returns null if not cached
 
@@ -40,7 +40,7 @@ Most other callbacks run on background threads, not the engine thread:
 - Query handlers (`OnQueryReceived`) run on a report processing thread
 - Request handlers (added via `AddRequestHandler`) run on an async worker thread
 
-**Engine thread constraints:**
+### Engine thread constraints
 - Avoid blocking I/O operations (network calls, file operations, database queries)
 - Avoid long-running computations
 - Use only for entity operations and configuration changes
@@ -189,7 +189,7 @@ protected override void OnPluginLoaded()
 
 ## See also
 
-- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - When lifecycle methods are called
-- **[Plugin SDK Events](plugin-sdk-events)** - Event handler threading
-- **[Plugin SDK Request Manager](plugin-sdk-request-manager)** - Request handler threading
-- **[SDK Transactions](platform-sdk-transactions)** - Transaction usage with threading
+- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): When lifecycle methods are called
+- [Plugin SDK Events](plugin-sdk-events): Event handler threading
+- [Plugin SDK Request Manager](plugin-sdk-request-manager): Request handler threading
+- [SDK Transactions](platform-sdk-transactions): Transaction usage with threading

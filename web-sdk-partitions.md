@@ -4,7 +4,7 @@
 
 A partition in Security Center is an entity that controls which parts of the system are visible to which users. It acts as a container that groups entities, and only users who are authorized for that partition can see the entities it contains. If a user has no rights to a partition, the partition and everything inside it is hidden from that user.
 
-**A partition contains two main elements:**
+A partition contains two main elements:
 
 1. **Members** - The entities that belong to the partition (areas, doors, cameras, cardholders, users, etc.)
 2. **Authorized users and groups** - Users who can see and work with those entities based on their privileges
@@ -13,13 +13,13 @@ A partition in Security Center is an entity that controls which parts of the sys
 
 Partitions break a system into smaller, independent sections. This reduces what each user can access and improves both security and usability, especially in multi-site environments where one team should not see another team's operations.
 
-**Common use cases:**
+Common use cases:
 - Multi-tenant systems where each organization sees only their own entities
 - Geographic separation (building, campus, region)
 - Departmental access control (HR, Security, Operations)
 - Hierarchical security models with parent-child partition relationships
 
-**Key concepts:**
+Key concepts:
 - Entities belong to one or more partitions
 - Users must have access to a partition to see its entities
 - When `/creationpartition` is set, new entities that support partitions are placed in those partitions; otherwise, entities are placed in the root partition by default
@@ -36,12 +36,12 @@ If the logged-on user cannot create entities in the default partition, set `/cre
 >
 > Otherwise, do not rely on the create response alone. Depending on the deployment and entity type, the request can fail because the default partition is not writable, or the entity can be created in the default partition and the current user may not be able to see or manage it afterward.
 
-**Session behavior:**
+Session behavior:
 - The setting is stored in the current Web SDK session
 - Requests authenticated with the same username, password, and Application ID reuse that session
 - If the session ends, call `/creationpartition` again before creating more entities
 
-**Recommended approach:**
+Recommended approach:
 
 If your integration creates entities in partition-isolated environments, use one of these patterns:
 
@@ -59,17 +59,17 @@ If your integration creates entities in partition-isolated environments, use one
 
 Use the `/creationpartition` endpoint to set where new entities will be created.
 
-**Set single partition:**
+Set single partition:
 ```http
 POST /creationpartition/{partition-guid}
 ```
 
-**Set multiple partitions:**
+Set multiple partitions:
 ```http
 POST /creationpartition/{partition-guid-1},{partition-guid-2},{partition-guid-3}
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -78,7 +78,7 @@ POST /creationpartition/{partition-guid-1},{partition-guid-2},{partition-guid-3}
 }
 ```
 
-**Notes:**
+Notes:
 - You can set multiple default partitions
 - Entities created after this call are placed in these partitions
 - This setting persists only for the duration of the current Web SDK session
@@ -88,7 +88,7 @@ POST /creationpartition/{partition-guid-1},{partition-guid-2},{partition-guid-3}
 - When you create a partition while this is set, that new partition is inserted into the partitions you specified
 - If a listed partition is not accessible to the logged-on user, the call returns `Rsp.Status = "Fail"` with `SdkErrorCode = "UnsufficientPrivilege"` (HTTP 200). See the example below.
 
-**Failure response (partition not accessible):**
+Failure response (partition not accessible):
 ```json
 {
   "Rsp": {
@@ -113,7 +113,7 @@ Use these requests to list partitions and inspect their properties, members, and
 GET /report/EntityConfiguration?q=EntityTypes@Partition,Page=1,PageSize=100
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -133,7 +133,7 @@ GET /report/EntityConfiguration?q=EntityTypes@Partition,Page=1,PageSize=100
 }
 ```
 
-**Notes:**
+Notes:
 - Each result item contains a `Guid`
 - Use pagination for large systems
 - The GUID `00000000-0000-0000-0000-00000000000b` is the root partition
@@ -145,7 +145,7 @@ GET /report/EntityConfiguration?q=EntityTypes@Partition,Page=1,PageSize=100
 GET /entity?q=entity={partition-guid},Name,Description,Members
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -162,7 +162,7 @@ GET /entity?q=entity={partition-guid},Name,Description,Members
 }
 ```
 
-**Available fields:**
+Available fields:
 - `Name` - Partition name
 - `Description` - Partition description
 - `Members` - Array of entity GUIDs that belong to this partition
@@ -174,7 +174,7 @@ GET /entity?q=entity={partition-guid},Name,Description,Members
 GET /entity?q=entity={partition-guid},Members
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -190,7 +190,7 @@ GET /entity?q=entity={partition-guid},Members
 }
 ```
 
-**Notes:**
+Notes:
 - Returns GUIDs of all entities in the partition
 - Includes all entity types (doors, cameras, cardholders, etc.)
 - Can return child partitions as well
@@ -205,7 +205,7 @@ Use these requests to see which partitions contain an entity and to change that 
 GET /entity?q=entity={entity-guid},GetPartitions()
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -220,7 +220,7 @@ GET /entity?q=entity={entity-guid},GetPartitions()
 }
 ```
 
-**Notes:**
+Notes:
 - An entity can belong to multiple partitions
 - Returns array of partition GUIDs
 - Entities always belong to at least one partition
@@ -231,7 +231,7 @@ GET /entity?q=entity={entity-guid},GetPartitions()
 POST /entity?q=entity={partition-guid},AddMember({entity-guid})
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -240,7 +240,7 @@ POST /entity?q=entity={partition-guid},AddMember({entity-guid})
 }
 ```
 
-**Notes:**
+Notes:
 - First parameter is the partition GUID
 - Second parameter is the entity GUID to add
 - The target entity must support partitions
@@ -252,7 +252,7 @@ POST /entity?q=entity={partition-guid},AddMember({entity-guid})
 POST /entity?q=entity={partition-guid},RemoveMember({entity-guid})
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -261,7 +261,7 @@ POST /entity?q=entity={partition-guid},RemoveMember({entity-guid})
 }
 ```
 
-**Notes:**
+Notes:
 - Removes the entity from the specified partition
 - The target entity must support partitions
 - Requires access to the partition and the Modify partition properties privilege
@@ -276,7 +276,7 @@ Create partitions through `/entity?q=entity=NewEntity(Partition)...`, then add m
 POST /entity?q=entity=NewEntity(Partition),Name=Building B,Description=Entities for Building B,Guid
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -288,7 +288,7 @@ POST /entity?q=entity=NewEntity(Partition),Name=Building B,Description=Entities 
 }
 ```
 
-**Notes:**
+Notes:
 - Use `NewEntity(Partition)` to create a partition
 - Set `Name` and optionally `Description`
 - Include `Guid` in the projection to get the new partition's GUID
@@ -304,7 +304,7 @@ Partition access determines which users and groups can see the entities inside a
 GET /entity?q=entity={partition-guid},UserAccesses
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -319,7 +319,7 @@ GET /entity?q=entity={partition-guid},UserAccesses
 }
 ```
 
-**Notes:**
+Notes:
 - Returns GUIDs of users and user groups that have effective access to this partition, including access inherited from parent partitions in the hierarchy
 - Partition access does not replace the privileges required for the requested operation
 
@@ -329,7 +329,7 @@ GET /entity?q=entity={partition-guid},UserAccesses
 POST /entity?q=entity={partition-guid},AddUserAccess({user-guid})
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -351,7 +351,7 @@ POST /entity?q=entity={partition-guid},AddUserAccess({user-guid})
 POST /entity?q=entity={partition-guid},RemoveUserAccess({user-guid})
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -379,7 +379,7 @@ See [Privilege GUIDs](web-sdk-reference#privilege-guids) for the `{privilege-gui
 GET /entity?q=entity={partition-guid},GetPartitionExceptions({user-guid})
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -400,7 +400,7 @@ GET /entity?q=entity={partition-guid},GetPartitionExceptions({user-guid})
 }
 ```
 
-**Notes:**
+Notes:
 - Returns all privilege overrides for the specified user on this partition
 - Each entry contains a `PrivilegeGuid` and a `State` (`Granted` or `Denied`)
 - Overrides are per-partition and do not inherit to child partitions
@@ -413,7 +413,7 @@ Before creating a privilege override, you can check what states are available:
 GET /entity?q=entity={partition-guid},GetPrivilegeExceptionPossibleStates({user-guid},{privilege-guid})
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -425,7 +425,7 @@ GET /entity?q=entity={partition-guid},GetPrivilegeExceptionPossibleStates({user-
 }
 ```
 
-**Notes:**
+Notes:
 - Use this call to confirm that the state you want to set is allowed for that privilege on that partition
 - Typical responses include `Denied`, `Granted`, or both as a comma-separated string
 - Privileges of type `Task` cannot be used for partition exceptions
@@ -436,7 +436,7 @@ GET /entity?q=entity={partition-guid},GetPrivilegeExceptionPossibleStates({user-
 POST /entity?q=entity={partition-guid},CreateOrUpdatePartitionException({user-guid},{privilege-guid},{state})
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -445,7 +445,7 @@ POST /entity?q=entity={partition-guid},CreateOrUpdatePartitionException({user-gu
 }
 ```
 
-**Notes:**
+Notes:
 - `{state}` is `Granted` or `Denied`
 - The target user or user group must already have access to the partition
 - This call sets the selected privilege and its child privileges on that partition
@@ -458,7 +458,7 @@ POST /entity?q=entity={partition-guid},CreateOrUpdatePartitionException({user-gu
 POST /entity?q=entity={partition-guid},RemovePartitionException({user-guid},{privilege-guid})
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -467,7 +467,7 @@ POST /entity?q=entity={partition-guid},RemovePartitionException({user-guid},{pri
 }
 ```
 
-**Notes:**
+Notes:
 - The target user or user group must already have access to the partition
 - Privileges are organized in a hierarchy. If a parent privilege has an override on this partition, remove the parent override first.
 
@@ -477,7 +477,7 @@ POST /entity?q=entity={partition-guid},RemovePartitionException({user-guid},{pri
 POST /entity?q=entity={partition-guid},SetConfigurationPrivilegesPartitionExceptions({user-guid},{read-only})
 ```
 
-**Response:**
+Response:
 ```json
 {
   "Rsp": {
@@ -486,7 +486,7 @@ POST /entity?q=entity={partition-guid},SetConfigurationPrivilegesPartitionExcept
 }
 ```
 
-**Notes:**
+Notes:
 - `{read-only}` is `true` or `false`
 - The target user or user group must already have access to the partition
 - When `true`: grants all view privileges and denies all modify privileges for the partition
@@ -499,7 +499,7 @@ These end-to-end examples show the normal request order for creation, reassignme
 
 ### Multi-tenant entity creation
 
-**Scenario:** Creating a cardholder in a specific tenant's partition
+Scenario: Creating a cardholder in a specific tenant's partition
 
 Call these requests in order:
 
@@ -523,7 +523,7 @@ Call these requests in order:
 
 ### Moving entity between partitions
 
-**Scenario:** Transfer a camera from Building A to Building B partition
+Scenario: Transfer a camera from Building A to Building B partition
 
 Call these requests in order:
 
@@ -547,7 +547,7 @@ Call these requests in order:
 
 ### Granting user access to multiple partitions
 
-**Scenario:** Give a security manager access to all building partitions
+Scenario: Give a security manager access to all building partitions
 
 Call one request per partition:
 
@@ -581,11 +581,11 @@ Security Center automatically creates two special partitions (see [Well-Known En
 
 ### Root partition
 
-**GUID:** `00000000-0000-0000-0000-00000000000b`
+GUID: `00000000-0000-0000-0000-00000000000b`
 
 The root partition is the default top-level partition.
 
-**Characteristics:**
+Characteristics:
 - Holds new partition-supporting entities by default when no creation-partition override is set
 - Cannot be deleted
 - Acts as the top-level partition in the hierarchy
@@ -593,11 +593,11 @@ The root partition is the default top-level partition.
 
 ### System partition
 
-**GUID:** `00000000-0000-0000-0000-0000000000bb`
+GUID: `00000000-0000-0000-0000-0000000000bb`
 
 The system partition contains essential system entities and cannot be modified.
 
-**Characteristics:**
+Characteristics:
 - Contains core system entities required for Security Center operation
 - Cannot be modified or deleted
 - Managed automatically by the system
@@ -609,7 +609,7 @@ The system partition contains essential system entities and cannot be modified.
 
 ## See also
 
-- [Getting started with Security Center Web SDK](web-sdk-getting-started) - Session management and authentication
-- [The /entity endpoint](web-sdk-entity-operations) - Creating and managing entities
-- [Referencing entities](web-sdk-referencing-entities) - Entity discovery and querying
-- [Optimizing Web SDK performance](web-sdk-performance-guide) - Session keep-alive and optimization
+- [Getting started with Security Center Web SDK](web-sdk-getting-started): Session management and authentication
+- [The /entity endpoint](web-sdk-entity-operations): Creating and managing entities
+- [Referencing entities](web-sdk-referencing-entities): Entity discovery and querying
+- [Optimizing Web SDK performance](web-sdk-performance-guide): Session keep-alive and optimization

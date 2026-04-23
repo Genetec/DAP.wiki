@@ -111,7 +111,7 @@ Multi-value fields use special syntax because the same request can add, remove, 
 
 Multi-value fields are lists, collections, one-to-many relations, etc. They can contain any data type and represent fields that can hold multiple values rather than a single value.
 
-**Examples of multi-value fields:**
+Examples of multi-value fields:
 
 -   `UnlockSchedules` - list of schedule GUIDs
 -   Collections of strings, numbers, or other data types
@@ -123,7 +123,7 @@ Multi-value fields are lists, collections, one-to-many relations, etc. They can 
 -   **Some multi-value fields are read-only** - just as some single-value fields are read-only
 -   **Read-only multi-value fields may provide specific methods** for modifications
 
-**Example of method-based modification for read-only multi-value field:**
+Example of method-based modification for read-only multi-value field:
 
 ```http
 POST /entity?q=entity={elevator},AddCamera({camera})
@@ -135,73 +135,73 @@ GET /entity?q=entity={elevator},Cameras
 
 Some multi-value field operations support both symbolic syntax and method-based syntax:
 
-**Add operations:**
+Add operations:
 
 ```http
 POST /entity?q=entity={door},UnlockSchedules@{scheduleId}
 POST /entity?q=entity={door},UnlockSchedules.Add({scheduleId})
 ```
 
-**Remove operations:**
+Remove operations:
 
 ```http
 POST /entity?q=entity={door},UnlockSchedules-{scheduleId}
 POST /entity?q=entity={door},UnlockSchedules.Remove({scheduleId})
 ```
 
-**Clear operations:**
+Clear operations:
 
 ```http
 POST /entity?q=entity={door},UnlockSchedules*
 POST /entity?q=entity={door},UnlockSchedules.Clear()
 ```
 
-**Important limitation:** The symbolic syntax supports multiple values in one operation, but the method syntax does NOT support chaining:
+Important limitation: The symbolic syntax supports multiple values in one operation, but the method syntax does NOT support chaining:
 
-**Supported (symbolic syntax):**
+Supported (symbolic syntax):
 
 ```http
 POST /entity?q=entity={door},UnlockSchedules@{scheduleId1}@{scheduleId2}@{scheduleId3}
 ```
 
-**NOT supported (method chaining):**
+NOT supported (method chaining):
 
 ```http
 POST /entity?q=entity={door},UnlockSchedules.Add({scheduleId1}).Add({scheduleId2})
 ```
 
-**Therefore:**
+Therefore:
 
 -   For single operations: Choose either syntax based on preference
 -   For multiple values: Must use symbolic syntax (`@{id1}@{id2}@{id3}`)
 
 ### Modify multi-value fields
 
-**Add:**
+Add:
 
 ```http
 POST /entity?q=entity={doorGuid},UnlockSchedules@{scheduleGuid}
 ```
 
-**Remove:**
+Remove:
 
 ```http
 POST /entity?q=entity={doorGuid},UnlockSchedules-{scheduleGuid}
 ```
 
-**Clear All:**
+Clear All:
 
 ```http
 POST /entity?q=entity={doorGuid},UnlockSchedules*
 ```
 
-**Add Multiple:**
+Add Multiple:
 
 ```http
 POST /entity?q=entity={doorGuid},UnlockSchedules@{scheduleGuid1}@{scheduleGuid2}
 ```
 
-**Remove Multiple:**
+Remove Multiple:
 
 ```http
 POST /entity?q=entity={doorGuid},UnlockSchedules-{scheduleGuid1}-{scheduleGuid2}
@@ -239,13 +239,13 @@ POST /entity?q=entity=NewEntity(Cardholder),Name=John Smith,FirstName=John,LastN
 -   Additional attributes can be initialized inline
 -   If no `Name` is specified, an auto-generated name will be assigned
 
-**Creatable entity types:** AccessRule, Alarm, AnalogMonitor, AnalogMonitorGroup, Area, Asset, Camera, Cardholder, CardholderGroup, CashRegister, Credential, CustomEntity, Door, DoorTemplate, Elevator, HotlistRule, IntrusionUnit, LprUnit, Macro, Partition, ParkingRule, ParkingZone, Patroller, Permit, Role, Schedule, ScheduledTask, ThreatLevel, TileLayout, TilePlugin, TransferGroup, Unit, User, UserGroup, Visitor, Zone
+Creatable entity types: AccessRule, Alarm, AnalogMonitor, AnalogMonitorGroup, Area, Asset, Camera, Cardholder, CardholderGroup, CashRegister, Credential, CustomEntity, Door, DoorTemplate, Elevator, HotlistRule, IntrusionUnit, LprUnit, Macro, Partition, ParkingRule, ParkingZone, Patroller, Permit, Role, Schedule, ScheduledTask, ThreatLevel, TileLayout, TilePlugin, TransferGroup, Unit, User, UserGroup, Visitor, Zone
 
 Some types require additional parameters. See [Special Entity Creation](#special-entity-creation) below.
 
 ### Special entity creation
 
-**Creating an AccessRule:**
+Creating an AccessRule:
 
 ```http
 POST /entity?q=entity=NewEntity(AccessRule),Name=My Access Rule,Guid
@@ -255,7 +255,7 @@ POST /entity?q=entity=NewEntity(AccessRule,Temporary),Name=Temporary Rule,Guid
 -   AccessRule supports an optional second parameter for `AccessRuleType`
 -   Accepted values: `Permanent` (default), `Temporary`
 
-**Creating a Role:**
+Creating a Role:
 
 ```http
 POST /entity?q=entity=NewEntity(Role),Name=My Archiver,Type=Archiver,Guid
@@ -264,7 +264,7 @@ POST /entity?q=entity=NewEntity(Role),Name=My Archiver,Type=Archiver,Guid
 -   Role requires the `Type` property to be set in the same request
 -   See [RoleType Enumeration](web-sdk-reference#roletype-enumeration) for all accepted values
 
-**Creating a CustomEntity:**
+Creating a CustomEntity:
 
 ```http
 POST /entity?q=entity=NewEntity(CustomEntity,{descriptorGuid}),Name=My Custom Entity,Guid
@@ -311,23 +311,23 @@ POST /entity?q=entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,Las
 > [!IMPORTANT]
 > One `/entity?q=...` request is all-or-nothing. If any operation in the request fails, the whole request fails and the earlier changes from that same request are rolled back. This also applies when the request switches targets with multiple `entity=` segments or creates a new entity and then initializes it.
 
-**Performance tip:** For optimization guidance on batch and multi-entity requests, see [Optimizing Web SDK performance](web-sdk-performance-guide).
+Performance tip: For optimization guidance on batch and multi-entity requests, see [Optimizing Web SDK performance](web-sdk-performance-guide).
 
 ## Examples
 
-**Retrieve fields from a single entity:**
+Retrieve fields from a single entity:
 
 ```http
 GET /entity?q=entity={entityGuid},Name,Description
 ```
 
-**Retrieve fields from multiple entities:**
+Retrieve fields from multiple entities:
 
 ```http
 GET /entity?q=entity={entityGuid1},Name,entity={entityGuid2},Name,ModifiedOn
 ```
 
-**Retrieve a custom field:**
+Retrieve a custom field:
 
 ```http
 GET /entity?q=entity={entityGuid},BuildingCode
@@ -335,25 +335,25 @@ GET /entity?q=entity={entityGuid},BuildingCode
 
 BuildingCode is the custom field name.
 
-**Update multiple fields:**
+Update multiple fields:
 
 ```http
 POST /entity?q=entity={entityGuid},Name=South Door,Description=Exit near loading dock
 ```
 
-**Call a method:**
+Call a method:
 
 ```http
 POST /entity?q=entity={doorGuid},SetBuzzerState(true)
 ```
 
-**Create a cardholder:**
+Create a cardholder:
 
 ```http
 POST /entity?q=entity=NewEntity(Cardholder),FirstName=John,LastName=Doe
 ```
 
-**Delete an entity:**
+Delete an entity:
 
 ```http
 DELETE /entity/{entityGuid}
@@ -430,7 +430,7 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 
 ### Successful operations
 
-**Single Entity Query:**
+Single Entity Query:
 
 ```json
 {
@@ -445,7 +445,7 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 }
 ```
 
-**Multiple Entity Query:**
+Multiple Entity Query:
 
 ```json
 {
@@ -459,7 +459,7 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 }
 ```
 
-**Entity Creation:**
+Entity Creation:
 
 ```json
 {
@@ -472,7 +472,7 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 }
 ```
 
-**Update or Method Call (No Return Value):**
+Update or Method Call (No Return Value):
 
 ```json
 {
@@ -484,7 +484,7 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 
 ### Error responses
 
-**Entity Not Found:**
+Entity Not Found:
 
 ```json
 {
@@ -498,7 +498,7 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 }
 ```
 
-**Invalid Operation:**
+Invalid Operation:
 
 ```json
 {
@@ -512,7 +512,7 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 }
 ```
 
-**Transaction Failed:**
+Transaction Failed:
 
 ```json
 {
@@ -552,5 +552,5 @@ These endpoints provide **read-only** convenience access:
 
 ## See also
 
-- [Referencing entities](web-sdk-referencing-entities) - Entity discovery, search, and GUID formats
-- [Understanding Web SDK internals](web-sdk-under-the-hood) - Advanced query behavior and route limitations
+- [Referencing entities](web-sdk-referencing-entities): Entity discovery, search, and GUID formats
+- [Understanding Web SDK internals](web-sdk-under-the-hood): Advanced query behavior and route limitations
