@@ -42,7 +42,7 @@ Before building plugins, you should be familiar with:
 ### Platform SDK Foundation
 Plugins are built **on top of** the Platform SDK. The Plugin SDK provides the hosting infrastructure and lifecycle management, but all entity operations, queries, events, and transactions use the Platform SDK through the `Engine` property.
 
-**Essential Platform SDK guides:**
+Essential Platform SDK guides:
 - **[Entity Guide](platform-sdk-entities)** - Core entity model and operations
 - **[Entity Cache Guide](platform-sdk-entity-cache)** - Understanding the Engine cache
 - **[SDK Transactions](platform-sdk-transactions)** - Batching entity operations
@@ -80,7 +80,7 @@ flowchart TB
     end
 ```
 
-**The plugin host handles:**
+The plugin host handles:
 - Plugin assembly loading and instantiation
 - Certificate validation against license
 - Engine creation and initialization
@@ -107,7 +107,7 @@ A plugin consists of three essential parts:
 - Optional: Defines plugin category (ServiceDomain)
 - Optional: Lists certificate application IDs
 
-**PluginDescriptor properties:**
+PluginDescriptor properties:
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
@@ -156,12 +156,12 @@ Controls whether the plugin runs in a 64-bit or 32-bit process.
 | `true` (default) | Plugin runs in a 64-bit process |
 | `false` | Plugin runs in a 32-bit process |
 
-**Set to `false` when:**
+Set to `false` when:
 - Plugin uses 32-bit native DLLs that have no 64-bit version
 - Plugin depends on 32-bit COM components
 - Plugin integrates with legacy hardware SDKs that are 32-bit only
 
-**Keep as `true` (default) when:**
+Keep as `true` (default) when:
 - Plugin has no native dependencies
 - Plugin uses 64-bit native libraries
 - Plugin can run in 64-bit mode (recommended for performance and memory)
@@ -170,9 +170,9 @@ Controls whether the plugin runs in a 64-bit or 32-bit process.
 
 Groups plugin roles into process hosting containers. Roles with the same ServiceDomain value share a single RoleController process and a single Directory proxy connection.
 
-**Default:** Returns `Name` property value
+Default: Returns `Name` property value
 
-**How it affects hosting:**
+How it affects hosting:
 
 | Same ServiceDomain | Different ServiceDomain |
 |-------------------|------------------------|
@@ -180,7 +180,7 @@ Groups plugin roles into process hosting containers. Roles with the same Service
 | Roles share same Directory proxy | Each role has its own proxy |
 | Lower resource usage | Higher isolation |
 
-**Impact of failures:**
+Impact of failures:
 
 | Failure Type | Impact on Other Plugins in Same ServiceDomain |
 |-------------|----------------------------------------------|
@@ -191,7 +191,7 @@ Groups plugin roles into process hosting containers. Roles with the same Service
 
 The host process manages each plugin role independently. Administrative actions like deactivation or deletion only affect the targeted plugin. However, if the host process itself crashes, all plugins sharing that ServiceDomain are affected since they run in the same process.
 
-**When to customize:**
+When to customize:
 - Use the same value across related plugin types if they should share resources
 - Use unique values if plugins should be completely isolated
 - Keep the default for most cases
@@ -205,25 +205,25 @@ The host process manages each plugin role independently. Administrative actions 
 
 Provides certificate-based authentication by specifying which certificate ApplicationIds are valid for this plugin. Acts as a whitelist for certificate validation during plugin initialization.
 
-**Default:** Empty list (validation skipped for backward compatibility)
+Default: Empty list (validation skipped for backward compatibility)
 
-**How it works:**
+How it works:
 1. When the plugin starts, Security Center reads the ApplicationId from the plugin's `.cert` file
 2. The certificate's ApplicationId is compared against each entry in this list
 3. If a match is found, the plugin continues to license validation
 4. If no match is found, the plugin fails with `IllegitimateCertificate` error
 
-**When ApplicationId is empty (default):**
+When ApplicationId is empty (default):
 - Certificate legitimacy check is skipped
 - Only license registration is validated
 - Provides backward compatibility for older plugins
 
-**When ApplicationId contains values:**
+When ApplicationId contains values:
 - The `.cert` file's ApplicationId must match one of the entries in this list
 - If no match is found, plugin initialization fails with `IllegitimateCertificate` error
 - This ensures the deployed certificate file is one specifically issued for this plugin
 
-**Why it is a list:**
+Why it is a list:
 The list structure allows a plugin to accept multiple valid certificates. This supports scenarios where:
 - Different deployment environments use different certificates
 - Multiple partners deploy the same plugin with their own certificates
@@ -236,7 +236,7 @@ The list structure allows a plugin to accept multiple valid certificates. This s
 
 ## Understanding Plugin GUIDs and Role Instances
 
-**This is a critical concept:** There are TWO different GUIDs to understand:
+This is a critical concept: There are TWO different GUIDs to understand:
 
 ### PluginDescriptor.PluginGuid - The Plugin Type ID
 
@@ -248,13 +248,13 @@ public class MyPluginDescriptor : PluginDescriptor
 }
 ```
 
-**This GUID identifies:**
+This GUID identifies:
 - The **type** of plugin (like a class definition)
 - The plugin DLL and its capabilities
 - What appears in Config Tool when adding a new role
 - **Hardcoded in your PluginDescriptor** - same for all instances
 
-**Analogy:** Like a product SKU - identifies WHAT the plugin is.
+Analogy: Like a product SKU - identifies WHAT the plugin is.
 
 ### Plugin.PluginGuid - The Role Instance ID
 
@@ -273,13 +273,13 @@ public class MyPlugin : Plugin
 }
 ```
 
-**This GUID identifies:**
+This GUID identifies:
 - A **specific instance** of the plugin type (object instance)
 - The **Role entity** in the Security Center database
 - **Unique for each role** - even if same plugin type
 - **Generated by Security Center** when administrator adds the role
 
-**Analogy:** Like a serial number - identifies THIS specific instance.
+Analogy: Like a serial number - identifies THIS specific instance.
 
 ### The Relationship
 
@@ -308,7 +308,7 @@ flowchart TB
 
 ### Practical Usage
 
-**Use Plugin.PluginGuid (role instance GUID) for:**
+Use Plugin.PluginGuid (role instance GUID) for:
 - Accessing your role's configuration
 - Checking entity ownership
 - Identifying your specific instance
@@ -330,7 +330,7 @@ protected override void OnPluginLoaded()
 }
 ```
 
-**Use PluginDescriptor.PluginGuid (plugin type ID) for:**
+Use PluginDescriptor.PluginGuid (plugin type ID) for:
 - Finding ALL instances of your plugin type
 - Type-level operations  
 - Rarely used in plugin code
@@ -363,7 +363,7 @@ When a plugin role starts:
 7. **Database setup** - If `IPluginDatabaseSupport`, starts the database layer
 8. **Plugin start** - Calls `OnPluginStart()`
 
-**Key Points:**
+Key Points:
 - Engine is pre-authenticated - no `LogOnAsync()` needed
 - Multiple instances of the same plugin can run if `IsSingleInstance = false`
 - Each plugin role instance gets its own Engine and Plugin instance
@@ -376,7 +376,7 @@ Your plugin receives a fully-initialized `IEngine` instance through the `Initial
 protected internal IEngine Engine { get; private set; }
 ```
 
-**This Engine provides access to all Platform SDK functionality:**
+This Engine provides access to all Platform SDK functionality:
 - Entity operations (`CreateEntity`, `GetEntity`, `DeleteEntity`)
 - Transaction management (`TransactionManager`)
 - Query processing (`ReportManager`)
@@ -385,7 +385,7 @@ protected internal IEngine Engine { get; private set; }
 - Request/response communication (`RequestManager`)
 - Entity change notifications (`EntitiesInvalidated`)
 
-**Critical difference from client applications:**
+Critical difference from client applications:
 - **No login required** - Engine is already authenticated
 - **Server context** - Runs under admin account
 
