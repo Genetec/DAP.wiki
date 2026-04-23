@@ -49,9 +49,13 @@ else if (someEntity is Cardholder cardholder)
 
 // Direct casting when you know the type
 Camera camera = (Camera)engine.GetEntity(cameraGuid);
-Camera camera = engine.GetEntity<Camera>(cameraGuid);
-
 Cardholder cardholder = (Cardholder)engine.GetEntity(cardholderGuid);
+```
+
+Or use the generic overload, which avoids the explicit cast:
+
+```csharp
+Camera camera = engine.GetEntity<Camera>(cameraGuid);
 Cardholder cardholder = engine.GetEntity<Cardholder>(cardholderGuid);
 ```
 
@@ -76,11 +80,11 @@ All entities share common properties inherited from the base `Entity` class:
 
 **Hierarchical Organization**: Entities can have parent-child relationships, enabling logical grouping.
 
-## Entity Types
+## Entity types
 
 The SDK supports numerous entity types, each serving specific purposes in your security system.
 
-### Common Entity Types
+### Common entity types
 
 - `EntityType.Camera` - Video surveillance devices
 - `EntityType.Door` - Physical access points
@@ -95,7 +99,7 @@ The SDK supports numerous entity types, each serving specific purposes in your s
 - `EntityType.UserGroup` - Collections of users with similar roles
 - `EntityType.CustomEntity` - Your custom entity types
 
-## Entity Identifiers
+## Entity identifiers
 
 Every entity in Security Center has two distinct identifiers that serve different purposes in system integration and management.
 
@@ -174,14 +178,14 @@ if (door.LogicalId.HasValue)
 }
 ```
 
-## Searching and Querying Entities
+## Searching and querying entities
 
 To work with entities, you need to query them from the Directory Server using `EntityConfigurationQuery` and its specialized subtypes.
 
 > [!NOTE]
 > For a complete guide to query types, pagination, cache behavior, and result limits, see [About the ReportManager](platform-sdk-report-manager).
 
-### Understanding Query Results
+### Understanding query results
 
 All `EntityConfigurationQuery` and its specialized subtypes return query results in a standard format:
 
@@ -189,7 +193,7 @@ All `EntityConfigurationQuery` and its specialized subtypes return query results
 - Each row contains the GUID of an entity that matches your query filters
 - You then use these GUIDs with `engine.GetEntity()` to retrieve the actual entity objects
 
-### Understanding Filter Behavior
+### Understanding filter behavior
 
 **Important**: All filters on queries are combined using **AND** logic, not **OR** logic.
 
@@ -226,7 +230,7 @@ cameraQuery.EntityTypeFilter.Add(EntityType.Door);    // EntityType = Door
 
 **Note**: The `EntityTypeFilter` collection is the exception - adding multiple entity types creates an **OR** condition for entity types, but all other filters remain **AND** conditions.
 
-### Query Type Capabilities
+### Query type capabilities
 
 **EntityConfigurationQuery**: Can query any entity types but offers only basic filtering options.
 
@@ -240,7 +244,7 @@ cameraQuery.EntityTypeFilter.Add(EntityType.Door);    // EntityType = Door
 
 ### Entity Query
 
-The `EntityConfigurationQuery` class is use for querying entities:
+The `EntityConfigurationQuery` class is used for querying entities:
 
 #### Available Filters
 
@@ -293,7 +297,7 @@ async IAsyncEnumerable<Camera> QueryCameras()
 }
 ```
 
-### Querying Multiple Entity Types
+### Querying multiple entity types
 
 ```csharp
 // Always use pagination for multiple entity types - can return many entities
@@ -326,7 +330,7 @@ async IAsyncEnumerable<Entity> QueryMultipleTypes()
 }
 ```
 
-### Entity-Specific Query Types
+### Entity-specific query types
 
 Use entity-specific query types that provide additional filters beyond the basic EntityConfigurationQuery:
 
@@ -578,11 +582,11 @@ async IAsyncEnumerable<AccessRule> FindAccessRulesByType(AccessRuleType ruleType
 }
 ```
 
-### Pagination for Large Datasets
+### Pagination for large datasets
 
 For large datasets, use pagination with `IAsyncEnumerable<T>` for memory-efficient processing:
 
-#### Understanding Pagination Behavior
+#### Understanding pagination behavior
 
 When using pagination, Security Center returns `pageSize + 1` results if more pages are available:
 
@@ -630,7 +634,7 @@ async Task ProcessAllCardholders()
 }
 ```
 
-#### Query Without Pagination
+#### Query without pagination
 
 ```csharp
 async Task<Camera> FindCameraByName(string exactName)
@@ -650,11 +654,11 @@ async Task<Camera> FindCameraByName(string exactName)
 }
 ```
 
-## Retrieving Entities
+## Retrieving entities
 
 Once you have entity GUIDs (from queries or other sources), you can retrieve the actual entity objects using the Engine's GetEntity methods.
 
-### GetEntity Method Overloads
+### GetEntity method overloads
 
 ```csharp
 // Get entity by GUID - returns base Entity type
@@ -679,7 +683,7 @@ The `query` parameter determines whether to query the server if the entity is no
 - `true`: Query the server if the entity is not in cache (default behavior when parameter is omitted)
 - `false`: Only return the entity if it's already in the local cache
 
-### Usage Examples
+### Usage examples
 
 ```csharp
 // Basic retrieval
@@ -697,11 +701,11 @@ if (camera.LogicalId.HasValue)
 }
 ```
 
-## Creating Entities
+## Creating entities
 
 The Engine provides several methods for creating different types of entities.
 
-### CreateEntity Method
+### CreateEntity method
 
 General entity creation method that works with any entity type:
 
@@ -728,7 +732,7 @@ The `CreateEntity` method has three overloads:
 > [!NOTE]
 > The parent parameter is applicable to Device, AccessPoint, and IntrusionArea entity types. To place other entity types under an Area, create the entity first and then use the Area's Add methods.
 
-### CreateAccessRule Method
+### CreateAccessRule method
 
 Specialized method for creating access rules:
 
@@ -738,7 +742,7 @@ var accessRule = engine.CreateAccessRule("Standard Access", AccessRuleType.Perma
 var temporaryRule = engine.CreateAccessRule("Temporary Access", AccessRuleType.Temporary);
 ```
 
-### CreateCustomEntity Method
+### CreateCustomEntity method
 
 Method for creating custom entity instances:
 
@@ -752,7 +756,7 @@ var parentEntity = engine.GetEntity(parentEntityGuid);
 CustomEntity childSensor = engine.CreateCustomEntity("Child Sensor", customEntityTypeId, parentEntity.Guid);
 ```
 
-### CreateAccessPoint Method  
+### CreateAccessPoint method
 
 Method for creating access points:
 
@@ -766,7 +770,7 @@ var doorSensor = engine.CreateAccessPoint("Request Door Sensor", AccessPointType
 var lockSensor = engine.CreateAccessPoint("Lock Sensor", AccessPointType.LockSensor, parentDoor.Guid);
 ```
 
-### CreateDevice Method
+### CreateDevice method
 
 Method for creating devices:
 
@@ -782,7 +786,7 @@ var inputDevice = engine.CreateDevice("Input", DeviceType.Input, parentUnit.Guid
 var outputDevice = engine.CreateDevice("Output", DeviceType.Output, parentUnit.Guid);
 ```
 
-## Modifying Entities
+## Modifying entities
 
 Entity properties can be modified directly. Changes are automatically sent to the Directory Server as the entity is modified.
 
@@ -825,11 +829,11 @@ area.Name = "Building A";
 area.Description = "Main office building";
 ```
 
-## Deleting Entities
+## Deleting entities
 
 Entities can be deleted using the `DeleteEntity` method on the Engine.
 
-### DeleteEntity Method Overloads
+### DeleteEntity method overloads
 
 ```csharp
 // Delete by GUID
