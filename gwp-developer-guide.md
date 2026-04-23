@@ -221,7 +221,7 @@ const gwp = require('<MediaGatewayAddress>/media/v2/files/gwp');
 Ensure the GWP library version matches the Media Gateway version. To retrieve the version:
 
 ```javascript
-console.log(gwp.version);
+console.log(gwp.version());
 ```
 
 The version displayed should match your Security Center/Media Gateway version to ensure full compatibility.
