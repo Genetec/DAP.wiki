@@ -428,26 +428,24 @@ See [Deploying Plugins](plugin-sdk-deployment) for deployment details.
 ## See also
 
 ### Plugin SDK Guides
-- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Initialization and disposal
-- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading model, QueueUpdate, async patterns
-- **[Plugin SDK Events](plugin-sdk-events)** - Event subscription and handling
-- **[Plugin SDK Queries](plugin-sdk-queries)** - Query processing model
-- **[Plugin SDK Database](plugin-sdk-database)** - Database integration
-- **[Plugin SDK Configuration](plugin-sdk-configuration)** - Configuration management
-- **[Plugin SDK Restricted Configuration](plugin-sdk-restricted-configuration)** - Secure credentials and admin config
-- **[Plugin SDK State Management](plugin-sdk-state-management)** - State reporting and diagnostics
-- **[Plugin SDK Request Manager](plugin-sdk-request-manager)** - Request/response communication
-- **[Plugin SDK Server Management](plugin-sdk-server-management)** - High availability and failover
-- **[Plugin SDK Entity Ownership](plugin-sdk-entity-ownership)** - Entity ownership and management
 - **[Deploying Plugins](plugin-sdk-deployment)** - Registration and deployment
+- **[Plugin SDK Configuration](plugin-sdk-configuration)** - Configuration management
+- **[Plugin SDK Custom Privileges](plugin-sdk-custom-privileges)** - Access control
+- **[Plugin SDK Database](plugin-sdk-database)** - Database integration
+- **[Plugin SDK Entity Mappings](plugin-sdk-entity-mappings)** - External system integration
+- **[Plugin SDK Entity Ownership](plugin-sdk-entity-ownership)** - Entity ownership and management
+- **[Plugin SDK Events](plugin-sdk-events)** - Event subscription and handling
+- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Initialization and disposal
+- **[Plugin SDK Queries](plugin-sdk-queries)** - Query processing model
+- **[Plugin SDK Request Manager](plugin-sdk-request-manager)** - Request/response communication
+- **[Plugin SDK Restricted Configuration](plugin-sdk-restricted-configuration)** - Secure credentials and admin config
+- **[Plugin SDK Server Management](plugin-sdk-server-management)** - High availability and failover
+- **[Plugin SDK State Management](plugin-sdk-state-management)** - State reporting and diagnostics
+- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading model, QueueUpdate, async patterns
+- **[Resolving Non-SDK Assemblies](plugin-sdk-assembly-resolution)** - Dependencies
 
 ### Platform SDK Guides
 - **[Entity Guide](platform-sdk-entities)** - Working with entities
 - **[Entity Cache Guide](platform-sdk-entity-cache)** - Cache management
 - **[SDK Transactions](platform-sdk-transactions)** - Transaction patterns
 - **[Logging](platform-sdk-logging)** - Diagnostics and logging
-
-### See also
-- **[Plugin SDK Entity Mappings](plugin-sdk-entity-mappings)** - External system integration
-- **[Custom Privileges](plugin-sdk-custom-privileges)** - Access control
-- **[Resolving Non-SDK Assemblies](plugin-sdk-assembly-resolution)** - Dependencies
