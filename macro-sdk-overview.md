@@ -8,7 +8,7 @@ A macro in Genetec Security Center is a custom C# script that extends the system
 
 Macros can execute manually (on-demand by an operator) or automatically when certain conditions or events occur. In automatic mode, the macro runs as a background process waiting for its trigger conditions to be met.
 
-**Purpose:** Macros add custom functionalities to Security Center beyond built-in features. They can automate repetitive tasks, enforce custom business rules, integrate with external systems via SDK calls or API requests, or react to complex event conditions. Macros empower administrators to tailor the system's behavior through scripting, providing flexibility for site-specific workflows and automation.
+Purpose: Macros add custom functionalities to Security Center beyond built-in features. They can automate repetitive tasks, enforce custom business rules, integrate with external systems via SDK calls or API requests, or react to complex event conditions. Macros empower administrators to tailor the system's behavior through scripting, providing flexibility for site-specific workflows and automation.
 
 ## Creating macros
 
@@ -74,7 +74,7 @@ When triggering a macro via event-to-action or scheduled tasks, you can provide 
 
 If a macro is placed on a map, you can override its context for that map object so the macro runs with predefined parameters when clicked.
 
-**Example:** A macro that unlocks doors in a given area might define a `public Guid AreaId` parameter. Set `AreaId` to "Building A" in the default context, but override it to "Building B" or "Building C" on different maps or triggers. The macro uses whichever `AreaId` is passed to unlock doors in that area.
+Example: A macro that unlocks doors in a given area might define a `public Guid AreaId` parameter. Set `AreaId` to "Building A" in the default context, but override it to "Building B" or "Building C" on different maps or triggers. The macro uses whichever `AreaId` is passed to unlock doors in that area.
 
 > [!IMPORTANT]
 > If no context is provided at runtime, the default context values are used. Ensure default values are set to something safe. Initialize public properties with default values in code or check for null to avoid runtime errors.
@@ -97,7 +97,7 @@ When configuring an event-to-action:
 
 Once set up, whenever the specified event occurs, Security Center automatically starts the chosen macro.
 
-**Example:** Configure "When 'Zone motion detected' occurs on Zone 1, Then Run macro 'ActivateCameraPreset'" to launch a macro that moves a PTZ camera to a preset whenever motion is detected.
+Example: Configure "When 'Zone motion detected' occurs on Zone 1, Then Run macro 'ActivateCameraPreset'" to launch a macro that moves a PTZ camera to a preset whenever motion is detected.
 
 ### Custom events
 

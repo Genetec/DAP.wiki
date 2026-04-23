@@ -1,8 +1,8 @@
 The Media Gateway Role is a core component of Security Center that exposes live and playback video streams to external applications using standard RTSP URLs. It acts as a bridge between Security Center's video management and third-party systems, enabling secure, scalable, and standards-based video access.
 
----
-
 ## Overview
+
+This section introduces the Media Gateway architecture, URI model, and playback concepts.
 
 ### Architecture
 
@@ -24,13 +24,11 @@ Starting with Security Center 5.10, it is possible to create more than one Media
 - **Multi-Server Support:** The Role can be assigned to multiple servers for load balancing and redundancy.
 - **Default Port:** The default RTSP port is **654** (different from the standard Media Router port 554). This can be configured in the Config Tool.
 
----
-
 ### How to access RTSP video streams
 
 The URI format used for accessing live or playback streams via the Media Gateway is structured as follows:
 
-```
+```text
 rtsp://<username>:<password>@<authority>:<port>/<cameraId>/<stream>?<parameters>
 ```
 
@@ -42,23 +40,19 @@ rtsp://<username>:<password>@<authority>:<port>/<cameraId>/<stream>?<parameters>
 - **stream:** Specifies the stream type: `live`, `playback`, or any other configured streams (`remote`, `highres`, `lowres`).
 - **parameters:** Optional. Used for specifying playback options such as time range.
 
----
-
 ### Live streaming
 
 For live streaming, the URI does not require parameters:
 
-```
+```text
 rtsp://<authority>/<cameraId>/live
 ```
 
 #### Example
 
-```
+```text
 rtsp://192.168.1.10:654/00000001-0000-babe-0000-00408ca1eb95/live
 ```
-
----
 
 ### Playback streaming
 
@@ -74,26 +68,26 @@ If no `range` or `Range` is provided, playback defaults to the **last 5 minutes*
   - **As a URL Parameter** (start time only):
     The `range` query parameter supports an ISO 8601 format without the `clock=` prefix.
 
-    ```
+    ```text
     rtsp://<authority>/<cameraId>/playback?range=YYYY-MM-DDTHH:MM:SS  
     ```
 
     Example:
 
-    ```
+    ```text
     rtsp://10.200.78.109:654/00000001-0000-babe-0000-df7434997b3b/playback?range=2025-06-17T04:17:00  
     ```
 
   - **As a Request Header** (start and optional end time):
     For full control over the playback range, use the `Range` header in the RTSP `PLAY` request:
 
-    ```
+    ```text
     Range: clock=YYYYMMDDTHHMMSSZ-YYYYMMDDTHHMMSSZ  
     ```
 
     Example:
 
-    ```
+    ```text
     Range: clock=20250617T041700Z-20250617T042000Z  
     ```
 
@@ -106,18 +100,18 @@ If no `range` or `Range` is provided, playback defaults to the **last 5 minutes*
 
 - **Default Playback of the Last Five Minutes**
 
-  ```
+  ```text
   rtsp://<authority>/<cameraId>/playback  
   ```
 - **Playback from a Specific Time**
 
-  ```
+  ```text
   rtsp://<authority>/<cameraId>/playback?range=<start>  
   ```
 
 #### Example RTSP command for playback
 
-```
+```text
 PLAY rtsp://192.168.1.10:654/00000001-0000-babe-0000-00408ca1eb95/playback RTSP/1.0
 CSeq: 3
 Session: 12345678
@@ -130,32 +124,30 @@ Some cameras support multiple video streams with different resolutions or purpos
 
 - **Remote Stream:**
 
-  ```
+  ```text
   rtsp://<authority>/<cameraId>/remote
   ```
 
 - **High Resolution Stream (HighRes):**
 
-  ```
+  ```text
   rtsp://<authority>/<cameraId>/highres
   ```
 
 - **Low Resolution Stream (LowRes):**
 
-  ```
+  ```text
   rtsp://<authority>/<cameraId>/lowres
   ```
 
 > [!NOTE]
 > These stream types are only available if the camera supports multiple streams and they are configured in Security Center. Check your camera documentation and Security Center configuration to determine which streams are available for each camera. Attempting to access an unsupported stream type will result in a connection error.
 
----
-
 ## Configuration options (MediaGateway.gconfig)
 
 The Media Gateway can be configured using the `MediaGateway.gconfig` file located in:
 
-```
+```text
 C:\Program Files (x86)\Genetec Security Center 5.X\ConfigurationFiles\
 ```
 
@@ -188,7 +180,9 @@ If this file does not exist, create it manually. After making changes to the con
 
 ### Configuration examples
 
-**Increase Playback Duration and Set Session Limits:**
+Use these examples to adapt the configuration for common deployment needs.
+
+#### Increase Playback Duration and Set Session Limits
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -200,7 +194,7 @@ If this file does not exist, create it manually. After making changes to the con
 </configuration>
 ```
 
-**Expand UDP Port Range for High-Volume Deployments:**
+#### Expand UDP Port Range for High-Volume Deployments
 
 The default UDP port range (6000-6500) supports approximately 500 concurrent UDP connections. For deployments requiring more connections, increase the upper bound:
 
@@ -210,8 +204,6 @@ The default UDP port range (6000-6500) supports approximately 500 concurrent UDP
   <MediaGateway UpperUdpPortBound="6900" />
 </configuration>
 ```
-
----
 
 ## Controlling playback speed and direction with the Scale header
 
@@ -237,7 +229,7 @@ The `Scale` header in RTSP controls the playback speed of the media stream.
 
 \* Non-key frames will be removed from the stream.
 
-**Important Notes:**
+#### Important Notes
 
 - All reverse playback is key-frame only.
 - Forward speeds of 6x and above are key-frame only.
@@ -247,20 +239,16 @@ The `Scale` header in RTSP controls the playback speed of the media stream.
 
 ### Example RTSP command for Scale
 
-```
+```text
 PLAY rtsp://192.168.1.10:654/00000001-0000-babe-0000-00408ca1eb95/playback?range=2021-12-08T08:30:00 RTSP/1.0
 CSeq: 3
 Session: 12345678
 Scale: 2
 ```
 
----
-
 ## Multicast configuration
 
 The Media Gateway supports multicast streaming but does not allow clients to specify multicast addresses. Instead, the Media Gateway server assigns the multicast address based on its configuration.
-
----
 
 ## Authentication
 
@@ -282,8 +270,6 @@ RTSPS provides secure, encrypted RTSP connections using TLS.
 
 > [!IMPORTANT]
 > The Media Gateway can operate in either RTSP or RTSPS mode, but not both simultaneously. If you need to support both protocols, you must create two separate Media Gateway Role instances.
-
----
 
 ## Load balancing
 
@@ -313,7 +299,7 @@ For applications that need to connect to a specific Media Gateway Agent (for exa
 1. **Add URL Parameter:**
    Add `?redirected=true` to the RTSP URL to prevent the connection from being redirected.
 
-   ```
+   ```text
    rtsp://<authority>/<cameraId>/live?redirected=true
    ```
 
@@ -329,8 +315,6 @@ For applications that need to connect to a specific Media Gateway Agent (for exa
 
    After modifying the configuration, restart the Media Gateway Role from the Config Tool.
 
----
-
 ## Supported video formats
 
 The Media Gateway delivers compressed video directly from Security Center to the RTSP client in its original format. The format depends on the camera or video stream configuration in Security Center. Supported formats are:
@@ -341,8 +325,6 @@ The Media Gateway delivers compressed video directly from Security Center to the
 - **AV1** (Security Center 5.13.3.0 and later)
 
 The third-party RTSP client is responsible for decoding the video stream. The client must support the codec configured on the camera in Security Center. If the client does not support the codec, reconfigure the camera stream to use a compatible codec.
-
----
 
 ## Transcoding
 
