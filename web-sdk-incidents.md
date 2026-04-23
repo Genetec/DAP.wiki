@@ -1049,10 +1049,6 @@ Configure privileges in **Config Tool**:
 4. Find "Incidents" section
 5. Enable required privileges
 
-## Complete examples reference
-
-For complete incident operation examples and integration patterns, see the [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN).
-
 ## See also
 
 - [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication and session basics
