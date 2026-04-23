@@ -16,6 +16,8 @@ Custom actions are designed for operations that require server-side plugin logic
 
 ## How custom actions work
 
+The configuration flow moves from builder selection to view initialization, editing, serialization, and disposal.
+
 ### Configuration
 
 1. The module registers a `CustomActionBuilder` with the workspace during `Load`

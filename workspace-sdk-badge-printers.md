@@ -51,6 +51,8 @@ public class MyBadgePrinter : BadgePrinter
 
 ## Print data types
 
+The badge printer APIs use different payload types depending on whether you only print, print and encode, or enroll a credential during the workflow.
+
 ### BadgePrinterPrintData
 
 Provides the information needed to print a badge.

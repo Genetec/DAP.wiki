@@ -16,7 +16,7 @@ Security Center supports two distinct extension models that serve different purp
 | Engine instance | Shared with host application | Dedicated instance per role |
 | Access | Logged-in user's privileges and partitions | Full privileges and access to all partitions |
 
-**Access model:** The Workspace SDK operates under the privileges and partition access rights of the currently logged-in user. Operations the user lacks privileges for will fail, and entities outside their partition access will not be visible. The Plugin SDK runs on the server with full privileges and access to all partitions, independent of any user session.
+Access model: The Workspace SDK operates under the privileges and partition access rights of the currently logged-in user. Operations the user lacks privileges for will fail, and entities outside their partition access will not be visible. The Plugin SDK runs on the server with full privileges and access to all partitions, independent of any user session.
 
 Choose the Workspace SDK when you need custom UI components, dashboards, or configuration interfaces. Choose the Plugin SDK when you need server-side services, custom database storage, or operations requiring full system access. Many integrations use both: a plugin for server-side logic and a workspace module for the user interface.
 
@@ -44,7 +44,7 @@ The `Workspace` class is the central access point. Your module receives a `Works
 
 All workspace modules loaded by Security Desk or Config Tool run within the same Windows process and share the same .NET AppDomain. This has several implications:
 
-**Shared Engine instance:** All modules share the same Platform SDK `Engine` instance, accessible through `Workspace.Sdk`. This means:
+Shared Engine instance: All modules share the same Platform SDK `Engine` instance, accessible through `Workspace.Sdk`. This means:
 - All modules use the same connection to the Directory server
 - All modules share the same entity cache
 - All modules operate under the same user credentials
@@ -52,9 +52,9 @@ All workspace modules loaded by Security Desk or Config Tool run within the same
 
 Do not create your own `Engine` instance. The host application manages the Engine lifecycle, including connection and authentication. Your module receives the shared Engine through `Workspace.Sdk` and should never call `LoginManager.LogOn()` or `LoginManager.LogOff()`. To react to connection state changes, subscribe to `LoginManager.LoggedOn` and `LoginManager.LoggingOff` events, or check `LoginManager.IsConnected`.
 
-**Assembly loading:** Once an assembly is loaded, it cannot be unloaded until the process shuts down. If multiple modules use different versions of the same third-party library, only the first version loaded will be used.
+Assembly loading: Once an assembly is loaded, it cannot be unloaded until the process shuts down. If multiple modules use different versions of the same third-party library, only the first version loaded will be used.
 
-**Exception handling:** An unhandled exception in one module can crash the entire host application.
+Exception handling: An unhandled exception in one module can crash the entire host application.
 
 ## Application types
 

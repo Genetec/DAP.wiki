@@ -317,7 +317,7 @@ The `IsSupported` method determines when your tile component appears. To impleme
 
 Tiles organize content in a hierarchy:
 
-```
+```text
 TilePage
 └── TileState (one per tile)
     └── ContentGroup (what the tile displays)

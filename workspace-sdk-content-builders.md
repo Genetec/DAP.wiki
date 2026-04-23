@@ -44,7 +44,7 @@ Content builders have two build methods, called at different stages:
 
 This is a pull-based, synchronous workflow. The complete sequence happens within a single call chain:
 
-```
+```text
 BuildContentGroup called on builders (priority order) until one returns non-null
   └─ Builder returns primary ContentGroup
      └─ Builder may request sub-content for relatedEntityGuid

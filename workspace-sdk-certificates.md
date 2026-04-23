@@ -15,7 +15,7 @@ When a user opens a Workspace component that requires a certificate (such as a c
 
 The Security Center license defines a **maximum number of concurrent instances** allowed for each certificate. This limit applies across all users and all client applications system-wide.
 
-**Example:** If your certificate allows 10 concurrent instances:
+Example: If your certificate allows 10 concurrent instances:
 - User A opens your dashboard widget in Security Desk → 1 instance consumed (9 remaining)
 - User B opens the same dashboard widget in Security Desk → 2 instances consumed (8 remaining)
 - User A opens a second monitor with the same widget → 3 instances consumed (7 remaining)
@@ -94,7 +94,7 @@ Workspace SDK certificate usage is **not visible** in the Security Center user i
 
 Most Workspace SDK component types require certificates. Only specific types are exempt.
 
-**Types that require a certificate:**
+Types that require a certificate:
 
 | Type | Notes |
 |------|-------|
@@ -116,7 +116,7 @@ Most Workspace SDK component types require certificates. Only specific types are
 | `MapDesignerWidget` | |
 | `PinnableContentBuilder` | |
 
-**Types that do not require a certificate:**
+Types that do not require a certificate:
 
 | Type |
 |------|

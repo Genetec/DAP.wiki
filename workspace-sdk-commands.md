@@ -14,12 +14,12 @@ The command system enables modules to:
 
 Commands go through distinct phases when evaluated or executed:
 
-**Evaluation flow:**
+Evaluation flow:
 1. `Evaluating` event fires (can cancel evaluation)
 2. Command evaluates whether it can execute
 3. `Evaluated` event fires with `CanExecute` result
 
-**Execution flow:**
+Execution flow:
 1. `Executing` event fires (can cancel execution)
 2. If not cancelled, command executes
 3. `Executed` event fires
@@ -214,9 +214,9 @@ The command system is designed for UI-level operations. For programmatic operati
 | Start recording | UI button triggers `ToggleRecording` | Platform SDK: `Engine.ActionManager.StartRecording(...)` |
 | PTZ control | Keyboard/joystick triggers `PtzPanLeft`, etc. | Media SDK: `Camera.Ptz.Pan(...)`, `Camera.Ptz.GoToPreset(...)` |
 
-**Use commands for:** Intercepting user actions and triggering UI operations (display entity, select tile).
+Use commands for: Intercepting user actions and triggering UI operations (display entity, select tile).
 
-**Use Platform SDK or Media SDK for:** Programmatic entity operations.
+Use Platform SDK or Media SDK for: Programmatic entity operations.
 
 ## See also
 
