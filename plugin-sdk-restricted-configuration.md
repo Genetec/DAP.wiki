@@ -463,7 +463,6 @@ Guidance:
 - Use TryGetPrivateValue when possible to avoid exceptions on missing keys.
 - Always check engine connectivity before calling APIs that require a connected engine.
 - When running inside a plugin role, many privilege checks are relaxed for the owning plugin; other callers (Config Tool, clients, other roles) will encounter standard privilege errors.
-- Avoid referencing internal implementation details or private method names; treat the above error codes as the contract to reason about.
 
 A concise example of how to handle errors:
 
