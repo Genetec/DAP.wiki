@@ -1121,10 +1121,7 @@ For non-paginated queries (activity/event queries), `MaximumResultCount` control
 
 ### How TooManyResults detection works
 
-The server internally requests `MaximumResultCount + 1` results. If more results exist than the requested limit:
-1. The server detects that `ResultCount > MaximumResultCount`
-2. The extra rows are trimmed from the result set
-3. A `ReportError.TooManyResults` warning is returned
+When more results exist than `MaximumResultCount`, the query returns only the requested number of rows and includes a `ReportError.TooManyResults` warning.
 
 ### Handling TooManyResults
 

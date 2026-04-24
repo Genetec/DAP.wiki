@@ -7,7 +7,7 @@ Use a page when your extension needs a full monitor tab with its own WPF view, l
 ## How pages work
 
 1. The module creates a page instance and calls `Initialize(Workspace)` to set up the page
-2. If the client is connected and the page is not a `ConfigPage` or `ReportPage`, `Initialize(Workspace)` validates the SDK certificate, initializes the internal instance, then calls the protected `Initialize()` method where you assign the `View`
+2. If the client is connected and the page is not a `ConfigPage` or `ReportPage`, `Initialize(Workspace)` validates the SDK certificate, prepares the page, then calls the protected `Initialize()` method where you assign the `View`
 3. The page is added to a monitor's `PageCollection` through `Monitor.Pages.Add(page)`
 4. When the page becomes the active tab, the framework calls `OnActivated(Monitor)`
 5. When the page loses focus to another tab, the framework calls `OnDeactivated(Monitor)`

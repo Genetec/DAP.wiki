@@ -349,7 +349,7 @@ Alternative: Use `startWithService()` for WebSocket multiplexing (see [Advanced:
 
 #### 3. Using the Player
 
-Once started, all player commands can be called. Commands are immediate but are queued internally and handled asynchronously.
+Once started, you can call player commands. The player accepts commands immediately and processes them asynchronously.
 
 Playing a Live Stream:
 

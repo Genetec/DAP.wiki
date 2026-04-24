@@ -382,7 +382,7 @@ The guide uses these practical rules:
 
 - numeric constructor formats use decimal values unless the request explicitly uses raw or XML-based undecoded Wiegand
 - `{raw-data}` is hexadecimal text without `0x`
-- PIN values are numeric text, but `KeypadCredentialFormat(...)` can bind to a numeric overload unless you quote the PIN value
+- PIN values are numeric text. Quote the PIN value in `KeypadCredentialFormat(...)` when leading zeroes must be preserved
 - custom card formats and FASC-N formats depend on exact field names and field representations
 
 One limitation matters for PIN workflows: the Web SDK enforces the fixed `16`-digit maximum, but not the configured minimum PIN length. If the minimum length matters, get it from the system administrator or handle the creation error returned by the server. When a PIN starts with `0`, use the quoted form `KeypadCredentialFormat(%22{pin}%22)` so the stored PIN keeps that leading zero.
@@ -441,7 +441,7 @@ Three additional format helpers exist, but they are only useful in advanced unde
 
 Use them with these expectations:
 
-- `GetCredentialFormatId()` returns the current format GUID for an `UndecodedWiegand` credential whose internal format is already assigned.
+- `GetCredentialFormatId()` returns the current format GUID for an `UndecodedWiegand` credential. For credential formats without a Wiegand format GUID, it returns `00000000-0000-0000-0000-000000000000`.
 - `ChangeCredentialFormat({format-guid})` does not rewrite the credential payload. It asks Security Center to reinterpret the existing bit pattern as another compatible format.
 
 This means:
@@ -814,7 +814,7 @@ Create a PIN credential:
 POST /entity?q=entity=NewEntity(Credential),Name={name},Format=KeypadCredentialFormat(%22{pin}%22),Guid
 ```
 
-Use the quoted form shown above when leading zeroes matter. Without quotes, a value such as `01234567890123456` can bind to the numeric overload, lose its leading zero, and then be stored as the 16-digit PIN `1234567890123456`.
+Use the quoted form shown above when leading zeroes matter. Without quotes, a numeric PIN value such as `01234567890123456` can be stored as `1234567890123456`.
 
 Create a standard 26-bit credential:
 

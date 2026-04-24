@@ -21,7 +21,7 @@ The Monitor entity has two numeric identifiers:
 | `LogicalId` | `int?` | A unique numeric identifier assigned in Security Center. Inherited from `Entity`. |
 | `MonitorId` | `int` | The screen index on the local workstation. Identifies which physical display this monitor corresponds to. |
 
-These two properties serve different purposes and have different values. `LogicalId` is used to route actions to the correct monitor across the network. `MonitorId` is a local screen index that Security Desk uses internally to map the entity to a physical display.
+These two properties serve different purposes and have different values. `LogicalId` is used to route actions to the correct monitor across the network. `MonitorId` is a local screen index that Security Desk uses to map the entity to a physical display.
 
 > [!IMPORTANT]
 > All `ActionManager` methods that accept a `monitorId` parameter expect the `LogicalId` value, not `MonitorId`.
@@ -196,7 +196,7 @@ The following content types are supported:
 | `WebContent` | A web page. | `Url` (string) |
 | `TilePlugin` | A tile plugin entity. | `TilePlugin` (GUID) |
 
-`AlarmContent`, `EventContent`, and `CustomEventContent` are not valid for `DisplayInTile`. These types are created internally by Security Desk in response to alarms and events and do not have public constructors.
+`AlarmContent`, `EventContent`, and `CustomEventContent` are not valid for `DisplayInTile`. These types are created by Security Desk in response to alarms and events and do not have public constructors.
 
 For the complete content class hierarchy and properties, see [About content builders](workspace-sdk-content-builders).
 

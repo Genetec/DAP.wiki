@@ -18,7 +18,7 @@ Use a custom report page when operators need the built-in reporting experience w
 
 1. The report page class has a `[Page]` attribute pointing to its descriptor. The module registers a `CreatePageTask<T>` for the report page type in `Load()`
 2. When the operator opens the task, the framework creates the report page and calls `Initialize(Workspace)`
-3. `Initialize()` is sealed in `ReportPage`. It creates the internal report page through `IReportService`
+3. `Initialize()` is sealed in `ReportPage`. It prepares the report page for the custom report task
 4. The framework reads `Fields` to build the report columns, and reads the filter properties to configure the filter panel
 5. The operator configures filters and clicks **Generate**
 6. The framework sends a `CustomQuery` to the server-side plugin that matches the report's `PageDescriptor.Type`
@@ -69,7 +69,7 @@ public override List<ReportField> Fields => new List<ReportField>
 
 ### Source fields and tile display
 
-When `IsSource` is `true`, the framework copies the field's value into internal columns that drive tile content. The behavior depends on the field type:
+When `IsSource` is `true`, the framework uses the field's value to drive tile content. The behavior depends on the field type:
 
 - `Entity` fields populate the source entity GUID. When the operator clicks a result row, the tile displays this entity.
 - `DateTime` fields populate the event timestamp used for playback positioning.

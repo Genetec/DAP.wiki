@@ -467,23 +467,4 @@ foreach (var kvp in descriptor.EnumerateValues())
 }
 ```
 
-The following property keys are reserved for internal use. Setting any of these keys throws an `SdkException`:
-
-| Reserved Key | Purpose |
-|--------------|---------|
-| `SC.Name` | Type display name |
-| `SC.NameKey` | Localization key for name |
-| `SC.Capabilities` | Capability flags |
-| `SC.LargeIcon` | Large icon identifier |
-| `SC.SmallIcon` | Small icon identifier |
-| `SC.SupportedEvents` | Supported event types |
-| `SC.AccessPrivileges` | Access privilege configuration |
-| `SC.ChildCustomEntityTypesSupported` | Allowed child custom entity types |
-| `SC.ChildEntityTypesSupported` | Allowed child entity types |
-| `SC.Version` | Type descriptor version |
-| `SC.ResourceType` | Resource manager type for localization |
-| `SC.AuditProperties` | Auditable property configuration |
-| `SC.SingleInstance` | Single instance restriction |
-| `SC.DefaultMapLayer` | Default map layer identifier |
-
-Use a prefix that does not conflict with the current reserved keys, such as avoiding the `SC.` prefix.
+Use custom property keys that your plugin owns, such as `MyCompany.MyPlugin.Category`. Do not use the `SC.` prefix for custom descriptor properties. Security Center uses that prefix for descriptor fields that are exposed through public SDK properties such as `Name`, `Version`, `Capabilities`, and `SingleInstance`. Setting one of those reserved keys through the indexer throws an `SdkException`.

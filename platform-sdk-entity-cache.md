@@ -70,7 +70,7 @@ Understanding these relationships is important when working with `DownloadAllRel
 - **Reduced Network Traffic**: Minimizes communication with the server
 - **Consistency**: Ensures your application has up-to-date entity information
 
-## How the cache works internally
+## How the cache works
 
 These sections describe the cache behavior you can observe when reading entities, holding references, and reconnecting.
 
@@ -126,7 +126,7 @@ When the Engine loses connection to the server:
 - Existing references still point to the old disposed objects, not new fresh ones
 
 > [!IMPORTANT]
-> You cannot dispose entity objects yourself. The `Dispose()` method is internal to the SDK. Only the Engine manages entity lifecycle.
+> You cannot dispose entity objects yourself. Only the Engine manages entity lifecycle.
 
 ```csharp
 Entity camera = engine.GetEntity(someCameraGuid);
@@ -559,8 +559,8 @@ When you use `GetEntity()` or run a query with `DownloadAllRelatedData = false`:
 // This loads only common properties
 Cardholder cardholder = engine.GetEntity(cardholderGuid) as Cardholder;
 
-// This triggers an internal query to load ALL specific properties for this cardholder
-string firstName = cardholder.FirstName; // Internal query happens here
+// This sends a Directory query to load the cardholder-specific properties
+string firstName = cardholder.FirstName; // Directory query happens here
 string lastName = cardholder.LastName;   // No additional query, already loaded above
 ```
 
@@ -569,7 +569,7 @@ string lastName = cardholder.LastName;   // No additional query, already loaded 
 
 ### Avoiding lazy loading performance issues
 
-To prevent multiple internal queries, use `EntityConfigurationQuery` with `DownloadAllRelatedData = true`:
+To prevent repeated Directory queries, use `EntityConfigurationQuery` with `DownloadAllRelatedData = true`:
 
 ```csharp
 // This loads both common AND specific properties upfront
@@ -582,20 +582,20 @@ await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
 var cardholders = engine.GetEntities(EntityType.Cardholder).OfType<Cardholder>();
 foreach (var cardholder in cardholders)
 {
-    // These accesses are fast, no internal queries
+    // These accesses are fast, no Directory queries
     string fullName = $"{cardholder.FirstName} {cardholder.LastName}";
 }
 ```
 
 ### Performance impact
 
-**Bad Pattern** (causes many internal queries):
+**Bad Pattern** (sends one Directory query per cardholder):
 ```csharp
-// Don't do this, each FirstName access triggers an internal query
+// Don't do this, each FirstName access sends a Directory query
 for (int i = 0; i < 100; i++)
 {
     Cardholder cardholder = engine.GetEntity(cardholderGuids[i]) as Cardholder;
-    string name = cardholder.FirstName; // Internal query for each iteration
+    string name = cardholder.FirstName; // Directory query for each iteration
 }
 ```
 

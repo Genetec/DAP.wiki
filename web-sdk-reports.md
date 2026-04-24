@@ -127,9 +127,9 @@ Response:
 
 ## Time range filtering
 
-Most activity reports accept `TimeRange.SetTimeRange(...)`. Choose the overload that matches the timestamps or duration you have.
+Most activity reports accept `TimeRange.SetTimeRange(...)`. Choose the form that matches the timestamps or duration you have.
 
-### SetTimeRange overloads
+### SetTimeRange forms
 
 **1. SetTimeRange(DateTime start, DateTime end)**
 

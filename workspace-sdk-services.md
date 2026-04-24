@@ -118,7 +118,7 @@ Registers event extenders for custom event handling.
 | `RegisterEventExtender(EventExtender)` | Register extender |
 | `UnregisterEventExtender(EventExtender)` | Unregister extender |
 
-See [About event extenders](workspace-sdk-events) for extender registration and implementation details.
+See [About event extenders](workspace-sdk-events) for extender registration and usage guidance.
 
 ## IConfigurationService
 

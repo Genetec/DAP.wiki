@@ -42,7 +42,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 Manual transactions (using `CreateTransaction()` and `CommitTransaction()`) are **globally serialized** across your entire application through a synchronization lock. This means only one manual transaction can be active at any time, regardless of how many threads your application has. When Thread A starts a manual transaction, Thread B attempting to start a manual transaction will block and wait until Thread A completes.
 
-`ExecuteTransaction()` also uses this same lock internally, but releases it upon completion. Multiple `ExecuteTransaction()` calls don't necessarily block each other unless they overlap in time.
+`ExecuteTransaction()` also uses this same lock, but releases it upon completion. Multiple `ExecuteTransaction()` calls don't necessarily block each other unless they overlap in time.
 
 This serialization prevents data corruption by ensuring that multiple threads cannot create conflicting changes to related entities simultaneously. While this might seem like a performance limitation, it's actually a critical safety feature.
 
@@ -486,7 +486,7 @@ Understanding the specific exceptions that can occur during transaction operatio
 
 ### Exceptions from CommitTransaction
 
-Based on the SDK implementation, `CommitTransaction()` can throw these specific exceptions:
+`CommitTransaction()` can throw these exceptions:
 
 #### Before attempting commit
 - `SdkException(SdkError.NoActiveTransaction)` - No transaction is currently active

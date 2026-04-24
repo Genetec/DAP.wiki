@@ -2,7 +2,7 @@
 
 Plugins and workspace modules often rely on additional assemblies beyond the official Genetec SDK libraries. These include third-party libraries or custom-built dependencies that are not part of the Security Center installation.
 
-However, when Security Center loads a plugin or workspace module, it does not automatically scan the module's directory for these non-SDK assemblies. The .NET runtime will fail to load them unless explicit resolution logic is in place. This is because Security Center does not configure private probing paths for each plugin or module and does not load assemblies unless they are found in predefined locations or manually resolved.
+However, when Security Center loads a plugin or workspace module, it does not automatically scan the module's directory for these non-SDK assemblies. The .NET runtime will fail to load them unless explicit resolution logic is in place.
 
 To solve this, you must register an assembly resolver that intercepts load failures and locates the required DLLs manually. The resolver looks for the missing assemblies in the same directory as the plugin or workspace module and loads them dynamically.
 

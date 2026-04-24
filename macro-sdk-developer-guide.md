@@ -487,7 +487,7 @@ Macros can accept typed parameters that are set before execution. Parameters are
 
 ### Defining Parameters
 
-Parameters are automatically discovered by the compiler through reflection. Any public property with a supported type becomes a parameter.
+Security Center automatically discovers macro parameters. Any public property with a supported type becomes a parameter.
 
 ```csharp
 [MacroParameters(SingleInstance = true)]
@@ -653,7 +653,7 @@ For more details on working with the Platform SDK, see the [Platform SDK overvie
 
 ## Async Operations
 
-The `Execute()` method is synchronous, but you can use async/await internally:
+The `Execute()` method is synchronous, but you can call async helper methods from it:
 
 ```csharp
 public Guid TargetGuid { get; set; }
@@ -1436,7 +1436,7 @@ public class ImageProcessingMacro : UserMacro
 
 ### Compilation and Caching
 
-When a macro runs for the first time, the runtime compiles the C# source code into an assembly. This compiled assembly is cached and reused for subsequent executions.
+When a macro runs for the first time, Security Center compiles the C# source code. Later executions reuse the compiled macro until recompilation is required.
 
 > [!IMPORTANT]
 > Recompilation adds significant startup delay. It occurs when:

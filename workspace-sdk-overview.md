@@ -79,7 +79,7 @@ The `ApplicationType` enumeration includes:
 - `ConfigTool` - The Config Tool administration application
 - `SecurityDesk` - The Security Desk monitoring application
 
-Other values such as `Sdk`, `WebClient`, and `MobileClient` exist in the enumeration for internal use. Workspace modules only run in `SecurityDesk`, `ConfigTool`, and `None` contexts.
+Workspace modules only run in `SecurityDesk` and `ConfigTool` contexts.
 
 ## Workspace
 

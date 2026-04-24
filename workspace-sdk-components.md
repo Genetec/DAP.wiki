@@ -112,9 +112,9 @@ These components extend Security Desk's tile-based monitoring interface.
 | Tile view | `TileViewBuilder` | Renders overlays and custom visualizations directly inside the tile area. Supports placement over video, below the toolbar, or as full-tile content. |
 | Tile properties | `TilePropertiesBuilder` | Adds configuration tabs to the bottom of the right-side controls panel alongside the built-in "General" tab. |
 
-> See [About content builders](workspace-sdk-content-builders) for content builder implementation details.
+> See [About content builders](workspace-sdk-content-builders) for content builder usage guidance.
 >
-> See [About tile extensions](workspace-sdk-tiles) for tile widget, tile view, and tile properties implementation details.
+> See [About tile extensions](workspace-sdk-tiles) for tile widget, tile view, and tile properties usage guidance.
 
 ### Dashboard widget components
 
@@ -122,7 +122,7 @@ These components extend Security Desk's tile-based monitoring interface.
 |-----------|------------|-------------|
 | Dashboard widget | `DashboardWidgetBuilder` | Adds widgets to Security Desk dashboards. The builder creates `DashboardWidget` instances that provide visual content and configuration options. |
 
-> See [About dashboard widgets](workspace-sdk-dashboard-widgets) for dashboard widget implementation details.
+> See [About dashboard widgets](workspace-sdk-dashboard-widgets) for dashboard widget usage guidance.
 
 ### Map extension components
 
@@ -139,7 +139,7 @@ These components extend Security Center's mapping capabilities. Map components a
 | Map designer tool | `MapDesignerTool` | Adds tools to the map designer in Config Tool. |
 | Map designer widget | `MapDesignerWidget` | Adds widgets to the map designer in Config Tool. |
 
-> See [About map extensions](workspace-sdk-map-extensions) for map component implementation details.
+> See [About map extensions](workspace-sdk-map-extensions) for map component usage guidance.
 
 ### Credential and cardholder components
 
@@ -152,13 +152,13 @@ These components extend cardholder and credential management. They are available
 | Credential reader | `CredentialReader` | Reads credential data from external hardware. `CardholderCredentialReader` provides a specialized variant for cardholder workflows. |
 | Cardholder fields extractor | `CardholderFieldsExtractor` | Imports cardholder data from external sources such as HR systems, vCard files, or custom integrations. Extracts fields like name, email, photo, credentials, and group assignments. |
 
-> See [About badge printers](workspace-sdk-badge-printers) for badge printer implementation details.
+> See [About badge printers](workspace-sdk-badge-printers) for badge printer usage guidance.
 >
-> See [About credential encoders](workspace-sdk-credential-encoders) for credential encoder implementation details.
+> See [About credential encoders](workspace-sdk-credential-encoders) for credential encoder usage guidance.
 >
-> See [About credential readers](workspace-sdk-credential-readers) for credential reader implementation details.
+> See [About credential readers](workspace-sdk-credential-readers) for credential reader usage guidance.
 >
-> See [About cardholder fields extractors](workspace-sdk-cardholder-fields-extractors) for cardholder fields extractor implementation details.
+> See [About cardholder fields extractors](workspace-sdk-cardholder-fields-extractors) for cardholder fields extractor usage guidance.
 
 ### Image extractors and timeline providers
 
@@ -167,9 +167,9 @@ These components extend cardholder and credential management. They are available
 | Image extractor | `ImageExtractor` | Captures images from external sources for cardholder photos, custom fields, and entity thumbnails. Available in both Security Desk and Config Tool. |
 | Timeline provider | `TimelineProviderBuilder` | Provides data for timeline visualizations. The `TimelineProvider` class inherits from `DependencyObject`, not `Component`. Register providers through `TimelineProviderBuilder`. |
 
-> See [About image extractors](workspace-sdk-image-extractors) for image extractor implementation details.
+> See [About image extractors](workspace-sdk-image-extractors) for image extractor usage guidance.
 >
-> See [About timeline providers](workspace-sdk-timeline-providers) for timeline provider implementation details.
+> See [About timeline providers](workspace-sdk-timeline-providers) for timeline provider usage guidance.
 
 ### Specialized component types
 
@@ -180,13 +180,13 @@ These components extend cardholder and credential management. They are available
 | Custom action | `CustomActionBuilder` | Adds custom actions to the event-to-action system. The builder creates `CustomActionView` instances for configuring the action. |
 | Incident | `IncidentBuilder` | Adds custom incident types to the incident management system. The builder creates `IncidentView` instances for editing incident data. |
 
-> See [About pinnable content builders](workspace-sdk-pinnable-content-builders) for pinnable content builder implementation details.
+> See [About pinnable content builders](workspace-sdk-pinnable-content-builders) for pinnable content builder usage guidance.
 >
-> See [About logon providers](workspace-sdk-logon-providers) for logon provider implementation details.
+> See [About logon providers](workspace-sdk-logon-providers) for logon provider usage guidance.
 >
-> See [About custom actions](workspace-sdk-custom-actions) for custom action implementation details.
+> See [About custom actions](workspace-sdk-custom-actions) for custom action usage guidance.
 >
-> See [About incidents](workspace-sdk-incidents) for incident implementation details.
+> See [About incidents](workspace-sdk-incidents) for incident usage guidance.
 
 ## See also
 

@@ -350,7 +350,7 @@ GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Server 
 Parameters:
 - `alarm` (GUID or LogicalID) - Alarm entity to trigger
 - `sourceEntity` (GUID or LogicalID) - Originating entity (use `00000000-0000-0000-0000-000000000000` if none)
-- `DynamicAlarmContent(text)` - Context wrapper with optional attributes
+- `DynamicAlarmContent(text)` - Alarm context text with optional attributes
 
 DynamicAlarmContent attributes (all optional):
 - `Priority` (int 1-255) - Override alarm priority
@@ -373,7 +373,7 @@ Parameters:
 - Fourth parameter: User acknowledgement required (boolean)
 
 > [!NOTE]
-> This overload can create an alarm instance with `HasSourceCondition: true` in `/activealarms`. If `AcknowledgeAlarm(...)` reports success but the alarm remains active, clear the source condition with `ClearSourceCondition({source-entity-guid},{acknowledgement-condition-id})` and then acknowledge the instance again.
+> This request form can create an alarm instance with `HasSourceCondition: true` in `/activealarms`. If `AcknowledgeAlarm(...)` reports success but the alarm remains active, clear the source condition with `ClearSourceCondition({source-entity-guid},{acknowledgement-condition-id})` and then acknowledge the instance again.
 
 With geographic coordinates:
 ```http
@@ -383,7 +383,7 @@ GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},DynamicAlarmContent(Perimet
 GeoCoordinate format: `GeoCoordinate(latitude,longitude)` in decimal degrees
 
 > [!NOTE]
-> This overload can still return `alarminstanceid: -1`, so verify the returned instance ID before assuming the location was stored on the alarm instance.
+> This request form can still return `alarminstanceid: -1`, so verify the returned instance ID before assuming the location was stored on the alarm instance.
 
 With forwarded recipients:
 ```http
@@ -414,7 +414,7 @@ GET /alarm?q=AcknowledgeAlarm({instance-id},{ack-type})
 Use this form when you already have the alarm instance ID and do not need to repeat the alarm GUID.
 
 > [!NOTE]
-> This two-argument overload is supported for backward compatibility. Prefer the three-argument form in new integrations because it matches the current SDK signature.
+> The two-argument form is deprecated. Prefer the three-argument form in new integrations because it includes both the alarm instance ID and the alarm GUID.
 
 Acknowledge with instance ID, alarm GUID, and type:
 ```http

@@ -183,7 +183,7 @@ The `type` attribute for Description and Detail elements:
 
 #### License requirements
 
-License requirements prevent a privilege from being granted when the required licenses are not present. The privilege still appears in the Config Tool UI, but it is denied and cannot be granted. This feature has **limited use for custom privileges** because license names must match internal Genetec license identifiers.
+License requirements prevent a privilege from being granted when the required licenses are not present. The privilege still appears in the Config Tool UI, but it is denied and cannot be granted. This feature has **limited use for custom privileges** because each `License` value must match a Security Center license item identifier.
 
 How license requirements work:
 
@@ -196,16 +196,16 @@ How license requirements work:
   <!-- All groups must be satisfied (AND logic between groups) -->
   <RequiredLicensesGroup>
     <!-- Any license in this group satisfies it (OR logic within group) -->
-    <License>VideoAnalytics</License>
-    <License>AdvancedVideoAnalytics</License>
+    <License>iNumOfInputs</License>
+    <License>iNumOfOutputs</License>
   </RequiredLicensesGroup>
   <RequiredLicensesGroup>
-    <License>AccessControl</License>
+    <License>SynergisFeaturesEnabled</License>
   </RequiredLicensesGroup>
 </Privilege>
 ```
 
-In this example, the privilege requires (VideoAnalytics OR AdvancedVideoAnalytics) AND AccessControl.
+In this example, the privilege requires (`iNumOfInputs` OR `iNumOfOutputs`) AND `SynergisFeaturesEnabled`.
 
 #### Privilege dependencies
 

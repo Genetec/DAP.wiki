@@ -156,7 +156,7 @@ This sets `IsDraft` to `false` and recompiles the source code. If compilation fa
 
 ## Starting macros
 
-Both methods start the macro using its default parameters. The Web SDK does not support passing custom parameter values at execution time. Configure default parameters through Config Tool or the Platform SDK.
+Both methods start the macro using its default parameters. The Web SDK does not support passing custom parameter values at execution time. Configure default parameters in Config Tool before starting the macro.
 
 ### Using the action endpoint
 

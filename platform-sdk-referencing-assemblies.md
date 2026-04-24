@@ -80,7 +80,7 @@ You must call the appropriate `Initialize()` method early in your application’
 ## Important notes
 
 - **Reference only SDK assemblies:**
-  You must only reference assemblies that are explicitly part of the SDK (`Genetec.Sdk.*.dll`) as documented. Do not reference other DLLs you may find in the Security Center SDK or installation directories. These are internal assemblies not intended for external use.
+  You must only reference assemblies that are explicitly part of the SDK (`Genetec.Sdk.*.dll`) as documented. Do not reference other DLLs you may find in the Security Center SDK or installation directories. Those DLLs are not part of the supported external SDK surface.
 
 - **Runtime and compile-time versions may differ:**
   It is expected that the version of the SDK assemblies present on the machine at runtime may be newer than the version you compiled against. The SDK is designed to maintain backward compatibility, so your application continues to work as long as no breaking changes have been introduced in the newer version.

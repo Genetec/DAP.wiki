@@ -51,7 +51,7 @@ Inter-plugin communication:
 
 Diagnostics and testing:
 - Test connections
-- Query internal state
+- Query plugin state
 - Trigger operations
 - Get statistics
 

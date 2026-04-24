@@ -8,7 +8,7 @@ Use a workspace module when you need a client-side entry point that registers UI
 
 Modules progress through four stages:
 
-1. **Constructor**: Security Center instantiates your module using reflection
+1. **Constructor**: Security Center creates your module instance
 2. **Initialize**: The framework calls `Initialize(Workspace)` to provide the workspace instance
 3. **Load**: The framework calls `Load()` where you register all extensions
 4. **Unload**: The framework calls `Unload()` during application shutdown
@@ -66,7 +66,7 @@ public class SampleModule : Module
 Your module class must meet these requirements:
 
 - **Public class**: The module class must be declared `public`.
-- **Parameterless constructor**: Security Center uses reflection to instantiate modules and requires a constructor that takes no parameters. If you do not define any constructor, the implicit default constructor satisfies this requirement.
+- **Default constructor**: Security Center requires a public default constructor. If you do not define any constructor, the implicit default constructor satisfies this requirement.
 - **Multiple modules per assembly**: A single assembly can contain multiple module classes. Security Center discovers and loads all public classes that inherit from `Module`.
 
 ### Module members

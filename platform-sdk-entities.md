@@ -74,7 +74,7 @@ All entities share common properties inherited from the base `Entity` class:
 
 **Unified Architecture**: All entities share common properties and behaviors through inheritance, providing consistency across different types of objects.
 
-**Persistent Objects**: Entities exist in the Directory Server database.
+**Persistent objects**: Entities are persisted by Security Center and remain available across sessions.
 
 **Real-time Updates**: Changes to entities are automatically synchronized across all connected clients.
 
@@ -112,7 +112,6 @@ The GUID is a 128-bit unique identifier that **guarantees uniqueness across all 
 - **Globally unique**: No two entities will ever have the same GUID, even across different Security Center installations
 - **Persistent**: The GUID never changes for the lifetime of the entity
 - **Cross-system safe**: You can safely reference entities by GUID across different Security Center systems
-- **Database primary key**: Used internally as the primary identifier in the Directory Server database
 
 ```csharp
 // Every entity has a GUID

@@ -83,7 +83,7 @@ finally
 
 ## Understanding Engine and LoginManager
 
-The `Engine` class exposes logon methods directly for convenience, but these methods delegate to the `LoginManager` property internally. Both approaches are functionally equivalent:
+The `Engine` class exposes logon methods directly for convenience. You can also use the `LoginManager` property. Both approaches are functionally equivalent:
 
 ```csharp
 // These are equivalent:
@@ -151,10 +151,10 @@ The SDK sets `IsCompleted` to `true` when:
 - The logon succeeds (`LoggedOn` event fires)
 - The logon is cancelled (`LoggedOff` event fires)
 
-The SDK **does not** set `IsCompleted` to `true` when logon fails (`LogonFailed` event fires). This is a known limitation in the APM implementation.
+The SDK **does not** set `IsCompleted` to `true` when logon fails (`LogonFailed` event fires).
 
 > [!IMPORTANT]
-> The `EndLogOn` method does not wait for the operation to complete. Instead, it **cancels** the logon operation by calling `LogOff` internally.
+> The `EndLogOn` method does not wait for the operation to complete. Instead, it **cancels** the logon operation.
 >
 > **Do not use `AsyncWaitHandle.WaitOne()` to wait for completion.** The wait handle never signals on logon failures, causing indefinite blocking. Always subscribe to the `LoggedOn`, `LoggedOff`, and `LogonFailed` events to handle all outcomes:
 >
@@ -627,7 +627,7 @@ engine.LoginManager.LoggedOff += (sender, e) =>
 
 Calling `LogOff` when already disconnected is safe. The method:
 
-- Checks the connection state internally
+- Checks the current connection state
 - Only waits for the `LoggedOff` event if previously connected
 - Completes immediately if no connection exists
 - Does not throw exceptions for redundant calls
@@ -773,7 +773,7 @@ engine.ConnectionRetry = 1;
 engine.ConnectionRetry = 5;
 ```
 
-During these retry attempts, the SDK handles all connection logic internally. The `LogOnAsync` method returns only after all retry attempts are exhausted. The `LogonStatusChanged` event fires during retries to report connection progress. The `LogonFailed` event fires only when all retry attempts fail.
+During these retry attempts, the SDK handles each connection attempt. The `LogOnAsync` method returns only after all retry attempts are exhausted. The `LogonStatusChanged` event fires during retries to report connection progress. The `LogonFailed` event fires only when all retry attempts fail.
 
 The retry mechanism applies to initial connection only. After a successful connection, the SDK handles network interruptions differently.
 
@@ -888,7 +888,7 @@ Security Center systems can include failover Directory servers configured in the
 
 #### Critical: Failover requires successful initial connection
 
-The failover directory list is obtained from the Directory Manager DURING the initial successful connection. The SDK stores this list internally for use if connection is lost later.
+The failover directory list is obtained from the Directory Manager DURING the initial successful connection. The SDK keeps this list for use if connection is lost later.
 
 Connection scenarios:
 
@@ -909,7 +909,7 @@ Connection scenarios:
 
 The failover directory list is stored in two locations:
 
-- **In memory:** The SDK caches the list internally within the Engine instance for immediate use during automatic reconnection
+- **In memory:** The SDK caches the list in the `Engine` instance for immediate use during automatic reconnection
 - **On disk:** The list is persisted to a configuration file in the local user's application data folder
 
 When an SDK application connects successfully to Security Center, the Directory Manager provides the failover directory list. The SDK stores this list in a configuration file for future use. On subsequent application launches, if the primary Directory is unavailable, the SDK can attempt connection to failover directories using the previously cached list.
@@ -1034,7 +1034,7 @@ for (int attempt = 0; attempt < maxAttempts; attempt++)
 }
 ```
 
-This creates a double-retry situation. The SDK already retries internally based on `ConnectionRetry`. Wrapping `LogOnAsync` in your own loop means if `ConnectionRetry` is 10, and your loop attempts 10 times, the application makes 100 connection attempts (10 × 10).
+This creates a double-retry situation. The SDK already retries based on `ConnectionRetry`. Wrapping `LogOnAsync` in your own loop means if `ConnectionRetry` is 10, and your loop attempts 10 times, the application makes 100 connection attempts (10 × 10).
 
 #### Correct pattern - Use the built-in ConnectionRetry property
 
@@ -1042,11 +1042,11 @@ This creates a double-retry situation. The SDK already retries internally based 
 // Set the retry count once
 engine.ConnectionRetry = 10;
 
-// LogOnAsync handles all retries internally
+// LogOnAsync handles all retries configured by ConnectionRetry
 var result = await engine.LogOnAsync(server, username, password);
 ```
 
-The SDK manages timing, exponential backoff, and connection state internally. Custom retry logic interferes with this mechanism and wastes resources.
+The SDK manages timing, exponential backoff, and connection state for the retry cycle. Custom retry logic interferes with this mechanism and wastes resources.
 
 ### Do not poll IsConnected in a loop
 
@@ -1108,7 +1108,7 @@ engine.LoginManager.LoggedOff += async (sender, e) =>
 };
 ```
 
-The SDK automatically reconnects when `e.AutoReconnect` is true. Manual reconnection attempts interfere with the SDK's internal connection management and may cause multiple simultaneous connection attempts.
+The SDK automatically reconnects when `e.AutoReconnect` is true. Manual reconnection attempts interfere with the SDK's automatic connection management and may cause multiple simultaneous connection attempts.
 
 #### Correct pattern - Let the SDK handle reconnection
 

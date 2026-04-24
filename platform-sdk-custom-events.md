@@ -47,7 +47,7 @@ if (evt.LocalCustomEvent)
 }
 ```
 
-This property returns `true` for both local and plugin-owned events, and `false` for federated events. Plugin-owned events are stored internally with their ownership tracked separately, so they appear as deletable when retrieved through the service.
+This property returns `true` for local and plugin-owned events, and `false` for federated events. You can remove events only when this property returns `true`.
 
 ## Accessing the custom event service
 

@@ -139,7 +139,7 @@ The `ContentBuilderContext` object provides the data needed to build content.
 | `Parent` | `ContentGroup` | The parent content group being assembled. Only populated when `BuildContent` is called. Always `null` when `BuildContentGroup` is called. |
 
 > [!NOTE]
-> The `ContentTypes` enum defines `Entity`, `Event`, and `Alarm` values, but `ContentTypes` is always `Unspecified` for SDK-registered content builders. The system uses `ContentTypes` internally to pre-filter which builders to call before invoking them. SDK-registered builders opt into all content types, so the filtering happens before the builder is called and the value passed to the builder is always `Unspecified`. Use `Fields.Contains()` to identify the input type instead, as shown in [Identifying the input type](#identifying-the-input-type).
+> The `ContentTypes` enum defines `Entity`, `Event`, and `Alarm` values, but `ContentTypes` is always `Unspecified` for SDK-registered content builders. The framework selects which builders to call before invoking them. SDK-registered builders opt into all content types, so the value passed to the builder is always `Unspecified`. Use `Fields.Contains()` to identify the input type instead, as shown in [Identifying the input type](#identifying-the-input-type).
 
 ### FieldsCollection by input type
 
@@ -655,7 +655,7 @@ All built-in content types listed above have corresponding tile views registered
 
 ### Content types you receive
 
-These classes have internal constructors. Content builders do not create them directly but encounter them as `context.Parent` when `BuildContent` is called.
+Content builders receive these classes from the workspace context. Do not create them directly.
 
 | Class | Description |
 |-------|-------------|

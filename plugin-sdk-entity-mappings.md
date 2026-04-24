@@ -62,7 +62,7 @@ EntityMappings is ideal when you need to store configuration data that should re
 
 ### EntityMappings property
 
-The `role.EntityMappings` property returns a **copy** of the internal list, not a reference to the original collection. This means:
+The `role.EntityMappings` property returns a **copy** of the mapping collection, not a live collection reference. This means:
 
 ```csharp
 // This will NOT work as expected
@@ -175,7 +175,7 @@ When EntityMappings are modified, the system raises the following events:
 -   **EntitiesInvalidated**: Raised on the Engine instance for the collection of roles affected
 -   **FieldsChanged**: Raised on the role instance to indicate that a field has been updated
 
-These events allow applications to respond to changes in EntityMappings and update their internal state or user interfaces accordingly.
+These events allow applications to respond to changes in EntityMappings and update their own cached data or user interfaces accordingly.
 
 ## Data persistence
 

@@ -1157,7 +1157,7 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 
 ### 4. **DateTime**
 - **Recommended format**: ISO 8601 with explicit UTC, for example `2023-01-15T12:00:00Z`.
-- **Accepted input**: the parser accepts a broad range of date-time strings, including ISO 8601, server-regional formats, and date-only values (which default to midnight).
+- **Accepted input**: Date-time parameters accept ISO 8601 values, server-regional date-time formats, and date-only values, which default to midnight.
 - **Common examples**:
   - `2023-01-15T12:00:00Z` (UTC with Z suffix)
   - `2023-01-15T12:00:00.123Z` (with milliseconds)
