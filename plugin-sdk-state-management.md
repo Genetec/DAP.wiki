@@ -4,7 +4,7 @@ Plugins report their health and operational status to Config Tool using `ModifyP
 
 ## State Management Architecture
 
-```
+```text
 Plugin detects condition
     ↓
 Calls ModifyPluginState()

@@ -416,7 +416,7 @@ PUT /incident?q=Title=Outdoor Incident,Notes=Perimeter breach,References@{camera
 ```
 
 GeoCoordinate format:
-```
+```text
 GeoCoordinate(latitude,longitude)
 ```
 

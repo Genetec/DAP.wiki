@@ -147,7 +147,7 @@ Connection Flow:
   The application sends a `GET` request to `/events` on the Web SDK port (default: 4590).
 
 3. **Server Redirect** (HTTP 301):
-   ```
+   ```http
    Location: http://localhost:4591/WebSdk/streaming/events/sessionid={base64-session-id}
    ```
    Server responds with `301 Moved Permanently`, redirecting to the streaming port (default: 4591) with an encoded session ID
@@ -166,7 +166,7 @@ Connection Flow:
 
 6. **Event Delivery**:
    Events are delivered in real-time as JSON within multipart boundaries:
-   ```
+   ```http
    --GENETECBOUNDARY
    Content-type: text/json
 

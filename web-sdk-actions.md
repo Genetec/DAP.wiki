@@ -268,7 +268,10 @@ Add camera bookmark:
 ```http
 POST /action?q=AddCameraBookmark({camera-guid},2025-01-15T10:30:00Z,Incident at front door)
 ```
-Creates a bookmark at the specified timestamp with a description. **Important:** DateTime MUST be UTC (throws exception if not UTC).
+Creates a bookmark at the specified timestamp with a description.
+
+> [!IMPORTANT]
+> `DateTime` must be UTC. If it is not UTC, the request throws an exception.
 
 Parameters:
 - `cameraGuid` (Guid): The camera entity GUID

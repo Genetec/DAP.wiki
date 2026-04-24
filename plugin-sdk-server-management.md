@@ -4,7 +4,7 @@ Plugins run as roles that can be assigned to multiple servers for high availabil
 
 ## Server Assignment Model
 
-```
+```text
 Plugin Role
     ↓
 Assigned to Server A (Priority 1)
@@ -41,7 +41,7 @@ Administrators can:
 
 Servers have priority levels (1 = highest):
 
-```
+```text
 Priority 1: Primary server (preferred)
 Priority 2: Secondary server (backup)
 Priority 3: Tertiary server (last resort)
@@ -436,7 +436,7 @@ private bool ValidateServerRequirements()
 
 ### Plugin Moving Between Servers
 
-```
+```text
 Plugin running on Server A
     ↓
 Server A fails or priority changes

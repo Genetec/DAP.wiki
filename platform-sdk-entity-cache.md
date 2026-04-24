@@ -125,7 +125,8 @@ When the Engine loses connection to the server:
 - Upon reconnection, you must reload entities to repopulate the cache
 - Existing references still point to the old disposed objects, not new fresh ones
 
-**Important**: You cannot dispose entity objects yourself. The `Dispose()` method is internal to the SDK. Only the Engine manages entity lifecycle.
+> [!IMPORTANT]
+> You cannot dispose entity objects yourself. The `Dispose()` method is internal to the SDK. Only the Engine manages entity lifecycle.
 
 ```csharp
 Entity camera = engine.GetEntity(someCameraGuid);
@@ -202,7 +203,8 @@ async Task LoadCameras()
 }
 ```
 
-**Important**: By querying for a specific entity type, you're telling the server "I want to know about all cameras, including new ones created later."
+> [!IMPORTANT]
+> By querying for a specific entity type, you're telling the server "I want to know about all cameras, including new ones created later."
 
 ## Understanding cache events
 
@@ -268,9 +270,9 @@ engine.EntitiesRemoved += (sender, e) =>
 
 **When this fires**: When an entity is deleted from the system and removed from the cache.
 
-**Important**: Since the entity has already been removed from the cache, calling `GetEntity()` in this event handler will always return null.
-
-> [!NOTE]
+> [!IMPORTANT]
+> Since the entity has already been removed from the cache, calling `GetEntity()` in this event handler will always return null.
+>
 > Connection loss also removes all entities from the cache, but does **not** fire `EntitiesRemoved`. The cache is silently cleared and existing entity references become disposed.
 
 ## Understanding IsLocalUpdate
@@ -294,7 +296,8 @@ engine.EntitiesInvalidated += (sender, e) =>
 };
 ```
 
-**Important**: From the Directory Server's perspective, everything is a "client": your SDK app, Config Tool, Security Desk, and all system roles.
+> [!IMPORTANT]
+> From the Directory Server's perspective, everything is a "client": your SDK app, Config Tool, Security Desk, and all system roles.
 
 ## Timing of events
 
@@ -510,10 +513,10 @@ Camera camera = engine.GetEntity<Camera>(cameraGuid, query: false);
 - `GetEntity(guid, false)`: Returns entity only if already cached, null otherwise
 - `GetEntity(EntityType, logicalId)`: Behaves like the default `GetEntity(guid)`, will query server if not cached
 
-**Note**: 
-- When `GetEntity()` fetches an entity from the server, it **will** trigger an EntitiesAdded event
-- However, `GetEntity()` does **not** register interest in that entity type for future notifications
-- **Only EntityConfigurationQuery and specialized queries register for notifications** about new entities of those types created by other clients
+> [!NOTE]
+> - When `GetEntity()` fetches an entity from the server, it **will** trigger an EntitiesAdded event.
+> - However, `GetEntity()` does **not** register interest in that entity type for future notifications.
+> - **Only EntityConfigurationQuery and specialized queries register for notifications** about new entities of those types created by other clients.
 
 ### Get all entities of a type
 ```csharp
@@ -524,7 +527,8 @@ var cameras = engine.GetEntities(EntityType.Camera).OfType<Camera>().ToList();
 var cameras = engine.GetEntities<Camera>(EntityType.Camera);
 ```
 
-**Important**: `GetEntities()` always returns entities that are **already in the cache**. It will not query the server to fetch entities that aren't cached.
+> [!IMPORTANT]
+> `GetEntities()` always returns entities that are **already in the cache**. It will not query the server to fetch entities that aren't cached.
 
 **Remember**: Multiple calls return references to the same object instances.
 
@@ -560,7 +564,8 @@ string firstName = cardholder.FirstName; // Internal query happens here
 string lastName = cardholder.LastName;   // No additional query, already loaded above
 ```
 
-**Important**: `GetEntity()` does not have a `DownloadAllRelatedData` option. It always behaves like `DownloadAllRelatedData = false`.
+> [!IMPORTANT]
+> `GetEntity()` does not have a `DownloadAllRelatedData` option. It always behaves like `DownloadAllRelatedData = false`.
 
 ### Avoiding lazy loading performance issues
 
@@ -668,7 +673,8 @@ cardholderQuery.DownloadAllRelatedData = true;
 await Task.Factory.FromAsync(cardholderQuery.BeginQuery, cardholderQuery.EndQuery, null);
 ```
 
-**Tip**: Check the SDK documentation for specialized query types for the entities you work with most frequently.
+> [!TIP]
+> Check the SDK documentation for specialized query types for the entities you work with most frequently.
 
 ## Important behaviors to understand
 

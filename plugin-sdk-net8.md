@@ -100,7 +100,7 @@ Projects:
 - **ClientModule** (net481) - Module class (Workspace SDK)
 - **ServerModule** (multi-target) - Plugin class
 
-```
+```text
 MyPlugin/
 ├── MyPlugin.ClientModule/           # .NET Framework 4.8
 │   ├── MyPlugin.ClientModule.csproj
@@ -144,7 +144,7 @@ Projects:
 - **Client** (net481) - Stub Plugin class
 - **ServerModule** (net8.0-windows) - Full Plugin implementation
 
-```
+```text
 MyPlugin/
 ├── MyPlugin.ClientModule/           # .NET Framework 4.8
 │   ├── MyPlugin.ClientModule.csproj

@@ -4,7 +4,7 @@ The `RestrictedConfiguration` API provides secure storage for plugin credentials
 
 ## Overview
 
-```
+```text
 Role.RestrictedConfiguration
 ├── AdminConfigXml        (Admin-only XML configuration)
 └── Private Values        (Secure credential storage - SecureString)

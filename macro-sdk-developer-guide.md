@@ -1392,7 +1392,7 @@ To remove an assembly reference:
 Here's a complete example showing how to add and use `System.Drawing`:
 
 **Step 1: Add the assembly via Server Admin**
-```
+```text
 MacroAssembly command: System.Drawing.dll
 ```
 

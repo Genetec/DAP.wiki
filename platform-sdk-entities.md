@@ -195,7 +195,8 @@ All `EntityConfigurationQuery` and its specialized subtypes return query results
 
 ### Understanding filter behavior
 
-**Important**: All filters on queries are combined using **AND** logic, not **OR** logic.
+> [!IMPORTANT]
+> All filters on queries are combined using **AND** logic, not **OR** logic.
 
 When you set multiple filters on a query, entities must match **all** the specified criteria to be included in the results:
 
@@ -228,7 +229,8 @@ cameraQuery.EntityTypeFilter.Add(EntityType.Door);    // EntityType = Door
 // Exception: EntityTypeFilter collection acts as OR - entities can be Camera OR Door
 ```
 
-**Note**: The `EntityTypeFilter` collection is the exception - adding multiple entity types creates an **OR** condition for entity types, but all other filters remain **AND** conditions.
+> [!NOTE]
+> The `EntityTypeFilter` collection is the exception: adding multiple entity types creates an **OR** condition for entity types, but all other filters remain **AND** conditions.
 
 ### Query type capabilities
 

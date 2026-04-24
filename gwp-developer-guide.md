@@ -267,7 +267,7 @@ Tokens can be obtained via the Media Gateway's `/v2/token/{cameraId}` endpoint.
 
 API Endpoint:
 
-```
+```http
 GET /v2/token/{cameraId}
 ```
 
@@ -981,8 +981,7 @@ The dewarper provides built-in mouse interactions for both preview and main canv
 
 On Preview Canvas:
 - **Mouse wheel up:** Increases zoom by 0.5x (up to maximum of 20x)
-- **Mouse wheel down:** Decreases zoom by 0.5x (down to minimum of 1x)
-  - **Note:** Reducing zoom to 1.0x automatically calls `stopDewarping()` and returns to the original warped stream
+- **Mouse wheel down:** Decreases zoom by 0.5x (down to minimum of 1x). Reducing zoom to 1.0x automatically calls `stopDewarping()` and returns to the original warped stream.
 - **Left-click:** Calls `gotoXY()` to center the dewarped view at the clicked point
 - **Click and drag:** Continuously updates center position - the dewarped view follows the cursor
 
@@ -1410,7 +1409,7 @@ To enforce CORS restrictions, administrators must modify the `MediaGateway.gconf
 
 Typically, the `ConfigurationFiles` directory is found in:
 
-```
+```text
 C:\Program Files (x86)\Genetec Security Center X.X\
 ```
 
@@ -1470,8 +1469,7 @@ Solutions:
    - Navigate directly to the Media Gateway URL in your browser: `https://<MediaGatewayAddress>`
    - Browser will show security warning
    - Click "Advanced" and "Proceed to [site]" (or similar option depending on browser)
-   - This adds a temporary exception for the certificate
-   - **Note:** This only works for testing and must be done in each browser/device
+   - This adds a temporary exception for the certificate. This only works for testing and must be done in each browser/device
 
 2. **Install Valid SSL Certificate (Recommended for Production)**
    - Obtain an SSL certificate from a trusted Certificate Authority (CA)
@@ -1575,7 +1573,7 @@ Solutions:
 
    Modify the `MediaGateway.gconfig` file located in the ConfigurationFiles directory:
 
-   ```
+   ```text
    C:\Program Files (x86)\Genetec Security Center X.X\ConfigurationFiles\MediaGateway.gconfig
    ```
 

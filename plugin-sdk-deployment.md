@@ -45,12 +45,12 @@ Starting with Security Center 5.13, **XML configuration files are the recommende
 Plugin information is stored in the Windows Registry under:
 
 Primary location (64-bit):
-```
+```text
 HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\
 ```
 
 Compatibility location (32-bit):
-```
+```text
 HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Genetec\Security Center\Plugins\
 ```
 
@@ -84,7 +84,7 @@ For the complete architecture explanation, see [Plugin components](plugin-sdk-ne
 ### Registry Examples
 
 Basic Plugin Example:
-```
+```text
 Key: HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\MyPlugin
 
 Values:
@@ -94,7 +94,7 @@ AddFoldersToAssemblyProbe = True
 ```
 
 Workspace Module Example:
-```
+```text
 Key: HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\MyWorkspaceModule
 
 Values:
@@ -104,7 +104,7 @@ AddFoldersToAssemblyProbe = True
 ```
 
 Combined Plugin (Single DLL):
-```
+```text
 Key: HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\MyUnifiedPlugin
 
 Values:
@@ -115,7 +115,7 @@ AddFoldersToAssemblyProbe = True
 ```
 
 .NET Plugin: (5.13+ only)
-```
+```text
 Key: HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\MyModernPlugin
 
 Values:
@@ -231,7 +231,7 @@ XML Configuration:
 The `NetCore` key with value `True` tells Security Center that **only the server module** is built for .NET 8 or later and should be loaded in the .NET runtime environment. The client assembly must still be built for .NET Framework 4.8 so Config Tool can list the plugin when adding a new plugin role.
 
 Registry Configuration:
-```
+```text
 Key: HKEY_LOCAL_MACHINE\SOFTWARE\Genetec\Security Center\Plugins\MyNetCorePlugin
 
 Values:
@@ -316,7 +316,7 @@ Follow these steps to deploy a .NET plugin:
 > Never include Genetec SDK assemblies (`Genetec.Sdk.dll`, `Genetec.Sdk.Plugin.dll`, etc.) in your deployment folder. Security Center provides these assemblies at runtime. Including copies causes version conflicts and unpredictable behavior. Ensure your project references use `<Private>False</Private>` to prevent SDK assemblies from being copied to the output folder.
 
 Example deployment folder structure:
-```
+```text
 C:\Program Files\Genetec\Plugins\MyPlugin\
 ├── MyPlugin.ServerModule.dll         # .NET server module
 ├── MyPlugin.Client.dll               # .NET Framework client stub

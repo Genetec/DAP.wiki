@@ -1166,7 +1166,10 @@ When providing parameter values, use the `Property=Value` format. Below are the 
   - `2023-01-15T12:00:00` (no timezone, treated as UTC)
   - `2023-01-15` (date-only, defaults to midnight UTC)
   - `MM/dd/yyyy HH:mm:ss` and other formats accepted by the server's current culture
-- **Important**: Time-only values such as `10:30:00` are rejected, so a time-only string is never confused with a `TimeSpan` argument.
+
+> [!IMPORTANT]
+> Time-only values such as `10:30:00` are rejected, so a time-only string is never confused with a `TimeSpan` argument.
+
 - **Time zone handling**:
   - Values with explicit timezone (`Z` or `±hh:mm`) are converted to UTC.
   - Values without timezone are treated as UTC.
@@ -1201,7 +1204,9 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 - **Format**: `true` or `false` (case-insensitive)
 - **Accepted values**: `true`, `True`, `TRUE`, `false`, `False`, `FALSE`
 - **Example**: `IsActive=true`
-- **Note**: Numeric values (`1`, `0`) or text values (`yes`, `no`) are NOT accepted
+
+> [!NOTE]
+> Numeric values (`1`, `0`) or text values (`yes`, `no`) are not accepted.
 
 ### 10. **Base64-Encoded Byte Array**
 - Format: A Base64-encoded string.

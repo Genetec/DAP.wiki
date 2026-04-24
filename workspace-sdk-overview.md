@@ -24,7 +24,7 @@ Choose the Workspace SDK when you need custom UI components, dashboards, or conf
 
 The Workspace SDK follows a modular architecture where workspace modules register extensions with the host application:
 
-```
+```text
 Security Desk / Config Tool
 └── Workspace
     ├── Modules (your extension entry points)
@@ -120,4 +120,3 @@ The `Workspace` class also exposes events:
 - [About configuration pages](workspace-sdk-config-pages)
 - [About tile extensions](workspace-sdk-tiles)
 - [About timeline providers](workspace-sdk-timeline-providers)
-

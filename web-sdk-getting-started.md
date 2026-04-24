@@ -70,7 +70,7 @@ Sessions are tied to the unique combination of **(credentials + Application ID +
 
 Shared session example:
 
-```
+```text
 Application A: user1 + appID1 → http://server:4590/WebSdk/
 Application B: user1 + appID1 → http://server:4590/WebSdk/
 
@@ -87,7 +87,7 @@ Separate sessions (load balancing):
 
 When connecting to **different Web SDK instances**, sessions are completely independent:
 
-```
+```text
 Application A: user1 + appID1 → http://server1:4590/WebSdk/  (Session 1)
 Application B: user1 + appID1 → http://server2:4590/WebSdk/  (Session 2)
 
@@ -116,13 +116,13 @@ The Web SDK uses HTTP Basic Authentication with a specific credential format tha
 
 Every request must include an Authorization header in this format:
 
-```
+```http
 Authorization: Basic [Base64-encoded credentials]
 ```
 
 The credentials before Base64 encoding must follow this format:
 
-```
+```text
 username;applicationId:password
 ```
 
@@ -154,17 +154,17 @@ Certificate mismatch: Using a development certificate on a production system (or
 - Application ID: `KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv`
 
 2. Combine into credential string:
-```
+```text
 apiuser;KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv:mypassword
 ```
 
 3. Base64 encode the string:
-```
+```text
 YXBpdXNlcjtLeHNEMTF6NzQzSGY1R3E5bXYzKzVla3h6ZW1sQ2lVWGtURlk1YmExTk9HY0xDbUdzdHQybjB6WUU5TnNOaW12Om15cGFzc3dvcmQ=
 ```
 
 4. Include in HTTP header:
-```
+```http
 Authorization: Basic YXBpdXNlcjtLeHNEMTF6NzQzSGY1R3E5bXYzKzVla3h6ZW1sQ2lVWGtURlk1YmExTk9HY0xDbUdzdHQybjB6WUU5TnNOaW12Om15cGFzc3dvcmQ=
 ```
 
@@ -486,7 +486,7 @@ If your application or HTTP library returns one of these errors, the cause is th
 
 The configuration values determine the URL that applications use to connect to the Web SDK:
 
-```
+```text
 https://{server}:{port}/{base-uri}/
 ```
 
@@ -528,7 +528,7 @@ Example scenarios:
 
 **Scenario 1: Multiple applications, same credentials, same Web SDK instance**
 
-```
+```text
 Application A: user1 + appID1 → http://server:4590/WebSdk/
 Application B: user1 + appID1 → http://server:4590/WebSdk/
 
@@ -539,7 +539,7 @@ Both applications share the same session.
 
 **Scenario 2: Single application, load balancing across 3 Web SDK instances**
 
-```
+```text
 user1 + appID1 → http://server1:4590/WebSdk/ = 1 connection
 user1 + appID1 → http://server2:4590/WebSdk/ = 1 connection
 user1 + appID1 → http://server3:4590/WebSdk/ = 1 connection
@@ -551,7 +551,7 @@ Even though you're using the same credentials, each Web SDK instance has its own
 
 **Scenario 3: Different users on the same instance**
 
-```
+```text
 user1 + appID1 → http://server:4590/WebSdk/ = 1 connection
 user2 + appID1 → http://server:4590/WebSdk/ = 1 connection
 
@@ -560,7 +560,7 @@ Total = 2 connections (separate sessions)
 
 **Scenario 4: Different Application IDs on the same instance**
 
-```
+```text
 user1 + appID1 → http://server:4590/WebSdk/ = 1 connection
 user1 + appID2 → http://server:4590/WebSdk/ = 1 connection
 

@@ -231,7 +231,7 @@ Why:
 - Sessions are shared when the same credentials and application ID are used, which avoids duplicate caches
 
 Example architecture:
-```
+```text
 Application A → user_app_a@example.com → Session A → Cache A
 Application B → user_app_b@example.com → Session B → Cache B
 Application C → user_app_c@example.com → Session C → Cache C

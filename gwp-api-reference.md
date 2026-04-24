@@ -8,7 +8,7 @@ Security Center compatibility: 5.10+ (dewarping requires 5.10.2+)
 
 For full type definitions, IDE autocomplete, and IntelliSense support, download the TypeScript definitions file directly from your Media Gateway:
 
-```
+```text
 https://<MediaGatewayAddress>/media/v2/files/gwp.d.ts
 ```
 

@@ -30,7 +30,7 @@ When the instance limit is reached, any additional attempt to open the component
 
 The certificate file must be named after the **fully qualified class name** of the component, followed by `.cert`:
 
-```
+```text
 {Namespace}.{ClassName}.cert
 ```
 
@@ -49,7 +49,7 @@ namespace Genetec.Dap.CodeSamples
 
 The certificate file must be named:
 
-```
+```text
 Genetec.Dap.CodeSamples.CameraTilePropertiesBuilder.cert
 ```
 
@@ -57,7 +57,7 @@ Genetec.Dap.CodeSamples.CameraTilePropertiesBuilder.cert
 
 Certificate files must be placed in a `Certificates` folder alongside the Workspace integration DLL:
 
-```
+```text
 YourWorkspaceModule.dll
 └── Certificates/
     ├── Genetec.Dap.CodeSamples.CameraTilePropertiesBuilder.cert

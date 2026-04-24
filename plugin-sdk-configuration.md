@@ -4,7 +4,7 @@ Plugins store configuration in the `Role.SpecificConfiguration` property as a se
 
 ## Configuration Architecture
 
-```
+```text
 PluginDescriptor.SpecificDefaultConfig
     ↓
 Provides default configuration when role is created
