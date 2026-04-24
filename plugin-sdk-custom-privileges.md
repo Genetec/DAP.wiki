@@ -76,7 +76,7 @@ The privilege file has a root `ModulePrivileges` element containing `Resources` 
   <Resources fallbackLanguage="en">
     <!-- Custom Base64 image -->
     <Image name="CustomIcon" type="Base64">iVBORw0KGgoAAAANSUhEUgAA...==</Image>
-    <!-- SmallImage reference -->
+    <!-- Built-in icon resource -->
     <Image name="ViewIcon" type="SmallImage">Eye</Image>
   </Resources>
   <Privileges>
@@ -139,7 +139,7 @@ The privilege file has a root `ModulePrivileges` element containing `Resources` 
 | `type` | Yes | Privilege type: `Group`, `Task`, or `Entity` |
 | `description` | No | Short description shown in privilege lists (can also use child element) |
 | `priority` | No | Display order under the same parent (lower numbers appear first) |
-| `image` | Yes | Icon name referencing custom images or built-in icons. Use an empty string (`image=""`) for the default icon. |
+| `image` | Yes | Icon name referencing a custom image resource or built-in icon. Use an empty string (`image=""`) for the default icon. |
 | `hierarchical` | No | Boolean for entity privileges that apply to hierarchical entities |
 | `hidden` | No | Boolean to hide the privilege from the UI |
 
@@ -257,9 +257,9 @@ With this configuration, administrators cannot grant "Modify custom entities" un
 
 Security Center supports multiple methods for privilege icons. The `image` attribute on a privilege element references either a named image resource or a built-in icon name directly.
 
-**Method 1: Direct SmallImage reference (simplest)**
+**Method 1: Built-in icon name (simplest)**
 
-Reference a built-in icon directly in the `image` attribute. The parser attempts to match the value against the `SmallImage` enumeration:
+Reference a built-in icon directly in the `image` attribute:
 
 ```xml
 <Privilege id="{...}" image="Edit" ... />
@@ -268,7 +268,7 @@ Reference a built-in icon directly in the `image` attribute. The parser attempts
 <Privilege id="{...}" image="Eye" ... />
 ```
 
-The `Resources` section is still required for `fallbackLanguage`, even when you use a direct `SmallImage` value. The parser automatically resolves the image name against the built-in icon set.
+The `Resources` section is still required for `fallbackLanguage`, even when you use a built-in icon name. Use the casing shown in [Built-in icon names](web-sdk-reference#built-in-icon-names) for consistency.
 
 **Method 2: Base64 encoded custom images**
 
@@ -292,7 +292,7 @@ Base64 encoding guidance:
 - Encode the raw binary image data using standard Base64 encoding
 - Keep the encoded string on a single line
 
-**Method 3: SmallImage resource reference**
+**Method 3: Built-in icon resource**
 
 Define an image resource that maps to a built-in icon, then reference by the resource name:
 
@@ -311,38 +311,9 @@ Define an image resource that maps to a built-in icon, then reference by the res
 
 This method is useful when you want to use descriptive names in your privilege definitions while mapping to built-in icons.
 
-Common SmallImage values for privileges:
+For common built-in icon names, see [Built-in icon names](web-sdk-reference#built-in-icon-names).
 
-| Icon name | Description |
-|-----------|-------------|
-| `Privilege` | Default privilege icon |
-| `Eye` | View operations |
-| `Edit` | Modify operations |
-| `Add` | Add/create operations |
-| `Remove` | Delete operations |
-| `Lock` | Security-related features |
-| `Unlock` | Unlock operations |
-| `Key` | Access or authentication |
-| `User` | User-related privileges |
-| `UserGroup` | Group-related privileges |
-| `Report` | Report access |
-| `Task` | Task-related privileges |
-| `CustomEntity` | Custom entity operations |
-| `Camera` | Camera-related privileges |
-| `Door` | Door-related privileges |
-| `Alarm` | Alarm-related privileges |
-| `Schedule` | Schedule-related privileges |
-| `Search` | Search operations |
-| `Export` | Export operations |
-| `Print` | Print operations |
-| `Information` | Informational privileges |
-| `Warning` | Warning-related features |
-
-The full `SmallImage` enumeration contains approximately 750 values covering various Security Center entity types and operations.
-
-Fallback behavior:
-
-If an image reference cannot be resolved (name not found in resources and not a valid SmallImage value), Security Center uses the default `Privilege` icon.
+If an image reference cannot be resolved, Security Center uses the default `Privilege` icon.
 
 #### Finding parent privilege GUIDs
 
@@ -633,4 +604,3 @@ If `IsPrivilegeGranted()` always returns `false`:
 
 - The privilege file is not on the Directory server, or the Directory cannot discover it
 - See the deployment scenarios above to ensure files are correctly deployed
-

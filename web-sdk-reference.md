@@ -1058,6 +1058,115 @@ Entity running state. Returned by the `RunningState` property on all entities.
 | Trouble | Zone is troubled |
 | Unknown | Zone state is unknown |
 
+## Built-in icon names
+
+Use these names when a Security Center configuration accepts a built-in icon name, such as privilege XML `image` values. The names are case-insensitive, but use the casing shown here for consistency. This reference lists 100 commonly useful names for Web SDK, access control, video, reporting, and system administration scenarios.
+
+If an icon name is not recognized, Security Center displays the generic `Privilege` icon.
+
+| Icon name | Suggested use |
+|-----------|---------------|
+| `AccessControl` | Access control features and entities |
+| `Action` | Generic actions |
+| `ActiveDirectory` | Active Directory integration |
+| `Add` | Create or add operations |
+| `Administration` | Administrative features |
+| `Alarm` | Alarm features |
+| `AlarmMonitoring` | Alarm monitoring tasks |
+| `Area` | Area entities |
+| `Asset` | Asset entities |
+| `Audio` | Audio features |
+| `AutomationManager` | Automation manager features |
+| `AutomationRule` | Automation rules |
+| `BackupSet` | Backup or restore sets |
+| `Badge` | Badge templates or badge workflows |
+| `Bookmark` | Video bookmarks |
+| `Building` | Building or site hierarchy |
+| `Camera` | Camera entities |
+| `CameraBlock` | Blocking camera video |
+| `CameraGroup` | Camera groups |
+| `CameraRecording` | Camera recording features |
+| `CameraUnblock` | Restoring blocked camera video |
+| `Cardholder` | Cardholder entities |
+| `CardholderGroup` | Cardholder groups |
+| `Copy` | Copy operations |
+| `Credential` | Credential entities |
+| `CriticalError` | Critical errors |
+| `CustomEntity` | Custom entity features |
+| `Dashboard` | Dashboard views |
+| `Database` | Database management |
+| `Door` | Door entities |
+| `DoorClosed` | Closed door state |
+| `Download` | Download operations |
+| `Edit` | Modify or edit operations |
+| `Elevator` | Elevator entities |
+| `Email` | Email notifications |
+| `EntityEventFilter` | Event filters for entities |
+| `EventsAndActions` | Events and actions |
+| `Export` | Export operations |
+| `Filter` | Filtered views or filtering operations |
+| `FirmwareUpgrade` | Firmware upgrade tasks |
+| `Flag` | Flagged items or marked states |
+| `GeneralOptions` | General options or settings |
+| `Health` | Health monitoring |
+| `History` | Historical data or audit views |
+| `Identity` | Identity-related features |
+| `Import` | Import operations |
+| `Incident` | Incident features |
+| `Information` | Informational messages |
+| `InputPin` | Input pins |
+| `Intrusion` | Intrusion features |
+| `IntrusionAlarm` | Intrusion alarms |
+| `IntrusionArea` | Intrusion areas |
+| `IntrusionUnit` | Intrusion units |
+| `Investigation` | Investigation tasks |
+| `Key` | Keys or authentication |
+| `License` | License management |
+| `Live` | Live monitoring |
+| `Lock` | Lock operations |
+| `Macro` | Macro features |
+| `Maintenance` | Maintenance tasks |
+| `Map` | Maps |
+| `MobileCredential` | Mobile credentials |
+| `Network` | Network features |
+| `OpenTask` | Opening or launching tasks |
+| `OutputPin` | Output pins |
+| `PartitionSystem` | System partition features |
+| `Playback` | Video playback |
+| `PluginOrange` | Plugin features |
+| `Privilege` | Generic privilege icon |
+| `Reader` | Access control readers |
+| `RecordingOff` | Recording disabled state |
+| `RecordingOn` | Recording enabled state |
+| `Refresh` | Refresh operations |
+| `Remove` | Remove or delete operations |
+| `Rename` | Rename operations |
+| `Report` | Generic reports |
+| `ReportAccess` | Access reports |
+| `ReportAlarm` | Alarm reports |
+| `ReportAuditTrail` | Audit trail reports |
+| `ReportCameraActivity` | Camera activity reports |
+| `ReportCardholderConfiguration` | Cardholder configuration reports |
+| `ReportDoorActivity` | Door activity reports |
+| `Resources` | Resource configuration |
+| `Restart` | Restart operations |
+| `Save` | Save operations |
+| `Schedule` | Schedule entities |
+| `Search` | Search operations |
+| `SnapshotSave` | Saving snapshots |
+| `Success` | Successful states |
+| `Task` | Task privileges or task pages |
+| `Threat` | Threat level features |
+| `Unlock` | Unlock operations |
+| `User` | User entities |
+| `UserAdmin` | User administration |
+| `UserGroup` | User groups |
+| `VideoAnalytics` | Video analytics features |
+| `Visitor` | Visitor management |
+| `Warning` | Warnings |
+| `WebSDK` | Web SDK features |
+| `Zone` | Zone entities |
+
 ## See also
 
 - [Entity Operations](web-sdk-entity-operations): Working with entities using EntityType filters
