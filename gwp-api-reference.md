@@ -2,7 +2,7 @@
 
 To check the GWP version bundled with your Media Gateway, call `gwp.version()` at runtime.
 
-Security Center compatibility: 5.10+ (dewarping requires 5.10.2+)
+Use the `gwp.js` and `gwp.d.ts` files from the same Media Gateway that your application connects to.
 
 ## TypeScript Definitions
 
@@ -22,7 +22,10 @@ import type { IWebPlayer, IPtzControl } from './gwp.d.ts';
 ```
 
 > [!IMPORTANT]
-> Always use the `gwp.d.ts` file from your Media Gateway to ensure version compatibility. The TypeScript file contains:
+> Always use the `gwp.d.ts` file from your Media Gateway to keep type definitions aligned with the `gwp.js` file served by that Media Gateway.
+
+The TypeScript file contains:
+
 - Complete interface definitions
 - All method signatures with parameter types
 - Inline documentation comments
@@ -31,23 +34,23 @@ import type { IWebPlayer, IPtzControl } from './gwp.d.ts';
 This API Reference complements the TypeScript definitions by providing:
 - **Practical code examples** for common scenarios
 - **Explanations** of when and why to use specific methods
-- **Best practices** and usage patterns
-- **Gotchas and warnings**
+- **Usage notes** for methods and events
+- **Compatibility notes and warnings**
 
 ## Table of Contents
 
 - [TypeScript Definitions](#typescript-definitions)
-- [Common Patterns](#common-patterns)
-  - [Basic Player Setup](#basic-player-setup)
-  - [Error Handling Pattern](#error-handling-pattern)
-  - [Live vs Playback](#live-vs-playback)
-- [Player Control (IWebPlayer)](#player-control-iwebplayer)
-- [PTZ Control (IPtzControl)](#ptz-control-iptzcontrol)
-- [Digital Zoom (IDigitalZoomControl)](#digital-zoom-idigitalzoomcontrol)
-- [Dewarping (IDewarperControl)](#dewarping-idewarpercontrol)
-- [Timeline API (ITimelineProvider)](#timeline-api-itimelineprovider)
-- [Events Reference](#events-reference)
-- [Error Codes Quick Reference](#error-codes-quick-reference)
+- [gwp Module](#gwp-module)
+- [IWebPlayer Interface](#iwebplayer-interface)
+- [IPtzControl Interface](#iptzcontrol-interface)
+- [IDigitalZoomControl Interface](#idigitalzoomcontrol-interface)
+- [IDewarperControl Interface](#idewarpercontrol-interface)
+- [ITimelineProvider Interface](#itimelineprovider-interface)
+- [IMediaGatewayService Interface](#imediagatewayservice-interface)
+- [Enumerations](#enumerations)
+- [Event Types](#event-types)
+- [Type Definitions](#type-definitions)
+- [Notes](#notes)
 
 ## gwp Module
 
@@ -131,7 +134,7 @@ Signature:
 version(): string
 ```
 
-Returns: Version string (e.g., "1.12.41")
+Returns: Version string (for example, "1.12.125")
 
 Example:
 ```javascript
@@ -154,7 +157,8 @@ start(
     camera: string,
     mediaGatewayEndpoint: string,
     tokenRetriever: TokenRetrieverFct,
-    serverVersion?: string
+    serverVersion?: string,
+    throttlePtzCommands?: boolean
 ): Promise<void>
 ```
 
@@ -163,6 +167,7 @@ Parameters:
 - `mediaGatewayEndpoint` - Media Gateway URL
 - `tokenRetriever` - Function returning authentication token
 - `serverVersion` (optional) - Security Center version
+- `throttlePtzCommands` (optional) - Whether to throttle PTZ commands. Ignored for cameras that do not support PTZ commands.
 
 Returns: Promise that resolves when connection is established
 
@@ -186,7 +191,8 @@ Signature:
 startWithService(
     camera: string,
     mediaGatewayService: IMediaGatewayService,
-    serverVersion?: string
+    serverVersion?: string,
+    throttlePtzCommands?: boolean
 ): Promise<void>
 ```
 
@@ -194,6 +200,7 @@ Parameters:
 - `camera` - Camera GUID
 - `mediaGatewayService` - Existing Media Gateway service instance
 - `serverVersion` (optional) - Security Center version
+- `throttlePtzCommands` (optional) - Whether to throttle PTZ commands. Ignored for cameras that do not support PTZ commands.
 
 Returns: Promise that resolves when connection is established
 
@@ -381,6 +388,17 @@ Notes:
 - Includes video watermarking
 - Does not include digital zoom or dewarping
 
+#### getPlayerStats()
+
+Gets a snapshot of the current player diagnostic statistics.
+
+Signature:
+```typescript
+getPlayerStats(): Promise<IPlayerStats>
+```
+
+Returns: Promise resolving to `IPlayerStats`
+
 ### IWebPlayer Properties
 
 All properties are read-only.
@@ -504,7 +522,7 @@ Fired when switching between live and playback modes.
 Event data: `PlayerModeChangeEvent`
 ```typescript
 {
-    playerMode: PlayerMode  // 'live' or 'playback'
+    playerMode: PlayerMode  // 'unknown', 'live', or 'playback'
 }
 ```
 
@@ -542,6 +560,7 @@ Interface for controlling PTZ cameras.
 | `stopFocus()` | - | Stop focus adjustment |
 | `startIris()` | `operation: PtzIrisOperation, speed: number` | Adjust iris |
 | `stopIris()` | - | Stop iris adjustment |
+| `goToImagePosition()` | `x: number, y: number, zoom: number` | Move to an image position using relative coordinates |
 
 ### Example
 
@@ -578,6 +597,13 @@ Interface for digital zoom functionality.
 | `Y` | `number` | Y-coordinate of view center (normalized 0-1) |
 | `Preview` | `IDigitalZoomPreview` | Preview canvas interface |
 
+`IDigitalZoomPreview` exposes:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Enabled` | `boolean` | Whether the digital zoom preview is displayed when zoomed |
+| `Canvas` | `HTMLCanvasElement` | Canvas used for the preview |
+
 ### Events
 
 | Event | Data Type | Description |
@@ -610,6 +636,13 @@ Interface for fisheye dewarping.
 | `Y` | `number` | Y-coordinate (normalized -1 to 1) |
 | `ZoomFactor` | `number` | Current zoom factor (1-20) |
 | `Preview` | `IDewarperPreview` | Preview canvas interface |
+
+`IDewarperPreview` exposes:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `Enabled` | `boolean` | Whether the dewarping preview control is displayed |
+| `Canvas` | `HTMLCanvasElement` | Canvas used for the preview |
 
 ### Methods
 
@@ -695,6 +728,8 @@ Represents a connection to a Media Gateway server for multiplexing multiple play
 > [!NOTE]
 > This is an advanced feature. Most applications should use `webPlayer.start()` directly.
 
+`IMediaGatewayService` does not expose public methods. Pass the service instance to `webPlayer.startWithService()` to start players on the shared Media Gateway connection.
+
 ## Enumerations
 
 ### ErrorCode
@@ -719,12 +754,20 @@ Error codes for fatal errors.
 | `MissingCertificate` | 18 | Can't decrypt encrypted stream |
 | `NotSupported` | 20 | Command not supported |
 | `CantUsePrivateKey` | 21 | Certificate missing private key |
+| `Mp4CodecNotSupported` | 22 | Reserved value not used by GWP |
 | `DeniedByServer` | 23 | Server rejected request |
 | `NoTranscodingAllowed` | 24 | Transcoding prevented |
 | `ForbiddenTransformation` | 32 | Transformation requires transcoding |
 | `CloudPlaybackFailure` | 33 | Can't play from cloud |
 | `UnsupportedOmnicastFederationRole` | 34 | Federation role not supported |
 | `UpdateSessionError` | 1000 | Invalid stream state |
+| `DeviceOffline` | 10000 | Device is offline |
+| `ConnectionError` | 10001 | Signaling error |
+| `HlsPlaybackError` | 10002 | HLS playback error |
+| `NoVideoRecording` | 10003 | No video recording is available for HLS playback at the requested time |
+| `OperationCanceled` | 10004 | Live or playback request was interrupted before it could start |
+| `TooManyClients` | 10005 | Device reached the maximum number of concurrent live streams |
+| `WebRtcStreamingDenied` | 10006 | WebRTC streaming is not allowed for this tenant |
 
 ### PlayerState
 
@@ -765,6 +808,7 @@ Player mode enumeration.
 
 | Mode | Value | Description |
 |------|-------|-------------|
+| `unknown` | "unknown" | Unknown mode |
 | `live` | "live" | Live streaming mode |
 | `playback` | "playback" | Playback mode |
 
@@ -853,7 +897,7 @@ Iris operation enumeration for PTZ iris control.
 
 ```typescript
 {
-    playerMode: PlayerMode  // 'live' or 'playback'
+    playerMode: PlayerMode  // 'unknown', 'live', or 'playback'
 }
 ```
 
@@ -879,6 +923,44 @@ Iris operation enumeration for PTZ iris control.
 ```
 
 ## Type Definitions
+
+### IPlayerStats
+
+Snapshot of diagnostic statistics returned by `webPlayer.getPlayerStats()`.
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `id` | `number` | Player identifier |
+| `version` | `string` | Player version |
+| `mode` | `PlayerMode` | Current player mode |
+| `state` | `PlayerState` | Current player state |
+| `speed` | `number` | Current play speed |
+| `streamStatus` | `string \| null` | Current streaming status |
+| `lastErrorCode` | `number \| null` | Last error code |
+| `lastErrorMessage` | `string \| null` | Last error message |
+| `videoCodec` | `string \| null` | Video codec |
+| `resolution` | `IResolution \| null` | Video resolution |
+| `clockRate` | `number \| null` | Video clock rate |
+| `fps` | `number \| null` | Video frame rate |
+| `kfInterval` | `TimeSpan \| null` | Average time between keyframes |
+| `videoBitrateKbps` | `number \| null` | Video bitrate in kbps |
+| `audioBitrateKbps` | `number \| null` | Audio bitrate in kbps |
+| `isPrivacyProtected` | `boolean` | Whether the stream is privacy protected |
+| `playerStartTimestamp` | `string \| null` | Time when the player received the start command |
+| `packetsReceived` | `number \| null` | Total packets received |
+| `packetsLost` | `number \| null` | Total packets lost |
+| `framesDecoded` | `number \| null` | Total frames decoded |
+| `framesDropped` | `number \| null` | Total frames dropped |
+| `networkLatency` | `TimeSpan \| null` | Live video network transmission time |
+| `playerLatency` | `TimeSpan \| null` | Live video decode and render time |
+| `firstDataReceivedDelay` | `TimeSpan \| null` | Time to receive first data after a user command |
+| `firstDataReceivedTimestamp` | `string \| null` | Time when the player received first data after a user command |
+| `firstFrameRenderDelay` | `TimeSpan \| null` | Time to render the first frame after a user command |
+| `firstFrameRenderTimestamp` | `string \| null` | Time when the player rendered the first frame after a user command |
+| `lastFrameReceived` | `string \| null` | Timestamp of the last frame received |
+| `lastFrameRendered` | `string \| null` | Timestamp of the last frame rendered |
+| `mediaTime` | `number` | Media time from MP4 frames |
+| `zoomLevel` | `number` | Current zoom level |
 
 ### TokenRetrieverFct
 

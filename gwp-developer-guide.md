@@ -61,28 +61,28 @@ To use the Genetec Web Player, users must have the appropriate Security Center p
 
 ### Required Privileges
 
-These privileges are required for all GWP applications:
+These requirements apply before a GWP application can retrieve a token for a camera:
 
-#### Application Privileges
+#### Authentication requirements
 
--   **Log on using the SDK:** Allows the user to run SDK applications and authenticate with the Media Gateway.
-
-#### Administrative Privileges - Physical Entities
-
--   **View camera properties:** Allows the user to view camera configurations.
+-   A valid Security Center user name and password, or another supported authentication method.
+-   A valid SDK certificate.
+-   A Security Center system with a Media SDK license.
 
 #### Web App Privileges
 
--   **Live hit monitoring:** Allows the user to open the Live hit monitoring task in the Web App.
+-   **Live hit monitoring:** Allows the user to connect through the Web App video path used by Media Gateway.
+
+#### Action Privileges - Cameras
+
+The user must have at least one of these privileges on the requested camera:
+
+-   **View live video:** Required to view live video streams from cameras (when using `playLive()`).
+-   **View playback:** Required to view recorded/playback video from cameras (when using `seek()` or playback features).
 
 ### Optional Privileges (Feature-Specific)
 
 These privileges are only required if your application uses the corresponding features:
-
-#### Action Privileges - Cameras
-
--   **View live video:** Required to view live video streams from cameras (when using `playLive()`).
--   **View playback:** Required to view recorded/playback video from cameras (when using `seek()` or playback features).
 
 #### PTZ Motor Privileges (under View live video)
 
@@ -140,11 +140,13 @@ const getTokenFct = async (cameraId) => {
         }
     });
 
+    const responseText = await response.text();
+
     if (!response.ok) {
-        throw new Error(`Failed to fetch token: ${response.statusText}`);
+        throw new Error(`Failed to fetch token: ${response.status} ${responseText || response.statusText}`);
     }
 
-    return await response.text();
+    return responseText;
 };
 
 // Initialize player
@@ -177,7 +179,7 @@ startPlayer();
 
 ### Step 3: Configure CORS (if needed)
 
-If you see CORS errors, configure the Media Gateway to allow your origin. See the [Troubleshooting](#troubleshooting) section.
+If you see CORS errors, first verify that your application calls the GWP endpoints exposed by Media Gateway. If your deployment enforces an explicit origin policy, configure the Media Gateway to allow your origin. See the [Troubleshooting](#troubleshooting) section.
 
 Next steps: Continue reading for detailed information on authentication, privileges, PTZ control, playback, and advanced features.
 
@@ -200,17 +202,17 @@ const gwp = require('<MediaGatewayAddress>/media/v2/files/gwp');
 ```
 
 > [!IMPORTANT]
-> It is strongly recommended to load the GWP library directly from your Media Gateway server using the URLs shown above. Each Security Center version includes a specific `gwp.js` file designed for that version. While you can download and cache the `gwp.js` file separately, this approach is not recommended as using a mismatched GWP version (e.g., an older `gwp.js` with a newer Security Center version) may result in compatibility issues, broken functionality, or unexpected behavior. Always ensure the GWP library version matches your Media Gateway version.
+> It is strongly recommended to load the GWP library directly from the Media Gateway server that your application connects to. While you can download and cache the `gwp.js` file separately, this approach is not recommended because using a stale or mismatched GWP library may result in compatibility issues, broken functionality, or unexpected behavior.
 
-### 2. Verify Version Compatibility
+### 2. Record the GWP library version
 
-Ensure the GWP library version matches the Media Gateway version. To retrieve the version:
+Use `gwp.version()` to retrieve the GWP library version when troubleshooting or reporting an issue:
 
 ```javascript
 console.log(gwp.version());
 ```
 
-The version displayed should match your Security Center/Media Gateway version to ensure full compatibility.
+For compatibility, load `gwp.js` from the same Media Gateway endpoint that your application uses for token retrieval and streaming.
 
 ## Media Gateway Configuration
 
@@ -259,7 +261,7 @@ await webPlayer.start(cameraGuid, mediaGatewayEndpoint, getTokenFct);
 
 ### Token-Based Authentication
 
-To connect to the Media Gateway and stream video, the GWP requires a security token. This token is obtained by authenticating with Security Center user credentials (username, password, and SDK certificate). The token contains all Security Center user privileges, which are enforced by the Media Gateway. Only users with the correct Security Center permissions (such as "Log on using the SDK" and "View live video") can retrieve tokens and access video streams.
+To connect to the Media Gateway and stream video, the GWP requires a security token. This token is obtained by authenticating with Security Center user credentials and a valid SDK certificate. Media Gateway issues the token only when the user has the Web App privilege "Live hit monitoring" and at least one of the camera privileges "View live video" or "View playback" on the requested camera.
 
 #### Obtaining a Token
 
@@ -286,11 +288,13 @@ const getTokenFct = async (cameraId) => {
         }
     });
 
+    const responseText = await response.text();
+
     if (!response.ok) {
-        throw new Error(`Failed to fetch token: ${response.statusText}`);
+        throw new Error(`Failed to fetch token: ${response.status} ${responseText || response.statusText}`);
     }
 
-    return await response.text();
+    return responseText;
 };
 ```
 
@@ -470,12 +474,20 @@ The GWP uses the following error codes (from the `ErrorCode` enum):
 | `MissingCertificate` | 18 | Cannot decrypt encrypted stream | Check encryption certificates |
 | `NotSupported` | 20 | Command not supported | Check feature availability |
 | `CantUsePrivateKey` | 21 | Certificate missing private key | Check certificate configuration |
+| `Mp4CodecNotSupported` | 22 | Reserved value not used by GWP | No action required |
 | `DeniedByServer` | 23 | Server rejected the request | Check permissions and configuration |
 | `NoTranscodingAllowed` | 24 | Transcoding is prevented | Check Media Gateway configuration |
 | `ForbiddenTransformation` | 32 | Stream transformation requires transcoding | Adjust stream settings or enable transcoding |
 | `CloudPlaybackFailure` | 33 | Unable to play from cloud | Check cloud configuration |
 | `UnsupportedOmnicastFederationRole` | 34 | Omnicast Federation Role not supported | Check federation configuration |
 | `UpdateSessionError` | 1000 | Invalid stream state | Restart player session |
+| `DeviceOffline` | 10000 | Device is offline | Verify that the camera or video unit is online |
+| `ConnectionError` | 10001 | Signaling error | Check network connectivity and retry |
+| `HlsPlaybackError` | 10002 | HLS playback error | Retry playback or check browser and stream compatibility |
+| `NoVideoRecording` | 10003 | No video recording is available for HLS playback at the requested time | Select a time with recorded video |
+| `OperationCanceled` | 10004 | Live or playback request was interrupted before it could start | Retry the requested operation |
+| `TooManyClients` | 10005 | Device reached the maximum number of concurrent live streams | Close another stream or try again later |
+| `WebRtcStreamingDenied` | 10006 | WebRTC streaming is not allowed for this tenant | Check tenant or Media Gateway configuration |
 
 ### Example: Handling Common Errors
 
@@ -907,12 +919,12 @@ if (imageData) {
 
 ### Fisheye Dewarping
 
-When a fisheye lens is configured for a camera in Security Center, the GWP can dewarp the image to simulate a PTZ camera experience. This feature is available when `webPlayer.dewarperControl` is non-null (requires Media Gateway 5.10.2+).
+When a fisheye lens is configured for a camera in Security Center, the GWP can dewarp the image to simulate a PTZ camera experience. This feature is available when Media Gateway provides dewarper configuration for the camera and `webPlayer.dewarperControl` is non-null.
 
 Important Notes:
 - Dewarping is performed in the browser and can be resource-intensive
-- Frame rate is limited to 10 fps when dewarping is enabled
-- Supports common circular fisheye lenses (Acti and Euklis oval lenses may show slight distortion)
+- Availability depends on the camera's lens configuration in Security Center
+- `webPlayer.dewarperControl` is null when dewarping is not available for the current camera or session
 - Replaces digital zoom when available
 
 Basic Usage:
@@ -1193,10 +1205,10 @@ In Security Center, cameras can provide multiple stream configurations labeled b
 
 Automatic Stream Selection:
 
-By default, GWP uses automatic stream selection in live mode, choosing the appropriate stream based on player size:
+When Media Gateway uses automatic stream selection in live mode, it sends the configured thresholds to GWP. GWP then chooses the stream based on player size:
 
 ```javascript
-// Automatic mode (default)
+// Automatic mode with the default Media Gateway thresholds
 // - Player size < 640x480: Uses Low Resolution stream
 // - Player size 640x480 to 1280x720: Uses Live stream
 // - Player size > 1280x720: Uses High Resolution stream
@@ -1391,19 +1403,19 @@ Considerations:
 1.  **Audio:** Only AAC audio codec is supported. For playback, "audio recording" must be enabled in the camera configuration (disabled by default in Security Center).
 2.  **Reverse Playback:** Smooth reverse playback is only supported for MJPEG streams. Other codecs will play keyframes only during reverse playback (recommended minimum speed: -6x).
 3.  **Browser Codec Support:** Some codecs may require transcoding on the Media Gateway server. Currently, most browsers support H.264 and MJPEG decoding natively.
-4.  **Dewarping Frame Rate:** When dewarping is enabled, frame rate is limited to 10 fps due to browser processing requirements.
-5.  **Dewarping Lens Support:** Dewarping currently supports common circular fisheye lenses. Oval lenses (such as Acti and Euklis) may show slight distortion. Special viewing modes (e.g., Panorama effect) are not yet supported.
-6.  **CORS Configuration:** The Media Gateway must be configured to accept requests from your web application's origin. See the [CORS Configuration](#cross-origin-resource-sharing-cors) section.
+4.  **Dewarping availability:** Dewarping is available only when Media Gateway provides dewarper configuration for the camera and `webPlayer.dewarperControl` is non-null.
+5.  **Dewarping performance:** Dewarping is performed in the browser and can be resource-intensive. Test performance with the browsers and camera configurations that your application supports.
+6.  **CORS Configuration:** Media Gateway includes CORS handling for GWP endpoints. Configure origin restrictions only when your deployment requires an explicit origin policy. See the [CORS Configuration](#cross-origin-resource-sharing-cors) section.
 
 ## Cross-Origin Resource Sharing (CORS)
 
 ### Overview
 
-Cross-Origin Resource Sharing (CORS) is a security mechanism enforced by web browsers that restricts how resources on a web server can be requested from a different origin. For Genetec Web Player (GWP), proper CORS configuration ensures that web applications can securely communicate with the Media Gateway while preventing unauthorized access.
+Cross-Origin Resource Sharing (CORS) is a security mechanism enforced by web browsers that restricts how resources on a web server can be requested from a different origin. Media Gateway includes CORS handling for GWP endpoints such as `/v2/token`, `/v2/files`, and `/v2/ws`. Use the CORS configuration only when your deployment needs to restrict or explicitly allow origins.
 
-### Configuring CORS Restrictions
+### Configuring CORS restrictions
 
-To enforce CORS restrictions, administrators must modify the `MediaGateway.gconfig` file. This file is located in the `ConfigurationFiles` directory on the Media Gateway server. If the file does not exist, it must be created manually in this directory.
+To enforce CORS restrictions beyond the default GWP endpoint handling, administrators can modify the `MediaGateway.gconfig` file. This file is located in the `ConfigurationFiles` directory on the Media Gateway server. If the file does not exist, create it manually in this directory.
 
 #### Location of ConfigurationFiles Directory
 
@@ -1430,7 +1442,7 @@ This setting prevents other web applications from making requests to the Media G
 
 #### Defining a Custom Allowed Origins List
 
-For custom web applications that integrate GWP, administrators can specify allowed origins explicitly. To define specific origins, update the `MediaGateway.gconfig` file as follows:
+For deployments that require an explicit origin allowlist, administrators can specify allowed origins. To define specific origins, update the `MediaGateway.gconfig` file as follows:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -1443,7 +1455,7 @@ For custom web applications that integrate GWP, administrators can specify allow
 </Configuration>
 ```
 
-In this configuration, only the domains `example1.com`, `example2.com`, and `web.example3.com` can request video streams from the Media Gateway.
+In this configuration, the configured origin policy allows only the domains `example1.com`, `example2.com`, and `web.example3.com`.
 
 ## Troubleshooting
 
@@ -1494,7 +1506,18 @@ Symptoms:
 - Video player fails to start or shows permission error
 - "Access denied" messages
 
-Cause: Authentication failure due to incorrect credentials, missing privileges, or lack of partition access.
+Cause: Token retrieval failed. For HTTP 401 responses, Media Gateway returns the authentication result in the response body. Use that value to choose the next check instead of relying only on the HTTP status text.
+
+Common 401 response bodies:
+
+| Response body | What to check |
+|---------------|---------------|
+| `BadCredentials` | Verify the user name, password, and `Basic <Base64(username;sdkCertificate:password)>` header format. |
+| `InsufficientPrivileges` | Verify the user has **Live hit monitoring** and at least one of **View live video** or **View playback** on the requested camera. |
+| `MissingSdkCertificate` | Add the SDK certificate to the user name part of the Basic credential string: `username;sdkCertificate`. |
+| `InvalidSdkCertificate` | Verify that the SDK certificate string matches the Security Center license. |
+| `MissingMediaSdkLicense` | Verify that the Security Center system has a Media SDK license. |
+| `Unknown` | Verify that the request includes a supported authentication header. |
 
 Solutions:
 
@@ -1507,15 +1530,15 @@ Solutions:
 
 **B. Check Security Center Privileges**
 
-Required privileges for all GWP applications:
-1. **"Log on using the SDK"** (Application privileges)
-2. **"View camera properties"** (Administrative privileges - Physical entities)
-3. **"Live hit monitoring"** (Web App privileges)
+Required access for GWP camera streaming:
+1. A valid Security Center user name and password, or another supported authentication method
+2. A valid SDK certificate
+3. A Security Center system with a Media SDK license
+4. **"Live hit monitoring"** (Web App privileges)
+5. At least one of **"View live video"** or **"View playback"** on the requested camera
 
 Additional privileges depending on features used:
-4. For live video: **"View live video"** (Action privileges - Cameras)
-5. For playback: **"View playback"** (Action privileges - Cameras)
-6. For PTZ: Check PTZ motor privileges (requires "View live video" first)
+1. For PTZ: Check PTZ motor privileges (requires "View live video" first)
 
 See the complete [Security Center Privileges](#security-center-privileges) section for details
 
@@ -1545,11 +1568,12 @@ const testToken = async () => {
             }
         });
 
+        const responseText = await response.text();
         console.log('Status:', response.status);
         if (response.ok) {
             console.log('Token retrieved successfully');
         } else {
-            console.error('Failed:', response.status, response.statusText);
+            console.error('Failed:', response.status, responseText || response.statusText);
         }
     } catch (error) {
         console.error('Error:', error);
@@ -1565,11 +1589,15 @@ Symptoms:
 - "No 'Access-Control-Allow-Origin' header is present"
 - Token retrieval or WebSocket connection fails
 
-Cause: The Media Gateway is not configured to allow requests from your web application's origin.
+Cause: The browser is rejecting the cross-origin request. GWP endpoints are handled by Media Gateway CORS logic, so first verify the request URL and origin. If your deployment enforces an explicit origin policy, verify that the policy includes your web application's exact origin.
 
 Solutions:
 
-1. **Configure Media Gateway CORS Settings**
+1. **Verify the GWP endpoint URL**
+
+   Make sure your application calls the GWP endpoints exposed by Media Gateway, such as `/v2/token/{cameraId}`, `/v2/files/gwp.js`, and `/v2/ws`.
+
+2. **Configure Media Gateway CORS Settings, if your deployment requires an explicit origin policy**
 
    Modify the `MediaGateway.gconfig` file located in the ConfigurationFiles directory:
 
@@ -1596,17 +1624,18 @@ Solutions:
    </Configuration>
    ```
 
-2. **Restart the Media Gateway Role** after modifying the configuration file
+3. **Restart the Media Gateway Role** after modifying the configuration file
 
-3. **Verify Your Application's Origin**
+4. **Verify Your Application's Origin**
    - Origin includes protocol, domain, and port
    - Examples: `https://app.example.com`, `http://localhost:3000`, `https://192.168.1.100:8080`
    - Make sure the exact origin is listed in the configuration
 
-4. **Check for Multiple Origins**
+5. **Check for Multiple Origins**
    - If testing from multiple locations (localhost, staging, production), add all origins
 
 Common CORS Mistakes:
+- Calling a non-GWP endpoint by mistake
 - Forgetting to restart Media Gateway after config change
 - Origin mismatch (e.g., `http` vs `https`, different port numbers)
 - Trailing slashes in origin URLs
@@ -1614,7 +1643,7 @@ Common CORS Mistakes:
 
 See the complete [CORS Configuration](#cross-origin-resource-sharing-cors) section for more details.
 
-### 4. GWP.js Version Mismatch
+### 4. GWP.js Source Mismatch
 
 Symptoms:
 - Unexpected errors or exceptions
@@ -1623,7 +1652,7 @@ Symptoms:
 - "undefined is not a function" errors
 - Inconsistent behavior
 
-Cause: The `gwp.js` file version doesn't match the Media Gateway/Security Center version.
+Cause: The browser is using a stale `gwp.js` file or a `gwp.js` file loaded from a different Media Gateway than the one used for token retrieval and streaming.
 
 Solutions:
 
@@ -1639,11 +1668,10 @@ Solutions:
    - Hosting `gwp.js` on your own server
    - Loading from a different Media Gateway than you are connecting to
 
-2. **Verify Version Match**
+2. **Record the GWP Library Version**
    ```javascript
    // Check GWP version
    console.log('GWP Version:', gwp.version());
-   // This should match your Security Center/Media Gateway version
    ```
 
 3. **Clear Browser Cache**
@@ -1661,13 +1689,13 @@ Solutions:
    - Users with cached versions will have mismatches
    - Consider cache-busting strategies:
      ```html
-     <script src="https://<MediaGatewayAddress>/media/v2/files/gwp.js?v=5.12"></script>
+     <script src="https://<MediaGatewayAddress>/media/v2/files/gwp.js?v=<cache-version>"></script>
      ```
 
 Prevention:
 - Always reference `gwp.js` from the Media Gateway server
 - Don't download and host `gwp.js` separately
-- Document the Security Center version your application is tested with
+- Document the GWP library version and Security Center version your application is tested with
 - Test thoroughly after Security Center upgrades
 
 See the [Installation](#installation) section for more details.
