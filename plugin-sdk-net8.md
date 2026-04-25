@@ -178,7 +178,7 @@ When to use:
 
 Limitation: More projects to maintain. Client and ServerModule must share the PluginDescriptor via linked files or a shared project (which produces no output and does not count as an additional project).
 
-## Summary
+## Compare project structures
 
 | Option | Structure | Trade-off |
 |--------|-----------|-----------|

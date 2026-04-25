@@ -1145,9 +1145,9 @@ Parameters are null or incorrect:
 - Check if event-to-action or scheduled task overrides context correctly
 - Initialize properties with default values in code as a fallback
 
-## Best Practices
+## Writing reliable macros
 
-### Use Unique, Descriptive Class Names
+### Use unique, descriptive class names
 
 Change the default macro class name from `myMacro` to something descriptive and unique. Log messages show the class name, making it easier to identify which macro is executing. Stack traces and error messages become clearer when class names are unique. While the system supports multiple macros with identical class names (each compiles to a separate assembly), unique names improve maintainability.
 
@@ -1169,7 +1169,7 @@ public class SendEmailOnAlarmMacro : UserMacro
 }
 ```
 
-### Remember: Macros Run Server-Side
+### Remember that macros run server-side
 
 Always keep in mind that your macro executes on the **Security Center server**. File paths refer to the server's file system, not the client's. Network resources must be accessible from the server.
 
@@ -1199,13 +1199,13 @@ public override void Execute()
 ```
 
 > [!WARNING]
-> **Common pitfalls:**
+> Macros run in the server context:
 > - File paths refer to the server's file system, not the client's
 > - Network resources must be accessible from the server (check server account permissions)
 > - Environment variables are from the server context
 > - Time zones, regional settings, and installed applications are the server's
 
-### Always Clean Up Resources
+### Clean up resources
 
 ```csharp
 protected override void CleanUp()
@@ -1221,7 +1221,7 @@ protected override void CleanUp()
 }
 ```
 
-### Validate Parameters
+### Validate parameters
 
 ```csharp
 public Guid CameraGuid { get; set; }
@@ -1245,7 +1245,7 @@ public override void Execute()
 }
 ```
 
-### Handle Exceptions Properly
+### Handle exceptions
 
 ```csharp
 public override void Execute()

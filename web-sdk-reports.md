@@ -844,7 +844,7 @@ Purpose: Query video motion periods. Returns time ranges when motion was detecte
 | `ConsecutivesFrames` | int | Number of consecutive frames required for motion detection. | `ConsecutivesFrames=3` |
 | `MotionThreshold` | int | The motion threshold value (0-100). Motion percentage required to trigger detection. | `MotionThreshold=50` |
 | `TimeBetweenFrames` | int | Time between frames in milliseconds. | `TimeBetweenFrames=500` |
-| `Mask` | MotionMask | Motion mask defining the area for motion detection (complex object, not easily set via URL). | N/A |
+| `Mask` | MotionMask | Motion mask defining the area for motion detection (complex object, not easily set via URL). | Not applicable |
 | `MaximumResultCount` | int | Maximum number of results to return. Defaults to no limit. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 

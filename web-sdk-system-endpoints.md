@@ -148,8 +148,7 @@ Replace `{state}` with `true` or `false`.
 - **true**: Exceptions from method calls and collection updates are suppressed. The failed operation is omitted from the response and the request returns `Rsp.Status="Ok"` when the remaining query segments succeed.
 - **false**: Exceptions are reported normally as `Rsp.Status="Fail"`. This is the default behavior.
 
-> [!NOTE]
-> This flag does not affect property read errors, property write errors, query parsing errors, or indexed collection reads such as `Credentials[0]`. Those still fail regardless of this setting.
+This flag does not affect property read errors, property write errors, query parsing errors, or indexed collection reads such as `Credentials[0]`. Those still fail regardless of this setting.
 
 > [!WARNING]
 > This flag is process-wide on the Web SDK instance. Setting it from one session affects every other caller on that instance until it is changed again. Set it back to `false` when you are done.

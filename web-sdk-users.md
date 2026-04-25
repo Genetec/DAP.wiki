@@ -444,11 +444,9 @@ Reset to inherited:
 POST /entity?q=entity={user-guid},SetPrivilegeState({privilege-guid},Undefined,Default)
 ```
 
-> [!NOTE]
-> If you change privileges on the same user identity that is currently authenticated to the Web SDK, do not assume the current session immediately reflects the change. Web SDK sessions are reused for the same credentials, Application ID, and Web SDK instance.
+If you change privileges on the same user identity that is currently authenticated to the Web SDK, do not assume the current session immediately reflects the change. Web SDK sessions are reused for the same credentials, Application ID, and Web SDK instance.
 
-> [!NOTE]
-> You cannot change privileges on the built-in administrator user or the built-in Administrators group. `SetPrivilegeState(...)` fails for those built-in accounts.
+You cannot change privileges on the built-in administrator user or the built-in Administrators group. `SetPrivilegeState(...)` fails for those built-in accounts.
 
 ### Checking whether a user has a privilege
 

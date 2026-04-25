@@ -647,16 +647,10 @@ For scalability, you can create multiple independent Web-based SDK roles in the 
   - Role 2: `http://server1:4600/WebSdk/` (streaming on 4601)
   - Role 3: `http://server2:4590/WebSdk/`
 
-> [!NOTE]
-> Each Web SDK role on the same server needs its own API port and its own streaming port. The default streaming port is `4591`, so assigning another role's API port to `4591` conflicts with Role 1's default streaming listener.
+Each Web SDK role on the same server needs its own API port and its own streaming port. The default streaming port is `4591`, so assigning another role's API port to `4591` conflicts with Role 1's default streaming listener.
 
 > [!IMPORTANT]
-> Security Center does **NOT** automatically distribute or load balance requests across multiple Web SDK roles. Each role is completely independent.
-> **Your integration must:**
-> - Decide which Web SDK role instance to connect to
-> - Distribute requests across multiple instances (if desired)
-> - Implement your own load balancing strategy (round-robin, least-connections, etc.)
-> - Manage separate sessions for each role instance
+> Security Center does not automatically distribute or load balance requests across multiple Web SDK roles. Each role is completely independent. Your integration must decide which Web SDK role instance to connect to, distribute requests across multiple instances if needed, implement its own load balancing strategy, and manage separate sessions for each role instance.
 
 ### Failover and load balancing responsibilities
 

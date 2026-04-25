@@ -94,10 +94,21 @@ You must call the appropriate `Initialize()` method early in your application’
 - **Internal integrations:**
   Internal integrations such as plugins and Workspace modules run inside the Security Center process and use the SDK assemblies bundled with Security Center. They do not require a separate SDK installation or custom assembly resolver.
 
-## Summary
+## Assembly reference checklist
 
-1. At compile time, reference only the `Genetec.Sdk.*.dll` assemblies from the appropriate SDK path using the provided environment variables.
-2. Always set `CopyLocal=False` to avoid copying SDK assemblies to your output directory.
-3. At runtime, use an assembly resolver to load the SDK assemblies from the installed SDK or Security Center directory.
-4. Do not reference non-SDK assemblies from the Security Center installation folder.
-5. The runtime may load a higher version of the SDK assemblies than the one you compiled against. This is expected and supported.
+For all integrations:
+
+1. Reference only documented `Genetec.Sdk.*.dll` assemblies at compile time.
+2. Set `CopyLocal=False` so SDK assemblies are not copied to your output directory.
+3. Do not reference non-SDK assemblies from the Security Center installation folder.
+
+For external applications:
+
+1. Initialize an assembly resolver early in application startup.
+2. Resolve SDK assemblies from the installed SDK path or the Security Center installation path.
+3. Expect the runtime SDK version to come from the target machine, not from the version used at compile time.
+
+For plugins and Workspace modules:
+
+1. Do not add a custom resolver for SDK assemblies.
+2. Let Security Center load the SDK assemblies bundled with the installed Security Center version.
