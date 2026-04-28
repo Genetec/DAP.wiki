@@ -520,7 +520,8 @@ After successful connection, the `LoggedUser` property provides access to the au
 ```csharp
 User currentUser = engine.LoggedUser;
 Console.WriteLine($"User: {currentUser.Name}");
-Console.WriteLine($"Email: {currentUser.EmailAddress}");
+Console.WriteLine($"First name: {currentUser.FirstName}");
+Console.WriteLine($"Last name: {currentUser.LastName}");
 Console.WriteLine($"User GUID: {currentUser.Guid}");
 
 // Check user privileges

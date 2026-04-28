@@ -154,7 +154,7 @@ public class MyPlugin : Plugin
 - Do not use both unless you intend for `SetEventFilter()` to override `SupportedEventSubscription`
 - Use `AddToEventFilter()` to extend the current filter without replacing it
 
-## Receiving Events
+## Receiving events
 
 After the plugin registers its subscriptions, handle incoming events through the engine callback and dispatch them based on the event type.
 
@@ -229,7 +229,7 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 }
 ```
 
-## Receiving Actions
+## Receiving actions
 
 Plugins can also receive actions sent to them or their owned entities.
 
@@ -269,7 +269,7 @@ protected override void Dispose(bool disposing)
 }
 ```
 
-## Threading Considerations
+## Threading considerations
 
 Event handlers are called on the engine thread, making it safe to perform Engine operations directly:
 
@@ -314,7 +314,7 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 }
 ```
 
-## Complete Example
+## Complete example
 
 ```csharp
 public class AccessMonitorPlugin : Plugin

@@ -533,12 +533,12 @@ protected override void OnPluginLoaded()
     Guid currentServer = GetCurrentServer();
     var server = Engine.GetEntity<Server>(currentServer);
     
-    // Configure based on server location
-    if (server.CustomProperties.Contains("Location:Europe"))
+    // Configure based on server name (use a naming convention that encodes location)
+    if (server.Name.Contains("Europe"))
     {
         ConfigureForEuropeRegion();
     }
-    else if (server.CustomProperties.Contains("Location:Asia"))
+    else if (server.Name.Contains("Asia"))
     {
         ConfigureForAsiaRegion();
     }

@@ -243,11 +243,11 @@ cameraQuery.EntityTypeFilter.Add(EntityType.Door);    // EntityType = Door
 - `UserGroupConfigurationQuery` - Only queries user groups
 - `AccessRuleConfigurationQuery` - Only queries access rules
 
-### Entity Query
+### Entity query
 
 The `EntityConfigurationQuery` class is used for querying entities:
 
-#### Available Filters
+#### Available filters
 
 | Filter | Type | Description |
 |--------|------|-------------|
@@ -818,7 +818,6 @@ camera.Description = "Updated camera description";
 var user = engine.GetEntity<User>(userGuid);
 user.FirstName = "Admin";
 user.LastName = "User";
-user.EmailAddress = "admin@company.com";
 ```
 
 ### Area

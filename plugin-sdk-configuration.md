@@ -2,7 +2,7 @@
 
 Plugins store configuration in the `Role.SpecificConfiguration` property as a serialized string (typically JSON).
 
-## Configuration Architecture
+## Configuration architecture
 
 ```text
 PluginDescriptor.SpecificDefaultConfig
@@ -23,7 +23,7 @@ Key points:
 - Configuration changes trigger `EntitiesInvalidated` event
 - Configuration is a string, plugin chooses serialization format
 
-## Default Configuration
+## Default configuration
 
 Define defaults in `PluginDescriptor.SpecificDefaultConfig`:
 
@@ -58,7 +58,7 @@ Serialization format:
 - Binary formats work but harder to troubleshoot
 - Must be string-serializable
 
-## Reading Configuration
+## Reading configuration
 
 Read configuration in `OnPluginLoaded()`:
 
@@ -116,7 +116,7 @@ Best practices:
 - Validate configuration values
 - Fall back to safe defaults on errors
 
-## Updating Configuration
+## Updating configuration
 
 Plugins can programmatically update their configuration:
 
@@ -145,7 +145,7 @@ Considerations:
 - Changes are immediately visible in Config Tool
 - Use transactions to ensure atomicity
 
-## Monitoring Configuration Changes
+## Monitoring configuration changes
 
 Subscribe to `EntitiesInvalidated` to detect configuration changes:
 
@@ -189,7 +189,7 @@ When fired:
 - Any other role property changed
 - Occurs on the engine thread (safe to use Engine)
 
-## Configuration Validation
+## Configuration validation
 
 Validate configuration values:
 
@@ -247,7 +247,7 @@ Validation strategies:
 - Log validation errors
 - Don't crash plugin on invalid config
 
-## Secrets and Sensitive Data
+## Secrets and sensitive data
 
 **DO NOT store passwords or API keys in `SpecificConfiguration`** - it is stored as plaintext in the database.
 
@@ -290,7 +290,7 @@ protected override void OnPluginLoaded()
 
 Best practice: Store non-sensitive configuration in `SpecificConfiguration`, sensitive credentials in `RestrictedConfiguration` using `GetPrivateValue()`/`SetPrivateValue()` methods.
 
-## Configuration Migration
+## Configuration migration
 
 Handle configuration schema changes between versions:
 

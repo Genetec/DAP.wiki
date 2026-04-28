@@ -546,8 +546,8 @@ Entity properties are divided into two categories:
 
 **Specific Properties** (lazy loaded):
 - FirstName, LastName (for Cardholders)
-- Email, MobilePhoneNumber (for Cardholders)
-- Recipients (for Alarms)  
+- EmailAddress, MobilePhoneNumber (for Cardholders)
+- Recipients (for Alarms)
 - Camera-specific capabilities and settings
 - These are specific to each entity type and require special handling
 

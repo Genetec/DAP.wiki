@@ -24,7 +24,7 @@ Key differences from SpecificConfiguration:
 | Storage | Plaintext in database | Plaintext (AdminConfigXml), SecureString (Private Values) |
 | Use Case | URLs, timeouts, options | Admin-only settings, passwords, API keys, certificates |
 
-## When to Use
+## When to use
 
 Use RestrictedConfiguration for:
 - Passwords and API keys
@@ -146,7 +146,7 @@ var adminConfig = new AdminConfiguration
 UpdateAdminConfiguration(adminConfig);
 ```
 
-## Private Values (Secure Credentials)
+## Private values (secure credentials)
 
 Private values store credentials as `SecureString` with restricted access.
 
@@ -268,7 +268,7 @@ private void ClearCredentials()
 }
 ```
 
-## Complete Example: External System Integration
+## Complete example: external system integration
 
 ```csharp
 public class ExternalSystemPlugin : Plugin
@@ -362,7 +362,7 @@ public class ExternalSystemPlugin : Plugin
 }
 ```
 
-## Request Handler Example: Credential Management
+## Request handler example: credential management
 
 ```csharp
 [Serializable]
@@ -450,7 +450,7 @@ private SecureString StringToSecureString(string str)
 }
 ```
 
-## Error Handling
+## Error handling
 
 The RestrictedConfiguration API throws SdkException for standard SDK error conditions. Common SdkError values that you should handle are:
 
@@ -515,6 +515,7 @@ protected override void OnPluginLoaded()
 ```
 
 ## Comparison with SpecificConfiguration
+
 
 ### Example Configuration Strategy
 

@@ -2,7 +2,7 @@
 
 Plugins report their health and operational status to Config Tool using `ModifyPluginState()`.
 
-## State Management Architecture
+## State management architecture
 
 ```text
 Plugin detects condition
@@ -107,7 +107,7 @@ ModifyPluginState(state);
 
 When a GUID is parsed, Config Tool resolves it to the entity name and displays it as a clickable link that navigates to that entity.
 
-## Reporting Plugin State
+## Reporting plugin state
 
 Call `ModifyPluginState()` to report or update the plugin role's state:
 
@@ -132,7 +132,7 @@ protected override void OnPluginLoaded()
 }
 ```
 
-## Reporting Entity State
+## Reporting entity state
 
 Use `ModifyEntityState()` to report state for entities owned by your plugin. This allows individual entities created by your plugin to display their own diagnostics in Config Tool.
 
@@ -201,7 +201,7 @@ ModifyPluginState(new PluginStateEntry("Connection", "Connected"));
 ModifyEntityState(PluginGuid, new PluginStateEntry("Connection", "Connected"));
 ```
 
-## State Types
+## State types
 
 ### Success State (Green)
 
@@ -269,7 +269,7 @@ When to use:
 - License/certificate issues
 - Critical resource unavailable
 
-## State Contexts
+## State contexts
 
 Use different context strings for different subsystems:
 
@@ -296,7 +296,7 @@ Context best practices:
 - Clear context scope
 - Don't use too many contexts (5-10 max)
 
-## Clearing State
+## Clearing state
 
 Clear a state by setting empty message:
 
@@ -320,7 +320,7 @@ When to clear:
 > - Cleared states don't appear in diagnostics
 > - All states cleared on plugin restart
 
-## State Lifecycle
+## State lifecycle
 
 ### Initialization States
 
@@ -395,7 +395,7 @@ private async Task AttemptReconnect()
 }
 ```
 
-## State Aggregation
+## State aggregation
 
 The Plugin Host aggregates all plugin states:
 
@@ -415,7 +415,7 @@ ModifyPluginState(new PluginStateEntry("Hardware",
 // Role overall state: Yellow (Warning) because of hardware warning
 ```
 
-## Viewing States in Config Tool
+## Viewing states in Config Tool
 
 Path: System → Roles → [Plugin Role] → Diagnostics
 
@@ -431,7 +431,7 @@ States are NOT:
 - Available through SDK queries
 - Visible to end users (Config Tool only)
 
-## Common Patterns
+## Common patterns
 
 ### Connection Monitoring
 

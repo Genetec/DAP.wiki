@@ -2,7 +2,7 @@
 
 The Plugin SDK enables you to create advanced, fully embedded integrations that function as custom roles within Security Center.
 
-## Understanding Roles in Security Center
+## Understanding roles in Security Center
 
 Before diving into plugin development, it's important to understand the concept of Roles in Security Center, as plugins function as custom roles within the system.
 
@@ -61,7 +61,7 @@ Plugins require an SDK certificate to authenticate with Security Center. See:
 - **SDK certificate** from Genetec (development or production)
 - **License** with Plugin SDK part number
 
-## Plugin Architecture
+## Plugin architecture
 
 ### How Plugins are Hosted
 
@@ -234,7 +234,7 @@ The list structure allows a plugin to accept multiple valid certificates. This s
 - Contains ApplicationId that validates against license
 - See [Plugin SDK Certificates](plugin-sdk-certificates) for details
 
-## Understanding Plugin GUIDs and Role Instances
+## Understanding plugin GUIDs and role instances
 
 This is a critical concept: There are TWO different GUIDs to understand:
 
@@ -391,7 +391,7 @@ Critical difference from client applications:
 
 For all entity operations, queries, events, and transactions, refer to the Platform SDK guides. The Plugin SDK adds hosting and lifecycle management on top of the Platform SDK foundation.
 
-## Plugin Capabilities
+## Plugin capabilities
 
 Plugins can implement various capabilities by overriding methods and implementing interfaces:
 
@@ -412,7 +412,7 @@ Plugins can implement various capabilities by overriding methods and implementin
 
 Each capability is covered in detail in its dedicated guide.
 
-## Development Workflow
+## Development workflow
 
 1. **Create Plugin Class** - Inherit from `Plugin`, implement abstract methods
 2. **Create PluginDescriptor** - Define metadata and default configuration

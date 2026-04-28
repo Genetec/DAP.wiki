@@ -53,7 +53,7 @@ When a plugin role initializes, the Plugin SDK:
 4. Loads and validates the certificate
 5. Uses the certificate to authenticate with Security Center
 
-## License Consumption
+## License consumption
 
 Each **active plugin role instance** consumes **one connection** from the Security Center license:
 
@@ -62,7 +62,7 @@ Each **active plugin role instance** consumes **one connection** from the Securi
 - Each online and initialized plugin role represents an active SDK certificate connection
 - Even if multiple plugin roles use the same `ApplicationId`, each role instance counts as one connection
 
-### License Activation
+### License activation
 
 A plugin role connection is counted when:
 - The plugin role is **activated** and **online**
@@ -70,7 +70,7 @@ A plugin role connection is counted when:
 The connection is released when:
 - The plugin role is **deactivated** or **offline**
 
-## Multiple Plugin Instances
+## Multiple plugin instances
 
 If you have multiple plugin roles that share the same base plugin class, each instance requires:
 
@@ -82,7 +82,7 @@ For example, if you create two instances of `MyPlugin` role:
 - Both use `Genetec.Dap.CodeSamples.MyPlugin.cert`
 - Each instance consumes **one separate connection**
 
-## ApplicationId Property in PluginDescriptor
+## ApplicationId property in PluginDescriptor
 
 In addition to the certificate file, you can specify allowed ApplicationIds directly in your `PluginDescriptor` class using the `ApplicationId` property:
 
@@ -110,7 +110,7 @@ If the `ApplicationId` list is empty (the default), this check is skipped for ba
 > [!NOTE]
 > For information about the development certificate ApplicationId, see [Development vs Production Certificates](platform-sdk-certificates#development-vs-production-certificates).
 
-### Accessing the ApplicationId at Runtime
+### Accessing the ApplicationId at runtime
 
 The `Plugin` base class provides a protected property to access the certificate's ApplicationId:
 

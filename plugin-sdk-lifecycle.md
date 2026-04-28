@@ -2,7 +2,7 @@
 
 Understanding the plugin lifecycle is crucial for proper initialization, operation, and cleanup.
 
-## Lifecycle Overview
+## Lifecycle overview
 
 ```mermaid
 flowchart TB
@@ -46,7 +46,7 @@ flowchart TB
     Dispose --> Destroyed[9. Plugin instance destroyed]
 ```
 
-## Lifecycle Methods
+## Lifecycle methods
 
 | Method | When called | Purpose |
 |--------|-------------|---------|
@@ -198,7 +198,7 @@ protected override void Dispose(bool disposing)
 - Dispose managed resources
 - Handle partially initialized state
 
-## Database Lifecycle Integration
+## Database lifecycle integration
 
 When a plugin implements `IPluginDatabaseSupport`, initialization happens in this order:
 
@@ -219,7 +219,7 @@ When a plugin implements `IPluginDatabaseSupport`, initialization happens in thi
 
 See [Plugin SDK Database](plugin-sdk-database) for details.
 
-## Threading Considerations
+## Threading considerations
 
 Lifecycle methods are called by the plugin host. Callbacks from timers and task
 continuations run on background threads.

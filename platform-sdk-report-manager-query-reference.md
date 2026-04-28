@@ -1,8 +1,8 @@
-# ReportManager Query Reference
+# ReportManager query reference
 
-## Entity Configuration Queries
+## Entity configuration queries
 
-### Result Schema (All Configuration Queries)
+### Result schema (all configuration queries)
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -141,9 +141,9 @@ Search for custom entities. Inherits from `EntityConfigurationQuery`.
 | `StatusFlagFilters` | `List<int>` | Status flag filters to apply |
 | `LastCustomEntityUpdateTimeRange` | `TimeRange` | Filter by last update time |
 
-## Access Control Activity Queries
+## Access control activity queries
 
-### Common Result Schema
+### Common result schema
 
 All Access Control activity queries return these columns:
 

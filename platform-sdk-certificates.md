@@ -34,7 +34,7 @@ For example:
 
 The SDK automatically looks for the certificate file in this location at runtime.
 
-## Supplying the ApplicationId Programmatically
+## Supplying the ApplicationId programmatically
 
 Instead of placing the certificate in the `Certificates` folder, you can set the `ClientCertificate` property of the `Engine` class programmatically using the ApplicationId from the certificate. Here is an example:
 
@@ -73,7 +73,7 @@ KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv
 - It cannot be used on a demo or production system
 - For production or demo environments, a proper certificate must be requested along with the corresponding license part number
 
-## Common Errors
+## Common errors
 
 When the SDK client starts, it validates the certificate at runtime. If the certificate is missing, invalid, or not properly licensed, the SDK connection will fail. Below are common error messages and their meanings:
 
@@ -99,11 +99,11 @@ engine.LoginManager.LogonFailed += (sender, e) =>
     Console.WriteLine($"Logon Failed | Error Message: {e.FormattedErrorMessage} | Error Code: {e.FailureCode}");
 ```
 
-## Monitoring SDK Certificate Usage
+## Monitoring SDK certificate usage
 
 You can monitor the number of SDK connections allowed by the license and the current active SDK connections using Security Center’s client applications.
 
-### Viewing Licensed Connections
+### Viewing licensed connections
 
 In **Security Desk** or **Config Tool**:
 
@@ -113,7 +113,7 @@ In **Security Desk** or **Config Tool**:
 
 Licensed connections are typically shown as *Unlimited* or a specific number, depending on the license configuration.
 
-### Viewing Active Connections
+### Viewing active connections
 
 In **Security Desk**:
 

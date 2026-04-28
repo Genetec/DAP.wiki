@@ -2,7 +2,7 @@
 
 Plugins use a dedicated engine thread for entity operations and lifecycle methods. Understanding the threading model is essential for writing correct, performant plugin code.
 
-## Threading Overview
+## Threading overview
 
 ```text
 Plugin starts on engine thread
@@ -26,7 +26,7 @@ External threads must queue work to engine thread
 - `GetEntity(guid)` or `GetEntity(guid, query: true)` - May query the server if entity is not cached (I/O operation)
 - `GetEntity(guid, query: false)` - Returns only from cache, returns null if not cached
 
-## The Engine Thread
+## The engine thread
 
 Every plugin has a dedicated engine thread where entity operations are performed. This thread:
 
@@ -49,7 +49,7 @@ Most other callbacks run on background threads, not the engine thread:
 > [!WARNING]
 > If the engine thread is blocked for too long, Security Center will detect the plugin as unresponsive and terminate the GenetecPlugin.exe process. Keep engine thread operations brief.
 
-## QueueUpdate Methods
+## QueueUpdate methods
 
 Use these methods to marshal work from external threads to the engine thread.
 
@@ -105,7 +105,7 @@ private bool TryUpdateEntityState(Guid entityGuid, State newState)
 }
 ```
 
-## Checking Thread Context
+## Checking thread context
 
 Use the `IsEngineThread` property to determine if the current thread is the engine thread:
 
@@ -127,7 +127,7 @@ private void ProcessData(ExternalData data)
 
 This check is required for write operations (create, update, delete entities) and when using the `TransactionManager`. Entity cache reads with `GetEntity(guid, query: false)` are thread-safe and do not require queueing. However, `GetEntity(guid)` with default behavior may trigger server I/O if the entity is not cached.
 
-## Exception Handling
+## Exception handling
 
 Since `QueueUpdate` returns immediately without waiting, exceptions thrown inside the queued action do not propagate to the calling code. Handle exceptions within the action itself:
 
@@ -163,7 +163,7 @@ catch (SdkException ex)
 }
 ```
 
-## Async/Await Considerations
+## Async/await considerations
 
 The engine thread does not have a [`System.Threading.SynchronizationContext`](https://learn.microsoft.com/en-us/dotnet/api/system.threading.synchronizationcontext). This means that after an `await`, the continuation will not return to the engine thread automatically.
 
