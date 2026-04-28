@@ -113,10 +113,19 @@ public bool EnableFeature
 }
 ```
 
-Unregister properties when no longer needed:
+Unregister a previously registered property by calling `UnregisterDependency(string propertyName)` from inside your `OptionsExtension` subclass:
 
 ```csharp
-UnregisterDependency("OldProperty");
+public class MyOptions : OptionsExtension
+{
+    protected override void Initialize()
+    {
+        RegisterProperty("OldProperty", typeof(string), defaultValue: "");
+
+        // Later, when the property is no longer needed:
+        UnregisterDependency("OldProperty");
+    }
+}
 ```
 
 ## Option pages
@@ -147,10 +156,17 @@ protected override void Initialize()
 }
 ```
 
-Add pages to a specific extension:
+Add pages to a specific extension by passing the extension name as the second argument to `AddOptionPage`. Both overloads must be called from inside your `OptionsExtension` subclass because `AddOptionPage` is a protected method:
 
 ```csharp
-AddOptionPage(page, "ParentExtensionName");
+public class MyOptions : OptionsExtension
+{
+    protected override void Initialize()
+    {
+        var page = new MyOptionsPage();
+        AddOptionPage(page, "ParentExtensionName");
+    }
+}
 ```
 
 ### OptionPage members

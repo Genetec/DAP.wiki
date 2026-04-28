@@ -149,7 +149,7 @@ When a unit reconnects after being offline, it uploads stored events to Security
 
 | Value | Default threshold | Event-to-actions behavior |
 |-------|-------------------|---------------------------|
-| `None` | N/A (online) | All actions execute normally |
+| `None` | Not applicable (online) | All actions execute normally |
 | `GracePeriod` | 15 minutes | All actions execute normally |
 | `OfflineAlarmPeriod` | 3 days | Only alarm-related actions execute |
 | `Offline` | Beyond 3 days | Event is logged only, no actions execute |
