@@ -87,7 +87,7 @@ Do not confuse file-level `.gek` encryption with G64x password protection. `G64x
 
 `outputFilePath` supplies the output directory and base file name. The converter chooses the final extension for the target format. It does not overwrite an existing output path; when the target name already exists, it appends `_1`, `_2`, and so on.
 
-ASF and MP4 conversion can produce more than one media file. This happens when a G64x contains multiple camera collections, when MP4 output must be split because the video codec, resolution, or rotation changes, or when ASF output must be split because the video resolution, audio rendering parameters, or video time gap changes the writer state. When ASF or MP4 conversion produces more than one media file, the aggregate conversion engine also writes an `.asx` playlist and includes it in `Filenames`.
+ASF and MP4 conversion can produce more than one media file. This happens when a G64x contains multiple camera collections, when MP4 output must be split because the video codec, resolution, or rotation changes, or when ASF output must be split because the video resolution, audio rendering parameters, or video time gap changes the writer state. When ASF or MP4 conversion produces more than one media file, the converter also writes an `.asx` playlist and includes it in `Filenames`.
 
 `G64xPasswordProtectionConverter` produces a single password-protected `.g64x` output file.
 
