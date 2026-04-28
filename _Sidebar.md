@@ -1,194 +1,143 @@
-## Security Center SDK
-- **Security Center SDK Developer Guide**
-  Overview of the SDK framework and how to build integrations with Security Center.
+## Start here
 
-  - **Platform SDK**
-    - **[Overview](platform-sdk-overview)**
-      Introduction to the Platform SDK and core concepts.
-    - [Connecting to Security Center](platform-sdk-getting-started)
-      Step-by-step guide for connecting and authenticating with the SDK.
-    - [SDK Certificates](platform-sdk-certificates)
-      Details certificates, licensing, and connection validation.
-    - [Referencing SDK Assemblies](platform-sdk-referencing-assemblies)
-      Best practices for referencing assemblies and resolving them at runtime.
-    - [SDK Compatibility Guide](platform-sdk-compatibility)
-      Understanding backward compatibility and versioning in the SDK.
-    - [Entity Guide](platform-sdk-entities)
-      Explains the core entity model, inheritance, and how to work with entities.
-    - [Entity Cache Guide](platform-sdk-entity-cache)
-      Describes the engine's local entity cache and synchronization.
-    - [Transactions](platform-sdk-transactions)
-      Covers batching operations for performance and consistency.
-    - [Events](platform-sdk-events)
-      Subscribing to real-time system events.
-    - [Actions](platform-sdk-actions)
-      Sending actions to Security Center.
-    - [Security Desk](platform-sdk-security-desk)
-      Displaying content on monitors, reading tiles, sending tasks, and messaging operators.
-    - [Custom Events](platform-sdk-custom-events)
-      Defining, raising, and subscribing to custom events.
-    - [ReportManager](platform-sdk-report-manager)
-      Querying entities and activity data from Security Center.
-    - [ReportManager Query Reference](platform-sdk-report-manager-query-reference)
-      Complete reference of query types, parameters, and response formats.
-    - [Privileges](platform-sdk-privileges)
-      Checking, querying, and setting user privileges.
-    - [Partitions](platform-sdk-partitions)
-      Entity organization and access control through partitions.
-    - [Logging](platform-sdk-logging)
-      How to configure logging, diagnostics, and debug methods.
+* [Home](Home)
+* [Platform SDK overview](platform-sdk-overview)
+* [Plugin SDK overview](plugin-sdk-overview)
+* [Workspace SDK overview](workspace-sdk-overview)
+* [Web SDK getting started](web-sdk-getting-started)
+* [Macro SDK overview](macro-sdk-overview)
+* [Media Gateway guide](media-gateway-developer-guide)
+* [Genetec Web Player developer guide](gwp-developer-guide)
 
-  - **Plugin SDK**
-    - **[Overview](plugin-sdk-overview)**
-      Introduction to plugin architecture and capabilities.
-    - [Certificates](plugin-sdk-certificates)
-      SDK certificate requirements for plugin roles.
-    - [Lifecycle](plugin-sdk-lifecycle)
-      Initialization and disposal patterns.
-    - [Threading](plugin-sdk-threading)
-      Threading model, QueueUpdate, and async patterns.
-    - [State Management](plugin-sdk-state-management)
-      Reporting plugin health and diagnostics.
-    - [Configuration](plugin-sdk-configuration)
-      Configuration storage and monitoring.
-    - [Restricted Configuration](plugin-sdk-restricted-configuration)
-      Secure credential storage and admin-only configuration.
-    - [Events](plugin-sdk-events)
-      Event subscription and handling.
-    - [Queries](plugin-sdk-queries)
-      Query processing and response handling.
-    - [Request Manager](plugin-sdk-request-manager)
-      Request/response communication with clients.
-    - [Database](plugin-sdk-database)
-      Database integration and schema management.
-    - [Entity Ownership](plugin-sdk-entity-ownership)
-      Understanding plugin-owned entities, running state management, and ownership release.
-    - [Entity Mappings](plugin-sdk-entity-mappings)
-      Using EntityMappings for plugin-specific configuration and external system integration.
-    - [Server Management](plugin-sdk-server-management)
-      High availability and server failover.
-    - [Custom Privileges](plugin-sdk-custom-privileges)
-      Defining and enforcing custom privileges.
-    - [Custom Entity Types](plugin-sdk-custom-entities)
-      Defining and managing plugin-specific entity types.
-    - [Resolving Non-SDK Assemblies](plugin-sdk-assembly-resolution)
-      Handling third-party dependencies in plugins and workspace modules.
-    - [Deploying Plugins](plugin-sdk-deployment)
-      Registering and deploying plugins and workspace modules.
-    - [.NET 8 Support](plugin-sdk-net8)
-      Building plugins with .NET 8 and .NET Standard compatibility.
+## Platform SDK
 
-  - **Workspace SDK**
-    - **[Overview](workspace-sdk-overview)**
-      Introduction to client-side UI extensions for Security Desk and Config Tool.
-    - [Certificates](workspace-sdk-certificates)
-      SDK certificate requirements for workspace modules.
-    - [Creating Modules](workspace-sdk-modules)
-      Module lifecycle, registration patterns, and assembly resolution.
-    - [Tasks](workspace-sdk-tasks)
-      Executable actions, home page entries, and programmatic invocation.
-    - [Pages](workspace-sdk-pages)
-      Page content, lifecycle, descriptors, and navigation.
-    - [Components](workspace-sdk-components)
-      Dashboard widgets, tiles, maps, credentials, and content builders.
-    - [Tile Extensions](workspace-sdk-tiles)
-      Custom tile widgets, views, and properties panels.
-    - [Services](workspace-sdk-services)
-      Built-in services for dialogs, maps, alarms, badges, and more.
-    - [Contextual Actions](workspace-sdk-contextual-actions)
-      Right-click context menu extensions.
-    - [Options Extensions](workspace-sdk-options)
-      Custom settings pages in application preferences.
-    - [Configuration Pages](workspace-sdk-config-pages)
-      Entity configuration pages for Config Tool.
-    - [Monitors](workspace-sdk-monitors)
-      Multi-monitor support and shared components.
-    - [Shared Components](workspace-sdk-shared-components)
-      Using monitor and workspace shared UI components.
-    - [Commands](workspace-sdk-commands)
-      Command execution, evaluation, and interception.
-    - [Extending Events](workspace-sdk-events)
-      Adding custom fields to Security Center events.
-    - [Map Extensions](workspace-sdk-map-extensions)
-      Custom map objects, layers, and providers.
-    - [Timeline Providers](workspace-sdk-timeline-providers)
-      Custom timeline event sources for video playback.
-    - [Image Extractors](workspace-sdk-image-extractors)
-      Custom image sources for cardholder photos and custom fields.
-    - [Credential Encoders](workspace-sdk-credential-encoders)
-      Encoding credentials with custom encoder components.
-    - [Cardholder Fields Extractors](workspace-sdk-cardholder-fields-extractors)
-      Importing cardholder data from external sources.
-    - [Content Builders](workspace-sdk-content-builders)
-      Building and customizing tile content in Security Desk.
+* [Overview](platform-sdk-overview)
+* [Connecting to Security Center](platform-sdk-getting-started)
+* [SDK certificates](platform-sdk-certificates)
+* [Referencing SDK assemblies](platform-sdk-referencing-assemblies)
+* [SDK compatibility](platform-sdk-compatibility)
+* [Entities](platform-sdk-entities)
+* [Entity cache](platform-sdk-entity-cache)
+* [Transactions](platform-sdk-transactions)
+* [Events](platform-sdk-events)
+* [Actions](platform-sdk-actions)
+* [Security Desk](platform-sdk-security-desk)
+* [Custom events](platform-sdk-custom-events)
+* [ReportManager](platform-sdk-report-manager)
+* [ReportManager query reference](platform-sdk-report-manager-query-reference)
+* [Privileges](platform-sdk-privileges)
+* [Partitions](platform-sdk-partitions)
+* [Logging](platform-sdk-logging)
 
-  - **Macro SDK**
-    - **[Overview](macro-sdk-overview)**
-      How macros work, creating and configuring macro entities, automation, and monitoring.
-    - **[Developer Guide](macro-sdk-developer-guide)**
-      Developing macro code with the UserMacro class and Security Center SDK.
+## Plugin SDK
 
----
+* [Overview](plugin-sdk-overview)
+* [Certificates](plugin-sdk-certificates)
+* [Lifecycle](plugin-sdk-lifecycle)
+* [Threading](plugin-sdk-threading)
+* [State management](plugin-sdk-state-management)
+* [Configuration](plugin-sdk-configuration)
+* [Restricted configuration](plugin-sdk-restricted-configuration)
+* [Events](plugin-sdk-events)
+* [Queries](plugin-sdk-queries)
+* [Request manager](plugin-sdk-request-manager)
+* [Database](plugin-sdk-database)
+* [Entity ownership](plugin-sdk-entity-ownership)
+* [Entity mappings](plugin-sdk-entity-mappings)
+* [Server management](plugin-sdk-server-management)
+* [Custom privileges](plugin-sdk-custom-privileges)
+* [Custom entity types](plugin-sdk-custom-entities)
+* [Resolving non-SDK assemblies](plugin-sdk-assembly-resolution)
+* [Deploying plugins](plugin-sdk-deployment)
+* [.NET 8 support](plugin-sdk-net8)
 
-## Web SDK Developer Guide
-- **[Getting Started](web-sdk-getting-started)**
-  Setup, authentication, and basic configuration for the Web SDK.
-- **[Referencing Entities](web-sdk-referencing-entities)**
-  Entity discovery, search capabilities, and parameter formats.
-- **[Entity Operations](web-sdk-entity-operations)**
-  CRUD operations, multi-value fields, and method execution.
-- **[About access control in the Web SDK](web-sdk-access-control)**
-  Concepts, relationships, and common access-control operations.
-- **[About video in the Web SDK](web-sdk-video)**
-  Concepts, relationships, configuration, and common video operations.
-- **[Users and user groups](web-sdk-users)**
-  Creating users, managing group membership, and assigning privileges.
-- **[Partitions](web-sdk-partitions)**
-  Managing partitions, entity membership, and user access control.
-- **[Custom Fields](web-sdk-custom-fields)**
-  Creating, reading, writing, and filtering custom entity fields.
-- **[Custom Card Formats](web-sdk-custom-card-formats)**
-  Managing custom credential card format definitions.
-- **[Actions](web-sdk-actions)**
-  Control operations for doors, cameras, macros, and notifications.
-- **[Events and Alarms](web-sdk-events-and-alarms)**
-  Real-time event monitoring, alarm monitoring, and custom events.
-- **[Incidents](web-sdk-incidents)**
-  Incident management, creation, and attachment handling.
-- **[Reports](web-sdk-reports)**
-  Activity reports, entity queries, and historical data retrieval.
-- **[Tasks](web-sdk-tasks)**
-  Listing and executing saved report tasks.
-- **[Macros](web-sdk-macros)**
-  Monitoring currently running macros.
-- **[Custom Entity Types](web-sdk-custom-entity-types)**
-  Listing, retrieving, and deleting custom entity type descriptors.
-- **[System Endpoints](web-sdk-system-endpoints)**
-  License usage, web tokens, and exception handling.
-- **[Performance Guide](web-sdk-performance-guide)**
-  Optimization tips and best practices for efficient API usage.
-- **[Reference](web-sdk-reference)**
-  Entity GUIDs, EntityType enumeration, and EventType enumeration.
-- **[Under the Hood](web-sdk-under-the-hood)**
-  Technical architecture, query reflection, and SDK internals.
-- **[Troubleshooting](web-sdk-troubleshooting)**
-  Common error resolution and debugging techniques.
+## Workspace SDK
 
----
+* [Overview](workspace-sdk-overview)
+* [Certificates](workspace-sdk-certificates)
+* [Creating modules](workspace-sdk-modules)
+* [Tasks](workspace-sdk-tasks)
+* [Pages](workspace-sdk-pages)
+* [Components](workspace-sdk-components)
+* [Tile extensions](workspace-sdk-tiles)
+* [Services](workspace-sdk-services)
+* [Contextual actions](workspace-sdk-contextual-actions)
+* [Options extensions](workspace-sdk-options)
+* [Configuration pages](workspace-sdk-config-pages)
+* [Monitors](workspace-sdk-monitors)
+* [Shared components](workspace-sdk-shared-components)
+* [Commands](workspace-sdk-commands)
+* [Extending events](workspace-sdk-events)
+* [Map extensions](workspace-sdk-map-extensions)
+* [Timeline providers](workspace-sdk-timeline-providers)
+* [Image extractors](workspace-sdk-image-extractors)
+* [Credential encoders](workspace-sdk-credential-encoders)
+* [Credential readers](workspace-sdk-credential-readers)
+* [Cardholder fields extractors](workspace-sdk-cardholder-fields-extractors)
+* [Badge printers](workspace-sdk-badge-printers)
+* [Content builders](workspace-sdk-content-builders)
+* [Dashboard widgets](workspace-sdk-dashboard-widgets)
+* [Incidents](workspace-sdk-incidents)
+* [Logon providers](workspace-sdk-logon-providers)
+* [Pinnable content builders](workspace-sdk-pinnable-content-builders)
+* [Custom report pages](workspace-sdk-report-pages)
 
-## Media Gateway Developer Guide
-- **[Media Gateway Guide](media-gateway-developer-guide)**
-  Setup and configuration of the Media Gateway role for video streaming.
+## Media SDK
 
----
+* [Overview](media-sdk-overview)
+* [Getting started](media-sdk-getting-started)
+* [MediaPlayer](media-sdk-play-video)
+* [VideoSourceFilter](media-sdk-video-source-filter)
+* [MediaExporter](media-sdk-export-archived-media)
+* [MediaFile](media-sdk-media-file)
+* [G64 converters](media-sdk-g64-converters)
+* [FileCryptingManager](media-sdk-file-crypting-manager)
+* [PlaybackSequenceQuerier](media-sdk-playback-sequence-querier)
+* [PlaybackStreamReader](media-sdk-playback-stream-reader)
+* [OverlayFactory](media-sdk-overlay-factory)
+* [PtzCoordinatesManager](media-sdk-ptz-coordinates-manager)
+* [AudioTransmitter](media-sdk-audio-transmitter)
+* [AudioRecorder](media-sdk-audio-recorder)
+* [AnalogMonitorController](media-sdk-analog-monitors)
+* [Camera blocking](media-sdk-camera-blocking)
 
-## Web Player Developer Guide
-- **[Developer Guide](gwp-developer-guide)**
-  Complete guide to integrating GWP for live and playback video streaming.
-- **[API Reference](gwp-api-reference)**
-  Full API documentation with interfaces, methods, properties, and events.
-- **[Sample Application](gwp-sample-application)**
-  Comprehensive demo showcasing all GWP features with timeline and PTZ controls.
-- **[Multiplexing Sample](gwp-multiplexing-sample)**
-  Multi-camera grid demo using a shared WebSocket connection.
+## Macro SDK
+
+* [Overview](macro-sdk-overview)
+* [Developer guide](macro-sdk-developer-guide)
+
+## Web SDK
+
+* [Getting started](web-sdk-getting-started)
+* [Referencing entities](web-sdk-referencing-entities)
+* [Entity operations](web-sdk-entity-operations)
+* [About access control in the Web SDK](web-sdk-access-control)
+* [About video in the Web SDK](web-sdk-video)
+* [Users and user groups](web-sdk-users)
+* [Partitions](web-sdk-partitions)
+* [Custom fields](web-sdk-custom-fields)
+* [Custom card formats](web-sdk-custom-card-formats)
+* [Actions](web-sdk-actions)
+* [Events and alarms](web-sdk-events-and-alarms)
+* [Incidents](web-sdk-incidents)
+* [Reports](web-sdk-reports)
+* [Tasks](web-sdk-tasks)
+* [Macros](web-sdk-macros)
+* [Custom entity types](web-sdk-custom-entity-types)
+* [System endpoints](web-sdk-system-endpoints)
+* [Performance guide](web-sdk-performance-guide)
+* [Reference](web-sdk-reference)
+* [Under the hood](web-sdk-under-the-hood)
+* [Troubleshooting](web-sdk-troubleshooting)
+
+## Media Gateway
+
+* [Developer guide](media-gateway-developer-guide)
+
+## Genetec Web Player
+
+* [Developer guide](gwp-developer-guide)
+* [API reference](gwp-api-reference)
+* [Sample application](gwp-sample-application)
+* [Multiplexing sample](gwp-multiplexing-sample)
 

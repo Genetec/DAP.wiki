@@ -1,0 +1,104 @@
+# About camera blocking
+
+Camera blocking is a Security Center access control that hides live or recorded video from specific users or security levels. When a camera is blocked for a user, the Media SDK still delivers an event for each frame, but the frame content is not available to that user.
+
+Camera blocking is configured outside the Media SDK. The Media SDK exposes APIs that *evaluate* blocking state and *react* to it. Different surfaces of the SDK answer different questions, and an integration that uses several Media SDK components has to handle blocking on each.
+
+## Where blocking shows up
+
+| Surface | Question it answers | Use |
+|---|---|---|
+| `LiveBlockingConfiguration.IsLiveBlocked` | Is live video blocked for this camera and user, right now? | Pre-flight check before starting a live-video action |
+| `FrameDecodedEventArgs.IsBlocked` | Did a decoded frame arrive without content because video is blocked? | Inside a `VideoSourceFilter` or `AudioVideoSourceFilter` frame handler |
+| `BlockCameraUpdated` event + `MediaBlockingConfiguration` | Did the blocking configuration change while the source filter was running? | Subscribe on the source filter |
+| `MediaBlockingConfiguration.IsBlocked(DateTime, byte)` | Is video blocked at a specific time for a given security level? | Inside the `BlockCameraUpdated` handler |
+| `MediaBlockingConfiguration.CanBlockUnblock(DateTime, byte)` | Can this security level block or unblock video at this time? | Gate block/unblock UI commands |
+| `AnalogMonitorController.BlockedCameraRequested` | Did the analog monitor try to display a blocked camera? | Subscribe on `AnalogMonitorController` |
+
+Each of these is independent. An integration can run a pre-flight `IsLiveBlocked` check, subscribe to `BlockCameraUpdated` while playing back, and still need to handle `IsBlocked` on individual frames.
+
+## LiveBlockingConfiguration
+
+Use `LiveBlockingConfiguration` for a one-shot live-video blocking decision against a specific user.
+
+```csharp
+using Genetec.Sdk.Media;
+
+var blocking = new LiveBlockingConfiguration(engine);
+
+bool isBlocked = blocking.IsLiveBlocked(cameraGuid, userGuid);
+```
+
+`IsLiveBlocked` returns `true` when live video is blocked for the camera and user. It also returns `true` when the engine is not signed in to a Directory; the integration cannot prove the camera is unblocked, so the API treats it as blocked.
+
+Run this check before starting a live workflow that should not begin when video is blocked. It does not subscribe to changes; for ongoing blocking awareness during a session, use `BlockCameraUpdated` on the source filter.
+
+## FrameDecodedEventArgs.IsBlocked
+
+When `VideoSourceFilter` or `AudioVideoSourceFilter` is running and the camera becomes blocked for the current user, frames continue to arrive but `e.IsBlocked` is `true` and `e.DecodedFrameContent` is `null`.
+
+```csharp
+private static void OnFrameDecoded(
+    object sender,
+    FrameDecodedEventArgs e)
+{
+    using (e)
+    {
+        if (e.IsBlocked)
+        {
+            ShowBlockedVideoState(e.FrameTime);
+            return;
+        }
+
+        ProcessFrame(e.DecodedFrameContent);
+    }
+}
+```
+
+A blocked frame is an access decision, not a missing image. Show a message that explains the video is blocked instead of leaving the area empty.
+
+## BlockCameraUpdated and MediaBlockingConfiguration
+
+`VideoSourceFilter` (and `AudioVideoSourceFilter`, by inheritance) raises `BlockCameraUpdated` when the camera's blocking configuration changes during playback. The event argument carries a `MediaBlockingConfiguration` that can evaluate blocking rules for a UTC timestamp and a security level.
+
+```csharp
+VideoSourceFilter filter = new VideoSourceFilter();
+filter.Initialize(engine, cameraGuid);
+filter.BlockCameraUpdated += OnBlockCameraUpdated;
+filter.PlayLive();
+```
+
+```csharp
+private static void OnBlockCameraUpdated(
+    object sender,
+    BlockCameraUpdatedEventArgs e)
+{
+    bool isBlocked = e.Configuration.IsBlocked(
+        DateTime.UtcNow,
+        userLevel);
+
+    UpdateBlockedState(isBlocked);
+}
+```
+
+| `MediaBlockingConfiguration` member | Description |
+|---|---|
+| `IsBlocked(DateTime timestamp, byte userLevel)` | Returns `true` when video is blocked at the given UTC time for the given security level. |
+| `CanBlockUnblock(DateTime timestamp, byte userLevel)` | Returns `true` when the security level is allowed to block or unblock video at the given UTC time. |
+| `Merge(MediaBlockingConfiguration other)` | Combines two configurations into one. Use when the integration subscribes to `BlockCameraUpdated` on multiple filters and needs a single evaluation. |
+
+## AnalogMonitorController.BlockedCameraRequested
+
+Analog monitor playback runs through `AnalogMonitorController`, not through `MediaPlayer` or a source filter. Blocking on that path shows up as a separate event:
+
+| Event | Args |
+|---|---|
+| `AnalogMonitorController.BlockedCameraRequested` | `CameraBlockedEventArgs` carries `AnalogMonitorId`, `CameraId`, `UserId`, and `BlockLevel`. |
+
+Set `AnalogMonitorController.CameraBlockingUserId` to choose which Security Center user's blocking rules the controller evaluates against. For the rest of the analog-monitor workflow, see [AnalogMonitorController](media-sdk-analog-monitors).
+
+## See also
+
+- [About MediaPlayer](media-sdk-play-video)
+- [About VideoSourceFilter](media-sdk-video-source-filter)
+- [About AnalogMonitorController](media-sdk-analog-monitors)

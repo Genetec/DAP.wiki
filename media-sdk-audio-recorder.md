@@ -1,0 +1,69 @@
+# About AudioRecorder
+
+`AudioRecorder` captures audio from the workstation microphone and sends it to a camera audio output. The recorder owns the capture pipeline; the application starts and stops the session and handles unhandled exceptions.
+
+`AudioRecorder` is for output workflows like push-to-talk and intercom. To send PCM audio that the application already owns, use [AudioTransmitter](media-sdk-audio-transmitter) instead.
+
+## How recording works
+
+`AudioRecorder` initializes against a connected `Engine` and a camera GUID. The default microphone on the workstation is the audio source; the camera's audio output is the destination.
+
+If the camera does not expose audio output, `Initialize` throws `NoAudioOnCameraException`.
+
+The recorder runs until the application calls `StopRecording`. The application is responsible for the duration of the session (push-to-talk, dialog interaction, time limit, and so on).
+
+## AudioRecorder
+
+```csharp
+using Genetec.Sdk.Media;
+
+AudioRecorder recorder = new AudioRecorder();
+
+try
+{
+    recorder.UnhandledException += OnAudioRecorderException;
+
+    recorder.Initialize(engine, cameraGuid);
+    recorder.StartRecording();
+
+    WaitForOperatorToEndAudioSession();
+
+    recorder.StopRecording();
+}
+finally
+{
+    recorder.Dispose();
+}
+```
+
+`Initialize` has an overload that accepts a client-subnet GUID for media route selection. Pass `Guid.Empty` when the default route is acceptable.
+
+## AudioRecorder members
+
+| Member | Description |
+|---|---|
+| `Initialize(IEngine, Guid cameraGuid)` | Bind the recorder to a camera. Throws `NoAudioOnCameraException` if the camera has no audio output. |
+| `StartRecording()` | Start capturing the workstation microphone and sending it to the camera. |
+| `StopRecording()` | Stop the session. |
+| `UnhandledException` | event raised when recording encounters an unhandled exception. |
+| `Dispose()` | Release the recorder. Stop recording first if it is running. |
+
+## NoAudioOnCameraException
+
+Thrown by `Initialize` when the selected camera does not expose audio output. Show the user that the camera does not support audio output instead of letting the recording session start in an unrecoverable state.
+
+```csharp
+try
+{
+    recorder.Initialize(engine, cameraGuid);
+}
+catch (NoAudioOnCameraException ex)
+{
+    ShowAudioOutputUnavailable(ex.Message);
+}
+```
+
+## See also
+
+- [About AudioTransmitter](media-sdk-audio-transmitter)
+- [About VideoSourceFilter](media-sdk-video-source-filter)

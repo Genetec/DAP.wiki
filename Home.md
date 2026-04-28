@@ -1,24 +1,59 @@
-# Security Center Developer Documentation
+# Security Center developer documentation
 
-## What do you want to build?
+Use this wiki to build Security Center integrations, from .NET applications and server-side plugins to HTTP integrations and browser-based video playback.
 
-- Build C# applications that connect to Security Center - [Platform SDK](platform-sdk-overview)
-- Manage entities, events, reports, and alarms over HTTP - [Web SDK](web-sdk-getting-started)
-- Create server-side roles that run inside Security Center - [Plugin SDK](plugin-sdk-overview)
-- Add pages, tiles, and widgets to Security Desk and Config Tool - [Workspace SDK](workspace-sdk-overview)
-- Write C# scripts for automation - [Macros](macro-sdk-overview)
-- Stream video via RTSP to any client - [Media Gateway](media-gateway-developer-guide)
-- Play Security Center video in web browsers - [Genetec Web Player](gwp-developer-guide)
+## Start here
 
----
+Choose the guide that matches what you want to build.
 
-## Browse by SDK
+* Build a .NET application that connects to Security Center: [Platform SDK overview](platform-sdk-overview)
+* Build a server-side role that runs inside Security Center: [Plugin SDK overview](plugin-sdk-overview)
+* Extend Security Desk or Config Tool with custom UI: [Workspace SDK overview](workspace-sdk-overview)
+* Display, process, or export video and audio in a .NET application: [Media SDK overview](media-sdk-overview)
+* Call Security Center over HTTP: [Web SDK getting started](web-sdk-getting-started)
+* Automate workflows with C# scripts: [Macro SDK overview](macro-sdk-overview)
+* Stream video to third-party clients over RTSP: [Media Gateway guide](media-gateway-developer-guide)
+* Embed live and playback video in a web application: [Genetec Web Player developer guide](gwp-developer-guide)
 
-| SDK | Language | Use case |
-|-----|----------|----------|
-| [Platform SDK](platform-sdk-overview) | C# | Desktop apps, services, scripts |
-| [Plugin SDK](plugin-sdk-overview) | C# | Server extensions running in SC |
-| [Workspace SDK](workspace-sdk-overview) | C# / WPF | Security Desk customization |
-| [Web SDK](web-sdk-getting-started) | Any (HTTP) | Cross-platform integrations |
-| [Macro SDK](macro-sdk-overview) | C# | Event-driven automation |
-| [Genetec Web Player](gwp-developer-guide) | JavaScript | Video playback in browsers |
+## Common setup guides
+
+If you are building a .NET integration, read these guides early:
+
+* [SDK certificates](platform-sdk-certificates)
+* [Referencing SDK assemblies](platform-sdk-referencing-assemblies)
+* [SDK compatibility](platform-sdk-compatibility)
+
+## Common starting points
+
+Start with the guide that matches the SDK surface or task you want to explore.
+
+### Platform SDK
+
+* [Connecting to Security Center](platform-sdk-getting-started)
+* [Entities](platform-sdk-entities)
+* [Events](platform-sdk-events)
+* [ReportManager](platform-sdk-report-manager)
+
+### Web SDK
+
+* [Entity operations](web-sdk-entity-operations)
+* [Events and alarms](web-sdk-events-and-alarms)
+* [Reports](web-sdk-reports)
+* [Troubleshooting](web-sdk-troubleshooting)
+
+### Media SDK
+
+* [Getting started](media-sdk-getting-started)
+* [MediaPlayer](media-sdk-play-video)
+* [VideoSourceFilter](media-sdk-video-source-filter)
+* [MediaExporter](media-sdk-export-archived-media)
+
+### Video and web playback
+
+* [Media SDK overview](media-sdk-overview)
+* [Media Gateway guide](media-gateway-developer-guide)
+* [Genetec Web Player developer guide](gwp-developer-guide)
+* [GWP API reference](gwp-api-reference)
+* [GWP sample application](gwp-sample-application)
+
+Use the sidebar for the full article index.
