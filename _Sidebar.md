@@ -1,13 +1,4 @@
-## Start here
-
 * [Home](Home)
-* [Platform SDK overview](platform-sdk-overview)
-* [Plugin SDK overview](plugin-sdk-overview)
-* [Workspace SDK overview](workspace-sdk-overview)
-* [Web SDK getting started](web-sdk-getting-started)
-* [Macro SDK overview](macro-sdk-overview)
-* [Media Gateway guide](media-gateway-developer-guide)
-* [Genetec Web Player developer guide](gwp-developer-guide)
 
 ## Platform SDK
 
@@ -108,6 +99,7 @@
 
 ## Web SDK
 
+* [Overview](web-sdk-overview)
 * [Getting started](web-sdk-getting-started)
 * [Referencing entities](web-sdk-referencing-entities)
 * [Entity operations](web-sdk-entity-operations)

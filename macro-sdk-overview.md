@@ -262,6 +262,6 @@ Handle exceptions within your macro code. Wrap network calls or database calls i
 
 Genetec 5.13 introduced an Automation engine that can do complex event handling with a visual interface (If-This-Then-That style configurations, combining multiple conditions/actions). Before writing a macro, consider if the built-in automation feature can achieve the goal, as it might be easier for others to maintain later. Macros remain valid for highly custom needs or when you need to write code, but not every automation requires a macro.
 
-## Next steps
+## See also
 
-To learn how to develop macro code, see the [Macro SDK Developer Guide](macro-sdk-developer-guide).
+- [Macro SDK developer guide](macro-sdk-developer-guide): developing macro code with the Security Center SDK
