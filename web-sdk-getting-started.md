@@ -21,9 +21,9 @@ username;applicationId:password
 ```
 
 Where:
-- `username` = Security Center user's username
-- `applicationId` = Your SDK certificate's Application ID
-- `password` = Security Center user's password
+- `username`: Security Center user's username.
+- `applicationId`: Your SDK certificate's Application ID.
+- `password`: Security Center user's password.
 
 ### Requirements
 
@@ -102,7 +102,7 @@ Session security:
 
 Let's walk through making your first Web SDK request to verify your setup.
 
-### Step 1: Test connectivity
+### Test connectivity
 
 The simplest API call tests if the Web SDK role is online:
 
@@ -128,7 +128,7 @@ Common errors:
 
 **Having connection or authentication issues?** See the [Troubleshooting Guide](web-sdk-troubleshooting) for detailed solutions.
 
-### Step 2: Query an entity
+### Query an entity
 
 Let's retrieve information about a specific cardholder:
 
@@ -159,7 +159,7 @@ What this demonstrates:
 - Session creation (first request creates your session)
 - Response format
 
-### Step 3: Search for entities
+### Search for entities
 
 Search for all active cardholders whose first name contains "John":
 
@@ -251,16 +251,16 @@ Recommendation: Always use `Accept: text/json` for best performance.
 
 The Web SDK uses HTTP status codes primarily for transport-level errors. Business logic errors return HTTP 200 with failure details in the response body.
 
-| Status Code | When Returned |
+| Status code | When returned |
 |------------|---------------|
-| **200 OK** | All successful requests and most business logic failures. Check `Rsp.Status` for actual result |
-| **301 Moved Permanently** | `GET /events` redirects to the streaming endpoint on the streaming port |
-| **401 Unauthorized** | Missing Authorization header or unsupported authentication scheme |
-| **403 Forbidden** | Invalid credentials, malformed `username;applicationId:password` content, user lacks required privileges, certificate type mismatch, or license connection limit exceeded |
-| **404 Not Found** | Resource not found (e.g., task with unknown type or name) |
-| **411 Length Required** | A body-less POST or PUT request that omitted `Content-Length: 0` or an empty body |
-| **414 URI Too Long** | Query string exceeds maximum URL length |
-| **500 Internal Server Error** | Catastrophic server error (check Web SDK role logs) |
+| `200 OK` | All successful requests and most business logic failures. Check `Rsp.Status` for actual result |
+| `301 Moved Permanently` | `GET /events` redirects to the streaming endpoint on the streaming port |
+| `401 Unauthorized` | Missing Authorization header or unsupported authentication scheme |
+| `403 Forbidden` | Invalid credentials, malformed `username;applicationId:password` content, user lacks required privileges, certificate type mismatch, or license connection limit exceeded |
+| `404 Not Found` | Resource not found (e.g., task with unknown type or name) |
+| `411 Length Required` | A body-less POST or PUT request that omitted `Content-Length: 0` or an empty body |
+| `414 URI Too Long` | Query string exceeds maximum URL length |
+| `500 Internal Server Error` | Catastrophic server error (check Web SDK role logs) |
 
 > [!IMPORTANT]
 > The Web SDK intentionally returns HTTP 200 for most operations, even failures. This design ensures callers still receive a parseable response body with error details. Always check `Rsp.Status` in the response body to determine success or failure.
@@ -304,7 +304,7 @@ The Web SDK uses the same TLS certificate as the Security Center server hosting 
 > [!TIP]
 > To use a different TLS certificate for the Web SDK without changing the main server certificate, host the Web SDK role on a dedicated expansion server and configure that server with the desired certificate through Server Admin.
 
-**Self-signed certificate behavior**
+##### Self-signed certificate behavior
 
 > [!WARNING]
 > If SSL is enabled, the first HTTPS connection attempt will almost certainly fail until the certificate is trusted or verification is explicitly disabled for testing. Read this section before writing any connection code.
@@ -587,17 +587,8 @@ The collection includes:
 ### Testing tools
 
 Common tools:
-- **Postman** - Full-featured API tool with collection support
-- **curl** - Command-line testing and scripting
-
-### Next steps
-
-After you verify connectivity and authentication, these articles cover the next common tasks:
-
-- [The /entity endpoint](web-sdk-entity-operations) - CRUD operations, batch updates, and multi-value fields
-- [Monitoring events and alarms](web-sdk-events-and-alarms) - Real-time event streaming and alarm monitoring
-- [Referencing entities](web-sdk-referencing-entities) - Entity discovery, search capabilities, and parameter formats
-- [Optimizing Web SDK performance](web-sdk-performance-guide) - Optimization strategies and caching
+- **Postman**: full-featured API tool with collection support.
+- **curl**: command-line testing and scripting.
 
 ## Web SDK endpoint reference
 
@@ -723,3 +714,11 @@ The Security Center Web SDK provides multiple endpoint categories for different 
 | -------------------------- | ------ | ------------------------------- |
 | `/licenseItemUsage`        | GET    | Get license usage information   |
 | `/licenseItemUsage/{name}` | GET    | Get specific license item usage |
+
+## See also
+
+- [About the Security Center Web SDK](web-sdk-overview): conceptual model, architecture, and session lifecycle.
+- [The /entity endpoint](web-sdk-entity-operations): CRUD operations, batch updates, and multi-value fields.
+- [Monitoring events and alarms](web-sdk-events-and-alarms): real-time event streaming and alarm monitoring.
+- [Referencing entities](web-sdk-referencing-entities): entity discovery, search capabilities, and parameter formats.
+- [Optimizing Web SDK performance](web-sdk-performance-guide): optimization strategies and caching.
