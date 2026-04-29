@@ -622,10 +622,11 @@ public override void Execute()
 
     // Subscribe to events
     Sdk.AlarmTriggered += OnAlarmTriggered;
-    Sdk.EntityAdded += OnEntityAdded;
+    Sdk.EntitiesAdded += OnEntitiesAdded;
 
     // Use managers
-    Sdk.AlarmManager.AcknowledgeAlarm(InstanceGuid, AlarmGuid, AcknowledgementType.Ack);
+    int alarmInstanceId = 0; // obtain from AlarmTriggeredEventArgs.AlarmInstanceId
+    Sdk.AlarmManager.AcknowledgeAlarm(alarmInstanceId, AlarmGuid, AcknowledgementType.Ack);
 
     // Run queries
     var query = (EntityConfigurationQuery)Sdk.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
@@ -1212,7 +1213,7 @@ protected override void CleanUp()
 {
     // Unsubscribe from ALL events
     Sdk.AlarmTriggered -= OnAlarmTriggered;
-    Sdk.EntityAdded -= OnEntityAdded;
+    Sdk.EntitiesAdded -= OnEntitiesAdded;
     
     // Dispose resources
     someDisposableResource?.Dispose();
