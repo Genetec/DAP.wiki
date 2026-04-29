@@ -34,6 +34,22 @@ Start with the guide that matches the SDK surface or task you want to explore.
 * [Events](platform-sdk-events)
 * [ReportManager](platform-sdk-report-manager)
 
+### Plugin SDK
+
+* [Plugin lifecycle](plugin-sdk-lifecycle)
+* [Threading](plugin-sdk-threading)
+* [Configuration](plugin-sdk-configuration)
+* [Database integration](plugin-sdk-database)
+* [Deploying plugins](plugin-sdk-deployment)
+
+### Workspace SDK
+
+* [Creating modules](workspace-sdk-modules)
+* [Tasks](workspace-sdk-tasks)
+* [Pages](workspace-sdk-pages)
+* [Components](workspace-sdk-components)
+* [Configuration pages](workspace-sdk-config-pages)
+
 ### Web SDK
 
 * [Entity operations](web-sdk-entity-operations)
@@ -48,12 +64,10 @@ Start with the guide that matches the SDK surface or task you want to explore.
 * [VideoSourceFilter](media-sdk-video-source-filter)
 * [MediaExporter](media-sdk-export-archived-media)
 
-### Video and web playback
+### Genetec Web Player
 
-* [Media SDK overview](media-sdk-overview)
-* [Media Gateway guide](media-gateway-developer-guide)
-* [Genetec Web Player developer guide](gwp-developer-guide)
-* [GWP API reference](gwp-api-reference)
-* [GWP sample application](gwp-sample-application)
+* [API reference](gwp-api-reference)
+* [Sample application](gwp-sample-application)
+* [Multiplexing sample](gwp-multiplexing-sample)
 
 Use the sidebar for the full article index.
