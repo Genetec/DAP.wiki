@@ -1,0 +1,1 @@
+[Samples on GitHub](https://github.com/Genetec/DAP) · [Report a doc issue](https://github.com/Genetec/DAP/issues)
