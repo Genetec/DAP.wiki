@@ -111,5 +111,5 @@ Session lifecycle:
 ## See also
 
 - [Getting started with the Web SDK](web-sdk-getting-started): authentication, your first API call, response formats, and Web SDK role setup
-- [Web SDK reference](web-sdk-reference): full endpoint catalog
+- [Web SDK reference](web-sdk-reference): well-known GUIDs, constants, and enumerations used in Web SDK requests
 - [Web SDK troubleshooting](web-sdk-troubleshooting): diagnostics for common Web SDK issues
