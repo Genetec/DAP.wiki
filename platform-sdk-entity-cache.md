@@ -358,8 +358,8 @@ For certain entity types, `DownloadAllRelatedData = true` also loads related ent
 |----------------|------------------------|
 | Cardholder | Credentials assigned to the cardholder |
 | Visitor | Credentials assigned to the visitor |
-| Camera | Video encoder device, streams |
-| Door | Child entities (readers, REX devices) |
+| Camera | Video streams, archived streams, replacement-camera relationships, video encoder device |
+| Door | Child access points (readers, REX devices), schedules |
 | Device | Access points using the device, streams |
 | Schedule | Access rules using the schedule |
 | Role | Agents assigned to the role |
@@ -368,7 +368,15 @@ For certain entity types, `DownloadAllRelatedData = true` also loads related ent
 | InterfaceModule | Child interface modules |
 | SystemConfiguration | Custom events |
 
-Entity types not listed above (such as Unit, Alarm, Area, Zone, Elevator, CardholderGroup, etc.) do not load related entities. For these types, `DownloadAllRelatedData` only affects property and membership loading.
+In addition to the type-specific relationships above, every queried entity also loads the following relationships under `DownloadAllRelatedData = true`:
+
+- Hierarchical parents and children (the entity hierarchy)
+- Parent partition
+- Owning role (relevant for federated and role-owned entities)
+- Parent map and map-layer (when the entity is placed on a map)
+- Event-filter-configuration entity (when one is configured)
+
+Other entity types not listed in the table above (such as Unit, Alarm, Area, Zone, Elevator, CardholderGroup) load these universal relationships and may also load type-specific relationships such as user/user-group recipients (Alarm), child access points (Area, Zone, Elevator), or member cardholders (CardholderGroup).
 
 #### When to use `DownloadAllRelatedData = true`
 - When you need type-specific properties for multiple entities
