@@ -56,7 +56,7 @@ if (result.Results == ExportResults.Successful)
 
 `exportOriginalStream` controls how the exporter handles privacy protection. When `true`, the exporter exports the original stream without applying privacy protection. When `false` (the default), the exported stream respects the camera's privacy-protection configuration.
 
-Use `Guid.Empty` for `clientSubnet` unless the application must select a specific media route.
+Use `Guid.Empty` for `clientSubnet` when the default media route is correct. Pass a specific subnet GUID when the SDK application must resolve media through a particular network route, such as when the application runs on a different network than the default route. A wrong route selector can prevent Security Center from resolving a usable stream or server address and can lead to media-routing failures such as `UnableToSatisfy`, `SpecifiedServerUnavailable`, or `ErrorNoSessionDescriptor`.
 
 ## Initialize
 
@@ -64,7 +64,7 @@ Use `Guid.Empty` for `clientSubnet` unless the application must select a specifi
 |---|---|---|
 | `engine` | IEngine | Connected Platform SDK engine signed in to a Directory. |
 | `destinationFolder` | string | Folder where the exporter writes output files. |
-| `clientSubnet` | Guid | Media route selector. Pass `Guid.Empty` for the default route. |
+| `clientSubnet` | Guid | Media route selector. Pass `Guid.Empty` for the default route, or a specific subnet GUID when the application must resolve media through that route. |
 | `exportOriginalStream` | bool | When `true`, export the original stream without applying privacy protection. |
 
 `Initialize` returns `bool`: `true` on success, `false` when an export is already in progress on this instance.
@@ -149,9 +149,9 @@ ExportEndedResult multiResult = await exporter.ExportAsync(
 |---|---|
 | `playbackMode` | `AllAtOnce` plays all selected ranges in a multi-tile layout. `Sequential` plays sequences one after the other. |
 | `outputFileName` | Base name for the exported package. The exporter may produce more than one file using this base name. |
-| `includeWatermark` | Stamps the exported video with a watermark. |
-| `canReExport` | Controls whether the exported video can be exported again by the viewer. |
-| `textOverlay` | Visible text overlay rendered into the exported video. |
+| `includeWatermark` | Includes watermark data in the export when the source video contains watermarking information. It does not create a visible text overlay. |
+| `canReExport` | Controls whether supported viewers allow the exported video to be exported again. |
+| `textOverlay` | Text stored with the exported package and displayed by supported players as an export watermark or text overlay. Whitespace-only values are ignored. |
 
 Pass a base name without an extension for `outputFileName`. For G64x export sets, the exporter appends `.g64x`. If `outputFileName` is null, empty, or whitespace, the exporter uses `SdkExporter`.
 
@@ -243,7 +243,7 @@ For new code, await `ExportAsync` and read `ExportEndedResult` directly. Use `Ex
 | `ExceptionDetails` | `Exception` | Exception raised during the export, when the export fails with an exception. |
 | `ErrorMessage` | `string` | Human-readable error description when the export fails. |
 
-Inspect `Results` first. When it is `Successful`, every file in `ExportFileList` is on disk. When it is anything else, files in `ExportFileList` may be partial; use `CancelExport` semantics to decide whether to keep them.
+Inspect `Results` first. When it is `Successful` or `PartiallySuccessful`, use `ExportFileList` as the set of files produced by the exporter. For any other result, do not treat listed paths as complete output. When you cancel with `deleteExportFiles: true`, partial files are deleted and the list can be empty; when you cancel with `deleteExportFiles: false`, listed files can be partial.
 
 ## ExportResults
 
