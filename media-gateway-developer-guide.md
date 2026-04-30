@@ -300,6 +300,9 @@ The port is fixed: every session uses the configured starting port for RTP (and 
 
 The Media Gateway optionally supports authentication. When enabled, credentials are required to stream video.
 
+> [!WARNING]
+> When authentication is disabled on the role, the Media Gateway accepts every connection without checking credentials and treats each client as the built-in administrator account. Any client that can reach the RTSP listener can stream from every camera the role serves and is not subject to the allowed-user list, the **Log On Using SDK** privilege, or any per-user access rules. Disable authentication only on networks where every reachable client is already trusted.
+
 ### RTSP authentication
 
 - **User Credentials:** The username corresponds to a Security Center user. The Media Gateway role can define a password for that user explicitly, which may differ from their Security Center password. Authentication uses the RTSP digest mechanism.
