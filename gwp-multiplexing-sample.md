@@ -1,36 +1,36 @@
-# GWP Multiplexing Sample
+# GWP multiplexing sample
 
-This sample demonstrates how to display multiple cameras simultaneously over a single WebSocket connection using GWP's multiplexing feature. This is ideal for multi-camera grids, video walls, and surveillance dashboards.
+This sample demonstrates how to display multiple cameras simultaneously over a single WebSocket connection using GWP's multiplexing feature. The pattern is well suited to multi-camera grids, video walls, and surveillance dashboards.
 
-## Download Sample Application
+## Download the sample application
 
-**[View HTML source code](https://raw.githubusercontent.com/wiki/Genetec/DAP/samples/gwp-multiplexing.html)** - Copy the code or use your browser's "Save As" to download and run locally.
+[View HTML source code](https://raw.githubusercontent.com/wiki/Genetec/DAP/samples/gwp-multiplexing.html). Copy the code or use your browser's "Save As" to download and run locally.
 
-## What is Multiplexing?
+## What is multiplexing?
 
-**Multiplexing** allows multiple GWP players to share a single WebSocket connection to the Media Gateway instead of creating one connection per player. This provides:
+Multiplexing lets multiple GWP players share a single WebSocket connection to the Media Gateway instead of creating one connection per player. The shared connection provides:
 
-- **Reduced Connection Overhead** - Only one WebSocket instead of N connections
-- **Better Performance** - Lower network and server resource usage
-- **Scalability** - Handle more simultaneous cameras
-- **Simplified Management** - One shared service manages all streams
+- Reduced connection overhead: one WebSocket instead of N connections.
+- Lower network and server resource usage.
+- Better scalability for large numbers of simultaneous cameras.
+- One shared service that manages all streams.
 
-## Sample Features
+## Sample features
 
-- **Flexible Grid Layouts** - 2x2 (4 cameras), 3x3 (9 cameras), or 4x4 (16 cameras)
-- **Shared WebSocket** - All cameras use one connection via `buildMediaGatewayService()`
-- **Individual Control** - Each player can be controlled independently
-- **Dynamic Camera Configuration** - Add/remove cameras by GUID
-- **Visual Status Indicators** - See connection status for each camera
-- **Real-time Statistics** - Monitor connections, active players, and streaming count
+- Flexible grid layouts: 2x2 (4 cameras), 3x3 (9 cameras), or 4x4 (16 cameras).
+- All cameras share a single WebSocket via `buildMediaGatewayService()`.
+- Each player can be controlled independently.
+- Add or remove cameras by GUID at runtime.
+- Per-camera status indicators.
+- Real-time statistics for connections, active players, and streaming count.
 
-## Key Implementation
+## Key implementation
 
-Use this section to build the shared service and wire the sample together.
+The sample is built around four steps: create the shared service, build players, start them through the service, and then control each player independently.
 
-### 1. Create Shared Service
+### Create the shared service
 
-Create one Media Gateway service that all players will share:
+Create one Media Gateway service that every player will share:
 
 ```javascript
 const mediaGatewayService = await gwp.buildMediaGatewayService(
@@ -39,7 +39,7 @@ const mediaGatewayService = await gwp.buildMediaGatewayService(
 );
 ```
 
-### 2. Build Individual Players
+### Build individual players
 
 Each camera gets its own player instance:
 
@@ -47,16 +47,16 @@ Each camera gets its own player instance:
 const player = gwp.buildPlayer(containerElement);
 ```
 
-### 3. Start with Shared Service
+### Start with the shared service
 
-Use `startWithService()` instead of `start()` to connect through the shared service:
+Call `startWithService()` instead of `start()` so the player connects through the shared service:
 
 ```javascript
 await player.startWithService(cameraGuid, mediaGatewayService);
 player.playLive();
 ```
 
-### 4. Independent Control
+### Control each player independently
 
 Each player can be controlled independently despite sharing the connection:
 
@@ -66,43 +66,45 @@ player2.pause();
 player3.seek(timestamp);
 ```
 
-## Benefits vs. Individual Connections
+## Multiplexed vs. individual connections
 
-| Feature | Multiplexing | Individual Connections |
-|---------|--------------|----------------------|
-| WebSocket Connections | 1 (shared) | N (one per player) |
-| Network Overhead | Low | High (N connections) |
-| Media Gateway Load | Lower | Higher |
-| Scalability | Better (more cameras) | Limited by connection count |
-| Failure Impact | All players affected | Only failed player affected |
-| Setup Complexity | Slightly more complex | Simpler |
+| Feature | Multiplexed | Individual connections |
+|---------|-------------|------------------------|
+| WebSocket connections | 1 (shared) | N (one per player) |
+| Network overhead | Low | High (N connections) |
+| Media Gateway load | Lower | Higher |
+| Scalability | Better for many cameras | Limited by connection count |
+| Failure impact | All players affected | Only the failed player affected |
+| Setup complexity | Slightly more complex | Simpler |
 
-## When to Use Multiplexing
+## When to use multiplexing
 
 Use these guidelines to decide whether multiplexing fits your deployment.
 
 ### Use multiplexing when
-- Displaying 4+ cameras simultaneously
-- Building video walls or dashboards
-- Connection count is limited
-- Network efficiency is important
-- All cameras connect to the same Media Gateway
+
+- Displaying four or more cameras simultaneously.
+- Building video walls or dashboards.
+- Connection count is limited.
+- Network efficiency is a priority.
+- All cameras connect to the same Media Gateway.
 
 ### Use individual connections when
-- Displaying 1-3 cameras
-- Cameras connect to different Media Gateways
-- Isolation is critical (one failure shouldn't affect others)
-- Simplicity is preferred over efficiency
+
+- Displaying one to three cameras.
+- Cameras connect to different Media Gateways.
+- Isolation is critical (one failure should not affect others).
+- Simplicity is preferred over efficiency.
 
 ## Limitations
 
-- All players must connect to the **same Media Gateway**
-- If the shared WebSocket fails, **all players** are affected
-- Cannot mix `start()` and `startWithService()` on the same service
-- Slightly more complex error recovery
+- All players must connect to the same Media Gateway.
+- If the shared WebSocket fails, all players are affected.
+- Do not mix `start()` and `startWithService()` on the same service.
+- Error recovery is slightly more complex than for individual connections.
 
 ## See also
 
-- [Genetec Web Player Developer Guide](gwp-developer-guide): Complete GWP documentation
-- [Web Player Sample Application](gwp-sample-application): Comprehensive single-player demo
-- [GWP API Reference](gwp-api-reference): Full API documentation
+- [Genetec Web Player developer guide](gwp-developer-guide): Complete GWP documentation.
+- [Web Player sample application](gwp-sample-application): Comprehensive single-player demo.
+- [GWP API reference](gwp-api-reference): Full API documentation.

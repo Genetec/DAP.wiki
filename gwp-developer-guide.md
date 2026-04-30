@@ -1,12 +1,15 @@
-﻿The **Genetec Web Player (GWP)** is a JavaScript/TypeScript library designed to embed live and playback video streams from Genetec Security Center™ into custom web applications. It offers advanced video streaming capabilities using WebSockets and Media Source Extensions, providing an easy-to-use API while abstracting the complexities of managing streams, codecs, and security.
+﻿# Genetec Web Player developer guide
+
+The **Genetec Web Player (GWP)** is a JavaScript/TypeScript library designed to embed live and playback video streams from Genetec Security Center™ into custom web applications. It offers advanced video streaming capabilities using WebSockets and Media Source Extensions, providing an easy-to-use API while abstracting the complexities of managing streams, codecs, and security.
 
 This guide provides detailed instructions for integrating the GWP into your application, including setup, authentication, and usage examples for advanced features like PTZ control, timeline management, and diagnostics.
 
-Additional Documentation:
-- **[GWP API Reference](gwp-api-reference)** - Complete technical API reference with all interfaces, methods, properties, events, and enumerations
-- **[Sample Application](gwp-sample-application)** - Comprehensive working example demonstrating all GWP features, perfect for testing and debugging
+Additional documentation:
 
-## 2. Architecture
+- [GWP API reference](gwp-api-reference): complete technical API reference with all interfaces, methods, properties, events, and enumerations.
+- [Sample application](gwp-sample-application): comprehensive working example demonstrating all GWP features, useful for testing and debugging.
+
+## Architecture
 
 - **Client:**  
   - GWP runs in the browser, using WebSockets and Media Source Extensions for streaming.
@@ -52,14 +55,14 @@ Additional Documentation:
 4.  **Camera GUIDs:** Unique identifiers for the cameras you wish to stream.
     
 
-## Security Center Privileges
+## Security Center privileges
 
 To use the Genetec Web Player, users must have the appropriate Security Center privileges configured.
 
 > [!IMPORTANT]
 > A local user account with the necessary privileges listed below will work. The user must also have access rights to the partition where the camera is located.
 
-### Required Privileges
+### Required privileges
 
 These requirements apply before a GWP application can retrieve a token for a camera:
 
@@ -69,22 +72,22 @@ These requirements apply before a GWP application can retrieve a token for a cam
 -   A valid SDK certificate.
 -   A Security Center system with a Media SDK license.
 
-#### Web App Privileges
+#### Web App privileges
 
 -   **Live hit monitoring:** Allows the user to connect through the Web App video path used by Media Gateway.
 
-#### Action Privileges - Cameras
+#### Action privileges: cameras
 
 The user must have at least one of these privileges on the requested camera:
 
 -   **View live video:** Required to view live video streams from cameras (when using `playLive()`).
 -   **View playback:** Required to view recorded/playback video from cameras (when using `seek()` or playback features).
 
-### Optional Privileges (Feature-Specific)
+### Optional privileges (feature-specific)
 
 These privileges are only required if your application uses the corresponding features:
 
-#### PTZ Motor Privileges (under View live video)
+#### PTZ motor privileges (under View live video)
 
 For PTZ camera control functionality, the following table maps GWP PTZ methods to their required Security Center privileges:
 
@@ -101,11 +104,11 @@ For PTZ camera control functionality, the following table maps GWP PTZ methods t
 
 Configuration Note: All privileges can be configured in Security Center Config Tool under User Management. Ensure that users or user groups are granted the necessary privileges and have access rights to the partitions containing the cameras they need to access.
 
-## Quick Start
+## Quick start
 
 This section provides a minimal working example to get you started quickly. For detailed explanations, see the subsequent sections.
 
-### Step 1: Include GWP in Your HTML
+### Include GWP in your HTML
 
 ```html
 <!DOCTYPE html>
@@ -121,7 +124,7 @@ This section provides a minimal working example to get you started quickly. For 
 </html>
 ```
 
-### Step 2: Create Your Application (app.js)
+### Create your application (app.js)
 
 ```javascript
 // Configuration
@@ -177,7 +180,7 @@ async function startPlayer() {
 startPlayer();
 ```
 
-### Step 3: Configure CORS (if needed)
+### Configure CORS (if needed)
 
 If you see CORS errors, first verify that your application calls the GWP endpoints exposed by Media Gateway. If your deployment enforces an explicit origin policy, configure the Media Gateway to allow your origin. See the [Troubleshooting](#troubleshooting) section.
 
@@ -185,17 +188,17 @@ Next steps: Continue reading for detailed information on authentication, privile
 
 ## Installation
 
-### 1. Add GWP to Your Project
+### Add GWP to your project
 
 The GWP library can be included in two ways:
 
-#### Using a Script Tag
+#### Using a script tag
 
 ```html
 <script src="https://<MediaGatewayAddress>/media/v2/files/gwp.js"></script>
 ```
 
-#### Using a CommonJS Module
+#### Using a CommonJS module
 
 ```javascript
 const gwp = require('<MediaGatewayAddress>/media/v2/files/gwp');
@@ -204,7 +207,7 @@ const gwp = require('<MediaGatewayAddress>/media/v2/files/gwp');
 > [!IMPORTANT]
 > It is strongly recommended to load the GWP library directly from the Media Gateway server that your application connects to. While you can download and cache the `gwp.js` file separately, this approach is not recommended because using a stale or mismatched GWP library may result in compatibility issues, broken functionality, or unexpected behavior.
 
-### 2. Record the GWP library version
+### Record the GWP library version
 
 Use `gwp.version()` to retrieve the GWP library version when troubleshooting or reporting an issue:
 
@@ -214,15 +217,15 @@ console.log(gwp.version());
 
 For compatibility, load `gwp.js` from the same Media Gateway endpoint that your application uses for token retrieval and streaming.
 
-## Media Gateway Configuration
+## Media Gateway configuration
 
-### Roles and Agents
+### Roles and agents
 
 In Security Center, a **Role** represents a specific task with its configuration, while **Agents** are servers assigned to perform that role's work. When you create a Media Gateway role in Security Center, every agent assigned to this role shares the same configuration.
 
 The Genetec Web Player connects to a specific Media Gateway **agent**. You must provide the public address of this agent in the `start()` method.
 
-### Load Balancing (Multiple Agents)
+### Load balancing (multiple agents)
 
 If you have multiple Media Gateway agents, you are responsible for implementing load balancing logic in your application. The GWP does not automatically load balance between agents.
 
@@ -259,11 +262,11 @@ await webPlayer.start(cameraGuid, mediaGatewayEndpoint, getTokenFct);
 
 ## Authentication
 
-### Token-Based Authentication
+### Token-based authentication
 
 To connect to the Media Gateway and stream video, the GWP requires a security token. This token is obtained by authenticating with Security Center user credentials and a valid SDK certificate. Media Gateway issues the token only when the user has the Web App privilege "Live hit monitoring" and at least one of the camera privileges "View live video" or "View playback" on the requested camera.
 
-#### Obtaining a Token
+#### Obtaining a token
 
 Tokens can be obtained via the Media Gateway's `/v2/token/{cameraId}` endpoint.
 
@@ -298,22 +301,22 @@ const getTokenFct = async (cameraId) => {
 };
 ```
 
-#### Important Note
+> [!IMPORTANT]
+> Do not hardcode credentials in browser-side code. Use server-side logic to fetch tokens securely: have your backend handle token requests with Security Center user credentials, then pass the token to the browser.
 
--   **Do Not Hardcode Credentials:** Use server-side logic to fetch tokens securely. The recommended approach is for your backend to handle token requests using Security Center user credentials, then pass the token to the browser.
+In summary:
 
-**Summary:**  
 - GWP relies on Security Center users for authentication and token retrieval.
-- The token is what authorizes and scopes access to video streams.
-- All user privileges are enforced by the Media Gateway based on the Security Center user account used for token generation.
+- The token authorizes and scopes access to video streams.
+- The Media Gateway enforces all user privileges based on the Security Center user account used for token generation.
 
-## Creating and Managing the Player
+## Creating and managing the player
 
-### Player Life Cycle
+### Player life cycle
 
 A player (or `IWebPlayer`) represents a single video stream displayed in your web page. The player goes through distinct states during its lifetime:
 
-#### 1. Instantiating the Player
+#### Instantiate the player
 
 Players are anchored in an existing empty HTML `div` element on your web page.
 
@@ -330,7 +333,7 @@ At this stage:
 
 Next steps: Either start the player or dispose of it.
 
-#### 2. Starting the Player
+#### Start the player
 
 The `start()` method initializes the connection with a Media Gateway for a specific camera (but doesn't play anything until you call `playLive()` or `seek()`).
 
@@ -351,7 +354,7 @@ This call returns a Promise:
 
 Alternative: Use `startWithService()` for WebSocket multiplexing (see [Advanced: Multiplexing Multiple Players](#advanced-multiplexing-multiple-players))
 
-#### 3. Using the Player
+#### Use the player
 
 Once started, you can call player commands. The player accepts commands immediately and processes them asynchronously.
 
@@ -394,7 +397,7 @@ webPlayer.showDebugOverlay(true);
 
 Next steps: Either stop the player or dispose of it when done.
 
-#### 4. Stopping the Player
+#### Stop the player
 
 Calling `stop()` on a started player will stop and clear any stream currently being displayed.
 
@@ -407,7 +410,7 @@ After stopping:
 - You can `start()` again with a different camera or Media Gateway
 - It's generally better to reuse a player for performance and to avoid changing the web page layout
 
-#### 5. Disposing the Player
+#### Dispose the player
 
 Disposing will free all resources and remove everything from the HTML `div` element.
 
@@ -420,13 +423,13 @@ webPlayer.dispose();
 - Unregister all event handlers before disposing
 - The DOM container is cleared
 
-## Error Handling
+## Error handling
 
 ### Overview
 
 The GWP provides error events to help you handle issues such as network problems, invalid tokens, permission errors, or server outages. Proper error handling improves user experience and aids in troubleshooting.
 
-### Listening for Errors
+### Listening for errors
 
 The player provides the `onErrorStateRaised` event that fires when an error occurs. Always register an error handler:
 
@@ -444,7 +447,7 @@ webPlayer.onErrorStateRaised.register((error) => {
 });
 ```
 
-### Error Event Structure
+### Error event structure
 
 The `ErrorStatusEvent` object contains:
 
@@ -452,7 +455,7 @@ The `ErrorStatusEvent` object contains:
 -   **value** (string): Textual description of the error (not localized)
 -   **isFatal** (boolean): Indicates whether the error stops the player
 
-### Error Codes
+### Error codes
 
 The GWP uses the following error codes (from the `ErrorCode` enum):
 
@@ -489,7 +492,7 @@ The GWP uses the following error codes (from the `ErrorCode` enum):
 | `TooManyClients` | 10005 | Device reached the maximum number of concurrent live streams | Close another stream or try again later |
 | `WebRtcStreamingDenied` | 10006 | WebRTC streaming is not allowed for this tenant | Check tenant or Media Gateway configuration |
 
-### Example: Handling Common Errors
+### Example: handling common errors
 
 ```javascript
 webPlayer.onErrorStateRaised.register((error) => {
@@ -530,7 +533,7 @@ function displayError(message) {
 }
 ```
 
-### Monitoring Connection Status
+### Monitoring connection status
 
 In addition to error events, you can monitor the streaming connection status:
 
@@ -549,13 +552,13 @@ webPlayer.onStreamStatusChanged.register((status) => {
 
 Refer to the `StreamingConnectionStatus` enum in the TypeScript definitions for a complete list of connection status codes.
 
-## Connection Life Cycle and Recovery
+## Connection life cycle and recovery
 
 ### Overview
 
 The player must be connected to the Media Gateway to stream video. Various situations can prevent or interrupt streaming, and the GWP handles connection issues differently depending on whether they are recoverable.
 
-### Initial Connection
+### Initial connection
 
 When you call `start()`, the player establishes a connection to the Media Gateway. This method returns a Promise:
 
@@ -570,7 +573,7 @@ try {
 }
 ```
 
-### Automatic Reconnection
+### Automatic reconnection
 
 Once the player is successfully started, if any streaming problem occurs later, the player will **automatically attempt to reconnect** and recover to its previous state (e.g., playing live video).
 
@@ -586,7 +589,7 @@ webPlayer.onStreamStatusChanged.register((status) => {
 });
 ```
 
-### Recoverable vs Non-Recoverable Errors
+### Recoverable vs non-recoverable errors
 
 Recoverable Errors:
 Most streaming problems are considered recoverable, and the player will automatically go back to a valid state when the issue is resolved:
@@ -628,7 +631,7 @@ webPlayer.onStreamStatusChanged.register((status) => {
 });
 ```
 
-### Best Practices
+### Best practices
 
 1. **Handle Initial Connection Failures:** Always wrap `start()` in a try-catch block
 2. **Monitor Connection Status:** Register to `onStreamStatusChanged` to track connection health
@@ -636,9 +639,9 @@ webPlayer.onStreamStatusChanged.register((status) => {
 4. **Implement Retry Logic:** For non-recoverable errors, consider implementing exponential backoff retry
 5. **Avoid Automatic Retries on User Errors:** Don't auto-retry if the error is due to insufficient privileges or invalid configuration
 
-## Advanced Features
+## Advanced features
 
-### PTZ Control: Real-World Use Case
+### PTZ control: real-world use case
 
 Consider a large retail store using PTZ cameras to monitor different sections. A user can program the PTZ to focus on high-traffic areas during peak hours and adjust manually when suspicious activity is detected:
 
@@ -656,7 +659,7 @@ ptz.startZoom(50); // Slowly zoom in
 setTimeout(() => ptz.stopZoom(), 3000); // Stop after 3 seconds
 ```
 
-### Timeline API: Real-World Use Case
+### Timeline API: real-world use case
 
 A security operator in a corporate setting may want to review past events, such as motion detection in restricted areas:
 
@@ -676,7 +679,7 @@ webPlayer.timelineProvider.onTimelineContentUpdated.register(({ events }) => {
 });
 ```
 
-### PTZ Control
+### PTZ control
 
 The GWP supports Pan-Tilt-Zoom (PTZ) control for compatible cameras.
 
@@ -800,7 +803,7 @@ The "Near-Live" Gap:
 
 There's typically a small gap (a few seconds) between the last recorded sequence and "live" time. This is the time it takes for live frames to be written to the archiver and become available for playback. This gap is called the "near-live" period.
 
-### Digital Zoom
+### Digital zoom
 
 The GWP supports digital zoom when available (check if `webPlayer.digitalZoomControl` is non-null). Digital zoom allows users to magnify specific regions of the video for detailed viewing.
 
@@ -917,7 +920,7 @@ if (imageData) {
 }
 ```
 
-### Fisheye Dewarping
+### Fisheye dewarping
 
 When a fisheye lens is configured for a camera in Security Center, the GWP can dewarp the image to simulate a PTZ camera experience. This feature is available when Media Gateway provides dewarper configuration for the camera and `webPlayer.dewarperControl` is non-null.
 
@@ -1072,7 +1075,7 @@ if (snapshot) {
 }
 ```
 
-### Privacy Protection
+### Privacy protection
 
 Toggle privacy protection on the video stream to mask sensitive content. When enabled, video will be obscured based on Security Center privacy settings.
 
@@ -1099,7 +1102,7 @@ webPlayer.onPrivacyProtectionChanged.register(() => {
 > [!NOTE]
 > Privacy protection availability depends on camera configuration and user privileges in Security Center.
 
-### Audio Playback
+### Audio playback
 
 The GWP supports audio streaming when the camera provides an AAC audio codec stream.
 
@@ -1193,7 +1196,7 @@ Handling Autoplay Failures:
 
 There's no direct event for autoplay blocking. If audio doesn't play after enabling it, assume the browser blocked it and prompt the user to click an audio button.
 
-### Stream Usage and Resolution Selection
+### Stream usage and resolution selection
 
 In Security Center, cameras can provide multiple stream configurations labeled by "stream usage":
 
@@ -1248,7 +1251,7 @@ webPlayer.setPtzMode(false);
 > [!NOTE]
 > Transcoding is computationally expensive for the Media Gateway server. Configure maximum output resolution and frame rate limits in Media Gateway settings to control resource usage.
 
-### Diagnostic Overlay
+### Diagnostic overlay
 
 The GWP includes a built-in diagnostic overlay for troubleshooting stream issues. The overlay displays real-time information about the stream, including codec, resolution, frame rate, latency, and connection state.
 
@@ -1301,14 +1304,14 @@ Browser-Specific Behavior:
 > [!WARNING]
 > Intense logging (`gwp.enableLogs(true)`) generates a large volume of output and can impact performance. Use it only when necessary for troubleshooting, and disable it when done.
 
-### Advanced: Multiplexing Multiple Players
+### Advanced: multiplexing multiple players
 
 By default, each player creates its own WebSocket connection to the Media Gateway. If you need to display many players simultaneously, you can multiplex them over a single WebSocket connection for better performance and resource efficiency.
 
 > [!NOTE]
 > This is an advanced feature. A communication failure of the shared socket will impact all players using it.
 
-#### Creating a Media Gateway Service
+#### Creating a Media Gateway service
 
 First, create a shared Media Gateway service:
 
@@ -1319,7 +1322,7 @@ const mediaGatewayService = await gwp.buildMediaGatewayService(
 );
 ```
 
-#### Starting Players with the Service
+#### Starting players with the service
 
 Use `startWithService()` instead of `start()` for each player:
 
@@ -1340,7 +1343,7 @@ player2.playLive();
 player3.seek(new Date('2023-12-24T10:00:00Z'));
 ```
 
-#### Complete Example
+#### Complete example
 
 ```javascript
 async function setupMultiplePlayers() {
@@ -1385,7 +1388,7 @@ async function setupMultiplePlayers() {
 }
 ```
 
-#### Benefits and Considerations
+#### Benefits and considerations
 
 Benefits:
 - Reduced number of WebSocket connections
@@ -1417,7 +1420,7 @@ Cross-Origin Resource Sharing (CORS) is a security mechanism enforced by web bro
 
 To enforce CORS restrictions beyond the default GWP endpoint handling, administrators can modify the `MediaGateway.gconfig` file. This file is located in the `ConfigurationFiles` directory on the Media Gateway server. If the file does not exist, create it manually in this directory.
 
-#### Location of ConfigurationFiles Directory
+#### Location of the ConfigurationFiles directory
 
 Typically, the `ConfigurationFiles` directory is found in:
 
@@ -1427,7 +1430,7 @@ C:\Program Files (x86)\Genetec Security Center X.X\
 
 where `X.X` represents the version of Security Center installed on the server.
 
-#### Restricting Access to Specific Domains
+#### Restricting access to specific domains
 
 To limit CORS access exclusively to specific domains, create or modify the `MediaGateway.gconfig` file and include the following XML structure:
 
@@ -1440,7 +1443,7 @@ To limit CORS access exclusively to specific domains, create or modify the `Medi
 
 This setting prevents other web applications from making requests to the Media Gateway, allowing only official Security Center clients to access it.
 
-#### Defining a Custom Allowed Origins List
+#### Defining a custom allowed-origins list
 
 For deployments that require an explicit origin allowlist, administrators can specify allowed origins. To define specific origins, update the `MediaGateway.gconfig` file as follows:
 
@@ -1461,11 +1464,11 @@ In this configuration, the configured origin policy allows only the domains `exa
 
 This section covers common issues and their solutions when working with the Genetec Web Player.
 
-### Most Common Issues
+### Most common issues
 
 The following are the most frequently encountered issues by developers:
 
-### 1. Browser Blocks Untrusted Certificate (Self-Signed Certificate)
+### Browser blocks untrusted certificate (self-signed certificate)
 
 Symptoms:
 - Browser shows security warning or blocks connection
@@ -1498,7 +1501,7 @@ Solutions:
 > [!IMPORTANT]
 > Self-signed certificates should only be used in development/testing environments. Production environments should always use certificates from trusted Certificate Authorities.
 
-### 2. 401 Unauthorized - Invalid Credentials, Privileges, or Access Rights
+### 401 Unauthorized: invalid credentials, privileges, or access rights
 
 Symptoms:
 - HTTP 401 Unauthorized error when retrieving token
@@ -1581,7 +1584,7 @@ const testToken = async () => {
 };
 ```
 
-### 3. CORS (Cross-Origin Resource Sharing) Errors
+### CORS (Cross-Origin Resource Sharing) errors
 
 Symptoms:
 - Browser console shows CORS errors
@@ -1643,7 +1646,7 @@ Common CORS Mistakes:
 
 See the complete [CORS Configuration](#cross-origin-resource-sharing-cors) section for more details.
 
-### 4. GWP.js Source Mismatch
+### gwp.js source mismatch
 
 Symptoms:
 - Unexpected errors or exceptions
@@ -1700,7 +1703,7 @@ Prevention:
 
 See the [Installation](#installation) section for more details.
 
-### Using Browser Developer Tools
+### Using browser developer tools
 
 Enable GWP logs and use browser developer tools to diagnose issues:
 
@@ -1735,7 +1738,7 @@ The debug overlay displays real-time information about:
 - Frame rate and codec information
 - Buffering status
 
-### Getting Additional Help
+### Getting additional help
 
 If issues persist after trying the solutions above:
 
@@ -1753,7 +1756,7 @@ If issues persist after trying the solutions above:
 
 3. **Contact Genetec Support** with the diagnostic information
 
-### Additional Debugging Tips
+### Additional debugging tips
 
 -   **Use Logs:** Enable GWP logs to gather detailed information:
 

@@ -1,54 +1,54 @@
-# Genetec Web Player - Sample Application
+# Genetec Web Player sample application
 
-This comprehensive sample application demonstrates all features of the Genetec Web Player (GWP). The sample serves three purposes:
+This comprehensive sample application demonstrates the features of the Genetec Web Player (GWP). The sample serves three purposes:
 
-1. **Demonstration** - Shows all GWP capabilities in action
-2. **Testing Tool** - Verify camera functionality and features
-3. **Debugging Tool** - Troubleshoot issues with detailed logging and status displays
+1. Demonstration: shows GWP capabilities in action.
+2. Testing tool: verify camera functionality and features.
+3. Debugging tool: troubleshoot issues with detailed logging and status displays.
 
-## Download Sample Application
+## Download the sample application
 
-**[View HTML source code](https://raw.githubusercontent.com/wiki/Genetec/DAP/samples/gwp-sample-application.html)** - Copy the code or use your browser's "Save As" to download and run locally.
+[View HTML source code](https://raw.githubusercontent.com/wiki/Genetec/DAP/samples/gwp-sample-application.html). Copy the code or use your browser's "Save As" to download and run locally.
 
 ## Features
 
 The sample application includes:
 
-- **Player Lifecycle Management** - Start and stop the player with proper initialization and cleanup
-- **Playback Controls** - Live playback, pause/resume, seeking (±10s, ±1m, specific time), and variable playback speed (-100x to +100x)
-- **PTZ Controls** - 9-directional pad for pan/tilt, zoom controls, preset positions, home position, lock/unlock, and low-latency mode
-- **Digital Zoom** - Client-side zoom from 1x to 20x with preview and snapshot capabilities
-- **Dewarping** - Fisheye lens dewarping with preview controls (when camera is configured with fisheye)
-- **Interactive Timeline** - HTML5 canvas showing recording sequences (green bars), bookmarks (blue lines), current time (red line), and playback position (purple line with triangle). Click anywhere on the timeline to seek to that time. Timeline range adjustable from 0.5 to 72 hours in 30-minute increments
-- **Advanced Features** - Audio toggle, privacy protection, snapshot capture, debug overlay, stream usage selection, and verbose logging
-- **Real-time Status Monitoring** - 10+ status indicators showing connection state, player state, stream status, and more
-- **Event Logging** - Color-coded event log with timestamps for debugging
+- Player lifecycle management with proper initialization and cleanup.
+- Playback controls: live playback, pause and resume, seeking (±10s, ±1m, specific time), and variable playback speed (-100x to +100x).
+- PTZ controls: 9-directional pad for pan and tilt, zoom controls, preset positions, home position, lock and unlock, and low-latency mode.
+- Digital zoom: client-side zoom from 1x to 20x with preview and snapshot capabilities.
+- Fisheye dewarping with preview controls, when the camera is configured with a fisheye lens.
+- Interactive timeline: HTML5 canvas showing recording sequences (green bars), bookmarks (blue lines), current time (red line), and playback position (purple line with triangle). Click anywhere on the timeline to seek to that time. The timeline range adjusts from 0.5 to 72 hours in 30-minute increments.
+- Advanced features: audio toggle, privacy protection, snapshot capture, debug overlay, stream-usage selection, and verbose logging.
+- Real-time status monitoring with 10+ indicators showing connection state, player state, stream status, and more.
+- Event logging: color-coded event log with timestamps for debugging.
 
-## User Interface
+## User interface
 
 The application uses a three-panel layout:
 
 ```text
 ┌─────────────┬──────────────────┬─────────────┐
-│   Controls  │   Video Player   │   Status    │
-│   (Left)    │   & Timeline     │   & Logs    │
-│             │   (Center)       │   (Right)   │
+│   Controls  │   Video player   │   Status    │
+│   (left)    │   and timeline   │   and logs  │
+│             │   (center)       │   (right)   │
 └─────────────┴──────────────────┴─────────────┘
 ```
 
-- **Left Panel (350px)** - Connection settings and all control interfaces
-- **Center Panel (Flexible)** - Video player, timeline visualization, and advanced features
-- **Right Panel (300px)** - Real-time status displays and event log
+- Left panel (350px): connection settings and control interfaces.
+- Center panel (flexible width): video player, timeline visualization, and advanced features.
+- Right panel (300px): real-time status displays and event log.
 
 The layout is responsive and adapts to mobile devices.
 
-## Key Implementation Patterns
+## Key implementation patterns
 
-Use these patterns to structure the sample application and event-handling flow.
+Use these patterns to structure the sample application and the event-handling flow.
 
-### Event Handler Registration
+### Event-handler registration
 
-All event handlers must be registered **before** calling `player.start()`:
+Register all event handlers **before** calling `player.start()`:
 
 ```javascript
 // Register handlers first
@@ -60,7 +60,7 @@ player.onFrameRendered.register((time) => { /* ... */ });
 await player.start(cameraId, mediaGatewayUrl, getToken);
 ```
 
-### Token Retrieval Function
+### Token retrieval function
 
 The player requires a token function that returns a valid authentication token:
 
@@ -78,9 +78,9 @@ async function getToken(cameraId) {
 }
 ```
 
-### Proper Cleanup
+### Cleanup
 
-Always stop and dispose of the player when done:
+Stop and dispose of the player when the application no longer needs it:
 
 ```javascript
 player.stop();
@@ -90,7 +90,7 @@ player = null;
 
 ## See also
 
-- [Genetec Web Player Developer Guide](gwp-developer-guide): Comprehensive guide to GWP features
-- [GWP API Reference](gwp-api-reference): Complete API documentation
-- [GWP Multiplexing Sample](gwp-multiplexing-sample): Multi-camera grid demo with shared WebSocket
-- [Media Gateway Developer Guide](media-gateway-developer-guide): Setting up Media Gateway
+- [Genetec Web Player developer guide](gwp-developer-guide): Comprehensive guide to GWP features.
+- [GWP API reference](gwp-api-reference): Complete API documentation.
+- [GWP multiplexing sample](gwp-multiplexing-sample): Multi-camera grid demo with shared WebSocket.
+- [Media Gateway developer guide](media-gateway-developer-guide): Setting up Media Gateway.
