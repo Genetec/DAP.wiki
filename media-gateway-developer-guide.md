@@ -1,10 +1,8 @@
+# Media Gateway developer guide
+
 The Media Gateway Role is a core component of Security Center that exposes live and playback video streams to external applications using standard RTSP URLs. It acts as a bridge between Security Center's video management and third-party systems, enabling secure, scalable, and standards-based video access.
 
-## Overview
-
-This section introduces the Media Gateway architecture, URI model, and playback concepts.
-
-### Architecture
+## Architecture
 
 The Media Gateway consists of two main components:
 
@@ -13,18 +11,18 @@ The Media Gateway consists of two main components:
 
 The Media Gateway follows the RFC 2326 standard for RTSP protocol implementation.
 
-### Licensing
+## Licensing
 
 The Media Gateway requires a valid Security Center license with the **"Number of RTSP streams"** option. This license determines the maximum number of concurrent RTSP streams that can be served.
 
-### Deployment
+## Deployment
 
 - **Multiple Role Instances (Security Center 5.10+):**
 Starting with Security Center 5.10, it is possible to create more than one Media Gateway Role within the same system, including on the same server. Each Media Gateway Role must be configured to use unique ports or application paths to avoid conflicts. This allows for flexible deployment scenarios, such as segregating access for different network segments or use cases.
 - **Multi-Server Support:** The Role can be assigned to multiple servers for load balancing and redundancy.
 - **Default Port:** The default RTSP port is **654** (different from the standard Media Router port 554). This can be configured in the Config Tool.
 
-### How to access RTSP video streams
+## How to access RTSP video streams
 
 The URI format used for accessing live or playback streams via the Media Gateway is structured as follows:
 
@@ -40,7 +38,7 @@ rtsp://<username>:<password>@<authority>:<port>/<cameraId>/<stream>?<parameters>
 - **stream:** Specifies the stream type: `live`, `playback`, or any other configured streams (`remote`, `highres`, `lowres`).
 - **parameters:** Optional. Used for specifying playback options such as time range.
 
-### Live streaming
+## Live streaming
 
 For live streaming, the URI does not require parameters:
 
@@ -48,55 +46,53 @@ For live streaming, the URI does not require parameters:
 rtsp://<authority>/<cameraId>/live
 ```
 
-#### Example
+### Example
 
 ```text
 rtsp://192.168.1.10:654/00000001-0000-babe-0000-00408ca1eb95/live
 ```
 
-### Playback streaming
+## Playback streaming
 
 Playback allows you to retrieve recorded video streams for a specific time range or from a specific start time.
 
 If no `range` or `Range` is provided, playback defaults to the **last 5 minutes** of recorded video.
 
-#### Supported parameters
+### Supported parameters
 
 - **Playback Range:**
   The playback start time can be specified in two supported ways:
 
   - **As a URL Parameter** (start time only):
-    The `range` query parameter supports an ISO 8601 format without the `clock=` prefix.
+    The `range` query parameter supports an ISO 8601 format without the `clock=` prefix. Append a `Z` suffix to force the timestamp to be interpreted as UTC. A `range` value without a `Z` suffix is interpreted as the Media Gateway server's local time and converted to UTC, which can place the resolved time hours away from what you intended on a server that is not in UTC.
 
     ```text
-    rtsp://<authority>/<cameraId>/playback?range=YYYY-MM-DDTHH:MM:SS  
+    rtsp://<authority>/<cameraId>/playback?range=YYYY-MM-DDTHH:MM:SSZ
     ```
 
-    Example:
+    Example (UTC):
 
     ```text
-    rtsp://10.200.78.109:654/00000001-0000-babe-0000-df7434997b3b/playback?range=2025-06-17T04:17:00  
+    rtsp://10.200.78.109:654/00000001-0000-babe-0000-df7434997b3b/playback?range=2025-06-17T04:17:00Z
     ```
 
   - **As a Request Header** (start and optional end time):
-    For full control over the playback range, use the `Range` header in the RTSP `PLAY` request:
+    For full control over the playback range, use the `Range` header in the RTSP `PLAY` request. The `clock=` syntax requires the `Z` suffix on each timestamp, so it is unambiguously UTC.
 
     ```text
-    Range: clock=YYYYMMDDTHHMMSSZ-YYYYMMDDTHHMMSSZ  
+    Range: clock=YYYYMMDDTHHMMSSZ-YYYYMMDDTHHMMSSZ
     ```
 
     Example:
 
     ```text
-    Range: clock=20250617T041700Z-20250617T042000Z  
+    Range: clock=20250617T041700Z-20250617T042000Z
     ```
 
-> Note: The URL-based `range` parameter accepts **only a single start time** in `YYYY-MM-DDTHH:MM:SS` format. For specifying a full-time range (start and end), use the `Range` header instead.
-
 > [!NOTE]
-> The default playback duration is 5 minutes but can be configured using the `RelativeSequenceLength` parameter in `MediaGateway.gconfig`. See the **Configuration Options** section for details.
+> The URL-based `range` parameter accepts only a single start time in `YYYY-MM-DDTHH:MM:SS` format. To specify both a start and an end time, use the `Range` request header instead. The default playback duration when no range is provided is 5 minutes; this default can be changed by configuring the `RelativeSequenceLength` parameter in `MediaGateway.gconfig` (see the configuration options section).
 
-#### Playback examples
+### Playback examples
 
 - **Default Playback of the Last Five Minutes**
 
@@ -109,7 +105,7 @@ If no `range` or `Range` is provided, playback defaults to the **last 5 minutes*
   rtsp://<authority>/<cameraId>/playback?range=<start>  
   ```
 
-#### Example RTSP command for playback
+### Example RTSP command for playback
 
 ```text
 PLAY rtsp://192.168.1.10:654/00000001-0000-babe-0000-00408ca1eb95/playback RTSP/1.0
@@ -118,7 +114,7 @@ Session: 12345678
 Range: clock=20211208T083000Z-20211208T084000Z
 ```
 
-#### Additional stream types
+### Additional stream types
 
 Some cameras support multiple video streams with different resolutions or purposes. The availability of these streams depends on the camera model and its configuration in Security Center:
 
@@ -182,7 +178,7 @@ If this file does not exist, create it manually. After making changes to the con
 
 Use these examples to adapt the configuration for common deployment needs.
 
-#### Increase Playback Duration and Set Session Limits
+#### Increase playback duration and set session limits
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -194,7 +190,7 @@ Use these examples to adapt the configuration for common deployment needs.
 </configuration>
 ```
 
-#### Expand UDP Port Range for High-Volume Deployments
+#### Expand UDP port range for high-volume deployments
 
 The default UDP port range (6000-6500) supports approximately 500 concurrent UDP connections. For deployments requiring more connections, increase the upper bound:
 
@@ -229,7 +225,7 @@ The `Scale` header in RTSP controls the playback speed of the media stream.
 
 \* Non-key frames will be removed from the stream.
 
-#### Important Notes
+#### Important notes
 
 - All reverse playback is key-frame only.
 - Forward speeds of 6x and above are key-frame only.
