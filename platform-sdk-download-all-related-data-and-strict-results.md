@@ -79,8 +79,8 @@ In addition to the universal relationships above, certain entity types load type
 | Camera | Video streams, archived streams, replacement cameras, transfer-group parent. The associated video encoder device is also prefetched. |
 | Cardholder, Visitor | Assigned credentials, parent cardholder groups, access rules referencing the cardholder. Query the credential directly if you need full credential details. |
 | CardholderGroup | Member cardholders, member visitors, nested cardholder groups, access rules referencing the group |
-| CustomEntity | (no type-specific extras beyond the universal relationships) |
 | Credential | (no type-specific extras beyond the universal relationships) |
+| CustomEntity | (no type-specific extras beyond the universal relationships) |
 | Device | Access points using the device, streams attached to the device, interface module |
 | Door, Elevator, Zone | Child access points, schedules |
 | InterfaceModule | Devices using this interface module |
@@ -96,8 +96,7 @@ In addition to the universal relationships above, certain entity types load type
 > [!NOTE]
 > Loading a related entity loads only its basic identifying data (`Name`, `Description`, `Guid`, and a small set of common entity fields). It does not load the related entity's type-specific properties, status, custom fields, or its own relationships. Querying `Cardholder` with `DownloadAllRelatedData = true` loads the cardholder's assigned credentials enough to identify them, but `FirstName` of a related cardholder, the recording state of a related camera, and similar type-specific data are not populated. Query the related entity directly when you need full data.
 
-> [!NOTE]
-> LPR-specific entity types (`HotlistRule`, `ParkingRule`, `LprUnit` rules, and similar) are not exhaustively listed in the table above. If your code targets these types, verify the loaded relationships against your own integration before relying on a particular relationship being available.
+LPR-specific entity types (`HotlistRule`, `ParkingRule`, `LprUnit` rules, and similar) are not exhaustively listed in the table above. If your code targets these types, verify the loaded relationships against your own integration before relying on a particular relationship being available.
 
 ## What StrictResults controls
 
@@ -160,6 +159,8 @@ In most cases where you iterate the result `DataTable` to process entities of a 
 
 ## Edge cases
 
+The following situations affect how `DownloadAllRelatedData` and `StrictResults` behave in practice. Most code does not need to handle these cases explicitly, but they explain results that can otherwise look surprising.
+
 ### Federated cameras
 
 Federated cameras do not have a separate `VideoUnit` or `Device` entity. The SDK skips the explicit device prefetch for federated cameras to avoid loading the camera as if it were also its own device. The camera entity still loads with its full data; only the separate device entry does not exist.
@@ -182,7 +183,7 @@ Entities deleted between the query running and the result returning are excluded
 
 ## See also
 
-- [Entity Cache](platform-sdk-entity-cache): how the local entity cache stores entity data and what `GetEntity()` returns.
-- [Report Manager](platform-sdk-report-manager): running queries against the Directory and processing results.
-- [Report Manager Query Reference](platform-sdk-report-manager-query-reference): the full list of query properties and filters.
-- [Entities](platform-sdk-entities): entity types, properties, and relationships in the Platform SDK.
+- [Entity Cache](platform-sdk-entity-cache): How the local entity cache stores entity data and what `GetEntity()` returns.
+- [Report Manager](platform-sdk-report-manager): Running queries against the Directory and processing results.
+- [Report Manager Query Reference](platform-sdk-report-manager-query-reference): The full list of query properties and filters.
+- [Entities](platform-sdk-entities): Entity types, properties, and relationships in the Platform SDK.
