@@ -1,10 +1,12 @@
-﻿This document provides practical examples and explanations for the Genetec Web Player (GWP) API. For conceptual information and getting started guides, see the [Genetec Web Player Developer Guide](gwp-developer-guide).
+﻿# GWP API reference
+
+This document provides practical examples and explanations for the Genetec Web Player (GWP) API. For conceptual information and getting started guides, see the [Genetec Web Player developer guide](gwp-developer-guide).
 
 To check the GWP version bundled with your Media Gateway, call `gwp.version()` at runtime.
 
 Use the `gwp.js` and `gwp.d.ts` files from the same Media Gateway that your application connects to.
 
-## TypeScript Definitions
+## TypeScript definitions
 
 For full type definitions, IDE autocomplete, and IntelliSense support, download the TypeScript definitions file directly from your Media Gateway:
 
@@ -31,28 +33,28 @@ The TypeScript file contains:
 - Inline documentation comments
 - Enum definitions
 
-This API Reference complements the TypeScript definitions by providing:
+This API reference complements the TypeScript definitions by providing:
 - **Practical code examples** for common scenarios
 - **Explanations** of when and why to use specific methods
 - **Usage notes** for methods and events
 - **Compatibility notes and warnings**
 
-## Table of Contents
+## Table of contents
 
-- [TypeScript Definitions](#typescript-definitions)
-- [gwp Module](#gwp-module)
-- [IWebPlayer Interface](#iwebplayer-interface)
-- [IPtzControl Interface](#iptzcontrol-interface)
-- [IDigitalZoomControl Interface](#idigitalzoomcontrol-interface)
-- [IDewarperControl Interface](#idewarpercontrol-interface)
-- [ITimelineProvider Interface](#itimelineprovider-interface)
-- [IMediaGatewayService Interface](#imediagatewayservice-interface)
+- [TypeScript definitions](#typescript-definitions)
+- [gwp module](#gwp-module)
+- [IWebPlayer interface](#iwebplayer-interface)
+- [IPtzControl interface](#iptzcontrol-interface)
+- [IDigitalZoomControl interface](#idigitalzoomcontrol-interface)
+- [IDewarperControl interface](#idewarpercontrol-interface)
+- [ITimelineProvider interface](#itimelineprovider-interface)
+- [IMediaGatewayService interface](#imediagatewayservice-interface)
 - [Enumerations](#enumerations)
-- [Event Types](#event-types)
-- [Type Definitions](#type-definitions)
+- [Event types](#event-types)
+- [Type definitions](#type-definitions)
 - [Notes](#notes)
 
-## gwp Module
+## gwp module
 
 The global GWP module provides factory methods for creating players and services.
 
@@ -141,11 +143,11 @@ Example:
 console.log('GWP Version:', gwp.version());
 ```
 
-## IWebPlayer Interface
+## IWebPlayer interface
 
 The main interface for controlling a video player instance.
 
-### IWebPlayer Methods
+### IWebPlayer methods
 
 #### start()
 
@@ -399,7 +401,7 @@ getPlayerStats(): Promise<IPlayerStats>
 
 Returns: Promise resolving to `IPlayerStats`
 
-### IWebPlayer Properties
+### IWebPlayer properties
 
 All properties are read-only.
 
@@ -418,7 +420,7 @@ All properties are read-only.
 | `isAudioEnabled` | `boolean` | Whether audio is currently enabled |
 | `isPrivacyProtected` | `boolean` | Whether privacy protection is active |
 
-### IWebPlayer Events
+### IWebPlayer events
 
 All events use the `ILiteEvent<T>` interface for registration:
 
@@ -538,7 +540,7 @@ Fired when privacy protection state changes.
 
 Event data: `void`
 
-## IPtzControl Interface
+## IPtzControl interface
 
 Interface for controlling PTZ cameras.
 
@@ -584,7 +586,7 @@ ptz.runPattern(1);  // Run pattern #1
 ptz.stop();         // Stop all movement
 ```
 
-## IDigitalZoomControl Interface
+## IDigitalZoomControl interface
 
 Interface for digital zoom functionality.
 
@@ -621,7 +623,7 @@ Interface for digital zoom functionality.
 | `stop()` | - | Reset to full image (1x zoom) |
 | `snapshot()` | - | Returns `ImageData \| null` of zoomed view |
 
-## IDewarperControl Interface
+## IDewarperControl interface
 
 Interface for fisheye dewarping.
 
@@ -653,7 +655,7 @@ Interface for fisheye dewarping.
 | `gotoZoom()` | `zoomFactor: number` | Set zoom factor (1-20) |
 | `stopDewarping()` | - | Return to original warped image |
 
-## ITimelineProvider Interface
+## ITimelineProvider interface
 
 Interface for accessing timeline events (bookmarks, sequences).
 
@@ -721,7 +723,7 @@ webPlayer.timelineProvider.onTimelineContentUpdated.register((event) => {
 });
 ```
 
-## IMediaGatewayService Interface
+## IMediaGatewayService interface
 
 Represents a connection to a Media Gateway server for multiplexing multiple players.
 
@@ -839,7 +841,7 @@ Iris operation enumeration for PTZ iris control.
 | `Open` | 0 | Open iris |
 | `Close` | 1 | Close iris |
 
-## Event Types
+## Event types
 
 ### ErrorStatusEvent
 
@@ -922,7 +924,7 @@ Iris operation enumeration for PTZ iris control.
 }
 ```
 
-## Type Definitions
+## Type definitions
 
 ### IPlayerStats
 
@@ -991,7 +993,7 @@ const getTokenFct = async (cameraId) => {
 ## Notes
 
 - All interface definitions are available in `gwp.d.ts`
-- For detailed usage examples, see the [Genetec Web Player Developer Guide](gwp-developer-guide)
+- For detailed usage examples, see the [Genetec Web Player developer guide](gwp-developer-guide)
 - Date/time values are in UTC
 - All coordinates are normalized (0-1 or -1-1 ranges as specified)
 - Event handlers should be lightweight to avoid impacting video smoothness
