@@ -1,26 +1,27 @@
 # Media Gateway developer guide
 
-The Media Gateway Role is a core component of Security Center that exposes live and playback video streams to external applications using standard RTSP URLs. It acts as a bridge between Security Center's video management and third-party systems, enabling secure, scalable, and standards-based video access.
+The Media Gateway role is a core component of Security Center that exposes live and playback video streams to external applications using standard RTSP URLs. It acts as a bridge between Security Center's video management and third-party systems, enabling secure, scalable, and standards-based video access.
 
 ## Architecture
 
 The Media Gateway consists of two main components:
 
-- **Media Gateway Role:** Manages Media Gateway Agents across one or more servers and handles load balancing of stream requests.
-- **Media Gateway Agents:** Execute on assigned servers and handle the actual RTSP connections from external applications.
+- **Media Gateway role:** Manages Media Gateway agents across one or more servers and handles load balancing of stream requests.
+- **Media Gateway agents:** Execute on assigned servers and handle the actual RTSP connections from external applications.
 
 The Media Gateway follows the RFC 2326 standard for RTSP protocol implementation.
 
 ## Licensing
 
-The Media Gateway requires a valid Security Center license with the **"Number of RTSP streams"** option. This license determines the maximum number of concurrent RTSP streams that can be served.
+The Media Gateway requires a valid Security Center license with the **"Number of RTSP streams"** option. This license sets the maximum number of concurrent RTSP streams the gateway can serve.
 
 ## Deployment
 
-- **Multiple Role Instances (Security Center 5.10+):**
-Starting with Security Center 5.10, it is possible to create more than one Media Gateway Role within the same system, including on the same server. Each Media Gateway Role must be configured to use unique ports or application paths to avoid conflicts. This allows for flexible deployment scenarios, such as segregating access for different network segments or use cases.
-- **Multi-Server Support:** The Role can be assigned to multiple servers for load balancing and redundancy.
-- **Default Port:** The default RTSP port is **654** (different from the standard Media Router port 554). This can be configured in the Config Tool.
+The following points cover the main deployment considerations for the Media Gateway role.
+
+- **Multiple role instances (Security Center 5.10+):** Starting with Security Center 5.10, you can create more than one Media Gateway role within the same system, including on the same server. Each Media Gateway role must use unique ports or application paths to avoid conflicts. This supports flexible deployment scenarios, such as segregating access for different network segments or use cases.
+- **Multi-server support:** Assign the role to multiple servers for load balancing and redundancy.
+- **Default port:** The Media Gateway listens on **TCP 654** by default. This is not the RTSP default of TCP 554 defined by RFC 2326; Security Center reserves 554 for the Media Router role, which serves RTSP for internal video routing on the same host. Port 654 is configurable in Config Tool. RTSP clients that default to port 554 must be told the explicit Media Gateway port.
 
 ## How to access RTSP video streams
 
@@ -89,20 +90,29 @@ If no `range` or `Range` is provided, playback defaults to the **last 5 minutes*
     Range: clock=20250617T041700Z-20250617T042000Z
     ```
 
+    The end time is optional. To play forward indefinitely from a specific start, send only the start with a trailing dash:
+
+    ```text
+    Range: clock=20250617T041700Z-
+    ```
+
+    A `Range:` header that omits the start (for example, `clock=-20250617T042000Z` or just `clock=-`) is silently replaced with a default start time chosen by the gateway. The same fallback applies to a malformed `clock=` value. To request a specific start, always include it explicitly.
+
 > [!NOTE]
 > The URL-based `range` parameter accepts only a single start time in `YYYY-MM-DDTHH:MM:SS` format. To specify both a start and an end time, use the `Range` request header instead. The default playback duration when no range is provided is 5 minutes; this default can be changed by configuring the `RelativeSequenceLength` parameter in `MediaGateway.gconfig` (see the configuration options section).
 
 ### Playback examples
 
-- **Default Playback of the Last Five Minutes**
+- **Default playback of the last five minutes:**
 
   ```text
-  rtsp://<authority>/<cameraId>/playback  
+  rtsp://<authority>/<cameraId>/playback
   ```
-- **Playback from a Specific Time**
+
+- **Playback from a specific time:**
 
   ```text
-  rtsp://<authority>/<cameraId>/playback?range=<start>  
+  rtsp://<authority>/<cameraId>/playback?range=<start>
   ```
 
 ### Example RTSP command for playback
@@ -118,19 +128,19 @@ Range: clock=20211208T083000Z-20211208T084000Z
 
 Some cameras support multiple video streams with different resolutions or purposes. The availability of these streams depends on the camera model and its configuration in Security Center:
 
-- **Remote Stream:**
+- **Remote stream (`remote`):**
 
   ```text
   rtsp://<authority>/<cameraId>/remote
   ```
 
-- **High Resolution Stream (HighRes):**
+- **High-resolution stream (`highres`):**
 
   ```text
   rtsp://<authority>/<cameraId>/highres
   ```
 
-- **Low Resolution Stream (LowRes):**
+- **Low-resolution stream (`lowres`):**
 
   ```text
   rtsp://<authority>/<cameraId>/lowres
@@ -147,7 +157,7 @@ The Media Gateway can be configured using the `MediaGateway.gconfig` file locate
 C:\Program Files (x86)\Genetec Security Center 5.X\ConfigurationFiles\
 ```
 
-If this file does not exist, create it manually. After making changes to the configuration file, you must **deactivate and reactivate** the Media Gateway Role from the Config Tool for the changes to take effect.
+If this file does not exist, create it manually. After making changes to the configuration file, you must **deactivate and reactivate** the Media Gateway role from the Config Tool for the changes to take effect.
 
 ### Configuration file structure
 
@@ -168,11 +178,15 @@ If this file does not exist, create it manually. After making changes to the con
 | Option | Description | Default | Example |
 |--------|-------------|---------|---------|
 | `RelativeSequenceLength` | Default playback duration in seconds when no range is specified | 300 (5 minutes) | 600 (10 minutes) |
-| `MaximumLiveSessionCount` | Maximum number of concurrent live sessions per Agent | 0 (unlimited) | 50 |
-| `MaximumPlaybackSessionCount` | Maximum number of concurrent playback sessions per Agent | 0 (unlimited) | 50 |
+| `MaximumLiveSessionCount` | Maximum concurrent live sessions per agent. `0` means unlimited. See "About session-count limits" below. | 0 (unlimited) | 50 |
+| `MaximumPlaybackSessionCount` | Maximum concurrent playback sessions per agent. `0` means unlimited. See "About session-count limits" below. | 0 (unlimited) | 50 |
 | `DisableLoadBalancing` | Disables automatic load balancing across Agents | false | true |
-| `LowerUdpPortBound` | Lower bound for the UDP port range used for receiving streams | 6000 | 6000 |
-| `UpperUdpPortBound` | Upper bound for the UDP port range used for receiving streams | 6500 | 6900 |
+| `LowerUdpPortBound` | Lower bound of the UDP port range the agent uses to receive RTP from upstream sources (cameras, archivers). Not used for delivering streams to RTSP clients. | 6000 | 6000 |
+| `UpperUdpPortBound` | Upper bound of the same upstream UDP receive range. | 6500 | 6900 |
+
+### About session-count limits
+
+`MaximumLiveSessionCount` and `MaximumPlaybackSessionCount` are enforced per agent, not at the role level. With N agents the cluster total is N times the configured value. When an agent reaches its limit, it rejects new sessions of the matching type with `RTSP 503 Service Unavailable`. A client that is rejected by one agent may succeed on another, since each agent counts only its own sessions.
 
 ### Configuration examples
 
@@ -192,7 +206,9 @@ Use these examples to adapt the configuration for common deployment needs.
 
 #### Expand UDP port range for high-volume deployments
 
-The default UDP port range (6000-6500) supports approximately 500 concurrent UDP connections. For deployments requiring more connections, increase the upper bound:
+This range governs only the agent's upstream UDP reception (camera or archiver to the agent). The agent allocates one port per upstream UDP stream session it serves. The default range `6000-6500` therefore allows up to roughly 499 simultaneous upstream UDP streams: 501 positions in the range minus two ports (`6005` and `6006`) that the agent always excludes. RTSP delivery to clients does not draw from this range; client-bound sockets use OS-assigned ephemeral ports.
+
+For deployments that need more simultaneous upstream UDP streams, increase the upper bound:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -223,15 +239,16 @@ The `Scale` header in RTSP controls the playback speed of the media stream.
 | -40\*    | 40\*    |
 | -100\*   | 100\*   |
 
-\* Non-key frames will be removed from the stream.
+\* The gateway removes non-key frames from the stream.
 
 #### Important notes
 
 - All reverse playback is key-frame only.
 - Forward speeds of 6x and above are key-frame only.
-- If an unsupported scale value is requested, the Media Gateway automatically adjusts it to the nearest supported value.
-- When using a negative scale with a `Range`, playback starts at the end of the range. Without a `Range`, reverse playback will return only the first frame and stop.
-- Recordings with extremely low frame rates (e.g., one frame per minute) cannot be played back.
+- If a Scale value is in the supported set's range but is not one of the listed values (for example, `1.5` or `-3`), the Media Gateway snaps the request to the nearest supported value and serves playback at that adjusted speed.
+- A Scale of `0` is rejected. The Media Gateway returns `RTSP 451 Parameter Not Understood` on `PLAY` instead of choosing a nearest-value substitute, because there is no meaningful "zero-speed playback".
+- When using a negative scale with a `Range`, playback starts at the end of the range. Without a `Range`, reverse playback returns only the first frame and stops.
+- Recordings with extremely low frame rates (for example, one frame per minute) cannot be played back.
 
 ### Example RTSP command for Scale
 
@@ -244,7 +261,40 @@ Scale: 2
 
 ## Multicast configuration
 
-The Media Gateway supports multicast streaming but does not allow clients to specify multicast addresses. Instead, the Media Gateway server assigns the multicast address based on its configuration.
+The Media Gateway supports multicast streaming but does not allow clients to choose the multicast address. The role assigns one for each session from a configurable starting address.
+
+### Requesting multicast
+
+The client requests multicast in the standard RTSP way: include `multicast` in the `Transport:` header of the `SETUP` request.
+
+```http
+SETUP rtsp://<authority>:654/<cameraId>/live RTSP/1.0
+CSeq: 3
+Transport: RTP/AVP;multicast
+```
+
+If the client does not request multicast, the Media Gateway uses unicast. RTSP TCP-interleaved transport is also supported; both modes coexist in the same role.
+
+### Receiving the assigned address
+
+The Media Gateway returns the assigned multicast endpoint in the `Transport:` header of the `SETUP` response. The `destination=` parameter carries the multicast IP, and the `port=` parameter carries the RTP/RTCP port pair (RTCP is always RTP port + 1).
+
+```http
+RTSP/1.0 200 OK
+CSeq: 3
+Transport: RTP/AVP/UDP;multicast;destination=224.116.117.1;port=51914-51915;client_port=51914-51915
+```
+
+The client must read this response header to learn where to listen. Do not assume a specific address; do not reuse an address from a previous session.
+
+### How the address is chosen
+
+The role allocates multicast addresses sequentially from the starting endpoint configured on the role (visible in Config Tool under the role's properties). The first session gets the starting address, the second gets `start + 1`, and so on. When a session ends, the address is returned to a reuse pool. The starting address has separate settings for IPv4 and IPv6; the gateway selects the family that matches the incoming RTSP connection.
+
+The port is fixed: every session uses the configured starting port for RTP (and that port + 1 for RTCP). All multicast sessions share the same port pair on different addresses.
+
+> [!IMPORTANT]
+> The `destination=` and `port=` values in the `SETUP` response are authoritative for the lifetime of that session. If the gateway is restarted or the session is rebuilt, the client must re-issue `SETUP` and read the new values; it cannot cache them across sessions.
 
 ## Authentication
 
@@ -253,7 +303,11 @@ The Media Gateway optionally supports authentication. When enabled, credentials 
 ### RTSP authentication
 
 - **User Credentials:** The username corresponds to a Security Center user. The Media Gateway role can define a password for that user explicitly, which may differ from their Security Center password. Authentication uses the RTSP digest mechanism.
-- **Allowed Users:** The user must be added to the Media Gateway role's allowed user list in the Config Tool.
+- **Allowed Users:** The role's allowed user list is a strict whitelist. The user's Security Center username must be present in the list before any RTSP digest authentication attempt can succeed. The username comparison is case-insensitive. If the list is empty, every RTSP authentication attempt is rejected, regardless of whether the user account is otherwise valid or has the **Log On Using SDK** privilege.
+- **Account State:** Accounts in the allowed list must also be activated, must not be supervised, and must be allowed to log on at the current time according to the user's logon schedule. Accounts that fail any of these checks are rejected even when present in the allowed list.
+
+> [!NOTE]
+> The allowed-user list applies to RTSP only. RTSPS authentication does not consult it; see the RTSPS section below.
 
 ### RTSPS authentication
 
@@ -265,42 +319,53 @@ RTSPS provides secure, encrypted RTSP connections using TLS.
 - **Protocol:** Use `rtsps://` instead of `rtsp://` in the connection URI.
 
 > [!IMPORTANT]
-> The Media Gateway can operate in either RTSP or RTSPS mode, but not both simultaneously. If you need to support both protocols, you must create two separate Media Gateway Role instances.
+> The Media Gateway can operate in either RTSP or RTSPS mode, but not both simultaneously. If you need to support both protocols, you must create two separate Media Gateway role instances.
 
 ## Load balancing
 
-The Media Gateway is able to load balance the stream requests through its different agents. For this to work, you need to assign two or more servers to the Media Gateway Role under the Resources tab.
+The Media Gateway can load-balance stream requests across its agents. To enable load balancing, assign two or more servers to the Media Gateway role under the Resources tab.
 
 ### How load balancing works
 
-Load balancing is automatic and based on current stream count. Each new connection is directed to the Agent with the fewest active streams. Redirection only occurs when Agents have uneven load.
+Load balancing is automatic. The role's RTSP listener responds to a client's `DESCRIBE` request with `RTSP 302 Found` and a `Location:` header pointing at the agent the gateway has selected. Most RTSP clients follow `302` automatically and the redirection is invisible. Clients that do not follow `302` see the redirect response and fail to start streaming.
 
-For live streams, the Media Gateway directs new connections to an Agent that is already serving the same camera stream when possible, avoiding redundant stream ingestion.
+The redirect target is an agent address that the gateway considers reachable for the client (typically the agent's public address). The path component preserves the original camera GUID and stream type, and the gateway appends a `redirected=true` query parameter as a loop-prevention marker. When an agent receives a connection that already carries `redirected=true`, it serves the request in place rather than issuing another `302`.
 
-Redirection is transparent to most RTSP clients. The Media Gateway handles the distribution of connections across Agents without requiring special client-side implementation.
+For live streams, the gateway prefers to direct new connections to an agent that is already serving the same camera, to avoid duplicating the upstream ingest.
+
+Example exchange:
+
+```http
+DESCRIBE rtsp://gateway.example.com:654/{camera-guid}/live RTSP/1.0
+CSeq: 2
+
+RTSP/1.0 302 Found
+Location: rtsp://agent-host.example.com:654/{camera-guid}/live?redirected=true
+CSeq: 2
+```
 
 ### Failover behavior
 
-When an Agent/server fails:
+When an agent fails:
 
-1. The Media Gateway Role stops redirecting new connections to the failed Agent.
-2. Existing streams on the failed Agent are interrupted; clients must reconnect.
-3. When clients reconnect, the Media Gateway redirects them to an available Agent.
-4. When the failed Agent comes back online, the Media Gateway reintegrates it into the load balancing pool for new connections.
+1. The Media Gateway role stops redirecting new connections to the failed agent.
+2. Existing streams on the failed agent are interrupted; clients must reconnect.
+3. When clients reconnect, the Media Gateway redirects them to an available agent.
+4. When the failed agent comes back online, the Media Gateway reintegrates it into the load-balancing pool for new connections.
 
 ### Bypassing load balancing
 
-For applications that need to connect to a specific Media Gateway Agent (for example, to maintain session affinity or for testing purposes), you can bypass load balancing in two ways:
+If a client cannot follow `302` redirects, or if a client needs to pin a session to a specific agent (for example, for session affinity or testing), use one of the following options:
 
-1. **Add URL Parameter:**
-   Add `?redirected=true` to the RTSP URL to prevent the connection from being redirected.
+1. **Add `?redirected=true` to the RTSP URL.** The role's listener treats the request as already load-balanced and serves it in place, without issuing a `302`.
 
    ```text
    rtsp://<authority>/<cameraId>/live?redirected=true
    ```
 
-2. **Disable Load Balancing System-Wide:**
-   Create or edit the `MediaGateway.gconfig` file and add:
+2. **Connect to the agent's address directly.** The agent's address is the same hostname or IP that the role's listener would have included in the `Location:` header of its `302` redirect. On single-agent deployments, connecting directly to that address typically avoids the redirect entirely. On multi-agent deployments, the redirect may still occur if the gateway selects a different agent for the request, so combine this with `?redirected=true` for guaranteed in-place serving.
+
+3. **Disable load balancing system-wide** by setting `DisableLoadBalancing="true"` in `MediaGateway.gconfig`:
 
    ```xml
    <?xml version="1.0" encoding="utf-8"?>
@@ -309,7 +374,46 @@ For applications that need to connect to a specific Media Gateway Agent (for exa
    </configuration>
    ```
 
-   After modifying the configuration, restart the Media Gateway Role from the Config Tool.
+   Restart the Media Gateway role from Config Tool for the change to take effect.
+
+## Error responses
+
+When a request is rejected, the Media Gateway returns a standard RTSP error code. The response is conveyed at the RTSP request layer (`DESCRIBE`, `SETUP`, or `PLAY`). The error codes a client implementation is most likely to encounter are described below.
+
+### 500 Internal Server Error
+
+Returned at `DESCRIBE` when the URL is structurally invalid, even before the gateway evaluates whether the camera or recording exists. Common causes:
+
+- The stream segment is not one of `live`, `playback`, `remote`, `highres`, or `lowres` (for example, `/recording`, `/bogus`).
+- The camera-GUID portion of the URL is not a valid GUID.
+- The URL has no stream segment after the camera GUID.
+- The URL has an extra path segment after the stream name (for example, `/live/extra`).
+
+Treat `500` as a sign that the client built a malformed URL. Re-check the URL syntax against [How to access RTSP video streams](#how-to-access-rtsp-video-streams).
+
+### 503 Service Unavailable
+
+Returned when the URL is well-formed but the gateway cannot serve the request. Common causes:
+
+- The camera GUID does not exist in Security Center.
+- The Media Gateway is in a transient unavailable state, for example during a role restart, a configuration change, or a brief load-distribution gap.
+- The agent's per-session limit has been reached. When `MaximumLiveSessionCount` or `MaximumPlaybackSessionCount` is configured to a non-zero value, each agent rejects new sessions of the matching type with `503` once it is at capacity. The same client may succeed on a different agent in the cluster, since each agent enforces the limit independently.
+
+Retry a `503` after a short delay if the cause is transient or capacity-driven. If a particular camera GUID returns `503` consistently, the camera does not exist or is no longer reachable through the gateway.
+
+### 457 Invalid Range
+
+Returned at `PLAY` when the requested playback time falls outside any recorded sequence on the camera. Common causes:
+
+- A `range=` URL parameter that resolves to a moment with no recording. Note that an unzoned `range=` value is interpreted as the gateway server's local time before the lookup happens, so a UTC value passed without a `Z` suffix can resolve hours away from where you intended.
+- A `Range:` request header whose `clock=` value is outside the camera's available history.
+- A request for a moment older than the camera's archive retention.
+
+To distinguish a wrong-time-zone problem from a genuine no-recording problem, query the camera's recorded sequences with the Web SDK's `/report/VideoSequence` and confirm a sequence covers the moment you are requesting.
+
+### Stream segment is case-insensitive
+
+Stream type segments are matched case-insensitively. `/live`, `/Live`, and `/LIVE` all resolve to the same stream. The same applies to `/playback`, `/remote`, `/highres`, and `/lowres`. The camera GUID is also matched without regard to case.
 
 ## Supported video formats
 
@@ -327,3 +431,7 @@ The third-party RTSP client is responsible for decoding the video stream. The cl
 The Media Gateway does not transcode video streams for third-party RTSP clients. Transcoding requires significant computational resources, so the Media Gateway prioritizes efficient delivery of the original compressed stream to minimize latency. RTSP clients always receive the stream in the codec configured on the camera in Security Center.
 
 Transcoding is available for Security Center Web Client and mobile client connections through the HTTP and WebSocket interfaces. Third-party integrations using RTSP are not affected by transcoding configuration.
+
+## See also
+
+- [Genetec Web Player developer guide](gwp-developer-guide): Browser-based playback that complements server-side RTSP delivery.
