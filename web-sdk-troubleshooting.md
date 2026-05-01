@@ -207,7 +207,14 @@ A 401 error means the server did not receive an acceptable Authorization header.
 - Authorization header is not included in the request
 - Authorization header does not start with "Basic "
 
-If the header does start with `Basic ` but the decoded credential content is wrong, the Web SDK typically returns **HTTP 403** instead.
+If the header starts with `Basic `, use the response code to narrow the credential problem:
+
+| Header content | Response | What to check |
+| --- | --- | --- |
+| Non-Base64 content after `Basic ` | **HTTP 500** | Base64-encode the credential string. |
+| Base64 content without the password separator (`:`) | **HTTP 400** | Use the `username;applicationId:password` format. |
+| Base64 content with a password separator but no `;` between username and Application ID | **HTTP 403** | Add the Application ID after the username and separate them with `;`. |
+| Well-formed credentials with an incorrect username, Application ID, password, SDK privilege, or certificate type | **HTTP 403** | Verify the account, SDK certificate, and Web SDK sign-in requirements. |
 
 **Solution**:
 
@@ -234,6 +241,57 @@ The Web SDK uses HTTP Basic Authentication with the Application ID included.
 ## Fixing HTTP 403 Forbidden errors
 
 A 403 error means the Web SDK accepted the Basic authentication scheme but rejected the credential content or the account. Common causes include an incorrect username or password, a missing or wrong Application ID, an account that does not meet the Web SDK sign-in requirements, or a certificate type mismatch.
+
+### Reading the Web SDK log to identify the rejection reason
+
+The 403 response body is empty. The Web SDK role writes the rejection reason to the Windows Event Viewer **Genetec** log on the server, where each entry appears at level `Error` from source `GenetecWebSdk.exe`. The entry's "Additional info" footer includes `Logger name: Genetec.Sdk.Web.Authorization.WebSdkSession`, which identifies Web SDK authentication failures.
+
+To find the entry:
+
+1. On the Web SDK server, open Event Viewer.
+2. Navigate to **Applications and Services Logs > Genetec**.
+3. Filter by **Source: `GenetecWebSdk.exe`** and **Level: Error**.
+4. Locate the entry with a timestamp matching the failing request.
+
+For the broader Event Viewer log-collection workflow that Technical Support uses, see "Viewing event and application logs" in the Genetec guide *Working with logs and traces for Security Center*.
+
+A failed-logon entry has this format:
+
+```text
+WebSdk logon failed on server <server> because: FailureCode: <code>, SessionId: <session>
+
+Exception:
+<exception message, or "No exception">
+```
+
+The `FailureCode` value names which check the Directory ran and rejected. Match the value to the corresponding row to find the fix.
+
+| FailureCode | Meaning | Action |
+| --- | --- | --- |
+| `InvalidCredential` | The username does not exist on this Directory, or the password does not match. | See [Verifying credentials](#verifying-credentials). |
+| `InsufficientPrivileges` | The account authenticated, but does not have the `Log on using the SDK` privilege. | See [Checking user privileges](#checking-user-privileges). |
+| `CertificateRegistrationError` | The Application ID was missing, malformed, did not match an SDK certificate registered on this Directory, or the certificate's connection limit was reached. The exception line names the specific cause, for example `The client certificate's application id is invalid or corrupted`, `The client certificate could not be located on disk.`, `The specified client certificate is not part of your Security Center license`, or `The specified client certificate registration exceeded the limit allowed by your Security Center license`. | See [Confirming the certificate type matches the system](#confirming-the-certificate-type-matches-the-system). For the "exceeded the limit" exception, the certificate's licensed concurrent-connection cap is reached; wait for an existing connection to time out, or have your administrator raise the cap. |
+| `UserAccountDisabledOrLocked` | The account exists but is deactivated, or has been locked out. | Reactivate or unlock the account in Config Tool. |
+| `PasswordExpired` | The account's password expired under the system password policy. | Sign in interactively as the account to set a new password, then retry. |
+| `MissingRequestUserChangePassordEvent` | The account is flagged "must change password at next logon", but the Web SDK does not present an interactive password-change prompt. | Sign in interactively as the account to set a new password, or clear the flag in Config Tool. |
+| `BruteForceThrottling` | The Directory throttled the account or its origin after repeated failures. | Wait for the throttle to clear, then retry with correct credentials. |
+| `DisallowedBySchedule` | The account is restricted by a logon schedule that excludes the time of the request. | Update the account's logon schedule, or retry within the allowed window. |
+| `InsufficientSecurityLevel` | The account's security level does not meet the threshold the Directory requires. | Adjust the account's security level. |
+| `LicenseError` | The Web SDK could not allocate a license for this connection (no Web SDK license is active on the Directory, or the license does not cover this Web SDK role). | Verify the Web SDK license on the Directory. |
+| `Failed` | A non-specific logon failure occurred. The Directory did not report a more precise reason. | Inspect the Web SDK and Directory logs for additional context, then retry. |
+| `Timeout` | The logon attempt timed out before the Directory responded. | Verify Directory health and network reachability between the Web SDK role and the Directory, then retry. |
+
+#### Cases that produce no log line
+
+Some responses are emitted by the Web SDK Basic authentication layer before the Directory is consulted, and produce no Event Viewer entry from `Genetec.Sdk.Web.Authorization.WebSdkSession`. The cases are:
+
+- HTTP 401, when the Authorization header is missing or does not start with `Basic`.
+- HTTP 400, when the decoded credential string has no `:` separator between the user portion and the password.
+- HTTP 500, when the content after `Basic` is not valid Base64.
+- HTTP 403, when the decoded credential string contains a password separator (`:`) but no `;` between the username and the Application ID.
+- HTTP 403, when repeated logon failures for the same `username;applicationId` pair trigger a local Web SDK throttle. While throttled, further attempts for that pair return 403 with no Event Viewer entry until the throttle clears.
+
+The first four cases are covered in [Fixing HTTP 401 Unauthorized errors](#fixing-http-401-unauthorized-errors), where the credential-format matrix maps each response code to a fix.
 
 ### Verifying credentials
 
@@ -266,6 +324,9 @@ A 403 error means the Web SDK accepted the Basic authentication scheme but rejec
 5. Retry the request after the role is active
 
 #### How to restart the Web-based SDK role
+
+> [!IMPORTANT]
+> Restarting the Web-based SDK role disconnects active Web SDK sessions and event streams. In production, coordinate the restart with any applications that depend on live Web SDK connections.
 
 1. In Config Tool, go to System, then Roles
 2. Right-click the Web-based SDK role
