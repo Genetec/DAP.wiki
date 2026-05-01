@@ -59,7 +59,14 @@ GET /customEntityType/all
 - **Name**: The display name of the custom entity type
 - **NameKey**: The localization resource key for the type name, or `null` if not localized
 - **SingleInstance**: `true` if only one entity of this type is allowed in the system, `false` if multiple entities are allowed
-- **Capabilities**: Comma-separated list of capabilities. Possible values include `None`, `CreateDelete`, `MapSupport`, `CanBeFederated`, `IsVisible`, `MaintenanceMode`, and `HasRunningState`.
+- **Capabilities**: Comma-separated list of descriptor capability flags. These flags describe product behavior and UI support; they do not replace Web SDK privilege checks. Possible values include:
+  - `None`: No special capability flag is set.
+  - `CreateDelete`: Entities of this type can be created and deleted from Config Tool.
+  - `MapSupport`: Entities of this type can be placed on maps.
+  - `CanBeFederated`: Entities of this type can be federated to other systems.
+  - `IsVisible`: Entities of this type are visible in the Security Center UI.
+  - `MaintenanceMode`: Entities of this type can be put into maintenance mode.
+  - `HasRunningState`: Entities of this type expose a running state.
 - **Version**: The version of the custom entity type descriptor, with `Major`, `Minor`, `Build`, `Revision`, `MajorRevision`, and `MinorRevision` fields. `Build`, `Revision`, `MajorRevision`, and `MinorRevision` can be `-1` for types versioned only at the `Major.Minor` level.
 - **Icon**, **LargeIcon**, **SmallIcon**: Icon URIs (typically `file:///` paths on the server), or `null` if no icons are defined. These are server-local references, not fetchable client-side URLs.
 - **ResourceManagerTypeName**: The assembly-qualified name of the resource manager for localized strings, or `null` if not localized

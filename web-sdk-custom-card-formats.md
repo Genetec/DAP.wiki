@@ -2,6 +2,9 @@
 
 Custom card formats define how credential cards are read and decoded by card readers in Security Center. This guide covers retrieving, creating, updating, deleting, and exporting custom card format definitions.
 
+> [!IMPORTANT]
+> All `/customCardFormats` routes require the **General settings** privilege in the Access control task.
+
 ## What are custom card formats?
 
 Custom card formats specify the structure and encoding of access control credentials (physical cards, fobs, or tags). They define:
