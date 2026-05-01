@@ -335,9 +335,6 @@ The first four cases are covered in [Fixing HTTP 401 Unauthorized errors](#fixin
 5. Right-click the role again
 6. Select Maintenance, then **Activate**
 
-> [!NOTE]
-> The reference page lists this privilege as `SDK logon`. See [Reference](web-sdk-reference#privilege-guids) if you need the GUID for API-side checks.
-
 ### Confirming the certificate type matches the system
 
 **Problem**: The SDK certificate does not match the system environment.

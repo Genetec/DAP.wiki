@@ -46,9 +46,9 @@ Security Center uses specific GUIDs to identify system entities, partitions, gro
 | **Normal Output Behavior** | `00000000-0000-0000-0000-00000000000F` | Default output behavior for normal operation |
 | **Active Output Behavior** | `00000000-0000-0000-0000-00000000000E` | Output behavior for active/triggered state |
 
-### Built-in Card Formats
+## Built-in card format identifiers
 
-These GUIDs identify the standard card formats built into Security Center. Use them when creating or querying credentials with a specific card format.
+These GUIDs identify standard card formats built into Security Center. They are credential format identifiers that can appear in credential responses, for example `GetCredentialFormatId()`. They are not entity GUIDs, so `/entity?q=entity={guid}` cannot resolve them. When you create a built-in-format credential, use the credential `Format=` constructors documented in [Access control](web-sdk-access-control#credential-formats) instead of these GUIDs.
 
 | Card Format | GUID | Description |
 |-------------|------|-------------|
@@ -73,7 +73,7 @@ Privilege GUIDs are stable system-wide identifiers. Use these values with `SetPr
 |-----------|------|
 | Run Config Tool | `1b03c89e-0b02-4d68-b281-ef5a4f76146c` |
 | Run Security Desk | `5c9348a7-faa7-4aa1-b8a9-d0761a7be118` |
-| SDK logon | `7ab29b46-f363-4cad-9e05-1bcb9b65d49c` |
+| Log on using the SDK | `7ab29b46-f363-4cad-9e05-1bcb9b65d49c` |
 | Web client connection | `a21a5c23-d214-420d-a3d9-b146f2b4e589` |
 
 ### Cardholders and credentials
@@ -129,6 +129,20 @@ Privilege GUIDs are stable system-wide identifiers. Use these values with `SetPr
 | Add alarms | `068c4d28-fa2c-4900-a815-a0d5e7cec431` |
 | Delete alarms | `a1bfe350-3a63-41dc-84d5-e4b0e1954852` |
 | Acknowledge alarms | `44a227bb-7bda-4719-9969-7703f0056241` |
+
+### Incidents
+
+| Privilege | GUID |
+|-----------|------|
+| Report incidents | `416b7e52-9bf5-470e-8cad-c633e4e7b0ad` |
+| Modify reported incidents | `7ef737f9-44e3-47bc-a54a-8fa0121cefca` |
+| Modify incident categories | `8077aa4b-2085-48b6-9aec-b3b88288ef7a` |
+
+### Macros
+
+| Privilege | GUID |
+|-----------|------|
+| Execute macros | `ca2a41e8-1d56-4172-95a8-261fb897c988` |
 
 ### Schedules
 
