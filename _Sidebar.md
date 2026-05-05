@@ -19,6 +19,7 @@
 * [DownloadAllRelatedData and StrictResults](platform-sdk-download-all-related-data-and-strict-results)
 * [Privileges](platform-sdk-privileges)
 * [Partitions](platform-sdk-partitions)
+* [Mobile credentials](platform-sdk-mobile-credentials)
 * [Logging](platform-sdk-logging)
 
 ## Plugin SDK
