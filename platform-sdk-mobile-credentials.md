@@ -103,11 +103,11 @@ IMobileCredentialClient client = engine.MobileCredentialManager
 
 Reuse the same `IMobileCredentialClient` instance for the lifetime of your integration.
 
-A second `HidOrigoMobileCredentialConfiguration` constructor accepts a pre-built `HidOrigoConfiguration` from the `Genetec.AccessControl.MobileCredential.Common.HIDOrigo` namespace. Use the string-based constructor shown above for new integrations.
+A second `HidOrigoMobileCredentialConfiguration` constructor accepts a pre-built `HidOrigoConfiguration` instance. Use the string-based constructor shown above for new integrations.
 
-### Using the legacy IDP URL
+### Using the legacy identity provider URL
 
-If your HID Origo configuration still uses the legacy identity provider endpoint, set `isLegacyIdp` to `true`. The same `idpUrl` value is then stored as the legacy URL.
+If your HID Origo configuration still uses the legacy identity provider (IDP) endpoint, set `isLegacyIdp` to `true`. The same `idpUrl` value is then stored as the legacy URL.
 
 ```csharp
 var hidConfig = new HidOrigoMobileCredentialConfiguration(
@@ -482,8 +482,6 @@ All `IMobileCredentialClient` methods are asynchronous and surface failures by t
 | `InvalidValue` | A required argument is missing or invalid (for example, `SetName` not called on `CredentialBuilder` before `Build`) | `EntityManager.GetCredentialBuilder().Build()` |
 
 `GetUsers` returns an empty collection when no user matches the supplied `externalId`; it does not throw for this case. `GetUserIds`, by contrast, throws `SdkException` for the same condition. `GetCredentialFormat` returns `null` for unsupported card formats and for the Corporate 1000 formats when `CompanyId` cannot be parsed as `int`.
-
-Calls made before `AuthenticateClient` completes throw `SdkException`. Authenticate the client at startup and reuse the same client across operations.
 
 Wrap each client call in a `try`/`catch` for `SdkException` and inspect `SdkError` to decide whether to retry, surface the error to the operator, or fail the issuance flow.
 
