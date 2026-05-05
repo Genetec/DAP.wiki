@@ -32,14 +32,15 @@ flowchart LR
 
 Before you can issue a mobile credential through the SDK:
 
-- Security Center license includes at least one mobile credential manager (`License.NumberOfMobileCredentialManagers` greater than zero)
-- A mobile credential provider is configured in System configuration with a valid part number, card format, and (depending on the format) facility code or company id
+- Security Center license includes at least one Mobile Credential Manager (`License.NumberOfMobileCredentialManagers` greater than zero)
+- A Mobile Credential Manager role is created and online, with at least one server assigned. Only one Mobile Credential Manager role exists per Security Center system
+- A mobile credential profile is configured on the Mobile Credential Manager role's **Configuration** tab, with a valid part number, card format, and (depending on the format) facility code or company id
 - The user account running the SDK application holds the `CreateMobileCredential` privilege
 - HID Origo configuration values are available: `baseUrl`, `idpUrl`, `contentType`, `applicationVersion`, `applicationId`, `resourceType`, `customerId`, `clientId`, and the client secret
 
 ## Mobile credential providers
 
-A `MobileCredentialProvider` represents an HID Origo configuration registered in Security Center. Retrieve providers from `SystemConfiguration`:
+A `MobileCredentialProvider` represents a mobile credential profile configured on the Mobile Credential Manager role. Config Tool calls these "mobile credential profiles"; the SDK exposes them as `MobileCredentialProvider` instances. Retrieve providers from `SystemConfiguration`:
 
 ```csharp
 var systemConfig = engine.GetEntity<SystemConfiguration>(
@@ -58,15 +59,15 @@ The provider exposes these properties:
 | Property | Type | Purpose |
 |----------|------|---------|
 | `ProviderId` | `Guid` | The provider's unique id, used with `GetMobileCredentialProviderByProviderId` |
-| `Name` | `string` | The provider's display name as configured in System configuration |
-| `Description` | `string` | The provider's description as configured in System configuration |
-| `Type` | `MobileCredentialProviderType` | The provider technology. `HIDV2Origo` is the type used for HID Origo |
+| `Name` | `string` | The profile's display name as shown in Config Tool |
+| `Description` | `string` | The profile's description as shown in Config Tool |
+| `Type` | `MobileCredentialProviderType` | The provider technology. `HIDV2Origo` corresponds to the **HID Mobile - Origo** profile type in Config Tool |
 | `PartNumber` | `string` | The part number name passed to `CreateUser`, `CreateInvitation`, and `IssueMobileId` |
 | `PartNumberId` | `string` | The id passed to `GetMobileIdsByPartNumber`, `GetActiveMobileIds`, `GetRevokedMobileIds`, and `GetPartNumberDetails` |
 | `CardFormat` | `Guid` | The Security Center card format identifier used to build the matching `CredentialFormat` |
 | `FacilityCode` | `int` | The facility code applied to Wiegand 26-bit, H10304, H10306 formats |
 | `CompanyId` | `string` | The company id applied to Corporate 1000 (35-bit) and Corporate 1000 (48-bit) formats. Must parse as `int` for `GetCredentialFormat` to return a populated format |
-| `CustomerId` | `string` | The HID Origo customer id associated with the provider |
+| `CustomerId` | `string` | The HID Origo customer id. Config Tool labels this field **Organization ID** in the mobile credential profile editor |
 | `State` | `ProviderState` | The provider's current configuration-transition state. Values are `None` (no pending operation, ready to issue), `Creating`, `Editing`, and `Deleting` |
 
 ### Card format mapping
@@ -295,6 +296,9 @@ Revoke the mobile ID at HID Origo and delete the Security Center `Credential` en
 await client.RevokeId(mobileCredential.Id, cancellationToken);
 engine.DeleteEntity(credentialGuid);
 ```
+
+> [!NOTE]
+> The Mobile Credential Manager role exposes an **Automatically revoke mobile credential on deletion** toggle on its Configuration tab (default ON). When this toggle is ON, deleting the Security Center `Credential` entity triggers HID Origo revocation server-side, and an explicit `RevokeId` call is harmless but redundant. The setting is server-side only; the SDK cannot read or change it. Calling both operations is safe under either configuration.
 
 To remove the cardholder's mobile user altogether, call `DeleteUser`. The deletion is asynchronous: the task returns once the operation is queued, and HID Origo finishes removing the user some time after.
 
