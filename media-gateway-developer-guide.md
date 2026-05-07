@@ -336,6 +336,23 @@ The redirect target is an agent address that the gateway considers reachable for
 
 For live streams, the gateway prefers to direct new connections to an agent that is already serving the same camera, to avoid duplicating the upstream ingest.
 
+```mermaid
+sequenceDiagram
+    participant Client as RTSP client
+    participant Role as Media Gateway role listener
+    participant Agent as Selected Media Gateway agent
+    participant Video as Security Center video source
+
+    Client->>Role: DESCRIBE rtsp://gateway/{camera}/live
+    Role->>Role: Select reachable agent
+    Role-->>Client: RTSP 302 Found<br/>Location: rtsp://agent/{camera}/live?redirected=true
+    Client->>Agent: DESCRIBE redirected URL
+    Agent->>Agent: Detect redirected=true
+    Agent->>Video: Open upstream stream if needed
+    Agent-->>Client: RTSP session response
+    Agent-->>Client: RTP media stream
+```
+
 Example exchange:
 
 ```http
