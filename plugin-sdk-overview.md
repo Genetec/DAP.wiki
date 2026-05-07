@@ -293,8 +293,7 @@ flowchart TB
     C --> D["Role.Guid = BBBB-BBBB
     (Instance 1)"]
     D --> E[Plugin host creates Plugin instance]
-    E --> F["Calls Initialize engine, roleGuid, culture"]
-    F --> G["Plugin.PluginGuid = BBBB-BBBB
+    E --> F["Plugin.PluginGuid = BBBB-BBBB
     (Role instance GUID)"]
 
     A --> H[Administrator adds ANOTHER instance of SAME plugin]
