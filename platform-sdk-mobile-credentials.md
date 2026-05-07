@@ -32,11 +32,11 @@ flowchart LR
 
 Before you can issue a mobile credential through the SDK:
 
-- Security Center license includes at least one Mobile Credential Manager (`License.NumberOfMobileCredentialManagers` greater than zero)
-- A Mobile Credential Manager role is created and online, with at least one server assigned. Only one Mobile Credential Manager role exists per Security Center system
-- A mobile credential profile is configured on the Mobile Credential Manager role's **Configuration** tab, with a valid part number, card format, and (depending on the format) facility code or company id
-- The user account running the SDK application holds the `CreateMobileCredential` privilege
-- HID Origo configuration values are available: `baseUrl`, `idpUrl`, `contentType`, `applicationVersion`, `applicationId`, `resourceType`, `customerId`, `clientId`, and the client secret
+- Security Center license includes at least one Mobile Credential Manager (`License.NumberOfMobileCredentialManagers` greater than zero).
+- A Mobile Credential Manager role is created and online, with at least one server assigned. Only one Mobile Credential Manager role exists per Security Center system.
+- A mobile credential profile is configured on the Mobile Credential Manager role's **Configuration** tab, with a valid part number, card format, and (depending on the format) facility code or company id.
+- The user account running the SDK application holds the `CreateMobileCredential` privilege.
+- HID Origo configuration values are available: `baseUrl`, `idpUrl`, `contentType`, `applicationVersion`, `applicationId`, `resourceType`, `customerId`, `clientId`, and the client secret.
 
 ## Mobile credential providers
 
@@ -136,7 +136,9 @@ await client.AuthenticateClient(cancellationToken);
 
 Issuance has two halves. On the HID Origo side, you create a mobile user, send the user an invitation, wait for the cardholder to register the app on a device, and then issue a mobile ID against the device and the provider's part number. On the Security Center side, you build a `Credential` entity using the card format that matches the provider, and assign it to the cardholder.
 
-Create the mobile user. Pass the cardholder GUID as the external id so you can correlate the mobile user back to Security Center later through `MobileCredentialUser.ExternalId`:
+### Create the mobile user
+
+Pass the cardholder GUID as the external id so you can correlate the mobile user back to Security Center later through `MobileCredentialUser.ExternalId`:
 
 ```csharp
 var cardholder = engine.GetEntity<Cardholder>(cardholderGuid);
@@ -149,12 +151,16 @@ var mobileUser = await client.CreateUser(
     cancellationToken);
 ```
 
-Create the invitation and send it. The simple `CreateInvitation` overload only creates the invitation record. Call `SendInvitation` with the invitation id to deliver the email:
+### Create and send the invitation
+
+The simple `CreateInvitation` overload only creates the invitation record. Call `SendInvitation` with the invitation id to deliver the email:
 
 ```csharp
 var invitation = await client.CreateInvitation(mobileUser.Id, cancellationToken);
 await client.SendInvitation(invitation.Id, cancellationToken);
 ```
+
+### Wait for device registration
 
 Wait for the cardholder to install the HID Origo app and register their device with the invitation code. Once they have, refresh the user record and pick the registered device:
 
@@ -162,6 +168,8 @@ Wait for the cardholder to install the HID Origo app and register their device w
 mobileUser = await client.GetUser(mobileUser.Id, cancellationToken);
 var deviceId = mobileUser.Devices.First().Id;
 ```
+
+### Issue the mobile ID
 
 Issue the mobile ID against the device and the provider's part number. The returned `MobileCredential.CardNumber` is the card number you bind to the Security Center credential:
 
@@ -172,6 +180,8 @@ var mobileCredential = await client.IssueMobileId(
     partNumberName: provider.PartNumber,
     cancellationToken);
 ```
+
+### Build the Security Center credential
 
 Build the matching `CredentialFormat` and create the Security Center `Credential` entity. `MobileCredentialProvider.GetCredentialFormat(long)` returns a populated format for Wiegand 26-bit, H10302, H10304, H10306, Corporate 1000 (35-bit), and Corporate 1000 (48-bit) providers. It returns `null` for any other card format, and for the Corporate 1000 formats when `CompanyId` cannot be parsed as an integer:
 
@@ -244,13 +254,17 @@ var (invitation, credential) = await client.CreateInvitation(
 
 When a cardholder replaces their phone, their existing mobile ID stays bound to the old device id. The existing Security Center `Credential` entity stays bound to the old card number. To move the cardholder to a new phone, issue a new mobile ID against the new device, build a new `Credential` entity with the new card number, and retire the old mobile ID and entity.
 
-Identify the new device on the user record. Track the previous device id from your application state, then pick the device that does not match it:
+### Identify the new device
+
+Track the previous device id from your application state, then pick the device on the user record that does not match it:
 
 ```csharp
 var mobileUser = await client.GetUser(mobileUserId, cancellationToken);
 var newDevice = mobileUser.Devices
     .First(device => device.Id != oldDeviceId);
 ```
+
+### Issue the new mobile ID
 
 Issue a new mobile ID against the new device and the same part number:
 
@@ -261,6 +275,8 @@ var newMobileCredential = await client.IssueMobileId(
     partNumberName: provider.PartNumber,
     cancellationToken);
 ```
+
+### Build the new Security Center credential
 
 Build a new `Credential` entity for the cardholder with the new card number:
 
@@ -279,6 +295,8 @@ builder.SetName($"Mobile - {cardholder.LastName}")
 
 builder.Build();
 ```
+
+### Retire the old mobile ID and entity
 
 Retire the old mobile ID and the old Security Center entity. Optionally remove the old device record from HID Origo:
 
@@ -310,6 +328,10 @@ await client.DeleteUser(mobileUser.Id, cancellationToken);
 
 ## Inspecting users, devices, and mobile IDs
 
+The mobile credential client exposes lookup methods grouped by what you want to retrieve: users, devices, mobile IDs, invitations, and tenant information. Each lookup returns a read-only type defined in [Returned types](#returned-types).
+
+### Look up users
+
 Look up a single mobile user by id, or list users by external id (the cardholder GUID). For the no-match behavior of these calls, see [Error handling](#error-handling).
 
 ```csharp
@@ -324,12 +346,16 @@ var idsForCardholder = await client.GetUserIds(
     cancellationToken);
 ```
 
+### Look up devices
+
 List devices registered for a user, or fetch a single device's details:
 
 ```csharp
 var deviceIds = await client.GetUserDevices(mobileUserId, cancellationToken);
 var device = await client.GetDevice(deviceIds.First(), cancellationToken);
 ```
+
+### Look up mobile IDs
 
 List mobile IDs by device, by part number, or filter by status. The maximum count parameter caps the result size:
 
@@ -349,12 +375,16 @@ var revokedIds = await client.GetRevokedMobileIds(
 var mobileId = await client.GetMobileId(mobileCredentialId, cancellationToken);
 ```
 
+### Look up an invitation
+
 Retrieve a single invitation by id, including its current `Status` and `ExpirationDate`:
 
 ```csharp
 MobileInvitation invitation = await client.GetInvitation(
     invitationId, cancellationToken);
 ```
+
+### Look up part numbers and tenant info
 
 List part numbers and tenant information:
 
@@ -463,12 +493,12 @@ Register a webhook URL to receive HID Origo status change notifications. `Regist
 
 ```csharp
 string callbackId = await client.RegisterForCallback(
-    "https://your-server/mobile-credential-callbacks",
+    "https://YOUR-SERVER/mobile-credential-callbacks",
     cancellationToken);
 
 await client.UpdateCallback(
     callbackId,
-    "https://your-server/v2/mobile-credential-callbacks",
+    "https://YOUR-SERVER/v2/mobile-credential-callbacks",
     cancellationToken);
 
 string registeredUrl = await client.GetCallbackUrl(callbackId, cancellationToken);
