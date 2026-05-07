@@ -28,8 +28,8 @@ Where:
 ### Requirements
 
 User account:
-- Must be a **local Security Center user** (Active Directory users cannot log on to the Web SDK)
-- Must have the **"Log on using the SDK"** privilege enabled
+- Must be a **local Security Center user** (Active Directory users cannot log on to the Web SDK).
+- Must have the **Log on using the SDK** privilege enabled.
 
 SDK certificate:
 - Required for all Web SDK connections
@@ -108,7 +108,7 @@ The simplest API call tests if the Web SDK role is online:
 
 ```bash
 curl -X GET "https://your-server:4590/WebSdk/" \
-  -H "Authorization: Basic [your-encoded-credentials]" \
+  -H "Authorization: Basic [YOUR-ENCODED-CREDENTIALS]" \
   -H "Accept: text/json"
 ```
 
@@ -134,7 +134,7 @@ Let's retrieve information about a specific cardholder:
 
 ```bash
 curl -X GET "https://your-server:4590/WebSdk/entity?q=entity={cardholder-guid},Name,FirstName,LastName,EmailAddress" \
-  -H "Authorization: Basic [your-encoded-credentials]" \
+  -H "Authorization: Basic [YOUR-ENCODED-CREDENTIALS]" \
   -H "Accept: text/json"
 ```
 
@@ -165,7 +165,7 @@ Search for all active cardholders whose first name contains "John":
 
 ```bash
 curl -X GET "https://your-server:4590/WebSdk/report/CardholderConfiguration?q=FirstName=John,FirstNameSearchMode=Contains,AccessStatus@Active,Page=1,PageSize=10" \
-  -H "Authorization: Basic [your-encoded-credentials]" \
+  -H "Authorization: Basic [YOUR-ENCODED-CREDENTIALS]" \
   -H "Accept: text/json"
 ```
 
@@ -277,11 +277,11 @@ Before using the Web SDK, you need to create an instance of the Web-based SDK ro
 
    1. Select the **Server** that will host the role.
    2. Click **Next**.
-   3. Enter the **Entity name**.
-   4. Enter the **Entity description**.
+   3. Type the **Entity name**.
+   4. Type the **Entity description**.
    5. If you use partitions, select a **Partition** for the role. Partitions are logical groupings used to control the visibility of entities. Only users of the specified partition can view or modify the role.
    6. Click **Next**.
-  7. On the Creation summary page, review the information, then click **Create** or **Back** to make changes. After the role is created, Config Tool displays *The operation was successful.*
+   7. On the Creation summary page, review the information, then click **Create** or **Back** to make changes. After the role is created, Config Tool displays "The operation was successful."
    8. Click **Close**.
 
 ### Configuration tabs
@@ -313,7 +313,7 @@ Because the default certificate is self-signed, no public Certificate Authority 
 
 This is expected behavior. It is not a problem with Security Center. It requires a deliberate configuration step on your side before you can connect.
 
-**Option 1: Disable certificate verification for testing**
+###### Option 1: Disable certificate verification for testing
 
 Most HTTP libraries and tools expose a way to skip certificate verification. Use this only on a private, isolated network.
 
@@ -360,17 +360,17 @@ fetch("https://YOUR-SERVER:4590/WebSdk/", { agent });
 > [!NOTE]
 > Disabling certificate verification means the calling application does not verify the identity of the server. If your network is exposed to the internet, consider installing the certificate in a trusted store or replacing it with a CA-signed certificate instead.
 
-**Option 2: Install the Security Center certificate in a trusted store**
+###### Option 2: Install the Security Center certificate in a trusted store
 
 Export the certificate from the Security Center server and install it in the trusted certificate store on every machine that connects to the Web SDK. Once installed, applications on that machine treat the certificate as trusted and connect without errors.
 
-Installing the certificate on the Security Center server does not make other machines trust it. It must be installed on each connecting device, or distributed through a device management tool.
+Installing the certificate on the Security Center server does not make other machines trust it. You must install it on each connecting device, or distribute it through a device management tool.
 
-**Option 3: Replace the default certificate with a CA-signed certificate**
+###### Option 3: Replace the default certificate with a CA-signed certificate
 
-Replace the default self-signed certificate on the Security Center server with one issued by a trusted Certificate Authority. The TLS certificate is configured through Server Admin on the machine hosting the Security Center server. Once replaced, applications connect without any additional trust override.
+Replace the default self-signed certificate on the Security Center server with one issued by a trusted Certificate Authority. Configure the TLS certificate through Server Admin on the machine hosting the Security Center server. Once you replace the certificate, applications connect without any additional trust override.
 
-**Common certificate error messages**
+###### Common certificate error messages
 
 If your application or HTTP library returns one of these errors, the cause is the untrusted certificate. The fix is on the requesting side, not on the server.
 
@@ -379,6 +379,12 @@ If your application or HTTP library returns one of these errors, the cause is th
 - `The remote certificate is invalid according to the validation procedure`
 - `NET::ERR_CERT_AUTHORITY_INVALID`
 - `Your connection is not private`
+
+#### Resources tab
+
+Click the **Resources** tab to configure the servers assigned to this role.
+
+- **Servers:** Defines which servers host the Web-based SDK role. You can assign one or more servers to provide failover capability.
 
 ### Endpoint format
 
@@ -405,26 +411,20 @@ Security recommendation: Always use HTTPS (TLS) in production environments to pr
 > [!NOTE]
 > The base URI is required. Requests to `http://server:4590/` without the base URI path return HTTP 404 Not Found.
 
-### Resources tab
-
-Click the **Resources** tab to configure the servers assigned to this role.
-
-- **Servers:** Defines which servers host the Web-based SDK role. You can assign one or more servers to provide failover capability.
-
 ## SDK connection licensing
 
-Your Security Center license specifies the number of concurrent SDK connections allowed. Understanding how connections are counted is critical for license compliance and capacity planning.
+Your Security Center license specifies the number of concurrent SDK connections allowed. You need to understand how Security Center counts connections to plan license capacity and stay compliant.
 
 How connections are counted:
 
-Each **unique combination of (credentials + Application ID + Web SDK instance)** counts as **one concurrent connection** against your license.
+Each **unique combination** of credentials, Application ID, and Web SDK instance counts as **one concurrent connection** against your license.
 
 > [!IMPORTANT]
 > The same user + Application ID connecting to different Web SDK instances counts as multiple connections.
 
 Example scenarios:
 
-**Scenario 1: Multiple applications, same credentials, same Web SDK instance**
+### Scenario 1: Multiple applications, same credentials, same Web SDK instance
 
 ```text
 Application A: user1 + appID1 → http://server:4590/WebSdk/
@@ -435,7 +435,7 @@ Total = 1 connection (shared session)
 
 Both applications share the same session.
 
-**Scenario 2: Single application, load balancing across 3 Web SDK instances**
+### Scenario 2: Single application, load balancing across 3 Web SDK instances
 
 ```text
 user1 + appID1 → http://server1:4590/WebSdk/ = 1 connection
@@ -447,7 +447,7 @@ Total = 3 connections (separate sessions)
 
 Even though you're using the same credentials, each Web SDK instance has its own session.
 
-**Scenario 3: Different users on the same instance**
+### Scenario 3: Different users on the same instance
 
 ```text
 user1 + appID1 → http://server:4590/WebSdk/ = 1 connection
@@ -456,7 +456,7 @@ user2 + appID1 → http://server:4590/WebSdk/ = 1 connection
 Total = 2 connections (separate sessions)
 ```
 
-**Scenario 4: Different Application IDs on the same instance**
+### Scenario 4: Different Application IDs on the same instance
 
 ```text
 user1 + appID1 → http://server:4590/WebSdk/ = 1 connection
@@ -576,7 +576,7 @@ Use these resources when you want working requests or a fast way to validate you
 
 A Postman collection with example requests is available for the Web SDK endpoints:
 
-For complete request examples, see the [Postman collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN).
+For complete request examples, see the [Postman collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN) on Postman.
 
 The collection includes:
 - Pre-configured authentication
