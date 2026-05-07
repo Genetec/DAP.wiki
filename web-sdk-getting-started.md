@@ -76,14 +76,16 @@ curl -X GET "https://server:4590/WebSdk/" \
 ```
 
 > [!IMPORTANT]
-> For `POST` or `PUT` requests without a request body, send `Content-Length: 0` or an explicit empty body. Otherwise, some request builders produce a request shape that triggers HTTP 411 `Length Required`. This is not a special Web SDK semantic rule.
->
-> ```bash
-> curl -X POST "https://server:4590/WebSdk/action?q=UnlockDoor({door-guid})" \
->   -H "Authorization: Basic ..." \
->   -H "Accept: text/json" \
->   -H "Content-Length: 0"
-> ```
+> For `POST` or `PUT` requests without a request body, send `Content-Length: 0` or an explicit empty body. Otherwise, some request builders produce a request shape that triggers HTTP 411 `Length Required`.
+
+Example:
+
+```bash
+curl -X POST "https://server:4590/WebSdk/action?q=UnlockDoor({door-guid})" \
+  -H "Authorization: Basic ..." \
+  -H "Accept: text/json" \
+  -H "Content-Length: 0"
+```
 
 ### Security considerations
 
@@ -510,11 +512,7 @@ Role failover is a backup operating mode managed by the Security Center Director
 3. **Automatic switchover** - When the primary server goes down (failure or maintenance), the Directory automatically transfers the role to the next available secondary server in the failover list
 
 > [!IMPORTANT]
-> Security Center does **NOT** automatically redirect your API requests to the failover server. When failover occurs:
-> - The Directory switches the role to a secondary server
-> - **Your integration must detect the connection failure**
-> - **Your integration must reconnect to the new active server**
-> - There is no automatic request redirection
+> Security Center does not automatically redirect your API requests to the failover server. Your integration must detect the connection failure and reconnect to the new active server.
 
 Implementation requirements:
 
