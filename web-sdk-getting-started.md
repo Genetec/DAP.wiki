@@ -27,11 +27,15 @@ Where:
 
 ### Requirements
 
-User account:
+Web SDK access requires both an authorized user account and a registered SDK certificate.
+
+#### User account
+
 - Must be a **local Security Center user** (Active Directory users cannot log on to the Web SDK).
 - Must have the **Log on using the SDK** privilege enabled.
 
-SDK certificate:
+#### SDK certificate
+
 - Required for all Web SDK connections
 - Must be included in your Security Center license
 - Application ID must match your environment type:
@@ -89,11 +93,15 @@ curl -X POST "https://server:4590/WebSdk/action?q=UnlockDoor({door-guid})" \
 
 ### Security considerations
 
-Credential protection:
+Two topics affect every Web SDK integration: how credentials are protected in transit, and how sessions are scoped to credentials and instances.
+
+#### Credential protection
+
 - Basic Authentication only Base64-encodes credentials (not encrypted)
 - **Always use HTTPS** in production to protect credentials in transit
 
-Session security:
+#### Session security
+
 - Sessions are tied to the `(credentials + Application ID + Web SDK instance)` combination
 - Multiple applications using the same credentials and connecting to the **same Web SDK instance** will share the same session
 - Shared sessions mean shared state and shared settings (like `/creationpartition`)
@@ -155,7 +163,7 @@ Response:
 }
 ```
 
-What this demonstrates:
+This request demonstrates these Web SDK features:
 - Field projection (requesting specific fields)
 - Entity querying by GUID
 - Session creation (first request creates your session)
@@ -184,7 +192,7 @@ Response:
 }
 ```
 
-What this demonstrates:
+This request demonstrates these Web SDK features:
 - Report endpoint usage
 - Filtering and search modes
 - Pagination
@@ -514,7 +522,7 @@ Role failover is a backup operating mode managed by the Security Center Director
 > [!IMPORTANT]
 > Security Center does not automatically redirect your API requests to the failover server. Your integration must detect the connection failure and reconnect to the new active server.
 
-Implementation requirements:
+#### Implementation requirements
 
 Your integration must implement:
 - Connection retry logic to detect when the primary server is unavailable
@@ -524,7 +532,9 @@ Your integration must implement:
 
 ### Load balancing
 
-Multiple Web SDK role instances:
+You can scale Web SDK throughput by running multiple Web SDK role instances and distributing requests across them. Security Center does not perform request distribution itself; that responsibility sits in your integration.
+
+#### Multiple Web SDK role instances
 
 For scalability, you can create multiple independent Web-based SDK roles in the same Security Center system:
 
@@ -584,7 +594,6 @@ The collection includes:
 
 ### Testing tools
 
-Common tools:
 - **Postman**: full-featured API tool with collection support.
 - **curl**: command-line testing and scripting.
 
