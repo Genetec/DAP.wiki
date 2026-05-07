@@ -2,6 +2,16 @@
 
 A macro in Security Center is an entity that contains C# code. Macros run server-side and can automate tasks, react to events, or integrate with external systems. The Web SDK lets you query, create, publish, start, stop, and monitor macros through REST endpoints.
 
+## Required privileges
+
+Macro requests require access to the macro's partition.
+
+| Operation | Required access |
+|-----------|-----------------|
+| List and read macro properties | `View macro properties` |
+| Start, execute, and stop macros | `Execute macros` |
+| Create macros, edit source code, set draft state, and publish macros | Administrator |
+
 ## Querying macros
 
 Start by listing macro entities and reading their stored source, draft state, and active execution data.
@@ -202,7 +212,7 @@ This starts the macro and returns the execution ID in the response. Use this exe
 
 ## Stopping macros
 
-There are two ways to stop a running macro instance. Both require the execution ID, not the macro entity GUID.
+There are two ways to stop a running macro instance. Both require the execution ID. Use `StopMacro(...)` from `/action` when you only have the execution ID. Use `AbortInstance(...)` from `/entity` when you are calling the method on a specific macro entity, where `entity={macro-guid}` identifies the macro and `AbortInstance({execution-id})` identifies the running instance.
 
 ### Using the action endpoint
 
@@ -234,8 +244,6 @@ POST /entity?q=entity={macro-guid},AbortInstance({execution-id})
   }
 }
 ```
-
-Unlike `StopMacro`, `AbortInstance` is called on the macro entity and requires both the macro GUID and the execution ID.
 
 #### Notes
 - Get execution IDs from `/activemacrosdetails` or from the `Execute()` response

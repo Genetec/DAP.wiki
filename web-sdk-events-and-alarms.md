@@ -98,7 +98,7 @@ Notes:
 - Returns empty result if no active subscriptions
 
 > [!NOTE]
-> When subscribing by entity type (e.g., `event(Door,AccessGranted)`), the `Entities` list may take a moment to populate while the server resolves matching entities. Subscriptions by specific GUID appear immediately.
+> When subscribing by entity type (e.g., `event(Door,AccessGranted)`), the `Entities` list is populated asynchronously while the server resolves matching entities. Subscriptions by specific GUID appear immediately. For type-scoped subscriptions, events are delivered only after the matching entity appears in `/events/subscribed`; events that occur before that resolution are not replayed. Before relying on the stream, poll `/events/subscribed` until the expected entities are listed.
 
 ## Real-time event streaming
 
@@ -126,7 +126,32 @@ POST /events/closeconnection/{connectionId}
 
 **Always close connections when they are no longer needed to free up server resources.**
 
+### Reconnecting after a stream closes
+
+If the streaming connection closes unexpectedly, open a new stream with `GET /events`. Event subscriptions are stored on the current Web SDK session, not on a single streaming connection.
+
+Before relying on the new stream, call `GET /events/subscribed`. If the expected subscriptions are missing, subscribe again with `GET /events/subscribe?q=...`, then reopen the stream.
+
 ### How HTTP event streaming works
+
+```mermaid
+sequenceDiagram
+    participant App as Client application
+    participant Api as Web SDK API port 4590
+    participant Stream as Web SDK streaming port 4591
+    participant SC as Security Center
+
+    App->>Api: GET /events/subscribe?q=...
+    Api-->>App: 200 OK
+    App->>Api: GET /events
+    Api-->>App: 301 Location: /streaming/events/sessionid=...
+    App->>Stream: GET redirected streaming URL
+    Stream-->>App: 200 OK + ConnectionId
+    SC-->>Stream: Matching event occurs
+    Stream-->>App: Multipart JSON event
+    App->>Api: POST /events/closeconnection/{connectionId}
+    Api-->>Stream: Close connection
+```
 
 Prerequisites:
 - Must be authenticated with valid credentials
@@ -276,19 +301,19 @@ Clear all recipients:
 POST /entity?q=entity={alarm-guid},Recipients.Clear()
 ```
 
-Check if a user is a recipient (includes group membership):
+Check whether a user or user group is a recipient:
 ```http
 GET /entity?q=entity={alarm-guid},IsRecipient({user-or-group-guid})
+GET /entity?q=entity={alarm-guid},Recipients.Contains({user-or-group-guid})
 ```
 
-Returns `true` if the entity is a direct recipient or is a member (at any depth) of a user group that is a recipient. Use this to check whether a specific user will receive the alarm.
+Use `IsRecipient(...)` to check whether a user will receive the alarm or whether a user group is configured as a direct recipient. Use `Recipients.Contains(...)` only when you need to check whether a user is covered by the recipient collection.
 
-Check whether a user is a recipient (directly or via a group):
-```http
-GET /entity?q=entity={alarm-guid},Recipients.Contains({user-guid})
-```
-
-Returns `true` when the specified user is either a direct user recipient or a member (at any depth) of a user-group recipient. To test whether a specific entity GUID is itself a direct recipient (for example a user group recipient), use `IsRecipient({entity-guid})`.
+| Argument | `IsRecipient(...)` | `Recipients.Contains(...)` |
+| --- | --- | --- |
+| Direct user recipient | `true` | `true` |
+| User who belongs to a recipient user group | `true` | `true` |
+| Recipient user group itself | `true` | `false` |
 
 ## Alarm operations
 
@@ -359,7 +384,7 @@ DynamicAlarmContent attributes (all optional):
 - `Urls@https://example.com/ticket` - Additional context links
 
 > [!IMPORTANT]
-> Keep all attributes inside the `DynamicAlarmContent(...){...}` block, and do not wrap the context string in quotes. Quote characters inside `DynamicAlarmContent(...)` are preserved literally in the stored content. These trigger variants can still return `alarminstanceid: -1`, so verify the returned instance ID before assuming the call created an alarm instance.
+> Keep all attributes inside the `DynamicAlarmContent(...){...}` block, and do not wrap the context string in quotes. Quote characters inside `DynamicAlarmContent(...)` are preserved literally in the stored content. If the context text contains a comma or parentheses, backslash-escape those characters as described in [Character escaping](web-sdk-entity-operations#character-escaping), for example `DynamicAlarmContent(Context with comma\, and parens \(nested\))`. These trigger variants can still return `alarminstanceid: -1`, so verify the returned instance ID before assuming the call created an alarm instance.
 
 #### Advanced triggering options
 
@@ -894,7 +919,7 @@ Response:
 
 ## EventType reference
 
-For a complete list of all available system events with their IDs and descriptions, see the [EventType Enumeration](web-sdk-reference#eventtype-enumeration) in the Web SDK Reference.
+To check whether an event type can be raised, see the `Can Raise` column in the [EventType Enumeration](web-sdk-reference#eventtype-enumeration) in the Web SDK Reference.
 
 ## Discovering entity events
 
@@ -1047,10 +1072,13 @@ Content-Type: multipart/form-data; boundary=----FormBoundary
 
 ------FormBoundary
 Content-Disposition: form-data; name="payload"; filename="payload"
+Content-Type: application/json
 
 {"orderId": "12345", "customerId": "67890"}
 ------FormBoundary--
 ```
+
+The `filename` attribute is optional. The form part must be named `payload`; include a part `Content-Type`, such as `application/json`, when sending raw multipart content.
 
 Use the `payload` form part for machine-readable metadata that should travel with the event but should not appear in the visible Monitoring message.
 

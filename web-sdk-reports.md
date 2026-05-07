@@ -74,6 +74,55 @@ Response statuses:
 
 Always check `Rsp.Status` before treating the result as complete.
 
+### Report privileges
+
+The `/report/{reportType}` endpoint enforces the same Security Center report privileges as the matching report task in Config Tool and Security Desk. The Web SDK user must have `Log on using the SDK` and the report privilege required by each report type it calls.
+
+If the user can log on but lacks the required report privilege, the request fails with `Rsp.Status: "Fail"` and `Message: "Query unsuccessful: InsufficientPrivileges"`.
+
+The following source-backed mappings apply to report types documented on this page:
+
+| Report type | Required privilege |
+|-------------|--------------------|
+| `AlarmActivity` | Alarm report |
+| `AreaActivity` | Area activities |
+| `AuditTrailsReport` | Audit trails |
+| `ActivityTrailsReport` | Activity trails |
+| `CardholderActivity` | Cardholder activities |
+| `CredentialActivity` | Credential activities |
+| `DoorActivity` | Door activities |
+| `ElevatorActivity` | Elevator activities |
+| `AccessControlUnitActivity` | Access control unit events |
+| `VisitorActivity` | Visitor activities |
+| `ZoneActivity` | Zone activities |
+| `TimeAttendanceActivity` | Time and attendance |
+| `VideoSequence` | View playback |
+| `Bookmark` | Bookmarks |
+| `VideoFile` | Archive storage details |
+| `VideoMotion` | Motion search |
+| `CameraEvent` | Camera events |
+| `CameraIntegrity` | Camera events |
+| `ArchiverEvent` | Archiver events |
+| `HealthEvents` | Health history |
+| `HealthStatistics` | Health history |
+| `HardwareInventoryReport` | Hardware inventory |
+| `LprRead` | Reads |
+| `LprReadById` | Reads |
+| `LprHit` | Hits |
+| `LprHitById` | Hits |
+| `LpmDailyUsage` | Daily usage per Patroller |
+| `LpmLoginRecorderPerPatroller` | Logons per Patroller |
+| `LpmReadsHitsStatsPerDay` | Reads/hits per day |
+| `ParkingSession` | Parking sessions |
+| `ParkingSessionById` | Parking sessions |
+| `ParkingZoneActivity` | Parking zone activities |
+| `IntrusionAreaActivity` | Intrusion detection area activities |
+| `IntrusionUnitActivity` | Intrusion detection unit events |
+| `Incident` | Incidents |
+| `Visitor` | Visit details |
+
+For least-privilege integrations, create a dedicated service account, grant only the report privileges for the report types that the integration calls, and test each report with that account before deploying.
+
 ### Filter syntax
 
 > [!IMPORTANT]
@@ -2450,7 +2499,7 @@ Use these reports when you need alarm history, acknowledgments, or investigation
 
 ### AlarmActivity
 
-Purpose: Query alarm events including triggers, acknowledgments, and investigations. In standard Web SDK JSON responses, this report returns the main alarm rows shown below. Dynamic alarm content can affect fields such as `DynamicContext`, but the related attached-entity, URL, and forward details are not returned as separate tables in the standard response.
+Purpose: Query alarm events including triggers, acknowledgments, and investigations. In standard Web SDK JSON responses, this report returns the main alarm rows shown below. Dynamic alarm content can affect fields such as `DynamicContext`, but the related attached-entity, URL, and forward details are not returned as separate tables in the standard response. The JSON response keeps only the main alarm row and `DynamicContext`; it omits dynamic attached entities, dynamic URLs, forwards, and forward recipients. For richer live-state details for active alarms, use `/activealarms`, or use `/alarm?q=GetActiveAlarms()` only for legacy integrations.
 
 #### Filters
 
