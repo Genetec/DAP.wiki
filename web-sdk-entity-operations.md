@@ -16,13 +16,13 @@ The `/entity` endpoint supports retrieving, updating, creating, deleting, and ex
 
 ## HTTP method usage
 
--   Use `GET` to retrieve field values
--   Use `POST` for property writes
--   Use `POST` for collection mutations
--   Use `POST` for entity creation
--   When combining multiple operations in a single `q=` request, use `POST` if the request includes any property write, collection mutation, or entity creation
--   Use `DELETE` to delete an entity
--   The operations are encoded in the `q=` parameter (no JSON body)
+-   Use `GET` to retrieve field values.
+-   Use `POST` for property writes.
+-   Use `POST` for collection mutations.
+-   Use `POST` for entity creation.
+-   When combining multiple operations in a single `q=` request, use `POST` if the request includes any property write, collection mutation, or entity creation.
+-   Use `DELETE` to delete an entity.
+-   The operations are encoded in the `q=` parameter (no JSON body).
 
 ## Retrieving properties
 
@@ -43,8 +43,8 @@ GET /entity?q=entity=LogicalId(Cardholder,1),Name
 > [!NOTE]
 > GUIDs are universal. Logical IDs are user-assigned and may be unset, so do not assume every entity can be addressed by logical ID.
 
--   Retrieves entities by GUID or `LogicalId(...)`
--   The `LogicalId` syntax takes two parameters: the entity type and the logical number
+-   Retrieves entities by GUID or `LogicalId(...)`.
+-   The `LogicalId` syntax takes two parameters: the entity type and the logical number.
 
 ### Field projection syntax
 
@@ -54,9 +54,9 @@ A projection defines which fields to return in the response. You must specify th
 GET /entity?q=entity={entityGuid},EntityType,ModifiedOn,CustomField1
 ```
 
--   Fields must be listed explicitly after the `entity=...` portion
+-   Fields must be listed explicitly after the `entity=...` portion.
 -   Property names are case-insensitive. Custom field names are case-sensitive.
--   If you omit projection fields, the request succeeds but returns no data
+-   If you omit projection fields, the request succeeds but returns no data.
 
 ### Multiple entities in single request
 
@@ -74,9 +74,9 @@ GET /entity?q=entity=LogicalId(Cardholder,12),Name,MobilePhoneNumber
 GET /entity?q=entity={guid1},Name,entity={guid2},Name
 ```
 
--   Each `entity=` entry must specify at least one projected field
--   Responses include one result per entity
--   You must include at least one field to retrieve
+-   Each `entity=` entry must specify at least one projected field.
+-   Responses include one result per entity.
+-   You must include at least one field to retrieve.
 
 ### Access custom fields
 
@@ -84,7 +84,7 @@ GET /entity?q=entity={guid1},Name,entity={guid2},Name
 GET /entity?q=entity={guid},BuildingCode
 ```
 
--   Custom fields must be referenced using their exact configured name
+-   Custom fields must be referenced using their exact configured name.
 -   Custom field names containing spaces or special characters are not supported in the `q=` syntax. The `/customField/` endpoints support these names.
 
 For comprehensive custom field documentation including creation, deletion, filtering, and data types, see [Working with Custom Fields](web-sdk-custom-fields).
@@ -99,9 +99,9 @@ Use `POST` when the request changes one or more properties on an existing entity
 POST /entity?q=entity={guid},Name=New Name,Description=Updated description
 ```
 
--   Updates must use the `POST` method
--   All changes are encoded in the `q=` query string
--   No request body is used
+-   Updates must use the `POST` method.
+-   Encode all changes in the `q=` query string.
+-   The request has no body.
 
 ## Modifying multi-value fields
 
@@ -119,9 +119,9 @@ Examples of multi-value fields:
 
 ### Field behavior and limitations
 
--   **Not all multi-value fields support set operations** - some only support add/remove
--   **Some multi-value fields are read-only** - just as some single-value fields are read-only
--   **Read-only multi-value fields may provide specific methods** for modifications
+-   Not all multi-value fields support set operations: some only support add/remove.
+-   Some multi-value fields are read-only, just as some single-value fields are read-only.
+-   Read-only multi-value fields may provide specific methods for modifications.
 
 Example of method-based modification for read-only multi-value field:
 
@@ -207,10 +207,10 @@ Remove Multiple:
 POST /entity?q=entity={doorGuid},UnlockSchedules-{scheduleGuid1}-{scheduleGuid2}
 ```
 
--   Multiple values are separated by the '@' character for adding
--   Multiple values are separated by the '-' character for removing
--   The '*' character clears all values
--   This syntax applies to any supported multi-value field
+-   Use `@` to separate multiple values when adding.
+-   Use `-` to separate multiple values when removing.
+-   Use `*` to clear all values.
+-   This syntax applies to any supported multi-value field.
 
 ## Method execution
 
@@ -222,8 +222,8 @@ Use method calls when the entity exposes behavior that is not expressed as a sim
 POST /entity?q=entity={doorGuid},SetBuzzerState(true)
 ```
 
--   Method name is followed by arguments in parentheses
--   Only entity-supported methods are allowed
+-   Method name is followed by arguments in parentheses.
+-   Only entity-supported methods are allowed.
 
 ## Create operations
 
@@ -235,9 +235,9 @@ Creation requests start with `NewEntity(...)` and can initialize properties in t
 POST /entity?q=entity=NewEntity(Cardholder),Name=John Smith,FirstName=John,LastName=Smith,Guid
 ```
 
--   Use `NewEntity(EntityType)` to create a new entity
--   Additional attributes can be initialized inline
--   If no `Name` is specified, an auto-generated name will be assigned
+-   Use `NewEntity(EntityType)` to create a new entity.
+-   Additional attributes can be initialized inline.
+-   If no `Name` is specified, an auto-generated name will be assigned.
 
 Creatable entity types: AccessRule, Alarm, AnalogMonitor, AnalogMonitorGroup, Area, Asset, Camera, Cardholder, CardholderGroup, CashRegister, Credential, CustomEntity, Door, DoorTemplate, Elevator, HotlistRule, IntrusionUnit, LprUnit, Macro, Partition, ParkingRule, ParkingZone, Patroller, Permit, Role, Schedule, ScheduledTask, ThreatLevel, TileLayout, TilePlugin, TransferGroup, Unit, User, UserGroup, Visitor, Zone
 
@@ -252,8 +252,8 @@ POST /entity?q=entity=NewEntity(AccessRule),Name=My Access Rule,Guid
 POST /entity?q=entity=NewEntity(AccessRule,Temporary),Name=Temporary Rule,Guid
 ```
 
--   AccessRule supports an optional second parameter for `AccessRuleType`
--   Accepted values: `Permanent` (default), `Temporary`
+-   AccessRule supports an optional second parameter for `AccessRuleType`.
+-   Accepted values: `Permanent` (default), `Temporary`.
 
 Creating a Role:
 
@@ -261,8 +261,8 @@ Creating a Role:
 POST /entity?q=entity=NewEntity(Role),Name=My Archiver,Type=Archiver,Guid
 ```
 
--   Role requires the `Type` property to be set in the same request
--   See [RoleType Enumeration](web-sdk-reference#roletype-enumeration) for all accepted values
+-   Role requires the `Type` property to be set in the same request.
+-   See [RoleType Enumeration](web-sdk-reference#roletype-enumeration) for all accepted values.
 
 Creating a CustomEntity:
 
@@ -270,8 +270,8 @@ Creating a CustomEntity:
 POST /entity?q=entity=NewEntity(CustomEntity,{descriptorGuid}),Name=My Custom Entity,Guid
 ```
 
--   CustomEntity requires a descriptor GUID as the second parameter
--   The descriptor GUID defines the custom entity type
+-   CustomEntity requires a descriptor GUID as the second parameter.
+-   The descriptor GUID defines the custom entity type.
 
 ## Delete operations
 
@@ -283,7 +283,7 @@ Use the `DELETE` route when you want to remove a single entity by identifier.
 DELETE /entity/{guid}
 ```
 
--   Deletes the entity identified by GUID or `LogicalId(...)`
+-   Deletes the entity identified by GUID or `LogicalId(...)`.
 
 To delete by logical ID, use the logical-ID expression as the path value:
 
@@ -304,9 +304,9 @@ You can combine multiple targets and operations in one `POST` request when you n
 POST /entity?q=entity=NewEntity(Cardholder),Name=Alice Smith,FirstName=Alice,LastName=Smith,Guid,entity=LogicalId(Credential,42),Name=My Credential,entity={entityGuid},Name,Description
 ```
 
--   This request creates a cardholder, updates a credential, and retrieves fields from another entity
--   You can combine creation, updates, and field projections for multiple entities, including different entity types in a single `POST` request
--   It is valid to create one entity, update another, and retrieve fields from others, all in the same request
+-   This request creates a cardholder, updates a credential, and retrieves fields from another entity.
+-   You can combine creation, updates, and field projections for multiple entities, including different entity types in a single `POST` request.
+-   It is valid to create one entity, update another, and retrieve fields from others, all in the same request.
 
 > [!IMPORTANT]
 > One `/entity?q=...` request is all-or-nothing. If any operation in the request fails, the whole request fails and the earlier changes from that same request are rolled back. This also applies when the request switches targets with multiple `entity=` segments or creates a new entity and then initializes it.
@@ -365,7 +365,9 @@ Certain characters must be backslash-escaped when used in property values or met
 
 ### Characters requiring escaping
 
-**1. Commas (`,`)**
+Three character classes require backslash escaping in property values and method arguments.
+
+#### Commas
 
 Commas must always be backslashed in values:
 
@@ -374,16 +376,16 @@ POST /entity?q=entity={guid},Description=fun\,crazy\,cool\,wonderful
 POST /entity?q=entity={guid},MethodName(param1,value with\, comma)
 ```
 
-**2. Collection Operators (`@`, `-`, `*`)**
+#### Collection operators
 
-These characters must be backslashed when used in values:
+The collection operators (`@`, `-`, `*`) must be backslashed when used in values:
 
 ```http
 POST /entity?q=entity={guid},Emails@user\@example.com@admin\@example.com
 POST /entity?q=entity={guid},Description=Price is 10\@50% off
 ```
 
-**3. Parentheses (`(`, `)`)**
+#### Parentheses
 
 Opening and closing parentheses must be backslashed in values:
 
@@ -400,9 +402,9 @@ Non-ASCII characters should be percent-encoded using their UTF-8 byte sequence:
 POST /entity?q=entity={guid},Description=Temperature: 25%C2%B0C
 ```
 
--   `%C2%B0` represents the degree symbol (°)
--   Use standard URL encoding for characters like `+`, `&`, `#`
--   An unencoded `#` in a URL causes everything after it to be silently dropped. Always encode `#` as `%23`
+-   `%C2%B0` represents the degree symbol (°).
+-   Use standard URL encoding for characters like `+`, `&`, `#`.
+-   An unencoded `#` in a URL causes everything after it to be silently dropped. Always encode `#` as `%23`.
 
 ### Images and byte arrays
 
@@ -414,16 +416,18 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 
 ## Limitations
 
--   Property names are case-insensitive, but custom field names are case-sensitive. Values preserve their original casing
--   Custom field names with spaces or special characters are not supported
--   The endpoint supports **GET** for reading field values and **POST** for applying updates
--   Use **GET** when retrieving entity data only
--   Use **POST** when modifying one or more fields or multi-value fields
--   A single POST can include both queries and updates
--   Multiple entity types may be included in the same request
--   GET requests are limited by maximum URL length. If the request exceeds this limit, the server will return HTTP status code **414 URI Too Long**
+-   Property names are case-insensitive, but custom field names are case-sensitive. Values preserve their original casing.
+-   Custom field names with spaces or special characters are not supported.
+-   The endpoint supports `GET` for reading field values and `POST` for applying updates.
+-   Use `GET` when retrieving entity data only.
+-   Use `POST` when modifying one or more fields or multi-value fields.
+-   A single `POST` can include both queries and updates.
+-   Multiple entity types may be included in the same request.
+-   `GET` requests are limited by maximum URL length. If the request exceeds this limit, the server returns HTTP status code `414 URI Too Long`.
 
 ## Response formats
+
+Web SDK responses use a consistent envelope shape with a `Status` value and a `Result` payload. The shape varies between successful operations and error responses.
 
 > [!NOTE]
 > These examples assume `Accept: text/json`. If you request a different media type, the Web SDK can return a different response format such as XML.
@@ -530,25 +534,25 @@ Transaction Failed:
 
 The `?q=` syntax is the **primary operational interface** for entity management. It's the only way to create, update, execute methods, and modify multi-value fields.
 
-These endpoints provide **read-only** convenience access:
+These endpoints provide **read-only** convenience access.
 
-**GET /entity/{id}**
+### GET /entity/{id}
 
--   Returns ALL properties (base + type-specific) of a single entity
+-   Returns ALL properties (base + type-specific) of a single entity.
 -   Base properties: Name, Description, LogicalId, Guid, EntityType, CreatedOn, etc.
 -   Type-specific properties: FirstName, LastName (Cardholder), IsLocked (Door), etc.
--   Supports both GUID and `LogicalId` format: `LogicalId(EntityType,ID)`
--   Returns the full entity payload; if you only need a few fields, prefer `GET /entity?q=entity={id},Field1,Field2` to reduce response size
+-   Supports both GUID and `LogicalId` format: `LogicalId(EntityType,ID)`.
+-   Returns the full entity payload; if you only need a few fields, prefer `GET /entity?q=entity={id},Field1,Field2` to reduce response size.
 
-**GET /entity/basic/{id}**
+### GET /entity/basic/{id}
 
--   Returns only basic properties (Name, Description, LogicalId, Guid, EntityType, CreatedOn, etc.)
--   No type-specific properties included
+-   Returns only basic properties (Name, Description, LogicalId, Guid, EntityType, CreatedOn, etc.).
+-   No type-specific properties included.
 
-**GET /entity/exists/{id}**
+### GET /entity/exists/{id}
 
--   Validates that an entity exists
--   Returns: `{"Rsp": {"Status": "Ok", "Result": {"Value": true}}}`
+-   Validates that an entity exists.
+-   Returns: `{"Rsp": {"Status": "Ok", "Result": {"Value": true}}}`.
 
 ## See also
 
