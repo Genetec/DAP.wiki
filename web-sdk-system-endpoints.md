@@ -38,8 +38,8 @@ GET /licenseItemUsage
 
 The response contains an entry for every licensed item type in the system. Each entry has two fields:
 
-- **CurrentCount**: The number of items currently in use
-- **MaximumCount**: The maximum number of items allowed by the license. A value of `-1` indicates no limit.
+- `CurrentCount`: The number of items currently in use.
+- `MaximumCount`: The maximum number of items allowed by the license. A value of `-1` indicates no limit.
 
 ### Querying a specific license item
 
@@ -47,7 +47,7 @@ The response contains an entry for every licensed item type in the system. Each 
 GET /licenseItemUsage/{item-name}
 ```
 
-Replace `{item-name}` with the name of the license item (e.g., `Camera`, `Door`, `Cardholder`). The name is case-sensitive and must match exactly.
+Replace `{item-name}` with the name of the license item (for example, `Camera`, `Door`, `Cardholder`). The name is case-sensitive and must match exactly.
 
 #### Response
 
@@ -92,9 +92,9 @@ GET /GetWebTokenEncoded
 
 #### Response fields
 
-- **Success**: `true` if the token was generated successfully
-- **Token**: The JWT token string in compact serialized form
-- **ErrorDescription**: `null` on success, or an error message if token generation failed
+- `Success`: `true` if the token was generated successfully.
+- `Token`: The JWT token string in compact serialized form.
+- `ErrorDescription`: `null` on success, or an error message if token generation failed.
 
 ### Getting a decoded token
 
@@ -126,14 +126,14 @@ Returns the JWT payload as a JSON object instead of the encoded token string.
 
 #### Token claims
 
-- `http://genetec.com/Claims/Name`: The display name of the authenticated user
-- `http://genetec.com/Claims/UserId`: The GUID of the authenticated user (without hyphens)
-- `http://genetec.com/Claims/IsAdmin`: `1` if the user is an administrator, `0` otherwise
-- **nbf**: The "not before" timestamp (Unix epoch seconds)
-- **exp**: The token expiration timestamp (Unix epoch seconds)
-- **iat**: The "issued at" timestamp (Unix epoch seconds)
-- **iss**: The token issuer identifier
-- **aud**: The intended audience for the token
+- `http://genetec.com/Claims/Name`: The display name of the authenticated user.
+- `http://genetec.com/Claims/UserId`: The GUID of the authenticated user (without hyphens).
+- `http://genetec.com/Claims/IsAdmin`: `1` if the user is an administrator, `0` otherwise.
+- `nbf`: The "not before" timestamp (Unix epoch seconds).
+- `exp`: The token expiration timestamp (Unix epoch seconds).
+- `iat`: The "issued at" timestamp (Unix epoch seconds).
+- `iss`: The token issuer identifier.
+- `aud`: The intended audience for the token.
 
 ## Exception handling
 
@@ -145,8 +145,8 @@ POST /ignoreremoteexception/{state}
 
 Replace `{state}` with `true` or `false`.
 
-- **true**: Exceptions from method calls and collection updates are suppressed. The failed operation is omitted from the response and the request returns `Rsp.Status="Ok"` when the remaining query segments succeed.
-- **false**: Exceptions are reported normally as `Rsp.Status="Fail"`. This is the default behavior.
+- `true`: Exceptions from method calls and collection updates are suppressed. The failed operation is omitted from the response and the request returns `Rsp.Status="Ok"` when the remaining query segments succeed.
+- `false`: Exceptions are reported normally as `Rsp.Status="Fail"`. This is the default behavior.
 
 This flag does not affect property read errors, property write errors, query parsing errors, or indexed collection reads such as `Credentials[0]`. Those still fail regardless of this setting.
 
