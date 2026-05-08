@@ -20,10 +20,10 @@ Common use cases:
 - Hierarchical security models with parent-child partition relationships
 
 Key concepts:
-- Entities belong to one or more partitions
-- Users must have access to a partition to see its entities
-- When `/creationpartition` is set, new entities that support partitions are placed in those partitions; otherwise, entities are placed in the root partition by default
-- Partitions can be nested in a hierarchy for inheritance
+- Entities belong to one or more partitions.
+- Users must have access to a partition to see its entities.
+- When `/creationpartition` is set, new entities that support partitions are placed in those partitions; otherwise, entities are placed in the root partition by default.
+- Partitions can be nested in a hierarchy for inheritance.
 
 ## Understanding default partitions
 
@@ -37,9 +37,9 @@ If the logged-on user cannot create entities in the default partition, set `/cre
 > Otherwise, do not rely on the create response alone. Depending on the deployment and entity type, the request can fail because the default partition is not writable, or the entity can be created in the default partition and the current user may not be able to see or manage it afterward.
 
 Session behavior:
-- The setting is stored in the current Web SDK session
-- Requests authenticated with the same username, password, and Application ID reuse that session
-- If the session ends, call `/creationpartition` again before creating more entities
+- The setting is stored in the current Web SDK session.
+- Requests authenticated with the same username, password, and Application ID reuse that session.
+- If the session ends, call `/creationpartition` again before creating more entities.
 
 Recommended approach:
 
@@ -79,13 +79,13 @@ Response:
 ```
 
 Notes:
-- You can set multiple default partitions
-- Entities created after this call are placed in these partitions
-- This setting persists only for the duration of the current Web SDK session
+- You can set multiple default partitions.
+- Entities created after this call are placed in these partitions.
+- This setting persists only for the duration of the current Web SDK session.
 - To change the set later in the same session, POST `/creationpartition/...` again with the new partition GUIDs. There is no separate clear endpoint; to restore default root-partition placement, POST the root partition GUID `00000000-0000-0000-0000-00000000000b`.
-- If you do not set creation partitions, new entities follow the default partition assignment
-- Applies only to entity types that support partitions; other entity types ignore this setting
-- When you create a partition while this is set, that new partition is inserted into the partitions you specified
+- If you do not set creation partitions, new entities follow the default partition assignment.
+- Applies only to entity types that support partitions; other entity types ignore this setting.
+- When you create a partition while this is set, that new partition is inserted into the partitions you specified.
 - If a listed partition is not accessible to the logged-on user, the call returns `Rsp.Status = "Fail"` with `SdkErrorCode = "UnsufficientPrivilege"` (HTTP 200). See the example below.
 
 Failure response (partition not accessible):
@@ -134,10 +134,10 @@ Response:
 ```
 
 Notes:
-- Each result item contains a `Guid`
-- Use pagination for large systems
-- The GUID `00000000-0000-0000-0000-00000000000b` is the root partition
-- The GUID `00000000-0000-0000-0000-0000000000bb` is the system partition
+- Each result item contains a `Guid`.
+- Use pagination for large systems.
+- The GUID `00000000-0000-0000-0000-00000000000b` is the root partition.
+- The GUID `00000000-0000-0000-0000-0000000000bb` is the system partition.
 
 ### Get partition properties
 
@@ -191,9 +191,9 @@ Response:
 ```
 
 Notes:
-- Returns GUIDs of all entities in the partition
-- Includes all entity types (doors, cameras, cardholders, etc.)
-- Can return child partitions as well
+- Returns GUIDs of all entities in the partition.
+- Includes all entity types (doors, cameras, cardholders, etc.).
+- Can return child partitions as well.
 
 ## Entity partition membership
 
@@ -221,9 +221,9 @@ Response:
 ```
 
 Notes:
-- An entity can belong to multiple partitions
-- Returns array of partition GUIDs
-- Entities always belong to at least one partition
+- An entity can belong to multiple partitions.
+- Returns array of partition GUIDs.
+- Entities always belong to at least one partition.
 
 ### Add entity to partition
 
@@ -241,10 +241,10 @@ Response:
 ```
 
 Notes:
-- First parameter is the partition GUID
-- Second parameter is the entity GUID to add
-- The target entity must support partitions
-- Requires access to the partition and the Modify partition properties privilege
+- First parameter is the partition GUID.
+- Second parameter is the entity GUID to add.
+- The target entity must support partitions.
+- Requires access to the partition and the Modify partition properties privilege.
 
 ### Remove entity from partition
 
@@ -262,9 +262,9 @@ Response:
 ```
 
 Notes:
-- Removes the entity from the specified partition
-- The target entity must support partitions
-- Requires access to the partition and the Modify partition properties privilege
+- Removes the entity from the specified partition.
+- The target entity must support partitions.
+- Requires access to the partition and the Modify partition properties privilege.
 
 ## Creating partitions
 
@@ -289,10 +289,10 @@ Response:
 ```
 
 Notes:
-- Use `NewEntity(Partition)` to create a partition
-- Set `Name` and optionally `Description`
-- Include `Guid` in the projection to get the new partition's GUID
-- Newly created partitions start with no members
+- Use `NewEntity(Partition)` to create a partition.
+- Set `Name` and optionally `Description`.
+- Include `Guid` in the projection to get the new partition's GUID.
+- Newly created partitions start with no members.
 
 ## User access control
 
@@ -320,8 +320,8 @@ Response:
 ```
 
 Notes:
-- Returns GUIDs of users and user groups that have effective access to this partition, including access inherited from parent partitions in the hierarchy
-- Partition access does not replace the privileges required for the requested operation
+- Returns GUIDs of users and user groups that have effective access to this partition, including access inherited from parent partitions in the hierarchy.
+- Partition access does not replace the privileges required for the requested operation.
 
 ### Add user access to partition
 
@@ -401,9 +401,9 @@ Response:
 ```
 
 Notes:
-- Returns all privilege overrides for the specified user on this partition
-- Each entry contains a `PrivilegeGuid` and a `State` (`Granted` or `Denied`)
-- Overrides are per-partition and do not inherit to child partitions
+- Returns all privilege overrides for the specified user on this partition.
+- Each entry contains a `PrivilegeGuid` and a `State` (`Granted` or `Denied`).
+- Overrides are per-partition and do not inherit to child partitions.
 
 ### Check possible states for a privilege
 
@@ -426,9 +426,9 @@ Response:
 ```
 
 Notes:
-- Use this call to confirm that the state you want to set is allowed for that privilege on that partition
-- Typical responses include `Denied`, `Granted`, or both as a comma-separated string
-- Privileges of type `Task` cannot be used for partition exceptions
+- Use this call to confirm that the state you want to set is allowed for that privilege on that partition.
+- Typical responses include `Denied`, `Granted`, or both as a comma-separated string.
+- Privileges of type `Task` cannot be used for partition exceptions.
 
 ### Create or update a privilege override
 
@@ -446,11 +446,11 @@ Response:
 ```
 
 Notes:
-- `{state}` is `Granted` or `Denied`
-- The target user or user group must already have access to the partition
-- This call sets the selected privilege and its child privileges on that partition
-- Cannot create overrides for administrators
-- Updates the existing override if one already exists for this privilege
+- `{state}` is `Granted` or `Denied`.
+- The target user or user group must already have access to the partition.
+- This call sets the selected privilege and its child privileges on that partition.
+- Cannot create overrides for administrators.
+- Updates the existing override if one already exists for this privilege.
 
 ### Remove a privilege override
 
@@ -468,7 +468,7 @@ Response:
 ```
 
 Notes:
-- The target user or user group must already have access to the partition
+- The target user or user group must already have access to the partition.
 - Privileges are organized in a hierarchy. If a parent privilege has an override on this partition, remove the parent override first.
 
 ### Set configuration privilege overrides in bulk
@@ -487,11 +487,11 @@ Response:
 ```
 
 Notes:
-- `{read-only}` is `true` or `false`
-- The target user or user group must already have access to the partition
-- When `true`: grants all view privileges and denies all modify privileges for the partition
-- When `false`: grants all configuration privileges for the partition
-- This is a bulk operation that sets overrides for many privileges at once
+- `{read-only}` is `true` or `false`.
+- The target user or user group must already have access to the partition.
+- When `true`: grants all view privileges and denies all modify privileges for the partition.
+- When `false`: grants all configuration privileges for the partition.
+- This is a bulk operation that sets overrides for many privileges at once.
 
 ## Complete workflow examples
 
@@ -586,10 +586,10 @@ GUID: `00000000-0000-0000-0000-00000000000b`
 The root partition is the default top-level partition.
 
 Characteristics:
-- Holds new partition-supporting entities by default when no creation-partition override is set
-- Cannot be deleted
-- Acts as the top-level partition in the hierarchy
-- Some deployments do not grant all users access to the root partition
+- Holds new partition-supporting entities by default when no creation-partition override is set.
+- Cannot be deleted.
+- Acts as the top-level partition in the hierarchy.
+- Some deployments do not grant all users access to the root partition.
 
 ### System partition
 
@@ -598,14 +598,14 @@ GUID: `00000000-0000-0000-0000-0000000000bb`
 The system partition contains essential system entities and cannot be modified.
 
 Characteristics:
-- Contains core system entities required for Security Center operation
-- Cannot be modified or deleted
-- Managed automatically by the system
+- Contains core system entities required for Security Center operation.
+- Cannot be modified or deleted.
+- Managed automatically by the system.
 
 ## Limitations
 
-- Partition settings are session-specific and reset on session expiration
-- Entities must belong to at least one partition
+- Partition settings are session-specific and reset on session expiration.
+- Entities must belong to at least one partition.
 
 ## See also
 
