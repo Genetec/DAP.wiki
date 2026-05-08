@@ -28,8 +28,8 @@ Important limitations:
 
 | HTTP Method | Purpose | When to Use |
 |------------|---------|-------------|
-| **PUT** | Create or update incidents | Creating new incidents or modifying existing ones |
-| **GET** | Read incidents | Retrieving incident data |
+| `PUT` | Create or update incidents | Creating new incidents or modifying existing ones |
+| `GET` | Read incidents | Retrieving incident data |
 
 > [!NOTE]
 > DELETE and POST methods are not supported on the `/incident` endpoint.
@@ -268,23 +268,23 @@ The table below separates writable properties from server-managed metadata.
 
 | Property | Type | Read/Write | Default Value | Description |
 |----------|------|------------|---------------|-------------|
-| **Guid** | GUID | Read-only | Auto-generated | Unique incident identifier |
-| **Title** | String | Read/Write | "" (empty) | Incident title |
-| **Notes** | String | Read/Write | "" (empty) | Investigation notes |
-| **Category** | String | Read/Write | "" (empty) | Incident category (must exist) |
-| **FormattedText** | String | Read/Write | null | Rich text formatted content |
-| **Source** | GUID | Read/Write | 00000000-0000-0000-0000-000000000000 | Source entity GUID |
-| **Template** | GUID | Read/Write | 00000000-0000-0000-0000-000000000000 | Incident template GUID |
-| **Timestamp** | DateTime | Read/Write | 0001-01-01T00:00:00 | When incident occurred |
-| **Event** | EventType | Read/Write | "None" | Trigger event type (enum name or numeric value on input) |
-| **EventEntities** | Collection<GUID> | Read/Write | [] (empty array) | Entities involved in event |
-| **References** | Collection<GUID> | Read/Write | [] (empty array) | Related entities |
-| **AlarmInstance** | Integer | Read/Write | -1 | Linked alarm instance ID |
-| **Location** | GeoCoordinate | Read/Write | null | Geographic coordinates |
-| **CreatedBy** | GUID | Read-only | Authenticated user | User who created incident |
-| **CreationTime** | DateTime | Read-only | Current time | Creation timestamp |
-| **LastModifiedBy** | GUID | Read-only | Authenticated user | User who last modified |
-| **LastModificationTime** | DateTime | Read-only | Current time | Last modification timestamp |
+| `Guid` | GUID | Read-only | Auto-generated | Unique incident identifier |
+| `Title` | String | Read/Write | "" (empty) | Incident title |
+| `Notes` | String | Read/Write | "" (empty) | Investigation notes |
+| `Category` | String | Read/Write | "" (empty) | Incident category (must exist) |
+| `FormattedText` | String | Read/Write | null | Rich text formatted content |
+| `Source` | GUID | Read/Write | 00000000-0000-0000-0000-000000000000 | Source entity GUID |
+| `Template` | GUID | Read/Write | 00000000-0000-0000-0000-000000000000 | Incident template GUID |
+| `Timestamp` | DateTime | Read/Write | 0001-01-01T00:00:00 | When incident occurred |
+| `Event` | EventType | Read/Write | "None" | Trigger event type (enum name or numeric value on input) |
+| `EventEntities` | Collection<GUID> | Read/Write | [] (empty array) | Entities involved in event |
+| `References` | Collection<GUID> | Read/Write | [] (empty array) | Related entities |
+| `AlarmInstance` | Integer | Read/Write | -1 | Linked alarm instance ID |
+| `Location` | GeoCoordinate | Read/Write | null | Geographic coordinates |
+| `CreatedBy` | GUID | Read-only | Authenticated user | User who created incident |
+| `CreationTime` | DateTime | Read-only | Current time | Creation timestamp |
+| `LastModifiedBy` | GUID | Read-only | Authenticated user | User who last modified |
+| `LastModificationTime` | DateTime | Read-only | Current time | Last modification timestamp |
 
 ### Read-only vs writable properties
 
@@ -330,14 +330,16 @@ These patterns help you create incidents that preserve the original alarm or eve
 
 ### Linking to alarm instance
 
-When an alarm triggers and you want to create a follow-up incident:
+When an alarm triggers and you want to create a follow-up incident, trigger the alarm to get an instance ID, then create the incident referencing that instance.
 
-**Step 1: Trigger alarm and capture instance ID**
+Trigger the alarm and capture the instance ID:
+
 ```http
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid})
 ```
 
 Response:
+
 ```json
 {
   "Rsp": {
@@ -349,7 +351,8 @@ Response:
 }
 ```
 
-**Step 2: Create incident linked to alarm instance**
+Create the incident linked to the alarm instance:
+
 ```http
 PUT /incident?q=Title=Alarm Follow-up,AlarmInstance=42,Source={alarm-guid},References@{alarm-guid}@{source-guid},Guid
 ```
@@ -728,10 +731,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,SetRetentionPeriods(I
 
 Use `true` to keep incidents indefinitely, or `false` to use the numeric retention period.
 
-`SetRetentionPeriods` returns the full retention settings object after the change:
-
-> [!NOTE]
-> The field `EnableAudiTrailLogging` is the actual name returned by the server (the missing `t` in "Audit" is a known historical quirk in the product, not a documentation typo).
+`SetRetentionPeriods` returns the full retention settings object after the change. The field `EnableAudiTrailLogging` is the actual name returned by the server; the missing `t` in "Audit" is a known historical quirk in the product, not a documentation typo.
 
 ```json
 {
