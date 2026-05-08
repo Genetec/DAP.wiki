@@ -21,10 +21,10 @@ Key point: `/entity?q=...` is the broadest `q=` route, but it does not expose ev
 
 If you know the SDK surface for the target object, you can often predict what a `q=` request can do:
 
-- SDK property -> property read or write
-- SDK method -> method call
-- SDK collection -> add, remove, clear, or index access
-- SDK nested object -> dot notation access
+- SDK property: property read or write.
+- SDK method: method call.
+- SDK collection: add, remove, clear, or index access.
+- SDK nested object: dot notation access.
 
 The main limits are:
 
@@ -37,6 +37,8 @@ The main limits are:
 `q=` endpoints do not all behave the same way. Each one resolves the query against a different target.
 
 ### Endpoints that accept `q=`
+
+These routes accept a `q=` query string and resolve it against route-specific targets:
 
 | Web SDK endpoint | Verb | Target | Behavior |
 |------------------|------|--------|----------|
@@ -87,7 +89,7 @@ The route-specific differences matter:
 
 ### Examples
 
-**Alarm**
+#### Alarm
 
 ```http
 GET /alarm?q=TriggerAlarm({alarm-guid},{source-entity-guid})
@@ -98,7 +100,7 @@ SDK equivalent:
 Engine.AlarmManager.TriggerAlarm(alarmGuid, sourceEntityGuid);
 ```
 
-**Action**
+#### Action
 
 ```http
 POST /action?q=StartMacro({macro-guid})
@@ -109,7 +111,7 @@ SDK equivalent:
 Engine.ActionManager.StartMacro(macroGuid);
 ```
 
-**Report**
+#### Report
 
 ```http
 GET /report/CardholderConfiguration?q=FirstName=John,Page=1,PageSize=10
@@ -344,10 +346,10 @@ When the target SDK member expects an entity value, use a GUID or `LogicalId(...
 
 To determine whether a method is callable:
 
-1. Check the method signature in the SDK reference
-2. Confirm that each parameter can be supplied as a scalar, entity reference, constructor expression, collection literal, or custom-field filter
-3. Treat interface, abstract, or unsupported parameter types as not callable through `q=`
-4. Test the request against a live system, because permissions and SDK business rules are enforced after binding
+1. Check the method signature in the SDK reference.
+2. Confirm that each parameter can be supplied as a scalar, entity reference, constructor expression, collection literal, or custom-field filter.
+3. Treat interface, abstract, or unsupported parameter types as not callable through `q=`.
+4. Test the request against a live system, because permissions and SDK business rules are enforced after binding.
 
 ## Working with collections
 
@@ -514,7 +516,7 @@ The Web SDK converts query string values to the expected SDK types automatically
 
 ### Common conversion rules
 
-| SDK Type | Query String Format | Example |
+| SDK type | Query string format | Example |
 |----------|-------------------|---------|
 | `string` | Plain text | `Name=John Doe` |
 | `int`, `uint`, `long` | Numeric | `AccessPermissionLevel=5` |
@@ -543,7 +545,7 @@ Use these rules:
 >
 > For example, `Latitude=-45.5` can fail instead of setting a negative latitude. Do not assume `Property=-value` is safe for direct non-string property assignments unless you have tested that exact request shape on your target version.
 
-The HTTP layer URL-decodes query parameters before the Web SDK parses them. To include a literal comma in a value, encode a backslash before the comma: `Incident%5C%2C%20text` -> server receives `Incident\\, text` which stores `Incident, text`.
+The HTTP layer URL-decodes query parameters before the Web SDK parses them. To include a literal comma in a value, encode a backslash before the comma. For example, `Incident%5C%2C%20text` is decoded to `Incident\\, text`, which stores `Incident, text`.
 
 Backslash escaping works inside method arguments as well as property values.
 
@@ -568,7 +570,7 @@ The important distinction is position: `@` is structural immediately after a col
 
 Use URL encoding for transport-level characters such as spaces, braces, `+`, or non-ASCII characters. Use Base64 for image and byte-array values.
 
-See also: [Character escaping](web-sdk-entity-operations#character-escaping) in [The /entity endpoint](web-sdk-entity-operations) for complete escaping rules and examples.
+For complete escaping rules and examples, see [Character escaping](web-sdk-entity-operations#character-escaping).
 
 ### GUID resolution
 
@@ -903,6 +905,6 @@ Both produce the same result. The first form is shorter because all calls target
 
 ## See also
 
-- [Getting started with Security Center Web SDK](web-sdk-getting-started)
-- [Reference](web-sdk-reference)
-- [Reports](web-sdk-reports)
+- [Getting started with Security Center Web SDK](web-sdk-getting-started): First steps and authentication.
+- [Reference](web-sdk-reference): Type and member catalog.
+- [Reports](web-sdk-reports): Report query syntax and filters.
