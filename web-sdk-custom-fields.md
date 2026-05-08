@@ -18,32 +18,33 @@ Custom fields are user-defined properties that can be added to Security Center e
 
 Custom fields support these data types:
 
-| Data Type | Description | Example Value | Notes |
+| Data type | Description | Example value | Notes |
 |-----------|-------------|---------------|-------|
-| `Text` | String value | "Engineering" | Defaults to empty string if omitted |
-| `Numeric` | Integer value | 12345 | Signed 32-bit integer |
-| `Boolean` | True/false value | true | None |
-| `DateTime` | Date and time | "2025-01-15T10:30:00+08:00" | ISO 8601 format, supports timezone |
-| `Date` | Date only | "2025-01-15T00:00:00Z" | Time is always midnight UTC |
-| `Decimal` | Decimal number | 99.99 | Up to 15 significant digits |
-| `Image` | Binary image data | Base64-encoded | Write not supported through the Web SDK |
-| `Entity` | Reference to another entity | GUID | Links to Security Center entity |
+| `Text` | String value | "Engineering" | Defaults to empty string if omitted. |
+| `Numeric` | Integer value | 12345 | Signed 32-bit integer. |
+| `Boolean` | True/false value | true | None. |
+| `DateTime` | Date and time | "2025-01-15T10:30:00+08:00" | ISO 8601 format, supports timezone. |
+| `Date` | Date only | "2025-01-15T00:00:00Z" | Time is always midnight UTC. |
+| `Decimal` | Decimal number | 99.99 | Up to 15 significant digits. |
+| `Image` | Binary image data | Base64-encoded | Write not supported through the Web SDK. |
+| `Entity` | Reference to another entity | GUID | Links to Security Center entity. |
 
 ## Creating custom fields
 
-Use the custom-field creation route to add one field definition to a specific entity type.
+Use the custom-field creation route to add one field definition to a specific entity type:
 
-### POST /customField/{entityType}/{customFieldName}/{dataType}/{defaultValue}
+```http
+POST /customField/{entityType}/{customFieldName}/{dataType}/{defaultValue}
+```
 
-Creates a new custom field for the specified entity type.
+### Parameters
 
-#### Parameters
-- `entityType` - Entity type (e.g., Cardholder, Credential, Door)
-- `customFieldName` - Name of the custom field (spaces are accepted but limit `q=` access; see [Limitations](#limitations-and-important-notes))
-- `dataType` - Data type (Text, Numeric, Boolean, DateTime, Date, Decimal, Image, Entity)
+- `entityType` - Entity type (for example, Cardholder, Credential, Door).
+- `customFieldName` - Name of the custom field (spaces are accepted but limit `q=` access; see [Limitations](#limitations-and-important-notes)).
+- `dataType` - Data type (Text, Numeric, Boolean, DateTime, Date, Decimal, Image, Entity).
 - `defaultValue` - Default value applied at creation. Required for `Numeric`, `Boolean`, `DateTime`, `Date`, and `Decimal`. Optional for `Text`, `Image`, and `Entity`; omit with a trailing slash, for example `POST /customField/Cardholder/MyField/Image/`.
 
-#### Examples
+### Examples
 
 ```http
 POST /customField/Cardholder/DepartmentCode/Text/IT
@@ -52,11 +53,12 @@ POST /customField/Cardholder/IsContractor/Boolean/false
 POST /customField/Cardholder/LastTrainingDate/DateTime/DateTime.Now
 ```
 
-#### Special default values
-- `DateTime.Now` - Current local time
-- `DateTime.UtcNow` - Current UTC time
+For `DateTime` fields, the special values `DateTime.Now` (current local time) and `DateTime.UtcNow` (current UTC time) are accepted as the default.
 
-#### Response (success)
+### Responses
+
+A successful request returns:
+
 ```json
 {
   "Rsp": {
@@ -65,7 +67,8 @@ POST /customField/Cardholder/LastTrainingDate/DateTime/DateTime.Now
 }
 ```
 
-#### Response (error - field already exists)
+A duplicate field name returns:
+
 ```json
 {
   "Rsp": {
@@ -79,22 +82,24 @@ POST /customField/Cardholder/LastTrainingDate/DateTime/DateTime.Now
 
 ## Reading custom field values
 
-There are two methods to read custom field values: dedicated endpoints and entity query syntax.
+There are two ways to read custom field values: a dedicated endpoint and the entity query syntax.
 
-### Method 1: Dedicated endpoint (recommended for single field)
+### Read with the dedicated endpoint
 
-Use this method when you want to read a single custom field through a dedicated endpoint.
+Use the dedicated endpoint when you need to read a single custom field:
 
-#### GET /customField/{entityId}/{customFieldName}
+```http
+GET /customField/{entityId}/{customFieldName}
+```
 
-Retrieves the value of a specific custom field for an entity.
+For example:
 
-##### Example
 ```http
 GET /customField/{entity-guid}/DepartmentCode
 ```
 
-##### Response
+The response wraps the typed value in a `Value` field:
+
 ```json
 {
   "Rsp": {
@@ -106,33 +111,35 @@ GET /customField/{entity-guid}/DepartmentCode
 }
 ```
 
-##### Data type preservation
-- Text fields return strings: `"Value": "Engineering"`
-- Numeric fields return numbers: `"Value": 12345`
-- Boolean fields return booleans: `"Value": true`
-- DateTime fields return ISO 8601 strings: `"Value": "2025-01-15T10:30:00+08:00"`
+The data type of the field is preserved in the response:
 
-### Method 2: Entity query syntax (recommended for multiple fields)
+- Text fields return strings: `"Value": "Engineering"`.
+- Numeric fields return numbers: `"Value": 12345`.
+- Boolean fields return booleans: `"Value": true`.
+- DateTime fields return ISO 8601 strings: `"Value": "2025-01-15T10:30:00+08:00"`.
 
-Custom fields can be queried like standard entity properties using the `/entity` endpoint.
+### Read through the entity endpoint
 
-#### GET /entity?q=entity={guid},CustomFieldName
+Custom fields can be queried like standard entity properties using the `/entity` endpoint. Use this approach when reading multiple fields in a single request:
 
-Use this query form when you need to read a custom field through the generic entity endpoint.
+```http
+GET /entity?q=entity={guid},CustomFieldName
+```
 
-##### Examples
+Read a single custom field:
 
-Read single custom field:
 ```http
 GET /entity?q=entity={entity-guid},DepartmentCode
 ```
 
 Read multiple custom fields:
+
 ```http
 GET /entity?q=entity={entity-guid},DepartmentCode,BadgeNumber,IsContractor
 ```
 
-Read custom fields and standard properties:
+Read custom fields and standard properties together:
+
 ```http
 GET /entity?q=entity={entity-guid},Name,FirstName,LastName,DepartmentCode,BadgeNumber
 ```
@@ -140,7 +147,8 @@ GET /entity?q=entity={entity-guid},Name,FirstName,LastName,DepartmentCode,BadgeN
 > [!IMPORTANT]
 > If a custom field name matches a standard entity property name on the same entity type, the custom field is returned first in `/entity?q=...`. For example, if an entity has a custom field named `Name`, `GET /entity?q=entity={guid},Name` returns the custom field value, not the built-in `Name` property. Use the `/customField/...` endpoint when you need unambiguous custom-field access.
 
-##### Response
+The response merges custom field values with any requested standard properties:
+
 ```json
 {
   "Rsp": {
@@ -158,17 +166,17 @@ GET /entity?q=entity={entity-guid},Name,FirstName,LastName,DepartmentCode,BadgeN
 
 ## Writing custom field values
 
-There are two methods to set custom field values: dedicated endpoints and entity update syntax.
+There are two ways to set custom field values: a dedicated endpoint and the entity update syntax.
 
-### Method 1: Dedicated endpoint (recommended for single update)
+### Update with the dedicated endpoint
 
-Use this method when you want to update a single custom field through a dedicated endpoint.
+Use the dedicated endpoint when you need to update a single custom field:
 
-#### PUT /customField/{entityId}/{customFieldName}/{value}
+```http
+PUT /customField/{entityId}/{customFieldName}/{value}
+```
 
-Sets the value of a specific custom field.
-
-##### Examples
+Examples:
 
 ```http
 PUT /customField/{entity-guid}/DepartmentCode/Engineering
@@ -177,14 +185,16 @@ PUT /customField/{entity-guid}/IsContractor/true
 PUT /customField/{entity-guid}/LastTrainingDate/2025-01-15T10:30:00
 ```
 
-##### Value conversion
-- Text: Any string value
-- Numeric: Integer string (e.g., "12345")
-- Boolean: "true" or "false" (case-insensitive)
-- DateTime: ISO 8601 string, or "DateTime.Now", or "DateTime.UtcNow"
-- Decimal: Decimal string (e.g., "99.99")
+Each data type accepts a string representation in the path:
 
-##### Response
+- Text: Any string value.
+- Numeric: Integer string (for example, `"12345"`).
+- Boolean: `"true"` or `"false"` (case-insensitive).
+- DateTime: ISO 8601 string, or `"DateTime.Now"`, or `"DateTime.UtcNow"`.
+- Decimal: Decimal string (for example, `"99.99"`).
+
+A successful update returns:
+
 ```json
 {
   "Rsp": {
@@ -193,32 +203,34 @@ PUT /customField/{entity-guid}/LastTrainingDate/2025-01-15T10:30:00
 }
 ```
 
-### Method 2: Entity update syntax (recommended for multiple updates)
+### Update through the entity endpoint
 
-Custom fields can be updated like standard entity properties using the `/entity` endpoint.
+Custom fields can be updated like standard entity properties using the `/entity` endpoint. Use this approach when updating multiple fields in a single request:
 
-#### POST /entity?q=entity={guid},CustomFieldName=value
+```http
+POST /entity?q=entity={guid},CustomFieldName=value
+```
 
-Use this query form when you need to update a custom field through the generic entity endpoint.
+Update a single custom field:
 
-##### Examples
-
-Update single custom field:
 ```http
 POST /entity?q=entity={entity-guid},DepartmentCode=Sales
 ```
 
 Update multiple custom fields:
+
 ```http
 POST /entity?q=entity={entity-guid},DepartmentCode=Engineering,BadgeNumber=54321,IsContractor=false
 ```
 
-Update custom fields and standard properties:
+Update custom fields and standard properties together:
+
 ```http
 POST /entity?q=entity={entity-guid},FirstName=Jane,DepartmentCode=Marketing,BadgeNumber=99999
 ```
 
-##### Response
+A successful update returns:
+
 ```json
 {
   "Rsp": {
@@ -229,18 +241,20 @@ POST /entity?q=entity={entity-guid},FirstName=Jane,DepartmentCode=Marketing,Badg
 
 ## Deleting custom fields
 
-Delete the field definition only after confirming it is no longer needed on any entity of that type.
+Delete the field definition only after confirming it is no longer needed on any entity of that type. Deletion removes the custom field from all entities of the specified type.
 
-### DELETE /customField/{entityType}/{customFieldName}
+```http
+DELETE /customField/{entityType}/{customFieldName}
+```
 
-Deletes a custom field definition. This removes the custom field from all entities of the specified type.
+For example:
 
-#### Example
 ```http
 DELETE /customField/Cardholder/OldFieldName
 ```
 
-#### Response
+A successful deletion returns:
+
 ```json
 {
   "Rsp": {
@@ -254,10 +268,7 @@ DELETE /customField/Cardholder/OldFieldName
 
 ## Filtering by custom fields
 
-Custom fields can be used as filters in EntityConfiguration reports.
-
-> [!NOTE]
-> Filtering by a `DateTime` custom field is not supported. A `CustomField(...)` expression that targets a `DateTime`-typed field fails with `SdkErrorCode: InvalidOperation` and a message that names the rejected field.
+Custom fields can be used as filters in EntityConfiguration reports. Filtering by a `DateTime` custom field is not supported: a `CustomField(...)` expression that targets a `DateTime`-typed field fails with `SdkErrorCode: InvalidOperation` and a message that names the rejected field.
 
 ### Syntax
 
@@ -265,9 +276,10 @@ Custom fields can be used as filters in EntityConfiguration reports.
 GET /report/{EntityType}Configuration?q=CustomFields@CustomField(customFieldGuid,value)
 ```
 
-#### Parameters
-- `customFieldGuid` - GUID of the custom field (not the field name)
-- `value` - Value to filter by
+The expression takes two arguments:
+
+- `customFieldGuid` - GUID of the custom field (not the field name).
+- `value` - Value to filter by.
 
 > [!IMPORTANT]
 > You must use the custom field's GUID, not its name. Custom field GUIDs can be obtained by querying an entity with the custom field set (see example below).
@@ -276,24 +288,26 @@ GET /report/{EntityType}Configuration?q=CustomFields@CustomField(customFieldGuid
 
 Use these examples to adapt the pattern in this section to your scenario.
 
-#### Filter cardholders by single custom field
+Filter cardholders by a single custom field:
+
 ```http
 GET /report/CardholderConfiguration?q=CustomFields@CustomField({custom-field-guid},IT)
 ```
 
-#### Filter by multiple custom fields (logical AND)
+Filter by multiple custom fields (logical AND) — returns only entities where DepartmentCode is "IT" and IsContractor is true:
+
 ```http
 GET /report/CardholderConfiguration?q=CustomFields@CustomField({custom-field-guid},IT)@CustomField({custom-field-guid-2},true)
 ```
 
-Returns only entities where DepartmentCode = "IT" AND IsContractor = true.
+Combine with an entity type filter:
 
-#### Combine with entity type filter
 ```http
 GET /report/EntityConfiguration?q=EntityTypes@Cardholder,CustomFields@CustomField({custom-field-guid},Sales)
 ```
 
-#### Response
+A typical response returns the GUIDs of matching entities:
+
 ```json
 {
   "Rsp": {
@@ -375,41 +389,43 @@ When retrieving entity data, each custom field includes these properties:
 
 ## Limitations and important notes
 
-1. **Image custom fields can be read through `/entity?q=` but not written through the Web SDK.**
-   - Use `GET /entity?q=entity={guid},FieldName` to read the value; it is returned as Base64.
-   - The dedicated `GET /customField/{entityId}/{customFieldName}` route rejects Image reads.
-   - No documented Web SDK path accepts writes to Image values. Populate them through another mechanism.
+### Image fields are read-only through the Web SDK
 
-2. **Field names with spaces or special characters have limitations**
-   - Custom fields CAN be created with spaces in names via `/customField` endpoints (URL-encode the name in the path, e.g., `Audit%20Field`)
-  - However, they CANNOT be accessed using the `q=` query syntax. Even if you URL-encode the spaces (for example, `/entity?q=entity={guid},Audit%20Field`), the request fails.
-   - Recommendation: Use camelCase or underscore naming for maximum compatibility
-   - Examples: `DepartmentCode`, `Badge_Number`, `EmployeeID`
+- Use `GET /entity?q=entity={guid},FieldName` to read the value; it is returned as Base64.
+- The dedicated `GET /customField/{entityId}/{customFieldName}` route rejects Image reads.
+- No documented Web SDK path accepts writes to Image values. Populate them through another mechanism.
 
-3. **Custom field names are case-sensitive**
-   - The name must match the exact casing used when the field was created
-   - This applies to both the `/customField/` endpoints and the `q=` query syntax
+### Field names with spaces or special characters
 
-4. **Default values are applied at creation time**
-   - When you create a custom field with a default value, existing entities receive that value
-   - New entities created after the custom field exists will also receive the default value
+Custom fields with spaces in names can be created through the `/customField` endpoints (URL-encode the name in the path, for example `Audit%20Field`), but they cannot be accessed through the `q=` query syntax. Even if you URL-encode the spaces (for example, `/entity?q=entity={guid},Audit%20Field`), the request fails.
 
-5. **Use report endpoints for custom-field filtering**
-  - The `/entity` endpoint reads or updates entities that you already identified. It does not perform cross-entity filtering.
-  - To filter entities by a custom field value, use a configuration report such as `/report/EntityConfiguration` or `/report/CardholderConfiguration`.
+Use camelCase or underscore naming for maximum compatibility. Examples: `DepartmentCode`, `Badge_Number`, `EmployeeID`.
 
-6. **Custom field GUIDs required for filtering**
-   - Report filters require the custom field GUID, not the name
-   - Custom field names cannot be used in CustomField() filter syntax
+### Custom field names are case-sensitive
 
-7. **Value type enforcement**
-   - Setting an invalid value for a data type returns an error
-   - Example: Setting "abc" for a Numeric field returns: `"Could not convert abc based on Numeric."`
+The name must match the exact casing used when the field was created. This applies to both the `/customField/` endpoints and the `q=` query syntax.
 
-8. **Custom entity types do not support custom field creation**
-   - Creating custom fields for `CustomEntity` is not supported
+### Default values are applied at creation time
+
+When you create a custom field with a default value, existing entities receive that value. New entities created after the custom field exists also receive the default value.
+
+### Use report endpoints for custom-field filtering
+
+The `/entity` endpoint reads or updates entities that you already identified. It does not perform cross-entity filtering. To filter entities by a custom field value, use a configuration report such as `/report/EntityConfiguration` or `/report/CardholderConfiguration`.
+
+### Custom field GUIDs are required for filtering
+
+Report filters require the custom field GUID, not the name. Custom field names cannot be used in `CustomField()` filter syntax.
+
+### Value type enforcement
+
+Setting an invalid value for a data type returns an error. For example, setting `"abc"` for a Numeric field returns `"Could not convert abc based on Numeric."`.
+
+### Custom entity types do not support custom field creation
+
+Creating custom fields for `CustomEntity` is not supported.
 
 ## See also
 
-- [Entity Operations](web-sdk-entity-operations): General entity CRUD operations
-- [Referencing entities](web-sdk-referencing-entities): Entity queries and filtering
+- [Entity operations](web-sdk-entity-operations): General entity CRUD operations.
+- [Referencing entities](web-sdk-referencing-entities): Entity queries and filtering.
