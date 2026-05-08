@@ -8,17 +8,17 @@ Choose the response format first. It affects payload size and parse cost for eve
 
 ### Use JSON format
 
-**Always use `text/json` for optimal performance.**
+Always use `text/json` for optimal performance.
 
 The Web SDK supports both JSON and XML, but JSON provides significantly better performance:
 
 | Format | Accept Header | Performance Impact |
 |--------|--------------|-------------------|
-| **JSON** | `text/json` | Fastest - Recommended |
-| JSON (legacy) | `application/jsonrequest` | Slower - For SC 5.7 compatibility |
-| XML | `text/xml` | Slower - Only when required |
-| XML (legacy) | `application/xml` | Slower - For SC 5.7 compatibility |
-| Default | `*/*` | Slowest - Uses XML |
+| `JSON` | `text/json` | Fastest. Recommended. |
+| `JSON` (legacy) | `application/jsonrequest` | Slower. For SC 5.7 compatibility. |
+| `XML` | `text/xml` | Slower. Use only when required. |
+| `XML` (legacy) | `application/xml` | Slower. For SC 5.7 compatibility. |
+| Default | `*/*` | Slowest. Falls back to XML. |
 
 Example:
 
@@ -35,9 +35,7 @@ Field projection is the simplest way to reduce payload size when you only need a
 
 ### Request only what you need
 
-Problem: Retrieving all entity properties wastes bandwidth and processing time.
-
-Solution: Use field projection to specify exactly which properties you need.
+Retrieving all entity properties wastes bandwidth and processing time. Use field projection to specify exactly which properties you need.
 
 ### Comparison
 
@@ -81,9 +79,7 @@ Batching reduces round trips and request overhead when you work with many entiti
 
 ### Read multiple entities in one request
 
-Problem: Making separate requests for each entity causes network overhead.
-
-Solution: Batch multiple entity queries into a single request.
+Making separate requests for each entity adds network overhead. Batch multiple entity queries into a single request.
 
 ### Reading multiple entities
 
@@ -181,7 +177,7 @@ POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),entity={partit
 
 Both produce the same result. The first form is shorter because it chains method calls on the same entity without repeating `entity=`. Calls are processed in order, which matters when operations depend on each other.
 
-Limitation: Query string length limits. Split very large batched requests into smaller chunks before the URL approaches client or server limits.
+Query strings are subject to length limits. Split very large batched requests into smaller chunks before the URL approaches client or server limits.
 
 ## Session management
 
@@ -190,10 +186,10 @@ Understanding and optimizing session management is critical for Web SDK performa
 ### How sessions work
 
 When you make your first authenticated request, the Web SDK creates a session that:
-- Establishes a connection to Security Center
-- Caches queried entities in memory
-- Stores session-specific settings (like `/creationpartition`)
-- Tracks event subscriptions
+- Establishes a connection to Security Center.
+- Caches queried entities in memory.
+- Stores session-specific settings (like `/creationpartition`).
+- Tracks event subscriptions.
 
 ### Session lifecycle
 
@@ -225,10 +221,7 @@ If your application uses event subscriptions, the open connection already keeps 
 
 ### Session isolation
 
-Recommendation: Use one Security Center user account per application.
-
-Why:
-- Sessions are shared when the same credentials and application ID are used, which avoids duplicate caches
+Use one Security Center user account per application. Sessions are shared when the same credentials and application ID are used, which avoids duplicate caches.
 
 Example architecture:
 ```text
@@ -239,16 +232,18 @@ Application C → user_app_c@example.com → Session C → Cache C
 
 ### Session-specific settings
 
-Critical: Some settings are session-scoped and lost when sessions expire:
+> [!IMPORTANT]
+> Some settings are session-scoped and are lost when sessions expire:
+>
+> - `/creationpartition/{partitionIds}` - Default partition for entity creation
+> - Entity cache contents
+> - Event subscriptions
 
-- `/creationpartition/{partitionIds}` - Default partition for entity creation
-- Entity cache contents
-- Event subscriptions
+To handle session-scoped state correctly:
 
-Best practice:
-- Call `/creationpartition` before creating entities (don't assume it persists)
-- Re-subscribe to events if session was recreated
-- Implement session detection in your application
+- Call `/creationpartition` before creating entities. Do not assume it persists.
+- Re-subscribe to events if the session was recreated.
+- Implement session detection in your application.
 
 ## Cache strategies
 
@@ -350,7 +345,7 @@ GET /report/{reportType}?q=Page={page},PageSize={pageSize}
 
 ### Pagination detection
 
-The Web SDK uses a **PageSize + 1** pattern to indicate more results:
+The Web SDK uses a `PageSize + 1` pattern to indicate more results:
 
 More pages available:
 ```json
@@ -396,10 +391,7 @@ Combine pagination with `DownloadAllRelatedData` for optimal bulk processing:
 GET /report/CardholderConfiguration?q=Page=1,PageSize=1000,DownloadAllRelatedData=true
 ```
 
-Result:
-- Returns 1000 cardholder GUIDs (or PageSize + 1 if more exist)
-- Loads complete data for all 1000 cardholders into cache
-- Subsequent entity queries are served from cache
+This returns 1000 cardholder GUIDs (or `PageSize + 1` if more exist), loads complete data for all 1000 cardholders into the cache, and serves subsequent entity queries from that cache.
 
 Endpoints supporting pagination:
 - `/report/EntityConfiguration`
@@ -424,7 +416,7 @@ Example:
 GET /report/CardholderConfiguration?q=FirstName=John,FirstNameSearchMode=Contains,AccessStatus@Active,Page=1,PageSize=100
 ```
 
-Result: Only active cardholders with "John" in first name.
+This returns only active cardholders with "John" in the first name.
 
 ## See also
 
