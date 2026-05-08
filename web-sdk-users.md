@@ -368,10 +368,7 @@ To disable watermarking:
 POST /entity?q=entity={user-or-group-guid},DisableUserWatermarking()
 ```
 
-To read the current watermarking configuration:
-
-> [!NOTE]
-> Include `UserWatermarkingConfiguration` in the query only when watermarking is enabled for that user or group. If watermarking is disabled, request only the watermarking flags.
+To read the current watermarking configuration, include `UserWatermarkingConfiguration` in the query only when watermarking is enabled for that user or group. If watermarking is disabled, request only the `IsUserWatermarkingConfigurationEnabled` flag.
 
 ```http
 GET /entity?q=entity={user-or-group-guid},IsUserWatermarkingConfigurationEnabled,UserWatermarkingConfiguration
