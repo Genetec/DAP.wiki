@@ -8,8 +8,8 @@ A partition is a container for entities. When you add an entity to a partition, 
 
 Partitions work together with privileges:
 
-- **Partition access** determines which entities a user can see
-- **Privileges** determine what operations a user can perform on those entities
+- **Partition access** determines which entities a user can see.
+- **Privileges** determine what operations a user can perform on those entities.
 
 For a user to modify a camera, they need both access to the camera's partition and the `ModifyCameras` privilege.
 
@@ -199,8 +199,8 @@ parentPartition.AddMember(childPartition);
 
 When a user has access to a parent partition:
 
-- They can see the parent partition and its direct entity members
-- Child partition access follows the same rules as other entities
+- They can see the parent partition and its direct entity members.
+- Child partition access follows the same rules as other entities.
 
 When an intermediate partition is deleted, its child partitions are automatically moved to the parent partition.
 
@@ -315,3 +315,9 @@ After creating the partition, add users and entities as needed:
 partition.AddUserAccess(salesManagerGuid);
 partition.AddMember(lobbyCamera);
 ```
+
+## See also
+
+- [About privileges](platform-sdk-privileges): Privilege types, states, and how they combine with partition access.
+- [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
+- [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.
