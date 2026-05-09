@@ -104,9 +104,9 @@ Writes log messages to flat text files. Files are created in a `Logs` folder by 
 | `logFolder` | string | `Logs` | Folder path for log files. Use `%EXE%` pattern for path relative to executable |
 | `deleteOlderThanNDays` | int | `14` | Delete log files older than this many days |
 | `logMaxLine` | int | (unlimited) | Maximum lines per file before creating a new file |
-| `maxDiskUsage` | string | (unlimited) | Maximum total disk usage (e.g., `500MB`, `1GB`) |
+| `maxDiskUsage` | string | (unlimited) | Maximum total disk usage (for example, `500MB`, `1GB`) |
 | `minDiskSpace` | string | (none) | Minimum free disk space to maintain |
-| `maxFileSize` | string | (unlimited) | Maximum size per file (e.g., `100MB`) |
+| `maxFileSize` | string | (unlimited) | Maximum size per file (for example, `100MB`) |
 | `zipFiles` | bool | `false` | Compress old log files |
 | `detailedHeader` | bool | `true` | Write detailed header at file start |
 | `format` | string | `Text` | Log format: `Text` or `Json` |
@@ -140,9 +140,9 @@ Writes log messages to the Windows Event Log.
 | `EventViewerLoggerName` | string | (system default) | Custom event log source name |
 
 #### Severity mapping
-- `Error`, `Fatal` → Windows Event Log Error
-- `Information`, `Performance`, `Debug` → Windows Event Log Information
-- `Warning` → Windows Event Log Warning
+- `Error`, `Fatal` map to Windows Event Log Error
+- `Information`, `Performance`, `Debug` map to Windows Event Log Information
+- `Warning` maps to Windows Event Log Warning
 
 #### Example
 
@@ -168,7 +168,7 @@ Writes log messages to a SQL Server database. Automatically creates the required
 | `Server` | string | (required) | SQL Server instance name |
 | `Database` | string | (required) | Database name |
 | `MaxLogEntries` | int | `10000` | Maximum entries to keep in database |
-| `CleanupTime` | TimeSpan | `00:00` | Time of day to run cleanup (e.g., `02:30` for 2:30 AM) |
+| `CleanupTime` | TimeSpan | `00:00` | Time of day to run cleanup (for example, `02:30` for 2:30 AM) |
 | `MaxNumberOfErrors` | int | `10` | Max connection errors before disabling target |
 | `MaxWorkItems` | int | `2000` | Max queued log entries |
 
@@ -591,3 +591,9 @@ To adjust logging for built-in Security Center applications, modify:
 - `ConfigTool.exe.gconfig`
 
 These are located in the Security Center installation folder.
+
+## See also
+
+- [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.
+- [Connecting to Security Center](platform-sdk-getting-started): Engine setup and authentication.
+
