@@ -1,4 +1,4 @@
-﻿# Macro SDK Developer Guide
+# Macro SDK Developer Guide
 
 This guide covers developing macro code using the Security Center SDK. For information on creating and configuring macro entities, execution contexts, automation, and monitoring, see the [Macro SDK Overview](macro-sdk-overview).
 
@@ -39,11 +39,11 @@ Key characteristics:
 > - The SDK context is pre-authenticated by the macro runtime. All SDK calls run under a Security Center service context rather than the interactive user who triggered the macro.
 > - Macros continue running even if the client disconnects
 
-## UserMacro Base Class
+## UserMacro base class
 
 All macros inherit from `Genetec.Sdk.Scripting.UserMacro`, which provides access to Security Center and the macro runtime.
 
-### Macro Execution Lifecycle
+### Macro execution lifecycle
 
 Understanding the complete lifecycle of a macro execution:
 
@@ -77,7 +77,7 @@ Key Points:
 - Events let you track lifecycle stages
 - Long-running macros need `KeepRunningAfterExecute = true` and `Exit()`
 
-### Essential Properties
+### Essential properties
 
 The `UserMacro` base class provides these key properties:
 
@@ -92,7 +92,7 @@ The `UserMacro` base class provides these key properties:
 | `TriggeringEvent` | `Event` | The event that triggered execution (if applicable) |
 | `UtcStartTimestamp` | `DateTime` | When the macro started (UTC) |
 
-### Protected Virtual Properties
+### Protected virtual properties
 
 You can override these properties in your macro class to customize behavior:
 
@@ -126,7 +126,7 @@ public class CustomLogMacro : UserMacro
 }
 ```
 
-### Constructor (Optional)
+### Constructor (optional)
 
 Your macro class can optionally define a parameterless constructor.
 
@@ -186,7 +186,7 @@ Requirements:
 - Helper classes can be static classes, utility classes, data models, or extension methods
 
 > [!TIP]
-> Use a unique, descriptive class name for your macro entry point class (e.g., `SendEmailOnAlarmMacro` instead of the default `myMacro`). While the system supports multiple macros with the same class name (each compiles to a separate assembly), unique names make logs, stack traces, and debugging much clearer.
+> Use a unique, descriptive class name for your macro entry point class (for example, `SendEmailOnAlarmMacro` instead of the default `myMacro`). While the system supports multiple macros with the same class name (each compiles to a separate assembly), unique names make logs, stack traces, and debugging much clearer.
 
 ```csharp
 using Genetec.Sdk.Scripting;
@@ -220,7 +220,7 @@ public class MyMacro : UserMacro
 > [!IMPORTANT]
 > If multiple classes inherit from `UserMacro`, the macro will fail to execute because the runtime cannot determine which class is the entry point.
 
-### Required Methods
+### Required methods
 
 #### Execute()
 
@@ -253,7 +253,7 @@ protected override void CleanUp()
 > [!IMPORTANT]
 > Always clean up in `CleanUp()`, not in `Execute()`. The runtime guarantees `CleanUp()` will be called even if `Execute()` throws an exception.
 
-## MacroParameters Attribute
+## MacroParameters attribute
 
 Configure macro behavior with the `[MacroParameters]` attribute applied to your macro class.
 
@@ -277,7 +277,7 @@ public class MyMacro : UserMacro
 }
 ```
 
-### Quick Reference
+### Quick reference
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
@@ -481,11 +481,11 @@ public class DoorControlMacro : UserMacro
 > [!TIP]
 > Creating separate AppDomains has overhead. Group related macros together when possible to minimize resource usage.
 
-## Macro Parameters
+## Macro parameters
 
 Macros can accept typed parameters that are set before execution. Parameters are defined as public auto-implemented properties in your macro class.
 
-### Defining Parameters
+### Defining parameters
 
 Security Center automatically discovers macro parameters. Any public property with a supported type becomes a parameter.
 
@@ -520,7 +520,7 @@ public class ParameterizedMacro : UserMacro
 }
 ```
 
-### Supported Parameter Types
+### Supported parameter types
 
 Only these types are supported as macro parameters:
 
@@ -536,7 +536,7 @@ Only these types are supported as macro parameters:
 > [!IMPORTANT]
 > Using any other type will cause the property to be ignored as a parameter. Notably, `uint`, `long`, and `float` are **not** supported.
 
-### Parameter Requirements
+### Parameter requirements
 
 For a property to be recognized as a macro parameter, it must meet ALL of these conditions:
 
@@ -588,7 +588,7 @@ Log Levels:
 - `TraceWarning()` - Warning messages
 - `TraceError()` - Error messages (with optional exception)
 
-### Alternative: Trace() Method
+### Alternative: Trace() method
 
 The `UserMacro` base class provides a simpler `Trace(string)` protected method that automatically prepends the `TracePrefix`:
 
@@ -652,7 +652,7 @@ private async Task ExecuteAsync()
 
 For more details on working with the Platform SDK, see the [Platform SDK overview](platform-sdk-overview).
 
-## Async Operations
+## Async operations
 
 The `Execute()` method is synchronous, but you can call async helper methods from it:
 
@@ -678,7 +678,7 @@ private async Task ProcessEntityAsync(Entity entity)
 }
 ```
 
-## Handling Abort Requests
+## Handling abort requests
 
 Check `MacroAbortToken` for long-running operations:
 
@@ -698,7 +698,7 @@ public override void Execute()
 }
 ```
 
-## Gracefully Stopping Long-Running Macros
+## Gracefully stopping long-running macros
 
 For macros with `KeepRunningAfterExecute = true`, use the `Exit()` method to cleanly terminate the macro from within your code:
 
@@ -741,7 +741,7 @@ public class MonitoringMacro : UserMacro
 - After calling `Exit()`, `CleanUp()` will be called automatically
 - This is the proper way to stop a long-running macro from within (rather than external abort)
 
-## Macro Instance Events
+## Macro instance events
 
 The `UserMacro` class provides three instance-level events that you can subscribe to within your macro code:
 
@@ -810,11 +810,11 @@ MacroEventArgs Properties:
 > [!NOTE]
 > These are instance events for this specific macro execution. They're different from the static events on the `Macro` entity class used for external monitoring.
 
-## Exception Handling and Macro Lifecycle
+## Exception handling and macro lifecycle
 
 Understanding how exceptions affect macro execution:
 
-### Normal Completion
+### Normal completion
 
 When `Execute()` completes without throwing an exception:
 1. If `KeepRunningAfterExecute = false`: Macro stops and is marked as completed
@@ -857,7 +857,7 @@ public override void Execute()
 - The macro is manually aborted by a user
 - The Security Center service is shutting down
 
-### Transaction Rollback
+### Transaction rollback
 
 If a transaction is active when the macro ends (normally or abnormally), it's automatically rolled back in `CleanUp()`.
 
@@ -924,7 +924,7 @@ Automatic Rollback Scenarios:
 
 Best Practice: Always complete transactions explicitly using `ExecuteTransaction()` / `ExecuteTransactionAsync()` or by calling `CommitTransaction()` after `CreateTransaction()`. The automatic rollback in `CleanUp()` is a safety mechanism, not the primary way to manage transactions.
 
-## Design-Time vs Runtime Detection
+## Design-time vs runtime detection
 
 The static property `Macro.InExecutionEnvironment` indicates whether Security Center is executing the macro or just inspecting it:
 
@@ -973,7 +973,7 @@ Use this to:
 > [!IMPORTANT]
 > Properties like `Sdk`, `MacroLogger`, and parameters are **NULL** when `InExecutionEnvironment` is false. Only use this flag in the constructor to control initialization logic.
 
-## Debugging Macros
+## Debugging macros
 
 > [!IMPORTANT]
 > Macros run **server-side** on the Security Center server, not on the client machine. This means:
@@ -1042,7 +1042,7 @@ public override void Execute()
 }
 ```
 
-### Alternative: Manual Attach to Process
+### Alternative: Manual attach to process
 
 If you prefer not to modify your macro code, you can manually attach Visual Studio to the macro process:
 
@@ -1083,7 +1083,7 @@ If Visual Studio is running on your development machine (not the server), you ca
 
 This allows you to debug from your development workstation without running Visual Studio on the server.
 
-### Alternative: SendMessage for Quick Diagnostics
+### Alternative: SendMessage for quick diagnostics
 
 For quick state inspection without a full debugger, you can send messages to Config Tool:
 
@@ -1268,9 +1268,9 @@ Remember:
 - Re-throwing the exception marks the macro as failed
 - Active transactions are automatically rolled back if the macro fails
 
-## Advanced Topics
+## Advanced topics
 
-### UserMacroWithSetup Class
+### UserMacroWithSetup class
 
 For advanced scenarios requiring custom application domain configuration, inherit from `UserMacroWithSetup` instead of `UserMacro`.
 
@@ -1307,22 +1307,22 @@ When to use `UserMacroWithSetup`:
 Configuration:
 1. Create your macro inheriting from `UserMacroWithSetup`
 2. In Config Tool, open the macro's **Default execution context** tab
-3. Set the **ApplicationDomain** field (e.g., "MyMacroGroup")
+3. Set the **ApplicationDomain** field (for example, "MyMacroGroup")
 4. All macros with the same ApplicationDomain value share one app domain and one SDK Engine instance
 
 > [!NOTE]
 > The `ApplicationDomain` property in `UserMacroWithSetup` is read-only and returns the same value as `MacroGroup`. The actual configuration is done in Config Tool, not by setting this property in code. The setter exists for backwards compatibility but does nothing.
 
-### Using External Assemblies
+### Using external assemblies
 
 By default, macros have access to a limited set of assemblies (see [Available Assemblies](#available-assemblies) section). To use additional .NET assemblies or third-party libraries, you must configure them using the `MacroAssembly` command in Server Admin.
 
 > [!IMPORTANT]
 > This procedure is manual and must be performed by a Security Center administrator with access to the Directory server. It cannot be automated from macro code.
 
-#### Adding .NET Framework Assemblies
+#### Adding .NET Framework assemblies
 
-To reference additional .NET Framework assemblies (e.g., `System.Drawing.dll`):
+To reference additional .NET Framework assemblies (for example, `System.Drawing.dll`):
 
 1. On the **Directory server**, open Server Admin in a browser: `http://localhost/genetec/console`
 2. Navigate to **Commands**
@@ -1355,16 +1355,16 @@ public class ImageProcessingMacro : UserMacro
 }
 ```
 
-#### Adding Third-Party Libraries
+#### Adding third-party libraries
 
-To use external DLLs (e.g., custom libraries, NuGet packages):
+To use external DLLs (for example, custom libraries, NuGet packages):
 
 1. **Copy the DLL** to the Directory server:
    - Recommended location: `C:\Program Files (x86)\Genetec Security Center\[YourDLL].dll`
    - Or any accessible folder on the server
 2. If you have a **failover Directory**, copy the DLL there too (same path)
 3. Open Server Admin: `http://localhost/genetec/console`
-4. Go to **Commands** → **MacroAssembly**
+4. Go to **Commands** > **MacroAssembly**
 5. Enter the DLL path:
    - **Relative path** (from SC installation folder): `.\SharpSnmpLib.dll`
    - **Absolute path**: `C:\Program Files (x86)\Genetec Security Center\SharpSnmpLib.dll`
@@ -1380,7 +1380,7 @@ After this, you can reference the library in your macro code normally.
 > - Re-run the `MacroAssembly` command after Security Center upgrades
 > - If a new Directory server is added, copy the DLL and re-run the command
 
-#### Removing Assembly References
+#### Removing assembly references
 
 To remove an assembly reference:
 
@@ -1388,7 +1388,7 @@ To remove an assembly reference:
 2. Prefix the assembly name with a **minus sign**: `-System.Drawing.dll`
 3. Restart the Macro Agent
 
-#### Example: Complete Workflow
+#### Example: Complete workflow
 
 Here's a complete example showing how to add and use `System.Drawing`:
 
@@ -1433,9 +1433,9 @@ public class ImageProcessingMacro : UserMacro
 ```
 
 > [!NOTE]
-> The `OutputPath` would need to be a path accessible on the server (e.g., `C:\Temp\output.png` or a UNC path).
+> The `OutputPath` would need to be a path accessible on the server (for example, `C:\Temp\output.png` or a UNC path).
 
-### Compilation and Caching
+### Compilation and caching
 
 When a macro runs for the first time, Security Center compiles the C# source code. Later executions reuse the compiled macro until recompilation is required.
 
@@ -1456,13 +1456,13 @@ The application domain also requires initialization on first use. The runtime cr
 > [!TIP]
 > For time-critical macros, use the StayAlive pattern described below to keep the application domain initialized.
 
-### Performance Optimization with ApplicationDomains
+### Performance optimization with ApplicationDomains
 
 You can improve macro startup performance by grouping macros in the same ApplicationDomain and keeping the domain initialized with a persistent macro.
 
 Strategy: Keep one macro running continuously to prevent the application domain from unloading, which keeps compiled binaries cached in memory.
 
-#### Step 1: Create a StayAlive Macro
+#### Step 1: Create a StayAlive macro
 
 ```csharp
 using Genetec.Sdk.Scripting;
@@ -1492,7 +1492,7 @@ public class StayAliveMacro : UserMacroWithSetup
 3. Set **ApplicationDomain**: `MyMacroGroup` (choose any name)
 4. Save the macro
 
-#### Step 3: Configure Other Macros
+#### Step 3: Configure other macros
 
 For all macros that should benefit from the performance boost:
 
@@ -1500,11 +1500,11 @@ For all macros that should benefit from the performance boost:
 2. Set the same **ApplicationDomain** value: `MyMacroGroup`
 3. All these macros will share the same app domain and SDK Engine instance
 
-#### Step 4: Auto-Start StayAlive Macro
+#### Step 4: Auto-start StayAlive macro
 
 Create a Scheduled Task to start the StayAlive macro automatically:
 
-1. In Config Tool, go to **System** task → **Scheduled tasks**
+1. In Config Tool, go to **System** task > **Scheduled tasks**
 2. Create new scheduled task
 3. Set **Recurrence**: On startup
 4. Set **Action**: Run a macro
@@ -1522,22 +1522,22 @@ Benefits:
 - Shared SDK Engine instance reduces memory overhead
 - Ideal for frequently-executed macros
 
-### Server Admin Logging for Production Debugging
+### Server Admin logging for production debugging
 
 When debugging macros in production environments without attaching a debugger, use Server Admin to view macro logs in real-time.
 
-#### Viewing Macro Logs
+#### Viewing macro logs
 
 1. On the **Directory server**, open **Server Admin**
 2. In the **Console** window, look for log entries from your macro
 3. Macro logs appear with the macro class name as the logger name
 
-#### Adding a Macro Logger
+#### Adding a macro logger
 
 If you don't see your macro's logs:
 
 1. In Server Admin, click the **Add logger** button
-2. Look for your macro by its **class name** (e.g., `myMacro`)
+2. Look for your macro by its **class name** (for example, `myMacro`)
 3. Select the logger and add it
 4. Choose the log level (Info, Debug, Warning, Error)
 
@@ -1548,7 +1548,7 @@ If your macro doesn't appear in the logger list:
 3. Reload or restart **Server Admin**
 4. The logger should now appear in the list
 
-#### Example: Production Logging
+#### Example: Production logging
 
 ```csharp
 using Genetec.Sdk.Scripting;
@@ -1596,7 +1596,7 @@ Tips:
 - Log at appropriate levels (avoid excessive Debug logging in production)
 - Server Admin logs persist and can be reviewed after macro execution
 
-## Security Constraints
+## Security constraints
 
 Macros run server-side under the Macro Agent process. Starting in Security Center 5.8, macros can run with **limited access rights** to prevent security risks. On new installations, this is enabled by default. If you upgraded from a pre-5.8 system, ensure this setting is enabled in Genetec Server Admin under Directory settings ("Run macros with limited access rights").
 
