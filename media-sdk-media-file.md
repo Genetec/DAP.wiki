@@ -64,6 +64,6 @@ A `UniqueSource` identifies one source stream inside the file (a camera, an audi
 
 ## See also
 
-- [About MediaExporter](media-sdk-export-archived-media)
-- [About G64 converters](media-sdk-g64-converters)
-- [About FileCryptingManager](media-sdk-file-crypting-manager)
+- [About MediaExporter](media-sdk-export-archived-media): Producing the G64 and G64x packages this component inspects.
+- [About G64 converters](media-sdk-g64-converters): Converting G64 and G64x packages to ASF or MP4.
+- [About FileCryptingManager](media-sdk-file-crypting-manager): Encrypting and decrypting local media files.
