@@ -63,22 +63,19 @@ Cardholder cardholder = engine.GetEntity<Cardholder>(cardholderGuid);
 
 All entities share common properties inherited from the base `Entity` class:
 
-- **Name**: User-friendly display name (not unique - multiple entities can have the same name)
-- **Description**: Optional detailed description
-- **GUID**: Globally unique identifier (explained below)
-- **LogicalId**: System-specific numeric identifier (explained below)
-- **CreatedOn**: When the entity was created
-- **EntityType**: Enumeration indicating the specific entity type
+- `Name`: User-friendly display name (not unique; multiple entities can have the same name).
+- `Description`: Optional detailed description.
+- `Guid`: Globally unique identifier (explained below).
+- `LogicalId`: System-specific numeric identifier (explained below).
+- `CreatedOn`: When the entity was created.
+- `EntityType`: Enumeration indicating the specific entity type.
 
 ## Key characteristics
 
-**Unified Architecture**: All entities share common properties and behaviors through inheritance, providing consistency across different types of objects.
-
-**Persistent objects**: Entities are persisted by Security Center and remain available across sessions.
-
-**Real-time Updates**: Changes to entities are automatically synchronized across all connected clients.
-
-**Hierarchical Organization**: Entities can have parent-child relationships, enabling logical grouping.
+- **Unified architecture**: All entities share common properties and behaviors through inheritance, providing consistency across different types of objects.
+- **Persistent objects**: Entities are persisted by Security Center and remain available across sessions.
+- **Real-time updates**: Changes to entities are automatically synchronized across all connected clients.
+- **Hierarchical organization**: Entities can have parent-child relationships, enabling logical grouping.
 
 ## Entity types
 
@@ -103,7 +100,7 @@ The SDK supports numerous entity types, each serving specific purposes in your s
 
 Every entity in Security Center has two distinct identifiers that serve different purposes in system integration and management.
 
-### GUID (Globally Unique Identifier)
+### GUID (globally unique identifier)
 
 The GUID is a 128-bit unique identifier that **guarantees uniqueness across all Security Center systems**.
 
@@ -843,3 +840,11 @@ engine.DeleteEntity(entityGuid);
 Entity entity = engine.GetEntity(entityGuid);
 engine.DeleteEntity(entity);
 ```
+
+## See also
+
+- [About the Engine entity cache](platform-sdk-entity-cache): How the local entity cache stores entity data.
+- [About transactions](platform-sdk-transactions): Batching multiple entity operations.
+- [About the Report Manager](platform-sdk-report-manager): Querying entities through configuration reports.
+- [About partitions](platform-sdk-partitions): Partition membership and access control for entities.
+
