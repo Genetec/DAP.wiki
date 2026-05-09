@@ -45,8 +45,8 @@ bool canModifyCamera = engine.SecurityManager.IsPrivilegeGranted(SdkPrivilege.Mo
 
 This check considers partition access. The method returns `false` if:
 
-- The privilege is denied or undefined
-- The user does not have access to the partition containing the entity
+- The privilege is denied or undefined.
+- The user does not have access to the partition containing the entity.
 
 If the user belongs to a user group that has partition access, the method returns `true` even if the user does not have direct partition membership.
 
@@ -250,16 +250,16 @@ IEnumerable<SdkPrivilege> entityPrivileges = SdkPrivilege.GetPrivilegeAndChildre
 
 When a user belongs to a user group:
 
-- The user inherits privileges from the group
-- A privilege set on the user overrides the group setting
-- Nested user groups are supported; child groups inherit from parent groups
+- The user inherits privileges from the group.
+- A privilege set on the user overrides the group setting.
+- Nested user groups are supported; child groups inherit from parent groups.
 
 ## Partition interaction
 
 Privileges and partitions work together to control access:
 
-- **Partition access** determines which entities a user can see
-- **Privileges** determine what operations a user can perform
+- **Partition access** determines which entities a user can see.
+- **Privileges** determine what operations a user can perform.
 
 For entity-specific privilege checks, the user must have both partition access and the appropriate privilege.
 
@@ -280,9 +280,15 @@ bool exists = user.HasPrivilege(customPrivilegeGuid);
 
 This method returns `true` if:
 
-- The privilege is defined in the system
-- The required license is present
+- The privilege is defined in the system.
+- The required license is present.
 
 This is different from `IsPrivilegeGranted()`, which checks whether the privilege is actually granted to the user.
 
 Use `HasPrivilege()` to verify that a custom privilege is properly registered before attempting to check or set it.
+
+## See also
+
+- [About partitions](platform-sdk-partitions): Partition access and partition exceptions for entity privileges.
+- [About SDK certificates](platform-sdk-certificates): Certificate requirements for SDK connections.
+- [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.
