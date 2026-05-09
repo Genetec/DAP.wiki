@@ -1,4 +1,4 @@
-﻿# GWP API reference
+# GWP API reference
 
 This document provides practical examples and explanations for the Genetec Web Player (GWP) API. For conceptual information and getting started guides, see the [Genetec Web Player developer guide](gwp-developer-guide).
 
@@ -91,7 +91,7 @@ buildMediaGatewayService(
 ```
 
 Parameters:
-- `url` - Media Gateway endpoint URL (e.g., `https://gateway.example.com/media`)
+- `url` - Media Gateway endpoint URL (for example, `https://gateway.example.com/media`)
 - `tokenRetriever` - Function that retrieves tokens for cameras
 
 Returns: Promise resolving to `IMediaGatewayService`
@@ -165,10 +165,10 @@ start(
 ```
 
 Parameters:
-- `camera` - Camera GUID in 8-4-4-4-12 format
-- `mediaGatewayEndpoint` - Media Gateway URL
-- `tokenRetriever` - Function returning authentication token
-- `serverVersion` (optional) - Security Center version
+- `camera` - Camera GUID in 8-4-4-4-12 format.
+- `mediaGatewayEndpoint` - Media Gateway URL.
+- `tokenRetriever` - Function returning authentication token.
+- `serverVersion` (optional) - Security Center version.
 - `throttlePtzCommands` (optional) - Whether to throttle PTZ commands. Ignored for cameras that do not support PTZ commands.
 
 Returns: Promise that resolves when connection is established
@@ -199,9 +199,9 @@ startWithService(
 ```
 
 Parameters:
-- `camera` - Camera GUID
-- `mediaGatewayService` - Existing Media Gateway service instance
-- `serverVersion` (optional) - Security Center version
+- `camera` - Camera GUID.
+- `mediaGatewayService` - Existing Media Gateway service instance.
+- `serverVersion` (optional) - Security Center version.
 - `throttlePtzCommands` (optional) - Whether to throttle PTZ commands. Ignored for cameras that do not support PTZ commands.
 
 Returns: Promise that resolves when connection is established
@@ -992,8 +992,8 @@ const getTokenFct = async (cameraId) => {
 
 ## Notes
 
-- All interface definitions are available in `gwp.d.ts`
-- For detailed usage examples, see the [Genetec Web Player developer guide](gwp-developer-guide)
-- Date/time values are in UTC
-- All coordinates are normalized (0-1 or -1-1 ranges as specified)
-- Event handlers should be lightweight to avoid impacting video smoothness
+- All interface definitions are available in `gwp.d.ts`.
+- For detailed usage examples, see the [Genetec Web Player developer guide](gwp-developer-guide).
+- Date/time values are in UTC.
+- All coordinates are normalized (0-1 or -1-1 ranges as specified).
+- Event handlers should be lightweight to avoid impacting video smoothness.
