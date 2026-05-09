@@ -21,7 +21,7 @@ ReportQuery CreateReportQuery(ReportType type)
 ReportQuery CreateReportQuery(ReportType type, TimeZoneInfo sourceTimeZone)
 ```
 
-The `sourceTimeZone` overload applies only to time‑range queries. Use `null` to interpret your `TimeRange` as UTC, or provide a `TimeZoneInfo` to interpret it as device‑local time. See [Time zone handling](#time-zone-handling) for details and examples.
+The `sourceTimeZone` overload applies only to time-range queries. Use `null` to interpret your `TimeRange` as UTC, or provide a `TimeZoneInfo` to interpret it as device-local time. See [Time zone handling](#time-zone-handling) for details and examples.
 
 ### ReportType to query class mapping
 
@@ -205,12 +205,12 @@ When you execute an activity query, the SDK returns event rows with detailed col
 The `sourceTimeZone` parameter on `CreateReportQuery(ReportType, TimeZoneInfo sourceTimeZone)` controls how your `TimeRange` is interpreted. **This applies only to queries that support `TimeRange` filtering.**
 
 - `null` (default): Interpret your `TimeRange` as UTC. No timezone conversion is applied on the server.
-- Any `TimeZoneInfo` (for example, `TimeZoneInfo.Local`): Interpret your `TimeRange` as a wall‑clock range and query using each device's local timezone. The server converts from your source zone to each device's zone.
+- Any `TimeZoneInfo` (for example, `TimeZoneInfo.Local`): Interpret your `TimeRange` as a wall-clock range and query using each device's local timezone. The server converts from your source zone to each device's zone.
 
 > [!NOTE]
-> Use a non‑null `sourceTimeZone` when you want "yesterday" or similar wall‑clock ranges to align with each device's local day across timezones. With `null`, the server uses UTC directly.
+> Use a non-null `sourceTimeZone` when you want "yesterday" or similar wall-clock ranges to align with each device's local day across timezones. With `null`, the server uses UTC directly.
 
-##### Examples: UTC vs device‑local time
+##### Examples: UTC vs device-local time
 
 UTC filtering (no device conversion):
 
@@ -233,7 +233,7 @@ foreach (DataRow row in results.Data.Rows)
 }
 ```
 
-Device‑local filtering (same wall‑clock per device):
+Device-local filtering (same wall-clock per device):
 
 ```csharp
 // Provide a source zone to enable device-local querying
@@ -241,7 +241,7 @@ var sourceZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
 var q = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity, sourceZone);
 
 q.Doors.Add(doorGuid);
-// Wall‑clock range based on sourceZone; server converts per device timezone
+// Wall-clock range based on sourceZone; server converts per device timezone
 q.TimeRange.SetTimeRange(DateTime.Today.AddDays(-1), TimeSpan.FromDays(1));
 
 var results = await Task.Factory.FromAsync(q.BeginQuery, q.EndQuery, null);
@@ -1225,4 +1225,7 @@ The following query types use `IncludedAreas` and `ExcludedAreas` for similar fu
 
 ## See also
 
-- [ReportManager Query Reference](platform-sdk-report-manager-query-reference): Detailed documentation of all query types, filters, and result schemas
+- [Report Manager query reference](platform-sdk-report-manager-query-reference): Detailed documentation of all query types, filters, and result schemas.
+- [About the Engine entity cache](platform-sdk-entity-cache): How the local entity cache stores entity data and what `GetEntity()` returns.
+- [Understanding DownloadAllRelatedData and StrictResults](platform-sdk-download-all-related-data-and-strict-results): How configuration queries control which entities load and which appear in the result.
+- [About entities](platform-sdk-entities): Entity types referenced by the query results.
