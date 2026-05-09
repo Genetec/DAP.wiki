@@ -44,7 +44,7 @@ GET /entity?q=entity={user-guid},Name,FirstName,LastName,Description,EmailAddres
 | `PasswordExpiration` | int | Read/Write | Number of days before the password expires. Supported range: `0` to `999`. `0` means the password does not expire. |
 | `PasswordLastModified` | DateTime | Read | The last time the password was changed. |
 | `DefaultMeasurementSystem` | `MeasurementSystemType` | Read/Write | The measurement system for the user. Values: `Metric`, `Imperial`. |
-| `SecurityLevel` | int | Read/Write | The user's security level (1–254), where `1` is the highest clearance and `254` is the lowest. Controls access to privacy-protected camera video. |
+| `SecurityLevel` | int | Read/Write | The user's security level (1 to 254), where `1` is the highest clearance and `254` is the lowest. Controls access to privacy-protected camera video. |
 | `IsSecurityLevelInherited` | bool | Read/Write | When `true`, the security level is inherited from the user group. Set to `false` to apply a custom security level. |
 | `ArchiveViewingLimitation` | TimeSpan | Read/Write | How far back the user can view recorded video. Format: `d.hh:mm:ss`. `00:00:00` means no restriction. |
 | `IsArchiveViewingLimitationInherited` | bool | Read/Write | When `true`, the archive viewing limitation is inherited from the user group. Set to `false` to apply a custom limit. |
@@ -74,7 +74,7 @@ POST /entity?q=entity={user-guid},SetPassword({url-encoded-password})
 ```
 
 > [!NOTE]
-> Security Center enforces the password policy configured on the system and a maximum password length. URL-encode reserved characters in the password value. Passwords that fail either check are rejected.
+> Security Center enforces the password policy configured on the system. The Web SDK does not expose the current password policy settings, such as minimum length or character requirements. Passwords can be up to 32 characters. URL-encode reserved characters in the password value, and handle `Rsp.Status: "Fail"` from `SetPassword(...)` when a password fails the policy or length check.
 
 To set a password expiration in days:
 
@@ -120,7 +120,7 @@ POST /entity?q=entity={user-guid},DefaultMeasurementSystem=Metric
 
 ### Security level
 
-The security level (1–254) controls access to privacy-protected camera video. `1` is the highest clearance and `254` is the lowest. When a camera is blocked at a specific blocking level, users with a numerically higher security level than that blocking level cannot view the blocked video. A user's effective security level for a specific camera can be read using `GetSecurityLevelForCamera`.
+The security level (1 to 254) controls access to privacy-protected camera video. `1` is the highest clearance and `254` is the lowest. When a camera is blocked at a specific blocking level, users with a numerically higher security level than that blocking level cannot view the blocked video. A user's effective security level for a specific camera can be read using `GetSecurityLevelForCamera`.
 
 ```http
 POST /entity?q=entity={user-guid},IsSecurityLevelInherited=false,SecurityLevel=5
@@ -463,5 +463,5 @@ Returns `{"HasAccess": true}` or `{"HasAccess": false}`. This check covers parti
 
 ## See also
 
-- [The /entity endpoint](web-sdk-entity-operations)
-- [Reference](web-sdk-reference)
+- [The /entity endpoint](web-sdk-entity-operations): Shared `q=` syntax for entity reads, updates, and method calls.
+- [Reference](web-sdk-reference): Well-known GUIDs, card format identifiers, and enumerations.
