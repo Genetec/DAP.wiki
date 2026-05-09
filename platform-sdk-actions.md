@@ -22,8 +22,8 @@ private void OnActionReceived(object sender, ActionReceivedEventArgs e)
 ## Action routing
 
 Actions are received when:
-- The target entity is loaded in the engine's entity cache
-- Your application has subscribed to `ActionReceived`
+- The target entity is loaded in the engine's entity cache.
+- Your application has subscribed to `ActionReceived`.
 
 The `ActionReceived` event notifies you when actions are directed at entities you have loaded. This is used for monitoring what actions are being executed in the system.
 
@@ -102,3 +102,8 @@ protected override void Dispose(bool disposing)
     base.Dispose(disposing);
 }
 ```
+
+## See also
+
+- [Subscribing to events](platform-sdk-events): Loading entities into the engine cache so they can receive events and actions.
+- [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.

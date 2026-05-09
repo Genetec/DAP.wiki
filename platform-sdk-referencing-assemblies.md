@@ -43,11 +43,8 @@ When you reference SDK assemblies, **you must not copy them to your application'
 
 ### Why?
 
-1. **Version Compatibility at Runtime**
-   At runtime, your application should load the assemblies from the SDK or Security Center installation directory on the target machine. This ensures the application uses the version of the SDK that is installed on that system.
-
-2. **Smaller Deployment Footprint**
-   Copying and shipping SDK assemblies increases your deployment size and creates maintenance overhead. Leaving `CopyLocal=False` ensures your deployment package remains lean and avoids including unnecessary files.
+1. **Version compatibility at runtime.** At runtime, your application should load the assemblies from the SDK or Security Center installation directory on the target machine. This ensures the application uses the version of the SDK that is installed on that system.
+2. **Smaller deployment footprint.** Copying and shipping SDK assemblies increases your deployment size and creates maintenance overhead. Leaving `CopyLocal=False` ensures your deployment package remains lean and avoids including unnecessary files.
 
 ## Runtime assembly resolution
 
@@ -66,7 +63,7 @@ And writes registry keys identifying the installation path:
 - `HKLM\SOFTWARE\Genetec\Security Center\{version}`
 - `HKLM\SOFTWARE\WOW6432Node\Genetec\Security Center\{version}`
 
-Because the SDK assemblies are not copied into your application’s output directory, the .NET runtime will not find them by default. To ensure the assemblies are located and loaded properly at runtime, your application must implement a **custom assembly resolver**.
+Because the SDK assemblies are not copied into your application's output directory, the .NET runtime will not find them by default. To ensure the assemblies are located and loaded properly at runtime, your application must implement a **custom assembly resolver**.
 
 Your assembly resolver should use the environment variables and registry keys set by the SDK installer (or by the Security Center installer) to determine the correct SDK path at runtime.
 
@@ -74,7 +71,7 @@ Genetec provides sample implementations of these resolvers for both supported fr
 - [.NET Framework sample resolver](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetFramework.cs) : uses `AppDomain.CurrentDomain.AssemblyResolve`
 - [.NET 8 sample resolver](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetCoreApp.cs) : uses `AssemblyLoadContext.Default.Resolving`
 
-You must call the appropriate `Initialize()` method early in your application’s startup sequence, **before any SDK APIs are used**, to ensure the correct assemblies are loaded.
+You must call the appropriate `Initialize()` method early in your application's startup sequence, **before any SDK APIs are used**, to ensure the correct assemblies are loaded.
 
 > [!NOTE]
 > Internal integrations such as plugins and workspace modules run inside the Security Center process and automatically use the SDK assemblies already included with Security Center. They do not require a separate SDK installation or a custom assembly resolver.
@@ -114,3 +111,9 @@ For plugins and Workspace modules:
 
 1. Do not add a custom resolver for SDK assemblies.
 2. Let Security Center load the SDK assemblies bundled with the installed Security Center version.
+
+## See also
+
+- [About SDK compatibility](platform-sdk-compatibility): Backward-compatibility rules between client and server SDK versions.
+- [SDK certificates](platform-sdk-certificates): Certificate requirements for SDK connections.
+- [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.
