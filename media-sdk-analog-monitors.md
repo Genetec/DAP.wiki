@@ -107,5 +107,5 @@ controller.Dispose();
 
 ## See also
 
-- [About camera blocking](media-sdk-camera-blocking)
-- [About MediaPlayer](media-sdk-play-video)
+- [About camera blocking](media-sdk-camera-blocking): How blocking is evaluated across Media SDK surfaces.
+- [About MediaPlayer](media-sdk-play-video): WPF control for live, recorded, and local-file playback.

@@ -150,6 +150,6 @@ These rules apply to every frame handler. Violations cause undefined behavior in
 
 ## See also
 
-- [About MediaPlayer](media-sdk-play-video)
-- [About camera blocking](media-sdk-camera-blocking)
-- [About PlaybackStreamReader](media-sdk-playback-stream-reader)
+- [About MediaPlayer](media-sdk-play-video): WPF control for live, recorded, and local-file playback.
+- [About camera blocking](media-sdk-camera-blocking): How blocking is evaluated across Media SDK surfaces.
+- [About PlaybackStreamReader](media-sdk-playback-stream-reader): Reading raw recorded video, audio, or metadata frames as data.

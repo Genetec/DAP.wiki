@@ -214,6 +214,6 @@ Because the SDK converter does not expose an `Engine` overload, it cannot use th
 
 ## See also
 
-- [About MediaFile](media-sdk-media-file)
-- [About MediaExporter](media-sdk-export-archived-media)
-- [About FileCryptingManager](media-sdk-file-crypting-manager)
+- [About MediaFile](media-sdk-media-file): Inspecting an existing G64 or G64x file on disk.
+- [About MediaExporter](media-sdk-export-archived-media): Producing G64 and G64x export packages from Security Center recordings.
+- [About FileCryptingManager](media-sdk-file-crypting-manager): Encrypting and decrypting local media files.
