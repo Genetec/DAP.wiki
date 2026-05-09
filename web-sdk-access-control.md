@@ -93,7 +93,7 @@ Escort is part of the access-control model, not just a visitor detail:
 In Web SDK terms, the main escort-related members are:
 
 - `Cardholder.CanEscort`
-- escort assignment
+- Escort assignment
 - `Visitor.MandatoryEscort`
 - `MaximumVisitorsSingleEscort` (read from `SystemConfiguration` entity `00000000-0000-0000-0000-000000000007`; `-1` means unlimited)
 
@@ -105,10 +105,10 @@ Escort behavior can also appear in door-related access behavior, because escort 
 
 Examples include:
 
-- card formats
+- Card formats
 - PIN credentials
-- license plate credentials
-- mobile credentials
+- License plate credentials
+- Mobile credentials
 
 One person can have multiple credentials. Replacing or adding a credential does not change who the person is or which access rules apply to that person.
 
@@ -122,9 +122,9 @@ Instead of assigning the same access rule to many individuals one by one, you ca
 
 In Web SDK workflows, cardholder groups are typically used to:
 
-- organize people by role, team, tenant, or department
-- apply the same access rule to many people
-- change group membership without changing the access rule itself
+- Organize people by role, team, tenant, or department
+- Apply the same access rule to many people
+- Change group membership without changing the access rule itself
 
 #### Built-in cardholder groups
 
@@ -147,8 +147,8 @@ The `All cardholders` group is especially important because system-wide access b
 
 Schedules are used in two important ways:
 
-- On `AccessRule`, to define when the rule is active
-- On `Door` and `Floor`, to define unlock or free-access periods
+- On `AccessRule`, to define when the rule is active.
+- On `Door` and `Floor`, to define unlock or free-access periods.
 
 This distinction matters:
 
@@ -163,10 +163,10 @@ This guide treats schedules mainly as entities that you assign to rules, doors, 
 
 An access rule combines:
 
-- The people it applies to
-- The schedule it uses
-- The places where it applies
-- Whether it grants or denies access while the rule is active
+- The people it applies to.
+- The schedule it uses.
+- The places where it applies.
+- Whether it grants or denies access while the rule is active.
 
 In Web SDK workflows, access rules are usually:
 
@@ -175,12 +175,12 @@ In Web SDK workflows, access rules are usually:
 
 Access rules are assigned to places such as doors, elevators, and areas. The rule then applies to the people or groups attached to that rule.
 
-Because access rules apply to people and groups, not to credentials, replacing a credential does not require you to rebuild the person’s access rules.
+Because access rules apply to people and groups, not to credentials, replacing a credential does not require you to rebuild the person's access rules.
 
 An access rule can be used in two different ways:
 
-- as a grant rule
-- as a deny rule
+- As a grant rule
+- As a deny rule
 
 The Web SDK exposes this through `IsDenyingRule`.
 
@@ -195,9 +195,9 @@ Access rules and direct access are not the same thing.
 
 Use an access rule when you want a reusable access decision that combines:
 
-- people or groups
-- a schedule
-- one or more controlled places
+- People or groups
+- A schedule
+- One or more controlled places
 
 Use direct access when you want to grant a specific person or group access on a specific access point without creating a reusable rule.
 
@@ -277,8 +277,8 @@ Areas are important because they let you model access in terms of spaces instead
 
 In Web SDK operations, areas distinguish between:
 
-- Perimeter doors, which define the boundary of the area
-- Captive doors, which are inside the area but do not define that boundary
+- Perimeter doors, which define the boundary of the area.
+- Captive doors, which are inside the area but do not define that boundary.
 
 The difference is important:
 
@@ -314,9 +314,9 @@ That is the core pattern to keep in mind when reading or writing Web SDK access-
 
 Use `/entity` when you are configuring access control:
 
-- configure people, credentials, groups, rules, schedules, doors, elevators, floors, and areas
-- assign credentials, groups, rules, schedules, doors, floors, and areas
-- read the current configuration state
+- Configure people, credentials, groups, rules, schedules, doors, elevators, floors, and areas
+- Assign credentials, groups, rules, schedules, doors, floors, and areas
+- Read the current configuration state
 
 The sections below focus on what each entity exposes and how to think about reading or changing it. The later configuration examples show the concrete request shapes.
 
@@ -324,14 +324,14 @@ The sections below focus on what each entity exposes and how to think about read
 
 The main cardholder and visitor settings fall into three groups:
 
-- identity and contact fields such as `FirstName`, `LastName`, `EmailAddress`, and `MobilePhoneNumber`
-- access-control behavior such as `CanEscort`, `AntipassbackExemption`, `UseExtendedGrantTime`, and `TriggerCode`
-- lifecycle fields under `Status`, plus visitor-specific timing fields such as `Arrival`, `VisitDate`, and `Departure`
+- Identity and contact fields such as `FirstName`, `LastName`, `EmailAddress`, and `MobilePhoneNumber`
+- Access-control behavior such as `CanEscort`, `AntipassbackExemption`, `UseExtendedGrantTime`, and `TriggerCode`
+- Lifecycle fields under `Status`, plus visitor-specific timing fields such as `Arrival`, `VisitDate`, and `Departure`
 
 Two details matter when you update these entities:
 
-- Config Tool calls the security-clearance value `Security clearance`, but the Web SDK member is `AccessPermissionLevel`
-- `Status` changes are method-based, not simple property assignments
+- Config Tool calls the security-clearance value `Security clearance`, but the Web SDK member is `AccessPermissionLevel`.
+- `Status` changes are method-based, not simple property assignments.
 
 Visitors also have escort-specific settings:
 
@@ -374,16 +374,16 @@ The multipart field name must match the name after `=` in the query. For example
 
 Credential configuration is mainly about three things:
 
-- choosing the right credential format
-- supplying the correct field values for that format
-- assigning or unassigning the credential from a person
+- Choosing the right credential format
+- Supplying the correct field values for that format
+- Assigning or unassigning the credential from a person
 
 The guide uses these practical rules:
 
-- numeric constructor formats use decimal values unless the request explicitly uses raw or XML-based undecoded Wiegand
-- `{raw-data}` is hexadecimal text without `0x`
-- PIN values are numeric text. Quote the PIN value in `KeypadCredentialFormat(...)` when leading zeroes must be preserved
-- custom card formats and FASC-N formats depend on exact field names and field representations
+- Numeric constructor formats use decimal values unless the request explicitly uses raw or XML-based undecoded Wiegand.
+- `{raw-data}` is hexadecimal text without `0x`.
+- PIN values are numeric text. Quote the PIN value in `KeypadCredentialFormat(...)` when leading zeroes must be preserved.
+- Custom card formats and FASC-N formats depend on exact field names and field representations.
 
 One limitation matters for PIN workflows: the Web SDK enforces the fixed `16`-digit maximum, but not the configured minimum PIN length. If the minimum length matters, get it from the system administrator or handle the creation error returned by the server. When a PIN starts with `0`, use the quoted form `KeypadCredentialFormat(%22{pin}%22)` so the stored PIN keeps that leading zero.
 
@@ -446,10 +446,10 @@ Use them with these expectations:
 
 This means:
 
-- these helpers are not part of the normal credential lifecycle
-- they matter mainly when you are troubleshooting or correcting undecoded/custom Wiegand credentials
-- built-in constructor formats such as `WiegandStandardCredentialFormat(...)` are still the normal way to create credentials
-- when you need a `format-guid`, read it from an existing credential's `Format.FormatId` value or from the custom card format definition you want to target
+- These helpers are not part of the normal credential lifecycle.
+- They matter mainly when you are troubleshooting or correcting undecoded/custom Wiegand credentials.
+- Built-in constructor formats such as `WiegandStandardCredentialFormat(...)` are still the normal way to create credentials.
+- When you need a `format-guid`, read it from an existing credential's `Format.FormatId` value or from the custom card format definition you want to target.
 
 #### FASC-N and custom field values
 
@@ -485,15 +485,15 @@ The `Creating and assigning credentials` examples later in this guide show the c
 
 Cardholder-group configuration is mostly about:
 
-- contact fields such as `EmailAddress`
-- visitor availability through `IsVisitorGroup`
-- security clearance through `AccessPermissionLevel` and `InheritAccessPermissionLevel`
-- membership through `Children`, `Members`, and group membership methods
+- Contact fields such as `EmailAddress`
+- Visitor availability through `IsVisitorGroup`
+- Security clearance through `AccessPermissionLevel` and `InheritAccessPermissionLevel`
+- Membership through `Children`, `Members`, and group membership methods
 
 The main naming and support details are:
 
-- Config Tool calls the security-clearance value `Security clearance`, but the Web SDK member is `AccessPermissionLevel`
-- `Bypass antipassback rules` is not exposed through the `q=` member surface for `CardholderGroup`
+- Config Tool calls the security-clearance value `Security clearance`, but the Web SDK member is `AccessPermissionLevel`.
+- `Bypass antipassback rules` is not exposed through the `q=` member surface for `CardholderGroup`.
 
 The `Working with cardholder groups` examples later in this guide show the normal request shapes for reading, updating, and changing membership.
 
@@ -507,19 +507,19 @@ The important limitation is that creating the schedule entity is not the same th
 
 Access-rule configuration is mostly about:
 
-- whether the rule grants access or denies access through `IsDenyingRule`
-- which `Schedule` the rule uses
-- which cardholders or groups are attached to it
-- which places the rule is applied to
+- Whether the rule grants access or denies access through `IsDenyingRule`.
+- Which `Schedule` the rule uses.
+- Which cardholders or groups are attached to it.
+- Which places the rule is applied to.
 
 Temporary rules add one more layer of configuration because they also carry their own start and end time window.
 
 For doors, rule application can also be directional:
 
-- apply the rule to the whole door
-- apply it to `In`
-- apply it to `Out`
-- apply it to `Both`
+- Apply the rule to the whole door
+- Apply it to `In`
+- Apply it to `Out`
+- Apply it to `Both`
 
 The `Creating access rules` and `Applying access to places` examples later in this guide show the main request shapes.
 
@@ -527,16 +527,16 @@ The `Creating access rules` and `Applying access to places` examples later in th
 
 Door configuration includes:
 
-- door-level state and timing such as `IsLocked`, `IsOpen`, `StandardGrantTimeInSeconds`, `ExtendedGrantTimeInSeconds`, `RelockDelayInSeconds`, and `AutoUnlockOverride`
-- nested behavior groups such as `DoorForced`, `DoorHeld`, `RequestToExit`, `VisitorEscort`, and `TwoPersonRule`
-- free-access and exception schedules through `UnlockSchedules` and `UnlockExceptionSchedules`
-- reusable door-template configuration through `DoorTemplate`
-- wiring and device mapping through members such as `PreferredUnit`, `PreferredInterface`, `DoorLockDevice`, `DoorSideIn`, `DoorSideOut`, and `GetConnections({access-point-type})`
+- Door-level state and timing such as `IsLocked`, `IsOpen`, `StandardGrantTimeInSeconds`, `ExtendedGrantTimeInSeconds`, `RelockDelayInSeconds`, and `AutoUnlockOverride`
+- Nested behavior groups such as `DoorForced`, `DoorHeld`, `RequestToExit`, `VisitorEscort`, and `TwoPersonRule`
+- Free-access and exception schedules through `UnlockSchedules` and `UnlockExceptionSchedules`
+- Reusable door-template configuration through `DoorTemplate`
+- Wiring and device mapping through members such as `PreferredUnit`, `PreferredInterface`, `DoorLockDevice`, `DoorSideIn`, `DoorSideOut`, and `GetConnections({access-point-type})`
 
 Two practical distinctions matter:
 
-- side-specific access rules are still access rules, while direct door-side access is a different targeted grant model
-- nested side hardware is easy to read, but you manage the mapping through the door’s connection methods rather than a path such as `DoorSideIn.Reader.Device={device-guid}`
+- Side-specific access rules are still access rules, while direct door-side access is a different targeted grant model.
+- Nested side hardware is easy to read, but you manage the mapping through the door's connection methods rather than a path such as `DoorSideIn.Reader.Device={device-guid}`.
 
 The `Working with doors` and `Working with door templates and hardware mapping` examples later in this guide show the request shapes for these settings.
 
@@ -544,14 +544,14 @@ The `Working with doors` and `Working with door templates and hardware mapping` 
 
 Elevator, floor, and area configuration is mostly about how access applies to places:
 
-- `Elevator` exposes the `Floors` that belong to it
-- `Floor` carries its own `AccessRules`, `UnlockSchedules`, and `UnlockExceptionSchedules`
-- `Area` carries perimeter and captive-door relationships, plus area-level access rules
+- `Elevator` exposes the `Floors` that belong to it.
+- `Floor` carries its own `AccessRules`, `UnlockSchedules`, and `UnlockExceptionSchedules`.
+- `Area` carries perimeter and captive-door relationships, plus area-level access rules.
 
 Two practical distinctions matter here:
 
-- `AccessRules` define who is allowed or denied
-- `UnlockSchedules` define when the place itself is freely accessible
+- `AccessRules` define who is allowed or denied.
+- `UnlockSchedules` define when the place itself is freely accessible.
 
 For floors, use the floor GUID returned by the parent elevator when you want to read or configure one specific floor.
 
@@ -559,8 +559,8 @@ Floors are not created with `NewEntity(Floor)`. In practice, create or obtain th
 
 For areas, distinguish clearly between:
 
-- perimeter doors added with `AddDoor({door-guid})`
-- captive doors added with `AddCaptiveDoor({door-guid})`
+- Perimeter doors added with `AddDoor({door-guid})`
+- Captive doors added with `AddCaptiveDoor({door-guid})`
 
 The `Applying access to places` and `Working with floors and unlock schedules` examples later in this guide show the normal request shapes.
 
@@ -891,7 +891,7 @@ POST /entity?q=entity=NewEntity(Credential),Name={name},Format=FascN200BitCardCr
 ```
 
 > [!NOTE]
-> FASC-N field names contain spaces and must be URL-encoded (e.g., `Agency%20Code`). See [Built-in credential ranges](#built-in-numeric-credential-ranges) for allowed field values.
+> FASC-N field names contain spaces and must be URL-encoded (for example, `Agency%20Code`). See [Built-in credential ranges](#built-in-numeric-credential-ranges) for allowed field values.
 
 Create a credential request:
 
@@ -1515,10 +1515,10 @@ This section groups live runtime behavior. Some of these operations use `/entity
 
 After a visitor checks out:
 
-- the active visitor no longer resolves through `/entity`
-- the visitor no longer appears in active `/report/Visitor` results
-- the visitor becomes searchable in archived `/report/Visitor` results
-- credentials assigned to the visitor are unassigned but remain active. The credential's `CardholderGuid` is set to the empty GUID and the credential's `State` stays `Active`. If you need to deactivate or delete the credential after checkout, do it in a separate request.
+- The active visitor no longer resolves through `/entity`.
+- The visitor no longer appears in active `/report/Visitor` results.
+- The visitor becomes searchable in archived `/report/Visitor` results.
+- Credentials assigned to the visitor are unassigned but remain active. The credential's `CardholderGuid` is set to the empty GUID and the credential's `State` stays `Active`. If you need to deactivate or delete the credential after checkout, do it in a separate request.
 
 Archived visitors are searched through `/report/Visitor`, not through `/entity`.
 
@@ -1567,11 +1567,11 @@ Check out an active visitor, find the archived record, and reconcile the credent
 
 Use `/action` when you want to perform a live operational command such as:
 
-- momentarily unlock a door
-- override a door or floor locking schedule for a time window
-- turn a door buzzer on or off
-- forgive antipassback
-- correct area people-count state
+- Momentarily unlock a door
+- Override a door or floor locking schedule for a time window
+- Turn a door buzzer on or off
+- Forgive antipassback
+- Correct area people-count state
 
 Some live door operations also use `/entity`, especially when they change the door's current runtime state rather than the long-term access-control model.
 
