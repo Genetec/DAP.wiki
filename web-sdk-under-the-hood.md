@@ -906,5 +906,5 @@ Both produce the same result. The first form is shorter because all calls target
 ## See also
 
 - [Getting started with Security Center Web SDK](web-sdk-getting-started): First steps and authentication.
-- [Reference](web-sdk-reference): Type and member catalog.
+- [Reference](web-sdk-reference): Well-known GUIDs, card format identifiers, and enumerations.
 - [Reports](web-sdk-reports): Report query syntax and filters.
