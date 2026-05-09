@@ -1,67 +1,69 @@
+# Web SDK reference
+
 This page provides reference tables for constants, GUIDs, and enumerations used throughout the Web SDK.
 
-## Well-Known Entity GUIDs
+## Well-known entity GUIDs
 
 Security Center uses specific GUIDs to identify system entities, partitions, groups, rules, and schedules:
 
-### System Entities
+### System entities
 
 | Entity | GUID | Description |
 |--------|------|-------------|
-| **SystemConfiguration** | `00000000-0000-0000-0000-000000000007` | System configuration entity for system-wide settings, custom events, event-to-actions, and retention periods |
-| **Administrator** | `00000000-0000-0000-0000-000000000003` | Built-in Administrator user account |
-| **Administrators** | `00000000-0000-0000-0000-000000000002` | Built-in Administrators user group |
+| `SystemConfiguration` | `00000000-0000-0000-0000-000000000007` | System configuration entity for system-wide settings, custom events, event-to-actions, and retention periods |
+| `Administrator` | `00000000-0000-0000-0000-000000000003` | Built-in Administrator user account |
+| `Administrators` | `00000000-0000-0000-0000-000000000002` | Built-in Administrators user group |
 
 ### Partitions
 
 | Entity | GUID | Description |
 |--------|------|-------------|
-| **Root Partition (Default)** | `00000000-0000-0000-0000-00000000000B` | Default root partition. New entities are placed here unless a different creation partition is set for the session. |
-| **System Partition** | `00000000-0000-0000-0000-0000000000BB` | System partition containing core system entities |
+| `Root Partition (Default)` | `00000000-0000-0000-0000-00000000000B` | Default root partition. New entities are placed here unless a different creation partition is set for the session. |
+| `System Partition` | `00000000-0000-0000-0000-0000000000BB` | System partition containing core system entities |
 
-### Cardholder Groups
-
-| Entity | GUID | Description |
-|--------|------|-------------|
-| **All Cardholders** | `00000000-0000-0000-0000-000000000008` | Built-in group containing all cardholders |
-| **Visitors** | `00000000-0000-0000-0000-00000000000D` | Built-in group used for visitors |
-
-### Access Rules
+### Cardholder groups
 
 | Entity | GUID | Description |
 |--------|------|-------------|
-| **All Open Rule** | `00000000-0000-0000-0000-00000000000A` | Built-in access rule that grants access to everyone |
-| **Lockdown Rule** | `00000000-0000-0000-0000-000000000009` | Built-in access rule that denies access to everyone |
+| `All Cardholders` | `00000000-0000-0000-0000-000000000008` | Built-in group containing all cardholders |
+| `Visitors` | `00000000-0000-0000-0000-00000000000D` | Built-in group used for visitors |
+
+### Access rules
+
+| Entity | GUID | Description |
+|--------|------|-------------|
+| `All Open Rule` | `00000000-0000-0000-0000-00000000000A` | Built-in access rule that grants access to everyone |
+| `Lockdown Rule` | `00000000-0000-0000-0000-000000000009` | Built-in access rule that denies access to everyone |
 
 ### Schedules
 
 | Entity | GUID | Description |
 |--------|------|-------------|
-| **Always Schedule** | `00000000-0000-0000-0000-000000000006` | Built-in schedule that is always active (24/7/365) |
+| `Always Schedule` | `00000000-0000-0000-0000-000000000006` | Built-in schedule that is always active (24/7/365) |
 
-### Output Behaviors
+### Output behaviors
 
 | Entity | GUID | Description |
 |--------|------|-------------|
-| **Normal Output Behavior** | `00000000-0000-0000-0000-00000000000F` | Default output behavior for normal operation |
-| **Active Output Behavior** | `00000000-0000-0000-0000-00000000000E` | Output behavior for active/triggered state |
+| `Normal Output Behavior` | `00000000-0000-0000-0000-00000000000F` | Default output behavior for normal operation |
+| `Active Output Behavior` | `00000000-0000-0000-0000-00000000000E` | Output behavior for active/triggered state |
 
 ## Built-in card format identifiers
 
 These GUIDs identify standard card formats built into Security Center. They are credential format identifiers that can appear in credential responses, for example `GetCredentialFormatId()`. They are not entity GUIDs, so `/entity?q=entity={guid}` cannot resolve them. When you create a built-in-format credential, use the credential `Format=` constructors documented in [Access control](web-sdk-access-control#credential-formats) instead of these GUIDs.
 
-| Card Format | GUID | Description |
+| Card format | GUID | Description |
 |-------------|------|-------------|
-| **Raw** | `00000000-0000-0000-0000-000000000000` | Raw card data (no decoding) |
-| **Wiegand 26-bit** | `00000000-0000-0000-0000-000000000200` | Standard 26-bit Wiegand format |
-| **Wiegand H10306** | `00000000-0000-0000-0000-000000000300` | HID H10306 34-bit Wiegand format |
-| **Wiegand H10302** | `00000000-0000-0000-0000-000000000400` | HID H10302 37-bit Wiegand format |
-| **Wiegand H10304** | `00000000-0000-0000-0000-000000000500` | HID H10304 37-bit Wiegand format with facility code |
-| **Corporate 1000** | `00000000-0000-0000-0000-000000000600` | HID Corporate 1000 35-bit format |
-| **CSN 32-bit** | `00000000-0000-0000-0000-000000000700` | 32-bit Card Serial Number format |
-| **Corporate 1000 48-bit** | `00000000-0000-0000-0000-000000000800` | HID Corporate 1000 48-bit format |
-| **FASC-N 75-bit** | `00000000-0000-0000-0000-000000000900` | Federal Agency Smart Credential Number 75-bit format |
-| **FASC-N 200-bit** | `00000000-0000-0000-0000-000000000A00` | Federal Agency Smart Credential Number 200-bit format |
+| `Raw` | `00000000-0000-0000-0000-000000000000` | Raw card data (no decoding) |
+| `Wiegand 26-bit` | `00000000-0000-0000-0000-000000000200` | Standard 26-bit Wiegand format |
+| `Wiegand H10306` | `00000000-0000-0000-0000-000000000300` | HID H10306 34-bit Wiegand format |
+| `Wiegand H10302` | `00000000-0000-0000-0000-000000000400` | HID H10302 37-bit Wiegand format |
+| `Wiegand H10304` | `00000000-0000-0000-0000-000000000500` | HID H10304 37-bit Wiegand format with facility code |
+| `Corporate 1000` | `00000000-0000-0000-0000-000000000600` | HID Corporate 1000 35-bit format |
+| `CSN 32-bit` | `00000000-0000-0000-0000-000000000700` | 32-bit Card Serial Number format |
+| `Corporate 1000 48-bit` | `00000000-0000-0000-0000-000000000800` | HID Corporate 1000 48-bit format |
+| `FASC-N 75-bit` | `00000000-0000-0000-0000-000000000900` | Federal Agency Smart Credential Number 75-bit format |
+| `FASC-N 200-bit` | `00000000-0000-0000-0000-000000000A00` | Federal Agency Smart Credential Number 200-bit format |
 
 ## Privilege GUIDs
 
@@ -174,7 +176,7 @@ Privilege GUIDs are stable system-wide identifiers. Use these values with `SetPr
 > [!NOTE]
 > Use these names exactly as shown when constructing requests and parsing responses. Some contain unconventional spellings that must be preserved.
 
-### EntityType Enumeration
+### EntityType enumeration
 
 Complete list of all entity types available in Security Center. Use these values in queries, filters, and entity creation operations.
 
@@ -244,13 +246,13 @@ Complete list of all entity types available in Security Center. Use these values
 | TransferGroup | 63 | Yes | Yes | Transfer group entity |
 | EventFilterConfiguration | 64 | No | No | Event filter configuration entity |
 
-### EventType Enumeration
+### EventType enumeration
 
 System event types in Security Center. Use these IDs when subscribing to events or filtering event streams. To raise a custom event, use the custom event ID with `/events/RaiseCustomEvent` (see [Monitoring events and alarms](web-sdk-events-and-alarms#custom-events)).
 
 The `Can Raise` column indicates whether the event type can be raised through the Web SDK `/events/RaiseEvent` endpoint. Use a source entity whose `SupportedEvents` includes the event type. For details, see [Raise a system event](web-sdk-events-and-alarms#raise-a-system-event).
 
-| Event Name | ID | Can Raise | Description |
+| Event name | ID | Can raise | Description |
 |------------|---:|:---------:|-------------|
 | ManualAction | 1 | No | Manual action event |
 | AlarmTriggered | 2 | No | Alarm triggered |
@@ -888,8 +890,7 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | OfflineDoorUnsupported | 12371 | No | Unsupported event from the lockset |
 | RequestFileTransferConnection | 12372 | No | Request for the federating system to create a file transfer connection |
 
-
-### RoleType Enumeration
+### RoleType enumeration
 
 Values for the `Type` property when creating a Role entity. Set `Type` in the same request as `NewEntity(Role)`: a role cannot be created without a type, and the type cannot be changed after the role is created.
 
@@ -931,14 +932,14 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | ReverseTunnelServer | 35 | Reverse Tunnel Server |
 | AutomationManager | 36 | Automation Manager |
 
-### AccessRuleType Enumeration
+### AccessRuleType enumeration
 
 | Value | Description |
 |-------|-------------|
 | Permanent | Permanent access rule (default) |
 | Temporary | Temporary access rule |
 
-### AlarmState Enumeration
+### AlarmState enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -948,7 +949,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | SourceConditionInvestigating | Alarm with source condition is being investigated |
 | AknowledgeRequired | Alarm is waiting to be acknowledged after source condition cleared |
 
-### CardholderState Enumeration
+### CardholderState enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -958,7 +959,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | Lost | Cardholder is lost (obsolete) |
 | Stolen | Cardholder is stolen (obsolete) |
 
-### CredentialState Enumeration
+### CredentialState enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -969,7 +970,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | Stolen | Credential has been stolen |
 | Requested | Credential has been requested |
 
-### CredentialType Enumeration
+### CredentialType enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -979,7 +980,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | LicensePlate | License plate recognition |
 | CardRequest | Card request |
 
-### DeviceType Enumeration
+### DeviceType enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -998,7 +999,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | VideoUnitOutput | Video unit output |
 | AnalogMonitor | Analog monitor |
 
-### DoorType Enumeration
+### DoorType enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -1006,7 +1007,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | Mobile | Mobile door |
 | Offline | Offline door |
 
-### InputState Enumeration
+### InputState enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -1018,7 +1019,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | Unavailable | Input unavailable |
 | TroubleOff | Trouble off |
 
-### OutputState Enumeration
+### OutputState enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -1026,7 +1027,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | Normal | Normal state |
 | Active | Active state |
 
-### RecordingMode Enumeration
+### RecordingMode enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -1035,7 +1036,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | OnMotionOrManual | Archiving on motion detection or manual trigger |
 | Manual | Manual archiving only |
 
-### RecordingState Enumeration
+### RecordingState enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -1046,7 +1047,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | OnAboutToStop | About to stop recording |
 | Problem | Not archiving due to archiver problem |
 
-### State Enumeration
+### State enumeration
 
 Entity running state. Returned by the `RunningState` property on all entities.
 
@@ -1056,14 +1057,14 @@ Entity running state. Returned by the `RunningState` property on all entities.
 | NotRunning | Entity is not running |
 | Warning | Entity is in warning state |
 
-### UserStatus Enumeration
+### UserStatus enumeration
 
 | Value | Description |
 |-------|-------------|
 | Activated | User is activated |
 | Deactivated | User is deactivated |
 
-### ZoneState Enumeration
+### ZoneState enumeration
 
 | Value | Description |
 |-------|-------------|
@@ -1334,8 +1335,7 @@ See [License usage](web-sdk-system-endpoints#license-usage).
 
 ## See also
 
-- [Entity Operations](web-sdk-entity-operations): Working with entities using EntityType filters
-- [Working with partitions](web-sdk-partitions): Understanding partition GUIDs and entity membership
-- [Getting Started](web-sdk-getting-started): Basic Web SDK setup and configuration
-
+- [Entity operations](web-sdk-entity-operations): Working with entities using EntityType filters.
+- [Working with partitions](web-sdk-partitions): Understanding partition GUIDs and entity membership.
+- [Getting started with Security Center Web SDK](web-sdk-getting-started): Basic Web SDK setup and configuration.
 
