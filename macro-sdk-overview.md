@@ -1,4 +1,4 @@
-# Macro SDK Overview
+# Macro SDK overview
 
 This guide explains how macros work in Genetec Security Center, how to create and configure them, and how to monitor their execution. For developing custom macro code, see the [Macro SDK Developer Guide](macro-sdk-developer-guide).
 
@@ -8,14 +8,14 @@ A macro in Genetec Security Center is a custom C# script that extends the system
 
 Macros can execute manually (on-demand by an operator) or automatically when certain conditions or events occur. In automatic mode, the macro runs as a background process waiting for its trigger conditions to be met.
 
-Purpose: Macros add custom functionalities to Security Center beyond built-in features. They can automate repetitive tasks, enforce custom business rules, integrate with external systems via SDK calls or API requests, or react to complex event conditions. Macros empower administrators to tailor the system's behavior through scripting, providing flexibility for site-specific workflows and automation.
+Macros add custom functionalities to Security Center beyond built-in features. They can automate repetitive tasks, enforce custom business rules, integrate with external systems via SDK calls or API requests, or react to complex event conditions. Macros empower administrators to tailor the system's behavior through scripting, providing flexibility for site-specific workflows and automation.
 
 ## Creating macros
 
 Macros can be created in two ways:
 
-- **Config Tool**: Manually create and configure macro entities through the graphical interface
-- **Platform SDK**: Programmatically create macros using the `Engine.CreateEntity()` API
+- **Config Tool**: Manually create and configure macro entities through the graphical interface.
+- **Platform SDK**: Programmatically create macros using the `Engine.CreateEntity()` API.
 
 ### Creating macros in Config Tool
 
@@ -74,7 +74,7 @@ When triggering a macro via event-to-action or scheduled tasks, you can provide 
 
 If a macro is placed on a map, you can override its context for that map object so the macro runs with predefined parameters when clicked.
 
-Example: A macro that unlocks doors in a given area might define a `public Guid AreaId` parameter. Set `AreaId` to "Building A" in the default context, but override it to "Building B" or "Building C" on different maps or triggers. The macro uses whichever `AreaId` is passed to unlock doors in that area.
+For example, a macro that unlocks doors in a given area might define a `public Guid AreaId` parameter. Set `AreaId` to "Building A" in the default context, but override it to "Building B" or "Building C" on different maps or triggers. The macro uses whichever `AreaId` is passed to unlock doors in that area.
 
 > [!IMPORTANT]
 > If no context is provided at runtime, the default context values are used. Ensure default values are set to something safe. Initialize public properties with default values in code or check for null to avoid runtime errors.
@@ -97,7 +97,7 @@ When configuring an event-to-action:
 
 Once set up, whenever the specified event occurs, Security Center automatically starts the chosen macro.
 
-Example: Configure "When 'Zone motion detected' occurs on Zone 1, Then Run macro 'ActivateCameraPreset'" to launch a macro that moves a PTZ camera to a preset whenever motion is detected.
+For example, configure "When 'Zone motion detected' occurs on Zone 1, Then Run macro 'ActivateCameraPreset'" to launch a macro that moves a PTZ camera to a preset whenever motion is detected.
 
 ### Custom events
 
@@ -158,9 +158,9 @@ Operators can indirectly start macros through manual trigger events (hot actions
 
 Security Center generates system events indicating macro status:
 
-- **Macro started**: Logged when the macro begins execution
-- **Macro completed**: Logged when the macro finishes successfully
-- **Macro aborted**: Logged if the macro's execution fails or is manually stopped
+- **Macro started**: Logged when the macro begins execution.
+- **Macro completed**: Logged when the macro finishes successfully.
+- **Macro aborted**: Logged if the macro's execution fails or is manually stopped.
 
 View these events in the Security Desk **Monitoring** task with the event filter set to include "Macro events." Events show the macro name and timestamp, useful for verifying that an automatic trigger launched the macro or if a macro completed its run.
 
@@ -264,4 +264,4 @@ Genetec 5.13 introduced an Automation engine that can do complex event handling 
 
 ## See also
 
-- [Macro SDK developer guide](macro-sdk-developer-guide): developing macro code with the Security Center SDK
+- [Macro SDK developer guide](macro-sdk-developer-guide): Developing macro code with the Security Center SDK.
