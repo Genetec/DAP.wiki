@@ -42,7 +42,7 @@ if (result == ConnectionStateCode.Success)
 ```
 
 The Engine requires:
-- An SDK certificate (see [SDK Certificates](platform-sdk-certificates))
+- An SDK certificate (see [SDK certificates](platform-sdk-certificates))
 - Valid user credentials with "Log on using the SDK" privilege
 - Network access to the Security Center Directory
 
@@ -52,13 +52,13 @@ The Platform SDK documentation covers these topics:
 
 | Guide | Description |
 |-------|-------------|
-| [Entities](platform-sdk-entities) | The object model for cameras, doors, cardholders, and 60+ other types |
-| [Entity Cache](platform-sdk-entity-cache) | How the Engine caches entity data locally |
-| [Transactions](platform-sdk-transactions) | Batching multiple operations for performance |
-| [Events](platform-sdk-events) | Subscribing to real-time system events |
-| [Actions](platform-sdk-actions) | Sending actions to Security Center |
-| [Report Manager](platform-sdk-report-manager) | Querying historical data and entity lists |
-| [Logging](platform-sdk-logging) | Diagnostic logging configuration |
+| [Entities](platform-sdk-entities) | The object model for cameras, doors, cardholders, and 60+ other types. |
+| [Entity cache](platform-sdk-entity-cache) | How the Engine caches entity data locally. |
+| [Transactions](platform-sdk-transactions) | Batching multiple operations for performance. |
+| [Events](platform-sdk-events) | Subscribing to real-time system events. |
+| [Actions](platform-sdk-actions) | Sending actions to Security Center. |
+| [Report Manager](platform-sdk-report-manager) | Querying historical data and entity lists. |
+| [Logging](platform-sdk-logging) | Diagnostic logging configuration. |
 
 ## Setup requirements
 
@@ -67,12 +67,12 @@ The Platform SDK documentation covers these topics:
 | SDK installation | Security Center SDK must be installed on the machine running your application |
 | Certificate | `.cert` file in a `Certificates` folder next to your executable |
 | License | Security Center license must include your certificate's part number |
-| Assembly resolution | Configure runtime assembly loading (see [Referencing Assemblies](platform-sdk-referencing-assemblies)) |
-| Compatibility | Runtime SDK version must be within three major versions of the server (see [Compatibility](platform-sdk-compatibility)) |
+| Assembly resolution | Configure runtime assembly loading (see [Referencing assemblies](platform-sdk-referencing-assemblies)). |
+| Compatibility | Runtime SDK version must be within three major versions of the server (see [Compatibility](platform-sdk-compatibility)). |
 
 ## See also
 
-- [Connecting to Security Center](platform-sdk-getting-started)
-- [SDK Certificates](platform-sdk-certificates)
-- [Referencing Assemblies](platform-sdk-referencing-assemblies)
-- [Compatibility](platform-sdk-compatibility)
+- [Connecting to Security Center](platform-sdk-getting-started): First steps and Engine setup.
+- [SDK certificates](platform-sdk-certificates): Certificate requirements for SDK connections.
+- [Referencing assemblies](platform-sdk-referencing-assemblies): Assembly resolution and runtime loading.
+- [Compatibility](platform-sdk-compatibility): Backward-compatibility rules between client and server SDK versions.

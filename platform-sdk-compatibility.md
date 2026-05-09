@@ -32,13 +32,13 @@ Consider an external application that was compiled using SDK 5.8. The compatibil
 
 If the application is run with the 5.8 runtime SDK assemblies, Security Center 5.13 will recognize the application as a 5.8 client. Security Center 5.13 only supports client connections from runtime SDK versions up to three major releases prior, for example, 5.10 and later, if backward compatibility is enabled.
 
-A client using the 5.8 runtime SDK will be refused. If you update the application’s environment so that it runs with SDK 5.13 assemblies, then the application, even though originally compiled with SDK 5.8, will connect as a 5.13 client.
+A client using the 5.8 runtime SDK will be refused. If you update the application's environment so that it runs with SDK 5.13 assemblies, then the application, even though originally compiled with SDK 5.8, will connect as a 5.13 client.
 
 As long as there are no breaking changes affecting the APIs used, the application will function correctly with Security Center 5.13. For external applications, it is always the runtime SDK version that determines compatibility, not the compile-time version.
 
 ### Workspace module or plugin example
 
-If a workspace module or plugin is compiled with version 5.8 and then deployed to a Security Center 5.13 system, it is loaded with the SDK assemblies provided by Security Center 5.13. As long as the APIs relied upon by the plugin or module remain present and unchanged in the newer SDK, the integration will run successfully. If there are breaking changes in the SDK, such as removed or modified methods or classes, the plugin or module may fail to load or produce runtime errors. This behavior is governed entirely by the .NET assembly binding model and is not subject to Security Center’s backward compatibility window, which applies only to external client connections.
+If a workspace module or plugin is compiled with version 5.8 and then deployed to a Security Center 5.13 system, it is loaded with the SDK assemblies provided by Security Center 5.13. As long as the APIs relied upon by the plugin or module remain present and unchanged in the newer SDK, the integration will run successfully. If there are breaking changes in the SDK, such as removed or modified methods or classes, the plugin or module may fail to load or produce runtime errors. This behavior is governed entirely by the .NET assembly binding model and is not subject to Security Center's backward compatibility window, which applies only to external client connections.
 
 ## Common questions
 
@@ -73,6 +73,6 @@ Confirm the runtime SDK versions, review the Security Center release notes for b
 
 ## See also
 
-- [Referencing SDK Assemblies](platform-sdk-referencing-assemblies): Assembly resolution and runtime loading
-- [SDK Certificates](platform-sdk-certificates): Certificate requirements for SDK connections
-- [Deploying Plugins](plugin-sdk-deployment): Deploying internal integrations
+- [Referencing SDK assemblies](platform-sdk-referencing-assemblies): Assembly resolution and runtime loading.
+- [SDK certificates](platform-sdk-certificates): Certificate requirements for SDK connections.
+- [Deploying plugins](plugin-sdk-deployment): Deploying internal integrations.
