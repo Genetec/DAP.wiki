@@ -6,7 +6,6 @@ Think of transactions like filling an online shopping cart before checking out, 
 
 ## Understanding transactions
 
-
 SDK transactions work differently from traditional database transactions. They are primarily a **performance optimization tool** that batches operations:
 
 ### Without transactions
@@ -33,10 +32,10 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 ### How transactions work
 
-1. **Start Transaction**: SDK prepares to collect entity operations locally
-2. **Accumulate Operations**: Entity changes are stored in memory, visible immediately in your application
-3. **Commit Transaction**: All accumulated operations are sent to the server in one batch
-4. **Server Processing**: Security Center applies all changes atomically - either all succeed or all fail
+1. **Start transaction**: SDK prepares to collect entity operations locally
+2. **Accumulate operations**: Entity changes are stored in memory, visible immediately in your application
+3. **Commit transaction**: All accumulated operations are sent to the server in one batch
+4. **Server processing**: Security Center applies all changes atomically - either all succeed or all fail
 
 ### Global serialization
 
@@ -54,7 +53,7 @@ Transactions are most useful when you want better performance, consistent multi-
 
 The performance impact of transactions is based on the number of **requests to the directory server**. Each property change that results in a database update equals one request.
 
-#### Understanding Requests to Directory Server
+#### Understanding requests to the Directory server
 
 Without transactions, every update to an entity is sent **immediately** to the Directory Server as a separate request:
 
@@ -91,12 +90,12 @@ engine.TransactionManager.ExecuteTransaction(() =>
 // Total: 1 request to Directory Server
 ```
 
-#### Performance Impact
+#### Performance impact
 - **Few requests (1-5)**: Minor performance improvement
 - **Medium requests (10-50)**: Significant performance improvement  
 - **Many requests (100+)**: Major performance improvement
 
-#### No Transaction Overhead
+#### No transaction overhead
 Creating a transaction is essentially free, it just tells the SDK to start collecting operations in memory instead of sending them immediately. The real work happens when you commit, which sends all the collected operations to the Directory Server in one efficient batch.
 
 ### Data consistency
@@ -127,7 +126,7 @@ Use the automatic helpers for most scenarios and fall back to manual control onl
 
 The `ExecuteTransaction` and `ExecuteTransactionAsync` methods handle the transaction lifecycle automatically and are recommended for most scenarios.
 
-#### Basic Synchronous Usage
+#### Basic synchronous usage
 ```csharp
 engine.TransactionManager.ExecuteTransaction(() =>
 {
@@ -138,7 +137,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 });
 ```
 
-#### Asynchronous Usage
+#### Asynchronous usage
 ```csharp
 await engine.TransactionManager.ExecuteTransactionAsync(() =>
 {
@@ -149,7 +148,7 @@ await engine.TransactionManager.ExecuteTransactionAsync(() =>
 });
 ```
 
-#### Returning Values
+#### Returning values
 ```csharp
 var cardholderGuid = engine.TransactionManager.ExecuteTransaction(() =>
 {
@@ -171,7 +170,7 @@ var cardholderGuid = engine.TransactionManager.ExecuteTransaction(() =>
 
 Manual transactions give you explicit control over the transaction lifecycle but require careful error handling and threading considerations.
 
-#### Basic Manual Transaction
+#### Basic manual transaction
 ```csharp
 engine.TransactionManager.CreateTransaction();
 try
@@ -192,7 +191,7 @@ catch (Exception ex)
 }
 ```
 
-#### Understanding rollBackOnFailure Parameter
+#### Understanding the rollBackOnFailure parameter
 ```csharp
 // These are equivalent (true is the default)
 engine.TransactionManager.CommitTransaction();
@@ -206,7 +205,7 @@ engine.TransactionManager.CommitTransaction(rollBackOnFailure: true);
 engine.TransactionManager.CommitTransaction(rollBackOnFailure: false);
 ```
 
-#### When You Need Manual Rollback
+#### When you need manual rollback
 Manual rollback is only needed in two scenarios:
 
 1. **When using rollBackOnFailure: false** (rarely needed)
@@ -273,7 +272,7 @@ Understanding the threading model is crucial for using transactions correctly, a
 
 Use this section to understand how transaction state is stored and how threads affect it.
 
-#### Per-Thread Transaction State
+#### Per-thread transaction state
 The `IsTransactionActive` property returns different values for different threads. Each thread tracks its own transaction state independently.
 
 ```csharp
@@ -285,17 +284,17 @@ Console.WriteLine(engine.TransactionManager.IsTransactionActive); // True on Thr
 Console.WriteLine(engine.TransactionManager.IsTransactionActive); // False on Thread B
 ```
 
-#### Global Serialization
+#### Global serialization
 Despite per-thread state tracking, manual transactions are globally serialized. Only one manual transaction can be active across the entire application at any time. When Thread A starts a manual transaction, Thread B attempting to start a manual transaction will block until Thread A completes.
 
-#### Thread Affinity for Manual Transactions
+#### Thread affinity for manual transactions
 Manual transactions must start and complete on the same thread. Attempting to commit or rollback a transaction from a different thread than the one that started it will result in synchronization exceptions.
 
 ### Plugin applications vs external applications
 
 Use these distinctions to choose the right transaction pattern for your hosting model.
 
-#### Plugin Applications (Custom Roles)
+#### Plugin applications (custom roles)
 Plugins run inside the Security Center process and have specific threading requirements:
 
 - **EngineThread Requirement**: All entity operations must execute on the EngineThread
@@ -303,7 +302,7 @@ Plugins run inside the Security Center process and have specific threading requi
 - **Automatic Threading**: `ExecuteTransactionAsync` automatically ensures operations run on the EngineThread
 - **Alternative Methods**: `QueueUpdate` and `QueueUpdateAndWait` can execute operations on EngineThread without automatic transaction creation
 
-#### External Applications (Console, WPF, WinForms, Windows Service, ASP.NET)
+#### External applications (Console, WPF, WinForms, Windows Service, ASP.NET)
 External applications have more threading flexibility:
 
 - **Any Thread**: Can use both `ExecuteTransaction` and `ExecuteTransactionAsync` on any thread
@@ -367,13 +366,12 @@ Keep transaction bodies short and focused on entity operations so the SDK can co
 
 Keep transaction bodies focused on operations that are safe to serialize and commit together.
 
-#### Entity Operations (Primary Purpose)
+#### Entity operations (primary purpose)
 - Create entities: `engine.CreateEntity("Name", EntityType.Cardholder)`
 - Update entity properties: `cardholder.FirstName = "John"`
 - Delete entities
 
-
-#### Acceptable Supporting Operations
+#### Acceptable supporting operations
 - Simple logging for debugging purposes
 - Fast calculations and data transformations
 - Conditional logic and loops for entity processing
@@ -383,24 +381,23 @@ Keep transaction bodies focused on operations that are safe to serialize and com
 
 Avoid these operations because they can block or destabilize transaction execution.
 
-#### I/O Operations
+#### I/O operations
 - File system access (reading or writing files)
 - Network requests or HTTP calls
 - Database calls to external databases
 - Any operation that accesses external resources
 
-#### Async Operations
+#### Async operations
 - Never use `await` keywords inside transactions (breaks thread affinity)
 - No `Task.Delay()` or any delay operations
 
-
-#### Blocking Operations
+#### Blocking operations
 - `Thread.Sleep()` calls
 - Waiting on external events or signals
 
 - Any operation that could block indefinitely
 
-#### Query Operations
+#### Query operations
 - Never execute queries inside transactions, there is no point in doing so
 - Queries should be executed before starting transactions or after committing them
 
@@ -408,13 +405,13 @@ Avoid these operations because they can block or destabilize transaction executi
 
 These restrictions exist because:
 
-1. **Global Serialization**: Transactions hold locks that prevent other transactions from running. Any slow operation affects your entire application's transaction throughput.
+1. **Global serialization**: Transactions hold locks that prevent other transactions from running. Any slow operation affects your entire application's transaction throughput.
 
-2. **Thread Affinity**: Manual transactions must complete on the same thread they started on. Async operations can cause thread switching.
+2. **Thread affinity**: Manual transactions must complete on the same thread they started on. Async operations can cause thread switching.
 
-3. **Performance Impact**: Long-running operations inside transactions create bottlenecks for all other transaction operations.
+3. **Performance impact**: Long-running operations inside transactions create bottlenecks for all other transaction operations.
 
-4. **Design Purpose**: The transaction system is specifically optimized for fast, local entity operations, not general-purpose operations.
+4. **Design purpose**: The transaction system is specifically optimized for fast, local entity operations, not general-purpose operations.
 
 ## Practical examples
 
@@ -584,4 +581,10 @@ catch (Exception ex)
     throw;
 }
 ```
+
+## See also
+
+- [About entities](platform-sdk-entities): Entity creation, properties, and the operations that participate in transactions.
+- [About the Engine entity cache](platform-sdk-entity-cache): How the engine stores and serves entities during transaction work.
+- [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.
 
