@@ -62,11 +62,11 @@ GET /entity?q=entity={macro-guid},Name,SourceCode,IsDraft,RunningState,DefaultPa
 ```
 
 #### Available fields
-- `Name` - Macro name
-- `SourceCode` - The C# source code currently stored on the macro
-- `IsDraft` - When `true`, the macro cannot be executed
+- `Name` - Macro name.
+- `SourceCode` - The C# source code currently stored on the macro.
+- `IsDraft` - When `true`, the macro cannot be executed.
 - `RunningState` - A coarse macro status field. Use `/activemacrosdetails` when you need the active execution instances and execution IDs.
-- `DefaultParameters` - Array of default parameter values for the macro's execution context
+- `DefaultParameters` - Array of default parameter values for the macro's execution context.
 
 Newly created macros start with template source code that still contains `throw new NotImplementedException();`, so replace or edit it before you expect useful execution behavior.
 
@@ -111,10 +111,10 @@ POST /entity?q=entity={macro-guid},SetSourceCode({url-encoded-source-code})
 
 #### Notes
 - Pass the URL-encoded source directly. Do not wrap it in `%22...%22`.
-- The source code must be URL-encoded
+- The source code must be URL-encoded.
 - The macro is compiled when the source code is set, unless the macro is in draft mode. Draft macros store the source without compiling; compilation occurs when the macro is published.
-- If compilation fails, the call returns an error and the previously stored source remains in place
-- Only administrators can set macro source code
+- If compilation fails, the call returns an error and the previously stored source remains in place.
+- Only administrators can set macro source code.
 
 ### Create a macro with source code
 
@@ -207,8 +207,8 @@ POST /entity?q=entity={macro-guid},Execute()
 This starts the macro and returns the execution ID in the response. Use this execution ID to stop the specific instance.
 
 #### Notes
-- The same macro can have multiple instances running at the same time
-- Each instance gets a unique execution ID
+- The same macro can have multiple instances running at the same time.
+- Each instance gets a unique execution ID.
 
 ## Stopping macros
 
@@ -246,8 +246,8 @@ POST /entity?q=entity={macro-guid},AbortInstance({execution-id})
 ```
 
 #### Notes
-- Get execution IDs from `/activemacrosdetails` or from the `Execute()` response
-- Both methods stop the same execution instance
+- Get execution IDs from `/activemacrosdetails` or from the `Execute()` response.
+- Both methods stop the same execution instance.
 
 ## Monitoring running macros
 
@@ -297,10 +297,10 @@ GET /activemacrosdetails
 ```
 
 #### Response fields
-- **Entity** - The GUID of the macro entity
-- **ExecutionId** - The unique identifier for this execution instance
-- **Instigator** - The GUID of the user who started the macro
-- **StartTime** - The UTC timestamp of when the macro started
+- `Entity` - The GUID of the macro entity.
+- `ExecutionId` - The unique identifier for this execution instance.
+- `Instigator` - The GUID of the user who started the macro.
+- `StartTime` - The UTC timestamp of when the macro started.
 
 The result is an empty array when no macros are running.
 
@@ -325,11 +325,11 @@ GET /entity?q=entity=00000000-0000-0000-0000-000000000007,GetMacroAssemblyRefere
 ```
 
 ### Notes
-- The entity `00000000-0000-0000-0000-000000000007` is the system configuration entity
-- Returns an array of assembly reference strings configured for macro compilation
+- The entity `00000000-0000-0000-0000-000000000007` is the system configuration entity.
+- Returns an array of assembly reference strings configured for macro compilation.
 
 ## See also
 
-- [Actions](web-sdk-actions#macro-control): StartMacro and StopMacro action reference
-- [Entity Operations](web-sdk-entity-operations): Creating and managing entities
-- [Referencing entities](web-sdk-referencing-entities): Entity discovery and querying
+- [Actions](web-sdk-actions#macro-control): StartMacro and StopMacro action reference.
+- [Entity operations](web-sdk-entity-operations): Creating and managing entities.
+- [Referencing entities](web-sdk-referencing-entities): Entity discovery and querying.
