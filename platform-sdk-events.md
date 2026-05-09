@@ -112,9 +112,9 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 The `SourceGuid` (on `EventReceivedEventArgs`) or `SourceEntity` (on the `Event` object) identifies the entity that generated the event. This is the primary entity the event is about.
 
 For example:
-- An "Access Granted" event has the door as its source entity
-- A "Motion On" event has the camera as its source entity
-- A "Unit Lost" event has the access control unit as its source entity
+- An "Access Granted" event has the door as its source entity.
+- A "Motion On" event has the camera as its source entity.
+- A "Unit Lost" event has the access control unit as its source entity.
 
 An event can have multiple related entities stored in the `RelatedEntities` collection. The `SourceEntity` property returns the first entity in this collection. When processing events, use `SourceGuid` or `SourceEntity` to identify which entity triggered the event.
 
@@ -271,3 +271,10 @@ Remove event handlers when they are no longer needed:
 ```csharp
 engine.EventReceived -= OnEventReceived;
 ```
+
+## See also
+
+- [About the Report Manager](platform-sdk-report-manager): Running queries against the Directory and processing results.
+- [About the Engine entity cache](platform-sdk-entity-cache): How the local entity cache stores entity data and what `GetEntity()` returns.
+- [Raising custom events](platform-sdk-custom-events): The event type that all SDK applications can raise on any entity.
+- [Receiving actions](platform-sdk-actions): Subscribing to actions directed at entities.
