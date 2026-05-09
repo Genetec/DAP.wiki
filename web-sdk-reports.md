@@ -28,7 +28,6 @@ Report Types:
 - `AreaActivity`
 - `TimeAttendanceActivity`
 - `UnusedCredentials`
-- And many more...
 
 ### Entity configuration searches (see referencing entities)
 
@@ -63,7 +62,7 @@ GET /report/{reportType}?q={filters}
 ```
 
 Components:
-- `{reportType}` - The type of activity report (e.g., `CardholderActivity`, `DoorActivity`)
+- `{reportType}` - The type of activity report (for example, `CardholderActivity`, `DoorActivity`)
 - `{filters}` - Comma-separated filter expressions
 
 Response statuses:
@@ -251,7 +250,7 @@ Local time with offset:
 TimeRange.SetTimeRange(2025-01-10T09:00:00-05:00,2025-01-10T17:00:00-05:00)
 ```
 
-Best practice: Always use UTC (with `Z` suffix) to avoid time zone ambiguity
+Always use UTC (with `Z` suffix) to avoid time zone ambiguity.
 
 ## Available activity reports
 
@@ -421,7 +420,7 @@ Reports in this group share the same filters and 13-column response format excep
 
 | Filter | Type | Required | Description | Example |
 |--------|------|----------|-------------|---------|
-| `{EntityCollection}` | Guid | **Varies*** | Collection of entity GUIDs to query. The collection name varies by report type (see table below). **Required for `DoorActivity` (`Doors`), `ZoneActivity` (`Zones`), and `ElevatorActivity` (`Elevators`). If omitted, the request succeeds but returns an empty result. Use the SystemConfiguration GUID (`00000000-0000-0000-0000-000000000007`) to query all entities of that type.** Optional for all other access control reports. | `Cardholders@{guid1}@{guid2}` or `Doors@{door-guid}` |
+| `{EntityCollection}` | Guid | Varies | Collection of entity GUIDs to query. The collection name varies by report type (see table below). Required for `DoorActivity` (`Doors`), `ZoneActivity` (`Zones`), and `ElevatorActivity` (`Elevators`). If omitted, the request succeeds but returns an empty result. Use the SystemConfiguration GUID (`00000000-0000-0000-0000-000000000007`) to query all entities of that type. Optional for all other access control reports. | `Cardholders@{guid1}@{guid2}` or `Doors@{door-guid}` |
 | `TimeRange` | string | No | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default events for the entity type. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@CardholderAccessGranted@CardholderAccessRefused` or `Events*@DoorForcedOpen@DoorOpenedForTooLong` |
 | `CustomEvents` | int | No | Collection of custom event IDs to filter by. | `CustomEvents@1001@1002` |
@@ -436,14 +435,14 @@ Reports in this group share the same filters and 13-column response format excep
 
 Valid query examples:
 
-*CardholderActivity:*
+CardholderActivity:
 ```http
 GET /report/CardholderActivity?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 GET /report/CardholderActivity?q=Events@AccessGranted,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 GET /report/CardholderActivity?q=Cardholders@{guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
 
-*DoorActivity:*
+DoorActivity:
 ```http
 GET /report/DoorActivity?q=Doors@{door-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 GET /report/DoorActivity?q=Doors@00000000-0000-0000-0000-000000000007,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
@@ -484,7 +483,7 @@ The response includes these columns:
 
 ### Example requests
 
-These examples demonstrate common query patterns. Replace `{EntityCollection}` with the appropriate filter name from the table above (e.g., `Cardholders`, `Doors`, `Areas`).
+These examples demonstrate common query patterns. Replace `{EntityCollection}` with the appropriate filter name from the table above (for example, `Cardholders`, `Doors`, `Areas`).
 
 Basic query with time range:
 ```http
@@ -670,19 +669,19 @@ The response returns a JSON object with a `results` array containing sequence da
 
 #### Examples
 
-**Example 1: Query all video sequences for the last 24 hours**
+Example 1: Query all video sequences for the last 24 hours
 
 ```http
 GET /report/VideoSequence?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 2: Query sequences for specific camera**
+Example 2: Query sequences for specific camera
 
 ```http
 GET /report/VideoSequence?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 3: Query with result limit**
+Example 3: Query with result limit
 
 ```http
 GET /report/VideoSequence?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),MaximumResultCount=100
@@ -722,25 +721,25 @@ The response returns a JSON object with a `results` array containing bookmark ev
 
 #### Examples
 
-**Example 1: Query all bookmarks for the last 7 days**
+Example 1: Query all bookmarks for the last 7 days
 
 ```http
 GET /report/Bookmark?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-06T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 2: Query bookmarks for specific camera**
+Example 2: Query bookmarks for specific camera
 
 ```http
 GET /report/Bookmark?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 3: Query bookmarks with description filter**
+Example 3: Query bookmarks with description filter
 
 ```http
 GET /report/Bookmark?q=DescriptionFilter=suspect,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 4: Query with specific event types**
+Example 4: Query with specific event types
 
 ```http
 GET /report/Bookmark?q=Events@42001,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
@@ -780,25 +779,25 @@ The response returns a JSON object with a `results` array containing motion even
 
 #### Examples
 
-**Example 1: Query all motion events for the last 24 hours**
+Example 1: Query all motion events for the last 24 hours
 
 ```http
 GET /report/MotionEvent?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 2: Query motion events for specific camera**
+Example 2: Query motion events for specific camera
 
 ```http
 GET /report/MotionEvent?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 3: Query motion events above threshold**
+Example 3: Query motion events above threshold
 
 ```http
 GET /report/MotionEvent?q=MotionThreshold=50,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 4: Query with result limit and threshold**
+Example 4: Query with result limit and threshold
 
 ```http
 GET /report/MotionEvent?q=MotionThreshold=75,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),MaximumResultCount=100
@@ -812,7 +811,7 @@ Time range behavior: The `TimeRange` filter matches video files whose recording 
 
 The `SecondStartTime` filter restricts which files are returned by adding an upper limit on file start times. Only files that start before `SecondStartTime` are included.
 
-**Finding all files that contain video in a specific window** (e.g., 10:00 to 11:00): Set `TimeRange` from your start time to the maximum DateTime value (`9999-12-31T23:59:59Z`), and set `SecondStartTime` to your end time. The maximum DateTime value ensures no file is excluded by its end time, while `SecondStartTime` ensures no file is included that started after your end time.
+To find all files that contain video in a specific window (for example, 10:00 to 11:00): set `TimeRange` from your start time to the maximum DateTime value (`9999-12-31T23:59:59Z`), and set `SecondStartTime` to your end time. The maximum DateTime value ensures no file is excluded by its end time, while `SecondStartTime` ensures no file is included that started after your end time.
 
 #### Filters
 
@@ -848,19 +847,19 @@ The response returns a JSON object with a `results` array containing video file 
 
 #### Examples
 
-**Example 1: Query all video files for the last 24 hours**
+Example 1: Query all video files for the last 24 hours
 
 ```http
 GET /report/VideoFile?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 2: Query video files for specific camera**
+Example 2: Query video files for specific camera
 
 ```http
 GET /report/VideoFile?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 3: Query files intersecting a specific time range (10:00 to 11:00)**
+Example 3: Query files intersecting a specific time range (10:00 to 11:00)
 
 Set the `TimeRange` upper bound to the maximum DateTime value so no file is excluded by its end time, and use `SecondStartTime` as the effective end of the search window:
 
@@ -868,13 +867,13 @@ Set the `TimeRange` upper bound to the maximum DateTime value so no file is excl
 GET /report/VideoFile?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T10:00:00Z,9999-12-31T23:59:59Z),SecondStartTime=2025-01-12T11:00:00Z
 ```
 
-**Example 4: Query protected video files**
+Example 4: Query protected video files
 
 ```http
 GET /report/VideoFile?q=VideoProtectionStates@Protected,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 5: Query files with infinite protection**
+Example 5: Query files with infinite protection
 
 ```http
 GET /report/VideoFile?q=IsInfiniteProtection=true,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-13T00:00:00Z)
@@ -917,13 +916,13 @@ The response returns a JSON object with a `results` array containing motion peri
 
 #### Examples
 
-**Example 1: Query motion periods for last 24 hours**
+Example 1: Query motion periods for last 24 hours
 
 ```http
 GET /report/VideoMotion?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 2: Query with motion threshold**
+Example 2: Query with motion threshold
 
 ```http
 GET /report/VideoMotion?q=MotionThreshold=50,ConsecutivesFrames=3,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
@@ -963,13 +962,13 @@ The response returns a JSON object with a `results` array containing file deleti
 
 #### Examples
 
-**Example 1: Query all file deletion events**
+Example 1: Query all file deletion events
 
 ```http
 GET /report/FileDeletionEvent?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 2: Query with file filter**
+Example 2: Query with file filter
 
 ```http
 GET /report/FileDeletionEvent?q=FileFilter=camera01,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
@@ -1009,13 +1008,13 @@ The response returns a JSON object with a `results` array containing recording e
 
 #### Examples
 
-**Example 1: Query all recording events**
+Example 1: Query all recording events
 
 ```http
 GET /report/RecordingEvent?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 2: Query recording start events only**
+Example 2: Query recording start events only
 
 ```http
 GET /report/RecordingEvent?q=StartRecordingFilter=true,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
@@ -1055,13 +1054,13 @@ The response returns a JSON object with a `results` array containing camera even
 
 #### Examples
 
-**Example 1: Query all camera events**
+Example 1: Query all camera events
 
 ```http
 GET /report/CameraEvent?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 2: Query with description filter**
+Example 2: Query with description filter
 
 ```http
 GET /report/CameraEvent?q=DescriptionFilter=offline,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
@@ -1106,13 +1105,13 @@ Purpose: Query camera configuration information including manufacturer, model, s
 
 #### Examples
 
-**Example 1: Query configuration for specific cameras**
+Example 1: Query configuration for specific cameras
 
 ```http
 GET /report/CameraConfiguration?q=Cameras@{camera-guid-1}@{camera-guid-2},MaximumResultCount=100
 ```
 
-**Example 2: Query configuration for a single camera**
+Example 2: Query configuration for a single camera
 
 ```http
 GET /report/CameraConfiguration?q=Cameras@{camera-guid}
@@ -1149,13 +1148,13 @@ Purpose: Query blocking video events. These events occur when a camera is blocke
 
 #### Examples
 
-**Example 1: Query all blocking video events**
+Example 1: Query all blocking video events
 
 ```http
 GET /report/BlockingVideoEvent?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 2: Query blocking events for specific cameras**
+Example 2: Query blocking events for specific cameras
 
 ```http
 GET /report/BlockingVideoEvent?q=Cameras@{camera-guid-1}@{camera-guid-2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
@@ -1194,13 +1193,13 @@ Special Methods:
 
 #### Examples
 
-**Example 1: Query thumbnails for a camera**
+Example 1: Query thumbnails for a camera
 
 ```http
 GET /report/Thumbnail?q=Cameras@{camera-guid}
 ```
 
-**Example 2: Query thumbnails with maximum result limit**
+Example 2: Query thumbnails with maximum result limit
 
 ```http
 GET /report/Thumbnail?q=Cameras@{camera-guid},MaximumResultCount=50
@@ -1244,13 +1243,13 @@ Purpose: Query archiver statistics including camera counts, disk space usage, ne
 
 #### Examples
 
-**Example 1: Query archiver statistics**
+Example 1: Query archiver statistics
 
 ```http
 GET /report/ArchiverStatisticsReport?q=Archivers@{archiver-role-guid},MaximumResultCount=100
 ```
 
-**Example 2: Query statistics for multiple archivers**
+Example 2: Query statistics for multiple archivers
 
 ```http
 GET /report/ArchiverStatisticsReport?q=Archivers@{archiver-role-guid-1}@{archiver-role-guid-2}
@@ -1280,13 +1279,13 @@ Purpose: Query archiver events such as archiver state changes, disk space warnin
 
 #### Examples
 
-**Example 1: Query all archiver events**
+Example 1: Query all archiver events
 
 ```http
 GET /report/ArchiverEvent?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 2: Query archiver events for specific archivers**
+Example 2: Query archiver events for specific archivers
 
 ```http
 GET /report/ArchiverEvent?q=Archivers@{archiver-role-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
@@ -1320,13 +1319,13 @@ Purpose: Query camera integrity checks. This query returns events from the Camer
 
 #### Examples
 
-**Example 1: Query all camera integrity events**
+Example 1: Query all camera integrity events
 
 ```http
 GET /report/CameraIntegrity?q=Cameras@{camera-guid},MaximumResultCount=100
 ```
 
-**Example 2: Query integrity events for specific cameras**
+Example 2: Query integrity events for specific cameras
 
 ```http
 GET /report/CameraIntegrity?q=Cameras@{camera-guid}
@@ -1364,13 +1363,13 @@ Purpose: Query archive transfer groups and their current state. Returns informat
 
 #### Examples
 
-**Example 1: Query all archive transfers**
+Example 1: Query all archive transfers
 
 ```http
 GET /report/ArchiveTransferReport?q=MaximumResultCount=100
 ```
 
-**Example 2: Query only active transfers**
+Example 2: Query only active transfers
 
 ```http
 GET /report/ArchiveTransferReport?q=OnlyActiveTransfers=true
@@ -1410,13 +1409,13 @@ Purpose: Query archive transfer attempt history. Returns historical records of t
 
 #### Examples
 
-**Example 1: Query transfer history**
+Example 1: Query transfer history
 
 ```http
 GET /report/TransferHistoryReport?q=ResultsTimeRange=DateTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 2: Query transfer history with result count limit**
+Example 2: Query transfer history with result count limit
 
 ```http
 GET /report/TransferHistoryReport?q=TransferGroupsToQuery@{guid},ResultsCount=10
@@ -1448,13 +1447,13 @@ Purpose: Query detailed information about specific archive transfer attempts. Re
 
 #### Examples
 
-**Example 1: Query transfer history details for a transfer group**
+Example 1: Query transfer history details for a transfer group
 
 ```http
 GET /report/TransferHistoryDetailsReport?q=TransferGroupId={transfer-group-guid}
 ```
 
-**Example 2: Query transfer history details for specific attempts**
+Example 2: Query transfer history details for specific attempts
 
 ```http
 GET /report/TransferHistoryDetailsReport?q=TransferAttemptIds@{row-id1}@{row-id2}
@@ -1509,13 +1508,13 @@ Purpose: Query audit trails on entities. Returns a history of all modifications 
 
 #### Examples
 
-**Example 1: Query audit trails for specific entities**
+Example 1: Query audit trails for specific entities
 
 ```http
 GET /report/AuditTrailsReport?q=QueryEntities@{entity-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 2: Query audit trails by entity type**
+Example 2: Query audit trails by entity type
 
 ```http
 GET /report/AuditTrailsReport?q=EntityTypes@{type1}@{type2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
@@ -1567,19 +1566,19 @@ Purpose: Query activity trails to track user and system activities across the sy
 
 #### Examples
 
-**Example 1: Query all activity trails**
+Example 1: Query all activity trails
 
 ```http
 GET /report/ActivityTrailsReport?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 2: Query activities for specific impacted entities**
+Example 2: Query activities for specific impacted entities
 
 ```http
 GET /report/ActivityTrailsReport?q=ImpactedEntities@{entity-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-**Example 3: Query activities by initiator users**
+Example 3: Query activities by initiator users
 
 ```http
 GET /report/ActivityTrailsReport?q=InitiatorEntities@{user-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
@@ -2306,25 +2305,25 @@ Purpose: Query health event history of the system. Tracks system health events i
 
 #### HTTP request examples
 
-**Example 1: Query all health events in time range**
+Example 1: Query all health events in time range
 
 ```http
 GET /report/HealthEvents?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),MaximumResultCount=50
 ```
 
-**Example 2: Query only error and warning events**
+Example 2: Query only error and warning events
 
 ```http
 GET /report/HealthEvents?q=Severities@Error@Warning,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)
 ```
 
-**Example 3: Query currently active (unresolved) events**
+Example 3: Query currently active (unresolved) events
 
 ```http
 GET /report/HealthEvents?q=OnlyCurrentlyActiveEvents=true,MaximumResultCount=100
 ```
 
-**Example 4: Query health events for specific source entity**
+Example 4: Query health events for specific source entity
 
 ```http
 GET /report/HealthEvents?q=Sources@{entity-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)
@@ -2366,13 +2365,13 @@ Purpose: Query health statistics and availability metrics for system entities. R
 
 #### HTTP request examples
 
-**Example 1: Query health statistics for specific entities**
+Example 1: Query health statistics for specific entities
 
 ```http
 GET /report/HealthStatistics?q=Sources@{role-guid1}@{role-guid2},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)
 ```
 
-**Example 2: Query health statistics for all entities in time range**
+Example 2: Query health statistics for all entities in time range
 
 ```http
 GET /report/HealthStatistics?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),MaximumResultCount=50
@@ -2427,25 +2426,25 @@ Purpose: Query hardware inventory for units, controllers, expanders, locksets, a
 
 #### HTTP request examples
 
-**Example 1: Query all hardware in a specific role**
+Example 1: Query all hardware in a specific role
 
 ```http
 GET /report/HardwareInventoryReport?q=Entities@{role-guid},MaximumResultCount=100
 ```
 
-**Example 2: Query all access control units including readers**
+Example 2: Query all access control units including readers
 
 ```http
 GET /report/HardwareInventoryReport?q=SourceTypes@AccessControl,QueryControllers=true,QueryReaders=true,MaximumResultCount=100
 ```
 
-**Example 3: Query specific unit details**
+Example 3: Query specific unit details
 
 ```http
 GET /report/HardwareInventoryReport?q=Entities@{unit-guid}
 ```
 
-**Example 4: Query all video units**
+Example 4: Query all video units
 
 ```http
 GET /report/HardwareInventoryReport?q=SourceTypes@Video,MaximumResultCount=50
@@ -2531,8 +2530,8 @@ Main Table (Table 0):
 |------|------|-------------|
 | InstanceID | int | The unique identifier of this alarm instance. |
 | Alarm | string | The alarm entity GUID string. |
-| TriggerEntity | string | Source entity GUID string that generated the alarm (e.g., a user). |
-| TriggerEvent | int | Source event integer value of the origin of the trigger (e.g., manual action). |
+| TriggerEntity | string | Source entity GUID string that generated the alarm (for example, a user). |
+| TriggerEvent | int | Source event integer value of the origin of the trigger (for example, manual action). |
 | TriggerTime | string | Time (UTC) at which the alarm was triggered in Security Center. ISO 8601 format. |
 | AckedTime | string | Time (UTC) at which the alarm was acked. ISO 8601 format (null or min value if not acked). |
 | AckedBy | string | GUID string of who acked the alarm, empty GUID if not acked. |
@@ -2644,19 +2643,19 @@ Purpose: Query incident records created in Security Center. Incidents can be cre
 
 #### HTTP request examples
 
-**Example 1: Query recent incidents**
+Example 1: Query recent incidents
 
 ```http
 GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),MaximumResultCount=100
 ```
 
-**Example 2: Query incidents that reference a specific entity**
+Example 2: Query incidents that reference a specific entity
 
 ```http
 GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),ReferenceGuids@{entity-guid},MaximumResultCount=100
 ```
 
-**Example 3: Query specific incident by GUID**
+Example 3: Query specific incident by GUID
 
 ```http
 GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),Guids@{incident-guid}
@@ -2935,7 +2934,7 @@ Execute with result limit:
 GET /report/ExecuteSavedTask?q=TaskGuid={saved-task-guid},UserGuid={user-guid},MaximumResultCount=500
 ```
 
-Example: If the saved task is configured to run a CardholderActivity report, the response will contain the same columns as CardholderActivity (Timestamp, EventType, CardholderGuid, etc.). If it's an LPR report, you'll get LPR-specific columns.
+For example, if the saved task is configured to run a CardholderActivity report, the response will contain the same columns as CardholderActivity (Timestamp, EventType, CardholderGuid, etc.). If it's an LPR report, you'll get LPR-specific columns.
 
 ### Custom
 
@@ -2996,10 +2995,10 @@ GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excl
 
 ## See also
 
-- [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication and setup
-- [Understanding Web SDK internals](web-sdk-under-the-hood): Advanced query behavior and route limitations
-- [Optimizing Web SDK performance](web-sdk-performance-guide): Optimization strategies
-- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Ready-to-use example requests for report types
+- [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication and setup.
+- [Understanding Web SDK internals](web-sdk-under-the-hood): Advanced query behavior and route limitations.
+- [Optimizing Web SDK performance](web-sdk-performance-guide): Optimization strategies.
+- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Ready-to-use example requests for report types.
 
 
 
