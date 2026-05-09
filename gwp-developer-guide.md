@@ -1,4 +1,4 @@
-﻿# Genetec Web Player developer guide
+# Genetec Web Player developer guide
 
 The **Genetec Web Player (GWP)** is a JavaScript/TypeScript library designed to embed live and playback video streams from Genetec Security Center™ into custom web applications. It offers advanced video streaming capabilities using WebSockets and Media Source Extensions, providing an easy-to-use API while abstracting the complexities of managing streams, codecs, and security.
 
@@ -30,14 +30,14 @@ Additional documentation:
 
 ## Features
 
--   **Live and Playback Video Streaming:** Access real-time and recorded video feeds.
--   **Audio Support:** Stream AAC audio where supported.
--   **PTZ Camera Control:** Low-latency Pan-Tilt-Zoom control.
--   **Dynamic Stream Selection:** Adaptive resolution and bitrate adjustment based on player size.
--   **Digital Zoom:** Enhance video regions for detailed views.
--   **Fisheye Dewarping:** Correct fisheye distortions for a traditional PTZ-like experience.
--   **Timeline API:** Access bookmarks and motion detection events.
--   **Diagnostics:** Tools for debugging and monitoring.
+- **Live and Playback Video Streaming:** Access real-time and recorded video feeds.
+- **Audio Support:** Stream AAC audio where supported.
+- **PTZ Camera Control:** Low-latency Pan-Tilt-Zoom control.
+- **Dynamic Stream Selection:** Adaptive resolution and bitrate adjustment based on player size.
+- **Digital Zoom:** Enhance video regions for detailed views.
+- **Fisheye Dewarping:** Correct fisheye distortions for a traditional PTZ-like experience.
+- **Timeline API:** Access bookmarks and motion detection events.
+- **Diagnostics:** Tools for debugging and monitoring.
 
 ## Prerequisites
 
@@ -68,20 +68,20 @@ These requirements apply before a GWP application can retrieve a token for a cam
 
 #### Authentication requirements
 
--   A valid Security Center user name and password, or another supported authentication method.
--   A valid SDK certificate.
--   A Security Center system with a Media SDK license.
+- A valid Security Center user name and password, or another supported authentication method.
+- A valid SDK certificate.
+- A Security Center system with a Media SDK license.
 
 #### Web App privileges
 
--   **Live hit monitoring:** Allows the user to connect through the Web App video path used by Media Gateway.
+- **Live hit monitoring:** Allows the user to connect through the Web App video path used by Media Gateway.
 
 #### Action privileges: cameras
 
 The user must have at least one of these privileges on the requested camera:
 
--   **View live video:** Required to view live video streams from cameras (when using `playLive()`).
--   **View playback:** Required to view recorded/playback video from cameras (when using `seek()` or playback features).
+- **View live video:** Required to view live video streams from cameras (when using `playLive()`).
+- **View playback:** Required to view recorded/playback video from cameras (when using `seek()` or playback features).
 
 ### Optional privileges (feature-specific)
 
@@ -278,7 +278,7 @@ GET /v2/token/{cameraId}
 
 Headers:
 
--   `Authorization: Basic <Base64(username;sdkCertificate:password)>`
+- `Authorization: Basic <Base64(username;sdkCertificate:password)>`
 
 Example:
 
@@ -343,9 +343,9 @@ await webPlayer.start(cameraGuid, mediaGatewayEndpoint, getTokenFct);
 
 Parameters:
 
--   `cameraGuid`: The unique identifier of the camera in 8-4-4-4-12 format (e.g., `"00000001-0000-babe-0000-080023e940c6"`)
--   `mediaGatewayEndpoint`: The Media Gateway's public address (e.g., `"https://hostname.com/media"`)
--   `getTokenFct`: A callback function returning a token (see [Authentication](#authentication))
+- `cameraGuid`: The unique identifier of the camera in 8-4-4-4-12 format (for example, `"00000001-0000-babe-0000-080023e940c6"`)
+- `mediaGatewayEndpoint`: The Media Gateway's public address (for example, `"https://hostname.com/media"`)
+- `getTokenFct`: A callback function returning a token (see [Authentication](#authentication))
 
 This call returns a Promise:
 - Succeeds once initialization and connection to Media Gateway is complete
@@ -451,9 +451,9 @@ webPlayer.onErrorStateRaised.register((error) => {
 
 The `ErrorStatusEvent` object contains:
 
--   **errorCode** (number): The error code from the `ErrorCode` enum
--   **value** (string): Textual description of the error (not localized)
--   **isFatal** (boolean): Indicates whether the error stops the player
+- **errorCode** (number): The error code from the `ErrorCode` enum
+- **value** (string): Textual description of the error (not localized)
+- **isFatal** (boolean): Indicates whether the error stops the player
 
 ### Error codes
 
@@ -575,7 +575,7 @@ try {
 
 ### Automatic reconnection
 
-Once the player is successfully started, if any streaming problem occurs later, the player will **automatically attempt to reconnect** and recover to its previous state (e.g., playing live video).
+Once the player is successfully started, if any streaming problem occurs later, the player will **automatically attempt to reconnect** and recover to its previous state (for example, playing live video).
 
 The `onStreamStatusChanged` event will fire with the value `ConnectingToMediaGateway` (status code -1) once a connection timeout occurs:
 
@@ -608,7 +608,7 @@ Some errors require you to manually restart the player (call `stop()`, then `sta
 | `StreamUnreachable` | 25 | No route found for stream | Check network topology, restart player |
 | `UnauthorizedToken` | 31 | Token was denied | Verify user privileges and token, restart player |
 
-**Example: Handling Non-Recoverable Errors**
+Example: handling non-recoverable errors:
 
 ```javascript
 webPlayer.onStreamStatusChanged.register((status) => {
@@ -994,17 +994,17 @@ Default User Interactions:
 
 The dewarper provides built-in mouse interactions for both preview and main canvas:
 
-On Preview Canvas:
-- **Mouse wheel up:** Increases zoom by 0.5x (up to maximum of 20x)
+On the preview canvas:
+- **Mouse wheel up:** Increases zoom by 0.5x (up to maximum of 20x).
 - **Mouse wheel down:** Decreases zoom by 0.5x (down to minimum of 1x). Reducing zoom to 1.0x automatically calls `stopDewarping()` and returns to the original warped stream.
-- **Left-click:** Calls `gotoXY()` to center the dewarped view at the clicked point
-- **Click and drag:** Continuously updates center position - the dewarped view follows the cursor
+- **Left-click:** Calls `gotoXY()` to center the dewarped view at the clicked point.
+- **Click and drag:** Continuously updates center position. The dewarped view follows the cursor.
 
-On Main Dewarped Video Canvas:
-- **Mouse wheel:** Zoom in/out (same behavior as preview)
-- **Click and drag:** Simulates `gotoPanTilt()` - horizontal movement sets pan degrees, vertical movement sets tilt degrees
+On the main dewarped video canvas:
+- **Mouse wheel:** Zoom in/out (same behavior as preview).
+- **Click and drag:** Simulates `gotoPanTilt()`. Horizontal movement sets pan degrees, vertical movement sets tilt degrees.
 
-Overriding Default Behaviors:
+Overriding default behaviors:
 
 All default interactions can be overridden by intercepting events during the capture phase:
 
@@ -1149,21 +1149,20 @@ console.log('Audio enabled:', webPlayer.isAudioEnabled);
 webPlayer.onAudioStateChanged.register((event) => {
     console.log('Audio state changed:', event.isAudioEnabled);
 
-    // Update UI (e.g., toggle mute button)
+    // Update UI (for example, toggle mute button)
     updateMuteButton(event.isAudioEnabled);
 });
 ```
 
-**Important: Browser Autoplay Policy**
+> [!IMPORTANT]
+> Modern browsers prevent audio from playing automatically without user interaction. If you try to enable audio on page load or without a user action, the browser will likely block it.
 
-Modern browsers prevent audio from playing automatically without user interaction. If you try to enable audio on page load or without a user action, the browser will likely block it.
+Best practices:
+1. **Only enable audio in response to user actions** (button click, touch event, and so on).
+2. **Never auto-enable audio** on page load or player start.
+3. **Provide UI controls** for users to explicitly enable or disable audio.
 
-Best Practices:
-1. **Only enable audio in response to user actions** (button click, touch event, etc.)
-2. **Never auto-enable audio** on page load or player start
-3. **Provide UI controls** for users to explicitly enable/disable audio
-
-**Example: Audio Toggle Button**
+Example: audio toggle button:
 
 ```javascript
 // HTML: <button id="toggleAudioBtn">Unmute</button>
@@ -1222,7 +1221,7 @@ When Media Gateway uses automatic stream selection in live mode, it sends the co
 Configuration:
 
 Stream selection is configured in the Media Gateway configuration page in Config Tool. You can choose:
-- Specific stream usage (e.g., always use High Resolution)
+- Specific stream usage (for example, always use High Resolution)
 - Automatic mode with custom thresholds
 
 Transcoding:
@@ -1410,7 +1409,7 @@ Considerations:
 5.  **Dewarping performance:** Dewarping is performed in the browser and can be resource-intensive. Test performance with the browsers and camera configurations that your application supports.
 6.  **CORS Configuration:** Media Gateway includes CORS handling for GWP endpoints. Configure origin restrictions only when your deployment requires an explicit origin policy. See the [CORS Configuration](#cross-origin-resource-sharing-cors) section.
 
-## Cross-Origin Resource Sharing (CORS)
+## Cross-origin resource sharing (CORS)
 
 ### Overview
 
@@ -1524,42 +1523,45 @@ Common 401 response bodies:
 
 Solutions:
 
-**A. Check Credentials**
-1. Verify username and password are correct
-2. Verify SDK certificate string is correct
-3. Check Authorization header format: `Basic <Base64(username;sdkCertificate:password)>`
-4. Ensure no extra spaces or special characters in credentials
-5. Test login in Security Center Config Tool to confirm credentials work
+#### A. Check credentials
 
-**B. Check Security Center Privileges**
+1. Verify username and password are correct.
+2. Verify SDK certificate string is correct.
+3. Check Authorization header format: `Basic <Base64(username;sdkCertificate:password)>`.
+4. Ensure no extra spaces or special characters in credentials.
+5. Test login in Security Center Config Tool to confirm credentials work.
+
+#### B. Check Security Center privileges
 
 Required access for GWP camera streaming:
-1. A valid Security Center user name and password, or another supported authentication method
-2. A valid SDK certificate
-3. A Security Center system with a Media SDK license
-4. **"Live hit monitoring"** (Web App privileges)
-5. At least one of **"View live video"** or **"View playback"** on the requested camera
+1. A valid Security Center user name and password, or another supported authentication method.
+2. A valid SDK certificate.
+3. A Security Center system with a Media SDK license.
+4. **"Live hit monitoring"** (Web App privileges).
+5. At least one of **"View live video"** or **"View playback"** on the requested camera.
 
 Additional privileges depending on features used:
-1. For PTZ: Check PTZ motor privileges (requires "View live video" first)
+1. For PTZ: Check PTZ motor privileges (requires "View live video" first).
 
-See the complete [Security Center Privileges](#security-center-privileges) section for details
+See the complete [Security Center privileges](#security-center-privileges) section for details.
 
-**C. Check Partition Access Rights**
-1. Verify the user has access rights to the partition containing the camera
+#### C. Check partition access rights
+
+1. Verify the user has access rights to the partition containing the camera.
 2. In Security Center Config Tool:
-   - Go to User Management
-   - Select the user
-   - Check "Access rights" tab
-   - Ensure the user has access to the camera's partition
-3. **Common mistake:** User has all privileges but no partition access
+   - Go to User Management.
+   - Select the user.
+   - Check "Access rights" tab.
+   - Ensure the user has access to the camera's partition.
+3. **Common mistake:** User has all privileges but no partition access.
 
-**D. Check Camera Configuration**
-1. Verify the camera GUID is correct
-2. Ensure the camera exists and is online in Security Center
-3. Check that the camera is assigned to a partition the user can access
+#### D. Check camera configuration
 
-Testing Steps:
+1. Verify the camera GUID is correct.
+2. Ensure the camera exists and is online in Security Center.
+3. Check that the camera is assigned to a partition the user can access.
+
+Testing steps:
 ```javascript
 // Test token retrieval
 const testToken = async () => {
@@ -1640,7 +1642,7 @@ Solutions:
 Common CORS Mistakes:
 - Calling a non-GWP endpoint by mistake
 - Forgetting to restart Media Gateway after config change
-- Origin mismatch (e.g., `http` vs `https`, different port numbers)
+- Origin mismatch (for example, `http` vs `https`, different port numbers)
 - Trailing slashes in origin URLs
 - Using IP address in code but domain name in CORS config (or vice versa)
 
@@ -1758,11 +1760,18 @@ If issues persist after trying the solutions above:
 
 ### Additional debugging tips
 
--   **Use Logs:** Enable GWP logs to gather detailed information:
+- **Use Logs:** Enable GWP logs to gather detailed information:
 
     ```javascript
     gwp.enableLogs();
     ```
 
--   **Check Network Accessibility:** Ensure the Media Gateway is reachable from your network.
--   **Validate Configuration:** Confirm the Media Gateway role and permissions are properly configured in Security Center.
+- **Check Network Accessibility:** Ensure the Media Gateway is reachable from your network.
+- **Validate Configuration:** Confirm the Media Gateway role and permissions are properly configured in Security Center.
+
+## See also
+
+- [GWP API reference](gwp-api-reference): Complete API documentation.
+- [Web Player sample application](gwp-sample-application): Comprehensive single-player demo.
+- [GWP multiplexing sample](gwp-multiplexing-sample): Multi-camera grid demo with shared WebSocket.
+- [Media Gateway developer guide](media-gateway-developer-guide): Setting up Media Gateway.
