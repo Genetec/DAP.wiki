@@ -323,3 +323,9 @@ engine.ActionManager.ShowProtectedStreamsForAllTiles(IEnumerable<Guid> recipient
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `recipient` / `recipients` | `Guid` / `IEnumerable<Guid>` | The GUID of a user or user group. |
+
+## See also
+
+- [Connecting to Security Center](platform-sdk-getting-started): Application entities and the `ApplicationType` enumeration.
+- [About content builders](workspace-sdk-content-builders): The complete content class hierarchy and properties for tile content.
+- [About the Engine entity cache](platform-sdk-entity-cache): Loading Application entities into the cache before accessing them.
