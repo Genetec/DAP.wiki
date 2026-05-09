@@ -1,11 +1,11 @@
-﻿# About SDK certificates
+# About SDK certificates
 
 An **SDK certificate** is a file with the `.cert` extension issued by Genetec. It is required for any SDK-based integration to connect to a Security Center Directory. The certificate ensures that only authorized and properly licensed integrations can establish a connection.
 
 SDK certificates are tied to a unique **part number**, which must also be included in the Security Center license. Without the correct license part number, the Directory will refuse the connection even if valid user credentials are supplied.
 
 > [!NOTE]
-> Plugin roles and Workspace components have specific certificate requirements. See [Plugin SDK Certificates](plugin-sdk-certificates) and [Workspace SDK Certificates](workspace-sdk-certificates).
+> Plugin roles and Workspace components have specific certificate requirements. See [Plugin SDK certificates](plugin-sdk-certificates) and [Workspace SDK certificates](workspace-sdk-certificates).
 
 ## Certificate format
 
@@ -19,13 +19,13 @@ The SDK certificate is an XML file. Here is an example of its content:
 </ClientCertificate>
 ```
 
-- **CompanyName**: Name of the company to which the certificate was issued
-- **ApplicationName**: Name of the integration
-- **ApplicationId**: Encrypted string uniquely identifying this integration. It is validated by Security Center against the system license
+- `CompanyName`: Name of the company to which the certificate was issued.
+- `ApplicationName`: Name of the integration.
+- `ApplicationId`: Encrypted string uniquely identifying this integration. It is validated by Security Center against the system license.
 
 ## Certificate location and naming
 
-The SDK certificate file must be placed in a folder named `Certificates` located next to your application’s `.exe` file. The certificate file must have the same name as your `.exe` file, with `.cert` appended.
+The SDK certificate file must be placed in a folder named `Certificates` located next to your application's `.exe` file. The certificate file must have the same name as your `.exe` file, with `.cert` appended.
 
 For example:
 
@@ -77,20 +77,11 @@ KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv
 
 When the SDK client starts, it validates the certificate at runtime. If the certificate is missing, invalid, or not properly licensed, the SDK connection will fail. Below are common error messages and their meanings:
 
-- **CertificateRegistrationError: The client certificate could not be located on disk**
-  The `.cert` file is missing or not placed in the `Certificates` folder with the correct name.
-
-- **CertificateRegistrationError: The client certificate located on disk is invalid**
-  The `.cert` file is present but corrupted or not in the expected XML format.
-
-- **CertificateRegistrationError: The client certificate's application id is invalid or corrupted**
-  The ApplicationId value in the `.cert` file is malformed or has been tampered with.
-
-- **CertificateRegistrationError: The specified client certificate is not part of your Security Center license**
-  The system license does not include the part number associated with the ApplicationId in the certificate.
-
-- **CertificateRegistrationError: The specified client certificate registration exceeded the limit allowed by your Security Center license**
-  The number of simultaneous SDK connections exceeds the limit configured in the license.
+- `CertificateRegistrationError: The client certificate could not be located on disk`. The `.cert` file is missing or not placed in the `Certificates` folder with the correct name.
+- `CertificateRegistrationError: The client certificate located on disk is invalid`. The `.cert` file is present but corrupted or not in the expected XML format.
+- `CertificateRegistrationError: The client certificate's application id is invalid or corrupted`. The ApplicationId value in the `.cert` file is malformed or has been tampered with.
+- `CertificateRegistrationError: The specified client certificate is not part of your Security Center license`. The system license does not include the part number associated with the ApplicationId in the certificate.
+- `CertificateRegistrationError: The specified client certificate registration exceeded the limit allowed by your Security Center license`. The number of simultaneous SDK connections exceeds the limit configured in the license.
 
 You can capture the connection failure reason programmatically when subscribing to the `LogonFailed` event:
 
@@ -101,7 +92,7 @@ engine.LoginManager.LogonFailed += (sender, e) =>
 
 ## Monitoring SDK certificate usage
 
-You can monitor the number of SDK connections allowed by the license and the current active SDK connections using Security Center’s client applications.
+You can monitor the number of SDK connections allowed by the license and the current active SDK connections using Security Center's client applications.
 
 ### Viewing licensed connections
 
@@ -133,5 +124,5 @@ For more information, see [Genetec Development Acceleration Program (DAP) on the
 
 ## See also
 
-- [Plugin SDK Certificates](plugin-sdk-certificates): Certificate requirements for plugin roles.
-- [Workspace SDK Certificates](workspace-sdk-certificates): Certificate requirements for workspace components.
+- [Plugin SDK certificates](plugin-sdk-certificates): Certificate requirements for plugin roles.
+- [Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.
