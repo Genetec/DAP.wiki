@@ -234,4 +234,4 @@ Use `OverlayFactory.Remove` only when the integration needs to remove the overla
 
 ## See also
 
-- [About MediaPlayer](media-sdk-play-video)
+- [About MediaPlayer](media-sdk-play-video): WPF control that subscribes to and displays overlay metadata streams.

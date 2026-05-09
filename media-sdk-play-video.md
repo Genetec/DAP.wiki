@@ -145,18 +145,18 @@ The engine derives the next `PlayerState` from three inputs: `IsPaused`, `PlaySp
 
 `Error` is sticky: while the player is in `Error`, subsequent buffer-state changes do not move it out. The state leaves `Error` only through restart or stop.
 
-A change of `PlaySpeed` direction (forward to reverse or vice versa) flips `Playing` ↔ `Rewinding` at the next buffer evaluation.
+A change of `PlaySpeed` direction (forward to reverse or vice versa) flips between `Playing` and `Rewinding` at the next buffer evaluation.
 
 ### Event-delivery rules
 
-- A state change that resolves to the same `PlayerState` as the current value is suppressed and does not raise `PlayerStateChanged` — except when the new state satisfies `IsPlaybackImpossible` (`EndReached`, `BeginReached`, `NoVideoSequenceAvailable`, `InsufficientSecurityInformation`, `Error`). Those re-raise so subscribers can re-evaluate.
+- A state change that resolves to the same `PlayerState` as the current value is suppressed and does not raise `PlayerStateChanged`, except when the new state satisfies `IsPlaybackImpossible` (`EndReached`, `BeginReached`, `NoVideoSequenceAvailable`, `InsufficientSecurityInformation`, `Error`). Those re-raise so subscribers can re-evaluate.
 - When synchronized playback is looping a range, a state change that triggers a loop wrap is intercepted: the player seeks to the loop start and `PlayerStateChanged` is not raised for that transition.
 - A `PlaySpeed` change that occurs while the engine is in an `IsPlaybackImpossible` state re-raises `PlayerStateChanged` with the same state so the consumer can re-evaluate the new speed against the impossibility condition.
 
 ### `Stop()` and `Error` interaction
 
 - From any non-`Error` state, `Stop()` raises `Stopping` and then `Stopped`.
-- From `Error`, `Stop()` leaves the state at `Error`. The player does not transition `Error` → `Stopping` → `Stopped`. The error remains observable until the player is re-initialized.
+- From `Error`, `Stop()` leaves the state at `Error`. The player does not transition from `Error` to `Stopping` to `Stopped`. The error remains observable until the player is re-initialized.
 - Some `Error` causes trigger an automatic `Stop()` after `Error` is raised. The codes that **do not** auto-stop (the player remains in `Error` for inspection until the application acts) are: `CantDisplay`, `ConnectionFailed`, `ConnectionLost`, `LiveCapacityExceeded`, `PlaybackCapacityExceeded`, `UnitPlaybackUnavailable`, `StreamNotFound`, `NotSupported`, `MissingCertificate`. Every other `ErrorCode` triggers the automatic stop.
 - A `PlaybackCapacityExceeded` condition that occurs while the engine is already in an `IsPlaybackImpossible` state forces a transition to `Error` with that error code.
 
@@ -312,6 +312,6 @@ Call `MediaPlayer.CleanUpStaticResources()` once, when the application is finish
 
 ## See also
 
-- [About VideoSourceFilter](media-sdk-video-source-filter)
-- [About camera blocking](media-sdk-camera-blocking)
-- [About OverlayFactory](media-sdk-overlay-factory)
+- [About VideoSourceFilter](media-sdk-video-source-filter): Headless playback that delivers decoded frames instead of rendering them.
+- [About camera blocking](media-sdk-camera-blocking): How blocking is evaluated across Media SDK surfaces.
+- [About OverlayFactory](media-sdk-overlay-factory): Drawing application-owned graphics over camera video.

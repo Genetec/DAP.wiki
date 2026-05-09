@@ -374,4 +374,4 @@ manager.Initialize(engine, cameraGuid);
 
 ## See also
 
-- [About MediaPlayer](media-sdk-play-video)
+- [About MediaPlayer](media-sdk-play-video): WPF control for live, recorded, and local-file playback.

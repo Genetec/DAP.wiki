@@ -314,6 +314,6 @@ After cancellation, `ExportAsync` completes with `ExportEndedResult.Results == E
 
 ## See also
 
-- [About MediaFile](media-sdk-media-file)
-- [About PlaybackStreamReader](media-sdk-playback-stream-reader)
-- [About G64 converters](media-sdk-g64-converters)
+- [About MediaFile](media-sdk-media-file): Inspecting an existing G64 or G64x file on disk.
+- [About PlaybackStreamReader](media-sdk-playback-stream-reader): Reading raw recorded video, audio, or metadata frames as data.
+- [About G64 converters](media-sdk-g64-converters): Converting G64 and G64x packages to ASF or MP4.
