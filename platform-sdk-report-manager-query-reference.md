@@ -14,7 +14,7 @@ Report type: `EntityConfiguration`
 
 General-purpose entity search.
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `EntityTypeFilter` | `EntityTypeCollection` | Entity types to query |
 | `EntityGuids` | `Collection<Guid>` | Specific entity GUIDs |
@@ -37,7 +37,7 @@ Report type: `CardholderConfiguration`
 
 Search for cardholders with access control-specific filters.
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `FirstName` | `string` | First name filter |
 | `FirstNameSearchMode` | `StringSearchMode` | First name matching mode |
@@ -66,7 +66,7 @@ Search for credentials.
 
 Inherits all `EntityConfigurationQuery` filters, plus:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `UniqueIds` | `CredentialUniqueIdCollection` | Credential unique IDs to search for |
 | `FormatType` | `List<Guid>` | Credential format GUIDs to filter by |
@@ -81,7 +81,7 @@ Report type: `UserReport`
 
 Search for Security Center users.
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `FirstName` | `string` | First name filter |
 | `FirstNameSearchMode` | `StringSearchMode` | First name matching mode |
@@ -106,7 +106,7 @@ Report type: `UserGroupReport`
 
 Search for user groups.
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `Email` | `string` | Email filter |
 | `EmailSearchMode` | `StringSearchMode` | Email matching mode |
@@ -125,7 +125,7 @@ Report type: `AccessRuleConfiguration`
 
 Search for access rules.
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `AccessRuleType` | `AccessRuleType` | Type of access rule |
 
@@ -135,7 +135,7 @@ Report type: `CustomEntityConfiguration`
 
 Search for custom entities. Inherits from `EntityConfigurationQuery`.
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `StateFlagFilters` | `List<int>` | State flag filters to apply |
 | `StatusFlagFilters` | `List<int>` | Status flag filters to apply |
@@ -169,7 +169,7 @@ Report type: `DoorActivity`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `Doors` | `Collection<Guid>` | Door GUIDs, Area GUIDs, or `SystemConfiguration.SystemConfigurationGuid` |
 
@@ -179,7 +179,7 @@ Report type: `AreaActivity`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `Areas` | `Collection<Guid>` | Area GUIDs or `SystemConfiguration.SystemConfigurationGuid` |
 
@@ -189,7 +189,7 @@ Report type: `CardholderActivity`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `Cardholders` | `Collection<Guid>` | Cardholder GUIDs |
 
@@ -199,7 +199,7 @@ Report type: `CredentialActivity`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `Credentials` | `Collection<Guid>` | Credential GUIDs |
 
@@ -209,7 +209,7 @@ Report type: `ElevatorActivity`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `Elevators` | `Collection<Guid>` | Elevator GUIDs or `SystemConfiguration.SystemConfigurationGuid` |
 
@@ -219,7 +219,7 @@ Report type: `ZoneActivity`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `Zones` | `Collection<Guid>` | Zone GUIDs or `SystemConfiguration.SystemConfigurationGuid` |
 
@@ -240,7 +240,7 @@ Report type: `VisitorActivity`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `Visitor` | `Guid` | Visitor entity GUID |
 
@@ -250,7 +250,7 @@ Report type: `AccessControlUnitActivity`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `Units` | `Collection<Guid>` | Access control unit GUIDs |
 
@@ -260,7 +260,7 @@ Report type: `IntrusionAreaActivity`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `IntrusionAreas` | `Collection<Guid>` | IntrusionArea GUIDs, Area GUIDs, or `SystemConfiguration.SystemConfigurationGuid` |
 
@@ -294,7 +294,7 @@ Report type: `AlarmActivity`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `Alarms` | `Collection<Guid>` | Alarm entity GUIDs |
 | `InstanceId` | `int` | Specific instance ID |
@@ -358,7 +358,7 @@ Report type: `Bookmark`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `DescriptionFilter` | `string` | Filter bookmarks by description, partial match |
 
@@ -368,7 +368,7 @@ Report type: `CameraEvent`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `DescriptionFilter` | `string` | Filter events by description, partial match |
 | `ValueFilter` | `int` | Filter by event value |
@@ -379,7 +379,7 @@ Report type: `MotionEvent`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `MotionThreshold` | `int` | Minimum motion threshold |
 
@@ -389,7 +389,7 @@ Report type: `RecordingEvent`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `StartRecordingFilter` | `bool` | Include recording-start events |
 | `StopRecordingFilter` | `bool` | Include recording-stop events |
@@ -406,7 +406,7 @@ Report type: `FileDeletionEvent`
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `DateTimeFilter` | `DateTime` | File-deletion date filter |
 | `FileFilter` | `string` | File-name filter |
@@ -443,7 +443,7 @@ Returns video sequences that contain motion matching the filter. Inherits from `
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `ConsecutivesFrames` | `int` | Minimum consecutive frames of motion |
 | `Mask` | `MotionMask` | Motion-detection mask |
@@ -458,7 +458,7 @@ Lists recorded video files on an Archiver.
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `IsInfiniteProtection` | `bool` | Include only files with infinite protection |
 | `ProtectionEndDate` | `DateTime` | Protection end-date filter |
@@ -552,7 +552,7 @@ Returns archiver status change events.
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `Archivers` | `List<Guid>` | Archiver role GUIDs |
 | `Events` | `List<EventType>` | Event types to include |
@@ -565,7 +565,7 @@ Returns storage usage and performance statistics for an Archiver.
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `Archivers` | `Collection<Guid>` | Archiver role GUIDs |
 
@@ -601,7 +601,7 @@ Lists archive transfers that are scheduled, running, or completed.
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `TransferGroupIds` | `Collection<Guid>` | Transfer group GUIDs |
 | `OnlyActiveTransfers` | `bool` | Include only active transfers |
@@ -615,7 +615,7 @@ Returns transfer job attempts and completion status.
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `ResultsCount` | `int?` | Result count filter |
 | `RowId` | `long?` | Row ID filter |
@@ -633,9 +633,15 @@ Returns individual file transfers with success or failure details.
 
 Filters:
 
-| Filter Property | Type | Description |
+| Filter property | Type | Description |
 |-----------------|------|-------------|
 | `TransferGroupId` | `Guid` | Transfer group GUID |
 | `TransferAttemptIds` | `List<long>` | Transfer attempt IDs |
 | `CollectionIds` | `List<Guid>` | Collection GUIDs |
+
+## See also
+
+- [About the Report Manager](platform-sdk-report-manager): Running queries against the Directory and processing results.
+- [Understanding DownloadAllRelatedData and StrictResults](platform-sdk-download-all-related-data-and-strict-results): How configuration queries control which entities load and which appear in the result.
+- [About entities](platform-sdk-entities): Entity types referenced by the query filters.
 
