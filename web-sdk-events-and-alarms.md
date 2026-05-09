@@ -1,4 +1,4 @@
-﻿# Monitoring events and alarms
+# Monitoring events and alarms
 
 The Web SDK provides comprehensive real-time event monitoring capabilities, allowing applications to subscribe to and receive notifications about events and alarms as they occur in Security Center.
 
@@ -25,7 +25,7 @@ Subscribe to events from all entities of a type:
 GET /events/subscribe?q=event({entityType},{eventType})
 ```
 
-- `{entityType}`: The entity type (e.g., Camera, Door, Cardholder)
+- `{entityType}`: The entity type (for example, Camera, Door, Cardholder)
 - `{eventType}`: The type of event to monitor
 
 Subscribe to multiple events in a single request:
@@ -98,7 +98,7 @@ Notes:
 - Returns empty result if no active subscriptions
 
 > [!NOTE]
-> When subscribing by entity type (e.g., `event(Door,AccessGranted)`), the `Entities` list is populated asynchronously while the server resolves matching entities. Subscriptions by specific GUID appear immediately. For type-scoped subscriptions, events are delivered only after the matching entity appears in `/events/subscribed`; events that occur before that resolution are not replayed. Before relying on the stream, poll `/events/subscribed` until the expected entities are listed.
+> When subscribing by entity type (for example, `event(Door,AccessGranted)`), the `Entities` list is populated asynchronously while the server resolves matching entities. Subscriptions by specific GUID appear immediately. For type-scoped subscriptions, events are delivered only after the matching entity appears in `/events/subscribed`; events that occur before that resolution are not replayed. Before relying on the stream, poll `/events/subscribed` until the expected entities are listed.
 
 ## Real-time event streaming
 
@@ -124,7 +124,7 @@ POST /events/closeconnection/{connectionId}
 
 - `{connectionId}`: The ID of the connection to close
 
-**Always close connections when they are no longer needed to free up server resources.**
+Always close connections when they are no longer needed to free up server resources.
 
 ### Reconnecting after a stream closes
 
@@ -157,31 +157,29 @@ Prerequisites:
 - Must be authenticated with valid credentials
 - Subscribe to desired events before or after opening the stream (events are only sent for active subscriptions)
 
-Connection Flow:
+Connection flow:
 
-1. **Subscribe to Events** (optional but recommended):
+1. Subscribe to events (optional but recommended):
    ```http
    GET /events/subscribe?q=event(Camera,CameraMotion)
    ```
    Subscribe to the events you want to receive. Without subscriptions, the stream will be empty.
 
-2. **Application initiates the connection**:
+2. The application initiates the connection:
    ```http
    GET /events
    ```
-  The application sends a `GET` request to `/events` on the Web SDK port (default: 4590).
+   The application sends a `GET` request to `/events` on the Web SDK port (default: 4590).
 
-3. **Server Redirect** (HTTP 301):
+3. The server returns HTTP 301:
    ```http
    Location: http://localhost:4591/WebSdk/streaming/events/sessionid={base64-session-id}
    ```
-   Server responds with `301 Moved Permanently`, redirecting to the streaming port (default: 4591) with an encoded session ID
+   Server responds with `301 Moved Permanently`, redirecting to the streaming port (default: 4591) with an encoded session ID.
 
-4. **Application follows the redirect**:
-  The application follows the redirect to the streaming port.
+4. The application follows the redirect to the streaming port.
 
-5. **Stream Established**:
-   Server responds with:
+5. The stream is established. Server responds with:
    ```http
    HTTP/1.0 200
    ConnectionId: {guid}
@@ -189,8 +187,7 @@ Connection Flow:
    ```
    The connection remains open for continuous event delivery.
 
-6. **Event Delivery**:
-   Events are delivered in real-time as JSON within multipart boundaries:
+6. Events are delivered in real-time as JSON within multipart boundaries:
    ```http
    --GENETECBOUNDARY
    Content-type: text/json
@@ -199,13 +196,12 @@ Connection Flow:
    --GENETECBOUNDARY
    ```
 
-7. **Connection Cleanup**:
-   When finished, close the connection using the ConnectionId from step 5:
+7. When finished, close the connection using the ConnectionId from step 5:
    ```http
    POST /events/closeconnection/{connectionId}
    ```
 
-Important Notes:
+Important notes:
 - The stream is persistent - it stays open until explicitly closed or the session expires
 - Events are only sent for active subscriptions on the current session
 - The ConnectionId in the response header is used to close the connection
@@ -216,7 +212,7 @@ Important Notes:
 
 When you open the stream with `GET /events`, the server returns:
 
-Initial Response Headers:
+Initial response headers:
 ```http
 HTTP/1.0 200
 Expires: Thu, 1 Jan 1998 00:00:00 GMT
@@ -227,7 +223,7 @@ Content-type: multipart/mixed; boundary=--GENETECBOUNDARY
 
 The `ConnectionId` header contains the unique identifier for this connection, which can be used to close it later.
 
-Event Format:
+Event format:
 
 Events are delivered as JSON within multipart boundaries, wrapped in the standard `Rsp` envelope:
 
@@ -239,11 +235,11 @@ Content-type: text/json
 --GENETECBOUNDARY
 ```
 
-Key Fields:
-- `EventType` - Type of event (e.g., CameraMotion, AccessGranted)
-- `SourceGuid` - Entity that triggered the event
-- `Timestamp` - When the event occurred (UTC)
-- `Event` - Detailed event information including source entity types and related entities
+Key fields:
+- `EventType` - Type of event (for example, CameraMotion, AccessGranted).
+- `SourceGuid` - Entity that triggered the event.
+- `Timestamp` - When the event occurred (UTC).
+- `Event` - Detailed event information including source entity types and related entities.
 
 ## Alarm monitoring
 
@@ -569,7 +565,7 @@ In this form, the second argument is a GUID list. Use it when the same alarm ins
 
 Retrieve all currently active alarms in the system. Two endpoints are available:
 
-#### `/activealarms` endpoint (Recommended)
+#### `/activealarms` endpoint (recommended)
 
 Modern endpoint that returns comprehensive alarm data with additional fields.
 
@@ -649,12 +645,12 @@ Investigation:
 
 Context and location:
 - `DynamicContent` (string) - Serialized XML containing the context message and alarm attributes. Parse the `<Context>` element to extract the plain-text context string. Use `GetActiveAlarms()` instead if you need the context as a plain string (returned in the `DynamicContext` field).
-- `DynamicContextBy` (GUID) - User who set dynamic context
-- `DynamicContextByString` (string) - Username who set context
-- `SourceDynamicContextBy` (GUID) - Original context setter (federated)
-- `SourceDynamicContextByString` (string) - Original context setter username
-- `Latitude` (double) - Geographic latitude (if available)
-- `Longitude` (double) - Geographic longitude (if available)
+- `DynamicContextBy` (GUID) - User who set dynamic context.
+- `DynamicContextByString` (string) - Username who set context.
+- `SourceDynamicContextBy` (GUID) - Original context setter (federated).
+- `SourceDynamicContextByString` (string) - Original context setter username.
+- `Latitude` (double) - Geographic latitude (if available).
+- `Longitude` (double) - Geographic longitude (if available).
 
 Forwarding information:
 - `ForwardInformation` (string) - JSON-encoded string containing forwarding details. Parse the string to access `ForwardCount` and `Forwards` array containing:
@@ -668,7 +664,7 @@ Other fields:
 - `ExternalInstanceID` (int) - External system instance ID
 - `OfflinePeriod` (int) - Offline period type
 
-#### `GetActiveAlarms()` method (Legacy)
+#### `GetActiveAlarms()` method (legacy)
 
 Legacy endpoint for backward compatibility. It does not return the same underlying data as `/activealarms`, so some values can differ in addition to the missing fields.
 
@@ -713,7 +709,7 @@ Differences from `/activealarms`:
 - Uses `AckedBy` instead of `AckBy`
 - Missing fields: TriggerEventSubType, Latitude, Longitude, all *String fields, ForwardInformation
 
-Recommendation: Use `/activealarms` for new integrations. `GetActiveAlarms()` is legacy and is not just a trimmed projection of `/activealarms`; some values can differ because the two endpoints expose different underlying data tables.
+Use `/activealarms` for new integrations. `GetActiveAlarms()` is legacy and is not just a trimmed projection of `/activealarms`; some values can differ because the two endpoints expose different underlying data tables.
 
 ### Editing alarm context
 
@@ -897,7 +893,7 @@ POST /events/RaiseEvent/{eventType}/{entityId}
 ```
 
 Parameters:
-- `{eventType}` - Event type name (e.g., CameraMotion, AccessGranted)
+- `{eventType}` - Event type name (for example, CameraMotion, AccessGranted)
 - `{entityId}` - GUID or `LogicalId(...)` of the source entity
 
 Example:
@@ -967,8 +963,8 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents.Add({eve
 ```
 
 - `{eventId}`: Unique integer ID for the custom event
-- `{name}`: Name of the custom event (**URL encode if it contains spaces or special characters**)
-- `{entityType}`: Entity type that can raise this custom event (e.g., Camera, Door, Cardholder)
+- `{name}`: Name of the custom event (URL encode if it contains spaces or special characters)
+- `{entityType}`: Entity type that can raise this custom event (for example, Camera, Door, Cardholder)
 
 > [!IMPORTANT]
 > The `eventId` must be unique across all custom events. Duplicate names are allowed.
@@ -978,11 +974,10 @@ Example (simple name):
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents.Add(12345,TemperatureAlert,Camera)
 ```
 
-Example (name with spaces - URL encoded):
+Example (name with spaces, URL encoded as `Temperature%20Alert%20High`):
 ```http
 POST /entity?q=entity=00000000-0000-0000-0000-000000000007,CustomEvents.Add(12346,Temperature%20Alert%20High,Camera)
 ```
-*Note: "Temperature Alert High" is URL encoded as "Temperature%20Alert%20High"*
 
 ### Delete a custom event
 
@@ -1103,7 +1098,13 @@ Response:
 
 ## Limitations
 
-- **Custom Event Subscriptions**: Subscribing to specific custom events only is not supported
-- **Event Timestamps**: Custom timestamps cannot be specified when raising events
-- **Alarm Filtering**: Individual alarm monitoring is not supported; all alarms are sent when monitoring is enabled
-- **Custom Event Uniqueness**: Custom event IDs must be unique across the system. Duplicate names are allowed.
+- Custom event subscriptions: Subscribing to specific custom events only is not supported.
+- Event timestamps: Custom timestamps cannot be specified when raising events.
+- Alarm filtering: Individual alarm monitoring is not supported. All alarms are sent when monitoring is enabled.
+- Custom event uniqueness: Custom event IDs must be unique across the system. Duplicate names are allowed.
+
+## See also
+
+- [Reference](web-sdk-reference): Well-known GUIDs, card format identifiers, and enumerations.
+- [The /entity endpoint](web-sdk-entity-operations): Standard `q=` syntax for entity reads, updates, and method calls.
+- [Actions](web-sdk-actions): Action-endpoint catalog including alarm and Security Desk commands.
