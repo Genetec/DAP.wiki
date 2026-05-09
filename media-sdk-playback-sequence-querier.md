@@ -78,5 +78,5 @@ Use `PlaybackSourceGuid` when constructing a `PlaybackStreamReader` that must re
 
 ## See also
 
-- [About PlaybackStreamReader](media-sdk-playback-stream-reader)
-- [About MediaExporter](media-sdk-export-archived-media)
+- [About PlaybackStreamReader](media-sdk-playback-stream-reader): Reading raw recorded video, audio, or metadata frames as data.
+- [About MediaExporter](media-sdk-export-archived-media): Producing G64 and G64x export packages from Security Center recordings.

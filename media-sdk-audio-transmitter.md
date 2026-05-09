@@ -48,7 +48,7 @@ finally
 | `QueueBuffer(byte[] data, int offset, int size)` | Push a PCM buffer to be sent. |
 | `StopTransmitting()` | Stop the session. |
 | `IdealPayloadSize` | Recommended buffer size in bytes. The transmitter accumulates smaller buffers and splits larger ones. |
-| `UnhandledException` | event raised when transmission encounters an unhandled exception. |
+| `UnhandledException` | Event raised when transmission encounters an unhandled exception. |
 | `Dispose()` | Release the transmitter. Stop transmission first if it is running. |
 
 ## NoAudioOnCameraException
@@ -68,5 +68,5 @@ catch (NoAudioOnCameraException ex)
 
 ## See also
 
-- [About AudioRecorder](media-sdk-audio-recorder)
-- [About VideoSourceFilter](media-sdk-video-source-filter)
+- [About AudioRecorder](media-sdk-audio-recorder): Capturing the workstation microphone and sending it to a camera.
+- [About VideoSourceFilter](media-sdk-video-source-filter): Receiving decoded audio frames from a camera.
