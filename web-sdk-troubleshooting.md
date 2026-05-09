@@ -8,7 +8,7 @@ Complete these checks in order before investigating any specific error.
 
 Open Config Tool, go to System, then Roles. Look for the Web-based SDK role in the list.
 
-If the role does not exist, create it. See the [Web SDK Role Setup](web-sdk-getting-started#web-sdk-role-setup) section for instructions.
+If the role does not exist, create it. See [Web SDK role setup](web-sdk-getting-started#web-sdk-role-setup) for instructions.
 
 If the role exists, confirm that it is activated. If the role is deactivated, right-click it and select Maintenance, then Activate.
 
@@ -50,7 +50,7 @@ curl -v http://localhost:4590/WebSdk/
 curl -v -k https://localhost:4590/WebSdk/
 ```
 
-A successful connectivity test shows a connection to the server and an HTTP response. Without authentication credentials, the server returns an **HTTP 401** response. This is expected and confirms the Web SDK role is running and reachable.
+A successful connectivity test shows a connection to the server and an HTTP response. Without authentication credentials, the server returns an HTTP 401 response. This is expected and confirms the Web SDK role is running and reachable.
 
 In the response, look for:
 
@@ -196,13 +196,13 @@ If this returns an HTTP response, the Web SDK is reachable and certificate trust
 - **Install the certificate in the trusted store on each machine that connects to the Web SDK.** Installing it on the server alone is not enough.
 - **Replace the self-signed certificate with a CA-signed certificate.** Install a certificate issued by a trusted Certificate Authority on the Security Center server through Server Admin.
 
-For more information, see [Getting Started with Security Center Web SDK](web-sdk-getting-started#tls-certificate).
+For more information, see [Getting started with Security Center Web SDK](web-sdk-getting-started#tls-certificate).
 
 ## Fixing HTTP 401 Unauthorized errors
 
 A 401 error means the server did not receive an acceptable Authorization header. This occurs when the header is missing or when the authentication scheme is not recognized.
 
-**Problem**: Missing or unrecognized Authorization header
+Problem: Missing or unrecognized Authorization header
 
 - Authorization header is not included in the request
 - Authorization header does not start with "Basic "
@@ -211,12 +211,12 @@ If the header starts with `Basic `, use the response code to narrow the credenti
 
 | Header content | Response | What to check |
 | --- | --- | --- |
-| Non-Base64 content after `Basic ` | **HTTP 500** | Base64-encode the credential string. |
-| Base64 content without the password separator (`:`) | **HTTP 400** | Use the `username;applicationId:password` format. |
-| Base64 content with a password separator but no `;` between username and Application ID | **HTTP 403** | Add the Application ID after the username and separate them with `;`. |
-| Well-formed credentials with an incorrect username, Application ID, password, SDK privilege, or certificate type | **HTTP 403** | Verify the account, SDK certificate, and Web SDK sign-in requirements. |
+| Non-Base64 content after `Basic ` | HTTP 500 | Base64-encode the credential string. |
+| Base64 content without the password separator (`:`) | HTTP 400 | Use the `username;applicationId:password` format. |
+| Base64 content with a password separator but no `;` between username and Application ID | HTTP 403 | Add the Application ID after the username and separate them with `;`. |
+| Well-formed credentials with an incorrect username, Application ID, password, SDK privilege, or certificate type | HTTP 403 | Verify the account, SDK certificate, and Web SDK sign-in requirements. |
 
-**Solution**:
+Solution:
 
 1. Include the Authorization header in every request
 2. Ensure the header starts with "Basic " followed by the encoded credentials
@@ -230,7 +230,7 @@ If the header starts with `Basic `, use the response code to narrow the credenti
 
 The Web SDK uses HTTP Basic Authentication with the Application ID included.
 
-**Example**:
+Example:
 
 - Username: `apiuser`
 - Application ID: `KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv`
@@ -295,16 +295,16 @@ The first four cases are covered in [Fixing HTTP 401 Unauthorized errors](#fixin
 
 ### Verifying credentials
 
-**Problem**: The credential content is wrong or the account type is unsupported.
+Problem: The credential content is wrong or the account type is unsupported.
 
-**Solution**:
+Solution:
 
 1. Verify the username and password are correct
 2. Ensure the account is a **Security Center local user** (Active Directory users cannot authenticate)
 3. Confirm the Application ID matches your SDK certificate
 4. If you build the Authorization header yourself, confirm the decoded value uses the `username;applicationId:password` format
 
-**Web SDK sign-in requirements**:
+Web SDK sign-in requirements:
 
 - Security Center local user account
 - "Log on using the SDK" privilege
@@ -313,9 +313,9 @@ The first four cases are covered in [Fixing HTTP 401 Unauthorized errors](#fixin
 
 ### Checking user privileges
 
-**Problem**: The account does not have the **Log on using the SDK** privilege.
+Problem: The account does not have the **Log on using the SDK** privilege.
 
-**Solution**:
+Solution:
 
 1. Open Config Tool and edit the user account
 2. Grant **Log on using the SDK** privilege
@@ -337,12 +337,12 @@ The first four cases are covered in [Fixing HTTP 401 Unauthorized errors](#fixin
 
 ### Confirming the certificate type matches the system
 
-**Problem**: The SDK certificate does not match the system environment.
+Problem: The SDK certificate does not match the system environment.
 
 - Development certificates work only with development systems
 - Production certificates are required for demo and production systems
 
-**Solution**: Verify that your certificate type matches your environment.
+Solution: Verify that your certificate type matches your environment.
 
 | System Type | Required Certificate         | Common Mistake                |
 | ----------- | ---------------------------- | ----------------------------- |
@@ -350,7 +350,7 @@ The first four cases are covered in [Fixing HTTP 401 Unauthorized errors](#fixin
 | Demo        | Production certificate only  | Using development certificate |
 | Production  | Production certificate only  | Using development certificate |
 
-**Development Application ID**:
+Development Application ID:
 
 ```text
 KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv
