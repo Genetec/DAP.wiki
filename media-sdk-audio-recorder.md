@@ -45,7 +45,7 @@ finally
 | `Initialize(IEngine, Guid cameraGuid)` | Bind the recorder to a camera. Throws `NoAudioOnCameraException` if the camera has no audio output. |
 | `StartRecording()` | Start capturing the workstation microphone and sending it to the camera. |
 | `StopRecording()` | Stop the session. |
-| `UnhandledException` | event raised when recording encounters an unhandled exception. |
+| `UnhandledException` | Event raised when recording encounters an unhandled exception. |
 | `Dispose()` | Release the recorder. Stop recording first if it is running. |
 
 ## NoAudioOnCameraException
@@ -65,5 +65,5 @@ catch (NoAudioOnCameraException ex)
 
 ## See also
 
-- [About AudioTransmitter](media-sdk-audio-transmitter)
-- [About VideoSourceFilter](media-sdk-video-source-filter)
+- [About AudioTransmitter](media-sdk-audio-transmitter): Sending PCM audio that the application already owns.
+- [About VideoSourceFilter](media-sdk-video-source-filter): Headless video and audio source for processing pipelines.
