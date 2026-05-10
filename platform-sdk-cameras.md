@@ -1,6 +1,6 @@
 # About cameras
 
-A `Camera` is the SDK's logical channel for video. It represents one feed produced by a piece of video hardware. Each camera lives on a parent `VideoUnit` (the device — IP camera, encoder, or video server) and is recorded by an `ArchiverRole` or `AuxiliaryArchiverRole`. Operators view the camera's live and playback streams in Security Desk; SDK applications configure the camera, manage its recording behavior, work with its archives, and observe its status.
+A `Camera` is the SDK's logical channel for video. It represents one feed produced by a piece of video hardware. Each camera lives on a parent `VideoUnit` (the device: IP camera, encoder, or video server) and is recorded by an `ArchiverRole` or `AuxiliaryArchiverRole`. Operators view the camera's live and playback streams in Security Desk; SDK applications configure the camera, manage its recording behavior, work with its archives, and observe its status.
 
 Common use cases:
 
@@ -64,9 +64,9 @@ foreach (ScheduledRecordingMode mode in recording.ScheduledRecordingModes)
 
 Mutate scheduled modes through the methods inherited from `IRecordingConfiguration`:
 
-- `SetScheduledRecordingModes(params ScheduledRecordingMode[] modes)` — replace the entire list.
-- `AddScheduledRecordingModes(params ScheduledRecordingMode[] modes)` — append entries.
-- `RemoveScheduledRecordingModes(params ScheduledRecordingMode[] modes)` — drop entries.
+- `SetScheduledRecordingModes(params ScheduledRecordingMode[] modes)`: replace the entire list.
+- `AddScheduledRecordingModes(params ScheduledRecordingMode[] modes)`: append entries.
+- `RemoveScheduledRecordingModes(params ScheduledRecordingMode[] modes)`: drop entries.
 
 A `ScheduledRecordingMode` is built through the static factory `ScheduledRecordingMode.CreateFrom(Schedule schedule, RecordingMode mode)`. Static singletons `ContinuousRecording`, `ManualRecording`, `OffRecording`, and `OnMotionOrManualRecording` are also exposed for the always-schedule shortcut.
 
@@ -101,7 +101,7 @@ For triggering a manual recording on a camera the integration may not hold an en
 
 ## Video streams and stream usage
 
-A camera typically exposes several `VideoStream` entities representing different resolution and quality variants the device supports. The SDK binds each stream to a *streaming type* — the role the stream serves — so applications retrieve a stream by streaming type rather than by guessing which physical stream is which.
+A camera typically exposes several `VideoStream` entities representing different resolution and quality variants the device supports. The SDK binds each stream to a *streaming type* (the role the stream serves) so applications retrieve a stream by streaming type rather than by guessing which physical stream is which.
 
 `StreamingType` enum: `Live` (0), `Remote` (1), `HighQuality` (2), `LowQuality` (3), `Archiving` (4).
 
@@ -132,7 +132,7 @@ Read-side properties on `VideoStream`:
 
 - `VideoCompressionCapabilities`: the supported bit-rate range, frame-rate range, and supported resolutions for this device. Use this to discover valid inputs before calling the setters.
 - `VideoCompressions` and `VideoCompressionAlgorithm`: per-codec configuration and the active codec.
-- `PreferredConnectionType` (read+write) and `SupportedConnectionTypes` (read-only): `StreamConnectionType` is a `[Flags]` enum — `Unknown`, `Unicast`, `Multicast`, `Tcp`, `RtspStreamOverHttp`, `SameAsUnit`, plus RTSP-over-TCP/HTTPS variants and `BestAvailable`. `SupportedConnectionTypes` is a bitmask of every value the device supports.
+- `PreferredConnectionType` (read+write) and `SupportedConnectionTypes` (read-only): `StreamConnectionType` is a `[Flags]` enum with values `Unknown`, `Unicast`, `Multicast`, `Tcp`, `RtspStreamOverHttp`, `SameAsUnit`, plus RTSP-over-TCP/HTTPS variants and `BestAvailable`. `SupportedConnectionTypes` is a bitmask of every value the device supports.
 - `MulticastAddress`, `MulticastAddressIPv6` (read+write).
 - `BoostQualityOnEventRecording` and `BoostQualityOnManualRecording`: per-stream boost-quality profiles applied during the corresponding recording events.
 
@@ -210,7 +210,7 @@ Console.WriteLine($"Running state: {unit.RunningState}");
 
 unit.IsOnlineChanged += (sender, e) =>
 {
-    Console.WriteLine($"Unit online state changed: {e.IsOnline}");
+    Console.WriteLine($"Unit online state changed: {unit.IsOnline}");
 };
 ```
 
@@ -264,7 +264,7 @@ The end-to-end workflow to add a new video unit to a running archiver. The resul
        .FirstOrDefault(p => p.ProductType == "M3045-V");
    ```
 
-3. Build an `AddVideoUnitInfo` with the unit's address and credentials. Pass `useDefaultCredentials: false` when supplying an explicit username and password.
+3. Build an `AddVideoUnitInfo` with the unit's address and credentials. Pass `useDefaultCredentials: false` when supplying an explicit username and password. The example uses `NetworkCredential.SecurePassword` to convert a plaintext password into a `SecureString`.
 
    ```csharp
    var endpoint = new IPEndPoint(IPAddress.Parse("192.168.1.50"), 80);
@@ -272,7 +272,7 @@ The end-to-end workflow to add a new video unit to a running archiver. The resul
    var unitInfo = new AddVideoUnitInfo(productInfo, endpoint, useDefaultCredentials: false)
    {
        UserName = "admin",
-       Password = ToSecureString("admin-password"),
+       Password = new NetworkCredential("", "admin-password").SecurePassword,
    };
    ```
 
@@ -293,7 +293,6 @@ To attach the unit's cameras to a specific area on enrollment, use the `AddVideo
 ## See also
 
 - [About video](platform-sdk-video): the video hub.
-- [Archive transfer](platform-sdk-archive-transfer): backup, retrieve, restore, and trickling workflows.
+- [Archive transfer](platform-sdk-archive-transfer): Backup, retrieve, restore, and trickling workflows that move recorded video between archivers.
 - [Platform SDK report manager](platform-sdk-report-manager) and [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference): bookmark queries, archiver event queries, and other video-related queries.
-- [Web SDK video](web-sdk-video): the Web SDK angle on cameras, recording configuration, and stream operations.
 - [Workspace SDK monitors](workspace-sdk-monitors) and [Workspace SDK tiles](workspace-sdk-tiles): displaying video in Security Desk.

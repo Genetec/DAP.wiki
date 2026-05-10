@@ -1,11 +1,11 @@
 # About doors, areas, elevators, and access points
 
-The location layer of access control has four related entities. They share a base class — `AccessPointGroup` — that gives every location entity a uniform handle for partition behavior:
+The location layer of access control has four related entities. They share a base class (`AccessPointGroup`) that gives every location entity a uniform handle for partition behavior:
 
-- `Door` — a barrier with two sides, each side having its own readers, access rules, and state.
-- `Area` — a logical region of the system that contains doors, elevators, cameras, and other entities and that drives antipassback, max-occupancy, and threat-level policy.
-- `Elevator` — a vertical access path with a `FloorCollection` and an optional cabin reader.
-- `AccessPoint` — the per-side, per-device handle that links a logical access point (a card reader, a REX button, a door sensor) to the underlying hardware device.
+- `Door`: a barrier with two sides, each side having its own readers, access rules, and state.
+- `Area`: a logical region of the system that contains doors, elevators, cameras, and other entities and that drives antipassback, max-occupancy, and threat-level policy.
+- `Elevator`: a vertical access path with a `FloorCollection` and an optional cabin reader.
+- `AccessPoint`: the per-side, per-device handle that links a logical access point (a card reader, a REX button, a door sensor) to the underlying hardware device.
 
 Common use cases:
 
@@ -74,7 +74,7 @@ ReadOnlyCollection<AccessRuleRecord> rulesIn =
 
 foreach (AccessRuleRecord rule in rulesIn)
 {
-    Console.WriteLine($"  Rule on IN side: {rule.AccessRule}");
+    Console.WriteLine($"  Rule on IN side: {rule.Id}");
 }
 ```
 
@@ -101,7 +101,7 @@ door.RemoveAutoUnlockOverride();
 
 ### Hardware connections
 
-A door connects to its physical hardware through access points. Each access point is a typed handle (`AccessPointType` — `CardReader`, `Rex`, `DoorSensor`, `DoorLock`, `Buzzer`, `EntrySensor`, `LockSensor`, plus a few more) on a specific side.
+A door connects to its physical hardware through access points. Each access point is a typed handle (`AccessPointType` values include `CardReader`, `Rex`, `DoorSensor`, `DoorLock`, `Buzzer`, `EntrySensor`, `LockSensor`, plus a few more) on a specific side.
 
 `Door.AddConnection(Guid device, AccessPointType type)` adds a connection and returns the new access point's `Guid`. `Door.UpdateConnection(Guid accessPoint, Guid device)` rewires an existing connection. `Door.RemoveConnection(Guid accessPointGuid)` deletes the connection. `Door.RemoveConnectionByDevice(Guid deviceGuid)` removes any connection wired to a specific device. `Door.GetConnections(AccessPointType)` lists every existing connection of a given type.
 
@@ -281,10 +281,9 @@ For shunting an input access point (suppressing its alarms temporarily), `Engine
 
 ## See also
 
-- [About access control](platform-sdk-access-control): the access control hub.
-- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): identity entities that doors, areas, and elevators authorize.
-- [About access rules and schedules](platform-sdk-access-rules-and-schedules): the policy that grants access at specific access points and door sides.
-- [About access control units](platform-sdk-access-control-units): the controllers that host the doors and access points.
-- [Door templates](platform-sdk-door-templates): reusable door configuration projected across many doors.
-- [Maps](platform-sdk-maps): placing doors, areas, elevators, and access points on operator maps.
-- [Web SDK access control](web-sdk-access-control): the Web SDK angle on doors, areas, and elevators.
+- [About access control](platform-sdk-access-control): The access control hub.
+- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): Cardholder and credential lifecycle in depth.
+- [About access rules and schedules](platform-sdk-access-rules-and-schedules): The policy that grants access at specific access points and door sides.
+- [About access control units and interface modules](platform-sdk-access-control-units): The controllers that host doors and access points.
+- [Door templates](platform-sdk-door-templates): Reusable door configuration projected across many doors.
+- [Maps](platform-sdk-maps): Placing entities on operator maps.

@@ -125,3 +125,11 @@ For one-time transfers that should not be persisted as a recurring group, the ma
 ## Querying transfer status and history
 
 `ArchiveTransferManager` does not surface report queries. To inspect the live state of a transfer group or the history of past attempts, query `ArchiveTransferReport` and `TransferHistoryReport` through the report manager. For more information, see [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference).
+
+## See also
+
+- [About video](platform-sdk-video): the video hub.
+- [About cameras](platform-sdk-cameras): The camera entity, recording configuration, manual record control, video protection, and stream usage.
+- [Archiver and auxiliary archiver roles](platform-sdk-archiver-role): Archiver configuration, statistics, and certificate management.
+- [Platform SDK report manager](platform-sdk-report-manager): Running queries against the Directory and processing results.
+- [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference): The full catalog of query types, filters, and result schemas.

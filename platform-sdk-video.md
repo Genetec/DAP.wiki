@@ -1,6 +1,6 @@
 # About video
 
-In Security Center, video is delivered by a small set of related entities. A `VideoUnit` represents a piece of video hardware (an IP camera, an encoder, a video server). Each unit exposes one or more `Camera` entities — the logical channels that produce video. Each `Camera` has one or more `VideoStream` entities (the resolution and quality variants the device offers) and is owned by an `ArchiverRole` (or an `AuxiliaryArchiverRole`) that records its video. SDK applications use this model to configure cameras, manage recordings, query archives, and operate transfers between archivers.
+In Security Center, video is delivered by a small set of related entities. A `VideoUnit` represents a piece of video hardware (an IP camera, an encoder, a video server). Each unit exposes one or more `Camera` entities, the logical channels that produce video. Each `Camera` has one or more `VideoStream` entities (the resolution and quality variants the device offers) and is owned by an `ArchiverRole` (or an `AuxiliaryArchiverRole`) that records its video. SDK applications use this model to configure cameras, manage recordings, query archives, and operate transfers between archivers.
 
 The four conceptual layers of the video subsystem:
 
@@ -68,7 +68,7 @@ foreach (VideoStreamUsage usage in camera.StreamUsages)
 }
 ```
 
-The per-stream surface — bit rate, frame rate, resolution, key-frame interval, multicast addresses, connection types, compression capabilities — lives on `VideoStream`. For the full setter surface, see [About cameras](platform-sdk-cameras).
+The per-stream surface (bit rate, frame rate, resolution, key-frame interval, multicast addresses, connection types, compression capabilities) lives on `VideoStream`. For the full setter surface, see [About cameras](platform-sdk-cameras).
 
 ## Recording
 
@@ -136,19 +136,19 @@ For the full bookmark surface (events, queries, and actions) and the camera-side
 
 *Archive transfer* is the workflow that moves recordings between archivers. Backups copy video from a primary archiver to a backup archiver. Retrievals pull archived video from edge storage on a camera back to a primary archiver. Restores bring archived data back into a designated archiver. Trickling transfers move archives at low bandwidth, typically across federated installations.
 
-For the full workflow — including the builder pattern for transfer groups, the manual transfer services, and the `Apply` and `Start` / `Stop` operations — see [Archive transfer](platform-sdk-archive-transfer).
+For the full workflow, including the builder pattern for transfer groups, the manual transfer services, and the `Apply` and `Start`/`Stop` operations, see [Archive transfer](platform-sdk-archive-transfer).
 
-## Archiver and Auxiliary Archiver roles
+## Archiver and auxiliary archiver roles
 
 The `ArchiverRole` is the role on a Security Center server that records the video produced by its assigned cameras. Each archiver carries a default recording configuration (an `IArchiverRecordingConfiguration`) that cameras inherit unless `Camera.RecordingConfiguration.UseCustomRecordingSettings` is set to `true`.
 
 Reads are straightforward:
 
-- `ArchiverRole.ArchiveSources` — the cameras assigned to this archiver.
-- `ArchiverRole.RecordingConfiguration` — the role-level recording defaults (retention, pre/post-event times, audio recording, scheduled modes for cameras that inherit).
-- `ArchiverRole.ArchiverStatisticsCollection` — runtime statistics including disk and encoder load, plus `RecordingProblem` entries when an archiver cannot record a stream.
-- `ArchiverRole.PrimaryServerGuid` — the primary server hosting the role.
-- `ArchiverRole.NtpConfiguration` — the NTP settings the archiver applies to its units.
+- `ArchiverRole.ArchiveSources`: the cameras assigned to this archiver.
+- `ArchiverRole.RecordingConfiguration`: the role-level recording defaults (retention, pre/post-event times, audio recording, scheduled modes for cameras that inherit).
+- `ArchiverRole.ArchiverStatisticsCollection`: runtime statistics including disk and encoder load, plus `RecordingProblem` entries when an archiver cannot record a stream.
+- `ArchiverRole.PrimaryServerGuid`: the primary server hosting the role.
+- `ArchiverRole.NtpConfiguration`: the NTP settings the archiver applies to its units.
 
 Video stream encryption is configured on the role through `Certificates` and the `Add/Remove/ClearCertificates` methods, with `EncryptionType` controlling the policy and `IsEncryptionSupported` reporting capability.
 
@@ -160,7 +160,7 @@ Console.WriteLine(
     $"Default retention: {archiver.RecordingConfiguration.RetentionPeriod}");
 ```
 
-`AuxiliaryArchiverRole` is the role used to record selected cameras for redundancy, often onto separate storage. Its surface mirrors the archiver role's read side, with `RecordingConfiguration` typed as `IAuxRecordingConfiguration` (which adds a `VideoStream` selector — the `StreamingType` the auxiliary archiver records).
+`AuxiliaryArchiverRole` is the role used to record selected cameras for redundancy, often onto separate storage. Its surface mirrors the archiver role's read side, with `RecordingConfiguration` typed as `IAuxRecordingConfiguration`, which adds a `VideoStream` selector (the `StreamingType` the auxiliary archiver records).
 
 For archiver-role configuration, archiver statistics, and certificate management, see [Archiver and auxiliary archiver roles](platform-sdk-archiver-role).
 
@@ -176,7 +176,7 @@ Console.WriteLine($"Running state: {unit.RunningState}");
 
 unit.IsOnlineChanged += (sender, e) =>
 {
-    Console.WriteLine($"Unit online state changed: {e.IsOnline}");
+    Console.WriteLine($"Unit online state changed: {unit.IsOnline}");
 };
 ```
 
@@ -188,14 +188,13 @@ For camera and video-unit status events, manual record control, video protection
 
 ## See also
 
-- [About cameras](platform-sdk-cameras): the camera entity surface in depth — streams, recording, manual record, video protection, and bookmarks.
-- [Archiver and auxiliary archiver roles](platform-sdk-archiver-role): archiver configuration, statistics, and certificate management.
-- [Archive transfer](platform-sdk-archive-transfer): backup, retrieval, restore, and trickling workflows.
-- [Maps](platform-sdk-maps): placing cameras and video objects on operator maps.
-- [Platform SDK report manager](platform-sdk-report-manager) and [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference): bookmark queries, archiver event queries, archive transfer history, and other video-related queries.
-- [Media SDK overview](media-sdk-overview): live and playback rendering, export, and the media client surface.
-- [Play video with Media SDK](media-sdk-play-video): operator-facing video display.
-- [Export archived media](media-sdk-export-archived-media): G64/G64x export.
+- [About cameras](platform-sdk-cameras): The camera entity, recording configuration, manual record control, video protection, and stream usage.
+- [Archiver and auxiliary archiver roles](platform-sdk-archiver-role): Archiver configuration, statistics, and certificate management.
+- [Archive transfer](platform-sdk-archive-transfer): Backup, retrieve, restore, and trickling workflows that move recorded video between archivers.
+- [Maps](platform-sdk-maps): Placing entities on operator maps.
+- [Platform SDK report manager](platform-sdk-report-manager) and [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference): Bookmark queries, archiver event queries, archive transfer history, and other video-related queries.
+- [Media SDK overview](media-sdk-overview): Live and playback rendering, export, and the media client surface.
+- [Play video with Media SDK](media-sdk-play-video): MediaPlayer WPF control for live, recorded, and local-file playback.
+- [Export archived media](media-sdk-export-archived-media): Producing G64 and G64x export packages from Security Center recordings.
 - [PTZ coordinates manager](media-sdk-ptz-coordinates-manager): PTZ control.
-- [Web SDK video](web-sdk-video): the Web SDK angle on cameras, recording configuration, and stream operations.
-- [Workspace SDK monitors](workspace-sdk-monitors) and [Workspace SDK tiles](workspace-sdk-tiles): displaying video in Security Desk.
+- [Workspace SDK monitors](workspace-sdk-monitors) and [Workspace SDK tiles](workspace-sdk-tiles): Displaying video in Security Desk.

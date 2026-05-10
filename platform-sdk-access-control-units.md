@@ -2,7 +2,7 @@
 
 An *access control unit* is the controller that manages a set of doors. The Platform SDK exposes it through the `Unit` entity. A unit owns a collection of `Doors`, hosts a collection of `InterfaceModules` (the I/O boards that wire physical hardware to logical access points), reports input states for chassis-level alarms (`ACFailure`, `BatteryFailure`, `Tamper`), and belongs to an `AccessManagerRole`.
 
-An *interface module* is one of the I/O boards installed under the unit — a Mercury LP series controller, a Honeywell PW board, a wireless lock gateway, and so on. Each interface module connects card readers, REX buttons, door sensors, door locks, buzzers, and other devices to the unit's logical access points.
+An *interface module* is one of the I/O boards installed under the unit (a Mercury LP series controller, a Honeywell PW board, a wireless lock gateway, and so on). Each interface module connects card readers, REX buttons, door sensors, door locks, buzzers, and other devices to the unit's logical access points.
 
 Common use cases:
 
@@ -14,7 +14,7 @@ Common use cases:
 
 ## The Unit entity
 
-The SDK class for the access control unit is `Unit` (in `Genetec.Sdk.Entities`). The same `Unit` class is used for other unit kinds in the system (intrusion units, LPR units), but its access-control members — `Doors`, `InterfaceModules`, `AccessManagerRole`, `AddAccessControlInterfaces`, the chassis input states — are the surface that matters for access control.
+The SDK class for the access control unit is `Unit` (in `Genetec.Sdk.Entities`). The same `Unit` class is used for other unit kinds in the system (intrusion units, LPR units), but its access-control members (`Doors`, `InterfaceModules`, `AccessManagerRole`, `AddAccessControlInterfaces`, and the chassis input states) are the surface that matters for access control.
 
 ```csharp
 Unit unit = engine.GetEntity<Unit>(unitGuid);
@@ -84,8 +84,8 @@ Runtime properties:
 Interface modules are organized hierarchically. The SDK exposes the structure through a small set of base classes:
 
 - `AccessControlInterfaceBase`: the abstract root. Carries a `Guid` identifying the interface.
-- `AccessControlInterfaceParentBase`: extends the base for *parent* interfaces — the controllers that connect to the unit through Ethernet or RS-485. Adds `IpAddress`, `Hostname`, `Port`, `Channel`, and a read-only `CustomSupervisedInputs` collection.
-- `AccessControlInterfaceChildBase`: extends the base for *child* interfaces — the boards that hang off a parent through a bus.
+- `AccessControlInterfaceParentBase`: extends the base for *parent* interfaces, the controllers that connect to the unit through Ethernet or RS-485. Adds `IpAddress`, `Hostname`, `Port`, `Channel`, and a read-only `CustomSupervisedInputs` collection.
+- `AccessControlInterfaceChildBase`: extends the base for *child* interfaces, the boards that hang off a parent through a bus.
 - `AccessControlInterfaceSubChildBase`: extends the base for *sub-child* interfaces (devices behind a child board, such as individual door locks). Adds `DoorLockNumber`.
 
 These bases are abstract and have no public constructors. Developers do not instantiate them directly. Instead, they construct a `GenericAccessControlInterface` and select the family with an enum value.
@@ -101,8 +101,8 @@ var controller = new GenericAccessControlInterface(
     Name = "Lobby controller",
 };
 
-// Set network properties — these live on the parent base class for parent-style interfaces.
-// (Properties inherited from AccessControlInterfaceParentBase.)
+// Set network properties (inherited from AccessControlInterfaceParentBase
+// for parent-style interfaces).
 
 var mr52 = new GenericAccessControlInterface(
     AccessControlInterfacePeripheralsType.MR52)
@@ -163,7 +163,7 @@ AccessControlInterfaceProperty connectionTypeKey = controller.Properties.Keys
 
 if (connectionTypeKey != null)
 {
-    controller.SetProperty(connectionTypeKey, /* value */);
+    controller.SetProperty(connectionTypeKey, value: "Tcp");
 }
 ```
 
@@ -202,7 +202,7 @@ The end-to-end workflow to add a new access control unit to an `AccessManagerRol
        (sender, e) => Console.WriteLine($"Failed: {e.UnitEndPoint}, {e.ActionDetails}");
    ```
 
-2. Build an `AddAccessControlUnitInfo` with the unit's address, extension type, port, and credentials.
+2. Build an `AddAccessControlUnitInfo` with the unit's address, extension type, port, and credentials, then call `EnrollAccessControlUnit` with the unit info and the access manager role guid. The example uses `NetworkCredential.SecurePassword` to convert a plaintext password into a `SecureString`. The return value indicates whether the request was sent, not whether enrollment succeeded.
 
    ```csharp
    var unitInfo = new AddAccessControlUnitInfo(
@@ -210,26 +210,21 @@ The end-to-end workflow to add a new access control unit to an `AccessManagerRol
        extensionType: AccessControlExtensionType.CloudLink,
        port: 443,
        username: "admin",
-       password: ToSecureString("admin-password"));
-   ```
+       password: new NetworkCredential("", "admin-password").SecurePassword);
 
-3. Call `EnrollAccessControlUnit` with the unit info and the access manager role guid. The return value indicates whether the request was sent, not whether enrollment succeeded.
-
-   ```csharp
    bool requestSent = engine.AccessControlUnitManager
        .EnrollAccessControlUnit(unitInfo, accessManagerRoleGuid);
    ```
 
-4. Wait for `UnitEnrollmentSucceeded` to fire. The system raises an `EntitiesAdded` event for the new `Unit` shortly after; resolve the entity through `engine.GetEntity<Unit>` once that event arrives.
+3. Wait for `UnitEnrollmentSucceeded` to fire. The system raises an `EntitiesAdded` event for the new `Unit` shortly after; resolve the entity through `engine.GetEntity<Unit>` once that event arrives.
 
-5. Attach interface modules to the newly enrolled unit. See [Adding an interface module](#adding-an-interface-module-genericaccesscontrolinterface) earlier on this page for the construction details.
+4. Attach interface modules to the newly enrolled unit. See [Adding an interface module](#adding-an-interface-module-genericaccesscontrolinterface) earlier on this page for the construction details.
 
 For HID VertX units running newer firmware, secure mode must be enabled, or FTP, Telnet, and SSH must be enabled on the controller's web page, before enrollment will succeed. The `AddAccessControlUnitInfo` constructor with the `secureMode` and `translatedHostIp` parameters covers this case.
 
 ## See also
 
-- [About access control](platform-sdk-access-control): the access control hub.
-- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): the location entities the unit's interface modules wire hardware to.
-- [Door templates](platform-sdk-door-templates): templates project standardized hardware mappings (and other configuration) onto many doors at once.
-- [Maps](platform-sdk-maps): placing access control units and doors on operator maps.
-- [Web SDK access control](web-sdk-access-control): the Web SDK angle on access control units.
+- [About access control](platform-sdk-access-control): The access control hub.
+- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): The location entities and their per-access-point wiring.
+- [Door templates](platform-sdk-door-templates): Reusable door configuration projected across many doors.
+- [Maps](platform-sdk-maps): Placing entities on operator maps.

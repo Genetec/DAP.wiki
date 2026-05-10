@@ -21,7 +21,7 @@ Console.WriteLine(
     $"{cardholder.FirstName} {cardholder.LastName} ({cardholder.EmailAddress})");
 Console.WriteLine($"Status: {cardholder.Status.State}");
 Console.WriteLine(
-    $"Last access point: {cardholder.LastAccessPoint?.AccessPoint}");
+    $"Last access point: {cardholder.LastAccessPoint?.AccessPointGuid}");
 ```
 
 Identity properties (read+write): `FirstName`, `LastName`, `EmailAddress`, `MobilePhoneNumber`, `Picture` (a `System.Drawing.Image`). `Thumbnail`, `PictureFileName`, and `ThumbnailFileName` are read-only.
@@ -70,14 +70,14 @@ cardholder.Status.ExpireWhenNotUsedInDays(30);
 
 The supported lifecycle methods on the status object:
 
-- `Activate()` — activate immediately, no expiration set.
-- `Activate(DateTime activationDate)` — schedule activation for a specific date.
-- `Activate(DateTime activationDate, DateTime expirationDate)` — bound the activation window.
-- `Deactivate()` — deactivate immediately.
-- `Deactivate(DateTime expirationDate)` — deactivate at a future date.
-- `ExpireOnFirstUseInDays(int days)` — expire `days` days after first use.
-- `ExpireWhenNotUsedInDays(int days)` — expire after `days` days without use.
-- `SetExpirationToNever()` — remove any expiration.
+- `Activate()`: activate immediately, no expiration set.
+- `Activate(DateTime activationDate)`: schedule activation for a specific date.
+- `Activate(DateTime activationDate, DateTime expirationDate)`: bound the activation window.
+- `Deactivate()`: deactivate immediately.
+- `Deactivate(DateTime expirationDate)`: deactivate at a future date.
+- `ExpireOnFirstUseInDays(int days)`: expire `days` days after first use.
+- `ExpireWhenNotUsedInDays(int days)`: expire after `days` days without use.
+- `SetExpirationToNever()`: remove any expiration.
 
 Read-only status properties: `ActivationDate`, `ActivationType`, `ExpirationDate`, `ExpirationType`, `ExpirationDuration`, `State` (a `CardholderState` value such as `Active`, `Inactive`, or `Expired`).
 
@@ -123,7 +123,7 @@ Properties:
 
 - `Cardholder` (read+write `Cardholder`) and `CardholderGuid` (read+write `Guid`): the cardholder this credential is assigned to.
 - `Format` (read+write `CredentialFormat`): the credential's binary format (see below).
-- `Type` (read-only `CredentialType`): a coarse classification — `None`, `Keypad`, `UndecodedWiegand`, `LicensePlate`, or `CardRequest`. Most regular card credentials carry `None` here; the `Format` describes the actual card.
+- `Type` (read-only `CredentialType`): a coarse classification (`None`, `Keypad`, `UndecodedWiegand`, `LicensePlate`, or `CardRequest`). Most regular card credentials carry `None` here; the `Format` describes the actual card.
 - `Status` (read-only `CredentialAccessStatus`): the lifecycle handle (described below).
 - `BadgeTemplate` (read+write `Guid`): the badge template used when printing the credential.
 - `IsActiveDirectoryEntity` (read-only): whether the credential is sourced from Active Directory.
@@ -138,8 +138,8 @@ These methods perform the same evaluation the access control runtime performs wh
 
 To change the format on an existing credential:
 
-- `ChangeCredentialFormat(Guid formatGuid)` — assign a previously defined format by its Guid.
-- `SetCredentialFormat(string formatName, byte[] rawData)` — assign raw credential bytes against a named format.
+- `ChangeCredentialFormat(Guid formatGuid)`: assign a previously defined format by its Guid.
+- `SetCredentialFormat(string formatName, byte[] rawData)`: assign raw credential bytes against a named format.
 
 Credential request operations:
 
@@ -189,8 +189,6 @@ Methods:
 - `Serialize()` — return a serialized representation of the format.
 - `ExtractCredentialFormatModel()` — return the structured `ICredentialFormatModel` describing the format.
 
-For defining new credential formats and working with the custom format access surface, see the future `platform-sdk-credential-formats` topic. For Web SDK custom card formats, see [Web SDK custom card formats](web-sdk-custom-card-formats).
-
 ## Credential badge requests
 
 A `CredentialBadgeRequest` captures the operator's request for a credential to be issued (typically printed on a badge) before the physical credential exists.
@@ -216,10 +214,10 @@ if (request != null)
 
 `ICredentialBuilder` is the fluent builder for new credentials. Obtain one through `Engine.EntityManager.GetCredentialBuilder()`, then chain:
 
-- `SetCardholder(Cardholder cardholder)` — attach the credential to a cardholder.
-- `SetFormat(CredentialFormat credentialFormat)` — assign a format directly.
-- `SetFormatFromModel(ICredentialFormatModel credentialFormatModel)` — assign a format derived from a structured model (useful when constructing custom formats).
-- `SetCredentialRequest(CredentialBadgeRequest credentialBadgeRequest)` — attach a badge request.
+- `SetCardholder(Cardholder cardholder)`: attach the credential to a cardholder.
+- `SetFormat(CredentialFormat credentialFormat)`: assign a format directly.
+- `SetFormatFromModel(ICredentialFormatModel credentialFormatModel)`: assign a format derived from a structured model (useful when constructing custom formats).
+- `SetCredentialRequest(CredentialBadgeRequest credentialBadgeRequest)`: attach a badge request.
 
 For mobile credentials specifically, the issuance workflow uses dedicated SDK surface; see [Mobile credentials](platform-sdk-mobile-credentials).
 
@@ -266,7 +264,7 @@ The end-to-end workflow to enroll a new person into the access control system: c
 
    ```csharp
    Console.WriteLine($"Cardholder credentials: {cardholder.Credentials.Count}");
-   Console.WriteLine($"  Type: {credential.Type}, status: {credential.Status}");
+   Console.WriteLine($"  Type: {credential.Type}, status: {credential.Status.State}");
    ```
 
 5. Attach the cardholder (or the cardholder group it belongs to) to one or more access rules to grant access. See [Creating an access rule](platform-sdk-access-rules-and-schedules#creating-an-access-rule) for the rule-side workflow.
@@ -275,10 +273,8 @@ To create a credential in request mode (a badge to be printed later), call `SetC
 
 ## See also
 
-- [About access control](platform-sdk-access-control): the access control hub.
-- [Mobile credentials](platform-sdk-mobile-credentials): mobile credential issuance and lifecycle.
-- [Door templates](platform-sdk-door-templates): reusable door configuration projected across many doors.
-- [Visitors](platform-sdk-visitors): temporary cardholders, archive and recreation.
-- [Web SDK access control](web-sdk-access-control): the Web SDK angle on cardholders, doors, and access rules.
-- [Web SDK custom card formats](web-sdk-custom-card-formats): credential format design from the Web SDK.
+- [About access control](platform-sdk-access-control): The access control hub.
+- [Mobile credentials](platform-sdk-mobile-credentials): Mobile credential issuance and lifecycle.
+- [Door templates](platform-sdk-door-templates): Reusable door configuration projected across many doors.
+- [Visitors](platform-sdk-visitors): Active and archived visitor lifecycle.
 - [Workspace SDK credential encoders](workspace-sdk-credential-encoders), [Workspace SDK credential readers](workspace-sdk-credential-readers), [Workspace SDK badge printers](workspace-sdk-badge-printers): operator-side extension surfaces.

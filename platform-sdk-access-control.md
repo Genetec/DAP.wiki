@@ -28,7 +28,7 @@ Cardholder cardholder = engine.GetEntity<Cardholder>(cardholderGuid);
 Console.WriteLine(
     $"{cardholder.FirstName} {cardholder.LastName} - {cardholder.EmailAddress}");
 Console.WriteLine($"Status: {cardholder.Status}");
-Console.WriteLine($"Last access point: {cardholder.LastAccessPoint?.AccessPoint}");
+Console.WriteLine($"Last access point: {cardholder.LastAccessPoint?.AccessPointGuid}");
 
 foreach (Guid credentialGuid in cardholder.Credentials)
 {
@@ -44,8 +44,8 @@ foreach (Guid credentialGuid in cardholder.Credentials)
 
 `Credential` is the assigned token. Each credential has a `CredentialType` (`None`, `Keypad`, `UndecodedWiegand`, `LicensePlate`, `CardRequest`), a `CredentialFormat` (the binary card format definition for card-based credentials), and a `Status` (`CredentialAccessStatus`). Two methods change the format on an existing credential:
 
-- `ChangeCredentialFormat(Guid formatGuid)` — switch to a previously defined format.
-- `SetCredentialFormat(string formatName, byte[] rawData)` — assign raw credential bytes against a named format.
+- `ChangeCredentialFormat(Guid formatGuid)`: switch to a previously defined format.
+- `SetCredentialFormat(string formatName, byte[] rawData)`: assign raw credential bytes against a named format.
 
 `Credential.HasAccess(DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)` evaluate, at a given moment, whether the credential currently grants access at a door side or to an elevator floor. This is the same evaluation the access control runtime performs when a card is presented; SDK applications use it for what-if checks without involving the hardware.
 
@@ -55,7 +55,7 @@ For the cardholder and credential lifecycle in depth, status methods (`Activate`
 
 The location layer has four related entities. They share a base class, `AccessPointGroup`, which gives every location entity a uniform handle for grouping and partition behavior.
 
-**Doors**
+### Doors
 
 A `Door` is a barrier with two sides (`DoorSideIn`, `DoorSideOut`). Each side has its own reader, its own access rules, and its own state in the system. The door's runtime state is exposed by `IsLocked` and `IsOpen`. Configuration covers timings (`StandardGrantTimeInSeconds`, `ExtendedGrantTimeInSeconds`, `StandardEntryTimeInSeconds`, `ExtendedEntryTimeInSeconds`, `RelockDelayInSeconds`), behavior flags (`RelockOnClose`, `IgnoreAccessEventsWhenUnlockedBySchedule`, `IgnoreDoorOpenTooLongEventWhenUnlockedBySchedule`), and unlock schedules (`UnlockSchedules`, `UnlockExceptionSchedules`).
 
@@ -69,7 +69,7 @@ ReadOnlyCollection<AccessRuleRecord> rulesIn =
     door.FetchAccessRulesForSide(AccessRuleSide.In);
 foreach (AccessRuleRecord rule in rulesIn)
 {
-    Console.WriteLine($"  Rule on IN side: {rule.AccessRule}");
+    Console.WriteLine($"  Rule on IN side: {rule.Id}");
 }
 ```
 
@@ -77,7 +77,7 @@ Use `Door.AddAccessRule(Guid accessRule, AccessRuleSide side)` and `RemoveAccess
 
 A door connects to physical hardware through its access points. `Door.AddConnection(Guid device, AccessPointType type)` adds a connection (creating the underlying access point), `Door.RemoveConnection(Guid accessPointGuid)` deletes it, and `Door.GetConnections(AccessPointType)` lists existing connections of a given type.
 
-**Areas**
+### Areas
 
 An `Area` is a logical region of the system. It contains doors (`AllDoors`), elevators, cameras, zones, and other entities. Areas drive antipassback enforcement (`AntipassbackMode`, `AntipassbackSchedule`, `AntipassbackStrict`, `AntipassbackTimeout`), max-occupancy enforcement (`MaxOccupancyMode`, `MaxOccupancyLimit`), people counting (`PeopleCount`, `ModifyPeopleCount`, `ResetPeopleCount`), and threat-level mappings (`ThreatLevelMappings`, `ActiveThreatLevel`).
 
@@ -91,7 +91,7 @@ Console.WriteLine($"People in area: {area.PeopleCount.Count}");
 
 The `Area` surface is large because the entity acts as a container: methods named `AddDoor`, `AddElevator`, `AddCamera`, `AddZone`, etc., add other entities to the area, and the matching `Remove*` methods detach them.
 
-**Elevators**
+### Elevators
 
 An `Elevator` is a vertical access path. It owns a `FloorCollection` (`Floors`), a cabin reader (`SetCabinReader`, `RetrieveCabinReader`, `ClearCabinReader`), and access rules (`AccessRules`).
 
@@ -107,7 +107,7 @@ foreach (Guid floorGuid in elevator.Floors)
 
 Use `AddFloor(Guid)`, `RemoveFloor(Guid)`, `AddAccessRule(Guid)`, and `RemoveAccessRule(Guid)` to manage the elevator's structure.
 
-**Access points**
+### Access points
 
 An `AccessPoint` is a per-side, per-device handle. Each access point identifies its `AccessPointType` (`CardReader`, `Rex`, `DoorSensor`, `DoorLock`, `Buzzer`, etc.), its `AccessPointSide` (`Alpha`, `Omega`, `In`, `Out`), the parent group (`AccessPointGroup`), the underlying device (`Device`), the door it belongs to (`Door`), and any access rules and cameras attached to it.
 
@@ -156,7 +156,7 @@ For access-rule creation, member management at scale, schedule construction, and
 
 A *door template* is a reusable bundle of door configuration that you project onto one or more doors. Templates standardize door behavior, hardware mapping, card-and-pin policy, and access-rule assignments across an installation.
 
-For the full surface — feature toggles, descriptors for hardware mapping and card-and-pin settings, access-rule descriptors, and the `Apply` workflow — see [Door templates](platform-sdk-door-templates).
+For the full surface (feature toggles, descriptors for hardware mapping and card-and-pin settings, access-rule descriptors, and the `Apply` workflow), see [Door templates](platform-sdk-door-templates).
 
 ## Access control units and interface modules
 
@@ -180,9 +180,9 @@ foreach (Guid doorGuid in unit.Doors)
 
 `Unit.UnitExtensionType` reports which access-control extension the unit runs (for example, Synergis Cloud Link or HID). `Unit.AccessManagerRole` and `Unit.AccessManagerGuid` point to the parent role.
 
-To attach interface modules — the boards that wire card readers, REX buttons, door sensors, door locks, buzzers, and so on to the unit's logical access points — call `Unit.AddAccessControlInterfaces(List<GenericAccessControlInterface>)`. A `GenericAccessControlInterface` carries an `AccessControlInterfacePeripheralsType` (the family selector covering Mercury LP/MP/EP boards, Honeywell PW boards, AD/NDE wireless locks, SimonVoss/Engage wireless ecosystems, and many more) plus the per-family configuration properties.
+To attach interface modules (the boards that wire card readers, REX buttons, door sensors, door locks, buzzers, and so on to the unit's logical access points), call `Unit.AddAccessControlInterfaces(List<GenericAccessControlInterface>)`. A `GenericAccessControlInterface` carries an `AccessControlInterfacePeripheralsType` (the family selector covering Mercury LP/MP/EP boards, Honeywell PW boards, AD/NDE wireless locks, SimonVoss/Engage wireless ecosystems, and many more) plus the per-family configuration properties.
 
-For the full interface-module construction surface — the `GenericAccessControlInterface` builder, the `AccessControlInterfacePeripheralsType` family selector, per-family property dictionaries, and custom supervised inputs — see [About access control units and interface modules](platform-sdk-access-control-units).
+For the full interface-module construction surface (the `GenericAccessControlInterface` builder, the `AccessControlInterfacePeripheralsType` family selector, per-family property dictionaries, and custom supervised inputs), see [About access control units and interface modules](platform-sdk-access-control-units).
 
 ## Threat levels
 
@@ -208,19 +208,17 @@ Areas track their currently active threat level through `Area.ActiveThreatLevel`
 
 A *visitor* is a temporary cardholder modeled as a `Visitor` entity (a subtype of `Cardholder`). Active visitors live in the system while they are checked in. When checked out, the visitor's data is archived for later retrieval or recreation.
 
-For the full workflow — querying active and archived visitors, retrieving an `ArchivedVisitor`, and recreating a returning visitor through `Engine.VisitorManager` — see [Visitors](platform-sdk-visitors).
+For the full workflow (querying active and archived visitors, retrieving an `ArchivedVisitor`, and recreating a returning visitor through `Engine.VisitorManager`), see [Visitors](platform-sdk-visitors).
 
 ## See also
 
-- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): cardholder and credential lifecycle in depth.
-- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): the location entities and their per-access-point wiring.
-- [About access rules and schedules](platform-sdk-access-rules-and-schedules): the policy and time-coverage layer.
-- [About access control units and interface modules](platform-sdk-access-control-units): unit and interface-module construction.
-- [Door templates](platform-sdk-door-templates): reusable door configuration projected across many doors.
-- [Visitors](platform-sdk-visitors): active and archived visitor lifecycle.
-- [Mobile credentials](platform-sdk-mobile-credentials): mobile credential issuance and lifecycle.
-- [Privileges](platform-sdk-privileges): operator permissions and the privilege model.
-- [Maps](platform-sdk-maps): placing access control entities on operator maps.
-- [Web SDK access control](web-sdk-access-control): the Web SDK angle on cardholders, doors, and access rules.
-- [Web SDK custom card formats](web-sdk-custom-card-formats): credential format design from the Web SDK.
-- [Workspace SDK credential encoders](workspace-sdk-credential-encoders), [Workspace SDK credential readers](workspace-sdk-credential-readers), [Workspace SDK badge printers](workspace-sdk-badge-printers): operator-side extension surfaces.
+- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): Cardholder and credential lifecycle in depth.
+- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): The location entities and their per-access-point wiring.
+- [About access rules and schedules](platform-sdk-access-rules-and-schedules): The policy that grants access at specific access points and door sides.
+- [About access control units and interface modules](platform-sdk-access-control-units): The controllers that host doors and access points.
+- [Door templates](platform-sdk-door-templates): Reusable door configuration projected across many doors.
+- [Visitors](platform-sdk-visitors): Active and archived visitor lifecycle.
+- [Mobile credentials](platform-sdk-mobile-credentials): Mobile credential issuance and lifecycle.
+- [Privileges](platform-sdk-privileges): Privilege types, states, and per-user privilege computation.
+- [Maps](platform-sdk-maps): Placing entities on operator maps.
+- [Workspace SDK credential encoders](workspace-sdk-credential-encoders), [Workspace SDK credential readers](workspace-sdk-credential-readers), [Workspace SDK badge printers](workspace-sdk-badge-printers): Operator-side extension surfaces.

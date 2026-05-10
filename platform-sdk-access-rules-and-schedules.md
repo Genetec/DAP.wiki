@@ -42,11 +42,11 @@ Console.WriteLine($"  Valid: {rule.StartTime:d} to {rule.EndTime:d}");
 
 Manage the cardholder set on a rule through these methods:
 
-- `AddCardholders(Guid cardholderId)` — add a single cardholder.
-- `AddCardholders(IEnumerable<Guid> cardholderIds)` — add a batch.
-- `RemoveCardholders(Guid cardholderId)` — remove a single cardholder.
-- `RemoveCardholders(IEnumerable<Guid> cardholderIds)` — remove a batch.
-- `ClearCardholders()` — remove every cardholder from the rule.
+- `AddCardholders(Guid cardholderId)`: add a single cardholder.
+- `AddCardholders(IEnumerable<Guid> cardholderIds)`: add a batch.
+- `RemoveCardholders(Guid cardholderId)`: remove a single cardholder.
+- `RemoveCardholders(IEnumerable<Guid> cardholderIds)`: remove a batch.
+- `ClearCardholders()`: remove every cardholder from the rule.
 
 Each returns `bool`; `true` indicates the membership list changed.
 
@@ -90,7 +90,7 @@ After attaching, the rule's `RelatedAccessPoints` collection reports the new acc
 
 ### Backref from a cardholder
 
-`Cardholder.AccessRules` lists every rule that grants this cardholder access — directly or through group membership. This is the inverse of `AccessRule.Cardholders`:
+`Cardholder.AccessRules` lists every rule that grants this cardholder access, directly or through group membership. This is the inverse of `AccessRule.Cardholders`:
 
 ```csharp
 Cardholder cardholder = engine.GetEntity<Cardholder>(cardholderGuid);
@@ -123,8 +123,8 @@ Console.WriteLine($"Schedule '{schedule.Name}' active right now: {open}");
 
 ### Methods
 
-- `IsTimeCovered(DateTime time)` — returns `true` if the supplied moment falls inside the schedule's coverage. Use this for runtime "is this allowed now?" checks.
-- `Reset()` — clears the schedule's coverage.
+- `IsTimeCovered(DateTime time)`: returns `true` if the supplied moment falls inside the schedule's coverage. Use this for runtime "is this allowed now?" checks.
+- `Reset()`: clears the schedule's coverage.
 
 ### Twilight coverage
 
@@ -214,8 +214,7 @@ To bulk-update an existing rule's membership, use `AddCardholders(IEnumerable<Gu
 
 ## See also
 
-- [About access control](platform-sdk-access-control): the access control hub.
-- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): the identity entities the rule grants access to.
-- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): the locations the rule is attached to.
-- [Door templates](platform-sdk-door-templates): templates carry per-side `AccessRuleDescriptor` entries and apply them to many doors at once.
-- [Web SDK access control](web-sdk-access-control): the Web SDK angle on access rules and schedules.
+- [About access control](platform-sdk-access-control): The access control hub.
+- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): Cardholder and credential lifecycle in depth.
+- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): The location entities and their per-access-point wiring.
+- [Door templates](platform-sdk-door-templates): Reusable door configuration projected across many doors.

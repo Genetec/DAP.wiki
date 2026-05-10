@@ -77,8 +77,10 @@ To manage the certificate set, use:
 - `RemoveCertificates(...)` (matching three overloads)
 - `ClearCertificates()`
 
+Build the certificate however your application loads it, then add it through the role:
+
 ```csharp
-X509Certificate2 cert = LoadCertificate(); // your loader
+X509Certificate2 cert = LoadCertificate();
 
 archiver.AddCertificates(cert);
 ```
@@ -141,6 +143,6 @@ To force a fresh statistics fetch from the role, call `Engine.ActionManager.Refr
 ## See also
 
 - [About video](platform-sdk-video): the video hub.
-- [About cameras](platform-sdk-cameras): the camera entity, recording configuration, manual record control, video protection, and stream usage.
-- [Archive transfer](platform-sdk-archive-transfer): backup, retrieve, restore, and trickling workflows that move recorded video between archivers.
+- [About cameras](platform-sdk-cameras): The camera entity, recording configuration, manual record control, video protection, and stream usage.
+- [Archive transfer](platform-sdk-archive-transfer): Backup, retrieve, restore, and trickling workflows that move recorded video between archivers.
 - [Platform SDK report manager](platform-sdk-report-manager) and [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference): archiver event queries and archive transfer history.

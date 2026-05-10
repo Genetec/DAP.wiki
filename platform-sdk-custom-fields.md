@@ -134,4 +134,7 @@ await service.RemoveCustomFieldAsync(field.Guid);
 
 Both overloads validate access and ownership and raise `KeyNotFoundException` if no matching definition is found.
 
-For the Web SDK equivalent, see [Web SDK custom fields](web-sdk-custom-fields).
+## See also
+
+- [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
+- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): Cardholder and credential lifecycle in depth.

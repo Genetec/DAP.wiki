@@ -82,7 +82,14 @@ To pull the latest server-side state of a map object back into a local instance,
 Pass the map object's `Id` to `Map.Remove`:
 
 ```csharp
-map.Remove(camera.Id);
+CameraMapObject toRemove = map.MapObjects
+    .OfType<CameraMapObject>()
+    .FirstOrDefault(o => o.LinkedEntity == cameraGuid);
+
+if (toRemove != null)
+{
+    map.Remove(toRemove.Id);
+}
 ```
 
 `Id` is the `Guid` assigned when the map object is added. It identifies the entry within the map and is independent of the linked entity's `Guid`.
@@ -93,6 +100,5 @@ map.Remove(camera.Id);
 
 ## See also
 
-- For the Web SDK constructor syntax used to call `Map.Add` over HTTP, see [Web SDK under the hood](web-sdk-under-the-hood).
-- For custom map object visualization in Security Desk and Config Tool, see [Workspace SDK map extensions](workspace-sdk-map-extensions).
-- For a runnable example, see the [MapObjectsSample](https://github.com/Genetec/DAP/tree/main/Samples/Platform%20SDK/MapObjectsSample) in the DAP repository.
+- [Workspace SDK map extensions](workspace-sdk-map-extensions): custom map object visualization in Security Desk and Config Tool.
+- [MapObjectsSample](https://github.com/Genetec/DAP/tree/main/Samples/Platform%20SDK/MapObjectsSample): runnable example in the DAP repository on GitHub.
