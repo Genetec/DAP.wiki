@@ -65,5 +65,5 @@ catch (NoAudioOnCameraException ex)
 
 ## See also
 
-- [About AudioTransmitter](media-sdk-audio-transmitter): Sending PCM audio that the application already owns.
-- [About VideoSourceFilter](media-sdk-video-source-filter): Headless video and audio source for processing pipelines.
+- [About AudioTransmitter](media-sdk-audio-transmitter): Sending raw PCM audio buffers to a camera audio output.
+- [About VideoSourceFilter](media-sdk-video-source-filter): Headless playback that delivers decoded video and audio frames to your code.

@@ -99,6 +99,6 @@ Set `AnalogMonitorController.CameraBlockingUserId` to choose which Security Cent
 
 ## See also
 
-- [About MediaPlayer](media-sdk-play-video): WPF control for live, recorded, and local-file playback.
-- [About VideoSourceFilter](media-sdk-video-source-filter): Headless playback with frame-level handlers and the `BlockCameraUpdated` event.
-- [About AnalogMonitorController](media-sdk-analog-monitors): Analog monitor activity and the `BlockedCameraRequested` event.
+- [About MediaPlayer](media-sdk-play-video): MediaPlayer WPF control for live, recorded, and local-file playback.
+- [About VideoSourceFilter](media-sdk-video-source-filter): Headless playback that delivers decoded video and audio frames to your code.
+- [About AnalogMonitorController](media-sdk-analog-monitors): Observing analog monitor stream activity and blocked-camera requests.

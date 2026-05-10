@@ -92,4 +92,4 @@ Each factory has an overload that accepts a playback source GUID as the last par
 
 - [About PlaybackSequenceQuerier](media-sdk-playback-sequence-querier): Finding where recordings exist before reading frames.
 - [About MediaExporter](media-sdk-export-archived-media): Producing G64 and G64x export packages from Security Center recordings.
-- [About MediaPlayer](media-sdk-play-video): WPF control for live, recorded, and local-file playback.
+- [About MediaPlayer](media-sdk-play-video): MediaPlayer WPF control for live, recorded, and local-file playback.

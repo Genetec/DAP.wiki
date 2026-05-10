@@ -69,4 +69,4 @@ catch (NoAudioOnCameraException ex)
 ## See also
 
 - [About AudioRecorder](media-sdk-audio-recorder): Capturing the workstation microphone and sending it to a camera.
-- [About VideoSourceFilter](media-sdk-video-source-filter): Receiving decoded audio frames from a camera.
+- [About VideoSourceFilter](media-sdk-video-source-filter): Headless playback that delivers decoded video and audio frames to your code.

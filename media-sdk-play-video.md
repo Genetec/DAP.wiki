@@ -312,6 +312,6 @@ Call `MediaPlayer.CleanUpStaticResources()` once, when the application is finish
 
 ## See also
 
-- [About VideoSourceFilter](media-sdk-video-source-filter): Headless playback that delivers decoded frames instead of rendering them.
-- [About camera blocking](media-sdk-camera-blocking): How blocking is evaluated across Media SDK surfaces.
+- [About VideoSourceFilter](media-sdk-video-source-filter): Headless playback that delivers decoded video and audio frames to your code.
+- [About camera blocking](media-sdk-camera-blocking): Evaluating camera-blocking state across Media SDK surfaces.
 - [About OverlayFactory](media-sdk-overlay-factory): Drawing application-owned graphics over camera video.

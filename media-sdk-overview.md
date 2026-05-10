@@ -56,6 +56,6 @@ Source-filter components (`VideoSourceFilter`, `AudioVideoSourceFilter`) expose 
 
 ## See also
 
-- [Getting started with the Media SDK](media-sdk-getting-started): Setup, order of operations, and shared rules across components.
-- [About MediaPlayer](media-sdk-play-video): WPF control for live, recorded, and local-file playback.
+- [Getting started with the Media SDK](media-sdk-getting-started): Setup, order of operations, and shared rules across Media SDK components.
+- [About MediaPlayer](media-sdk-play-video): MediaPlayer WPF control for live, recorded, and local-file playback.
 - [About MediaExporter](media-sdk-export-archived-media): Producing G64 and G64x export packages from Security Center recordings.
