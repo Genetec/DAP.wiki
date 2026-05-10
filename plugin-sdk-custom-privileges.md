@@ -588,9 +588,9 @@ After deploying the privilege file to the Directory server (see deployment scena
 
 If the privilege does not appear:
 
-- Verify the privilege file is on the Directory server machine
-- Verify a matching DLL exists in the same directory as the privilege file
-- Check that the DLL and privilege file names match (e.g., `MyModule.dll` and `MyModule.privileges.xml`)
+- Verify the privilege file is on the Directory server machine.
+- Verify a matching DLL exists in the same directory as the privilege file.
+- Check that the DLL and privilege file names match (for example, `MyModule.dll` and `MyModule.privileges.xml`).
 
 ### Test privilege validation
 
@@ -602,5 +602,11 @@ If the privilege does not appear:
 
 If `IsPrivilegeGranted()` always returns `false`:
 
-- The privilege file is not on the Directory server, or the Directory cannot discover it
-- See the deployment scenarios above to ensure files are correctly deployed
+- The privilege file is not on the Directory server, or the Directory cannot discover it.
+- See the deployment scenarios above to ensure files are correctly deployed.
+
+## See also
+
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [About privileges](platform-sdk-privileges): Privilege types, states, and per-user privilege computation.
+- [Plugin SDK configuration](plugin-sdk-configuration): Role-level configuration storage and update flow.
