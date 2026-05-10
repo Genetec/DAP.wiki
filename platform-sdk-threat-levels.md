@@ -49,7 +49,7 @@ The mappings are how an installation configures area-level differences without w
 
 ## See also
 
-- [About access control](platform-sdk-access-control): the access control hub. Areas reference active threat levels, and threat-level actions are commonly wired against access-control entities.
-- [About alarms](platform-sdk-alarms): alarm masking and triggering are common targets of threat-level actions.
-- [About video](platform-sdk-video): recording-boost and protection actions are common targets of threat-level actions.
-- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): the area entity that consumes threat-level mappings.
+- [About alarms](platform-sdk-alarms): alarm triggering and masking, possible action targets.
+- [About video](platform-sdk-video): recording boost and video protection, possible action targets.
+- [About access control](platform-sdk-access-control): door locking and access policy, possible action targets.
+- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): the `Area` entity reads `ActiveThreatLevel` and `ThreatLevelMappings`.
