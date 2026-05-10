@@ -3,8 +3,8 @@
 In Security Center, *custom fields* are user-defined attributes attached to entities. They let an integration store domain-specific data on cardholders, areas, doors, or any other entity type without modifying the schema. The Platform SDK manages them through the `ICustomFieldService` exposed on the system configuration entity:
 
 ```csharp
-SystemConfiguration systemConfig = engine.GetEntity(
-    SystemConfiguration.SystemConfigurationGuid) as SystemConfiguration;
+SystemConfiguration systemConfig = engine.GetEntity<SystemConfiguration>(
+    SystemConfiguration.SystemConfigurationGuid);
 
 ICustomFieldService service = systemConfig.CustomFieldService;
 ```

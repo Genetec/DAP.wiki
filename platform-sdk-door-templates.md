@@ -25,9 +25,9 @@ Set the toggle for each category you want the template to manage. Mutating any p
 Create the template through the engine and set the toggles for the categories you intend to configure:
 
 ```csharp
-DoorTemplate template = engine.CreateEntity(
+DoorTemplate template = (DoorTemplate)engine.CreateEntity(
     "Standard perimeter door",
-    EntityType.DoorTemplate) as DoorTemplate;
+    EntityType.DoorTemplate);
 
 template.IsDoorPropertiesEnabled = true;
 template.IsHardwareMappingEnabled = true;

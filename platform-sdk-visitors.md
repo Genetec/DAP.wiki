@@ -78,7 +78,7 @@ The result table includes these columns, in order:
 - `MobilePhoneNumber`
 - `VisitorState`
 
-For active-visitor rows, only the `Guid` and `VisitorState` columns are populated. Resolve the live entity with `engine.GetEntity(visitorGuid) as Visitor` to access the rest of its current state. Archived-visitor rows populate every column.
+For active-visitor rows, only the `Guid` and `VisitorState` columns are populated. Resolve the live entity with `engine.GetEntity<Visitor>(visitorGuid)` to access the rest of its current state. Archived-visitor rows populate every column.
 
 ## Retrieving an archived visitor
 

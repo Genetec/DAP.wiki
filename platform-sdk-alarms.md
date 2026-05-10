@@ -21,7 +21,7 @@ Triggering and acknowledging alarms requires the relevant Security Center privil
 An `Alarm` entity carries one or more schedules that define when the alarm is active. Read the configured schedules through `Alarm.SchedulesGuids`, and modify them through `AddSchedule` and `RemoveSchedule`:
 
 ```csharp
-Alarm alarm = engine.GetEntity(alarmGuid) as Alarm;
+Alarm alarm = engine.GetEntity<Alarm>(alarmGuid);
 
 ReadOnlyCollection<Guid> currentSchedules = alarm.SchedulesGuids;
 
