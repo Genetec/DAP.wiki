@@ -280,7 +280,7 @@ protected override void OnPluginLoaded()
 
 **See [Plugin SDK Restricted Configuration](plugin-sdk-restricted-configuration) for secure credential storage.**
 
-### Configuration Storage Comparison
+### Configuration storage comparison
 
 | Storage | Purpose | Format | Security | Access |
 |---------|---------|--------|----------|--------|
@@ -399,11 +399,11 @@ private SetConfigResponse HandleSetConfig(SetConfigRequest request)
 }
 ```
 
-See [Plugin SDK Request Manager](plugin-sdk-request-manager) for request/response details.
+For request and response details, see [Plugin SDK request manager](plugin-sdk-request-manager).
 
 ## See also
 
-- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
-- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): When to load configuration
-- [Plugin SDK Request Manager](plugin-sdk-request-manager): Config page communication
-- [SDK Transactions](platform-sdk-transactions): Updating configuration
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): When to load configuration during plugin startup.
+- [Plugin SDK request manager](plugin-sdk-request-manager): Communication between the plugin role and config pages.
+- [About transactions](platform-sdk-transactions): Updating configuration through transactions.
