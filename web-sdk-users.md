@@ -463,5 +463,5 @@ Returns `{"HasAccess": true}` or `{"HasAccess": false}`. This check covers parti
 
 ## See also
 
-- [The /entity endpoint](web-sdk-entity-operations): Shared `q=` syntax for entity reads, updates, and method calls.
+- [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
 - [Reference](web-sdk-reference): Well-known GUIDs, card format identifiers, and enumerations.

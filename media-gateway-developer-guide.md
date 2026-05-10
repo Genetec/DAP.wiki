@@ -454,4 +454,4 @@ Transcoding is available for Security Center Web Client and mobile client connec
 
 ## See also
 
-- [Genetec Web Player developer guide](gwp-developer-guide): Browser-based playback that complements server-side RTSP delivery.
+- [Genetec Web Player developer guide](gwp-developer-guide): Embedding the Genetec Web Player in browser-based applications.

@@ -1259,7 +1259,7 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 
 ## See also
 
-- [Entity Operations](web-sdk-entity-operations): Creating, reading, updating entities
-- [Reports](web-sdk-reports): Activity reports and entity configuration queries
-- [Custom Fields](web-sdk-custom-fields): Working with custom entity properties
-- [Understanding Web SDK internals](web-sdk-under-the-hood): Route behavior and `q=` limitations
+- [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
+- [The /report endpoint](web-sdk-reports): The `/report` endpoint and report query filters.
+- [Working with custom fields](web-sdk-custom-fields): Custom entity properties.
+- [Understanding Web SDK internals](web-sdk-under-the-hood): How `q=` requests are interpreted and route limitations.

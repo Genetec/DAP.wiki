@@ -105,6 +105,6 @@ Use these guidelines to decide whether multiplexing fits your deployment.
 
 ## See also
 
-- [Genetec Web Player developer guide](gwp-developer-guide): Complete GWP documentation.
-- [Web Player sample application](gwp-sample-application): Comprehensive single-player demo.
-- [GWP API reference](gwp-api-reference): Full API documentation.
+- [Genetec Web Player developer guide](gwp-developer-guide): Embedding the Genetec Web Player in browser-based applications.
+- [Web Player sample application](gwp-sample-application): Single-player GWP sample with playback, PTZ, and dewarping controls.
+- [GWP API reference](gwp-api-reference): Genetec Web Player API reference (TypeScript definitions and methods).

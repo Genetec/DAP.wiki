@@ -427,5 +427,5 @@ Creating custom fields for `CustomEntity` is not supported.
 
 ## See also
 
-- [Entity operations](web-sdk-entity-operations): General entity CRUD operations.
-- [Referencing entities](web-sdk-referencing-entities): Entity queries and filtering.
+- [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
+- [Referencing entities](web-sdk-referencing-entities): Entity discovery, search, and parameter formats.

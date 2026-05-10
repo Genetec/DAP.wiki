@@ -112,6 +112,6 @@ Result: Two separate sessions
 
 ## See also
 
-- [Getting started with the Web SDK](web-sdk-getting-started): authentication, your first API call, response formats, and Web SDK role setup
-- [Web SDK reference](web-sdk-reference): well-known GUIDs, constants, and enumerations used in Web SDK requests
-- [Web SDK troubleshooting](web-sdk-troubleshooting): diagnostics for common Web SDK issues
+- [Getting started with the Web SDK](web-sdk-getting-started): Authentication, your first API call, and Web SDK role setup.
+- [Web SDK reference](web-sdk-reference): Well-known GUIDs, card format identifiers, and enumerations.
+- [Web SDK troubleshooting](web-sdk-troubleshooting): Diagnosing common Web SDK issues.

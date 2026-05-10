@@ -1771,7 +1771,7 @@ If issues persist after trying the solutions above:
 
 ## See also
 
-- [GWP API reference](gwp-api-reference): Complete API documentation.
-- [Web Player sample application](gwp-sample-application): Comprehensive single-player demo.
-- [GWP multiplexing sample](gwp-multiplexing-sample): Multi-camera grid demo with shared WebSocket.
-- [Media Gateway developer guide](media-gateway-developer-guide): Setting up Media Gateway.
+- [GWP API reference](gwp-api-reference): Genetec Web Player API reference (TypeScript definitions and methods).
+- [Web Player sample application](gwp-sample-application): Single-player GWP sample with playback, PTZ, and dewarping controls.
+- [GWP multiplexing sample](gwp-multiplexing-sample): Multi-camera GWP grid sharing one WebSocket connection.
+- [Media Gateway developer guide](media-gateway-developer-guide): RTSP and HTTP video streaming through the Media Gateway role.

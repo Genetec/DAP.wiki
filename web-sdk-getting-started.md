@@ -599,9 +599,9 @@ The collection includes:
 
 ## See also
 
-- [About the Security Center Web SDK](web-sdk-overview): conceptual model, architecture, and session lifecycle.
-- [Web SDK reference](web-sdk-reference): HTTP endpoint catalog, well-known GUIDs, constants, and enumerations.
-- [The /entity endpoint](web-sdk-entity-operations): CRUD operations, batch updates, and multi-value fields.
-- [Monitoring events and alarms](web-sdk-events-and-alarms): real-time event streaming and alarm monitoring.
-- [Referencing entities](web-sdk-referencing-entities): entity discovery, search capabilities, and parameter formats.
-- [Optimizing Web SDK performance](web-sdk-performance-guide): optimization strategies and caching.
+- [About the Security Center Web SDK](web-sdk-overview): Web SDK conceptual model, architecture, and session lifecycle.
+- [Web SDK reference](web-sdk-reference): Well-known GUIDs, card format identifiers, and enumerations.
+- [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
+- [Monitoring events and alarms](web-sdk-events-and-alarms): Event subscriptions, real-time streaming, and alarm operations.
+- [Referencing entities](web-sdk-referencing-entities): Entity discovery, search, and parameter formats.
+- [Optimizing Web SDK performance](web-sdk-performance-guide): Optimizing Web SDK performance.

@@ -1633,5 +1633,5 @@ What you need:
 
 ## See also
 
-- [Platform SDK overview](platform-sdk-overview): Working with the Platform SDK
-- [SDK Transactions](platform-sdk-transactions): Transaction management
+- [Platform SDK overview](platform-sdk-overview): SDK assemblies and the `Engine` class.
+- [About transactions](platform-sdk-transactions): Batching multiple entity operations into one request.

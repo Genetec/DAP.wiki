@@ -264,4 +264,4 @@ Genetec 5.13 introduced an Automation engine that can do complex event handling 
 
 ## See also
 
-- [Macro SDK developer guide](macro-sdk-developer-guide): Developing macro code with the Security Center SDK.
+- [Macro SDK developer guide](macro-sdk-developer-guide): Writing macro C# code with the Macro SDK.

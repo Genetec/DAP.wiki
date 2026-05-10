@@ -1051,6 +1051,6 @@ Configure privileges in **Config Tool**:
 
 ## See also
 
-- [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication and session basics
-- [The /entity endpoint](web-sdk-entity-operations): Related entity operations used for categories and retention
-- [The /action endpoint](web-sdk-actions): Operational commands related to incidents
+- [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication, your first API call, and Web SDK role setup.
+- [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
+- [The /action endpoint](web-sdk-actions): The `/action` endpoint and operational commands.

@@ -330,6 +330,6 @@ GET /entity?q=entity=00000000-0000-0000-0000-000000000007,GetMacroAssemblyRefere
 
 ## See also
 
-- [Actions](web-sdk-actions#macro-control): StartMacro and StopMacro action reference.
-- [Entity operations](web-sdk-entity-operations): Creating and managing entities.
-- [Referencing entities](web-sdk-referencing-entities): Entity discovery and querying.
+- [The /action endpoint](web-sdk-actions#macro-control): The `/action` endpoint and operational commands.
+- [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
+- [Referencing entities](web-sdk-referencing-entities): Entity discovery, search, and parameter formats.

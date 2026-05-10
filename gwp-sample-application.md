@@ -90,7 +90,7 @@ player = null;
 
 ## See also
 
-- [Genetec Web Player developer guide](gwp-developer-guide): Comprehensive guide to GWP features.
-- [GWP API reference](gwp-api-reference): Complete API documentation.
-- [GWP multiplexing sample](gwp-multiplexing-sample): Multi-camera grid demo with shared WebSocket.
-- [Media Gateway developer guide](media-gateway-developer-guide): Setting up Media Gateway.
+- [Genetec Web Player developer guide](gwp-developer-guide): Embedding the Genetec Web Player in browser-based applications.
+- [GWP API reference](gwp-api-reference): Genetec Web Player API reference (TypeScript definitions and methods).
+- [GWP multiplexing sample](gwp-multiplexing-sample): Multi-camera GWP grid sharing one WebSocket connection.
+- [Media Gateway developer guide](media-gateway-developer-guide): RTSP and HTTP video streaming through the Media Gateway role.

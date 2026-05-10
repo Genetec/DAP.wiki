@@ -1106,5 +1106,5 @@ Response:
 ## See also
 
 - [Reference](web-sdk-reference): Well-known GUIDs, card format identifiers, and enumerations.
-- [The /entity endpoint](web-sdk-entity-operations): Standard `q=` syntax for entity reads, updates, and method calls.
-- [Actions](web-sdk-actions): Action-endpoint catalog including alarm and Security Desk commands.
+- [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
+- [The /action endpoint](web-sdk-actions): The `/action` endpoint and operational commands.

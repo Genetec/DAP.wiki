@@ -1244,7 +1244,7 @@ Entity not found:
 
 ## See also
 
-- [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication and session basics
-- [The /entity endpoint](web-sdk-entity-operations): Related entity operations and shared `q=` syntax
-- [Understanding Web SDK internals](web-sdk-under-the-hood): Advanced query behavior and route limitations
-- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Complete action examples
+- [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication, your first API call, and Web SDK role setup.
+- [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
+- [Understanding Web SDK internals](web-sdk-under-the-hood): How `q=` requests are interpreted and route limitations.
+- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Ready-to-use example requests for Web SDK endpoints.

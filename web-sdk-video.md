@@ -1384,6 +1384,6 @@ POST /entity?q=entity={camera-guid},Unblock({start-utc},{end-utc})
 
 ## See also
 
-- [Actions](web-sdk-actions): Action-endpoint catalog including video commands.
-- [Reports](web-sdk-reports): Report query syntax and filters.
+- [The /action endpoint](web-sdk-actions): The `/action` endpoint and operational commands.
+- [The /report endpoint](web-sdk-reports): The `/report` endpoint and report query filters.
 - [Reference](web-sdk-reference): Well-known GUIDs, card format identifiers, and enumerations.

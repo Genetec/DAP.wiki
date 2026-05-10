@@ -1335,7 +1335,7 @@ See [License usage](web-sdk-system-endpoints#license-usage).
 
 ## See also
 
-- [Entity operations](web-sdk-entity-operations): Working with entities using EntityType filters.
-- [Working with partitions](web-sdk-partitions): Understanding partition GUIDs and entity membership.
-- [Getting started with Security Center Web SDK](web-sdk-getting-started): Basic Web SDK setup and configuration.
+- [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
+- [Working with partitions](web-sdk-partitions): Partition membership and entity scope.
+- [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication, your first API call, and Web SDK role setup.
 

@@ -609,7 +609,7 @@ Characteristics:
 
 ## See also
 
-- [Getting started with Security Center Web SDK](web-sdk-getting-started): Session management and authentication
-- [The /entity endpoint](web-sdk-entity-operations): Creating and managing entities
-- [Referencing entities](web-sdk-referencing-entities): Entity discovery and querying
-- [Optimizing Web SDK performance](web-sdk-performance-guide): Session keep-alive and optimization
+- [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication, your first API call, and Web SDK role setup.
+- [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
+- [Referencing entities](web-sdk-referencing-entities): Entity discovery, search, and parameter formats.
+- [Optimizing Web SDK performance](web-sdk-performance-guide): Optimizing Web SDK performance.

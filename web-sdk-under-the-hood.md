@@ -905,6 +905,6 @@ Both produce the same result. The first form is shorter because all calls target
 
 ## See also
 
-- [Getting started with Security Center Web SDK](web-sdk-getting-started): First steps and authentication.
+- [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication, your first API call, and Web SDK role setup.
 - [Reference](web-sdk-reference): Well-known GUIDs, card format identifiers, and enumerations.
-- [Reports](web-sdk-reports): Report query syntax and filters.
+- [The /report endpoint](web-sdk-reports): The `/report` endpoint and report query filters.

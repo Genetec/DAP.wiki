@@ -369,5 +369,5 @@ XML validation error:
 ## See also
 
 - [Built-in card format identifiers](web-sdk-reference#built-in-card-format-identifiers): GUIDs for standard card formats (Wiegand 26, Corporate 1000, CSN 32, and others).
-- [Entity operations](web-sdk-entity-operations): General entity CRUD operations.
-- [Custom fields](web-sdk-custom-fields): Custom entity properties.
+- [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
+- [Working with custom fields](web-sdk-custom-fields): Custom entity properties.

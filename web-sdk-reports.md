@@ -2995,10 +2995,10 @@ GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excl
 
 ## See also
 
-- [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication and setup.
-- [Understanding Web SDK internals](web-sdk-under-the-hood): Advanced query behavior and route limitations.
-- [Optimizing Web SDK performance](web-sdk-performance-guide): Optimization strategies.
-- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Ready-to-use example requests for report types.
+- [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication, your first API call, and Web SDK role setup.
+- [Understanding Web SDK internals](web-sdk-under-the-hood): How `q=` requests are interpreted and route limitations.
+- [Optimizing Web SDK performance](web-sdk-performance-guide): Optimizing Web SDK performance.
+- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Ready-to-use example requests for Web SDK endpoints.
 
 
 

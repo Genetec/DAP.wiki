@@ -420,6 +420,6 @@ This returns only active cardholders with "John" in the first name.
 
 ## See also
 
-- [The /entity endpoint](web-sdk-entity-operations): Batch operation syntax
-- [Resolving common Web SDK errors](web-sdk-troubleshooting): Performance issue diagnosis
-- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Example requests
+- [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
+- [Resolving common Web SDK errors](web-sdk-troubleshooting): Diagnosing common Web SDK issues.
+- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Ready-to-use example requests for Web SDK endpoints.

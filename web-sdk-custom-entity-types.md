@@ -161,5 +161,5 @@ A successful deletion returns:
 
 ## See also
 
-- [The /entity endpoint](web-sdk-entity-operations): Standard `q=` syntax for entity reads, updates, and method calls.
-- [Referencing entities](web-sdk-referencing-entities): Report query syntax including `CustomEntityConfiguration`.
+- [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
+- [Referencing entities](web-sdk-referencing-entities): Entity discovery, search, and parameter formats.
