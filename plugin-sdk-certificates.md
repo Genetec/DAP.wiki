@@ -57,10 +57,10 @@ When a plugin role initializes, the Plugin SDK:
 
 Each **active plugin role instance** consumes **one connection** from the Security Center license:
 
-- Plugin roles are **not listed** under **System Status > Applications** in Config Tool
-- Instead, view plugin roles under **System Status > Roles**
-- Each online and initialized plugin role represents an active SDK certificate connection
-- Even if multiple plugin roles use the same `ApplicationId`, each role instance counts as one connection
+- Plugin roles are **not listed** under **System Status > Applications** in Config Tool.
+- Instead, view plugin roles under **System Status > Roles**.
+- Each online and initialized plugin role represents an active SDK certificate connection.
+- Even if multiple plugin roles use the same `ApplicationId`, each role instance counts as one connection.
 
 ### License activation
 
@@ -79,8 +79,8 @@ If you have multiple plugin roles that share the same base plugin class, each in
 3. **Separate connections** to the license pool
 
 For example, if you create two instances of `MyPlugin` role:
-- Both use `Genetec.Dap.CodeSamples.MyPlugin.cert`
-- Each instance consumes **one separate connection**
+- Both use `Genetec.Dap.CodeSamples.MyPlugin.cert`.
+- Each instance consumes **one separate connection**.
 
 ## ApplicationId property in PluginDescriptor
 
@@ -108,7 +108,7 @@ When the plugin initializes, Security Center extracts the ApplicationId from the
 If the `ApplicationId` list is empty (the default), this check is skipped for backward compatibility.
 
 > [!NOTE]
-> For information about the development certificate ApplicationId, see [Development vs Production Certificates](platform-sdk-certificates#development-vs-production-certificates).
+> For information about the development certificate ApplicationId, see [Development vs production certificates](platform-sdk-certificates#development-vs-production-certificates).
 
 ### Accessing the ApplicationId at runtime
 
@@ -125,7 +125,7 @@ protected override void OnPluginLoaded()
 
 ## See also
 
-- [Plugin SDK Overview](plugin-sdk-overview)
-- [Deploying Plugins](plugin-sdk-deployment)
-- [SDK Certificates](platform-sdk-certificates)
-- [Workspace SDK Certificates](workspace-sdk-certificates)
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and how plugins are loaded by Security Center.
+- [Deploying plugins](plugin-sdk-deployment): Plugin packaging, deployment folders, and installation.
+- [About SDK certificates](platform-sdk-certificates): Certificate fundamentals shared across all SDK families.
+- [Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.
