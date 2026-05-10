@@ -83,10 +83,10 @@ Do not access `Engine`, `Logger`, or `PluginGuid` in the constructor.
 Called by the plugin host.
 
 ### What happens
-- `Engine`, `PluginGuid`, `Logger`, and `Culture` are set
-- Report filters are applied from `SupportedQueries` and `SupportedCustomReports`
-- Query and entity event handlers are registered
-- `OnPluginLoaded()` is called
+- `Engine`, `PluginGuid`, `Logger`, and `Culture` are set.
+- Report filters are applied from `SupportedQueries` and `SupportedCustomReports`.
+- Query and entity event handlers are registered.
+- `OnPluginLoaded()` is called.
 
 This work is handled by the base `Plugin` class.
 
@@ -129,9 +129,9 @@ protected override void OnPluginLoaded()
 ```
 
 ### What not to do
-- Do not start background workers yet
-- Do not access the database yet (if using database support)
-- Do not perform long-running initialization
+- Do not start background workers yet.
+- Do not access the database yet (if using database support).
+- Do not perform long-running initialization.
 
 ## OnPluginStart()
 
@@ -213,11 +213,11 @@ When a plugin implements `IPluginDatabaseSupport`, initialization happens in thi
 9. OnPluginStart() is called
 
 ### This means
-- In `OnPluginLoaded()`, database may not be ready
-- `OnPluginStart()` does not guarantee `DatabaseState.Connected`
-- Use `OnDatabaseStateChanged()` to wait for `DatabaseState.Connected`
+- In `OnPluginLoaded()`, database may not be ready.
+- `OnPluginStart()` does not guarantee `DatabaseState.Connected`.
+- Use `OnDatabaseStateChanged()` to wait for `DatabaseState.Connected`.
 
-See [Plugin SDK Database](plugin-sdk-database) for details.
+For details, see [Plugin SDK database](plugin-sdk-database).
 
 ## Threading considerations
 
@@ -225,7 +225,7 @@ Lifecycle methods are called by the plugin host. Callbacks from timers and task
 continuations run on background threads.
 
 ### Key points
-- Use `Engine.QueueUpdate()` or `Engine.QueueUpdateAndWait()` to update entities from background work
+- Use `Engine.QueueUpdate()` or `Engine.QueueUpdateAndWait()` to update entities from background work.
 
 Example: queue an entity update from a timer callback.
 
@@ -240,14 +240,14 @@ private void OnTimerElapsed(object sender, ElapsedEventArgs e)
 }
 ```
 
-See [Plugin SDK Threading](plugin-sdk-threading) for detailed threading patterns, QueueUpdate usage, async/await considerations, and background worker examples.
+For detailed threading patterns, QueueUpdate usage, async/await considerations, and background worker examples, see [Plugin SDK threading](plugin-sdk-threading).
 
 ## See also
 
-- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture and components
-- [Plugin SDK Threading](plugin-sdk-threading): Threading model, QueueUpdate, async patterns
-- [Plugin SDK Events](plugin-sdk-events): Event subscription and handling
-- [Plugin SDK Queries](plugin-sdk-queries): Query processing called during runtime
-- [Plugin SDK Database](plugin-sdk-database): Database initialization timing
-- [Plugin SDK State Management](plugin-sdk-state-management): Reporting state during lifecycle
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
+- [Plugin SDK threading](plugin-sdk-threading): Threading model, QueueUpdate, and async patterns.
+- [Plugin SDK events](plugin-sdk-events): Event subscription and handling.
+- [Plugin SDK queries](plugin-sdk-queries): Query processing called during runtime.
+- [Plugin SDK database](plugin-sdk-database): Database initialization timing.
+- [Plugin SDK state management](plugin-sdk-state-management): Reporting state during lifecycle.
 
