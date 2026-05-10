@@ -1,4 +1,4 @@
-﻿# About plugin request handling
+# About plugin request handling
 
 Plugins can handle custom requests from client applications (custom tasks, config pages, other plugins) using the `RequestManager`.
 
@@ -55,7 +55,7 @@ Diagnostics and testing:
 - Trigger operations
 - Get statistics
 
-## Request Handler Types
+## Request handler types
 
 ### Synchronous Handler
 
@@ -293,7 +293,7 @@ protected override void Dispose(bool disposing)
 
 ## Request Routing
 
-### How Routing Works
+### How routing works
 
 Requests are routed by:
 1. **Request type** - The generic type `TRequest`
@@ -337,7 +337,7 @@ Requirements:
 - Keep classes simple (POCOs)
 - Avoid complex object graphs
 
-## Common Request Patterns
+## Common request patterns
 
 ### Configuration Requests
 
@@ -474,7 +474,7 @@ AddRequestHandler<GetDeviceStateRequest, DeviceStateResponse>(request =>
 
 ## Error Handling
 
-### Return Error in Response
+### Return error in response
 
 ```csharp
 private SetConfigResponse HandleSetConfig(SetConfigRequest request)
@@ -552,7 +552,7 @@ private void HandleLongOperation(
 }
 ```
 
-## Federated Action Requests
+## Federated action requests
 
 Plugins can receive requests that cross Security Center federation boundaries using `OnSdkFederationActionRequestReceived()`.
 
@@ -654,8 +654,8 @@ Usage notes:
 
 ## See also
 
-- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
-- [Plugin SDK Threading](plugin-sdk-threading): Threading for async request handlers
-- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): When to register handlers
-- [Plugin SDK Configuration](plugin-sdk-configuration): Configuration request pattern
-- [Logging](platform-sdk-logging): Request logging
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [Plugin SDK threading](plugin-sdk-threading): Engine thread, QueueUpdate, and async patterns for plugins.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
+- [Plugin SDK configuration](plugin-sdk-configuration): Role-level configuration storage and update flow.
+- [About logging](platform-sdk-logging): SDK logging configuration and severity levels.
