@@ -60,6 +60,18 @@ The Platform SDK documentation covers these topics:
 | [Report Manager](platform-sdk-report-manager) | Querying historical data and entity lists. |
 | [Logging](platform-sdk-logging) | Diagnostic logging configuration. |
 
+## Subsystem guides
+
+Platform SDK guides also cover specific Security Center subsystems:
+
+| Guide | Description |
+|-------|-------------|
+| [About video](platform-sdk-video) | Cameras, video units, recording, archives, and archiver roles. |
+| [About access control](platform-sdk-access-control) | Cardholders, credentials, doors, areas, access rules, and access control units. |
+| [About alarms](platform-sdk-alarms) | Triggering, acknowledging, and configuring alarm schedules. |
+| [About custom fields](platform-sdk-custom-fields) | Defining custom fields on entities and reading custom field values. |
+| [Maps](platform-sdk-maps) | Placing cameras, doors, and other objects on operator maps. |
+
 ## Setup requirements
 
 | Requirement | Details |
