@@ -16,7 +16,7 @@ Security Desk and Config Tool load all workspace modules into the same process. 
 
 Workspace developers must therefore align versions of shared libraries across all deployed modules to avoid conflicts. There is no isolation at the module level for external dependencies.
 
-## Frequently asked questions (FAQ)
+## Common questions
 
 Use these answers to resolve the most common assembly-resolution questions.
 
@@ -40,3 +40,10 @@ All workspace modules are loaded into the same process and AppDomain (Security D
 
 ### Is there a way to isolate workspace modules from each other?
 No. Workspace modules run in a shared process with a shared AppDomain. There is no mechanism for isolation. Avoiding conflicts requires coordination at build and versioning time.
+
+## See also
+
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and how plugins are loaded by Security Center.
+- [Deploying plugins](plugin-sdk-deployment): Plugin packaging, deployment folders, and installation.
+- [Referencing SDK assemblies](platform-sdk-referencing-assemblies): Compile-time references and SDK assembly resolution.
+
