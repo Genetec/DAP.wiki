@@ -15,36 +15,36 @@ External threads must queue work to engine thread
 ```
 
 ### Key principles
-- Write operations (create, update, delete entities) must run on the engine thread
-- Entity cache reads are thread-safe but have I/O considerations (see below)
-- Lifecycle methods `OnPluginLoaded` and `OnPluginStart` run on the engine thread
-- `Dispose` may be called from any thread
-- Most other callbacks (event handlers, query handlers, request handlers) run on background threads
-- External callbacks (`System.Timers.Timer`, Task continuations, ThreadPool work items) run on different threads
+- Write operations (create, update, delete entities) must run on the engine thread.
+- Entity cache reads are thread-safe but have I/O considerations (see below).
+- Lifecycle methods `OnPluginLoaded` and `OnPluginStart` run on the engine thread.
+- `Dispose` may be called from any thread.
+- Most other callbacks (event handlers, query handlers, request handlers) run on background threads.
+- External callbacks (`System.Timers.Timer`, Task continuations, ThreadPool work items) run on different threads.
 
 ### GetEntity and I/O
-- `GetEntity(guid)` or `GetEntity(guid, query: true)` - May query the server if entity is not cached (I/O operation)
-- `GetEntity(guid, query: false)` - Returns only from cache, returns null if not cached
+- `GetEntity(guid)` or `GetEntity(guid, query: true)` - May query the server if entity is not cached (I/O operation).
+- `GetEntity(guid, query: false)` - Returns only from cache, returns null if not cached.
 
 ## The engine thread
 
 Every plugin has a dedicated engine thread where entity operations are performed. This thread:
 
-- Executes lifecycle methods `OnPluginLoaded` and `OnPluginStart`
-- Processes entity updates and transactions
-- Does not have a [`System.Threading.SynchronizationContext`](https://learn.microsoft.com/en-us/dotnet/api/system.threading.synchronizationcontext)
+- Executes lifecycle methods `OnPluginLoaded` and `OnPluginStart`.
+- Processes entity updates and transactions.
+- Does not have a [`System.Threading.SynchronizationContext`](https://learn.microsoft.com/en-us/dotnet/api/system.threading.synchronizationcontext).
 
 Most other callbacks run on background threads, not the engine thread:
 
-- Event handlers (`EventReceived`, `ActionReceived`, `EntitiesInvalidated`) run on the event raising thread
-- Query handlers (`OnQueryReceived`) run on a report processing thread
-- Request handlers (added via `AddRequestHandler`) run on an async worker thread
+- Event handlers (`EventReceived`, `ActionReceived`, `EntitiesInvalidated`) run on the event raising thread.
+- Query handlers (`OnQueryReceived`) run on a report processing thread.
+- Request handlers (added via `AddRequestHandler`) run on an async worker thread.
 
 ### Engine thread constraints
-- Avoid blocking I/O operations (network calls, file operations, database queries)
-- Avoid long-running computations
-- Use only for entity operations and configuration changes
-- Perform I/O and heavy processing on background threads
+- Avoid blocking I/O operations (network calls, file operations, database queries).
+- Avoid long-running computations.
+- Use only for entity operations and configuration changes.
+- Perform I/O and heavy processing on background threads.
 
 > [!WARNING]
 > If the engine thread is blocked for too long, Security Center will detect the plugin as unresponsive and terminate the GenetecPlugin.exe process. Keep engine thread operations brief.
@@ -189,7 +189,7 @@ protected override void OnPluginLoaded()
 
 ## See also
 
-- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): When lifecycle methods are called
-- [Plugin SDK Events](plugin-sdk-events): Event handler threading
-- [Plugin SDK Request Manager](plugin-sdk-request-manager): Request handler threading
-- [SDK Transactions](platform-sdk-transactions): Transaction usage with threading
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): When lifecycle methods are called.
+- [Plugin SDK events](plugin-sdk-events): Event handler threading.
+- [Plugin SDK request manager](plugin-sdk-request-manager): Request handler threading.
+- [About transactions](platform-sdk-transactions): Transaction usage with threading.
