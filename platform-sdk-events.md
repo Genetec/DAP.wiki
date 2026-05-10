@@ -275,6 +275,6 @@ engine.EventReceived -= OnEventReceived;
 ## See also
 
 - [About the Report Manager](platform-sdk-report-manager): Running queries against the Directory and processing results.
-- [About the Engine entity cache](platform-sdk-entity-cache): How the local entity cache stores entity data and what `GetEntity()` returns.
-- [Raising custom events](platform-sdk-custom-events): The event type that all SDK applications can raise on any entity.
-- [Receiving actions](platform-sdk-actions): Subscribing to actions directed at entities.
+- [About the Engine entity cache](platform-sdk-entity-cache): How the Engine caches entity data locally.
+- [Raising custom events](platform-sdk-custom-events): Defining and raising custom events.
+- [Receiving actions](platform-sdk-actions): Receiving actions directed at entities.

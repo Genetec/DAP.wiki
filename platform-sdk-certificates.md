@@ -124,5 +124,5 @@ For more information, see [Genetec Development Acceleration Program (DAP) on the
 
 ## See also
 
-- [Plugin SDK certificates](plugin-sdk-certificates): Certificate requirements for plugin roles.
+- [Plugin SDK certificates](plugin-sdk-certificates): SDK certificate file naming and discovery for plugins.
 - [Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

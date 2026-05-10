@@ -843,8 +843,8 @@ engine.DeleteEntity(entity);
 
 ## See also
 
-- [About the Engine entity cache](platform-sdk-entity-cache): How the local entity cache stores entity data.
-- [About transactions](platform-sdk-transactions): Batching multiple entity operations.
-- [About the Report Manager](platform-sdk-report-manager): Querying entities through configuration reports.
-- [About partitions](platform-sdk-partitions): Partition membership and access control for entities.
+- [About the Engine entity cache](platform-sdk-entity-cache): How the Engine caches entity data locally.
+- [About transactions](platform-sdk-transactions): Batching multiple entity operations into one request.
+- [About the Report Manager](platform-sdk-report-manager): Running queries against the Directory and processing results.
+- [About partitions](platform-sdk-partitions): Partition membership, access control, and partition exceptions.
 

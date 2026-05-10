@@ -780,8 +780,8 @@ void PrintEntityCache(Engine engine)
 
 ## See also
 
-- [About entities](platform-sdk-entities): Entity types, properties, and relationships in the Platform SDK.
+- [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
 - [About the Report Manager](platform-sdk-report-manager): Running queries against the Directory and processing results.
 - [Understanding DownloadAllRelatedData and StrictResults](platform-sdk-download-all-related-data-and-strict-results): How configuration queries control which entities load and which appear in the result.
-- [Working with events](platform-sdk-events): Receiving notifications when entities change in the cache.
+- [Working with events](platform-sdk-events): Subscribing to system events from the Platform SDK.
 

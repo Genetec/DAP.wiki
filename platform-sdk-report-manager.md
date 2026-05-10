@@ -1225,7 +1225,7 @@ The following query types use `IncludedAreas` and `ExcludedAreas` for similar fu
 
 ## See also
 
-- [Report Manager query reference](platform-sdk-report-manager-query-reference): Detailed documentation of all query types, filters, and result schemas.
-- [About the Engine entity cache](platform-sdk-entity-cache): How the local entity cache stores entity data and what `GetEntity()` returns.
+- [Report Manager query reference](platform-sdk-report-manager-query-reference): The full catalog of query types, filters, and result schemas.
+- [About the Engine entity cache](platform-sdk-entity-cache): How the Engine caches entity data locally.
 - [Understanding DownloadAllRelatedData and StrictResults](platform-sdk-download-all-related-data-and-strict-results): How configuration queries control which entities load and which appear in the result.
-- [About entities](platform-sdk-entities): Entity types referenced by the query results.
+- [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.

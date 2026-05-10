@@ -584,7 +584,7 @@ catch (Exception ex)
 
 ## See also
 
-- [About entities](platform-sdk-entities): Entity creation, properties, and the operations that participate in transactions.
-- [About the Engine entity cache](platform-sdk-entity-cache): How the engine stores and serves entities during transaction work.
+- [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
+- [About the Engine entity cache](platform-sdk-entity-cache): How the Engine caches entity data locally.
 - [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.
 

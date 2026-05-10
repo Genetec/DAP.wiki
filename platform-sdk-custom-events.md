@@ -306,6 +306,6 @@ descriptor.SupportedCustomEvents = new[] { 1001, 1002, 1003 };
 
 ## See also
 
-- [Defining custom entity types](plugin-sdk-custom-entities): Custom entity type configuration including supported events and custom events.
-- [Working with events](platform-sdk-events): Subscribing to events, raising events, and event transactions.
-- [Receiving actions](platform-sdk-actions): Subscribing to actions directed at entities.
+- [Defining custom entity types](plugin-sdk-custom-entities): Defining custom entity types from a plugin.
+- [Working with events](platform-sdk-events): Subscribing to system events from the Platform SDK.
+- [Receiving actions](platform-sdk-actions): Receiving actions directed at entities.

@@ -115,5 +115,5 @@ For plugins and Workspace modules:
 ## See also
 
 - [About SDK compatibility](platform-sdk-compatibility): Backward-compatibility rules between client and server SDK versions.
-- [SDK certificates](platform-sdk-certificates): Certificate requirements for SDK connections.
+- [SDK certificates](platform-sdk-certificates): SDK certificate fundamentals shared across all SDK families.
 - [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.

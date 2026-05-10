@@ -326,6 +326,6 @@ engine.ActionManager.ShowProtectedStreamsForAllTiles(IEnumerable<Guid> recipient
 
 ## See also
 
-- [Connecting to Security Center](platform-sdk-getting-started): Application entities and the `ApplicationType` enumeration.
-- [About content builders](workspace-sdk-content-builders): The complete content class hierarchy and properties for tile content.
-- [About the Engine entity cache](platform-sdk-entity-cache): Loading Application entities into the cache before accessing them.
+- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and signing in to Security Center.
+- [About content builders](workspace-sdk-content-builders): Content class hierarchy and properties for Security Desk tile content.
+- [About the Engine entity cache](platform-sdk-entity-cache): How the Engine caches entity data locally.

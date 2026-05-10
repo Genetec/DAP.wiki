@@ -289,6 +289,6 @@ Use `HasPrivilege()` to verify that a custom privilege is properly registered be
 
 ## See also
 
-- [About partitions](platform-sdk-partitions): Partition access and partition exceptions for entity privileges.
-- [About SDK certificates](platform-sdk-certificates): Certificate requirements for SDK connections.
+- [About partitions](platform-sdk-partitions): Partition membership, access control, and partition exceptions.
+- [About SDK certificates](platform-sdk-certificates): SDK certificate fundamentals shared across all SDK families.
 - [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.

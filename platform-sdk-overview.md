@@ -72,7 +72,7 @@ The Platform SDK documentation covers these topics:
 
 ## See also
 
-- [Connecting to Security Center](platform-sdk-getting-started): First steps and Engine setup.
-- [SDK certificates](platform-sdk-certificates): Certificate requirements for SDK connections.
-- [Referencing assemblies](platform-sdk-referencing-assemblies): Assembly resolution and runtime loading.
+- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and signing in to Security Center.
+- [SDK certificates](platform-sdk-certificates): SDK certificate fundamentals shared across all SDK families.
+- [Referencing assemblies](platform-sdk-referencing-assemblies): Referencing SDK assemblies and runtime resolution.
 - [Compatibility](platform-sdk-compatibility): Backward-compatibility rules between client and server SDK versions.

@@ -105,5 +105,5 @@ protected override void Dispose(bool disposing)
 
 ## See also
 
-- [Subscribing to events](platform-sdk-events): Loading entities into the engine cache so they can receive events and actions.
+- [Working with events](platform-sdk-events): Subscribing to system events from the Platform SDK.
 - [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.

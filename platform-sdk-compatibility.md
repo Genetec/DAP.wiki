@@ -73,6 +73,6 @@ Confirm the runtime SDK versions, review the Security Center release notes for b
 
 ## See also
 
-- [Referencing SDK assemblies](platform-sdk-referencing-assemblies): Assembly resolution and runtime loading.
-- [SDK certificates](platform-sdk-certificates): Certificate requirements for SDK connections.
-- [Deploying plugins](plugin-sdk-deployment): Deploying internal integrations.
+- [Referencing SDK assemblies](platform-sdk-referencing-assemblies): Referencing SDK assemblies and runtime resolution.
+- [SDK certificates](platform-sdk-certificates): SDK certificate fundamentals shared across all SDK families.
+- [Deploying plugins](plugin-sdk-deployment): Plugin packaging, registration, and deployment.

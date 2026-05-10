@@ -595,5 +595,5 @@ These are located in the Security Center installation folder.
 ## See also
 
 - [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.
-- [Connecting to Security Center](platform-sdk-getting-started): Engine setup and authentication.
+- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and signing in to Security Center.
 

@@ -183,7 +183,7 @@ Entities deleted between the query running and the result returning are excluded
 
 ## See also
 
-- [Entity cache](platform-sdk-entity-cache): How the local entity cache stores entity data and what `GetEntity()` returns.
+- [Entity cache](platform-sdk-entity-cache): How the Engine caches entity data locally.
 - [Report Manager](platform-sdk-report-manager): Running queries against the Directory and processing results.
-- [Report Manager query reference](platform-sdk-report-manager-query-reference): The full list of query properties and filters.
-- [Entities](platform-sdk-entities): Entity types, properties, and relationships in the Platform SDK.
+- [Report Manager query reference](platform-sdk-report-manager-query-reference): The full catalog of query types, filters, and result schemas.
+- [Entities](platform-sdk-entities): Entity model and `IPartitionSupport`.

@@ -318,6 +318,6 @@ partition.AddMember(lobbyCamera);
 
 ## See also
 
-- [About privileges](platform-sdk-privileges): Privilege types, states, and how they combine with partition access.
+- [About privileges](platform-sdk-privileges): Privilege types, states, and per-user privilege computation.
 - [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
 - [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.
