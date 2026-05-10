@@ -66,8 +66,8 @@ A single project contains both the Module class (Workspace SDK) and the Plugin c
 ```
 
 Outputs:
-- `net481\MyPlugin.dll` → register as `Client` AND `ClientModule`
-- `net8.0-windows\MyPlugin.dll` → register as `ServerModule`
+- `net481\MyPlugin.dll`: register as `Client` and `ClientModule`.
+- `net8.0-windows\MyPlugin.dll`: register as `ServerModule`.
 
 Registration:
 ```xml
@@ -111,9 +111,9 @@ MyPlugin/
 ```
 
 Outputs:
-- `ClientModule\net481\MyPlugin.ClientModule.dll` → register as `ClientModule`
-- `ServerModule\net481\MyPlugin.ServerModule.dll` → register as `Client`
-- `ServerModule\net8.0-windows\MyPlugin.ServerModule.dll` → register as `ServerModule`
+- `ClientModule\net481\MyPlugin.ClientModule.dll`: register as `ClientModule`.
+- `ServerModule\net481\MyPlugin.ServerModule.dll`: register as `Client`.
+- `ServerModule\net8.0-windows\MyPlugin.ServerModule.dll`: register as `ServerModule`.
 
 Registration:
 ```xml
@@ -288,7 +288,7 @@ The `<Compile Include="...">` element tells MSBuild to compile a file. The `Link
 </ItemGroup>
 ```
 
-In Visual Studio: Right-click project → **Add** → **Existing Item** → select file → click dropdown on **Add** → **Add as Link**
+In Visual Studio: right-click project > **Add** > **Existing Item** > select file > click dropdown on **Add** > **Add as Link**.
 
 Visual Studio displays linked files with a shortcut arrow icon in Solution Explorer.
 
@@ -331,7 +331,7 @@ In both `MyPlugin.Client.csproj` and `MyPlugin.ServerModule.csproj`, add:
 <Import Project="..\MyPlugin.Shared\MyPlugin.Shared.projitems" Label="Shared" />
 ```
 
-In Visual Studio: Right-click **References** (or **Dependencies**) → **Add Shared Project Reference** → select the shared project.
+In Visual Studio: right-click **References** (or **Dependencies**) > **Add Shared Project Reference** > select the shared project.
 
 When to use shared projects:
 
@@ -508,6 +508,6 @@ The Genetec DAP repository includes sample plugins demonstrating .NET plugin dev
 
 ## See also
 
-- [Deploying Plugins](plugin-sdk-deployment)
-- [Plugin SDK Overview](plugin-sdk-overview)
-- [Plugin SDK Lifecycle](plugin-sdk-lifecycle)
+- [Deploying plugins](plugin-sdk-deployment): Plugin packaging, registration, and deployment.
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
