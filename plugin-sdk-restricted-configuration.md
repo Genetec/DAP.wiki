@@ -1,4 +1,4 @@
-﻿# About plugin restricted configuration
+# About plugin restricted configuration
 
 The `RestrictedConfiguration` API provides secure storage for plugin credentials and admin-only configuration. This is separate from `SpecificConfiguration` and has stronger access controls.
 
@@ -213,7 +213,7 @@ private string SecureStringToString(SecureString secureString)
 }
 ```
 
-### Setting Credentials from Config Page
+### Setting credentials from a config page
 
 Custom configuration page can set credentials (typically entered by administrator):
 
@@ -517,7 +517,7 @@ protected override void OnPluginLoaded()
 ## Comparison with SpecificConfiguration
 
 
-### Example Configuration Strategy
+### Example configuration strategy
 
 ```csharp
 // SpecificConfiguration - General settings (JSON recommended)
@@ -556,7 +556,7 @@ protected override void OnPluginLoaded()
 
 ## See also
 
-- [Plugin SDK Configuration](plugin-sdk-configuration): General plugin configuration
-- [Plugin SDK Overview](plugin-sdk-overview): Plugin fundamentals
-- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): Plugin initialization and disposal
-- [Plugin SDK Request Manager](plugin-sdk-request-manager): Handling configuration requests from clients
+- [Plugin SDK configuration](plugin-sdk-configuration): Role-level configuration storage and update flow.
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
+- [Plugin SDK request manager](plugin-sdk-request-manager): Request and response communication between plugin and config pages.
