@@ -4,7 +4,7 @@ Deploying a plugin involves copying your plugin files to the deployment location
 
 This guide covers the registration methods available in different Security Center versions.
 
-## What is Plugin Registration?
+## What is plugin registration?
 
 For Security Center to load your custom plugin or workspace module, it needs to know:
 - Where to find the DLL files
@@ -15,7 +15,7 @@ Security Center supports two registration methods:
 1. **Windows Registry** (5.12 and earlier, but also supported in 5.13+ for backward compatibility)
 2. **XML Configuration Files** (5.13+ only)
 
-### Plugin vs Workspace Module
+### Plugin vs workspace module
 
 Before diving into registration methods, it's important to understand what you're deploying:
 
@@ -34,7 +34,7 @@ Combined Plugin:
 - Uses the same DLL path for both `ServerModule` and `ClientModule`
 - Simplifies deployment but requires the DLL to contain both types of logic
 
-## Method 1: Windows Registry Registration (5.12 and older versions, 5.13+ with automatic migration to XML configuration file)
+## Method 1: Windows registry registration (5.12 and older versions, 5.13+ with automatic migration to XML configuration file)
 
 The Windows Registry method is supported in all Security Center versions for backward compatibility with existing deployments.
 
@@ -126,7 +126,7 @@ NetCore = True
 AddFoldersToAssemblyProbe = True
 ```
 
-## Method 2: XML Configuration Files (Security Center 5.13+)
+## Method 2: XML configuration files (Security Center 5.13+)
 
 Starting with Security Center 5.13, you can register plugins using XML configuration files instead of the Windows Registry. This method offers several advantages:
 
@@ -134,7 +134,7 @@ Starting with Security Center 5.13, you can register plugins using XML configura
 - **Cross-platform compatibility** - works on Linux systems
 - **File monitoring** - Security Center automatically detects changes
 
-### XML File Locations
+### XML file locations
 
 The directory location depends on your Security Center version:
 
@@ -143,13 +143,13 @@ The directory location depends on your Security Center version:
 | 5.13.0 to 5.13.2 | `C:\ProgramData\Genetec Security Center\PluginInstallations\Plugins\` |
 | 5.13.3 and later | `C:\Program Files (x86)\Common Files\Genetec System\PluginInstallations\Plugins\` |
 
-### XML File Naming
+### XML file naming
 
 - Each file must end with `.Plugin.xml`
 - The prefix is arbitrary and doesn't affect plugin identity
 - Examples: `MyPlugin.Plugin.xml`, `CustomReport.Plugin.xml`
 
-### XML Configuration Format
+### XML configuration format
 
 All plugins and workspace modules use the same XML structure:
 
@@ -167,7 +167,7 @@ All plugins and workspace modules use the same XML structure:
 </PluginInstallation>
 ```
 
-### XML Configuration Examples
+### XML configuration examples
 
 Basic Plugin:
 ```xml
@@ -206,7 +206,7 @@ Combined Plugin (Single DLL):
 </PluginInstallation>
 ```
 
-## .NET Plugin Deployment (Security Center 5.13+)
+## .NET plugin deployment (Security Center 5.13+)
 
 Starting with Security Center 5.13, plugins can target .NET 8 or later. Because Config Tool runs on .NET Framework 4.8 and cannot load .NET assemblies, these plugins require a separate Client assembly for Config Tool to list the plugin.
 
@@ -246,11 +246,11 @@ Configuration Key Clarification:
 - `ServerModule`: Points to the .NET plugin DLL that runs in GenetecPlugin.exe
 - `Client`: Points to the .NET Framework 4.8 assembly used for discovery by Config Tool (not a traditional client module)
 
-## Registry to XML Migration (5.13+ Automatic Behavior)
+## Registry to XML migration (5.13+ automatic behavior)
 
 If you're using Security Center 5.13 or later, you don't need to worry about choosing between registry and XML methods. Here's how the automatic migration works:
 
-### Automatic Migration Process
+### Automatic migration process
 
 1. **On Startup**: Security Center scans both registry locations and creates XML files for any registry entries that don't already have corresponding XML files
 
@@ -260,7 +260,7 @@ If you're using Security Center 5.13 or later, you don't need to worry about cho
 
 4. **Bidirectional Sync**: Deleting an XML file also deletes the corresponding registry entry to prevent automatic recreation
 
-### What This Means for You
+### What this means for you
 
 - **Existing deployments continue working** - your registry entries are automatically migrated
 - **You can use either method** - registry entries will become XML files automatically
@@ -269,14 +269,14 @@ If you're using Security Center 5.13 or later, you don't need to worry about cho
 
 ## Deployment Recommendations
 
-### For New Projects (5.13+)
+### For new projects (5.13+)
 
 Recommended approach: Use XML files directly
 - Create XML files in the appropriate directory for your Security Center version
 - No registry access required
 - Better security and maintainability
 
-### For Cross-Version Compatibility
+### For cross-version compatibility
 
 Recommended approach: Deploy both methods simultaneously
 1. Create registry entries (works on all versions)
@@ -289,7 +289,7 @@ Benefits:
 - No version detection logic needed in deployment scripts
 - Automatic migration handles the transition
 
-### For Legacy Systems (Pre-5.13)
+### For legacy systems (pre-5.13)
 
 Required approach: Registry only
 - Only the Windows Registry method is supported
@@ -300,7 +300,7 @@ Required approach: Registry only
 Follow these steps to deploy a .NET plugin:
 
 1. **Build the solution** in Release configuration
-2. **Create a deployment folder** (e.g., `C:\Program Files\Genetec\Plugins\MyPlugin\`)
+2. **Create a deployment folder** (for example, `C:\Program Files\Genetec\Plugins\MyPlugin\`)
 3. **Copy the ServerModule output:**
    - All files from `MyPlugin.ServerModule\bin\Release\net8.0-windows\`
    - Include your plugin assemblies and third-party dependencies
@@ -346,7 +346,7 @@ If omitted:
 - Plugin will fail to load if dependencies can't be found
 - Failure is silent - no error messages in the UI
 
-### NetCore Flag (.NET Plugins)
+### NetCore flag (.NET plugins)
 
 The `NetCore` flag is only needed for .NET plugins (Security Center 5.13+):
 
@@ -366,20 +366,20 @@ Architecture Impact:
 
 ## Verification and Troubleshooting
 
-### How to Verify Plugin Registration
+### How to verify plugin registration
 
 For Plugins:
 1. Open Config Tool
 2. Navigate to the **Plugins** task
-3. Click **Add an entity** → **Plugin**
+3. Click **Add an entity** > **Plugin**
 4. Your plugin should appear in the available types list
 
 For Workspace Modules:
 1. Open Config Tool or Security Desk
-2. Go to **Help** → **About** → **Installed Components**
+2. Go to **Help** > **About** > **Installed Components**
 3. Your client module DLL should be listed
 
-### Common Issues and Solutions
+### Common issues and solutions
 
 Plugin not appearing in Config Tool:
 - Check that `ServerModule` path points to a valid DLL
@@ -405,7 +405,7 @@ Silent failures:
 
 ## Plugin Removal
 
-### Complete Removal Process
+### Complete removal process
 
 To completely uninstall a plugin or workspace module:
 
@@ -419,7 +419,7 @@ To completely uninstall a plugin or workspace module:
 
 3. **Remove plugin DLLs** from all referenced locations
 
-### Important Removal Notes
+### Important removal notes
 
 For 5.13+ systems:
 - XML files take precedence - plugin will continue loading if only the registry is deleted
@@ -430,7 +430,7 @@ For pre-5.13 systems:
 - Only need to delete registry entries and DLLs
 - No automatic recreation behavior
 
-## Frequently Asked Questions
+## Common questions
 
 **Do I need to restart Security Center after modifying an XML file?**
 No. Security Center continuously monitors the XML folder and automatically detects changes within seconds. Only restart if you need to overwrite a DLL that's currently in use.
@@ -449,3 +449,11 @@ When Security Center starts, it automatically scans registry locations and creat
 
 **What's the difference between .NET and .NET Framework plugins?**
 .NET plugins (targeting .NET 8 or later) require a Client assembly built for .NET Framework 4.8 so Config Tool can list the plugin. See [Building .NET plugins](plugin-sdk-net8) for architecture details.
+
+## See also
+
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
+- [About plugin certificates](plugin-sdk-certificates): Certificate file naming and location for plugins.
+- [About plugin assembly resolution](plugin-sdk-assembly-resolution): Resolving non-SDK assemblies that the plugin depends on.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization and disposal.
+
