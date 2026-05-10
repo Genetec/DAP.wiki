@@ -45,10 +45,10 @@ The `Workspace` class is the central access point. Your module receives a `Works
 All workspace modules loaded by Security Desk or Config Tool run within the same Windows process and share the same .NET AppDomain. This has several implications:
 
 Shared Engine instance: All modules share the same Platform SDK `Engine` instance, accessible through `Workspace.Sdk`. This means:
-- All modules use the same connection to the Directory server
-- All modules share the same entity cache
-- All modules operate under the same user credentials
-- Entity changes made by one module are visible to all other modules
+- All modules use the same connection to the Directory server.
+- All modules share the same entity cache.
+- All modules operate under the same user credentials.
+- Entity changes made by one module are visible to all other modules.
 
 Do not create your own `Engine` instance. The host application manages the Engine lifecycle, including connection and authentication. Your module receives the shared Engine through `Workspace.Sdk` and should never call `LoginManager.LogOn()` or `LoginManager.LogOff()`. To react to connection state changes, subscribe to `LoginManager.LoggedOn` and `LoginManager.LoggingOff` events, or check `LoginManager.IsConnected`.
 
@@ -105,18 +105,18 @@ The `Workspace` class provides access to all SDK features:
 | `Culture` | CultureInfo | Current culture |
 
 The `Workspace` class also exposes events:
-- `Initialized` - Fires when workspace initialization completes
-- `ActiveMonitorChanged` - Fires when the active monitor changes
-- `IsMultipleMonitorChanged` - Fires when multi-monitor mode changes
-- `PagesLoaded` - Fires when all pages finish loading
+- `Initialized` - Fires when workspace initialization completes.
+- `ActiveMonitorChanged` - Fires when the active monitor changes.
+- `IsMultipleMonitorChanged` - Fires when multi-monitor mode changes.
+- `PagesLoaded` - Fires when all pages finish loading.
 
 ## See also
 
-- [About workspace modules](workspace-sdk-modules)
-- [About tasks](workspace-sdk-tasks)
-- [About pages](workspace-sdk-pages)
-- [About components](workspace-sdk-components)
-- [About workspace services](workspace-sdk-services)
-- [About configuration pages](workspace-sdk-config-pages)
-- [About tile extensions](workspace-sdk-tiles)
-- [About timeline providers](workspace-sdk-timeline-providers)
+- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About tasks](workspace-sdk-tasks): Adding executable menu items and home tasks.
+- [About pages](workspace-sdk-pages): Custom pages displayed in monitor windows.
+- [About components](workspace-sdk-components): The component registry and registration lifecycle.
+- [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.
+- [About configuration pages](workspace-sdk-config-pages): Adding configuration pages to Config Tool.
+- [About tile extensions](workspace-sdk-tiles): Customizing the tile experience in monitoring tasks.
+- [About timeline providers](workspace-sdk-timeline-providers): Supplying custom timeline data.
