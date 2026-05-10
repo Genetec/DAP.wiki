@@ -68,7 +68,7 @@ foreach (VideoStreamUsage usage in camera.StreamUsages)
 }
 ```
 
-The per-stream surface — bit rate, frame rate, resolution, key-frame interval, multicast addresses, connection types, compression capabilities — lives on `VideoStream`. A dedicated `platform-sdk-camera-configuration` page is planned to cover the full setter surface in depth.
+The per-stream surface — bit rate, frame rate, resolution, key-frame interval, multicast addresses, connection types, compression capabilities — lives on `VideoStream`. For the full setter surface, see [About cameras](platform-sdk-cameras).
 
 ## Recording
 
@@ -105,7 +105,7 @@ camera.StopRecording();
 
 A `targetedRole` overload is available to direct the recording at a specific archiver when the camera has multiple archiver targets.
 
-A dedicated `platform-sdk-camera-configuration` page is planned to cover scheduled-mode mutation through `Set/Add/RemoveScheduledRecordingModes` and the rest of the recording surface in depth.
+For scheduled-mode mutation through `Set/Add/RemoveScheduledRecordingModes` and the rest of the recording surface, see [About cameras](platform-sdk-cameras).
 
 ## Archives, bookmarks, and video protection
 
@@ -130,7 +130,7 @@ camera.RemoveVideoProtection(start, end);
 
 For ongoing recordings, `Camera.StartVideoProtection(TimeSpan span, TimeSpan duration)` protects the trailing `span` of recorded video plus the protection duration; `Camera.StopVideoProtection(TimeSpan delay)` ends the ongoing protection after a delay.
 
-A dedicated `platform-sdk-bookmarks` page is planned to cover the full bookmark surface (events, queries, and actions) in depth. For querying patterns and the `BookmarkEventQuery` filter properties, see [Platform SDK report manager](platform-sdk-report-manager) and [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference).
+For the full bookmark surface (events, queries, and actions) and the camera-side video-protection methods, see [About cameras](platform-sdk-cameras). For querying patterns and the `BookmarkEventQuery` filter properties, see [Platform SDK report manager](platform-sdk-report-manager) and [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference).
 
 ## Archive transfer
 
@@ -162,7 +162,7 @@ Console.WriteLine(
 
 `AuxiliaryArchiverRole` is the role used to record selected cameras for redundancy, often onto separate storage. Its surface mirrors the archiver role's read side, with `RecordingConfiguration` typed as `IAuxRecordingConfiguration` (which adds a `VideoStream` selector — the `StreamingType` the auxiliary archiver records).
 
-A dedicated `platform-sdk-archiver-role` page is planned to cover archiver-role configuration, archiver statistics, and certificate management in depth.
+For archiver-role configuration, archiver statistics, and certificate management, see [Archiver and auxiliary archiver roles](platform-sdk-archiver-role).
 
 ## Unit status and health
 
@@ -184,10 +184,12 @@ unit.IsOnlineChanged += (sender, e) =>
 
 On the archiver side, `ArchiverRole.ArchiverStatisticsCollection` surfaces per-camera statistics, including `RecordingProblem` entries when a stream cannot be recorded. Treat this as a health signal: a missing or failing recording shows up here before it shows up in archive queries.
 
-A dedicated `platform-sdk-unit-status` page is planned to cover unit and camera status events, the `RunningState` enum values, and video-loss and video-recovered events in depth.
+For camera and video-unit status events, manual record control, video protection, and the camera entity's full surface, see [About cameras](platform-sdk-cameras).
 
 ## See also
 
+- [About cameras](platform-sdk-cameras): the camera entity surface in depth — streams, recording, manual record, video protection, and bookmarks.
+- [Archiver and auxiliary archiver roles](platform-sdk-archiver-role): archiver configuration, statistics, and certificate management.
 - [Archive transfer](platform-sdk-archive-transfer): backup, retrieval, restore, and trickling workflows.
 - [Maps](platform-sdk-maps): placing cameras and video objects on operator maps.
 - [Platform SDK report manager](platform-sdk-report-manager) and [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference): bookmark queries, archiver event queries, archive transfer history, and other video-related queries.

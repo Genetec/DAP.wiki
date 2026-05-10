@@ -1,0 +1,165 @@
+# About access rules and schedules
+
+An `AccessRule` is the policy entity that decides who can pass through which access points, and on which schedule. A `Schedule` is the time-coverage entity the rule (and many other parts of Security Center) consults to decide whether a moment in time is "in" the schedule. Together, the two entities are the time-and-policy layer of access control.
+
+Common use cases:
+
+- Create a rule that grants a cardholder group access to an area on weekdays 8-5.
+- Migrate a rule's membership from one set of cardholders to another in bulk.
+- Validate at runtime whether a specific moment falls inside a configured schedule.
+- Identify every rule that grants a particular cardholder access, for an audit report.
+
+## Access rules
+
+An `AccessRule` ties three things together:
+
+- **Who**: the cardholders or cardholder groups the rule grants (or denies) access to.
+- **When**: the schedule the rule honors. Outside the schedule, the rule does not grant access.
+- **What**: the access points the rule was attached to. Doors and elevators add access rules to specific sides; the rule's `RelatedAccessPoints` collection reports the resulting attachments.
+
+```csharp
+AccessRule rule = engine.GetEntity<AccessRule>(ruleGuid);
+
+Console.WriteLine($"{rule.Name}");
+Console.WriteLine(
+    $"  Type: {rule.AccessRuleType}, denying: {rule.IsDenyingRule}");
+Console.WriteLine($"  Cardholders: {rule.Cardholders.Count}");
+Console.WriteLine($"  Schedule: {rule.Schedule?.Name}");
+Console.WriteLine($"  Valid: {rule.StartTime:d} to {rule.EndTime:d}");
+```
+
+### Properties
+
+- `AccessRuleType` (read-only): the kind of rule (a system rule, a permanent rule, or a temporary rule). The exact enum value reports how the rule was created.
+- `IsDenyingRule` (read+write `bool`): when `true`, the rule explicitly denies access; when `false`, it grants. Deny rules take precedence over grant rules at the same access point.
+- `IsSystemRule` (read-only `bool`): `true` for built-in rules created by Security Center itself. System rules are typically not editable.
+- `Cardholders` (read-only `IReadOnlyList<Guid>`): the cardholder Guids the rule applies to. Mutate through the methods below; do not modify the list directly.
+- `Schedule` (read+write `Schedule`) and `ScheduleGuid` (read+write `Guid`): the schedule the rule honors.
+- `StartTime` (read+write `DateTime`) and `EndTime` (read+write `DateTime`): bound the rule's validity window. Outside this window the rule does not grant access regardless of the schedule.
+- `RelatedAccessPoints` (read-only collection): every access point the rule was attached to. The attachment is bidirectional: doors and elevators add or remove rules through `Door.AddAccessRule(Guid, AccessRuleSide)` and `Elevator.AddAccessRule(Guid)`.
+
+### Membership management
+
+Manage the cardholder set on a rule through these methods:
+
+- `AddCardholders(Guid cardholderId)` — add a single cardholder.
+- `AddCardholders(IEnumerable<Guid> cardholderIds)` — add a batch.
+- `RemoveCardholders(Guid cardholderId)` — remove a single cardholder.
+- `RemoveCardholders(IEnumerable<Guid> cardholderIds)` — remove a batch.
+- `ClearCardholders()` — remove every cardholder from the rule.
+
+Each returns `bool`; `true` indicates the membership list changed.
+
+```csharp
+AccessRule rule = engine.GetEntity<AccessRule>(ruleGuid);
+
+rule.AddCardholders(new[] { newCardholderA, newCardholderB });
+rule.RemoveCardholders(retiredCardholderGuid);
+```
+
+### Membership checks
+
+`AccessRule.IsMember(Guid entityGuid)` and `AccessRule.IsMember(Entity entity)` test whether a specific cardholder or entity is currently covered by the rule:
+
+```csharp
+bool covered = rule.IsMember(cardholderGuid);
+```
+
+This check considers direct membership *and* indirect membership through cardholder groups: a cardholder that belongs to a group covered by the rule is reported as a member.
+
+### Attaching a rule to a door or elevator
+
+Access rules become effective when attached to a door side (or elevator). The attachment lives on the location entity, not the rule:
+
+```csharp
+Door door = engine.GetEntity<Door>(doorGuid);
+
+door.AddAccessRule(rule.Guid, AccessRuleSide.In);
+// ...
+door.RemoveAccessRule(rule.Guid, AccessRuleSide.In);
+```
+
+```csharp
+Elevator elevator = engine.GetEntity<Elevator>(elevatorGuid);
+
+elevator.AddAccessRule(rule.Guid);
+elevator.RemoveAccessRule(rule.Guid);
+```
+
+After attaching, the rule's `RelatedAccessPoints` collection reports the new access points. `Door.FetchAccessRulesForSide(AccessRuleSide)` returns the rules currently attached to a specific door side.
+
+### Backref from a cardholder
+
+`Cardholder.AccessRules` lists every rule that grants this cardholder access — directly or through group membership. This is the inverse of `AccessRule.Cardholders`:
+
+```csharp
+Cardholder cardholder = engine.GetEntity<Cardholder>(cardholderGuid);
+
+foreach (Guid ruleGuid in cardholder.AccessRules)
+{
+    AccessRule rule = engine.GetEntity<AccessRule>(ruleGuid);
+    Console.WriteLine($"  {rule.Name}");
+}
+```
+
+`CardholderGroup.AccessRules` is the equivalent backref on a group.
+
+## Schedules
+
+A `Schedule` defines time coverage. Schedules are referenced by access rules, by camera recording modes (through `ScheduledRecordingMode`), by alarm schedules, and by many other "when" decisions throughout the system.
+
+```csharp
+Schedule schedule = engine.GetEntity<Schedule>(scheduleGuid);
+
+bool open = schedule.IsTimeCovered(DateTime.UtcNow);
+Console.WriteLine($"Schedule '{schedule.Name}' active right now: {open}");
+```
+
+### Properties
+
+- `Coverage` (read+write `Coverage`): the schedule's coverage definition. The `Coverage` object carries the day-of-week, time-of-day, and date-range information.
+- `SupportTwilightCoverage` (read-only `bool`): `true` when the schedule supports astronomical sunset/sunrise rules (twilight coverage).
+- `AccessRules` (read-only `IReadOnlyCollection<Guid>`): every access rule that currently honors this schedule. This is the backref from access rules.
+
+### Methods
+
+- `IsTimeCovered(DateTime time)` — returns `true` if the supplied moment falls inside the schedule's coverage. Use this for runtime "is this allowed now?" checks.
+- `Reset()` — clears the schedule's coverage.
+
+### Twilight coverage
+
+When `SupportTwilightCoverage` is `true`, the schedule's `Coverage` can include rules that are evaluated relative to local sunset and sunrise rather than fixed clock times. This is useful for outdoor lighting, perimeter unlocks, and similar policies that should follow daylight rather than wall-clock time.
+
+## Putting it together
+
+A typical "grant" rule wires four entities:
+
+1. A `Schedule` that defines when access is permitted.
+2. An `AccessRule` that references the schedule and lists the cardholders or groups.
+3. One or more `Door` or `Elevator` entities that attach the rule to specific sides.
+4. The `Cardholder` (or `CardholderGroup`) entries the rule grants.
+
+```csharp
+AccessRule rule = engine.GetEntity<AccessRule>(ruleGuid);
+Schedule schedule = engine.GetEntity<Schedule>(scheduleGuid);
+Door door = engine.GetEntity<Door>(doorGuid);
+
+// Set the schedule on the rule.
+rule.Schedule = schedule;
+
+// Add a cardholder group as a member.
+rule.AddCardholders(groupOrCardholderGuids);
+
+// Attach the rule to the door's IN side.
+door.AddAccessRule(rule.Guid, AccessRuleSide.In);
+```
+
+For evaluating whether a specific cardholder's credential currently grants access at a door side or floor, use `Credential.HasAccess(DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)`. These methods perform the same evaluation the runtime performs at the reader.
+
+## See also
+
+- [About access control](platform-sdk-access-control): the access control hub.
+- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): the identity entities the rule grants access to.
+- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): the locations the rule is attached to.
+- [Door templates](platform-sdk-door-templates): templates carry per-side `AccessRuleDescriptor` entries and apply them to many doors at once.
+- [Web SDK access control](web-sdk-access-control): the Web SDK angle on access rules and schedules.

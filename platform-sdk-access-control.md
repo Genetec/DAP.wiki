@@ -42,14 +42,14 @@ foreach (Guid credentialGuid in cardholder.Credentials)
 
 `CardholderGroup` is the logical grouping mechanism. Use `AddCardholderIntoGroup(Guid)` and `RemoveCardholderFromGroup(Guid)` to manage membership. Groups can nest (`Parents`, `Children`) and inherit access permission levels. `IsVisitorGroup` flags groups that hold visitor records.
 
-`Credential` is the assigned token. Each credential has a `CredentialType` (the family — card, PIN, mobile, etc.), a `CredentialFormat` (the binary format), and a `Status` (`CredentialAccessStatus`). Two methods change the format on an existing credential:
+`Credential` is the assigned token. Each credential has a `CredentialType` (`None`, `Keypad`, `UndecodedWiegand`, `LicensePlate`, `CardRequest`), a `CredentialFormat` (the binary card format definition for card-based credentials), and a `Status` (`CredentialAccessStatus`). Two methods change the format on an existing credential:
 
 - `ChangeCredentialFormat(Guid formatGuid)` — switch to a previously defined format.
 - `SetCredentialFormat(string formatName, byte[] rawData)` — assign raw credential bytes against a named format.
 
 `Credential.HasAccess(DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)` evaluate, at a given moment, whether the credential currently grants access at a door side or to an elevator floor. This is the same evaluation the access control runtime performs when a card is presented; SDK applications use it for what-if checks without involving the hardware.
 
-A dedicated `platform-sdk-cardholders-and-credentials` page is planned for the cardholder and credential lifecycle in depth (creation through `engine.CreateEntity`, credential builder workflow, badge templates, and credential requests). Custom credential format access is its own future spoke. For mobile credentials specifically, see [Mobile credentials](platform-sdk-mobile-credentials).
+For the cardholder and credential lifecycle in depth, status methods (`Activate`, `Deactivate`, `MarkAsLost`, `MarkAsStolen`), the credential builder workflow, and credential requests, see [About cardholders and credentials](platform-sdk-cardholders-and-credentials). For mobile credentials specifically, see [Mobile credentials](platform-sdk-mobile-credentials).
 
 ## Doors, areas, elevators, and access points
 
@@ -120,7 +120,7 @@ Console.WriteLine($"Device: {ap.Device}, Door: {ap.Door}");
 
 Bind cardholders or cardholder groups directly to an access point with `AddCardholder(Guid)` / `AddCardholderGroup(Guid)` and the matching remove methods. Use `SetDevice(Guid)` / `RemoveDevice()` to wire or unwire the underlying physical device.
 
-A dedicated `platform-sdk-doors-and-areas` page is planned for door operations (lock, unlock, override, maintenance mode) and area lifecycle in depth. A separate `platform-sdk-access-points` page is planned for per-access-point configuration and unlock schedules.
+For door operations, area lifecycle, elevator floor management, and per-access-point configuration in depth, see [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points).
 
 ## Access rules and schedules
 
@@ -150,7 +150,7 @@ bool open = schedule.IsTimeCovered(DateTime.UtcNow);
 Console.WriteLine($"Schedule open right now: {open}");
 ```
 
-A dedicated `platform-sdk-access-rules` page is planned to cover access-rule creation, member management at scale, and schedule construction in depth.
+For access-rule creation, member management at scale, schedule construction, and twilight coverage, see [About access rules and schedules](platform-sdk-access-rules-and-schedules).
 
 ## Door templates
 
@@ -182,7 +182,7 @@ foreach (Guid doorGuid in unit.Doors)
 
 To attach interface modules — the boards that wire card readers, REX buttons, door sensors, door locks, buzzers, and so on to the unit's logical access points — call `Unit.AddAccessControlInterfaces(List<GenericAccessControlInterface>)`. A `GenericAccessControlInterface` carries an `AccessControlInterfacePeripheralsType` (the family selector covering Mercury LP/MP/EP boards, Honeywell PW boards, AD/NDE wireless locks, SimonVoss/Engage wireless ecosystems, and many more) plus the per-family configuration properties.
 
-A dedicated `platform-sdk-access-control-interfaces` page is planned to cover the full interface-module construction surface in depth.
+For the full interface-module construction surface — the `GenericAccessControlInterface` builder, the `AccessControlInterfacePeripheralsType` family selector, per-family property dictionaries, and custom supervised inputs — see [About access control units and interface modules](platform-sdk-access-control-units).
 
 ## Threat levels
 
@@ -204,8 +204,6 @@ level.Deactivate(areaGuid);
 
 Areas track their currently active threat level through `Area.ActiveThreatLevel` and their per-threat-level access-point group mappings through `Area.ThreatLevelMappings` and `AccessPointGroupThreatLevelMapping` entries.
 
-A dedicated `platform-sdk-threat-levels` page is planned to cover threat-level creation, configuration of activation and deactivation actions, and area-level threat behavior in depth.
-
 ## Visitors
 
 A *visitor* is a temporary cardholder modeled as a `Visitor` entity (a subtype of `Cardholder`). Active visitors live in the system while they are checked in. When checked out, the visitor's data is archived for later retrieval or recreation.
@@ -214,6 +212,10 @@ For the full workflow — querying active and archived visitors, retrieving an `
 
 ## See also
 
+- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): cardholder and credential lifecycle in depth.
+- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): the location entities and their per-access-point wiring.
+- [About access rules and schedules](platform-sdk-access-rules-and-schedules): the policy and time-coverage layer.
+- [About access control units and interface modules](platform-sdk-access-control-units): unit and interface-module construction.
 - [Door templates](platform-sdk-door-templates): reusable door configuration projected across many doors.
 - [Visitors](platform-sdk-visitors): active and archived visitor lifecycle.
 - [Mobile credentials](platform-sdk-mobile-credentials): mobile credential issuance and lifecycle.
