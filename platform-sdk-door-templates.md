@@ -140,6 +140,6 @@ To list the doors the template has been applied to, call `template.GetAppliedDoo
 
 ## See also
 
-- [About access control](platform-sdk-access-control): the access control hub.
-- [About access rules and schedules](platform-sdk-access-rules-and-schedules): the policy that grants access at specific access points and door sides.
-- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): the location entities and their per-access-point wiring.
+- [About access control](platform-sdk-access-control): The access control hub.
+- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): The location entities and their per-access-point wiring.
+- [About access rules and schedules](platform-sdk-access-rules-and-schedules): The policy that grants access at specific access points and door sides.

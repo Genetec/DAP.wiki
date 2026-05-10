@@ -85,7 +85,7 @@ Platform SDK guides also cover specific Security Center subsystems:
 
 ## See also
 
-- [Compatibility](platform-sdk-compatibility): backward-compatibility rules between client and server SDK versions.
-- [Connecting to Security Center](platform-sdk-getting-started): engine setup, authentication, and signing in to Security Center.
-- [Referencing assemblies](platform-sdk-referencing-assemblies): referencing SDK assemblies and runtime resolution.
+- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and signing in to Security Center.
 - [SDK certificates](platform-sdk-certificates): SDK certificate fundamentals shared across all SDK families.
+- [Referencing assemblies](platform-sdk-referencing-assemblies): Referencing SDK assemblies and runtime resolution.
+- [Compatibility](platform-sdk-compatibility): Backward-compatibility rules between client and server SDK versions.
