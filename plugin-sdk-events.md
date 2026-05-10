@@ -207,7 +207,7 @@ protected override void Dispose(bool disposing)
 | `GroupId` | `Guid` | Context identifier for grouping related events |
 | `Event` | `Event` | The underlying Event object with additional data |
 
-### Specialized Event Args
+### Specialized event args
 
 Cast `EventReceivedEventArgs` to specialized types for specific event data:
 
@@ -283,7 +283,7 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 }
 ```
 
-### Offloading Long-Running Work
+### Offloading long-running work
 
 For operations that take time (network calls, file I/O), offload to a background thread:
 
@@ -416,8 +416,8 @@ public class AccessEvent
 
 ## See also
 
-- [Platform SDK Events](platform-sdk-events): Subscribing to system events
-- [Platform SDK Actions](platform-sdk-actions): Handling actions
-- [Plugin SDK Threading](plugin-sdk-threading): Threading patterns for event handlers
-- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): Event handler registration timing
-- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
+- [Working with events](platform-sdk-events): Subscribing to system events.
+- [Receiving actions](platform-sdk-actions): Handling actions directed at entities.
+- [Plugin SDK threading](plugin-sdk-threading): Threading patterns for event handlers.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Event handler registration timing.
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
