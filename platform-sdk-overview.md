@@ -69,6 +69,7 @@ Platform SDK guides also cover specific Security Center subsystems:
 | [About video](platform-sdk-video) | Cameras, video units, recording, archives, and archiver roles. |
 | [About access control](platform-sdk-access-control) | Cardholders, credentials, doors, areas, access rules, and access control units. |
 | [About alarms](platform-sdk-alarms) | Triggering, acknowledging, and configuring alarm schedules. |
+| [About threat levels](platform-sdk-threat-levels) | System-wide overrides that fire actions across access control, video, and alarms during incidents. |
 | [About custom fields](platform-sdk-custom-fields) | Defining custom fields on entities and reading custom field values. |
 | [Maps](platform-sdk-maps) | Placing cameras, doors, and other objects on operator maps. |
 

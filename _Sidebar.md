@@ -34,6 +34,7 @@
 * [Door templates](platform-sdk-door-templates)
 * [Visitors](platform-sdk-visitors)
 * [Mobile credentials](platform-sdk-mobile-credentials)
+* [About threat levels](platform-sdk-threat-levels)
 * [About alarms](platform-sdk-alarms)
 * [Maps](platform-sdk-maps)
 * [Logging](platform-sdk-logging)

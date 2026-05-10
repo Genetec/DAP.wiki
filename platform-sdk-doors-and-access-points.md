@@ -144,7 +144,7 @@ Each area can carry per-threat-level configuration:
 - `ActiveThreatLevel` (read-only `Guid`): the threat level currently active on the area, if any.
 - `ThreatLevelMappings` (read+write `List<AccessPointGroupThreatLevelMapping>`): per-threat-level configuration that maps access point groups to specific behavior under each threat level.
 
-For activating and deactivating threat levels, see the threat-level section of [About access control](platform-sdk-access-control).
+For activating and deactivating threat levels, see [About threat levels](platform-sdk-threat-levels).
 
 ### Maps
 
