@@ -156,6 +156,62 @@ door.AddAccessRule(rule.Guid, AccessRuleSide.In);
 
 For evaluating whether a specific cardholder's credential currently grants access at a door side or floor, use `Credential.HasAccess(DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)`. These methods perform the same evaluation the runtime performs at the reader.
 
+## Creating an access rule
+
+The end-to-end workflow to grant a set of cardholders access to a door side on a schedule. The result is a persisted `AccessRule` attached to a door's IN side, with the configured cardholders covered.
+
+### Prerequisites
+
+- You must be logged on with privileges to create access rules.
+- A `Schedule` must exist (or be created alongside the rule).
+- The cardholders or cardholder groups, and the target door, must already exist.
+
+### Procedure
+
+1. Create the access rule entity.
+
+   ```csharp
+   var rule = (AccessRule)engine.CreateEntity("Office hours - Lobby", EntityType.AccessRule);
+   ```
+
+2. Set the schedule the rule honors.
+
+   ```csharp
+   Schedule schedule = engine.GetEntity<Schedule>(scheduleGuid);
+   rule.Schedule = schedule;
+   ```
+
+3. Add the cardholders or cardholder groups the rule applies to. Pass cardholder and group guids in the same call.
+
+   ```csharp
+   rule.AddCardholders(new[] { cardholderA, cardholderB, employeeGroupGuid });
+   ```
+
+4. (Optional) Bound the rule's validity window. Outside this window the rule does not grant access regardless of the schedule.
+
+   ```csharp
+   rule.StartTime = DateTime.UtcNow;
+   rule.EndTime = DateTime.UtcNow.AddYears(1);
+   ```
+
+5. Attach the rule to a door side. The attachment is what makes the rule effective at the reader.
+
+   ```csharp
+   Door door = engine.GetEntity<Door>(doorGuid);
+   door.AddAccessRule(rule.Guid, AccessRuleSide.In);
+   ```
+
+6. Verify the rule grants access at a given moment. `Credential.HasAccess` returns an `AccessResult` reporting whether access would be granted at the reader at that time.
+
+   ```csharp
+   Credential credential = engine.GetEntity<Credential>(credentialGuid);
+   AccessResult result = credential.HasAccess(door.DoorSideIn, DateTime.UtcNow);
+   ```
+
+To attach a rule to an elevator instead, use `Elevator.AddAccessRule(Guid)`. The rule applies to the cabin reader and the floors configured on the elevator; there is no side parameter.
+
+To bulk-update an existing rule's membership, use `AddCardholders(IEnumerable<Guid>)` or `RemoveCardholders(IEnumerable<Guid>)`. To clear membership entirely, call `ClearCardholders()`.
+
 ## See also
 
 - [About access control](platform-sdk-access-control): the access control hub.

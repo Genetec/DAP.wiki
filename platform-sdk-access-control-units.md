@@ -179,6 +179,53 @@ Parent interfaces (`AccessControlInterfaceParentBase` subclasses) expose a `Cust
 
 Custom supervised inputs let an installation map non-standard analog levels to the system's supervised-input states (normal, active, trouble, cut, short).
 
+## Enrolling a unit
+
+The end-to-end workflow to add a new access control unit to an `AccessManagerRole`. After successful enrollment, the unit appears as a `Unit` entity owned by the access manager and is ready to receive interface modules.
+
+### Prerequisites
+
+- The target access manager role must be running.
+- You must know the unit's IP address, the access control extension type the unit runs (for example, `CloudLink`, `SMC`, `HID`), the port, and login credentials.
+- Only one access control unit enrollment can be in progress at a time. `EnrollAccessControlUnit` throws `SdkException` when called while another enrollment is pending.
+
+### Procedure
+
+1. Subscribe to the three enrollment events on `IAccessControlUnitManager` before sending the request.
+
+   ```csharp
+   engine.AccessControlUnitManager.UnitEnrollmentUpdated +=
+       (sender, e) => Console.WriteLine($"State: {e.State}, progress: {e.ProgressPercent}%");
+   engine.AccessControlUnitManager.UnitEnrollmentSucceeded +=
+       (sender, e) => Console.WriteLine($"Enrolled: {e.UnitEndPoint}");
+   engine.AccessControlUnitManager.UnitEnrollmentFailed +=
+       (sender, e) => Console.WriteLine($"Failed: {e.UnitEndPoint}, {e.ActionDetails}");
+   ```
+
+2. Build an `AddAccessControlUnitInfo` with the unit's address, extension type, port, and credentials.
+
+   ```csharp
+   var unitInfo = new AddAccessControlUnitInfo(
+       address: IPAddress.Parse("192.168.1.100"),
+       extensionType: AccessControlExtensionType.CloudLink,
+       port: 443,
+       username: "admin",
+       password: ToSecureString("admin-password"));
+   ```
+
+3. Call `EnrollAccessControlUnit` with the unit info and the access manager role guid. The return value indicates whether the request was sent, not whether enrollment succeeded.
+
+   ```csharp
+   bool requestSent = engine.AccessControlUnitManager
+       .EnrollAccessControlUnit(unitInfo, accessManagerRoleGuid);
+   ```
+
+4. Wait for `UnitEnrollmentSucceeded` to fire. The system raises an `EntitiesAdded` event for the new `Unit` shortly after; resolve the entity through `engine.GetEntity<Unit>` once that event arrives.
+
+5. Attach interface modules to the newly enrolled unit. See [Adding an interface module](#adding-an-interface-module-genericaccesscontrolinterface) earlier on this page for the construction details.
+
+For HID VertX units running newer firmware, secure mode must be enabled, or FTP, Telnet, and SSH must be enabled on the controller's web page, before enrollment will succeed. The `AddAccessControlUnitInfo` constructor with the `secureMode` and `translatedHostIp` parameters covers this case.
+
 ## See also
 
 - [About access control](platform-sdk-access-control): the access control hub.

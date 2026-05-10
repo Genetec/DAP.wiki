@@ -233,6 +233,63 @@ A camera is part of a larger video pipeline. The hub page covers the surrounding
 - **Camera blocking** (operator privacy controls): see [Camera blocking](media-sdk-camera-blocking).
 - **Map placement**: see [Maps](platform-sdk-maps).
 
+## Enrolling a video unit
+
+The end-to-end workflow to add a new video unit to a running archiver. The result is an enrolled `VideoUnit`, its `Camera` entities visible in the system, and an `EnrollmentResult.Added` event raised on the unit manager.
+
+### Prerequisites
+
+- The Media SDK license option must be enabled.
+- The target `ArchiverRole` must be running.
+- You must know the unit's manufacturer name, product type, address (IP or hostname), port, and login credentials.
+
+### Procedure
+
+1. Subscribe to the enrollment status event on `IVideoUnitManager` before sending the request. Only units enrolled by this session raise this event.
+
+   ```csharp
+   engine.VideoUnitManager.EnrollmentStatusChanged += (sender, e) =>
+   {
+       Console.WriteLine($"Address: {e.Address}, result: {e.EnrollmentResult}");
+       if (e.EnrollmentResult == EnrollmentResult.Added)
+           Console.WriteLine($"Enrolled unit guid: {e.Unit}");
+   };
+   ```
+
+2. Discover the product information for the target manufacturer. `FindProductsByManufacturer` returns a `VideoUnitProductInfo` for each product type the manufacturer reports.
+
+   ```csharp
+   VideoUnitProductInfo productInfo = engine.VideoUnitManager
+       .FindProductsByManufacturer("Axis")
+       .FirstOrDefault(p => p.ProductType == "M3045-V");
+   ```
+
+3. Build an `AddVideoUnitInfo` with the unit's address and credentials. Pass `useDefaultCredentials: false` when supplying an explicit username and password.
+
+   ```csharp
+   var endpoint = new IPEndPoint(IPAddress.Parse("192.168.1.50"), 80);
+
+   var unitInfo = new AddVideoUnitInfo(productInfo, endpoint, useDefaultCredentials: false)
+   {
+       UserName = "admin",
+       Password = ToSecureString("admin-password"),
+   };
+   ```
+
+4. Send the enrollment request to the archiver and inspect the immediate response. `AddUnitResponse.Error` and `MissingInformation` report whether the request itself was accepted; the actual enrollment outcome arrives later through the event.
+
+   ```csharp
+   AddUnitResponse response = await engine.VideoUnitManager
+       .AddVideoUnit(unitInfo, archiverRoleGuid);
+
+   if (response.Error != Error.None)
+       Console.WriteLine($"Request rejected: {response.Error}, missing: {response.MissingInformation}");
+   ```
+
+5. Wait for `EnrollmentStatusChanged` to fire with `EnrollmentResult.Added`. The event also reports terminal failures including `BadLogin`, `LicenseError`, `Timeout`, `AlreadyAdded`, and `AlreadyExistingElsewhere`.
+
+To attach the unit's cameras to a specific area on enrollment, use the `AddVideoUnit(AddVideoUnitInfo, Guid archiverRole, Guid area)` overload. To remove a unit, call `engine.VideoUnitManager.DeleteVideoUnit(unitGuid, deleteVideoArchives)`; setting `deleteVideoArchives` to `false` converts the unit's cameras into ghost cameras and preserves the recorded archives.
+
 ## See also
 
 - [About video](platform-sdk-video): the video hub.

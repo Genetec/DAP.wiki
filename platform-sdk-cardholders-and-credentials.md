@@ -214,7 +214,7 @@ if (request != null)
 
 ## Building a credential
 
-`ICredentialBuilder` is the fluent builder for new credentials. Obtain one through the entity-builder surface (analogous to other SDK builders), then chain:
+`ICredentialBuilder` is the fluent builder for new credentials. Obtain one through `Engine.EntityManager.GetCredentialBuilder()`, then chain:
 
 - `SetCardholder(Cardholder cardholder)` — attach the credential to a cardholder.
 - `SetFormat(CredentialFormat credentialFormat)` — assign a format directly.
@@ -222,6 +222,56 @@ if (request != null)
 - `SetCredentialRequest(CredentialBadgeRequest credentialBadgeRequest)` — attach a badge request.
 
 For mobile credentials specifically, the issuance workflow uses dedicated SDK surface; see [Mobile credentials](platform-sdk-mobile-credentials).
+
+## Creating a cardholder with credentials
+
+The end-to-end workflow to enroll a new person into the access control system: create the cardholder record, build a credential, and attach the credential to the cardholder. The result is a cardholder visible in Security Center with an active credential.
+
+### Prerequisites
+
+- You must be logged on with privileges to create cardholders and credentials.
+- For card-based credentials, the credential format must already exist in the system, or you must construct one.
+- For credential requests (a badge to be printed later), have the badge template guid available.
+
+### Procedure
+
+1. Create the cardholder entity and set the identification fields.
+
+   ```csharp
+   var cardholder = (Cardholder)engine.CreateEntity("Jane Doe", EntityType.Cardholder);
+   cardholder.FirstName = "Jane";
+   cardholder.LastName = "Doe";
+   cardholder.EmailAddress = "jane.doe@example.com";
+   ```
+
+2. Get the credential builder from `Engine.EntityManager` and configure the credential format.
+
+   ```csharp
+   ICredentialBuilder builder = engine.EntityManager.GetCredentialBuilder();
+   var format = new KeypadCredentialFormat("1234");
+
+   builder
+       .SetName("Jane Doe PIN")
+       .SetFormat(format)
+       .SetCardholder(cardholder);
+   ```
+
+3. Build the credential. The builder validates that a name is set and that the credential has either a format or a request, then persists the credential.
+
+   ```csharp
+   Credential credential = builder.Build();
+   ```
+
+4. Verify the credential is attached to the cardholder.
+
+   ```csharp
+   Console.WriteLine($"Cardholder credentials: {cardholder.Credentials.Count}");
+   Console.WriteLine($"  Type: {credential.Type}, status: {credential.Status}");
+   ```
+
+5. Attach the cardholder (or the cardholder group it belongs to) to one or more access rules to grant access. See [Creating an access rule](platform-sdk-access-rules-and-schedules#creating-an-access-rule) for the rule-side workflow.
+
+To create a credential in request mode (a badge to be printed later), call `SetCredentialRequest(CredentialBadgeRequest)` instead of `SetFormat`. Request mode requires a cardholder, the cardholder cannot already have a credential in request mode, and the request must specify a `Reason`.
 
 ## See also
 
