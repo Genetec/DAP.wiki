@@ -1,8 +1,8 @@
-﻿# About plugin entity ownership
+# About plugin entity ownership
 
 When a plugin creates entities in Security Center using the SDK, those entities are **owned by the plugin** and marked with special properties that distinguish them from entities created by Config Tool or external applications. Understanding plugin entity ownership is crucial for proper plugin development.
 
-## What is Plugin Entity Ownership?
+## What is plugin entity ownership?
 
 Plugin entity ownership is an automatic mechanism where entities created by a plugin are:
 - **Owned by the plugin's role**
@@ -12,7 +12,7 @@ Plugin entity ownership is an automatic mechanism where entities created by a pl
 
 This ownership model allows Security Center to track which plugin is responsible for an entity and ensures proper cleanup when the plugin is uninstalled or removed.
 
-## How Ownership is Applied
+## How ownership is applied
 
 When you create an entity from within a plugin using `engine.CreateEntity()`, the SDK **automatically** applies ownership:
 
@@ -22,7 +22,7 @@ What happens automatically:
 - Hierarchical entities (areas, doors, access points, elevators, zones) are automatically added to the plugin's root area
 - The entity becomes read-only to other plugins and external applications
 
-## Entity Properties Related to Ownership
+## Entity properties related to ownership
 
 ### OwnerRole Property
 
@@ -102,9 +102,9 @@ if (entity.Synchronised)
 > [!IMPORTANT]
 > Synchronized entities can **only be modified by their owner**. If you try to modify a synchronized entity that your plugin doesn't own, you'll get a `SdkException(SdkError.ReadonlyField)`.
 
-## Plugin Responsibilities for Owned Entities
+## Plugin responsibilities for owned entities
 
-### 1. Managing Running State
+### 1. Managing running state
 
 Plugin-owned entities do **not** automatically have their running state managed. The plugin must explicitly set and maintain the `RunningState` property.
 
@@ -152,14 +152,14 @@ else
 }
 ```
 
-### 2. Entity Lifecycle Management
+### 2. Entity lifecycle management
 
 Plugin-owned entities follow the plugin's lifecycle:
 - Created when the plugin creates them
 - Maintained while the plugin is running
 - Should be deleted or released when no longer needed
 
-## Plugin Root Area
+## Plugin root area
 
 Hierarchical entity types (areas, doors, access points, elevators, zones) created by plugins are automatically added to a **plugin root area**.
 
@@ -187,7 +187,7 @@ Hierarchical Entity Types:
 - Schedule
 - Most other entity types
 
-## Deletion Restrictions for Plugin-Owned Entities
+## Deletion restrictions for plugin-owned entities
 
 Plugin-owned entities **cannot be deleted from Config Tool** by administrators. Only the owning plugin can delete them using `engine.DeleteEntity()`.
 
@@ -208,7 +208,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 Attempting Deletion from Another Context:
 If a different plugin or external application tries to delete a plugin-owned synchronized entity, the operation will fail with a `SdkException(SdkError.ReadonlyField)`.
 
-## Releasing Entity Ownership
+## Releasing entity ownership
 
 A plugin can **release ownership** of entities it created, transferring control back to Security Center. Once ownership is released:
 - The entity is no longer synchronized (`Synchronised = false`)
@@ -236,7 +236,7 @@ What Happens When You Call ReleaseOwnership():
 3. The entity is removed from the plugin's root area (if applicable)
 4. The entity becomes a regular entity manageable by anyone with appropriate privileges
 
-### Releasing Ownership for Areas
+### Releasing ownership for areas
 
 Areas have special behavior when releasing ownership because they may contain child entities. When you call `ReleaseOwnership()` on an area:
 
@@ -257,9 +257,9 @@ engine.TransactionManager.ExecuteTransaction(() =>
 });
 ```
 
-## Common Scenarios and Solutions
+## Common scenarios and solutions
 
-### Scenario 1: Entity Appears Red in Config Tool
+### Scenario 1: Entity appears red in Config Tool
 
 Problem:
 ```csharp
