@@ -468,3 +468,11 @@ foreach (var kvp in descriptor.EnumerateValues())
 ```
 
 Use custom property keys that your plugin owns, such as `MyCompany.MyPlugin.Category`. Do not use the `SC.` prefix for custom descriptor properties. Security Center uses that prefix for descriptor fields that are exposed through public SDK properties such as `Name`, `Version`, `Capabilities`, and `SingleInstance`. Setting one of those reserved keys through the indexer throws an `SdkException`.
+
+## See also
+
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
+- [Plugin SDK entity ownership](plugin-sdk-entity-ownership): Plugin-owned entities and the running-state contract.
+- [Custom events](platform-sdk-custom-events): Custom event definitions and the events that custom entity types can raise.
+- [About entities](platform-sdk-entities): Entity types and the Platform SDK entity model.
+
