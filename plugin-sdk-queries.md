@@ -2,7 +2,7 @@
 
 Plugins respond to queries from clients (Security Desk, Config Tool, Web SDK). Understanding the query flow is essential for proper implementation.
 
-## Query Flow Architecture
+## Query flow architecture
 
 ```mermaid
 sequenceDiagram
@@ -26,7 +26,7 @@ sequenceDiagram
 - Plugin receives only queries it supports
 - Plugin must send results and completion
 
-## Declaring Query Support
+## Declaring query support
 
 Plugins must explicitly declare which query types they support by overriding `SupportedQueries`:
 
@@ -74,7 +74,7 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `Query` | `ReportQuery` | The query to process. Cast to specific type (e.g., `CustomQuery`) as needed. |
+| `Query` | `ReportQuery` | The query to process. Cast to specific type (for example, `CustomQuery`) as needed. |
 | `MessageId` | `int` | Message identifier for this query request. Use with `QuerySource` to uniquely identify a query. |
 | `QuerySource` | `Guid` | Unique identifier of the `Application` that sent the query. Combined with `MessageId` to uniquely identify the request. |
 | `DispatchedSystems` | `List<Guid>` | Systems the query has been dispatched to. |
@@ -82,7 +82,7 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 > [!NOTE]
 > `MessageId` alone is not unique across multiple clients. Always use both `MessageId` and `QuerySource` together to identify a specific query request.
 
-## Query Processing Requirements
+## Query processing requirements
 
 When `OnQueryReceived()` is called, you must:
 
@@ -91,7 +91,7 @@ When `OnQueryReceived()` is called, you must:
 3. **Always complete** - Must call `SendQueryCompleted()` even if no results
 4. **Handle errors gracefully** - Catch exceptions and report errors
 
-### Query Completion is Mandatory
+### Query completion is mandatory
 
 ```csharp
 protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
@@ -117,7 +117,7 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 
 **If you don't call `SendQueryCompleted()`, the client waits until timeout.**
 
-## Sending Query Results
+## Sending query results
 
 Send results in one or more batches, then explicitly signal completion so the client can stop waiting.
 
@@ -231,7 +231,7 @@ protected override void OnQueryCancelled(ReportQueryCancelledEventArgs args)
 - Use to clean up resources for long-running queries
 - Check `SystemsToCancel` to see if cancellation applies to your plugin
 
-## Async Query Processing
+## Async query processing
 
 Don't block the query thread - process asynchronously:
 
@@ -260,7 +260,7 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 }
 ```
 
-## Supported Query Types
+## Supported query types
 
 Plugins can respond to any `ReportQueryType` by adding it to `SupportedQueries`. Common types include:
 
@@ -276,7 +276,7 @@ Plugins can respond to any `ReportQueryType` by adding it to `SupportedQueries`.
 
 See the `ReportQueryType` enum for the complete list.
 
-## Query Performance Considerations
+## Query performance considerations
 
 For large datasets, structure the response so the client can start processing before the full result set is ready.
 
@@ -306,7 +306,7 @@ for (int i = 0; i < allResults.Count; i += ChunkSize)
 
 ## See also
 
-- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
-- [Plugin SDK Threading](plugin-sdk-threading): Threading considerations for query handlers
-- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): When queries are processed
-- [SDK Transactions](platform-sdk-transactions): Entity operations in query processing
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
+- [Plugin SDK threading](plugin-sdk-threading): Threading considerations for query handlers.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): When queries are processed.
+- [About transactions](platform-sdk-transactions): Entity operations in query processing.
