@@ -471,8 +471,8 @@ Use custom property keys that your plugin owns, such as `MyCompany.MyPlugin.Cate
 
 ## See also
 
-- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
-- [Plugin SDK entity ownership](plugin-sdk-entity-ownership): Plugin-owned entities and the running-state contract.
-- [Custom events](platform-sdk-custom-events): Custom event definitions and the events that custom entity types can raise.
-- [About entities](platform-sdk-entities): Entity types and the Platform SDK entity model.
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [Plugin SDK entity ownership](plugin-sdk-entity-ownership): Plugin-owned entities and their running-state contract.
+- [Custom events](platform-sdk-custom-events): Defining and raising custom events.
+- [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
 

@@ -125,7 +125,7 @@ protected override void OnPluginLoaded()
 
 ## See also
 
-- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and how plugins are loaded by Security Center.
-- [Deploying plugins](plugin-sdk-deployment): Plugin packaging, deployment folders, and installation.
-- [About SDK certificates](platform-sdk-certificates): Certificate fundamentals shared across all SDK families.
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [Deploying plugins](plugin-sdk-deployment): Plugin packaging, registration, and deployment.
+- [About SDK certificates](platform-sdk-certificates): SDK certificate fundamentals shared across all SDK families.
 - [Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

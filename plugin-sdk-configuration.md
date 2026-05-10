@@ -403,7 +403,7 @@ For request and response details, see [Plugin SDK request manager](plugin-sdk-re
 
 ## See also
 
-- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
-- [Plugin SDK lifecycle](plugin-sdk-lifecycle): When to load configuration during plugin startup.
-- [Plugin SDK request manager](plugin-sdk-request-manager): Communication between the plugin role and config pages.
-- [About transactions](platform-sdk-transactions): Updating configuration through transactions.
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
+- [Plugin SDK request manager](plugin-sdk-request-manager): Request and response communication between plugin and config pages.
+- [About transactions](platform-sdk-transactions): Batching multiple entity operations into one request.

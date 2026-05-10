@@ -197,8 +197,8 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 ## See also
 
-- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and lifecycle.
-- [Plugin SDK configuration](plugin-sdk-configuration): Role-level configuration storage.
-- [Plugin SDK entity ownership](plugin-sdk-entity-ownership): Plugin-owned entities.
-- [About entities](platform-sdk-entities): Working with entities in the Platform SDK.
-- [About transactions](platform-sdk-transactions): Transaction requirements when batching mapping updates.
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [Plugin SDK configuration](plugin-sdk-configuration): Role-level configuration storage and update flow.
+- [Plugin SDK entity ownership](plugin-sdk-entity-ownership): Plugin-owned entities and their running-state contract.
+- [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
+- [About transactions](platform-sdk-transactions): Batching multiple entity operations into one request.

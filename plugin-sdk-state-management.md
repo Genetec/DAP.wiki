@@ -494,8 +494,8 @@ private void MonitorPerformance()
 
 ## See also
 
-- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
-- [Plugin SDK lifecycle](plugin-sdk-lifecycle): When to report states during plugin startup.
-- [About plugin entity ownership](plugin-sdk-entity-ownership): Understanding which entities support `ModifyEntityState`.
-- [Plugin SDK database](plugin-sdk-database): Database state reporting.
-- [About logging](platform-sdk-logging): Complementary diagnostic logging.
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
+- [About plugin entity ownership](plugin-sdk-entity-ownership): Plugin-owned entities and their running-state contract.
+- [Plugin SDK database](plugin-sdk-database): SQL Server integration through `IPluginDatabaseSupport`.
+- [About logging](platform-sdk-logging): SDK logging configuration and severity levels.

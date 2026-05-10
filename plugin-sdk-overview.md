@@ -428,25 +428,25 @@ For deployment details, see [Deploying plugins](plugin-sdk-deployment).
 
 ### Plugin SDK guides
 
-- [Deploying plugins](plugin-sdk-deployment): Registration and deployment.
-- [Plugin SDK configuration](plugin-sdk-configuration): Configuration management.
-- [Plugin SDK custom privileges](plugin-sdk-custom-privileges): Access control.
-- [Plugin SDK database](plugin-sdk-database): Database integration.
+- [Deploying plugins](plugin-sdk-deployment): Plugin packaging, registration, and deployment.
+- [Plugin SDK configuration](plugin-sdk-configuration): Role-level configuration storage and update flow.
+- [Plugin SDK custom privileges](plugin-sdk-custom-privileges): Defining custom privileges for plugin features.
+- [Plugin SDK database](plugin-sdk-database): SQL Server integration through `IPluginDatabaseSupport`.
 - [Plugin SDK entity mappings](plugin-sdk-entity-mappings): External system integration.
-- [Plugin SDK entity ownership](plugin-sdk-entity-ownership): Entity ownership and management.
-- [Plugin SDK events](plugin-sdk-events): Event subscription and handling.
-- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Initialization and disposal.
-- [Plugin SDK queries](plugin-sdk-queries): Query processing model.
-- [Plugin SDK request manager](plugin-sdk-request-manager): Request and response communication.
-- [Plugin SDK restricted configuration](plugin-sdk-restricted-configuration): Secure credentials and admin config.
-- [Plugin SDK server management](plugin-sdk-server-management): High availability and failover.
-- [Plugin SDK state management](plugin-sdk-state-management): State reporting and diagnostics.
-- [Plugin SDK threading](plugin-sdk-threading): Threading model, QueueUpdate, and async patterns.
-- [About plugin assembly resolution](plugin-sdk-assembly-resolution): Resolving non-SDK assemblies.
+- [Plugin SDK entity ownership](plugin-sdk-entity-ownership): Plugin-owned entities and their running-state contract.
+- [Plugin SDK events](plugin-sdk-events): Subscribing to events from a plugin role.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
+- [Plugin SDK queries](plugin-sdk-queries): Implementing custom report queries in a plugin.
+- [Plugin SDK request manager](plugin-sdk-request-manager): Request and response communication between plugin and config pages.
+- [Plugin SDK restricted configuration](plugin-sdk-restricted-configuration): Encrypted configuration values for credentials and admin settings.
+- [Plugin SDK server management](plugin-sdk-server-management): High availability and failover for plugin roles.
+- [Plugin SDK state management](plugin-sdk-state-management): Reporting plugin and entity health to Config Tool.
+- [Plugin SDK threading](plugin-sdk-threading): Engine thread, QueueUpdate, and async patterns for plugins.
+- [About plugin assembly resolution](plugin-sdk-assembly-resolution): Resolving non-SDK assemblies that the plugin depends on.
 
 ### Platform SDK guides
 
-- [About entities](platform-sdk-entities): Working with entities.
-- [About the Engine entity cache](platform-sdk-entity-cache): Cache management.
-- [About transactions](platform-sdk-transactions): Transaction patterns.
-- [About logging](platform-sdk-logging): Diagnostics and logging.
+- [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
+- [About the Engine entity cache](platform-sdk-entity-cache): How the Engine caches entity data locally.
+- [About transactions](platform-sdk-transactions): Batching multiple entity operations into one request.
+- [About logging](platform-sdk-logging): SDK logging configuration and severity levels.

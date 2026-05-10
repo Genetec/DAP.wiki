@@ -280,8 +280,8 @@ Explanation: Plugin-owned entities default to `State.NotRunning` which appears r
 
 ## See also
 
-- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
-- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): Entity creation during lifecycle events
-- [Plugin SDK Threading](plugin-sdk-threading): Threading for entity operations
-- [Plugin SDK State Management](plugin-sdk-state-management): Reporting plugin and entity health
-- [SDK Transactions](platform-sdk-transactions): Transaction requirements for entity operations
+- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
+- [Plugin SDK Threading](plugin-sdk-threading): Engine thread, QueueUpdate, and async patterns for plugins.
+- [Plugin SDK State Management](plugin-sdk-state-management): Reporting plugin and entity health to Config Tool.
+- [SDK Transactions](platform-sdk-transactions): Batching multiple entity operations into one request.

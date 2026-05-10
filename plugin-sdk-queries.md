@@ -306,7 +306,7 @@ for (int i = 0; i < allResults.Count; i += ChunkSize)
 
 ## See also
 
-- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
-- [Plugin SDK threading](plugin-sdk-threading): Threading considerations for query handlers.
-- [Plugin SDK lifecycle](plugin-sdk-lifecycle): When queries are processed.
-- [About transactions](platform-sdk-transactions): Entity operations in query processing.
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [Plugin SDK threading](plugin-sdk-threading): Engine thread, QueueUpdate, and async patterns for plugins.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
+- [About transactions](platform-sdk-transactions): Batching multiple entity operations into one request.

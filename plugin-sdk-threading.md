@@ -189,7 +189,7 @@ protected override void OnPluginLoaded()
 
 ## See also
 
-- [Plugin SDK lifecycle](plugin-sdk-lifecycle): When lifecycle methods are called.
-- [Plugin SDK events](plugin-sdk-events): Event handler threading.
-- [Plugin SDK request manager](plugin-sdk-request-manager): Request handler threading.
-- [About transactions](platform-sdk-transactions): Transaction usage with threading.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
+- [Plugin SDK events](plugin-sdk-events): Subscribing to events from a plugin role.
+- [Plugin SDK request manager](plugin-sdk-request-manager): Request and response communication between plugin and config pages.
+- [About transactions](platform-sdk-transactions): Batching multiple entity operations into one request.

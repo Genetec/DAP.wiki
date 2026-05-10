@@ -452,8 +452,8 @@ When Security Center starts, it automatically scans registry locations and creat
 
 ## See also
 
-- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
-- [About plugin certificates](plugin-sdk-certificates): Certificate file naming and location for plugins.
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [About plugin certificates](plugin-sdk-certificates): SDK certificate file naming and discovery for plugins.
 - [About plugin assembly resolution](plugin-sdk-assembly-resolution): Resolving non-SDK assemblies that the plugin depends on.
-- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization and disposal.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
 

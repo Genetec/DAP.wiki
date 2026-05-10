@@ -43,7 +43,7 @@ No. Workspace modules run in a shared process with a shared AppDomain. There is 
 
 ## See also
 
-- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and how plugins are loaded by Security Center.
-- [Deploying plugins](plugin-sdk-deployment): Plugin packaging, deployment folders, and installation.
-- [Referencing SDK assemblies](platform-sdk-referencing-assemblies): Compile-time references and SDK assembly resolution.
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [Deploying plugins](plugin-sdk-deployment): Plugin packaging, registration, and deployment.
+- [Referencing SDK assemblies](platform-sdk-referencing-assemblies): Referencing SDK assemblies and runtime resolution.
 

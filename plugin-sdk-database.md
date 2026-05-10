@@ -1,4 +1,4 @@
-﻿# About plugin database integration
+# About plugin database integration
 
 Plugins can integrate with SQL Server for persistent storage. The database infrastructure is managed by Security Center through a state machine.
 
@@ -49,7 +49,7 @@ Key concepts:
 - Security Center provides database configuration for each role
 - Supports SQL Server only (no other databases)
 
-## Implementing Database Support
+## Implementing database support
 
 Implement `IPluginDatabaseSupport` interface:
 
@@ -436,7 +436,7 @@ private void InsertEvent(string description, EventType type)
 }
 ```
 
-### Async Database Operations
+### Async database operations
 
 Use async methods for database access:
 
@@ -476,7 +476,7 @@ private async Task<List<EventRecord>> GetRecentEventsAsync(int count)
 }
 ```
 
-## Database Configuration in Config Tool
+## Database configuration in Config Tool
 
 Administrators configure database settings in Config Tool:
 
@@ -496,8 +496,8 @@ Database capabilities:
 
 ## See also
 
-- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
-- [Plugin SDK Threading](plugin-sdk-threading): Threading for database operations
-- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): Database initialization timing
-- [Plugin SDK State Management](plugin-sdk-state-management): Reporting database state
-- [Logging](platform-sdk-logging): Database operation logging
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [Plugin SDK threading](plugin-sdk-threading): Engine thread, QueueUpdate, and async patterns for plugins.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
+- [Plugin SDK state management](plugin-sdk-state-management): Reporting plugin and entity health to Config Tool.
+- [About logging](platform-sdk-logging): SDK logging configuration and severity levels.

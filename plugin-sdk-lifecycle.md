@@ -244,10 +244,10 @@ For detailed threading patterns, QueueUpdate usage, async/await considerations, 
 
 ## See also
 
-- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
-- [Plugin SDK threading](plugin-sdk-threading): Threading model, QueueUpdate, and async patterns.
-- [Plugin SDK events](plugin-sdk-events): Event subscription and handling.
-- [Plugin SDK queries](plugin-sdk-queries): Query processing called during runtime.
-- [Plugin SDK database](plugin-sdk-database): Database initialization timing.
-- [Plugin SDK state management](plugin-sdk-state-management): Reporting state during lifecycle.
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [Plugin SDK threading](plugin-sdk-threading): Engine thread, QueueUpdate, and async patterns for plugins.
+- [Plugin SDK events](plugin-sdk-events): Subscribing to events from a plugin role.
+- [Plugin SDK queries](plugin-sdk-queries): Implementing custom report queries in a plugin.
+- [Plugin SDK database](plugin-sdk-database): SQL Server integration through `IPluginDatabaseSupport`.
+- [Plugin SDK state management](plugin-sdk-state-management): Reporting plugin and entity health to Config Tool.
 

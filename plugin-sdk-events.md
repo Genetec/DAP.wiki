@@ -416,8 +416,8 @@ public class AccessEvent
 
 ## See also
 
-- [Working with events](platform-sdk-events): Subscribing to system events.
-- [Receiving actions](platform-sdk-actions): Handling actions directed at entities.
-- [Plugin SDK threading](plugin-sdk-threading): Threading patterns for event handlers.
-- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Event handler registration timing.
-- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
+- [Working with events](platform-sdk-events): Subscribing to system events from the Platform SDK.
+- [Receiving actions](platform-sdk-actions): Receiving actions directed at entities.
+- [Plugin SDK threading](plugin-sdk-threading): Engine thread, QueueUpdate, and async patterns for plugins.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
