@@ -4,26 +4,26 @@ Credential readers capture credential data from external hardware such as card r
 
 Security Center natively supports common credential readers such as USB desktop card readers and door-based card swipe detection. Use custom credential readers when you need to capture credential data from hardware or protocols that Security Center does not natively support. Examples include:
 
-- Capturing biometric data from a fingerprint or palm vein scanner
-- Reading credentials from a proprietary smart card protocol
-- Receiving mobile credentials through a custom NFC or Bluetooth protocol
+- Capturing biometric data from a fingerprint or palm vein scanner.
+- Reading credentials from a proprietary smart card protocol.
+- Receiving mobile credentials through a custom NFC or Bluetooth protocol.
 
 The SDK provides two base classes:
 
-- `CredentialReader` for general-purpose credential reading
-- `CardholderCredentialReader` for readers that need to know which cardholder the credential is being assigned to
+- `CredentialReader` for general-purpose credential reading.
+- `CardholderCredentialReader` for readers that need to know which cardholder the credential is being assigned to.
 
 ## How credential readers work
 
 Credential readers appear in both Security Desk and Config Tool. The system presents registered readers when an operator performs credential operations such as adding a credential from a cardholder's page, opening the credential management task, or returning a card. The system manages the full lifecycle:
 
-1. The module registers the credential reader with the workspace during `Load`
-2. When a credential workflow opens, the system sets the `OperationMode` and filters available readers by calling `SupportsOperationMode()`
-3. The system calls `CreateView()` to obtain the reader's interface and displays it in the credential management dialog
-4. The system calls `Activate()` to start the reader, which begins listening for hardware events
-5. When the reader detects a credential, it raises `CredentialRetrieved` (new credential) or `ExistingCredentialRetrieved` (existing credential in the system)
-6. The system reads the credential data from the event arguments
-7. The system calls `Deactivate()` when the workflow completes, and `Dispose()` to release resources
+1. The module registers the credential reader with the workspace during `Load`.
+2. When a credential workflow opens, the system sets the `OperationMode` and filters available readers by calling `SupportsOperationMode()`.
+3. The system calls `CreateView()` to obtain the reader's interface and displays it in the credential management dialog.
+4. The system calls `Activate()` to start the reader, which begins listening for hardware events.
+5. When the reader detects a credential, it raises `CredentialRetrieved` (new credential) or `ExistingCredentialRetrieved` (existing credential in the system).
+6. The system reads the credential data from the event arguments.
+7. The system calls `Deactivate()` when the workflow completes, and `Dispose()` to release resources.
 
 For `CardholderCredentialReader`, the system sets `CardholderId` before calling `Activate()` when the workflow operates within a cardholder context. The `CarholderIdChanged` event fires when the cardholder context changes during the reader's lifetime.
 
@@ -171,7 +171,7 @@ public class SampleModule : Module
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About components](workspace-sdk-components)
-- [About credential encoders](workspace-sdk-credential-encoders)
-- [About Workspace SDK certificates](workspace-sdk-certificates)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About components](workspace-sdk-components): The component registry and registration lifecycle.
+- [About credential encoders](workspace-sdk-credential-encoders): Sending credential data to external encoding hardware.
+- [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

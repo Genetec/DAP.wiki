@@ -190,7 +190,7 @@ These components extend cardholder and credential management. They are available
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About workspace modules](workspace-sdk-modules)
-- [About workspace services](workspace-sdk-services)
-- [About Workspace SDK certificates](workspace-sdk-certificates)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.
+- [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

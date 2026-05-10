@@ -4,18 +4,18 @@ Logon providers customize how operators sign in to Security Center client applic
 
 Use logon providers when operators need to authenticate through a mechanism that Security Center does not natively support. Examples include:
 
-- Authenticating with a smart card or hardware security token
-- Integrating with a corporate single sign-on (SSO) system
-- Implementing multi-factor authentication using a third-party service
+- Authenticating with a smart card or hardware security token.
+- Integrating with a corporate single sign-on (SSO) system.
+- Implementing multi-factor authentication using a third-party service.
 
 ## How logon providers work
 
-1. The module registers a `LogonProvider` with the workspace during `Load`
-2. The system selects the provider with the highest `Priority` value
-3. When the sign-in dialog appears, the system calls `LogOn()` on the provider
-4. The provider collects credentials (from a UI, hardware, or external system) and calls `LogOnAsync()` with a `LogonInfo` object
-5. The provider raises the `Connecting` event to indicate authentication is in progress
-6. `LogOnAsync()` returns a `ConnectionStateCode` indicating success or the reason for failure
+1. The module registers a `LogonProvider` with the workspace during `Load`.
+2. The system selects the provider with the highest `Priority` value.
+3. When the sign-in dialog appears, the system calls `LogOn()` on the provider.
+4. The provider collects credentials (from a UI, hardware, or external system) and calls `LogOnAsync()` with a `LogonInfo` object.
+5. The provider raises the `Connecting` event to indicate authentication is in progress.
+6. `LogOnAsync()` returns a `ConnectionStateCode` indicating success or the reason for failure.
 7. If the application enters idle mode due to inactivity, the system calls `LogOn()` again. Check `IsIdleMode` to handle reconnection differently.
 
 ## LogonProvider
@@ -143,7 +143,7 @@ public class SampleModule : Module
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About components](workspace-sdk-components)
-- [About Workspace SDK certificates](workspace-sdk-certificates)
-- [About workspace modules](workspace-sdk-modules)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About components](workspace-sdk-components): The component registry and registration lifecycle.
+- [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.

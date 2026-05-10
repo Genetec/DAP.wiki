@@ -6,9 +6,9 @@ Cardholder fields extractors appear in the cardholder configuration page in Conf
 
 Common use cases include:
 
-- **HR integration**: Import employee name, email, photo, and group assignments from HR systems
-- **vCard import**: Extract contact information from standard vCard (.vcf) files
-- **Badge system migration**: Import cardholder data and credentials from legacy badge systems
+- **HR integration**: Import employee name, email, photo, and group assignments from HR systems.
+- **vCard import**: Extract contact information from standard vCard (.vcf) files.
+- **Badge system migration**: Import cardholder data and credentials from legacy badge systems.
 
 ## How cardholder fields extractors work
 
@@ -194,7 +194,7 @@ When `IsAvailable` is `false`, the extractor does not appear in the import menu.
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About components](workspace-sdk-components)
-- [About credential readers](workspace-sdk-credential-readers)
-- [About Workspace SDK certificates](workspace-sdk-certificates)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About components](workspace-sdk-components): The component registry and registration lifecycle.
+- [About credential readers](workspace-sdk-credential-readers): Reading credential data from external hardware.
+- [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

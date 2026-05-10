@@ -185,7 +185,7 @@ See [About shared components](workspace-sdk-shared-components) for shared compon
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About pages](workspace-sdk-pages)
-- [About shared components](workspace-sdk-shared-components)
-- [About workspace services](workspace-sdk-services)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About pages](workspace-sdk-pages): Custom pages displayed in monitor windows.
+- [About shared components](workspace-sdk-shared-components): Components shared across monitors and the workspace.
+- [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.

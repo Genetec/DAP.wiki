@@ -8,9 +8,9 @@ credential data, and your component performs the encoding.
 
 Credential encoders are used for workflows such as:
 
-- Writing credential identifiers to card printers and encoders
-- Sending credential data to desktop encoding stations
-- Integrating custom encoding hardware through vendor SDKs
+- Writing credential identifiers to card printers and encoders.
+- Sending credential data to desktop encoding stations.
+- Integrating custom encoding hardware through vendor SDKs.
 
 ## How credential encoders work
 
@@ -158,8 +158,8 @@ public class SampleModule : Module
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About components](workspace-sdk-components)
-- [About credential readers](workspace-sdk-credential-readers)
-- [About workspace modules](workspace-sdk-modules)
-- [About Workspace SDK certificates](workspace-sdk-certificates)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About components](workspace-sdk-components): The component registry and registration lifecycle.
+- [About credential readers](workspace-sdk-credential-readers): Reading credential data from external hardware.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.
