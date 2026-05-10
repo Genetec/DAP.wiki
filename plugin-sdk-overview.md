@@ -63,7 +63,7 @@ Plugins require an SDK certificate to authenticate with Security Center. See:
 
 ## Plugin architecture
 
-### How Plugins are Hosted
+### How plugins are hosted
 
 Unlike client applications that create their own `Engine` and call `LogOnAsync()`, plugins are **hosted by Security Center's plugin infrastructure**:
 
@@ -238,7 +238,7 @@ The list structure allows a plugin to accept multiple valid certificates. This s
 
 This is a critical concept: There are TWO different GUIDs to understand:
 
-### PluginDescriptor.PluginGuid - The Plugin Type ID
+### PluginDescriptor.PluginGuid - the plugin type ID
 
 ```csharp
 public class MyPluginDescriptor : PluginDescriptor
@@ -256,7 +256,7 @@ This GUID identifies:
 
 Analogy: Like a product SKU - identifies WHAT the plugin is.
 
-### Plugin.PluginGuid - The Role Instance ID
+### Plugin.PluginGuid - the role instance ID
 
 ```csharp
 public class MyPlugin : Plugin
@@ -349,7 +349,7 @@ var myPluginTypeGuid = new Guid("{12345678-1234-1234-1234-123456789012}");
 4. **Multiple instances of the same plugin** have different Plugin.PluginGuid but same PluginDescriptor.PluginGuid
 5. **Use Plugin.PluginGuid for 99% of operations** - it identifies YOUR specific instance
 
-### Plugin Discovery and Loading
+### Plugin discovery and loading
 
 When a plugin role starts:
 
@@ -367,7 +367,7 @@ Key Points:
 - Multiple instances of the same plugin can run if `IsSingleInstance = false`
 - Each plugin role instance gets its own Engine and Plugin instance
 
-### The Engine Property
+### The Engine property
 
 Your plugin receives a fully-initialized `IEngine` instance through the `Initialize()` method:
 
@@ -413,38 +413,40 @@ Each capability is covered in detail in its dedicated guide.
 
 ## Development workflow
 
-1. **Create Plugin Class** - Inherit from `Plugin`, implement abstract methods
-2. **Create PluginDescriptor** - Define metadata and default configuration
-3. **Implement Lifecycle** - Override `OnPluginLoaded()` for initialization
-4. **Register Plugin** - Add registry entries or XML configuration
-5. **Deploy Certificate** - Place `.cert` file in Certificates folder
-6. **Test in Development** - Add plugin role in Config Tool
-7. **Handle Queries/Events** - Implement business logic
-8. **Deploy to Production** - Register on production servers with production certificate
+1. Create the plugin class. Inherit from `Plugin` and implement abstract methods.
+2. Create the `PluginDescriptor`. Define metadata and default configuration.
+3. Implement the lifecycle. Override `OnPluginLoaded()` for initialization.
+4. Register the plugin. Add registry entries or XML configuration.
+5. Deploy the certificate. Place the `.cert` file in the Certificates folder.
+6. Test in development. Add the plugin role in Config Tool.
+7. Handle queries and events. Implement business logic.
+8. Deploy to production. Register on production servers with the production certificate.
 
-See [Deploying Plugins](plugin-sdk-deployment) for deployment details.
+For deployment details, see [Deploying plugins](plugin-sdk-deployment).
 
 ## See also
 
-### Plugin SDK Guides
-- **[Deploying Plugins](plugin-sdk-deployment)** - Registration and deployment
-- **[Plugin SDK Configuration](plugin-sdk-configuration)** - Configuration management
-- **[Plugin SDK Custom Privileges](plugin-sdk-custom-privileges)** - Access control
-- **[Plugin SDK Database](plugin-sdk-database)** - Database integration
-- **[Plugin SDK Entity Mappings](plugin-sdk-entity-mappings)** - External system integration
-- **[Plugin SDK Entity Ownership](plugin-sdk-entity-ownership)** - Entity ownership and management
-- **[Plugin SDK Events](plugin-sdk-events)** - Event subscription and handling
-- **[Plugin SDK Lifecycle](plugin-sdk-lifecycle)** - Initialization and disposal
-- **[Plugin SDK Queries](plugin-sdk-queries)** - Query processing model
-- **[Plugin SDK Request Manager](plugin-sdk-request-manager)** - Request/response communication
-- **[Plugin SDK Restricted Configuration](plugin-sdk-restricted-configuration)** - Secure credentials and admin config
-- **[Plugin SDK Server Management](plugin-sdk-server-management)** - High availability and failover
-- **[Plugin SDK State Management](plugin-sdk-state-management)** - State reporting and diagnostics
-- **[Plugin SDK Threading](plugin-sdk-threading)** - Threading model, QueueUpdate, async patterns
-- **[Resolving Non-SDK Assemblies](plugin-sdk-assembly-resolution)** - Dependencies
+### Plugin SDK guides
 
-### Platform SDK Guides
-- **[Entity Guide](platform-sdk-entities)** - Working with entities
-- **[Entity Cache Guide](platform-sdk-entity-cache)** - Cache management
-- **[SDK Transactions](platform-sdk-transactions)** - Transaction patterns
-- **[Logging](platform-sdk-logging)** - Diagnostics and logging
+- [Deploying plugins](plugin-sdk-deployment): Registration and deployment.
+- [Plugin SDK configuration](plugin-sdk-configuration): Configuration management.
+- [Plugin SDK custom privileges](plugin-sdk-custom-privileges): Access control.
+- [Plugin SDK database](plugin-sdk-database): Database integration.
+- [Plugin SDK entity mappings](plugin-sdk-entity-mappings): External system integration.
+- [Plugin SDK entity ownership](plugin-sdk-entity-ownership): Entity ownership and management.
+- [Plugin SDK events](plugin-sdk-events): Event subscription and handling.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Initialization and disposal.
+- [Plugin SDK queries](plugin-sdk-queries): Query processing model.
+- [Plugin SDK request manager](plugin-sdk-request-manager): Request and response communication.
+- [Plugin SDK restricted configuration](plugin-sdk-restricted-configuration): Secure credentials and admin config.
+- [Plugin SDK server management](plugin-sdk-server-management): High availability and failover.
+- [Plugin SDK state management](plugin-sdk-state-management): State reporting and diagnostics.
+- [Plugin SDK threading](plugin-sdk-threading): Threading model, QueueUpdate, and async patterns.
+- [About plugin assembly resolution](plugin-sdk-assembly-resolution): Resolving non-SDK assemblies.
+
+### Platform SDK guides
+
+- [About entities](platform-sdk-entities): Working with entities.
+- [About the Engine entity cache](platform-sdk-entity-cache): Cache management.
+- [About transactions](platform-sdk-transactions): Transaction patterns.
+- [About logging](platform-sdk-logging): Diagnostics and logging.
