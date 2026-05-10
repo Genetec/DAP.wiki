@@ -1,8 +1,8 @@
-﻿# About plugin server management
+# About plugin server management
 
 Plugins run as roles that can be assigned to multiple servers for high availability and failover.
 
-## Server Assignment Model
+## Server assignment model
 
 ```text
 Plugin Role
@@ -29,7 +29,7 @@ Key concepts:
 
 Servers are assigned to plugin roles in Config Tool:
 
-Path: System → Roles → [Plugin Role] → Properties → Servers
+Path: System > Roles > [Plugin Role] > Properties > Servers
 
 Administrators can:
 - Add/remove servers
@@ -52,9 +52,9 @@ Automatic failover behavior:
 - If that server fails, plugin fails over to next priority
 - When higher priority server recovers, plugin can failover back (if enabled)
 
-## High Availability Strategies
+## High availability strategies
 
-### Force Execution by Priority
+### Force execution by priority
 
 Automatically switches to highest priority server when available:
 
@@ -76,7 +76,7 @@ When disabled:
 - Manual intervention required to switch servers
 - Good for active-active scenarios
 
-### Manual Server Selection
+### Manual server selection
 
 Administrator manually controls which server runs the plugin:
 
@@ -94,7 +94,7 @@ Use cases:
 - Testing
 - Troubleshooting
 
-## Server Management Methods
+## Server management methods
 
 Available through Plugin base class:
 
@@ -360,9 +360,9 @@ When to use:
 - Confirms plugin can run on this server
 - Good practice for explicit acceptance
 
-## Server Requirements Validation
+## Server requirements validation
 
-### Common Validation Scenarios
+### Common validation scenarios
 
 Hardware requirements:
 ```csharp
@@ -432,9 +432,9 @@ private bool ValidateServerRequirements()
 }
 ```
 
-## Server Lifecycle Events
+## Server lifecycle events
 
-### Plugin Moving Between Servers
+### Plugin moving between servers
 
 ```text
 Plugin running on Server A
@@ -462,7 +462,7 @@ Plugin running on Server B
 > - Must persist state externally (database, file share)
 > - Each instance is independent
 
-### Persisting State Across Failover
+### Persisting state across failover
 
 Use database:
 ```csharp
@@ -547,7 +547,7 @@ protected override void OnPluginLoaded()
 
 ## See also
 
-- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
-- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): Lifecycle during failover
-- [Plugin SDK Database](plugin-sdk-database): Persisting state across servers
-- [Plugin SDK State Management](plugin-sdk-state-management): Reporting server status
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
+- [Plugin SDK database](plugin-sdk-database): SQL Server integration through `IPluginDatabaseSupport`.
+- [Plugin SDK state management](plugin-sdk-state-management): Reporting plugin and entity health to Config Tool.
