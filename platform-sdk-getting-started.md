@@ -402,6 +402,16 @@ engine.LoginManager.LogonFailed += (sender, e) =>
 
 Register event handlers before calling `LogOnAsync` to capture all status changes.
 
+### Connection event arguments
+
+Each connection event delivers an event-args object with these properties:
+
+- `LoggedOnEventArgs`: `UserName`, `ServerName`.
+- `LoggedOffEventArgs`: `AutoReconnect`.
+- `LogonFailedEventArgs`: `FailureCode` (the `ConnectionStateCode`), `ServerName`, `FormattedErrorMessage`, and `SdkException` (the underlying `SdkException` for cases where the failure code alone is not enough).
+- `LogonStatusChangedEventArgs`: `Status` (the `ConnectionStateCode`) and `ServerName`.
+- `LoggingOffEventArgs`: inherits `Cancel` from `CancelEventArgs`. Set `e.Cancel = true` in a `LoggingOff` handler to abort an in-progress logoff.
+
 ### Validating the Directory certificate
 
 Security Center uses TLS/SSL to encrypt communication between the SDK and the Directory. When connecting for the first time, or when the Directory's certificate has not been accepted yet, the `RequestDirectoryCertificateValidation` event fires:
@@ -435,6 +445,26 @@ The event fires once per Windows user per computer per certificate. After accept
 
 > [!NOTE]
 > This event validates the Secure Communication Certificate used for TLS/SSL encryption. This is separate from the SDK certificate that controls which applications can connect.
+
+Register this event handler before calling `LogOnAsync`.
+
+### Handling password change at logon
+
+If the user account is flagged "must change password at next logon" or its password has expired, the Directory does not complete the logon with the supplied credentials and asks the SDK application for a new password. Subscribe to the `RequestUserChangePassword` event to handle this in-process:
+
+```csharp
+engine.LoginManager.RequestUserChangePassword += (sender, e) =>
+{
+    if (e.LastException != null)
+        Console.WriteLine(e.LastException.Message);
+
+    e.NewPassword = PromptForNewPassword();
+};
+```
+
+Set `e.NewPassword` (a string) or `e.SecureNewPassword` (a `SecureString`). The SDK forwards the value to the Directory and continues the logon. If the Directory rejects the new password, the event fires again with `e.LastException` set to the previous rejection, and the handler can supply another password.
+
+If the application does not subscribe to `RequestUserChangePassword`, or if the handler returns without setting a new password, `LogOnAsync` returns `ConnectionStateCode.MissingRequestUserChangePassordEvent`.
 
 Register this event handler before calling `LogOnAsync`.
 
@@ -829,7 +859,7 @@ These errors indicate configuration problems that will not resolve without chang
 - `LicenseError` - License does not include certificate or connection limit exceeded
 - `InvalidVersion` - SDK version incompatible with Security Center
 - `UserAccountDisabledOrLocked` - User account is disabled or locked
-- `PasswordExpired` or `ExternalPasswordExpired` - User password requires reset
+- `PasswordExpired` or `ExternalPasswordExpired` - User password requires reset (see [Handling password change at logon](#handling-password-change-at-logon))
 - `DisallowedBySchedule` - User attempted logon outside allowed schedule
 - `ExceededNumberOfWorkstations` - User exceeded workstation limit
 - `SpecifyDomain` - Multiple Active Directory domains require explicit domain
