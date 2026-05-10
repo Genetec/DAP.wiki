@@ -121,8 +121,8 @@ For one-time transfers that should not be persisted as a recurring group, the ma
 
 ## See also
 
+- [About cameras](platform-sdk-cameras): the camera entity, recording configuration, manual record control, video protection, and stream usage.
 - [About video](platform-sdk-video): the video hub.
-- [About cameras](platform-sdk-cameras): The camera entity, recording configuration, manual record control, video protection, and stream usage.
-- [Archiver and auxiliary archiver roles](platform-sdk-archiver-role): Archiver configuration, statistics, and certificate management.
-- [Platform SDK report manager](platform-sdk-report-manager): Running queries against the Directory and processing results.
-- [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference): The full catalog of query types, filters, and result schemas.
+- [Archiver and auxiliary archiver roles](platform-sdk-archiver-role): archiver configuration, statistics, and certificate management.
+- [Platform SDK report manager](platform-sdk-report-manager): running queries against the Directory and processing results.
+- [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference): the full catalog of query types, filters, and result schemas.

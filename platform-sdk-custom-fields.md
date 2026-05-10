@@ -129,5 +129,5 @@ Both overloads validate access and ownership and raise `KeyNotFoundException` if
 
 ## See also
 
-- [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
-- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): Cardholder and credential lifecycle in depth.
+- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): cardholder and credential lifecycle in depth.
+- [About entities](platform-sdk-entities): entity model and `IPartitionSupport`.

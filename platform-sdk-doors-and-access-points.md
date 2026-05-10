@@ -195,9 +195,9 @@ For shunting an input access point (suppressing its alarms temporarily), `Engine
 
 ## See also
 
-- [About access control](platform-sdk-access-control): The access control hub.
-- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): Cardholder and credential lifecycle in depth.
-- [About access rules and schedules](platform-sdk-access-rules-and-schedules): The policy that grants access at specific access points and door sides.
-- [About access control units and interface modules](platform-sdk-access-control-units): The controllers that host doors and access points.
-- [Door templates](platform-sdk-door-templates): Reusable door configuration projected across many doors.
-- [Maps](platform-sdk-maps): Placing entities on operator maps.
+- [About access control](platform-sdk-access-control): the access control hub.
+- [About access control units and interface modules](platform-sdk-access-control-units): the controllers that host doors and access points.
+- [About access rules and schedules](platform-sdk-access-rules-and-schedules): the policy that grants access at specific access points and door sides.
+- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): cardholder and credential lifecycle in depth.
+- [Door templates](platform-sdk-door-templates): reusable door configuration projected across many doors.
+- [Maps](platform-sdk-maps): placing entities on operator maps.

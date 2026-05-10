@@ -56,6 +56,6 @@ var unitInfo = new AddAccessControlUnitInfo(
 
 ## See also
 
-- [About access control units and interface modules](platform-sdk-access-control-units): the unit entity and interface-module construction.
 - [About access control](platform-sdk-access-control): the access control hub.
+- [About access control units and interface modules](platform-sdk-access-control-units): the unit entity and interface-module construction.
 - [Door templates](platform-sdk-door-templates): apply standardized door configuration across newly enrolled doors.

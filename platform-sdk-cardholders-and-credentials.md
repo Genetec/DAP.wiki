@@ -185,7 +185,7 @@ To create a credential in request mode (a badge to be printed later), call `SetC
 
 ## See also
 
-- [About access control](platform-sdk-access-control): The access control hub.
-- [Mobile credentials](platform-sdk-mobile-credentials): Mobile credential issuance and lifecycle.
-- [Door templates](platform-sdk-door-templates): Reusable door configuration projected across many doors.
-- [Visitors](platform-sdk-visitors): Active and archived visitor lifecycle.
+- [About access control](platform-sdk-access-control): the access control hub.
+- [Door templates](platform-sdk-door-templates): reusable door configuration projected across many doors.
+- [Mobile credentials](platform-sdk-mobile-credentials): mobile credential issuance and lifecycle.
+- [Visitors](platform-sdk-visitors): active and archived visitor lifecycle.

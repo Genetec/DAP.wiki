@@ -52,6 +52,6 @@ For the builder pattern, manual transfer services, and `Apply`/`Start`/`Stop` op
 ## See also
 
 - [About cameras](platform-sdk-cameras): camera configuration, recording, manual record, video protection, and bookmarks.
-- [Archiver and auxiliary archiver roles](platform-sdk-archiver-role): archiver configuration, statistics, and certificates.
 - [Archive transfer](platform-sdk-archive-transfer): backup, retrieval, restore, and trickling.
+- [Archiver and auxiliary archiver roles](platform-sdk-archiver-role): archiver configuration, statistics, and certificates.
 - [Media SDK overview](media-sdk-overview): live and playback rendering, export, PTZ.
