@@ -19,9 +19,9 @@ public class EntityMapping
 
 ### Properties
 
-- **LocalEntityId**: The GUID of the entity being mapped (e.g., Door, AccessPoint, Cardholder)
-- **RoleId**: The GUID of the role that owns this mapping
-- **XmlInfo**: A string field for storing custom configuration data, typically XML but can contain any string data
+- `LocalEntityId`: The GUID of the entity being mapped (for example, Door, AccessPoint, Cardholder).
+- `RoleId`: The GUID of the role that owns this mapping.
+- `XmlInfo`: A string field for storing custom configuration data, typically XML but can contain any string data.
 
 ## Common use cases
 
@@ -49,13 +49,13 @@ EntityMappings is commonly used to map Security Center entities to external thir
 
 ## EntityMappings vs custom fields
 
-| Feature | EntityMappings | Custom Fields |
+| Feature | EntityMappings | Custom fields |
 |---------|----------------|---------------|
-| **Scope** | Role-private | System-wide |
-| **Visibility** | Only accessible through your role | Visible in Config Tool and other applications |
-| **Purpose** | Internal plugin data and integration mappings | User-configurable entity properties |
-| **UI Integration** | No automatic UI representation | Appears in Security Center interfaces |
-| **Use Case** | Plugin-specific configuration and external system mappings | Business properties users can modify |
+| Scope | Role-private | System-wide |
+| Visibility | Only accessible through your role | Visible in Config Tool and other applications |
+| Purpose | Internal plugin data and integration mappings | User-configurable entity properties |
+| UI integration | No automatic UI representation | Appears in Security Center interfaces |
+| Use case | Plugin-specific configuration and external system mappings | Business properties users can modify |
 
 EntityMappings is ideal when you need to store configuration data that should remain private to your application and not appear in the standard Security Center user interfaces.
 
@@ -171,9 +171,9 @@ role.RemoveMapping(mapping);
 
 When EntityMappings are modified, the system raises the following events:
 
--   **EntityInvalidated**: Raised on the Engine instance for the specific role entity
--   **EntitiesInvalidated**: Raised on the Engine instance for the collection of roles affected
--   **FieldsChanged**: Raised on the role instance to indicate that a field has been updated
+- `EntityInvalidated`: Raised on the Engine instance for the specific role entity.
+- `EntitiesInvalidated`: Raised on the Engine instance for the collection of roles affected.
+- `FieldsChanged`: Raised on the role instance to indicate that a field has been updated.
 
 These events allow applications to respond to changes in EntityMappings and update their own cached data or user interfaces accordingly.
 
@@ -197,8 +197,8 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 ## See also
 
-- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
-- [Plugin SDK Configuration](plugin-sdk-configuration): Role-level configuration storage
-- [Plugin SDK Entity Ownership](plugin-sdk-entity-ownership): Plugin-owned entities
-- [SDK Entity Guide](platform-sdk-entities): Working with entities
-- [SDK Transactions](platform-sdk-transactions): Transaction requirements
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and lifecycle.
+- [Plugin SDK configuration](plugin-sdk-configuration): Role-level configuration storage.
+- [Plugin SDK entity ownership](plugin-sdk-entity-ownership): Plugin-owned entities.
+- [About entities](platform-sdk-entities): Working with entities in the Platform SDK.
+- [About transactions](platform-sdk-transactions): Transaction requirements when batching mapping updates.
