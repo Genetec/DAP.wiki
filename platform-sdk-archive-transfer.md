@@ -8,13 +8,6 @@ In Security Center, *archive transfer* is the mechanism that moves recorded vide
 ArchiveTransferManager manager = engine.ArchiveTransferManager;
 ```
 
-Common use cases:
-
-- Schedule recurring backups of recorded video from a primary archiver to a backup archiver.
-- Retrieve archived video from edge storage on a camera back to a primary archiver.
-- Restore archives back into a designated archiver, with optional protection windows.
-- Trickle archives between archivers at low bandwidth, typically for federated installations.
-
 ## Creating a backup transfer group
 
 A backup transfer group copies recorded video from one archiver to a backup archiver on a schedule. Use `CreateBackupBuilder` and the fluent setters, then call `Build` to produce a `TransferGroup`:

@@ -7,15 +7,6 @@ The location layer of access control has four related entities. They share a bas
 - `Elevator`: a vertical access path with a `FloorCollection` and an optional cabin reader.
 - `AccessPoint`: the per-side, per-device handle that links a logical access point (a card reader, a REX button, a door sensor) to the underlying hardware device.
 
-Common use cases:
-
-- Read a door's runtime state and inspect access rules per side.
-- Lock or unlock a door programmatically, or override its unlock schedule for a one-off window.
-- Wire a card reader, REX button, or door sensor to a door's access points during commissioning.
-- Track occupancy in an area through people-count operations.
-- Configure antipassback and max-occupancy enforcement on an area.
-- Provision an elevator with floors and per-floor access rules.
-
 ## Doors
 
 A `Door` is a barrier with two sides (`DoorSideIn`, `DoorSideOut`). Each side has its own readers, its own access rules, and its own state in the system. The door's runtime state is exposed by `IsLocked` and `IsOpen`, and a rich configuration surface controls timings, locking behavior, and schedule overrides.
@@ -30,39 +21,7 @@ Console.WriteLine($"Standard grant: {door.StandardGrantTimeInSeconds}s");
 
 ### Door state and configuration
 
-Runtime state (read+write where applicable):
-
-- `IsLocked` (read+write `bool`).
-- `IsOpen` (read+write `bool`).
-- `IsManualStationActive` (read-only `bool`): whether a manual station is currently active.
-- `MaintenanceModeActive` (read+write `bool`).
-- `DoorForced` (read-only `DoorForced`) and `DoorHeld` (read-only `DoorHeld`): structured state objects describing forced-open and held-open behavior.
-- `RequestToExit` (read-only `RequestToExit`): the REX configuration object.
-- `TwoPersonRule` (read-only `TwoPersonRule`).
-- `AutoUnlockOverride` (read-only `DoorAutoUnlockOverride`).
-
-Timings (all `UInt32` seconds, read+write):
-
-- `StandardGrantTimeInSeconds`, `ExtendedGrantTimeInSeconds`.
-- `StandardEntryTimeInSeconds`, `ExtendedEntryTimeInSeconds`.
-- `RelockDelayInSeconds`.
-
-Behavior flags (read+write `bool`):
-
-- `RelockOnClose`.
-- `IgnoreAccessEventsWhenUnlockedBySchedule`.
-- `IgnoreDoorOpenTooLongEventWhenUnlockedBySchedule`.
-
-Membership and links (read-only):
-
-- `Areas`: areas the door belongs to.
-- `Units`: access control units associated with the door.
-- `UnlockSchedules`, `UnlockExceptionSchedules`: `UnlockScheduleCollection` of unlock schedules and their exceptions.
-- `VisitorEscort`: the visitor-escort enforcement policy on this door.
-
-Permission level (read+write):
-
-- `AccessPermissionLevel`.
+A door's writable surface covers grant and entry timings (`StandardGrantTimeInSeconds`, `ExtendedGrantTimeInSeconds`, `StandardEntryTimeInSeconds`, `ExtendedEntryTimeInSeconds`, `RelockDelayInSeconds`), schedule-driven behavior flags (`RelockOnClose`, `IgnoreAccessEventsWhenUnlockedBySchedule`, `IgnoreDoorOpenTooLongEventWhenUnlockedBySchedule`), and `AccessPermissionLevel`. Read-only structured state includes `DoorForced`, `DoorHeld`, `RequestToExit`, `TwoPersonRule`, and `AutoUnlockOverride`. The `UnlockSchedules` and `UnlockExceptionSchedules` collections describe when the door is unlocked by schedule; `Areas` and `Units` describe membership and ownership.
 
 ### Access rules per side
 
@@ -149,25 +108,7 @@ Console.WriteLine($"People in area: {area.PeopleCount.Count}");
 
 Read-only collections describe what the area contains:
 
-- `AllDoors`, `PerimeterDoors`: the doors associated with the area.
-- `EntryAccessPoints`, `ExitAccessPoints`, `CaptiveAccessPoints`: the access points the area cares about for entry, exit, and captive enforcement.
-- `Cameras`, `CameraSequences`: cameras and camera sequences placed in the area.
-- `Elevators`: elevators in the area.
-- `CashRegisters`, `LprUnits`, `ParkingZones`, `Patrollers`, `TilePlugins`, `TileLayouts`, `CustomEntities`, `AnalogMonitors`: other entity types placed in the area.
-- `CaptiveAreas`: areas captive to this area.
-- `MapId`: the map associated with this area.
-- `IsExternalSystemRootArea`: whether the area is the root of a federated external system.
-- `AccessControlSupport` (read+write): whether access control enforcement is enabled for this area.
-
-Mutate the area's contents through paired Add/Remove methods. The most commonly used in access-control integrations:
-
-- `AddDoor(Guid door)` / `RemoveDoor(Guid door)`.
-- `AddElevator(Guid elevator)` / `RemoveElevator(Guid elevator)`.
-- `AddCamera(Guid camera)` / `RemoveCamera(Guid camera)`.
-- `AddCameraSequence(Guid sequence)` / `RemoveCameraSequence(Guid sequence)`.
-- `AddCaptiveDoor(Guid door)` and `AddCaptiveArea(Guid area)` / `RemoveCaptiveArea(Guid area)` for captive enforcement.
-- `SwitchPerimeterDoorSides(Guid door)` to flip a perimeter door's in/out side assignment.
-- `UnlockAllPerimeterDoors()` to unlock every perimeter door at once.
+An area exposes its members through read-only collections (`AllDoors`, `PerimeterDoors`, `Cameras`, `CameraSequences`, `Elevators`, plus several less-common entity types) and mutates them through paired `Add*`/`Remove*` methods (`AddDoor`/`RemoveDoor`, `AddElevator`/`RemoveElevator`, `AddCamera`/`RemoveCamera`, etc.). For perimeter behavior, `SwitchPerimeterDoorSides(Guid door)` flips a door's in/out side assignment and `UnlockAllPerimeterDoors()` unlocks every perimeter door at once. `AccessControlSupport` toggles whether access control enforcement is enabled for the area.
 
 ### Antipassback enforcement
 
@@ -231,21 +172,7 @@ foreach (Guid floorGuid in elevator.Floors)
 Guid cabinReader = elevator.RetrieveCabinReader();
 ```
 
-Properties:
-
-- `Floors` (read-only `FloorCollection`): the floors the elevator serves.
-- `AccessRules` (read-only collection): rules that grant elevator access.
-- `Cameras` (read-only collection): cameras placed in the elevator cabin or near it.
-- `AccessPermissionLevel` (read+write `int`).
-
-Methods:
-
-- `AddFloor(Guid floorGuid)` / `RemoveFloor(Guid floorGuid)`.
-- `AddAccessRule(Guid accessRule)` / `RemoveAccessRule(Guid accessRule)`.
-- `AddCamera(Guid camera)` / `RemoveCamera(Guid camera)`.
-- `SetCabinReader(Guid cabinReader)`, `RetrieveCabinReader()`, `ClearCabinReader()`.
-
-`Floor` is itself an entity. Each floor can have associated `FloorInput` and `FloorOutput` devices for floor-level I/O.
+An elevator manages floors through `AddFloor(Guid)`/`RemoveFloor(Guid)`, access rules through `AddAccessRule(Guid)`/`RemoveAccessRule(Guid)`, and the cabin reader through `SetCabinReader(Guid)`/`RetrieveCabinReader()`/`ClearCabinReader()`. `Floor` is itself an entity; each floor can have associated `FloorInput` and `FloorOutput` devices for floor-level I/O.
 
 For floor-specific schedule overrides, `Engine.ActionManager.OverrideLockingScheduleOnFloor(...)` is the action-manager equivalent of the per-door override.
 
@@ -260,22 +187,9 @@ Console.WriteLine($"{ap.AccessPointType} on {ap.AccessPointSide} side");
 Console.WriteLine($"Door: {ap.Door}, Device: {ap.Device}");
 ```
 
-Read-only properties:
+An access point's identity is its `AccessPointType` (the role it plays: `CardReader`, `Rex`, `DoorSensor`, `DoorLock`, `Buzzer`, etc.) and its `AccessPointSide` (which side of the door, area, or elevator it serves). `AccessPointGroup` reports the parent (door, area, elevator), `Door` reports the door when applicable, and `Device` reports the underlying physical device. `SetDevice(Guid)`/`RemoveDevice()` wire or unwire the device.
 
-- `AccessPointType` (`AccessPointType` enum): the role this access point plays. Values include `CardReader`, `Rex`, `DoorSensor`, `DoorLock`, `Buzzer`, `EntrySensor`, `LockSensor`, plus floor-level (`FloorInput`, `FloorOutput`) and area-direction values.
-- `AccessPointSide` (`AccessPointSide` enum): which side of the door, area, or elevator this access point serves. Values include `Alpha`, `Omega`, `In`, `Out`, plus direction-aware variants.
-- `AccessPointGroup` (`Guid`): the parent group (door, area, elevator) the access point belongs to.
-- `Door` (`Guid`): the door the access point belongs to, when applicable.
-- `Device` (`Guid`): the underlying physical device (the reader, the input, the relay).
-- `AccessRules`: the rules attached to this access point.
-- `Cameras`: cameras associated with this access point.
-
-Methods:
-
-- `SetDevice(Guid deviceGuid)` / `RemoveDevice()`: wire or unwire the underlying device.
-- `AddCamera(Guid camera)` / `RemoveCamera(Guid camera)`: attach or detach cameras.
-- `AddCardholder(Guid cardholderGuid)` / `RemoveCardholder(Guid cardholderGuid)`: directly grant or revoke access for a cardholder at this access point. This bypasses the access-rule mechanism and is rarely the right approach for most integrations.
-- `AddCardholderGroup(Guid cardholderGroupGuid)` / `RemoveCardholderGroup(Guid cardholderGroupGuid)`: same, for a group.
+`AddCardholder(Guid)`/`RemoveCardholder(Guid)` and the matching group methods bind a cardholder or group directly to an access point, bypassing the access-rule mechanism. This is rarely the right approach for most integrations; prefer access rules.
 
 For shunting an input access point (suppressing its alarms temporarily), `Engine.ActionManager.ShuntAccessPointDevice(Guid accessPoint, bool shunt)` toggles the shunt state. `ShuntAccessPointGroupInputs(...)` does the same across many access point groups at once.
 

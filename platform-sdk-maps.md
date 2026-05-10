@@ -7,12 +7,6 @@ Map map = engine.GetEntity<Map>(mapGuid);
 ReadOnlyCollection<MapObject> existingObjects = map.MapObjects;
 ```
 
-Common use cases:
-
-- Place cameras, doors, or areas onto a map at specific coordinates, for example as part of an automated commissioning workflow.
-- Attach decorative shapes (rectangles, ellipses, polygons, lines) or text labels to annotate floor plans.
-- Update an existing map object's position, rotation, or appearance after the underlying entity is moved or renamed.
-
 `Map.MapObjects` is read-only. Add, modify, or delete map objects through `Map.Add`, `Map.Update`, and `Map.Remove`.
 
 ## Map object types
@@ -100,5 +94,4 @@ if (toRemove != null)
 
 ## See also
 
-- [Workspace SDK map extensions](workspace-sdk-map-extensions): custom map object visualization in Security Desk and Config Tool.
 - [MapObjectsSample](https://github.com/Genetec/DAP/tree/main/Samples/Platform%20SDK/MapObjectsSample): runnable example in the DAP repository on GitHub.

@@ -1,18 +1,10 @@
 # About archiver and auxiliary archiver roles
 
-The archiver roles are the server-side roles that record video. `ArchiverRole` records the video produced by its assigned cameras. `AuxiliaryArchiverRole` records selected cameras for redundancy or to a different storage location. Both extend `ArchiverRoleBase`, which provides the role-and-server inheritance, certificate handling, and per-camera statistics common to both.
+Archiver roles are the server-side roles that record video. `ArchiverRole` records the video produced by its assigned cameras. `AuxiliaryArchiverRole` records selected cameras for redundancy or to a different storage location. Both extend `ArchiverRoleBase`, which provides the role-and-server inheritance, certificate handling, and per-camera statistics common to both.
 
-Common use cases:
+## Which cameras is this archiver responsible for?
 
-- Configure default recording behavior (retention, pre/post-event, audio recording) at the role level so cameras inherit it.
-- Inspect per-camera and per-disk archiver statistics for a monitoring dashboard.
-- Configure stream-encryption certificates so the archiver records encrypted video.
-- Tune NTP and storage warning settings.
-- Identify which cameras are recording on a given archiver, for inventory or audit purposes.
-
-## Cameras assigned to an archiver
-
-Both `ArchiverRole.ArchiveSources` and `AuxiliaryArchiverRole.ArchiveSources` list the cameras the role currently records.
+`ArchiverRole.ArchiveSources` and `AuxiliaryArchiverRole.ArchiveSources` list the cameras the role currently records. This is the right read for "what is this archiver recording right now."
 
 ```csharp
 ArchiverRole archiver = engine.GetEntity<ArchiverRole>(archiverGuid);
@@ -25,22 +17,15 @@ foreach (Guid cameraGuid in archiver.ArchiveSources)
 }
 ```
 
-`ArchiverRoleBase.Cameras` is the inherited collection of every camera attached to the role. `ArchiveSources` is the more useful read for "what is this archiver recording right now."
+The inherited `ArchiverRoleBase.Cameras` collection lists every camera attached to the role, but `ArchiveSources` is the more useful read for live recording state.
 
 To move a camera's parent video unit (and therefore its archiver) to a different archiver, use `Engine.ActionManager.MoveVideoUnit(VideoUnit unit, ArchiverRole destination)`.
 
-## Default recording configuration
+## Which defaults do cameras inherit from this archiver?
 
-`ArchiverRole.RecordingConfiguration` is an `IArchiverRecordingConfiguration`. It carries the recording defaults that cameras inherit when their own `Camera.RecordingConfiguration.UseCustomRecordingSettings` is `false`. The interface exposes:
-
-- General: `AudioRecording`, `AutomaticCleanup`, `RetentionPeriod`.
-- Pre/post-event timings: `PreEventRecordingTime`, `PostEventRecordingTime`, `DefaultManualRecordingTime`.
-- Scheduled modes: `ScheduledRecordingModes` (read-only collection), with `SetScheduledRecordingModes`, `AddScheduledRecordingModes`, and `RemoveScheduledRecordingModes` for mutation.
-- Redundancy: `RedundantArchiving`.
-- Encryption: `EncryptionEnabled`, `EncryptionType`.
+`ArchiverRole.RecordingConfiguration` is an `IArchiverRecordingConfiguration` that carries the recording defaults cameras inherit when their own `Camera.RecordingConfiguration.UseCustomRecordingSettings` is `false`. Setting these once on the archiver cascades to most cameras.
 
 ```csharp
-ArchiverRole archiver = engine.GetEntity<ArchiverRole>(archiverGuid);
 IArchiverRecordingConfiguration defaults = archiver.RecordingConfiguration;
 
 Console.WriteLine($"Default retention: {defaults.RetentionPeriod}");
@@ -48,11 +33,11 @@ Console.WriteLine($"Pre-event buffer: {defaults.PreEventRecordingTime}");
 Console.WriteLine($"Post-event recording: {defaults.PostEventRecordingTime}");
 ```
 
-For the full recording-configuration surface and how cameras opt in or out of inheritance, see [About cameras](platform-sdk-cameras).
+For the full recording surface (audio recording, automatic cleanup, scheduled modes, redundancy, encryption) and the inheritance lever, see [About cameras](platform-sdk-cameras).
 
-## Auxiliary archiver: stream selection
+## Which stream does an auxiliary archiver record?
 
-`AuxiliaryArchiverRole.RecordingConfiguration` is an `IAuxRecordingConfiguration`. It exposes the same recording surface as the primary archiver, with one extra property: `VideoStream` (a `StreamingType`) that selects which of each camera's streams the auxiliary archiver records. Setting `VideoStream` to `StreamingType.LowQuality` makes the auxiliary record the camera's low-quality stream only, for example.
+`AuxiliaryArchiverRole.RecordingConfiguration` is an `IAuxRecordingConfiguration`. It exposes the same recording surface as the primary archiver plus one extra property: `VideoStream` (a `StreamingType`) that selects which of each camera's streams the auxiliary archiver records. This is the lever for "record the low-quality stream redundantly":
 
 ```csharp
 AuxiliaryArchiverRole aux = engine.GetEntity<AuxiliaryArchiverRole>(auxGuid);
@@ -61,21 +46,54 @@ IAuxRecordingConfiguration config = aux.RecordingConfiguration;
 config.VideoStream = StreamingType.LowQuality;
 ```
 
-## Stream encryption
+## Which server is running this archiver right now?
 
-The archiver can record encrypted video for cameras whose stream encryption is enabled. Three properties and three method families control this:
+Inherited from `ArchiverRoleBase`:
 
-- `ArchiverRole.IsEncryptionSupported`: read-only flag indicating whether the archiver can record encrypted streams.
-- `ArchiverRole.EncryptionType`: read+write `EncryptionType` value. Sets the active encryption mode.
-- `ArchiverRole.Certificates`: the read-only collection of `X509Certificate2` instances the archiver trusts.
+- `RoleServers` is the configured set: where the role *can* run.
+- `AgentServers` is the running set: where the role's agent is currently active.
+- `CurrentServer` is the live answer: the server actively hosting the role right now.
+- `ArchiverRole.PrimaryServerGuid` is the primary in a multi-server deployment.
 
-To manage the certificate set, use:
+In a multi-server deployment, `CurrentServer` is the read for "where is the runtime now"; the configured/agent collections describe potential and active hosts but are not the same answer.
 
-- `AddCertificates(params X509Certificate2[] certificates)`
-- `AddCertificates(X509Certificate2Collection certificates)`
-- `AddCertificates(IEnumerable<X509Certificate2> certificates)`
-- `RemoveCertificates(...)` (matching three overloads)
-- `ClearCertificates()`
+## How do I detect recording failure before querying archives?
+
+`ArchiverRole.ArchiverStatisticsCollection` (an `IArchiverStatisticsCollection`) and the same collection on `AuxiliaryArchiverRole` expose per-camera runtime statistics indexed by camera Guid. The structured `RecordingProblem` value on each camera's encoder statistics is the early signal: a recording problem appears here before it shows up as a gap in `ArchiverEventQuery` results.
+
+```csharp
+IArchiverStatisticsCollection stats = archiver.ArchiverStatisticsCollection;
+IArchiverStatistics cameraStats = stats[cameraGuid];
+
+foreach (ArchiverDiskGroupStatistics group in cameraStats.DiskGroupStats)
+{
+    foreach (ArchiverEncoderStatistics encoder in group.EncoderStats)
+    {
+        if (encoder.Description != RecordingProblem.None)
+        {
+            Console.WriteLine($"Camera {cameraGuid}: {encoder.Description}");
+        }
+    }
+
+    Console.WriteLine($"Disk load: {group.TotalLoadPercentage:N0}%");
+    Console.WriteLine($"Estimated remaining: {group.EstimatedRemainingRecordingTime}");
+}
+```
+
+`IArchiverStatistics` carries network bitrates (`NetworkIncomingBitrate`, `NetworkOutgoingBitrate`), the running counts (`ArchivingCameras`, `ActiveCameras`), and `DiskGroupStats` with per-disk (`DiskStats`) and per-encoder (`EncoderStats`) detail. The `RecordingProblem` value lives on each `ArchiverEncoderStatistics` entry. To force a fresh fetch, call `Engine.ActionManager.RefreshArchiverStatistics(Guid archiver)`.
+
+## How do I get warned before archives are deleted?
+
+`WarnWhenFilesWillBeDeleted` (bool) and `NbHoursAheadToWarnThatFilesWillBeDeleted` (`TimeSpan`) configure how far in advance the system raises warnings that recorded files are about to be removed by automatic cleanup. This is easy to miss when standing up a new archiver:
+
+```csharp
+archiver.WarnWhenFilesWillBeDeleted = true;
+archiver.NbHoursAheadToWarnThatFilesWillBeDeleted = TimeSpan.FromHours(24);
+```
+
+## Stream encryption certificates
+
+Stream encryption is configured on the role through certificates. `IsEncryptionSupported` reports the capability flag; `EncryptionType` sets the active mode; `Certificates` is the read-only collection of trusted `X509Certificate2` instances. Manage the set with `AddCertificates`, `RemoveCertificates`, and `ClearCertificates` (each has overloads for `params X509Certificate2[]`, `X509Certificate2Collection`, and `IEnumerable<X509Certificate2>`).
 
 Build the certificate however your application loads it, then add it through the role:
 
@@ -85,64 +103,13 @@ X509Certificate2 cert = LoadCertificate();
 archiver.AddCertificates(cert);
 ```
 
-## NTP and storage warnings
+## NTP
 
-`ArchiverRole.NtpConfiguration` is an `NtpSettings` value that controls how the archiver synchronizes its time source. It is read+write.
-
-`ArchiverRole.WarnWhenFilesWillBeDeleted` (bool) and `NbHoursAheadToWarnThatFilesWillBeDeleted` (`TimeSpan`) configure how far in advance the system raises warnings that recorded files are about to be removed by automatic cleanup.
-
-```csharp
-archiver.WarnWhenFilesWillBeDeleted = true;
-archiver.NbHoursAheadToWarnThatFilesWillBeDeleted = TimeSpan.FromHours(24);
-```
-
-## Servers, agents, and primary server
-
-Inherited from `ArchiverRoleBase`:
-
-- `RoleServers`: the servers the role is configured to run on.
-- `AgentServers`: the servers currently running the role's agent.
-- `CurrentServer`: the server that is actively hosting the role right now.
-- `ArchiverRole.PrimaryServerGuid`: the primary server hosting this archiver.
-
-Use these reads to determine where the archiver's runtime is currently located in a multi-server deployment.
-
-## Statistics and per-camera health
-
-`ArchiverRole.ArchiverStatisticsCollection` (an `IArchiverStatisticsCollection`) and the same collection on `AuxiliaryArchiverRole` expose per-camera runtime statistics. The collection is indexed by camera Guid:
-
-```csharp
-IArchiverStatisticsCollection stats = archiver.ArchiverStatisticsCollection;
-IArchiverStatistics cameraStats = stats[cameraGuid];
-
-Console.WriteLine(
-    $"{cameraStats.ArchiverName}: " +
-    $"{cameraStats.ArchivingCameras} archiving / {cameraStats.ActiveCameras} active");
-Console.WriteLine($"Network in: {cameraStats.NetworkIncomingBitrate:N0} bps");
-Console.WriteLine($"Network out: {cameraStats.NetworkOutgoingBitrate:N0} bps");
-```
-
-Each `IArchiverStatistics` carries:
-
-- `Guid` (the camera Guid), `Server` (the server reporting), `ArchiverName`, `CaptureTime` (when this snapshot was taken).
-- `NetworkIncomingBitrate`, `NetworkOutgoingBitrate` in bits per second.
-- `ArchivingCameras` and `ActiveCameras`: the running archiver-side counts.
-- `DiskGroupStats`: a sequence of `ArchiverDiskGroupStatistics`, one per disk group.
-
-`ArchiverDiskGroupStatistics` is the per-disk-group view of storage and load:
-
-- `DiskStats`: per-disk `ArchiverDiskStatistics` (`AvailableSpace`, `FreeSpace`, `UsedSpace`, `TotalSpace`, `LoadPercent`, `Name`, `Writable`, `IsCurrent`).
-- `EncoderStats`: per-camera `ArchiverEncoderStatistics` (`RecordingState`, `IsArchived`, `ArchivingBandwidth`, `VideoReceivingRate`, `VideoWritingRate`, `AudioReceivingRate`, `AudioWritingRate`, `MetadataReceivingRate`, `MetadataWritingRate`, `EncoderArchivingStartTime`, `EncoderArchivingEndTime`, `TotalDuration`).
-- `Description`: a `RecordingProblem` value that describes the current recording problem on the camera, if any.
-- Aggregate properties: `TotalSpace`, `TotalUsedSpace`, `TotalFreeSpace`, `TotalAvailableSpace`, `TotalLoadPercentage`, `TotalDuration`, `TotalProtectedSize`, `TotalUnprotectedSize`, `EstimatedRemainingRecordingTime`, `WorstCaseBandwidth`, `AverageDiskUsagePerDay`, `AverageDiskUsagePerCameraDay`.
-
-A `RecordingProblem` value on the encoder statistics is the structured signal that a camera is failing to record. Treat it as a health alert: a recording problem appears here before it is visible in archive queries.
-
-To force a fresh statistics fetch from the role, call `Engine.ActionManager.RefreshArchiverStatistics(Guid archiver)`.
+`ArchiverRole.NtpConfiguration` is an `NtpSettings` value (read+write) that controls how the archiver synchronizes its time source.
 
 ## See also
 
 - [About video](platform-sdk-video): the video hub.
-- [About cameras](platform-sdk-cameras): The camera entity, recording configuration, manual record control, video protection, and stream usage.
-- [Archive transfer](platform-sdk-archive-transfer): Backup, retrieve, restore, and trickling workflows that move recorded video between archivers.
-- [Platform SDK report manager](platform-sdk-report-manager) and [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference): archiver event queries and archive transfer history.
+- [About cameras](platform-sdk-cameras): camera-side recording configuration, manual record, video protection, and stream usage.
+- [Archive transfer](platform-sdk-archive-transfer): backup, retrieve, restore, and trickling between archivers.
+- [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference): archiver event queries and archive transfer history.

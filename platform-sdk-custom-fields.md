@@ -9,13 +9,6 @@ SystemConfiguration systemConfig = engine.GetEntity<SystemConfiguration>(
 ICustomFieldService service = systemConfig.CustomFieldService;
 ```
 
-Common use cases:
-
-- Define new custom field types for cardholders, doors, or other entities (text, numeric, boolean, date, decimal, image, entity reference).
-- Attach domain-specific data to existing entities, such as a department on a cardholder or a contractor agency on a credential.
-- Read or update custom field values across many entities in bulk through the service.
-- Read or write a single entity's custom fields directly through `Entity.GetCustomFields()` and `Entity.SetCustomField()`.
-
 The same read and write operations are available through the service (passing the target entity's `Guid`) or through any `Entity` instance's `GetCustomFields()` and `SetCustomField()` methods. The entity-side methods delegate to the service with the entity's own `Guid`, so the two paths are interchangeable.
 
 ## Looking up custom field definitions

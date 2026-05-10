@@ -2,13 +2,6 @@
 
 An `AccessRule` is the policy entity that decides who can pass through which access points, and on which schedule. A `Schedule` is the time-coverage entity the rule (and many other parts of Security Center) consults to decide whether a moment in time is "in" the schedule. Together, the two entities are the time-and-policy layer of access control.
 
-Common use cases:
-
-- Create a rule that grants a cardholder group access to an area on weekdays 8-5.
-- Migrate a rule's membership from one set of cardholders to another in bulk.
-- Validate at runtime whether a specific moment falls inside a configured schedule.
-- Identify every rule that grants a particular cardholder access, for an audit report.
-
 ## Access rules
 
 An `AccessRule` ties three things together:

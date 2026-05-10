@@ -2,14 +2,6 @@
 
 A *cardholder* is a person known to the access control system. A *credential* is the authentication token (a card, a PIN, a license plate, a mobile credential) that the cardholder presents to a reader. A *cardholder group* is a logical grouping of cardholders for access policy and partition assignment. The Platform SDK exposes all three as entities.
 
-Common use cases:
-
-- Onboard a new cardholder with credentials and access rules from an HR or identity-management workflow.
-- Migrate credential formats when an installation moves from one card technology to another.
-- Manage a cardholder's lifecycle (activate, deactivate, expire on first use, expire when unused).
-- Mark a credential as lost or stolen.
-- Track group membership and apply group-wide access policy.
-
 ## The Cardholder entity
 
 A `Cardholder` carries identification, contact information, an embedded picture, a status object, and references to credentials and access rules.
@@ -24,35 +16,13 @@ Console.WriteLine(
     $"Last access point: {cardholder.LastAccessPoint?.AccessPointGuid}");
 ```
 
-Identity properties (read+write): `FirstName`, `LastName`, `EmailAddress`, `MobilePhoneNumber`, `Picture` (a `System.Drawing.Image`). `Thumbnail`, `PictureFileName`, and `ThumbnailFileName` are read-only.
+A few non-obvious behaviors:
 
-Access policy properties:
-
-- `AccessPermissionLevel` (read-only int): the cardholder's access permission level. Use `Cardholder.SetAccessPermissionLevel(int level)` to change it.
-- `InheritAccessPermissionLevel` (read-only bool): whether the cardholder inherits its access permission level from its parent group. Use `Cardholder.SetInheritAccessPermissionLevel(bool inherits)` to toggle.
-- `AccessRules` (read-only collection): every access rule that currently grants this cardholder access. Read-only; manage rule membership through `AccessRule.AddCardholders` / `RemoveCardholders` (or by adding the cardholder to a group that the rule covers).
-
-Behavioral properties:
-
-- `CanEscort` (read+write bool): whether the cardholder may escort visitors.
-- `AntipassbackExemption` (read+write bool): whether antipassback enforcement applies to this cardholder.
-- `UseExtendedGrantTime` (read+write bool): whether doors apply the extended grant time when this cardholder presents a credential.
-- `OfflineToggleFunction`, `OfflineRevalidationPeriod`: offline-operation behavior.
-- `TriggerCode` (nullable int): the value used by some hardware to trigger a duress code.
-
-Active Directory integration:
-
-- `IsActiveDirectoryEntity` (read-only): `true` when the cardholder is sourced from Active Directory.
-- `ActiveDirectoryDomainName` (read-only): the domain.
-- `ActiveDirectoryOverride` (read+write): whether local edits override the AD-supplied data.
-
-Read-only references:
-
-- `Credentials`: a `CredentialCollection` of the credentials assigned to this cardholder.
-- `LastAccessPoint`: a `CardholderAccessPointInfo` describing where the cardholder was last seen.
-- `Parents`: the cardholder groups this cardholder belongs to.
-
-Use `cardholder.IsMemberOf(CardholderGroup group)` to check group membership directly. Use `cardholder.CanSetPicture()` to check whether the picture can be assigned (it depends on entity restrictions and the storage configuration).
+- `AccessPermissionLevel` is read-only; mutate through `SetAccessPermissionLevel(int)`. Toggle inheritance from the parent group through `SetInheritAccessPermissionLevel(bool)`.
+- `Cardholder.AccessRules` is the inverse of `AccessRule.Cardholders` and is read-only. Manage rule membership through the rule (or by adding the cardholder to a group the rule covers), not through this collection.
+- `LastAccessPoint` returns a `CardholderAccessPointInfo` with the access-point Guid (`AccessPointGuid`), the timestamp (`AccessPointDate`), and a granted/denied flag (`AccessGranted`).
+- `cardholder.IsMemberOf(CardholderGroup)` checks group membership (including transitively through nested groups).
+- `cardholder.CanSetPicture()` reports whether the picture can be assigned; it depends on entity restrictions and the storage configuration.
 
 ## Cardholder lifecycle: the Status object
 
@@ -119,33 +89,11 @@ Console.WriteLine($"Format: {credential.Format?.Name}");
 Console.WriteLine($"Status: {credential.Status.State}");
 ```
 
-Properties:
+A `CredentialType` is a coarse classification: `None`, `Keypad`, `UndecodedWiegand`, `LicensePlate`, or `CardRequest`. Most regular card credentials carry `None`; the `Format` describes the actual card.
 
-- `Cardholder` (read+write `Cardholder`) and `CardholderGuid` (read+write `Guid`): the cardholder this credential is assigned to.
-- `Format` (read+write `CredentialFormat`): the credential's binary format (see below).
-- `Type` (read-only `CredentialType`): a coarse classification (`None`, `Keypad`, `UndecodedWiegand`, `LicensePlate`, or `CardRequest`). Most regular card credentials carry `None` here; the `Format` describes the actual card.
-- `Status` (read-only `CredentialAccessStatus`): the lifecycle handle (described below).
-- `BadgeTemplate` (read+write `Guid`): the badge template used when printing the credential.
-- `IsActiveDirectoryEntity` (read-only): whether the credential is sourced from Active Directory.
-- `ActiveDirectoryOverride` (read+write): whether local edits override AD-supplied data.
+`Credential.HasAccess(DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)` return an `AccessResult` evaluating whether the credential currently grants access at a door side or elevator floor at a given moment. They run the same evaluation the access control runtime performs at the reader, so SDK applications can validate rule setup without involving the hardware.
 
-Runtime evaluation methods:
-
-- `HasAccess(DoorSide doorSide, DateTime timestamp)` returns an `AccessResult` indicating whether the credential currently grants access on the given door side at the given moment.
-- `HasAccess(Floor floor, DateTime timestamp)` is the elevator equivalent for floor access.
-
-These methods perform the same evaluation the access control runtime performs when a card is presented; they are useful for what-if checks without involving the hardware.
-
-To change the format on an existing credential:
-
-- `ChangeCredentialFormat(Guid formatGuid)`: assign a previously defined format by its Guid.
-- `SetCredentialFormat(string formatName, byte[] rawData)`: assign raw credential bytes against a named format.
-
-Credential request operations:
-
-- `GetCredentialRequest()` returns the `CredentialBadgeRequest` attached to the credential, if any.
-- `CancelCredentialRequest()` cancels a pending request.
-- `GetCredentialFormatId()` returns the Guid of the credential's format.
+To change the format on an existing credential, use `ChangeCredentialFormat(Guid formatGuid)` for a previously defined format or `SetCredentialFormat(string formatName, byte[] rawData)` to assign raw credential bytes against a named format.
 
 ## Credential lifecycle: the Status object
 
@@ -168,47 +116,11 @@ credential.Status.Activate(
 
 Read-only status properties: `ActivationDate`, `ActivationType`, `ExpirationDate`, `ExpirationType`, `ExpirationDuration`, `State` (a `CredentialState` value).
 
-## Credential format
+## Credential formats and badge requests
 
-`CredentialFormat` describes the credential's binary shape. The format is the primary identifier of *what kind of card* a credential is.
+`CredentialFormat` describes the credential's binary shape: name, bit length, format ID, whether it is a custom format, and the raw bytes. `format.ExtractCredentialFormatModel()` returns a structured `ICredentialFormatModel` representation.
 
-```csharp
-CredentialFormat format = credential.Format;
-
-Console.WriteLine(
-    $"{format.Name} ({format.BitLength}-bit, custom={format.IsCustomFormat})");
-Console.WriteLine($"Format Id: {format.FormatId}");
-Console.WriteLine($"Type: {format.Type}");
-```
-
-Read-only properties: `Name`, `Type` (`CredentialType`), `BitLength`, `FormatId` (the format's identifier), `IsCustomFormat`, `RawData` (the credential's raw byte representation as a string), `UniqueId`.
-
-Methods:
-
-- `SetValues(long[] values)` — set the format's values from an array of integers.
-- `Serialize()` — return a serialized representation of the format.
-- `ExtractCredentialFormatModel()` — return the structured `ICredentialFormatModel` describing the format.
-
-## Credential badge requests
-
-A `CredentialBadgeRequest` captures the operator's request for a credential to be issued (typically printed on a badge) before the physical credential exists.
-
-Properties (all read+write):
-
-- `Reason` (string): operator-supplied justification.
-- `BadgeTemplate` (Guid): the template used to print the badge.
-- `ActivationPeriod` (`CredentialRequestActivationEnum`): when the credential should be activated. Values: `Never`, `AfterEnrollment`, `SpecificDate`.
-- `ActivationDate` (DateTime): the activation date when `ActivationPeriod` is `SpecificDate`.
-- `SendEmailWhenReady` (bool) and `EmailUserGuid` (Guid): notify a user when the credential is ready.
-
-```csharp
-CredentialBadgeRequest request = credential.GetCredentialRequest();
-if (request != null)
-{
-    Console.WriteLine($"Request reason: {request.Reason}");
-    Console.WriteLine($"Activation: {request.ActivationPeriod}");
-}
-```
+A `CredentialBadgeRequest` captures the operator's request for a credential to be issued (typically printed on a badge) before the physical credential exists. It carries a `Reason`, a `BadgeTemplate` Guid, an `ActivationPeriod` (`Never`, `AfterEnrollment`, or `SpecificDate`) with optional `ActivationDate`, and `SendEmailWhenReady`/`EmailUserGuid` for notification. `Credential.GetCredentialRequest()` returns the request attached to a credential, if any. `Credential.CancelCredentialRequest()` cancels a pending request.
 
 ## Building a credential
 
@@ -277,4 +189,3 @@ To create a credential in request mode (a badge to be printed later), call `SetC
 - [Mobile credentials](platform-sdk-mobile-credentials): Mobile credential issuance and lifecycle.
 - [Door templates](platform-sdk-door-templates): Reusable door configuration projected across many doors.
 - [Visitors](platform-sdk-visitors): Active and archived visitor lifecycle.
-- [Workspace SDK credential encoders](workspace-sdk-credential-encoders), [Workspace SDK credential readers](workspace-sdk-credential-readers), [Workspace SDK badge printers](workspace-sdk-badge-printers): operator-side extension surfaces.

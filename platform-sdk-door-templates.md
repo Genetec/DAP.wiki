@@ -2,13 +2,6 @@
 
 In Security Center, a *door template* is a reusable bundle of door configuration that you project onto one or more doors. Instead of configuring each door individually, you build a template once and apply it to every door that should share the same configuration.
 
-Common use cases:
-
-- Standardize door behavior: uniform grant time, lock behavior, and held-open delay across an installation.
-- Replicate hardware wiring patterns: the same physical-to-logical access point mapping on a series of door panels.
-- Apply consistent card-and-pin policy to a class of doors.
-- Assign the same access rules to a group of doors.
-
 A `DoorTemplate` (in `Genetec.Sdk.Entities.AccessPoints.DoorTemplates`) bundles four independent categories. Each category is gated by a feature toggle on the template:
 
 | Toggle | Category covered |
@@ -147,4 +140,6 @@ To list the doors the template has been applied to, call `template.GetAppliedDoo
 
 ## See also
 
-- [Web SDK access control](web-sdk-access-control): Door and access rule operations from the Web SDK.
+- [About access control](platform-sdk-access-control): The access control hub.
+- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): The location entities and their per-access-point wiring.
+- [About access rules and schedules](platform-sdk-access-rules-and-schedules): The policy that grants access at specific access points and door sides.

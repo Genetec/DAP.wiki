@@ -6,13 +6,6 @@ In Security Center, a *visitor* is a temporary cardholder modeled as a `Visitor`
 VisitorManager manager = engine.VisitorManager;
 ```
 
-Common use cases:
-
-- Search for active or archived visitors by name, contact information, time range, or state.
-- Retrieve an archived visitor's data, including escort assignments, custom fields, and contact details.
-- Recreate a returning visitor as a new `Visitor` entity that reuses the original `CardholderId`.
-- Adjust an archived visitor's data in memory before recreation, when contact details or escorts have changed.
-
 Active visitors are queried like other entities through the report manager. Archived visitors are retrieved as `ArchivedVisitor` snapshots through the manager and can be recreated as new `Visitor` entities when a visitor returns.
 
 ## Querying visitors
@@ -119,4 +112,5 @@ The visitor's lifecycle dates are not copied: `ActivationDate`, `ExpirationDate`
 
 ## See also
 
-- [Web SDK access control](web-sdk-access-control): Visitor lifecycle and `/report/Visitor` from the Web SDK.
+- [About access control](platform-sdk-access-control): The access control hub.
+- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): Cardholder and credential lifecycle in depth.

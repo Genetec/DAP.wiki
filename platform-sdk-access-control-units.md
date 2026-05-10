@@ -4,13 +4,12 @@ An *access control unit* is the controller that manages a set of doors. The Plat
 
 An *interface module* is one of the I/O boards installed under the unit (a Mercury LP series controller, a Honeywell PW board, a wireless lock gateway, and so on). Each interface module connects card readers, REX buttons, door sensors, door locks, buzzers, and other devices to the unit's logical access points.
 
-Common use cases:
+## Common tasks
 
-- Provision a new access control unit and attach the appropriate interface modules during installation.
-- Wire physical readers, REX buttons, door sensors, and door locks to a unit's logical access points.
-- Read unit health (online, AC failure, battery failure, tamper) for a monitoring integration.
-- Identify which interface modules a unit currently hosts for inventory or audit reporting.
-- Move a unit to a different access manager role.
+- [Enrolling a unit](platform-sdk-enrolling-an-access-control-unit): add a new access control unit to an `AccessManagerRole`.
+- Attach interface modules: see "Adding an interface module" below.
+- Read unit health: `IsOnline`, `IsRunning`, plus the chassis-input states `ACFailure`, `BatteryFailure`, `Tamper`.
+- Move a unit to a different access manager role: `Engine.ActionManager.MoveAccessControlUnit(Unit unit, Role destinationRole)`.
 
 ## The Unit entity
 
@@ -27,57 +26,11 @@ Console.WriteLine($"Interface modules: {unit.InterfaceModules.Count}");
 Console.WriteLine($"Extension: {unit.UnitExtensionType}");
 ```
 
-### Identity and parent role
+A unit's parent role is `AccessManagerRole` (read-only). `UnitExtensionType` (read+write `AccessControlExtensionType`) reports which access-control extension the unit runs (for example, Synergis Cloud Link or HID). Identification (`Manufacturer`, `Model`, `SerialNumber`, `MacAddress`, `FirmwareVersion`) is read-only. Network properties (`IPAddress`, `Hostname`, `TimeZone`) are read+write; the platform validates each property update independently (no atomic network-update method on `Unit`).
 
-- `AccessManagerRole` (read-only `Role`) and `AccessManagerGuid` (read-only `Guid`): the parent access manager role that owns the unit.
-- `UnitExtensionType` (read+write `AccessControlExtensionType`): which access-control extension the unit runs (for example, Synergis Cloud Link or HID).
-- `Manufacturer`, `Model`, `SerialNumber`, `MacAddress`, `FirmwareVersion`: identification, all read-only.
-- `GeographicalLocation` (read+write `GeographicalLocation`): the unit's geographic position, useful for map placement.
+`Doors` lists the doors managed by the unit; `InterfaceModules` lists the I/O boards currently attached; `Devices` lists every device on the unit (readers, sensors, outputs).
 
-### Network configuration
-
-`Unit` exposes its network configuration as read+write properties:
-
-- `IPAddress`, `Hostname`, `TimeZone`.
-
-For atomic network changes, `Unit` does not expose a unit-wide validation method; the platform validates each property update independently.
-
-To move a unit to a different access manager role, use `Engine.ActionManager.MoveAccessControlUnit(Unit unit, Role destinationRole)`.
-
-### Doors and interface modules
-
-- `Doors` (read-only `ReadOnlyCollection<Guid>`): the doors managed by this unit.
-- `InterfaceModules` (read-only `IReadOnlyCollection<Guid>`): the interface modules currently attached.
-- `Devices` (read-only `List<Guid>`): all devices on the unit (readers, sensors, outputs).
-
-```csharp
-Unit unit = engine.GetEntity<Unit>(unitGuid);
-
-foreach (Guid doorGuid in unit.Doors)
-{
-    Door door = engine.GetEntity<Door>(doorGuid);
-    Console.WriteLine($"  Door: {door.Name}");
-}
-```
-
-### Status inputs and runtime state
-
-Three chassis-level input states report alarm conditions:
-
-- `ACFailure` (read+write `InputState`): AC power loss.
-- `BatteryFailure` (read+write `InputState`): battery failure.
-- `Tamper` (read+write `InputState`): tamper switch state.
-
-Runtime properties:
-
-- `IsRunning` (read-only `bool`): whether the unit is currently running.
-- `IsOnline` (read-only `bool`, inherited from `Entity`): connectivity.
-- `RunningState` (read-only `State`, inherited from `Entity`): the operational state machine.
-- `IsOnlineChanged` event: fires when connectivity transitions.
-
-### Replacement tracking
-
-`UnitReplacementLastUpdate` (read-only `UnitReplacementEvent`) reports the last time the unit was replaced (typically used during hardware swap workflows).
+Three chassis-level input states report alarm conditions: `ACFailure` (AC power loss), `BatteryFailure` (battery failure), and `Tamper` (tamper switch state). All three are `InputState` and read+write so applications can simulate the inputs in test environments. `IsRunning`, `IsOnline`, and the `IsOnlineChanged` event report runtime state. `UnitReplacementLastUpdate` reports the last hardware-swap event.
 
 ## Interface module model
 
@@ -129,19 +82,7 @@ unit.AddAccessControlInterfaces(new List<GenericAccessControlInterface>
 
 ## The peripherals type enum
 
-`AccessControlInterfacePeripheralsType` (in `Genetec.Sdk.Entities.AccessControl.AccessControlInterfaces`) is the family selector. It covers parent controllers, child boards, and standalone wireless lock ecosystems. The supported families:
-
-- **Mercury LP series controllers**: `LP1501`, `LP1501WithExpansion`, `LP1502`, `LP2500`, `LP4502`.
-- **Mercury MP series controllers**: `MP1501`, `MP1501WithExpansion`, `MP1502`, `MP2500`, `MP4502`.
-- **Mercury EP series controllers**: `EP1501`, `EP1501WithExpansion`, `EP1502`, `EP2500`, `EP4502`.
-- **Mercury MR child boards**: `MR50`, `MR51e`, `MR52`, `MR62e`, `MR16In`, `MR16Out`.
-- **HID Mercury M-series children**: `M5IC`, `MSICS`, `MSACS`, `M52RP`, `M52K`, `M52SRP`, `M58RP`, `M516Do`, `M516Dor`, `M520In`, `MSI8S`, `MSR8S`.
-- **Honeywell PW boards**: `PW5K1In`, `PW5K1Out`, `PW5K1R1`, `PW5K1R2`, `PW6K1IC`, `PW6K1In`, `PW6K1Out`, `PW6K1R2`, `PW7K1IC`, `PW7K1In`, `PW7K1Out`, `PW7K1R1`, `PW7K1R2`.
-- **PRO panels**: `PRO22R1`, `PRO32IC`, `PRO32In`, `PRO32Out`, `PRO32R2`, `PRO42IC`, `PRO42In`, `PRO42Out`, `PRO42R1`, `PRO42R2`.
-- **Wireless lock ecosystems**: `AD300`, `AD400`, `NDEAD400`, `EngageGateway`, `PIM400`, `SimonVossGatewayNode`, `SmartHandle`, `SmartHandleWithInputs`, `Padlock`, `Cylinder`, `CylinderWithInputs`.
-- **Sentinel**: `None = 0`.
-
-The enum is `byte`-backed. Pick the value that matches the physical hardware being installed.
+`AccessControlInterfacePeripheralsType` (in `Genetec.Sdk.Entities.AccessControl.AccessControlInterfaces`) is the family selector and covers Mercury LP/MP/EP series controllers, Mercury MR child boards, HID Mercury M-series children, Honeywell PW boards, PRO panels, and wireless lock ecosystems (AD300/AD400, Schlage NDE, Engage gateway, PIM400, SimonVoss, SmartHandle, Padlock, Cylinder, and others). Pick the value that matches the physical hardware being installed; the IDE will show the full set.
 
 ## Configuring interface module properties
 
@@ -179,52 +120,10 @@ Parent interfaces (`AccessControlInterfaceParentBase` subclasses) expose a `Cust
 
 Custom supervised inputs let an installation map non-standard analog levels to the system's supervised-input states (normal, active, trouble, cut, short).
 
-## Enrolling a unit
-
-The end-to-end workflow to add a new access control unit to an `AccessManagerRole`. After successful enrollment, the unit appears as a `Unit` entity owned by the access manager and is ready to receive interface modules.
-
-### Prerequisites
-
-- The target access manager role must be running.
-- You must know the unit's IP address, the access control extension type the unit runs (for example, `CloudLink`, `SMC`, `HID`), the port, and login credentials.
-- Only one access control unit enrollment can be in progress at a time. `EnrollAccessControlUnit` throws `SdkException` when called while another enrollment is pending.
-
-### Procedure
-
-1. Subscribe to the three enrollment events on `IAccessControlUnitManager` before sending the request.
-
-   ```csharp
-   engine.AccessControlUnitManager.UnitEnrollmentUpdated +=
-       (sender, e) => Console.WriteLine($"State: {e.State}, progress: {e.ProgressPercent}%");
-   engine.AccessControlUnitManager.UnitEnrollmentSucceeded +=
-       (sender, e) => Console.WriteLine($"Enrolled: {e.UnitEndPoint}");
-   engine.AccessControlUnitManager.UnitEnrollmentFailed +=
-       (sender, e) => Console.WriteLine($"Failed: {e.UnitEndPoint}, {e.ActionDetails}");
-   ```
-
-2. Build an `AddAccessControlUnitInfo` with the unit's address, extension type, port, and credentials, then call `EnrollAccessControlUnit` with the unit info and the access manager role guid. The example uses `NetworkCredential.SecurePassword` to convert a plaintext password into a `SecureString`. The return value indicates whether the request was sent, not whether enrollment succeeded.
-
-   ```csharp
-   var unitInfo = new AddAccessControlUnitInfo(
-       address: IPAddress.Parse("192.168.1.100"),
-       extensionType: AccessControlExtensionType.CloudLink,
-       port: 443,
-       username: "admin",
-       password: new NetworkCredential("", "admin-password").SecurePassword);
-
-   bool requestSent = engine.AccessControlUnitManager
-       .EnrollAccessControlUnit(unitInfo, accessManagerRoleGuid);
-   ```
-
-3. Wait for `UnitEnrollmentSucceeded` to fire. The system raises an `EntitiesAdded` event for the new `Unit` shortly after; resolve the entity through `engine.GetEntity<Unit>` once that event arrives.
-
-4. Attach interface modules to the newly enrolled unit. See [Adding an interface module](#adding-an-interface-module-genericaccesscontrolinterface) earlier on this page for the construction details.
-
-For HID VertX units running newer firmware, secure mode must be enabled, or FTP, Telnet, and SSH must be enabled on the controller's web page, before enrollment will succeed. The `AddAccessControlUnitInfo` constructor with the `secureMode` and `translatedHostIp` parameters covers this case.
-
 ## See also
 
-- [About access control](platform-sdk-access-control): The access control hub.
-- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): The location entities and their per-access-point wiring.
-- [Door templates](platform-sdk-door-templates): Reusable door configuration projected across many doors.
-- [Maps](platform-sdk-maps): Placing entities on operator maps.
+- [About access control](platform-sdk-access-control): the access control hub.
+- [Enrolling a unit](platform-sdk-enrolling-an-access-control-unit): standalone procedure for adding a new unit.
+- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): the location entities and their per-access-point wiring.
+- [Door templates](platform-sdk-door-templates): reusable door configuration projected across many doors.
+- [Maps](platform-sdk-maps): placing entities on operator maps.

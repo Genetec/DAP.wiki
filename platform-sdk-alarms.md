@@ -8,12 +8,6 @@ The Platform SDK exposes the alarm pipeline through `Engine.AlarmManager`:
 AlarmManager manager = engine.AlarmManager;
 ```
 
-Common use cases:
-
-- Raise an alarm from an SDK application when an external system or custom logic detects a condition that warrants operator attention.
-- Attach runtime context to a triggered instance: a description, related entities, hyperlinks to incident-tracking systems, or a custom priority.
-- Acknowledge, force-acknowledge, investigate, or forward existing alarm instances on behalf of an operator workflow.
-
 Triggering and acknowledging alarms requires the relevant Security Center privileges on the connected user. `GetActiveAlarms` and `IsActive` require the `AlarmReport` privilege; without it, those calls return `null` and `false` respectively.
 
 ## Configuring alarm schedules
@@ -217,5 +211,4 @@ For richer queries (acknowledgement and forwarding history, time ranges, alarm f
 
 ## See also
 
-- [Web SDK events and alarms](web-sdk-events-and-alarms): Triggering and acknowledging alarms from the Web SDK.
-- [Platform SDK report manager](platform-sdk-report-manager): Running alarm-related queries.
+- [Platform SDK report manager](platform-sdk-report-manager): Running queries against the Directory and processing results.
