@@ -16,10 +16,10 @@ When a user opens a Workspace component that requires a certificate (such as a c
 The Security Center license defines a **maximum number of concurrent instances** allowed for each certificate. This limit applies across all users and all client applications system-wide.
 
 Example: If your certificate allows 10 concurrent instances:
-- User A opens your dashboard widget in Security Desk → 1 instance consumed (9 remaining)
-- User B opens the same dashboard widget in Security Desk → 2 instances consumed (8 remaining)
-- User A opens a second monitor with the same widget → 3 instances consumed (7 remaining)
-- When User A closes the widget, the instance is released and becomes available again
+- User A opens your dashboard widget in Security Desk: 1 instance consumed (9 remaining).
+- User B opens the same dashboard widget in Security Desk: 2 instances consumed (8 remaining).
+- User A opens a second monitor with the same widget: 3 instances consumed (7 remaining).
+- When User A closes the widget, the instance is released and becomes available again.
 
 When the instance limit is reached, any additional attempt to open the component will fail. The component will not load, and the user will see an error indicating the instance count has been exceeded.
 
@@ -68,7 +68,7 @@ YourWorkspaceModule.dll
 > [!NOTE]
 > In Workspace integrations, you cannot set the certificate using `Engine.ClientCertificate`.
 > Each required component must have its `.cert` file named and placed correctly.
-> See [Development vs Production Certificates](platform-sdk-certificates#development-vs-production-certificates) for the development certificate ApplicationId.
+> See [Development vs production certificates](platform-sdk-certificates#development-vs-production-certificates) for the development certificate ApplicationId.
 
 ## Missing or invalid certificates
 
@@ -86,9 +86,9 @@ This behavior allows partial functionality when some components have valid certi
 
 Workspace SDK certificate usage is **not visible** in the Security Center user interface.
 
-- The **System Status > Applications** task only shows the hosting client application (Security Desk or Config Tool), not individual Workspace components
-- There is no built-in UI to display which Workspace components are currently consuming certificate instances or how many instances remain available
-- To determine certificate usage, you must track how many users have the component open across the system
+- The **System Status > Applications** task only shows the hosting client application (Security Desk or Config Tool), not individual Workspace components.
+- There is no built-in UI to display which Workspace components are currently consuming certificate instances or how many instances remain available.
+- To determine certificate usage, you must track how many users have the component open across the system.
 
 ## Certificate requirements by component type
 
@@ -140,5 +140,5 @@ Types that do not require a certificate:
 
 ## See also
 
-- [SDK Certificates](platform-sdk-certificates)
-- [Plugin SDK Certificates](plugin-sdk-certificates)
+- [About SDK certificates](platform-sdk-certificates): SDK certificate fundamentals shared across all SDK families.
+- [About plugin certificates](plugin-sdk-certificates): SDK certificate file naming and discovery for plugins.
