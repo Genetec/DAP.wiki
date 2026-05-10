@@ -1,4 +1,4 @@
-﻿# About plugin state management
+# About plugin state management
 
 Plugins report their health and operational status to Config Tool using `ModifyPluginState()`.
 
@@ -44,7 +44,7 @@ public class PluginStateEntry
 ```
 
 Constructor parameters:
-- `context` - Unique identifier for this state (e.g., "Connection", "Database"). Cannot be null or empty.
+- `context` - Unique identifier for this state (for example, "Connection", "Database"). Cannot be null or empty.
 - `message` - User-friendly description of the state. Set to empty string to clear the context.
 
 Properties (set after construction):
@@ -353,7 +353,7 @@ protected override void OnPluginLoaded()
 }
 ```
 
-### Runtime State Updates
+### Runtime state updates
 
 Update states as conditions change:
 
@@ -400,9 +400,9 @@ private async Task AttemptReconnect()
 The Plugin Host aggregates all plugin states:
 
 Aggregation rules:
-- Any error state → Role shows red (Not Running)
-- Any warning state (no errors) → Role shows yellow (Warning)
-- All success/cleared states → Role shows green (Running)
+- Any error state maps to Role shows red (Not Running).
+- Any warning state (no errors) maps to Role shows yellow (Warning).
+- All success/cleared states map to Role shows green (Running).
 
 Example:
 ```csharp
@@ -417,7 +417,7 @@ ModifyPluginState(new PluginStateEntry("Hardware",
 
 ## Viewing states in Config Tool
 
-Path: System → Roles → [Plugin Role] → Diagnostics
+Path: System > Roles > [Plugin Role] > Diagnostics
 
 What's displayed:
 - Role's aggregated RunningState (green/yellow/red icon)
@@ -494,8 +494,8 @@ private void MonitorPerformance()
 
 ## See also
 
-- [Plugin SDK Overview](plugin-sdk-overview): Plugin architecture
-- [Plugin SDK Lifecycle](plugin-sdk-lifecycle): When to report states
-- [About plugin entity ownership](plugin-sdk-entity-ownership): Understanding which entities support ModifyEntityState
-- [Plugin SDK Database](plugin-sdk-database): Database state reporting
-- [Logging](platform-sdk-logging): Complementary logging
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): When to report states during plugin startup.
+- [About plugin entity ownership](plugin-sdk-entity-ownership): Understanding which entities support `ModifyEntityState`.
+- [Plugin SDK database](plugin-sdk-database): Database state reporting.
+- [About logging](platform-sdk-logging): Complementary diagnostic logging.
