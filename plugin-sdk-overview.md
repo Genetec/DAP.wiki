@@ -49,6 +49,9 @@ Essential Platform SDK guides:
 
 **All Platform SDK concepts apply to plugins** - entities, transactions, queries, events, and caching all work the same way through the `Engine` property.
 
+> [!IMPORTANT]
+> Plugin-created entities default to `RunningState.NotRunning` and appear offline (red) in Config Tool until the plugin sets the running state. See [About plugin entity ownership](plugin-sdk-entity-ownership) for the patterns to set and maintain running state.
+
 ### Certificates and Licensing
 Plugins require an SDK certificate to authenticate with Security Center. See:
 - **[Plugin SDK Certificates](plugin-sdk-certificates)** - Certificate requirements for plugin roles
