@@ -466,8 +466,8 @@ public bool SupportsGeoReferencedMap(Workspace workspace, Guid mapId)
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About components](workspace-sdk-components)
-- [About workspace modules](workspace-sdk-modules)
-- [About Workspace SDK certificates](workspace-sdk-certificates)
-- [About workspace services](workspace-sdk-services)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About components](workspace-sdk-components): The component registry and registration lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.
+- [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.

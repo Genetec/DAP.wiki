@@ -470,7 +470,7 @@ protected override void OnContentChanged()
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About components](workspace-sdk-components)
-- [About content builders](workspace-sdk-content-builders)
-- [About Workspace SDK certificates](workspace-sdk-certificates)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About components](workspace-sdk-components): The component registry and registration lifecycle.
+- [About content builders](workspace-sdk-content-builders): Content class hierarchy and properties for Security Desk tile content.
+- [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

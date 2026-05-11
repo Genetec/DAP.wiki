@@ -1687,3 +1687,10 @@ Other operational access-control actions that are often relevant in integrations
 - `ResetPeopleCount({area-guid})`
 
 In the schedule-override action shapes, `unlock=true` requests the free-access variant of the override and `unlock=false` requests the controlled-access variant. `start-time` and `end-time` are the UTC bounds of the override. Use `all-floors=true` for the elevator-wide floor-override variant. These are runtime schedule overrides, not direct replacements for `UnlockDoor(...)` or `Open(...)`. Successful override calls do not necessarily surface as immediate changes to door `IsLocked` or to the persisted `UnlockSchedules` / `UnlockExceptionSchedules` collections. In `ModifyPeopleCount({area-guid},{cardholder-guid},true|false)`, `true` simulates an in access and `false` simulates an out access.
+
+## See also
+
+- [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication, your first API call, and Web SDK role setup.
+- [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
+- [The /action endpoint](web-sdk-actions): The `/action` endpoint and operational commands.
+- [Reference](web-sdk-reference): Well-known GUIDs, card format identifiers, and enumerations.
