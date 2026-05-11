@@ -121,8 +121,3 @@ To obtain an SDK certificate, you must be enrolled in the **Genetec Development 
 As part of the DAP process, you will specify your company and integration details. Genetec will issue a `.cert` file and indicate which part number must be included in the customer's Security Center license.
 
 For more information, see [Genetec Development Acceleration Program (DAP) on the Genetec website](https://www.genetec.com/partners/sdk-dap).
-
-## See also
-
-- [Plugin SDK certificates](plugin-sdk-certificates): SDK certificate file naming and discovery for plugins.
-- [Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

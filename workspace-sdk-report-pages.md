@@ -328,7 +328,7 @@ The Report Manager role loads custom modules when executing scheduled report tas
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About pages](workspace-sdk-pages)
-- [About tasks](workspace-sdk-tasks)
-- [About workspace services](workspace-sdk-services)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About pages](workspace-sdk-pages): Custom pages displayed in monitor windows.
+- [About tasks](workspace-sdk-tasks): Adding executable menu items and home tasks.
+- [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.

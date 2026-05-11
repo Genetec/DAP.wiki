@@ -57,6 +57,6 @@ To remove a unit, call `engine.VideoUnitManager.DeleteVideoUnit(Guid unitGuid, b
 
 ## See also
 
-- [About cameras](platform-sdk-cameras): camera and video unit configuration after enrollment.
-- [About video](platform-sdk-video): the video hub.
-- [Archiver and auxiliary archiver roles](platform-sdk-archiver-role): archiver-side recording defaults the new unit's cameras inherit.
+- [About cameras](platform-sdk-cameras): Camera and video unit configuration after enrollment.
+- [About video](platform-sdk-video): The video hub.
+- [Archiver and auxiliary archiver roles](platform-sdk-archiver-role): Archiver-side recording defaults the new unit's cameras inherit.

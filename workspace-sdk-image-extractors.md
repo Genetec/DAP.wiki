@@ -214,7 +214,7 @@ When `IsAvailable` is `false`, the extractor does not appear in image selection 
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About components](workspace-sdk-components)
-- [About cardholder fields extractors](workspace-sdk-cardholder-fields-extractors)
-- [About Workspace SDK certificates](workspace-sdk-certificates)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About components](workspace-sdk-components): The component registry and registration lifecycle.
+- [About cardholder fields extractors](workspace-sdk-cardholder-fields-extractors): Importing cardholder data from external sources.
+- [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

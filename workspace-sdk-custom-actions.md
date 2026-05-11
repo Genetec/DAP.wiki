@@ -305,7 +305,7 @@ public class SampleModule : Module
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About components](workspace-sdk-components)
-- [About contextual actions](workspace-sdk-contextual-actions)
-- [About workspace modules](workspace-sdk-modules)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About components](workspace-sdk-components): The component registry and registration lifecycle.
+- [About contextual actions](workspace-sdk-contextual-actions): Right-click contextual actions and action groups.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.

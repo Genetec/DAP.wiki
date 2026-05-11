@@ -229,7 +229,7 @@ Set the page's DataContext to the options extension instance.
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About workspace modules](workspace-sdk-modules)
-- [About configuration pages](workspace-sdk-config-pages)
-- [About workspace services](workspace-sdk-services)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About configuration pages](workspace-sdk-config-pages): Adding configuration pages to Config Tool.
+- [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.

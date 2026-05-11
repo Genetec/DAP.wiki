@@ -25,11 +25,11 @@ Deny rules at an access point take precedence over grant rules at the same point
 
 ## See also
 
-- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): cardholder and credential lifecycle in depth.
-- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): the location entities and their per-access-point wiring.
-- [About access rules and schedules](platform-sdk-access-rules-and-schedules): the policy and time-coverage layer.
-- [About access control units and interface modules](platform-sdk-access-control-units): unit and interface-module construction.
-- [Door templates](platform-sdk-door-templates): reusable door configuration projected across many doors.
-- [Visitors](platform-sdk-visitors): active and archived visitor lifecycle.
-- [Mobile credentials](platform-sdk-mobile-credentials): mobile credential issuance and lifecycle.
-- [Privileges](platform-sdk-privileges): operator permissions and the privilege model.
+- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): Cardholder and credential lifecycle in depth.
+- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): The location entities and their per-access-point wiring.
+- [About access rules and schedules](platform-sdk-access-rules-and-schedules): The policy and time-coverage layer.
+- [About access control units and interface modules](platform-sdk-access-control-units): Unit and interface-module construction.
+- [Door templates](platform-sdk-door-templates): Reusable door configuration projected across many doors.
+- [Visitors](platform-sdk-visitors): Active and archived visitor lifecycle.
+- [Mobile credentials](platform-sdk-mobile-credentials): Mobile credential issuance and lifecycle.
+- [Privileges](platform-sdk-privileges): Operator permissions and the privilege model.

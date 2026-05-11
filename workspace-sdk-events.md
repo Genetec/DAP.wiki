@@ -224,7 +224,7 @@ public class SampleModule : Module
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About workspace services](workspace-sdk-services)
-- [About workspace commands](workspace-sdk-commands)
-- [About workspace modules](workspace-sdk-modules)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.
+- [About workspace commands](workspace-sdk-commands): Workspace command system and registration.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.

@@ -225,7 +225,7 @@ public class SamplePageWithProperties : TilePage
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About monitors](workspace-sdk-monitors)
-- [About components](workspace-sdk-components)
-- [About workspace services](workspace-sdk-services)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About monitors](workspace-sdk-monitors): Multi-monitor support and per-monitor pages.
+- [About components](workspace-sdk-components): The component registry and registration lifecycle.
+- [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.

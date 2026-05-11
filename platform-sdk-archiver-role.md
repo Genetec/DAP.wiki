@@ -109,7 +109,7 @@ archiver.AddCertificates(cert);
 
 ## See also
 
-- [About video](platform-sdk-video): the video hub.
-- [About cameras](platform-sdk-cameras): camera-side recording configuration, manual record, video protection, and stream usage.
-- [Archive transfer](platform-sdk-archive-transfer): backup, retrieve, restore, and trickling between archivers.
-- [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference): archiver event queries and archive transfer history.
+- [About video](platform-sdk-video): The video hub.
+- [About cameras](platform-sdk-cameras): Camera-side recording configuration, manual record, video protection, and stream usage.
+- [Archive transfer](platform-sdk-archive-transfer): Backup, retrieve, restore, and trickling between archivers.
+- [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference): Archiver event queries and archive transfer history.

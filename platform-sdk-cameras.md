@@ -137,11 +137,11 @@ For unit-level recovery, `Engine.ActionManager.ReconnectVideoUnit(Guid)` and `Re
 
 ## See also
 
-- [About video](platform-sdk-video): the video hub.
-- [Enrolling a video unit](platform-sdk-enrolling-a-video-unit): standalone procedure.
-- [Archiver and auxiliary archiver roles](platform-sdk-archiver-role): archiver-side recording defaults, statistics, and certificates.
-- [Archive transfer](platform-sdk-archive-transfer): backup, retrieval, restore, and trickling.
+- [About video](platform-sdk-video): The video hub.
+- [Enrolling a video unit](platform-sdk-enrolling-a-video-unit): Standalone procedure.
+- [Archiver and auxiliary archiver roles](platform-sdk-archiver-role): Archiver-side recording defaults, statistics, and certificates.
+- [Archive transfer](platform-sdk-archive-transfer): Backup, retrieval, restore, and trickling.
 - [PTZ coordinates manager](media-sdk-ptz-coordinates-manager): PTZ control through the Media SDK.
-- [Play video with Media SDK](media-sdk-play-video): live and playback rendering.
+- [Play video with Media SDK](media-sdk-play-video): Live and playback rendering.
 - [Export archived media](media-sdk-export-archived-media): G64/G64x export.
-- [Camera blocking](media-sdk-camera-blocking): operator privacy controls.
+- [Camera blocking](media-sdk-camera-blocking): Operator privacy controls.

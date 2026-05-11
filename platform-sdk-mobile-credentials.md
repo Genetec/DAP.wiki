@@ -521,6 +521,6 @@ Wrap each client call in a `try`/`catch` for `SdkException` and inspect `SdkErro
 
 ## See also
 
-- [Connecting to Security Center](platform-sdk-getting-started): Engine connection and login flow
-- [Entities](platform-sdk-entities): Cardholder and Credential entity model
-- [Privileges](platform-sdk-privileges): Granting `CreateMobileCredential` to SDK applications
+- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and signing in to Security Center.
+- [Entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
+- [Privileges](platform-sdk-privileges): Privilege types, states, and per-user privilege computation.

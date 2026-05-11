@@ -121,7 +121,7 @@ For one-time transfers that should not be persisted as a recurring group, the ma
 
 ## See also
 
-- [About video](platform-sdk-video): the video hub.
+- [About video](platform-sdk-video): The video hub.
 - [About cameras](platform-sdk-cameras): The camera entity, recording configuration, manual record control, video protection, and stream usage.
 - [Archiver and auxiliary archiver roles](platform-sdk-archiver-role): Archiver configuration, statistics, and certificate management.
 - [Platform SDK report manager](platform-sdk-report-manager): Running queries against the Directory and processing results.

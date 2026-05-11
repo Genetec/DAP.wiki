@@ -122,8 +122,8 @@ Custom supervised inputs let an installation map non-standard analog levels to t
 
 ## See also
 
-- [About access control](platform-sdk-access-control): the access control hub.
-- [Enrolling a unit](platform-sdk-enrolling-an-access-control-unit): standalone procedure for adding a new unit.
-- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): the location entities and their per-access-point wiring.
-- [Door templates](platform-sdk-door-templates): reusable door configuration projected across many doors.
-- [Maps](platform-sdk-maps): placing entities on operator maps.
+- [About access control](platform-sdk-access-control): The access control hub.
+- [Enrolling a unit](platform-sdk-enrolling-an-access-control-unit): Standalone procedure for adding a new unit.
+- [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): The location entities and their per-access-point wiring.
+- [Door templates](platform-sdk-door-templates): Reusable door configuration projected across many doors.
+- [Maps](platform-sdk-maps): Placing entities on operator maps.

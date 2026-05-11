@@ -277,7 +277,7 @@ The `Unload()` method is called when the workspace is disposed during normal app
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About components](workspace-sdk-components)
-- [About workspace services](workspace-sdk-services)
-- [About tasks](workspace-sdk-tasks)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About components](workspace-sdk-components): The component registry and registration lifecycle.
+- [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.
+- [About tasks](workspace-sdk-tasks): Adding executable menu items and home tasks.

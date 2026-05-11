@@ -347,10 +347,10 @@ public void OpenPageOnActiveMonitor(Workspace workspace)
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About workspace modules](workspace-sdk-modules)
-- [About tasks](workspace-sdk-tasks)
-- [About custom report pages](workspace-sdk-report-pages)
-- [About Workspace SDK certificates](workspace-sdk-certificates)
-- [About workspace services](workspace-sdk-services)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About tasks](workspace-sdk-tasks): Adding executable menu items and home tasks.
+- [About custom report pages](workspace-sdk-report-pages): Custom report pages embedded in tasks.
+- [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.
+- [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.
 

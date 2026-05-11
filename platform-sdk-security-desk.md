@@ -327,5 +327,4 @@ engine.ActionManager.ShowProtectedStreamsForAllTiles(IEnumerable<Guid> recipient
 ## See also
 
 - [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and signing in to Security Center.
-- [About content builders](workspace-sdk-content-builders): Content class hierarchy and properties for Security Desk tile content.
 - [About the Engine entity cache](platform-sdk-entity-cache): How the Engine caches entity data locally.

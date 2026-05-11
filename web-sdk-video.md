@@ -175,6 +175,20 @@ GET /entity?q=entity={video-unit-guid},IsNetworkSettingsCombinationValid({ip-add
 
 The three parameters are IPv4 strings such as `10.200.78.113`, `255.255.255.0`, and `10.200.78.1`.
 
+A valid combination returns `true`:
+
+```json
+{"Rsp":{"Status":"Ok","Result":{"IsNetworkSettingsCombinationValid":true}}}
+```
+
+An invalid combination also returns `Rsp.Status: "Ok"`, with `false`:
+
+```json
+{"Rsp":{"Status":"Ok","Result":{"IsNetworkSettingsCombinationValid":false}}}
+```
+
+Only call `UpdateNetworkSettings(...)` when the validation result is `true`. If you call `UpdateNetworkSettings(...)` with an invalid combination, the Web SDK returns `Rsp.Status: "Fail"` with `SdkErrorCode: "InvalidValue"`.
+
 Update the network settings:
 
 ```http
@@ -668,7 +682,7 @@ If you need zoom-range details, read the PTZ capability values:
 GET /entity?q=entity={camera-guid},PtzCapabilities.IsZoomFactorSupported,PtzCapabilities.ZoomFactorMinimum,PtzCapabilities.ZoomFactorMaximum
 ```
 
-Those values are only useful when `IsZoomFactorSupported` is `true`.
+Those values are only useful when `IsZoomFactorSupported` is `true`. When supported, `ZoomFactorMinimum` and `ZoomFactorMaximum` are magnification factors, such as `1.0x` and `32.0x`. When zoom-factor ranges are not supported, the Web SDK returns `false` for `IsZoomFactorSupported` and `"NaN"` for the range values.
 
 #### PTZ idle behavior
 
