@@ -294,7 +294,7 @@ Filter cardholders by a single custom field:
 GET /report/CardholderConfiguration?q=CustomFields@CustomField({custom-field-guid},IT)
 ```
 
-Filter by multiple custom fields (logical AND) — returns only entities where DepartmentCode is "IT" and IsContractor is true:
+Filter by multiple custom fields (logical AND). Returns only entities where DepartmentCode is "IT" and IsContractor is true:
 
 ```http
 GET /report/CardholderConfiguration?q=CustomFields@CustomField({custom-field-guid},IT)@CustomField({custom-field-guid-2},true)

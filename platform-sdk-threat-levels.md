@@ -1,6 +1,6 @@
 # About threat levels
 
-A `ThreatLevel` is a system-wide override that the operator (or an SDK application) raises during an incident: a fire alarm, a building lockdown, an emergency drill, a hostile-event procedure. Activating a threat level fires a configured list of actions — locking perimeter doors, masking certain alarms, triggering recording boosts, sending notifications, anything wired into `ActivationActions`. Deactivating runs the matching `DeactivationActions`. Threat levels are not a door behavior or an access-control feature; they are an installation-wide event-and-action mechanism that *can* affect access control, video, alarms, and any other action the system supports.
+A `ThreatLevel` is a system-wide override that the operator (or an SDK application) raises during an incident: a fire alarm, a building lockdown, an emergency drill, a hostile-event procedure. Activating a threat level fires a configured list of actions: locking perimeter doors, masking certain alarms, triggering recording boosts, sending notifications, anything wired into `ActivationActions`. Deactivating runs the matching `DeactivationActions`. Threat levels are not a door behavior or an access-control feature; they are an installation-wide event-and-action mechanism that *can* affect access control, video, alarms, and any other action the system supports.
 
 ## Activation and deactivation
 
