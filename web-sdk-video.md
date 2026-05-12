@@ -566,6 +566,8 @@ Those nested values let you answer two additional Recording-tab questions:
 - `MetadataRecording` tells you whether metadata recording is enabled.
 - `ScheduledArchivingModes` gives the configured archiving mode and schedule entries in the nested recording object.
 
+`RecordingState` and the configured modes answer different questions. `RecordingState` is the camera's current runtime recording state. `ScheduledRecordingModes` and `RecordingConfiguration.Recording.ScheduledArchivingModes` describe the configured recording modes, with each mode paired to a schedule GUID. To understand which configured mode should apply at a specific time, resolve the schedule GUID and check that schedule for the time you are investigating. Then read `RecordingState` to confirm the camera's current state.
+
 ### Camera video settings
 
 The camera entity and its streams share the Video tab.
