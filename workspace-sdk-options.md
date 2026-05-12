@@ -96,10 +96,13 @@ The `Workspace.Options` collection manages registered extensions:
 Register properties in the constructor to track settings values with automatic persistence:
 
 ```csharp
-public MyOptions()
+public class MyOptions : OptionsExtension
 {
-    RegisterProperty("EnableFeature", typeof(bool), defaultValue: true);
-    RegisterProperty("RefreshInterval", typeof(int), defaultValue: 30);
+    public MyOptions()
+    {
+        RegisterProperty("EnableFeature", typeof(bool), defaultValue: true);
+        RegisterProperty("RefreshInterval", typeof(int), defaultValue: 30);
+    }
 }
 ```
 
