@@ -6,6 +6,9 @@ The `ReportManager` is the primary API for querying data from Security Center. A
 ReportManager reportManager = engine.ReportManager;
 ```
 
+> [!TIP]
+> Three query execution patterns are available: `Query()`, `BeginQuery`/`EndQuery`, and `QueryAsync`. They differ in supported query types, blocking behavior, and cancellation support. See [Choosing a query execution pattern](#choosing-a-query-execution-pattern) before writing query code.
+
 ## Creating queries with CreateReportQuery
 
 Use `ReportManager.CreateReportQuery(ReportType)` to instantiate query objects. The method returns a specific query class based on the `ReportType` enum value you provide.
