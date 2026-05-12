@@ -8,6 +8,9 @@ The system iterates through all registered `ContentBuilder` components sorted by
 
 Use a content builder when you need to decide what a tile displays for an entity, event, alarm, or report row, or when you need to customize the built-in content returned by another builder.
 
+> [!NOTE]
+> For UI that surrounds a selected tile (right-side panel controls, in-tile overlays, configuration tabs), see [About tile extensions](workspace-sdk-tiles). For standalone widgets on dashboard pages rather than tile pages, see [About dashboard widgets](workspace-sdk-dashboard-widgets).
+
 Content builders serve three purposes:
 
 - **Routing**: Claim specific entity types and control how they display in tiles

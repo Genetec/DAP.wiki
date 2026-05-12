@@ -4,6 +4,9 @@ Contextual actions appear in right-click context menus throughout Security Desk 
 
 Use a contextual action when the operation depends on what the operator right-clicked, such as an entity, a tile, or a map object, rather than on a standalone task or page.
 
+> [!NOTE]
+> For module-defined actions triggered by event-to-action rules, hot actions, or scheduled tasks rather than by an operator's right-click, see [About custom actions](workspace-sdk-custom-actions). Custom actions require a server-side plugin; contextual actions are client-side only.
+
 ## How contextual actions work
 
 1. Your module creates a `ContextualAction` or `ContextualActionGroup` and initializes it with the workspace.

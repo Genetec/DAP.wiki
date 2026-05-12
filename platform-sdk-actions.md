@@ -2,6 +2,9 @@
 
 The Security Center SDK allows applications to receive actions directed at entities. Actions are commands that tell an entity to do something, such as triggering an output relay or arming a zone.
 
+> [!NOTE]
+> Actions are commands directed at entities. For notifications that something already happened (a door opened, an alarm triggered), see [Working with events](platform-sdk-events). To send commands to entities from your application rather than receive them, use the methods on `Engine.ActionManager`.
+
 ## Action subscription
 
 Subscribe to actions using `Engine.ActionReceived`:

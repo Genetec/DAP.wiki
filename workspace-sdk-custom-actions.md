@@ -13,6 +13,8 @@ Custom actions are designed for operations that require server-side plugin logic
 - Provide operators with a configurable action that integrates into Security Center's automation rules
 - Route actions to a specific plugin role with a custom payload
 
+> [!NOTE]
+> For operator-driven actions triggered by right-clicking an entity, tile, or map object, see [About contextual actions](workspace-sdk-contextual-actions). Contextual actions run client-side and do not require a server plugin.
 
 ## How custom actions work
 

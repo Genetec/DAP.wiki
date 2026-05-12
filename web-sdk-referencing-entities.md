@@ -2,6 +2,9 @@
 
 Entities in Security Center are the foundational components that represent physical devices, users, credentials, or abstract concepts like alarms and schedules. The Web SDK provides two primary methods to reference an entity: by its **Entity GUID** or its **Logical ID**.
 
+> [!NOTE]
+> Once you have an entity GUID or logical ID, see [The /entity endpoint](web-sdk-entity-operations) for retrieving fields, updating values, executing methods, or creating and deleting entities.
+
 ## Entity GUID (globally unique identifier)
 
 The **Entity GUID** is a universally unique identifier assigned to every entity in Security Center. The system automatically generates GUIDs when the entity is created, and they are **permanent**; you cannot change or modify them.

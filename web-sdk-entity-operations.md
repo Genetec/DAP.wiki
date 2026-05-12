@@ -4,6 +4,9 @@ The `/entity` endpoint supports retrieving, updating, creating, deleting, and ex
 
 `GET /entity` and `POST /entity` use the `q=` query parameter to describe which entities and what operations are involved. `DELETE /entity/{id}` deletes a single entity by GUID or logical ID passed as a path variable.
 
+> [!NOTE]
+> The `/entity` endpoint operates on entities you already have a GUID or logical ID for. To search for entities by name, type, or other criteria, see [Referencing entities](web-sdk-referencing-entities), which covers entity discovery through `/report/EntityConfiguration`.
+
 ## Supported operations
 
 -   Retrieving specific fields (e.g., `Name`, `Description`, `BuildingCode`)

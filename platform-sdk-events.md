@@ -2,6 +2,9 @@
 
 The Security Center SDK allows applications to subscribe to events from entities in the system and raise events programmatically. Events notify your application when something happens, such as a door opening, a camera going offline, or a custom event being raised.
 
+> [!NOTE]
+> Events are notifications that something happened. For commands directed at entities your application owns (a request to unlock a door, arm a zone), see [Receiving actions](platform-sdk-actions). To send commands to entities from your application, use the methods on `Engine.ActionManager`.
+
 ## Event subscription
 
 Subscribe to events using `Engine.EventReceived`:
