@@ -553,8 +553,8 @@ public string Name { get; set; }                  // Public auto-property
 
 // INVALID - will be IGNORED
 private int privateCount { get; set; }            // Private - ignored
-public int ReadOnlyCount { get; }                 // No setter - ignored
-public int ReadOnlyCount { get; private set; }    // Private setter - ignored
+public int GetterOnlyCount { get; }               // No setter - ignored
+public int PrivateSetterCount { get; private set; } // Private setter - ignored
 public TimeSpan Duration { get; set; }            // Unsupported type - ignored
 public int myField;                               // Field, not property - ignored
 ```
