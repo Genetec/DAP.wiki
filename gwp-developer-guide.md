@@ -11,22 +11,23 @@ Additional documentation:
 
 ## Architecture
 
-- **Client:**  
-  - GWP runs in the browser, using WebSockets and Media Source Extensions for streaming.
-  - All video/audio decoding is handled by the browser, leveraging hardware acceleration when available.
+### Client
 
-- **Server:**  
-  - The **Media Gateway** role in Security Center streams video/audio and handles transcoding if needed.
-  - The web server hosting your application must be able to reach the Media Gateway.
+GWP runs in the browser, using WebSockets and Media Source Extensions for streaming. The browser handles all video and audio decoding and uses hardware acceleration when available.
 
-- **Authentication:**  
-  - Uses Security Center users for secure token retrieval.
-  - All user privileges are enforced by the Media Gateway.
+### Server
 
-- **Data Flow:**  
-  1. Browser (GWP) establishes a secure WebSocket (WSS) to the Media Gateway.
-  2. Token retrieval is handled via a callback function.
-  3. Video/audio streams are delivered directly to the browser.
+The Media Gateway role in Security Center streams video and audio and handles transcoding if needed. The web server hosting your application must be able to reach the Media Gateway.
+
+### Authentication
+
+GWP uses Security Center users for token retrieval. The Media Gateway enforces all user privileges.
+
+### Data flow
+
+1. The browser (GWP) establishes a secure WebSocket (WSS) connection to the Media Gateway.
+2. A callback function handles token retrieval.
+3. The Media Gateway delivers video and audio streams directly to the browser.
 
 ## Features
 
@@ -41,19 +42,13 @@ Additional documentation:
 
 ## Prerequisites
 
-1.  **Media Gateway Role:**
+Before you build a GWP application, confirm the following:
 
-    -   The Media Gateway Role must be configured in Security Center. See the [Media Gateway Developer Guide](media-gateway-developer-guide) for setup instructions.
-    -   Open ports 80 and 443 for public access.
-    -   Ensure the Media Gateway and GWP library versions are compatible.
-2.  **Authentication:**
-    
-    -   Security Center user credentials.
-3.  **Environment Requirements:**
-    
-    -   Supported Browsers: Chrome, Firefox, Edge, Safari.
-4.  **Camera GUIDs:** Unique identifiers for the cameras you wish to stream.
-    
+- **Media Gateway role.** The Media Gateway role is configured in Security Center (see the [Media Gateway Developer Guide](media-gateway-developer-guide)), ports 80 and 443 are open for public access, and the Media Gateway and GWP library versions are compatible.
+- **Authentication.** You have Security Center user credentials.
+- **Environment.** Users browse with Chrome, Firefox, Edge, or Safari.
+- **Camera GUIDs.** You have the unique identifiers for the cameras you want to stream.
+
 
 ## Security Center privileges
 

@@ -921,20 +921,22 @@ Security Center systems can include failover Directory servers configured in the
 
 The failover directory list is obtained from the Directory Manager DURING the initial successful connection. The SDK keeps this list for use if connection is lost later.
 
-Connection scenarios:
+There are two connection scenarios to plan for.
 
-1. **First connection succeeds:**
-   - SDK connects to primary Directory
-   - Directory Manager sends list of configured failover directories
-   - SDK stores the failover list in memory
-   - If connection is lost later, SDK automatically tries failover directories from the stored list
+##### First connection succeeds
 
-2. **First connection fails (primary Directory unavailable):**
-   - SDK has no failover directory list yet
-   - `LogOnAsync` returns connection failure (e.g., `Timeout`, `Failed`)
-   - No automatic failover occurs
-   - Application must handle initial connection failure
-   - SDK retries the same primary directory address up to `ConnectionRetry` times
+- The SDK connects to the primary Directory.
+- The Directory Manager sends the list of configured failover directories.
+- The SDK stores the failover list in memory.
+- If the connection is lost later, the SDK automatically tries failover directories from the stored list.
+
+##### First connection fails (primary Directory unavailable)
+
+- The SDK has no failover directory list yet.
+- `LogOnAsync` returns a connection failure (for example, `Timeout` or `Failed`).
+- No automatic failover occurs.
+- The application must handle the initial connection failure.
+- The SDK retries the same primary directory address up to `ConnectionRetry` times.
 
 #### Where the failover list is stored
 
@@ -962,46 +964,48 @@ Each Engine instance reads the cached failover list on startup. If the primary D
 
 #### Initial connection reliability
 
-Since failover only works after the first successful connection, consider these approaches for initial connection reliability:
+Since failover only works after the first successful connection, consider the following approaches for initial connection reliability.
 
-1. **Use ConnectionRetry property:**
-   ```csharp
-   engine.ConnectionRetry = -1; // Retry indefinitely until primary Directory responds
-   ```
+##### Use the ConnectionRetry property
 
-2. **Handle initial connection failure:**
-   ```csharp
-   ConnectionStateCode result = await engine.LogOnAsync(server, username, password);
-   
-   if (result != ConnectionStateCode.Success)
-   {
-       // Initial connection failed - no failover list available
-       // Application must handle this (retry later, alert user, etc.)
-       Console.WriteLine($"Cannot connect to Directory: {result}");
-   }
-   ```
+```csharp
+engine.ConnectionRetry = -1; // Retry indefinitely until primary Directory responds
+```
 
-3. **Use transient error detection:**
+##### Handle initial connection failure
 
-   After all retry attempts are exhausted, check the `ConnectionStateCode` to distinguish transient errors from permanent ones:
+```csharp
+ConnectionStateCode result = await engine.LogOnAsync(server, username, password);
 
-   ```csharp
-   ConnectionStateCode result = await engine.LogOnAsync(server, username, password);
-   
-   if (result == ConnectionStateCode.Timeout || 
-       result == ConnectionStateCode.Failed)
-   {
-       // Transient - may succeed later when server comes back
-       Console.WriteLine("Unable to reach server. Check network connectivity.");
-   }
-   else if (result == ConnectionStateCode.InvalidCredential)
-   {
-       // Permanent - requires fixing credentials
-       Console.WriteLine("Invalid username or password.");
-   }
-   ```
+if (result != ConnectionStateCode.Success)
+{
+    // Initial connection failed - no failover list available
+    // Application must handle this (retry later, alert user, etc.)
+    Console.WriteLine($"Cannot connect to Directory: {result}");
+}
+```
 
-   See [Antipatterns to avoid](#antipatterns-to-avoid) for common mistakes when handling connection failures.
+##### Use transient error detection
+
+After all retry attempts are exhausted, check the `ConnectionStateCode` to distinguish transient errors from permanent ones:
+
+```csharp
+ConnectionStateCode result = await engine.LogOnAsync(server, username, password);
+
+if (result == ConnectionStateCode.Timeout || 
+    result == ConnectionStateCode.Failed)
+{
+    // Transient - may succeed later when server comes back
+    Console.WriteLine("Unable to reach server. Check network connectivity.");
+}
+else if (result == ConnectionStateCode.InvalidCredential)
+{
+    // Permanent - requires fixing credentials
+    Console.WriteLine("Invalid username or password.");
+}
+```
+
+See [Antipatterns to avoid](#antipatterns-to-avoid) for common mistakes when handling connection failures.
 
 #### No manual failover required
 

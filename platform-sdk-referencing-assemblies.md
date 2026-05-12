@@ -78,20 +78,11 @@ You must call the appropriate `Initialize()` method early in your application's 
 
 ## Important notes
 
-- **Reference only SDK assemblies:**
-  You must only reference assemblies that are explicitly part of the SDK (`Genetec.Sdk.*.dll`) as documented. Do not reference other DLLs you may find in the Security Center SDK or installation directories. Those DLLs are not part of the supported external SDK surface.
-
-- **Runtime and compile-time versions may differ:**
-  It is expected that the version of the SDK assemblies present on the machine at runtime may be newer than the version you compiled against. The SDK is designed to maintain backward compatibility, so your application continues to work as long as no breaking changes have been introduced in the newer version.
-
-- **Environment variables:**
-  The `GSC_SDK` and `GSC_SDK_CORE` environment variables are automatically created by the SDK installer. You should never hardcode paths.
-
-- **SDK assemblies already included with Security Center:**
-  The Security Center installation itself already includes the SDK assemblies, placed in its installation directory. On a machine where Security Center is installed, there is no need to also install the separate SDK package just to run an integration. Your application can resolve and load the SDK assemblies directly from the Security Center installation folder if needed. The registry keys created by the Security Center installer can also be used by your assembly resolver to locate the correct installation path.
-
-- **Internal integrations:**
-  Internal integrations such as plugins and Workspace modules run inside the Security Center process and use the SDK assemblies bundled with Security Center. They do not require a separate SDK installation or custom assembly resolver.
+- **Reference only SDK assemblies.** You must only reference assemblies that are explicitly part of the SDK (`Genetec.Sdk.*.dll`) as documented. Do not reference other DLLs you may find in the Security Center SDK or installation directories. Those DLLs are not part of the supported external SDK surface.
+- **Runtime and compile-time versions may differ.** It is expected that the version of the SDK assemblies present on the machine at runtime may be newer than the version you compiled against. The SDK is designed to maintain backward compatibility, so your application continues to work as long as no breaking changes have been introduced in the newer version.
+- **Environment variables.** The `GSC_SDK` and `GSC_SDK_CORE` environment variables are automatically created by the SDK installer. You should never hardcode paths.
+- **SDK assemblies already included with Security Center.** The Security Center installation itself already includes the SDK assemblies, placed in its installation directory. On a machine where Security Center is installed, there is no need to also install the separate SDK package just to run an integration. Your application can resolve and load the SDK assemblies directly from the Security Center installation folder if needed. The registry keys created by the Security Center installer can also be used by your assembly resolver to locate the correct installation path.
+- **Internal integrations.** Internal integrations such as plugins and Workspace modules run inside the Security Center process and use the SDK assemblies bundled with Security Center. They do not require a separate SDK installation or custom assembly resolver.
 
 ## Assembly reference checklist
 

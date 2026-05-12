@@ -538,20 +538,23 @@ You can scale Web SDK throughput by running multiple Web SDK role instances and 
 
 For scalability, you can create multiple independent Web-based SDK roles in the same Security Center system:
 
-- **Same server with different ports:**
-  - Role 1: `http://server:4590/WebSdk/` (streaming on 4591)
-  - Role 2: `http://server:4600/WebSdk/` (streaming on 4601)
-  - Role 3: `http://server:4700/WebSdk/` (streaming on 4701)
+##### Same server with different ports
 
-- **Different expansion servers:**
-  - Role 1: `http://server1:4590/WebSdk/`
-  - Role 2: `http://server2:4590/WebSdk/`
-  - Role 3: `http://server3:4590/WebSdk/`
+- Role 1: `http://server:4590/WebSdk/` (streaming on 4591)
+- Role 2: `http://server:4600/WebSdk/` (streaming on 4601)
+- Role 3: `http://server:4700/WebSdk/` (streaming on 4701)
 
-- **Combination of both:**
-  - Role 1: `http://server1:4590/WebSdk/` (streaming on 4591)
-  - Role 2: `http://server1:4600/WebSdk/` (streaming on 4601)
-  - Role 3: `http://server2:4590/WebSdk/`
+##### Different expansion servers
+
+- Role 1: `http://server1:4590/WebSdk/`
+- Role 2: `http://server2:4590/WebSdk/`
+- Role 3: `http://server3:4590/WebSdk/`
+
+##### Combination of both
+
+- Role 1: `http://server1:4590/WebSdk/` (streaming on 4591)
+- Role 2: `http://server1:4600/WebSdk/` (streaming on 4601)
+- Role 3: `http://server2:4590/WebSdk/`
 
 Each Web SDK role on the same server needs its own API port and its own streaming port. The default streaming port is `4591`, so assigning another role's API port to `4591` conflicts with Role 1's default streaming listener.
 

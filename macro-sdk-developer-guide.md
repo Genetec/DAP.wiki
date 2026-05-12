@@ -1375,7 +1375,7 @@ To use external DLLs (for example, custom libraries, NuGet packages):
 After this, you can reference the library in your macro code normally.
 
 > [!IMPORTANT]
-> **Deployment considerations:**
+> Deployment considerations:
 > - The DLL must be copied to **all Directory servers** (primary + failover)
 > - Re-run the `MacroAssembly` command after Security Center upgrades
 > - If a new Directory server is added, copy the DLL and re-run the command

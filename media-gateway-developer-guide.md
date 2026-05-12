@@ -61,42 +61,43 @@ If no `range` or `Range` is provided, playback defaults to the **last 5 minutes*
 
 ### Supported parameters
 
-- **Playback Range:**
-  The playback start time can be specified in two supported ways:
+The playback start time can be specified in two supported ways: as a URL parameter or as a request header.
 
-  - **As a URL Parameter** (start time only):
-    The `range` query parameter supports an ISO 8601 format without the `clock=` prefix. Append a `Z` suffix to force the timestamp to be interpreted as UTC. A `range` value without a `Z` suffix is interpreted as the Media Gateway server's local time and converted to UTC, which can place the resolved time hours away from what you intended on a server that is not in UTC.
+#### As a URL parameter (start time only)
 
-    ```text
-    rtsp://<authority>/<cameraId>/playback?range=YYYY-MM-DDTHH:MM:SSZ
-    ```
+The `range` query parameter supports an ISO 8601 format without the `clock=` prefix. Append a `Z` suffix to force the timestamp to be interpreted as UTC. A `range` value without a `Z` suffix is interpreted as the Media Gateway server's local time and converted to UTC, which can place the resolved time hours away from what you intended on a server that is not in UTC.
 
-    Example (UTC):
+```text
+rtsp://<authority>/<cameraId>/playback?range=YYYY-MM-DDTHH:MM:SSZ
+```
 
-    ```text
-    rtsp://10.200.78.109:654/00000001-0000-babe-0000-df7434997b3b/playback?range=2025-06-17T04:17:00Z
-    ```
+Example (UTC):
 
-  - **As a Request Header** (start and optional end time):
-    For full control over the playback range, use the `Range` header in the RTSP `PLAY` request. The `clock=` syntax requires the `Z` suffix on each timestamp, so it is unambiguously UTC.
+```text
+rtsp://10.200.78.109:654/00000001-0000-babe-0000-df7434997b3b/playback?range=2025-06-17T04:17:00Z
+```
 
-    ```text
-    Range: clock=YYYYMMDDTHHMMSSZ-YYYYMMDDTHHMMSSZ
-    ```
+#### As a request header (start and optional end time)
 
-    Example:
+For full control over the playback range, use the `Range` header in the RTSP `PLAY` request. The `clock=` syntax requires the `Z` suffix on each timestamp, so it is unambiguously UTC.
 
-    ```text
-    Range: clock=20250617T041700Z-20250617T042000Z
-    ```
+```text
+Range: clock=YYYYMMDDTHHMMSSZ-YYYYMMDDTHHMMSSZ
+```
 
-    The end time is optional. To play forward indefinitely from a specific start, send only the start with a trailing dash:
+Example:
 
-    ```text
-    Range: clock=20250617T041700Z-
-    ```
+```text
+Range: clock=20250617T041700Z-20250617T042000Z
+```
 
-    A `Range:` header that omits the start (for example, `clock=-20250617T042000Z` or just `clock=-`) is silently replaced with a default start time chosen by the gateway. The same fallback applies to a malformed `clock=` value. To request a specific start, always include it explicitly.
+The end time is optional. To play forward indefinitely from a specific start, send only the start with a trailing dash:
+
+```text
+Range: clock=20250617T041700Z-
+```
+
+A `Range:` header that omits the start (for example, `clock=-20250617T042000Z` or just `clock=-`) is silently replaced with a default start time chosen by the gateway. The same fallback applies to a malformed `clock=` value. To request a specific start, always include it explicitly.
 
 > [!NOTE]
 > The URL-based `range` parameter accepts only a single start time in `YYYY-MM-DDTHH:MM:SS` format. To specify both a start and an end time, use the `Range` request header instead. The default playback duration when no range is provided is 5 minutes; this default can be changed by configuring the `RelativeSequenceLength` parameter in `MediaGateway.gconfig` (see the configuration options section).

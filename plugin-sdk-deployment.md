@@ -299,18 +299,13 @@ Required approach: Registry only
 
 Follow these steps to deploy a .NET plugin:
 
-1. **Build the solution** in Release configuration
-2. **Create a deployment folder** (for example, `C:\Program Files\Genetec\Plugins\MyPlugin\`)
-3. **Copy the ServerModule output:**
-   - All files from `MyPlugin.ServerModule\bin\Release\net8.0-windows\`
-   - Include your plugin assemblies and third-party dependencies
-4. **Copy the Client assembly:**
-   - `MyPlugin.Client.dll` from `MyPlugin.Client\bin\Release\net481\`
-   - Place in the same folder or a subfolder
-5. **Copy the ClientModule** (if applicable):
-   - `MyPlugin.ClientModule.dll` from `MyPlugin.ClientModule\bin\Release\net481\`
-6. **Register the plugin** using XML or registry (see examples above)
-7. **Restart Genetec Server** to load the new plugin
+1. **Build the solution** in Release configuration.
+2. **Create a deployment folder** (for example, `C:\Program Files\Genetec\Plugins\MyPlugin\`).
+3. **Copy the ServerModule output**: all files from `MyPlugin.ServerModule\bin\Release\net8.0-windows\`, including your plugin assemblies and third-party dependencies.
+4. **Copy the Client assembly**: `MyPlugin.Client.dll` from `MyPlugin.Client\bin\Release\net481\`. Place it in the same folder or a subfolder.
+5. **Copy the ClientModule** (if applicable): `MyPlugin.ClientModule.dll` from `MyPlugin.ClientModule\bin\Release\net481\`.
+6. **Register the plugin** using XML or registry (see examples above).
+7. **Restart Genetec Server** to load the new plugin.
 
 > [!WARNING]
 > Never include Genetec SDK assemblies (`Genetec.Sdk.dll`, `Genetec.Sdk.Plugin.dll`, etc.) in your deployment folder. Security Center provides these assemblies at runtime. Including copies causes version conflicts and unpredictable behavior. Ensure your project references use `<Private>False</Private>` to prevent SDK assemblies from being copied to the output folder.
