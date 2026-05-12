@@ -625,7 +625,7 @@ public override void Execute()
     Sdk.EntitiesAdded += OnEntitiesAdded;
 
     // Use managers
-    int alarmInstanceId = 0; // obtain from AlarmTriggeredEventArgs.AlarmInstanceId
+    int alarmInstanceId = 0; // obtain from AlarmTriggeredEventArgs.InstanceId
     Sdk.AlarmManager.AcknowledgeAlarm(alarmInstanceId, AlarmGuid, AcknowledgementType.Ack);
 
     // Run queries

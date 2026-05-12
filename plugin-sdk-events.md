@@ -251,7 +251,7 @@ private void OnActionReceived(object sender, ActionReceivedEventArgs e)
             HandleTriggerAlarm(e);
             break;
 
-        case ActionType.Custom:
+        case ActionType.CustomAction:
             if (e.Action is CustomAction customAction)
             {
                 HandleCustomAction(customAction);

@@ -236,7 +236,7 @@ Place all third-party DLLs in the same directory as your module DLL.
 
 ### AssemblyResolver
 
-For custom loading logic, use the `AssemblyResolver` class in a static constructor:
+For custom loading logic, use the [`AssemblyResolver` sample helper](https://github.com/Genetec/DAP/blob/main/Samples/Shared/AssemblyResolver.cs) from the DAP samples repository. Copy the class into your project and call its `Initialize()` method from a static constructor:
 
 ```csharp
 public class SampleModule : Module

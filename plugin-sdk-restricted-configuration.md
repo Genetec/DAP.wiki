@@ -74,16 +74,16 @@ protected override void OnPluginLoaded()
             ApplyAdminConfiguration(adminConfig);
         }
     }
-    catch (SdkException ex) when (ex.Error == SdkError.UnsufficientPrivilege)
+    catch (SdkException ex) when (ex.ErrorCode == SdkError.UnsufficientPrivilege)
     {
         // Not plugin or not administrator
         Logger.TraceWarning("Insufficient privilege to read AdminConfigXml");
     }
-    catch (SdkException ex) when (ex.Error == SdkError.NotConnected)
+    catch (SdkException ex) when (ex.ErrorCode == SdkError.NotConnected)
     {
         Logger.TraceError("Engine is not connected");
     }
-    catch (SdkException ex) when (ex.Error == SdkError.InvalidOperation)
+    catch (SdkException ex) when (ex.ErrorCode == SdkError.InvalidOperation)
     {
         // Can only access AdminConfigXml of Plugin roles
         Logger.TraceError("AdminConfigXml only available for Plugin roles");
@@ -322,7 +322,7 @@ public class ExternalSystemPlugin : Plugin
                 apiKey?.Dispose();
             }
         }
-        catch (SdkException ex) when (ex.Error == SdkError.UnsufficientPrivilege)
+        catch (SdkException ex) when (ex.ErrorCode == SdkError.UnsufficientPrivilege)
         {
             Logger.TraceError("Insufficient privilege to read credentials");
             return false;
@@ -475,11 +475,11 @@ try
         finally { secure?.Dispose(); }
     }
 }
-catch (SdkException ex) when (ex.Error == SdkError.NotConnected)
+catch (SdkException ex) when (ex.ErrorCode == SdkError.NotConnected)
 {
     Logger.TraceError("RestrictedConfiguration: engine not connected");
 }
-catch (SdkException ex) when (ex.Error == SdkError.UnsufficientPrivilege)
+catch (SdkException ex) when (ex.ErrorCode == SdkError.UnsufficientPrivilege)
 {
     Logger.TraceWarning("RestrictedConfiguration: insufficient privileges");
 }

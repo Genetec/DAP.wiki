@@ -109,7 +109,7 @@ protected override void OnPluginLoaded()
     Engine.SetEventFilter(new List<EventType> 
     { 
         EventType.AccessGranted,
-        EventType.DoorOpenedTooLong 
+        EventType.DoorOpenedForTooLong 
     });
 
     // Subscribe to events
