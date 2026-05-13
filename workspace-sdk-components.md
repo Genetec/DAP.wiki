@@ -136,8 +136,6 @@ These components extend Security Center's mapping capabilities. Map components a
 | Map object provider | `MapObjectProvider` | Supplies custom objects for display on maps. |
 | Map object view | `MapObjectViewBuilder` | Builds visual representations of custom map objects. |
 | Map layer | `MapLayerBuilder` | Adds custom overlay layers to maps. |
-| Map designer tool | `MapDesignerTool` | Adds tools to the map designer in Config Tool. |
-| Map designer widget | `MapDesignerWidget` | Adds widgets to the map designer in Config Tool. |
 
 > See [About map extensions](workspace-sdk-map-extensions) for map component usage guidance.
 

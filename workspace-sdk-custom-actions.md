@@ -156,12 +156,12 @@ public partial class MyActionView : CustomActionView
         // Use Usage, SourceEntityType, TriggerEvent, and Recipients here.
     }
 
-    protected internal override string Serialize()
+    protected override string Serialize()
     {
         return m_targetId.ToString();
     }
 
-    protected internal override void Deserialize(string payload)
+    protected override void Deserialize(string payload)
     {
         if (Guid.TryParse(payload, out var id))
         {

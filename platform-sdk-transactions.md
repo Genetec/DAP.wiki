@@ -11,7 +11,7 @@ SDK transactions work differently from traditional database transactions. They a
 ### Without transactions
 ```csharp
 // Each operation results in a separate server call
-var cardholder = engine.CreateEntity("John Doe", EntityType.Cardholder); // Server call #1
+var cardholder = (Cardholder)engine.CreateEntity("John Doe", EntityType.Cardholder); // Server call #1
 cardholder.FirstName = "John";                                           // Server call #2  
 cardholder.LastName = "Doe";                                             // Server call #3
 cardholder.EmailAddress = "john@example.com";                            // Server call #4
@@ -22,7 +22,7 @@ cardholder.EmailAddress = "john@example.com";                            // Serv
 ```csharp
 engine.TransactionManager.ExecuteTransaction(() =>
 {
-    var cardholder = engine.CreateEntity("John Doe", EntityType.Cardholder);
+    var cardholder = (Cardholder)engine.CreateEntity("John Doe", EntityType.Cardholder);
     cardholder.FirstName = "John";
     cardholder.LastName = "Doe";
     cardholder.EmailAddress = "john@example.com";
@@ -58,7 +58,7 @@ The performance impact of transactions is based on the number of **requests to t
 Without transactions, every update to an entity is sent **immediately** to the Directory Server as a separate request:
 
 ```csharp
-var cardholder = engine.CreateEntity("John", EntityType.Cardholder); 
+var cardholder = (Cardholder)engine.CreateEntity("John", EntityType.Cardholder);
 // → Sent to Directory Server immediately (Request #1)
 
 cardholder.FirstName = "John";                                       
@@ -80,7 +80,7 @@ With transactions, all updates are collected locally and sent as **one batch** w
 ```csharp
 engine.TransactionManager.ExecuteTransaction(() =>
 {
-    var cardholder = engine.CreateEntity("John", EntityType.Cardholder); // Stored locally
+    var cardholder = (Cardholder)engine.CreateEntity("John", EntityType.Cardholder); // Stored locally
     cardholder.FirstName = "John";                                       // Stored locally
     cardholder.LastName = "Doe";                                         // Stored locally
     cardholder.EmailAddress = "john@example.com";                        // Stored locally
@@ -587,4 +587,3 @@ catch (Exception ex)
 - [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
 - [About the Engine entity cache](platform-sdk-entity-cache): How the Engine caches entity data locally.
 - [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.
-

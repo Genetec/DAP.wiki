@@ -131,7 +131,7 @@ foreach (DataRow row in results.Data.Rows)
     
     // GetEntity retrieves from cache after prefetch
     Camera camera = engine.GetEntity<Camera>(cameraGuid);
-    Console.WriteLine($"{camera.Name} - State: {camera.State}");
+    Console.WriteLine($"{camera.Name} - State: {camera.RunningState}");
 }
 ```
 

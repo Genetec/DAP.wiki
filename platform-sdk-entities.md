@@ -151,7 +151,7 @@ Console.WriteLine($"Door Logical ID: {door.LogicalId?.ToString() ?? "Not assigne
 // Logical IDs are type-specific within the same system
 if (camera.LogicalId.HasValue)
 {
-    Camera cameraByLogicalId = engine.GetEntity(EntityType.Camera, camera.LogicalId.Value);
+    Camera cameraByLogicalId = engine.GetEntity<Camera>(EntityType.Camera, camera.LogicalId.Value);
 }
 
 // Use Logical ID for human-friendly references when available
@@ -165,7 +165,7 @@ else
 }
 
 var accessRule = engine.GetEntity<AccessRule>(accessRuleGuid);
-accessRule.Doors.Add(doorGuid); // Use GUID for relationships
+door.AddAccessRule(accessRule.Guid, AccessRuleSide.In); // Use GUID for relationships
 
 // Logical ID for user display when available
 if (door.LogicalId.HasValue)
@@ -466,7 +466,7 @@ Query for user entities with filters for names, email, status, and security leve
 ```csharp
 async IAsyncEnumerable<User> FindActiveUsers()
 {
-    var userQuery = (UserConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.UserConfiguration);
+    var userQuery = (UserConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.UserReport);
     
     // User-specific filters
     userQuery.Status.Add(UserStatus.Activated);
@@ -515,7 +515,7 @@ Query for user group entities with filters for email, status, and security level
 ```csharp
 async IAsyncEnumerable<UserGroup> FindUserGroups()
 {
-    var userGroupQuery = (UserGroupConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.UserGroupConfiguration);
+    var userGroupQuery = (UserGroupConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.UserGroupReport);
     
     // User group-specific filters
     userGroupQuery.GroupRecursive = true;
@@ -847,4 +847,3 @@ engine.DeleteEntity(entity);
 - [About transactions](platform-sdk-transactions): Batching multiple entity operations into one request.
 - [About the Report Manager](platform-sdk-report-manager): Running queries against the Directory and processing results.
 - [About partitions](platform-sdk-partitions): Partition membership, access control, and partition exceptions.
-

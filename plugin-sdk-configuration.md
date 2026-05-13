@@ -20,7 +20,7 @@ Key points:
 - Configuration is stored per-role instance
 - Multiple instances of same plugin have separate configurations
 - Changes persist across plugin restarts
-- Configuration changes trigger `EntitiesInvalidated` event
+- Configuration changes trigger the plugin role's `FieldsChanged` event
 - Configuration is a string, plugin chooses serialization format
 
 ## Default configuration
@@ -140,45 +140,45 @@ When to update:
 - When defaults need adjustment
 
 Considerations:
-- Updates trigger `EntitiesInvalidated` event
+- Updates trigger the plugin role's `FieldsChanged` event
 - Other plugin instances will see the change
 - Changes are immediately visible in Config Tool
 - Use transactions to ensure atomicity
 
 ## Monitoring configuration changes
 
-Subscribe to `EntitiesInvalidated` to detect configuration changes:
+Subscribe to the plugin role's `FieldsChanged` event to detect configuration changes:
 
 ```csharp
+private Role m_pluginRole;
+
 protected override void OnPluginLoaded()
 {
-    Engine.EntitiesInvalidated += OnEntitiesInvalidated;
+    m_pluginRole = Engine.GetEntity<Role>(PluginGuid);
+    m_pluginRole.FieldsChanged += OnPluginRoleFieldsChanged;
     
     // Load initial configuration
     var config = LoadConfiguration();
     ApplyConfiguration(config);
 }
 
-private void OnEntitiesInvalidated(object sender, EntitiesInvalidatedEventArgs e)
+private void OnPluginRoleFieldsChanged(object sender, FieldsChangedEventArgs e)
 {
-    // Check if our role was updated
-    var roleUpdate = e.Entities.FirstOrDefault(u => u.EntityGuid == PluginGuid);
+    Logger.TraceDebug("Plugin configuration changed");
     
-    if (roleUpdate != null)
-    {
-        Logger.TraceDebug("Plugin configuration changed");
-        
-        // Reload and apply configuration
-        var config = LoadConfiguration();
-        ApplyConfiguration(config);
-    }
+    // Reload and apply configuration
+    var config = LoadConfiguration();
+    ApplyConfiguration(config);
 }
 
 protected override void Dispose(bool disposing)
 {
     if (disposing)
     {
-        Engine.EntitiesInvalidated -= OnEntitiesInvalidated;
+        if (m_pluginRole != null)
+        {
+            m_pluginRole.FieldsChanged -= OnPluginRoleFieldsChanged;
+        }
     }
 }
 ```

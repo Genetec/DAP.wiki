@@ -21,7 +21,7 @@ When an operator launches the task, or when code runs it through `ITaskService`,
 Create a task by inheriting from `Genetec.Sdk.Workspace.Tasks.Task`:
 
 ```csharp
-public class MyTask : Task
+public class MyTask : Genetec.Sdk.Workspace.Tasks.Task
 {
     public override bool CanExecute() => true;
 
@@ -166,7 +166,7 @@ Use `Unregister(Task)` to remove a subtask. Unregistering a task also disposes i
 `Task` implements `Dispose()`. The framework disposes tasks automatically when they are unregistered through `Unregister(Task)`. Override `Dispose(bool)` to clean up resources such as event subscriptions:
 
 ```csharp
-public class DisposableTask : Task
+public class DisposableTask : Genetec.Sdk.Workspace.Tasks.Task
 {
     public override bool CanExecute() => true;
 

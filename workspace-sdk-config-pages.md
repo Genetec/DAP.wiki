@@ -484,7 +484,10 @@ Configuration pages with the same `Category` GUID are grouped together under a s
 ```csharp
 public override Guid Category => SystemCategories.Analytics;
 
-protected override int Priority => 100;
+protected override void Initialize()
+{
+    Priority = 100;
+}
 ```
 
 The `SystemCategories` class provides built-in category GUIDs:

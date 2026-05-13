@@ -73,6 +73,15 @@ public class SampleModule : Module
             Workspace.Options.Register(m_options);
         }
     }
+
+    public override void Unload()
+    {
+        if (m_options != null)
+        {
+            Workspace.Options.Unregister(m_options);
+            m_options = null;
+        }
+    }
 }
 ```
 

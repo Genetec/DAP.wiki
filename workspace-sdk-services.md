@@ -163,13 +163,12 @@ Manages alarm operations.
 | `Snooze(int)` | Snooze alarm instance |
 | `Snooze(IEnumerable<int>)` | Snooze multiple alarms |
 | `RetrieveAlarmMonitoringPage(bool)` | Get alarm page |
-| `BeforeAcknowledge` | Event before acknowledgment |
 
 Acknowledge an alarm instance:
 
 ```csharp
 var alarmService = workspace.Services.Get<IAlarmService>();
-alarmService.Acknowledge(instanceId, alarmGuid, ActionType.Acknowledge);
+alarmService.Acknowledge(instanceId, alarmGuid, ActionType.AcknowledgeAlarm);
 ```
 
 ## IBadgeService
@@ -307,9 +306,9 @@ Create a report page through the report service:
 
 ```csharp
 var reportService = workspace.Services.Get<IReportService>();
+Guid reportTypeId = new Guid("DDD126C5-A1AF-4FE6-B34B-4D9C91B6A151");
 var fields = new FieldsCollection();
-fields.Add("Cameras", new[] { cameraGuid });
-var reportPage = reportService.CreateReport(ReportTypes.CameraEvent, "Camera Events", fields);
+var reportPage = reportService.CreateReport(reportTypeId, "Camera Activity", fields);
 ```
 
 ## IWidgetService
@@ -433,17 +432,17 @@ Implement the interface with the `Initialize` method:
 ```csharp
 public sealed class AnalysisService : IAnalysisService
 {
-    public Workspace Workspace { get; private set; }
+    private Workspace _workspace { get; private set; }
 
     public void Initialize(Workspace workspace)
     {
-        Workspace = workspace;
+        _workspace = workspace;
     }
 
     public IList<AnalysisPoint> GetAnalysisData(Guid entityId, DateTime start, DateTime end)
     {
         // Implementation using Workspace.Sdk for entity access
-        var entity = Workspace.Sdk.GetEntity(entityId);
+        var entity = _workspace.Sdk.GetEntity(entityId);
         return new List<AnalysisPoint>();
     }
 }

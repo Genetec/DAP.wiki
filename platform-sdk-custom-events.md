@@ -295,8 +295,6 @@ var descriptor = new CustomEntityTypeDescriptor(
 // Support built-in events
 descriptor.SupportedEvents = new[]
 {
-    EventType.EntityOnline,
-    EventType.EntityOffline,
     EventType.CustomEvent
 };
 

@@ -27,7 +27,7 @@ Inherit from `CredentialEncoder` and implement `Encode`.
 ```csharp
 using System;
 using System.Windows;
-using Sdk.Workspace.Components.CredentialEncoder;
+using Genetec.Sdk.Workspace.Components.CredentialEncoder;
 
 public sealed class SampleCredentialEncoder : CredentialEncoder
 {
@@ -113,7 +113,7 @@ Register the encoder in `Load` and unregister it in
 
 ```csharp
 using Genetec.Sdk;
-using Sdk.Workspace.Modules;
+using Genetec.Sdk.Workspace.Modules;
 
 public class SampleModule : Module
 {

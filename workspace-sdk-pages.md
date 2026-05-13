@@ -42,7 +42,7 @@ public class MyPage : Genetec.Sdk.Workspace.Pages.Page
     public string Filter
     {
         get => m_filter;
-        set { m_filter = value; OnPropertyChanged(); }
+        set { m_filter = value; OnPropertyChanged(nameof(Filter)); }
     }
 
     protected override void Initialize()

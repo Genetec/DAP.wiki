@@ -181,7 +181,7 @@ public override void SetDatabaseInformation(DatabaseConfiguration config)
     // Use CreateSqlDatabaseConnection() for a ready-to-use connection
     // or use ConnectionString + DatabaseCredential for manual connection creation
 
-    Logger.TraceInformation("Database connection configured");
+    // Store the connection information for later database operations
 }
 ```
 
@@ -204,29 +204,23 @@ public override void OnDatabaseStateChanged(DatabaseNotification notification)
     switch (notification.State)
     {
         case DatabaseState.Disconnected:
-            Logger.TraceWarning("Database disconnected");
-            ModifyPluginState(new PluginStateEntry("Database", "Disconnected") { IsWarning = true });
+            // Handle disconnected state
             break;
             
         case DatabaseState.Creating:
-            Logger.TraceInformation("Creating database...");
-            ModifyPluginState(new PluginStateEntry("Database", "Creating database"));
+            // Handle database creation state
             break;
             
         case DatabaseState.Upgrading:
-            Logger.TraceInformation("Upgrading database...");
-            ModifyPluginState(new PluginStateEntry("Database", "Upgrading schema"));
+            // Handle database upgrade state
             break;
             
         case DatabaseState.Connected:
-            Logger.TraceInformation("Database connected");
-            ModifyPluginState(new PluginStateEntry("Database", "Connected"));
+            // Handle connected state
             break;
             
         case DatabaseState.Error:
-            Logger.TraceError("Database error state");
-            ModifyPluginState(new PluginStateEntry("Database",
-                "Database error") { IsError = true });
+            // Handle database error state
             break;
     }
 }
@@ -309,8 +303,7 @@ private void CleanupEventLog(int retentionDays)
                 WHERE Timestamp < @CutoffDate";
             command.Parameters.AddWithValue("@CutoffDate", cutoffDate);
 
-            int deleted = command.ExecuteNonQuery();
-            Logger.TraceInformation($"Deleted {deleted} old event log entries");
+            command.ExecuteNonQuery();
         }
     }
 }
@@ -411,11 +404,11 @@ public override void OnDatabaseStateChanged(DatabaseNotification notification)
 {
     if (notification.State == DatabaseState.Connected)
     {
-        InsertEvent("Plugin started", EventType.Information);
+        InsertEvent("Plugin started", "PluginStarted");
     }
 }
 
-private void InsertEvent(string description, EventType type)
+private void InsertEvent(string description, string eventType)
 {
     using (var connection = m_dbConfig.CreateSqlDatabaseConnection())
     {
@@ -427,7 +420,7 @@ private void InsertEvent(string description, EventType type)
                 INSERT INTO EventLog (Timestamp, EventType, Description)
                 VALUES (@Timestamp, @EventType, @Description)";
             command.Parameters.AddWithValue("@Timestamp", DateTime.UtcNow);
-            command.Parameters.AddWithValue("@EventType", type.ToString());
+            command.Parameters.AddWithValue("@EventType", eventType);
             command.Parameters.AddWithValue("@Description", description);
 
             command.ExecuteNonQuery();

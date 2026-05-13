@@ -161,10 +161,10 @@ Use `SetPrivilegeState()` to grant or deny privileges on a user or user group:
 var user = (User)engine.GetEntity(userGuid);
 
 // Grant a privilege
-user.SetPrivilegeState(SdkPrivilege.ViewCameras, PrivilegeAccess.Granted);
+user.SetPrivilegeState(SdkPrivilege.ViewCameras, PrivilegeAccess.Granted, PrivilegeChangeBehavior.Default);
 
 // Deny a privilege
-user.SetPrivilegeState(SdkPrivilege.ModifyCameras, PrivilegeAccess.Denied);
+user.SetPrivilegeState(SdkPrivilege.ModifyCameras, PrivilegeAccess.Denied, PrivilegeChangeBehavior.Default);
 ```
 
 ### Applying to child privileges
@@ -200,7 +200,7 @@ SdkPrivilege.SdkLogon
 SdkPrivilege.ViewCameras
 SdkPrivilege.ModifyCameras
 SdkPrivilege.AddCameras
-SdkPrivilege.DeleteCameras
+SdkPrivilege.RemoveCameras
 
 // Root privilege (parent of all privileges)
 SdkPrivilege.Root

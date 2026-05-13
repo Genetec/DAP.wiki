@@ -112,8 +112,6 @@ Types that require a certificate:
 | `CredentialReader` | |
 | `ImageExtractor` | |
 | `IncidentBuilder` | |
-| `MapDesignerTool` | |
-| `MapDesignerWidget` | |
 | `PinnableContentBuilder` | |
 
 Types that do not require a certificate:

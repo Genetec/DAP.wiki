@@ -139,8 +139,6 @@ Define which events your custom entity type can generate:
 // Support standard Security Center events
 descriptor.SupportedEvents = new[]
 {
-    EventType.EntityOnline,
-    EventType.EntityOffline,
     EventType.CustomEvent
 };
 
@@ -467,7 +465,7 @@ foreach (var kvp in descriptor.EnumerateValues())
 }
 ```
 
-Use custom property keys that your plugin owns, such as `MyCompany.MyPlugin.Category`. Do not use the `SC.` prefix for custom descriptor properties. Security Center uses that prefix for descriptor fields that are exposed through public SDK properties such as `Name`, `Version`, `Capabilities`, and `SingleInstance`. Setting one of those reserved keys through the indexer throws an `SdkException`.
+Use custom property keys that your plugin owns, such as `MyCompany.MyPlugin.Category`. Do not use the `SC.` prefix for custom descriptor properties. Security Center reserves the `SC.` prefix for keys that back built-in descriptor fields such as `Name`, `Version`, `Capabilities`, and `SingleInstance`. Setting one of those reserved keys through the indexer throws an `SdkException`.
 
 ## See also
 
@@ -475,4 +473,3 @@ Use custom property keys that your plugin owns, such as `MyCompany.MyPlugin.Cate
 - [Plugin SDK entity ownership](plugin-sdk-entity-ownership): Plugin-owned entities and their running-state contract.
 - [Custom events](platform-sdk-custom-events): Defining and raising custom events.
 - [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
-
