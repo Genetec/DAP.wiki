@@ -26,7 +26,7 @@ Console.WriteLine($"Interface modules: {unit.InterfaceModules.Count}");
 Console.WriteLine($"Extension: {unit.UnitExtensionType}");
 ```
 
-A unit's parent role is `AccessManagerRole` (read-only). `UnitExtensionType` (read+write `AccessControlExtensionType`) reports which access-control extension the unit runs (for example, Synergis Cloud Link or HID). Identification (`Manufacturer`, `Model`, `SerialNumber`, `MacAddress`, `FirmwareVersion`) is read-only. Network properties (`IPAddress`, `Hostname`, `TimeZone`) are read+write; the platform validates each property update independently (no atomic network-update method on `Unit`).
+A unit's parent role is `AccessManagerRole` (read-only). `UnitExtensionType` (read-only `AccessControlExtensionType`) reports which access-control extension the unit runs (for example, Synergis Cloud Link, SMC, or VertX). Identification (`SerialNumber`, `MacAddress`, `FirmwareVersion`) is read-only. Network properties (`IPAddress`, `TimeZone`) are read+write; the platform validates each property update independently (no atomic network-update method on `Unit`).
 
 `Doors` lists the doors managed by the unit; `InterfaceModules` lists the I/O boards currently attached; `Devices` lists every device on the unit (readers, sensors, outputs).
 

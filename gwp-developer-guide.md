@@ -414,9 +414,9 @@ webPlayer.dispose();
 ```
 
 > [!IMPORTANT]
-> - The player instance becomes completely unusable after disposal
-- Unregister all event handlers before disposing
-- The DOM container is cleared
+> - The player instance becomes completely unusable after disposal.
+> - Unregister all event handlers before disposing.
+> - The DOM container is cleared.
 
 ## Error handling
 

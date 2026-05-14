@@ -47,7 +47,7 @@ The response contains an entry for every licensed item type in the system. Each 
 GET /licenseItemUsage/{item-name}
 ```
 
-Replace `{item-name}` with the name of the license item (for example, `Camera`, `Door`, `Cardholder`). The name is case-sensitive and must match exactly.
+Replace `{item-name}` with the name of the license item (for example, `Camera`, `Door`, `Cardholder`). The name is case-sensitive and must match exactly. To discover valid item names for your system, call `GET /licenseItemUsage` first.
 
 #### Response
 

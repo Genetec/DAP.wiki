@@ -264,7 +264,7 @@ The Web SDK uses HTTP status codes primarily for transport-level errors. Busines
 | Status code | When returned |
 |------------|---------------|
 | `200 OK` | All successful requests and most business logic failures. Check `Rsp.Status` for actual result |
-| `301 Moved Permanently` | `GET /events` redirects to the streaming endpoint on the streaming port |
+| `301 Moved Permanently` | `GET /events` redirects to the streaming endpoint. The `Location` header uses `http://{server}:{streaming-port}/{base-uri}/streaming/events/sessionid={session-id}`. |
 | `401 Unauthorized` | Missing Authorization header or unsupported authentication scheme |
 | `403 Forbidden` | Invalid credentials, malformed `username;applicationId:password` content, user lacks required privileges, certificate type mismatch, or license connection limit exceeded |
 | `404 Not Found` | Resource not found (e.g., task with unknown type or name) |
@@ -342,6 +342,8 @@ requests.get("https://YOUR-SERVER:4590/WebSdk/", verify=False)
 C# (.NET):
 
 ```csharp
+using System.Net.Http;
+
 var handler = new HttpClientHandler();
 handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
 var client = new HttpClient(handler);

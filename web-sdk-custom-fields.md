@@ -29,6 +29,14 @@ Custom fields support these data types:
 | `Image` | Binary image data | Base64-encoded | Write not supported through the Web SDK. |
 | `Entity` | Reference to another entity | GUID | Links to Security Center entity. |
 
+## Required privileges
+
+These routes require an account that can connect through the Web SDK.
+
+Creating or deleting custom field definitions requires **General settings > Modify custom field definitions**.
+
+Reading or updating custom field values also requires access to the target entity and access to the custom field in Security Center. For cardholders, cardholder groups, credentials, and visitors, updating values also requires the corresponding **Modify custom fields** privilege for that entity type.
+
 ## Creating custom fields
 
 Use the custom-field creation route to add one field definition to a specific entity type:
@@ -191,7 +199,9 @@ Each data type accepts a string representation in the path:
 - Numeric: Integer string (for example, `"12345"`).
 - Boolean: `"true"` or `"false"` (case-insensitive).
 - DateTime: ISO 8601 string, or `"DateTime.Now"`, or `"DateTime.UtcNow"`.
+- Date: Date string (for example, `"2025-02-03"`). The value is stored as midnight UTC.
 - Decimal: Decimal string (for example, `"99.99"`).
+- Entity: Entity GUID, with or without braces. `LogicalId(...)` is not accepted on the `/customField/...` route.
 
 A successful update returns:
 

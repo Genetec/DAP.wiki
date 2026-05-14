@@ -1040,6 +1040,8 @@ Manage categories:
 - Privilege: Modify incident categories
 - Operations: `AddIncidentCategory`, `EditIncidentCategory`, `RemoveIncidentCategory`
 
+For the GUIDs used with `HasPrivilege` and `SetPrivilegeState`, see [incident privilege GUIDs](web-sdk-reference#incidents).
+
 ### Checking user privileges
 
 Configure privileges in **Config Tool**:

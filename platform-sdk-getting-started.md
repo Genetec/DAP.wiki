@@ -839,14 +839,14 @@ The SDK distinguishes between transient errors that may resolve with retries and
 These errors indicate temporary problems that may resolve on subsequent attempts:
 
 - `ConnectionLost` - Network connection interrupted
-- `Timeout` or `OperationTimeout` - Connection attempt timed out
+- `Timeout` - Connection attempt timed out
 - `Failed` - General connection failure
 - `NoAuthenticationAgent` - Active Directory role temporarily unavailable
 - `AuthenticationAgentResponseTimeout` - Active Directory did not respond in time
 - `AuthenticationAgentImportFailure` - Failed to import user from Active Directory
 - `DeniedByFirewall` - Firewall blocked the connection
 - `DirectoryRedirect` - Load balancer redirected to another Directory
-- `NewConnection` or `NewBackupConnection` - Connection status notifications
+- `NewBackupConnection` - Connection status notifications
 
 #### Permanent errors (SDK does not retry automatically)
 

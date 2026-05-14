@@ -5,7 +5,7 @@ The end-to-end workflow to add a new access control unit (a Synergis Cloud Link,
 ## Prerequisites
 
 - The target access manager role must be running.
-- You must know the unit's IP address, the access control extension type the unit runs (for example, `CloudLink`, `SMC`, `HID`), the port, and login credentials.
+- You must know the unit's IP address, the access control extension type the unit runs (for example, `CloudLink`, `SMC`, `VertX`), the port, and login credentials.
 - Only one access control unit enrollment can be in progress at a time. `EnrollAccessControlUnit` throws `SdkException` when called while another enrollment is still pending.
 
 ## Procedure

@@ -1,6 +1,6 @@
 # Understanding Web SDK internals
 
-For developers who want to understand how `q=` requests are interpreted, which public SDK surfaces they can reach, and where the syntax has practical limits.
+For developers who want to understand how `q=` requests are interpreted, which SDK operations they can reach, and where the syntax has practical limits.
 
 ## How the Web SDK works
 
@@ -19,7 +19,7 @@ Key point: `/entity?q=...` is the broadest `q=` route, but it does not expose ev
 
 ### What this means for you
 
-If you know the SDK surface for the target object, you can often predict what a `q=` request can do:
+If you know which SDK members the target object exposes, you can often predict what a `q=` request can do:
 
 - SDK property: property read or write.
 - SDK method: method call.

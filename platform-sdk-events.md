@@ -38,8 +38,8 @@ The `EventReceivedEventArgs` base class can be cast to specialized types that pr
 
 | Type | Description |
 |------|-------------|
-| `LicensePlateReadEventArgs` | LPR plate reads with `Read` property |
-| `LicensePlateHitEventArgs` | LPR hotlist hits with `Hit` property |
+| `LicensePlateReadEventArgs` | LPR plate reads with `Plate` property |
+| `LicensePlateHitEventArgs` | LPR hotlist hits |
 | `VideoAnalyticsEventArgs` | Video analytics events |
 | `AccessRequestedEventArgs` | Access requests requiring confirmation |
 | `AlarmTriggeredRoutableEventArgs` | Alarm events with alarm details |
@@ -51,7 +51,7 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 {
     if (e is LicensePlateReadEventArgs lprEvent)
     {
-        Console.WriteLine($"Plate read: {lprEvent.Read.PlateRead}");
+        Console.WriteLine($"Plate read: {lprEvent.Plate.Value}");
     }
     else if (e is VideoAnalyticsEventArgs analyticsEvent)
     {

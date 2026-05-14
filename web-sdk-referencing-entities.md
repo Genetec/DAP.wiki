@@ -66,7 +66,7 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Page=1,PageSize=2
 Parameters:
 - **`EntityTypes@Cardholder`**: Specifies the type of entities to retrieve (see [EntityType Enumeration](web-sdk-reference#entitytype-enumeration) for all available types). You can specify multiple types with `@`, such as `EntityTypes@Cardholder@Credential`.
 - **`Page=1`** *(optional)*: Specifies the page number to retrieve. Set this explicitly when paginating.
-- **`PageSize=2`** *(optional)*: Specifies the number of results per page. Set this explicitly when paginating. `PageSize=0` returns all matching results without pagination.
+- **`PageSize=2`** *(optional)*: Specifies the number of results per page. Set a positive `PageSize` when paginating. If you omit `PageSize` or set `PageSize=0`, the Web SDK returns all matching results without pagination. Avoid unpaged queries on large systems because the response can be very large.
 
 ### Pagination behavior
 
@@ -297,7 +297,8 @@ The `/report/EntityConfiguration` endpoint supports advanced querying capabiliti
 
 1. **Name filter**
    - Search for entities by their name using `Name`. The `NameSearchMode` parameter is optional and defaults to `StartsWith` if not specified.
-  - Available search modes are `StartsWith`, `Contains`, `EndsWith`, `Is`, `DoesNotStartWith`, `DoesNotEndWith`, `DoesNotContain`, and `IsNot`.
+   - Available search modes are `StartsWith`, `Contains`, `EndsWith`, `Is`, `DoesNotStartWith`, `DoesNotEndWith`, `DoesNotContain`, and `IsNot`.
+   - `NameSearchMode` is not case-sensitive in standard Security Center installations, but accents are significant. For example, `Name=é,NameSearchMode=Contains` matches names that contain `é` or `É`, but `Name=e,NameSearchMode=Contains` does not match `é`. Use the exact accented or non-Latin characters stored in Security Center when those characters matter.
    - **Example queries:**
      ```http
      GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Name=John
@@ -1251,9 +1252,10 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 
 ### TimeZoneInfo
 
-- Format: Use the serialized timezone value expected by Security Center.
-- Do not use standard timezone identifiers such as `America/New_York`.
-- If you need to send a `TimeZoneInfo` value, copy the exact timezone value from a Security Center source instead of typing an identifier by hand.
+- Format: The full Security Center time zone value, such as `Singapore Standard Time;480;(UTC+08:00) Kuala Lumpur, Singapore;Malay Peninsula Standard Time;Malay Peninsula Daylight Time;;`.
+- Escape every comma in the value as `\,` before URL encoding so the comma is not treated as a filter separator in `q=`.
+- IANA identifiers such as `America/New_York`, Windows time zone IDs such as `Singapore Standard Time`, and display names such as `(UTC+08:00) Kuala Lumpur, Singapore` are not valid `TimeZone` update values.
+- Reading the `TimeZone` property returns only the time zone ID in XML responses and a time zone object in JSON responses. Neither response shape is a valid update value.
 
 ### Image
 
