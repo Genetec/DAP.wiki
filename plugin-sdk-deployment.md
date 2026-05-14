@@ -371,7 +371,7 @@ For Plugins:
 
 For Workspace Modules:
 1. Open Config Tool or Security Desk
-2. Go to **Help** > **About** > **Installed Components**
+2. Go to **About** > **Installed Components**
 3. Your client module DLL should be listed
 
 ### Common issues and solutions
