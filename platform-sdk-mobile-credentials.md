@@ -36,7 +36,28 @@ Before you can issue a mobile credential through the SDK:
 - A Mobile Credential Manager role is created and online, with at least one server assigned. Only one Mobile Credential Manager role exists per Security Center system.
 - A mobile credential profile is configured on the Mobile Credential Manager role's **Configuration** tab, with a valid part number, card format, and (depending on the format) facility code or company id.
 - The user account running the SDK application holds the `CreateMobileCredential` privilege.
-- HID Origo configuration values are available: `baseUrl`, `idpUrl`, `contentType`, `applicationVersion`, `applicationId`, `resourceType`, `customerId`, `clientId`, and the client secret.
+- HID Origo configuration values are available. `baseUrl`, `idpUrl`, `contentType`, `applicationVersion`, `applicationId`, and `resourceType` ship in the `MobileAccessProviders.gconfig` file installed with Security Center (see [Locating HID Origo configuration values](#locating-hid-origo-configuration-values)). `customerId`, `clientId`, and the client secret come from your HID Origo tenant.
+
+## Locating HID Origo configuration values
+
+Six of the values you pass to `HidOrigoMobileCredentialConfiguration` are stored in `MobileAccessProviders.gconfig`, an XML file installed by Security Center. The default location is `C:\Program Files (x86)\Genetec Security Center <version>` on both the server and any client running Config Tool or Security Desk.
+
+Each provider is a `<Provider>` element. Read the element whose `Type` attribute is `HIDV2Origo`. Its attributes map to the constructor parameters as follows:
+
+| `<Provider>` attribute | `HidOrigoMobileCredentialConfiguration` parameter |
+|------------------------|---------------------------------------------------|
+| `APIUri` | `baseUrl` |
+| `TokenUri` | `idpUrl` |
+| `LegacyTokenUri` | `idpUrl` (when calling the `isLegacyIdp: true` overload) |
+| `ContentType` | `contentType` |
+| `ApplicationVersion` | `applicationVersion` |
+| `ApplicationId` | `applicationId` |
+| `ResourceType` | `resourceType` |
+
+`LegacyTokenUri` is optional and only present when the deployment still needs the legacy HID identity provider.
+
+> [!NOTE]
+> The URL values in this file changed in Security Center 5.13.3.0. When integrating against that release, apply the updated values from [KBA-79270](https://techdocs.genetec.com/r/en-US/KBA-79270-Error-on-Mobile-Credential-Manager-role-after-upgrade-to-5.13.3.0) in the Genetec Tech Doc Hub. The issue is fixed in 5.13.3.1.
 
 ## Mobile credential providers
 
@@ -384,7 +405,7 @@ MobileInvitation invitation = await client.GetInvitation(
     invitationId, cancellationToken);
 ```
 
-### Look up part numbers and tenant info
+### Look up part numbers and tenant information
 
 List part numbers and tenant information:
 
@@ -479,7 +500,7 @@ The mobile credential client returns a small set of read-only types. Use these p
 | `EndDate` | `DateTime` | License end date |
 | `State` | `string` | License state |
 
-## Cancelling an invitation
+## Canceling an invitation
 
 Cancel a pending invitation when a cardholder is no longer expected to register. Pass the invitation id, not the invitation code:
 
