@@ -43,7 +43,7 @@ Not all entity types support partition membership. Entity types like Camera, Ala
 
 ### Default creation partitions
 
-Configure default partitions that are automatically assigned when creating new entities:
+Unless you set `DefaultEntityCreationPartitions`, Security Center places new partition-supporting entities in the root partition (`Partition.DefaultPartitionGuid`). To place new entities in specific partitions instead, set this property on the engine:
 
 ```csharp
 // Set default partitions for the current Engine connection
@@ -69,6 +69,11 @@ engine.DefaultEntityCreationPartitions = new CreationPartitions(
 ```
 
 Pass `null` for unused slots.
+
+> [!IMPORTANT]
+> In partition-isolated deployments, such as Security Center SaaS (Classic), users often do not have access to the root partition. In those environments, set `DefaultEntityCreationPartitions` to one or more partitions the user can access before you create entities.
+
+If the user cannot access the partition where a new entity is placed, creation fails with a `SecurityException`. The message reports that the logged-on user does not have sufficient privileges for the `View` operation on the new entity. To create entities in a partition, the user also needs the add and view privileges for that entity type in that partition.
 
 ## Removing entities from partitions
 
