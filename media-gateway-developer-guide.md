@@ -1,6 +1,6 @@
 # Media Gateway developer guide
 
-The Media Gateway role is a core component of Security Center that exposes live and playback video streams to external applications using standard RTSP URLs. It acts as a bridge between Security Center's video management and third-party systems, enabling secure, scalable, and standards-based video access.
+The Media Gateway role is a core component of Security Center that exposes live and playback video streams to external applications using standard RTSP URLs. It acts as a bridge between Security Center's video management and third-party systems, enabling secure, scalable, and standards-based video access. It also provides an HTTP API for exporting recorded video to downloadable files.
 
 ## Architecture
 
@@ -453,6 +453,109 @@ The Media Gateway does not transcode video streams for third-party RTSP clients.
 
 Transcoding is available for Security Center Web Client and mobile client connections through the HTTP and WebSocket interfaces. Third-party integrations using RTSP are not affected by transcoding configuration.
 
+## Exporting video over HTTP
+
+In addition to RTSP streaming, the Media Gateway provides an HTTP API that exports recorded video from a camera to a downloadable file. The export runs asynchronously: you create an export, start it, optionally track its progress, and download the finished file. The API base path is `/media/api/v1/exports`, relative to the Media Gateway HTTP endpoint.
+
+### Supported export formats
+
+The export format is the last path segment of the create request (`/exports/{format}`). The Media Gateway supports the following formats.
+
+| Format | Description | Download media type |
+|--------|-------------|---------------------|
+| `mp4` | MPEG-4 video, playable by standard media players. | `video/mp4` |
+| `asf` | Advanced Systems Format, with optional burned-in date, time, and camera name overlays. | `video/x-ms-asf` |
+| `g64` | Genetec format for a single camera and time range. | `video/vnd.genetec.g64` |
+| `g64x` | Genetec format that supports multiple ranges, password protection, and re-export. | `video/vnd.genetec.g64x` |
+
+A request for an unrecognized format returns `404 Not Found`. When the result is returned as a ZIP archive, the download media type is `application/zip` instead of the per-format type.
+
+### Authenticate the request
+
+Every export request requires a Web token in the `Authorization` header, using the `Token` scheme.
+
+```http
+Authorization: Token YOUR-WEB-TOKEN
+```
+
+Replace `YOUR-WEB-TOKEN` with a token from the Web SDK `GetWebTokenEncoded` endpoint. For more information about generating Web tokens, see [Querying system information](web-sdk-system-endpoints). A request with a missing or invalid token returns `401 Unauthorized`.
+
+### Export workflow
+
+Complete the export in the following steps. Replace `<authority>` with the Media Gateway host, `{format}` with an export format, and `{export-id}` with the identifier returned in step 1.
+
+1. Create the export. Send a `POST` to `/media/api/v1/exports/{format}` with a JSON body that describes the camera and time range. The response is `201 Created`. The response body is the export identifier, and the `Location` header points to the export's download URL.
+
+   ```http
+   POST https://<authority>/media/api/v1/exports/mp4
+   Authorization: Token YOUR-WEB-TOKEN
+   Content-Type: application/json
+
+   {
+     "CameraId": "00000001-0000-babe-0000-2bddb61cced4",
+     "TimeRange": {
+       "Start": "2026-06-13T03:20:00Z",
+       "End": "2026-06-13T03:21:00Z"
+     },
+     "ExcludeAudio": true,
+     "AlwaysZip": false
+   }
+   ```
+
+2. Start the export. Send a `POST` to `/media/api/v1/exports/{export-id}/start`. This request has no body and must include a `Content-Length: 0` header. The response is `200 OK`.
+
+   ```http
+   POST https://<authority>/media/api/v1/exports/{export-id}/start
+   Authorization: Token YOUR-WEB-TOKEN
+   Content-Length: 0
+   ```
+
+   > [!IMPORTANT]
+   > The start request must include `Content-Length: 0`. Without it, the Media Gateway returns `411 Length Required` and the export never starts.
+
+3. Optionally, to monitor the export, send a `GET` to `/media/api/v1/exports/{export-id}/progress`. The response reports a numeric status and a progress value between 0 and 1, where `1.0` means the export is complete.
+
+   ```http
+   GET https://<authority>/media/api/v1/exports/{export-id}/progress
+   Authorization: Token YOUR-WEB-TOKEN
+   ```
+
+   ```json
+   {"Status": 1, "Progress": 1.0}
+   ```
+
+4. Download the file. Send a `GET` to `/media/api/v1/exports/{export-id}/data`. While the export is still rendering, the response is `202 Accepted`. When the file is ready, the response is `200 OK` and the body is the exported video, served as an attachment with a `Content-Disposition` filename.
+
+   ```http
+   GET https://<authority>/media/api/v1/exports/{export-id}/data
+   Authorization: Token YOUR-WEB-TOKEN
+   ```
+
+### Request body
+
+The create request body describes what to export. The following fields apply to every format.
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CameraId` | GUID | Yes | The camera to export video from. |
+| `TimeRange` | object | Yes | The time range to export, with `Start` and `End` fields. Use UTC datetimes. |
+| `AlwaysZip` | boolean | No | When `true` (the default), a single-file result is returned as a ZIP archive. When `false`, a single-file result is returned unzipped. A multiple-file result is always zipped. |
+| `CanReExport` | boolean | No | When `true`, supported players allow the exported video to be exported again. Defaults to `false`. |
+| `Description` | string | No | A description stored with the exported video. |
+| `IsPrivacyProtected` | boolean | No | When set, applies or removes privacy protection on the exported video. |
+| `SignalRConnectionId` | string | No | A SignalR connection identifier that receives push progress notifications. |
+| `SecondUser` | object | No | A second set of credentials, for systems that require two users to authorize an export. |
+
+The individual formats accept additional fields.
+
+| Name | Type | Required | Applies to | Description |
+|------|------|----------|------------|-------------|
+| `ExcludeAudio` | boolean | No | `mp4`, `asf` | When `true`, removes audio from the result. |
+| `IncludeDateTime` | boolean | No | `asf` | When `true`, burns the date and time onto the video frames. |
+| `IncludeCameraName` | boolean | No | `asf` | When `true`, burns the camera name onto the video frames. |
+| `EncryptionKey` | string | No | `g64`, `g64x` | A password that encrypts the exported file. Omit the field to disable encryption. |
+
 ## See also
 
 - [Genetec Web Player developer guide](gwp-developer-guide): Embedding the Genetec Web Player in browser-based applications.
+- [About MediaExporter](media-sdk-export-archived-media): Exporting recorded video to G64 or G64x files with the Media SDK.
