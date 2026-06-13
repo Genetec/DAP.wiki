@@ -513,7 +513,7 @@ Complete the export in the following steps. Replace `<authority>` with the Media
    > [!IMPORTANT]
    > The start request must include `Content-Length: 0`. Without it, the Media Gateway returns `411 Length Required` and the export never starts.
 
-3. Optionally, to monitor the export, send a `GET` to `/media/api/v1/exports/{export-id}/progress`. The response reports a numeric status and a progress value between 0 and 1, where `1.0` means the export is complete.
+3. Optionally, to monitor the export, send a `GET` to `/media/api/v1/exports/{export-id}/progress`. The response is a `multipart/x-mixed-replace` stream that pushes a JSON event each time the export status changes and ends with a terminal status. Each event reports a `Status` value (one of the export status values below) and a `Progress` value between 0 and 1.
 
    ```http
    GET https://<authority>/media/api/v1/exports/{export-id}/progress
@@ -530,6 +530,26 @@ Complete the export in the following steps. Replace `<authority>` with the Media
    GET https://<authority>/media/api/v1/exports/{export-id}/data
    Authorization: Token YOUR-WEB-TOKEN
    ```
+
+### Export status values
+
+The `Status` field in a progress event is one of the following values. `Running` and `Success` are the normal progression. The remaining values report why an export did not complete.
+
+| Value | Name | Meaning |
+|-------|------|---------|
+| `0` | `Running` | The export is in progress. |
+| `1` | `Success` | The export finished and the file is ready to download. |
+| `2` | `NoVideoError` | No recorded video exists for the camera in the requested time range. |
+| `3` | `EncryptedError` | The export failed because of an encryption problem. |
+| `4` | `CodecNotSupportedError` | The recorded video uses a codec the requested format does not support. |
+| `5` | `CameraNotFoundError` | The requested camera could not be found. |
+| `6` | `TooManyConnectionsError` | The gateway has too many active connections to serve the export. |
+| `7` | `InsufficientPrivilegeError` | The user does not have permission to export the camera, including when the requested camera cannot be accessed. |
+| `8` | `UnknownError` | The export failed for an unspecified reason. |
+| `9` | `Cancelled` | The export was cancelled. |
+| `10` | `TooManyConcurrentRequestsError` | Too many exports are running at the same time. |
+| `11` | `RequestIsThrottled` | The request was throttled. Retry it later. |
+| `12` | `LegacyExportWithEncryptionNotSupported` | Encryption was requested for a legacy export configuration that does not support it. |
 
 ### Request body
 
