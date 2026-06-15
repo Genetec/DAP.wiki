@@ -16,6 +16,7 @@
 * [Custom events](platform-sdk-custom-events)
 * [ReportManager](platform-sdk-report-manager)
 * [ReportManager query reference](platform-sdk-report-manager-query-reference)
+* [Access control raw events](platform-sdk-access-control-raw-events)
 * [DownloadAllRelatedData and StrictResults](platform-sdk-download-all-related-data-and-strict-results)
 * [Privileges](platform-sdk-privileges)
 * [Partitions](platform-sdk-partitions)

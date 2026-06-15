@@ -39,7 +39,7 @@ Each `ReportType` enum value creates a specific query class. Cast the returned `
 | Entity | `EntityConfiguration` | `EntityConfigurationQuery` | Searches for entities |
 | Entity | `UserGroupReport` | `UserGroupConfigurationQuery` | Searches for user groups |
 | Entity | `UserReport` | `UserConfigurationQuery` | Searches for users |
-| Access control | `AccessControlRawEvent` | `AccessControlRawEventQuery` | Shows low-level events from access control hardware |
+| Access control | `AccessControlRawEvent` | `AccessControlRawEventQuery` | Reads each Access Manager's recorded event stream, paged by position |
 | Access control | `AccessControlUnitActivity` | `AccessControlUnitQuery` | Shows unit status changes (online, offline, errors) |
 | Access control | `AreaActivity` | `AreaActivityQuery` | Shows entries and exits for areas |
 | Access control | `CardholderActivity` | `CardholderActivityQuery` | Shows where and when cardholders accessed doors, elevators, and zones |
@@ -446,6 +446,12 @@ var cardholderGuids = results.Data.Rows
 Activity and event queries use `MaximumResultCount` to limit results. The server returns a `TooManyResults` error if the data exceeds this limit. See [MaximumResultCount and TooManyResults](#maximumresultcount-and-toomanyresults) for handling incomplete result sets.
 
 See the Query Reference for per-query filter properties. Use `IncludedExpansionEntities` to filter by area membership and traverse the entity hierarchy; see [About entity expansion](#about-entity-expansion).
+
+### Access control raw events
+
+`AccessControlRawEventQuery` (`ReportType.AccessControlRawEvent`) reads each Access Manager's recorded event stream incrementally, paging by position. It behaves differently from the other activity queries: it requires a configuration setting before it returns anything, it filters on insertion time rather than event time, and it is paged by a per-Access-Manager position cursor.
+
+For the prerequisite setting, the event-time versus insertion-time distinction, position paging, multi-Access-Manager behavior, and a complete example, see [Access control raw events](platform-sdk-access-control-raw-events).
 
 ## Creating and executing queries
 
