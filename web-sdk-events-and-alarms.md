@@ -1096,6 +1096,30 @@ Response:
 }
 ```
 
+### Report custom events raised on access control entities
+
+When a Web SDK client raises a custom event on an entity managed by an Access Manager, Security Center records the event in the native access control activity reports. Query the report that matches the entity type that received the event:
+
+| Source entity | Web SDK report | Entity filter |
+|---------------|----------------|---------------|
+| Access-control area | `AreaActivity` | `Areas@{area-guid}` |
+| Cardholder | `CardholderActivity` | `Cardholders@{cardholder-guid}` |
+| Credential | `CredentialActivity` | `Credentials@{credential-guid}` |
+| Door | `DoorActivity` | `Doors@{door-guid}` |
+
+Use the positive custom event ID in the `CustomEvents` report filter:
+
+```http
+GET /report/DoorActivity?q=Doors@{door-guid},CustomEvents@12345,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),MaximumResultCount=100
+```
+
+The returned activity row exposes the custom event ID as a negative `EventType` value. For example, custom event ID `12345` appears as `-12345`. The visible message that you passed to `RaiseCustomEvent` is returned in `CustomEventMessage`.
+
+`AccessControlRawEvent` can confirm that the Access Manager recorded the event in its raw stream, but it does not return `CustomEventMessage`. Use the native activity reports when you need the event message or the entity-specific report columns.
+
+> [!IMPORTANT]
+> Access Manager records custom events only for entities it manages. For areas, use an access-control area that participates in the access control topology. Do not use `ActivityTrailsReport` to retrieve these event rows because activity trails report administrative activity, not access control event activity.
+
 ## Limitations
 
 - Custom event subscriptions: Subscribing to specific custom events only is not supported.
@@ -1108,3 +1132,4 @@ Response:
 - [Reference](web-sdk-reference): Well-known GUIDs, card format identifiers, and enumerations.
 - [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
 - [The /action endpoint](web-sdk-actions): The `/action` endpoint and operational commands.
+- [Reports](web-sdk-reports): Report query syntax and response formats.

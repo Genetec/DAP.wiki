@@ -468,6 +468,30 @@ The response includes these columns:
 | AccessPointGroupGuid | Guid | The unique identifier of the access point group (Door, Area, etc.) involved in the event. |
 | CustomEventMessage | string | The message stored in the custom event description. |
 
+### Custom events in access control reports
+
+When a Web SDK client raises a custom event on an entity managed by an Access Manager, Security Center records the event in the native access control activity reports. Use the positive custom event ID in the `CustomEvents` filter, and read the returned row from the report that matches the source entity type:
+
+| Source entity | Web SDK report | Entity filter |
+|---------------|----------------|---------------|
+| Access-control area | `AreaActivity` | `Areas@{area-guid}` |
+| Cardholder | `CardholderActivity` | `Cardholders@{cardholder-guid}` |
+| Credential | `CredentialActivity` | `Credentials@{credential-guid}` |
+| Door | `DoorActivity` | `Doors@{door-guid}` |
+
+Query a door custom event:
+
+```http
+GET /report/DoorActivity?q=Doors@{door-guid},CustomEvents@12345,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),MaximumResultCount=100
+```
+
+The report result uses a negative `EventType` value for custom events. For example, custom event ID `12345` appears as `-12345`. The event message appears in `CustomEventMessage`.
+
+`AccessControlRawEvent` can show the event in the Access Manager raw stream, but it does not return `CustomEventMessage`. Use `DoorActivity`, `CardholderActivity`, `CredentialActivity`, or `AreaActivity` when you need the native report row. Do not use `ActivityTrailsReport` for these events because activity trails report administrative activity, not access control event activity.
+
+> [!IMPORTANT]
+> Access Manager records custom events only for entities it manages. For areas, use an access-control area that participates in the access control topology.
+
 ### Access control report types
 
 | Report Type | Entity Collection Filter | Description | Special Notes |
@@ -2999,6 +3023,5 @@ GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excl
 - [Understanding Web SDK internals](web-sdk-under-the-hood): How `q=` requests are interpreted and route limitations.
 - [Optimizing Web SDK performance](web-sdk-performance-guide): Optimizing Web SDK performance.
 - [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Ready-to-use example requests for Web SDK endpoints.
-
 
 

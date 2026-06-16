@@ -225,6 +225,24 @@ engine.ActionManager.RaiseEvent(eventInstance);
 
 Custom event IDs must be 1 or greater. Passing 0 or a negative value to `CustomEventId` throws an `ArgumentException`.
 
+### Reporting access control custom events
+
+When you raise a custom event on an entity managed by an Access Manager, Security Center records the event in the native access control activity reports. Use the report that matches the entity type that received the custom event:
+
+| Source entity | Native report query | Key result columns |
+|---------------|---------------------|--------------------|
+| Access-control area | `AreaActivityQuery` | `SourceGuid`, `AccessPointGroupGuid`, `CustomEventMessage` |
+| Cardholder | `CardholderActivityQuery` | `SourceGuid`, `CardholderGuid`, `CustomEventMessage` |
+| Credential | `CredentialActivityQuery` | `SourceGuid`, `CredentialGuid`, `CustomEventMessage` |
+| Door | `DoorActivityQuery` | `SourceGuid`, `AccessPointGroupGuid`, `CustomEventMessage` |
+
+Use the positive custom event ID when you filter a report query by custom event. The returned row exposes the same custom event ID as a negative `EventType` value. For example, a custom event with ID `1001` appears as `-1001` in the activity report results.
+
+`AccessControlRawEventQuery` can also show that the Access Manager recorded the event in its raw stream, but it is an incremental stream query and does not expose `CustomEventMessage`. Use the native activity report when your application needs the custom event message or the entity-specific report columns.
+
+> [!IMPORTANT]
+> Access Manager records custom events only for entities it manages. For areas, use an access-control area that participates in the access control topology. Do not use `ActivityTrailsQuery` to retrieve these event rows because activity trails report administrative activity, not access control event activity.
+
 ### Adding related entities
 
 Associate additional entities with the event:
@@ -305,4 +323,6 @@ descriptor.SupportedCustomEvents = new[] { 1001, 1002, 1003 };
 ## See also
 
 - [Working with events](platform-sdk-events): Subscribing to system events from the Platform SDK.
+- [ReportManager](platform-sdk-report-manager): Creating and executing report queries.
+- [Access control raw events](platform-sdk-access-control-raw-events): Reading the raw Access Manager event stream.
 - [Receiving actions](platform-sdk-actions): Receiving actions directed at entities.
