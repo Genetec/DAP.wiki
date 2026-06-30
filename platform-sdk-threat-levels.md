@@ -20,7 +20,7 @@ level.Activate(areaGuid);
 level.Deactivate(areaGuid);
 ```
 
-System and area scopes are independent: a level activated on the system applies everywhere; a level activated on a specific area applies inside that area only. Multiple threat levels can be active simultaneously across different areas.
+System and area scopes are independent: a level activated on the system applies everywhere; a level activated on a specific area applies inside that area only. Multiple threat levels can be active simultaneously across different areas. These calls require the SDK engine to be connected. For area-scoped calls, pass the `Guid` of an `Area`; if the `Guid` does not resolve to an area, the call throws `SdkException` with `SdkError.UnableToRetrieveEntity`.
 
 ## Activation and deactivation actions
 
@@ -43,9 +43,9 @@ The deactivation list is what undoes the change cleanly. Treat it as the inverse
 Areas observe the active threat level through:
 
 - `Area.ActiveThreatLevel` (read-only `Guid`): the threat level currently active on the area, if any.
-- `Area.ThreatLevelMappings` (read+write `List<AccessPointGroupThreatLevelMapping>`): per-threat-level configuration that maps access point groups to specific behavior under each threat level.
+- `Area.ThreatLevelMappings` (read+write `List<AccessPointGroupThreatLevelMapping>`): per-threat-level action configuration for this area. Each mapping identifies a threat level through `ThreatLevelId` and provides `ActivationActions` and `DeactivationActions`.
 
-The mappings are how an installation configures area-level differences without writing one big actions list. For example: under threat level "Lockdown," the perimeter access point group can be configured to refuse all credentials except those of security staff; under threat level "Drill," the same group might just log warnings.
+The mappings are how an installation configures area-level differences without putting every response in the threat level's global action lists. For example, an area can run stronger lockdown actions for one threat level and lighter drill actions for another.
 
 ## See also
 

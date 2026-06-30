@@ -103,7 +103,7 @@ public class MyTileWidget : TileWidget
 | `Content` | Content | Current content (read-only) |
 | `Update(TilePluginContext)` | void | Called by the framework to update the widget's context |
 
-The `TileWidget` automatically synchronizes its properties when `Update` is called. The `TileState` property is set from the context, which triggers `ContentGroup` to update from `TileState.Content`, which in turn updates `Content` from `ContentGroup.Current`. This cascading update fires the corresponding lifecycle callbacks.
+When the framework calls `Update`, the widget's `Page`, `TileState`, `ContentGroup`, and `Content` properties reflect the current tile context. When one of these values changes, the framework invokes the matching lifecycle callback: `OnPageChanged`, `OnTileStateChanged`, `OnContentGroupChanged`, or `OnContentChanged`. Override the callbacks you need to update your display.
 
 ### TileWidget lifecycle
 

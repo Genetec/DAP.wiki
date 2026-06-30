@@ -306,6 +306,8 @@ if (user.IsAdministrator)
 }
 ```
 
+Because administrators bypass partition restrictions, you cannot limit their access with partition exceptions. Calling `CreateOrUpdatePartitionException`, `RemovePartitionException`, or `SetConfigurationPrivilegesPartitionExceptions` with an administrator as the target throws `SdkException` with `SdkError.InvalidOperation`.
+
 ## Creating partitions
 
 Create a new partition using the `Engine.CreateEntity()` method:

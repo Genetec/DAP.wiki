@@ -23,7 +23,7 @@ Console.WriteLine($"  Valid: {rule.StartTime:d} to {rule.EndTime:d}");
 
 ### Properties
 
-- `AccessRuleType` (read-only): the kind of rule (a system rule, a permanent rule, or a temporary rule). The exact enum value reports how the rule was created.
+- `AccessRuleType` (read-only): the rule type, either `Permanent` or `Temporary`. The type is set when the rule is created and cannot be changed afterward. System rules are identified separately by `IsSystemRule`.
 - `IsDenyingRule` (read+write `bool`): when `true`, the rule explicitly denies access; when `false`, it grants. Deny rules take precedence over grant rules at the same access point.
 - `IsSystemRule` (read-only `bool`): `true` for built-in rules created by Security Center itself. System rules are typically not editable.
 - `Cardholders` (read-only `IReadOnlyList<Guid>`): the cardholder Guids the rule applies to. Mutate through the methods below; do not modify the list directly.
@@ -111,17 +111,17 @@ Console.WriteLine($"Schedule '{schedule.Name}' active right now: {open}");
 ### Properties
 
 - `Coverage` (read+write `Coverage`): the schedule's coverage definition. The `Coverage` object carries the day-of-week, time-of-day, and date-range information.
-- `SupportTwilightCoverage` (read-only `bool`): `true` when the schedule supports astronomical sunset/sunrise rules (twilight coverage).
+- `SupportTwilightCoverage` (read-only `bool`): `true` when the schedule supports sunset and sunrise rules. Do not assign a twilight schedule to an access rule; setting `AccessRule.Schedule` or `AccessRule.ScheduleGuid` to one throws `InvalidOperationException`.
 - `AccessRules` (read-only `IReadOnlyCollection<Guid>`): every access rule that currently honors this schedule. This is the backref from access rules.
 
 ### Methods
 
-- `IsTimeCovered(DateTime time)`: returns `true` if the supplied moment falls inside the schedule's coverage. Use this for runtime "is this allowed now?" checks.
+- `IsTimeCovered(DateTime time)`: returns `true` if the supplied moment falls inside the schedule's coverage. Use this for runtime "is this allowed now?" checks. Coverage is compared in local time: a `DateTime` whose `Kind` is `Utc` is converted to local time first, while a value whose `Kind` is `Local` or `Unspecified` is used as-is. Pass `DateTime.UtcNow` (or a `Local` value with the correct `Kind`) so the comparison lands on the moment you intend, especially near day or twilight boundaries.
 - `Reset()`: clears the schedule's coverage.
 
 ### Twilight coverage
 
-When `SupportTwilightCoverage` is `true`, the schedule's `Coverage` can include rules that are evaluated relative to local sunset and sunrise rather than fixed clock times. This is useful for outdoor lighting, perimeter unlocks, and similar policies that should follow daylight rather than wall-clock time.
+When `SupportTwilightCoverage` is `true`, the schedule's `Coverage` can include rules that are evaluated relative to local sunset and sunrise instead of fixed clock times. These schedules are not valid for access rules. Use a schedule without twilight coverage when you assign `AccessRule.Schedule` or `AccessRule.ScheduleGuid`.
 
 ## Putting it together
 

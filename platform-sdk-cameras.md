@@ -53,7 +53,7 @@ When the integration only holds a Guid (no `Camera` instance), `Engine.ActionMan
 
 ## Stream usage and per-stream configuration
 
-A camera typically exposes several `VideoStream` entities. Each stream can be assigned a usage (`Live`, `Remote`, `HighQuality`, `LowQuality`, or `Archiving`), and applications retrieve a stream by that usage instead of guessing. `Camera.SetStreamUsage(StreamingType streamType, Guid videoStreamId)` assigns the selected usage to the video stream identified by `videoStreamId`.
+A camera typically exposes several `VideoStream` entities. Each stream can be assigned a usage (`Live`, `Remote`, `HighQuality`, `LowQuality`, or `Archiving`), and applications retrieve a stream by that usage instead of guessing. `Camera.SetStreamUsage(StreamingType streamType, Guid videoStreamId)` assigns the selected usage to the video stream identified by `videoStreamId`. Enumerate the camera's streams with `Camera.Streams`, a read-only collection of stream Guids, and read their current assignments with `Camera.StreamUsages`, where each entry exposes its `Usage` and `Stream`. Pass the chosen stream's Guid as the second argument to `SetStreamUsage`.
 
 ```csharp
 foreach (VideoStreamUsage usage in camera.StreamUsages)
@@ -100,7 +100,7 @@ For the `BookmarkEventQuery` filter properties, see [Platform SDK report manager
 
 ## Video protection
 
-Video protection prevents a window of recorded video from being deleted by automatic cleanup. Use it to preserve evidence beyond the configured retention period.
+Video protection prevents a window of recorded video from being deleted by automatic cleanup. Use it to preserve evidence beyond the configured retention period. The protection duration must be at least one day; a shorter duration throws `ArgumentOutOfRangeException`. To protect a window indefinitely, pass `TimeSpan.MaxValue` as the duration.
 
 For a known past window:
 

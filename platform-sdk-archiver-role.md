@@ -37,7 +37,7 @@ For the full recording surface (audio recording, automatic cleanup, scheduled mo
 
 ## Which stream does an auxiliary archiver record?
 
-`AuxiliaryArchiverRole.RecordingConfiguration` is an `IAuxRecordingConfiguration`. It exposes the same recording surface as the primary archiver plus one extra property: `VideoStream` (a `StreamingType`) that selects which of each camera's streams the auxiliary archiver records. This is the lever for "record the low-quality stream redundantly":
+`AuxiliaryArchiverRole.RecordingConfiguration` is an `IAuxRecordingConfiguration`. It exposes the shared recording configuration (audio recording, recording times, retention, automatic cleanup, and scheduled modes) plus one property the primary archiver does not have: `VideoStream` (a `StreamingType`) that selects which of each camera's streams the auxiliary archiver records. Unlike the primary archiver, it does not expose the redundancy or encryption settings. This is the lever for "record the low-quality stream redundantly":
 
 ```csharp
 AuxiliaryArchiverRole aux = engine.GetEntity<AuxiliaryArchiverRole>(auxGuid);

@@ -126,8 +126,8 @@ Manages configuration pages in Config Tool.
 
 | Method | Description |
 |--------|-------------|
-| `DisplayEntity(Guid)` | Display entity in Config Tool |
-| `DisplayEntityAsync(Guid, CancellationToken)` | Async display |
+| `DisplayEntity(Guid)` | Display an entity in Config Tool; returns `true` if the entity was displayed successfully, or `false` otherwise |
+| `DisplayEntityAsync(Guid, CancellationToken)` | Display an entity asynchronously in Config Tool; returns a `Task<bool>` with the same success result |
 | `Register(ConfigPage)` | Register configuration page |
 | `Unregister(ConfigPage)` | Unregister configuration page |
 
@@ -291,7 +291,7 @@ Creates and edits incidents.
 | Method | Description |
 |--------|-------------|
 | `Create(IncidentCreationParamters)` | Display the incident creation dialog and return the created incident |
-| `Edit(Guid)` | Display the incident edit dialog for an incident ID and return the dialog result |
+| `Edit(Guid)` | Display the incident edit dialog for an incident ID; returns `bool?`: `true` if the edit is saved, `false` if it is cancelled, and `null` if the incident is not found or the dialog is closed without a decision |
 
 ## IReportService
 

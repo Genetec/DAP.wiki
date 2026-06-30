@@ -19,7 +19,7 @@ When you create an entity from within a plugin using `engine.CreateEntity()`, th
 What happens automatically:
 - The entity is assigned to your plugin's role as the owner
 - The entity is marked as `Synchronised = true`
-- Hierarchical entities (areas, doors, access points, elevators, zones) are automatically added to the plugin's root area
+- Hierarchical entities (such as areas, doors, elevators, zones, cameras, and custom entities) are automatically added to the plugin's root area
 - The entity becomes read-only to other plugins and external applications
 
 ## Entity properties related to ownership
@@ -161,7 +161,7 @@ Plugin-owned entities follow the plugin's lifecycle:
 
 ## Plugin root area
 
-Hierarchical entity types (areas, doors, access points, elevators, zones) created by plugins are automatically added to a **plugin root area**.
+Hierarchical entity types (such as areas, doors, elevators, zones, cameras, and custom entities) created by plugins are automatically added to a **plugin root area**.
 
 Purpose of Plugin Root Area:
 - Organizes all hierarchical entities owned by the plugin
@@ -170,14 +170,16 @@ Purpose of Plugin Root Area:
 - Hidden from UI when empty
 - Managed automatically by the SDK
 
-Hierarchical Entity Types:
+Hierarchical entity types (representative, not exhaustive):
 - Area
 - Door
 - Access Point
 - Elevator
 - Zone
+- Camera
+- Custom entity
 
-**Non-Hierarchical Entity Types** (not added to root area):
+Examples of entity types that are not added to the root area:
 - Cardholder
 - User
 - User Group
@@ -185,7 +187,6 @@ Hierarchical Entity Types:
 - Credential
 - Access Rule
 - Schedule
-- Most other entity types
 
 ## Deletion restrictions for plugin-owned entities
 

@@ -153,7 +153,9 @@ Register the group with the service:
 
 ```csharp
 var service = Workspace.Services.Get<IContextualActionsService>();
-service.Register(new MyActionGroup());
+var group = new MyActionGroup();
+group.Initialize(Workspace);
+service.Register(group);
 ```
 
 You can also use predefined groups from the `ContextualActionGroups` static class:

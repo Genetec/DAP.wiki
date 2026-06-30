@@ -86,7 +86,7 @@ public class AlarmTimelineProviderBuilder : TimelineProviderBuilder
 The `TimelineProvider` class supplies timeline events. It has a single public entry point, `Query(...)`, plus protected helper methods for managing the timeline cache and pushing updates.
 
 ```csharp
-public class AlarmTimelineProvider : TimelineProvider
+public class AlarmTimelineProvider : TimelineProvider, IDisposable
 {
     private readonly Workspace m_workspace;
 
@@ -127,6 +127,11 @@ public class AlarmTimelineProvider : TimelineProvider
         {
             RemoveEvent(timelineEvent);
         }
+    }
+
+    public void Dispose()
+    {
+        m_workspace.Sdk.AlarmAcknowledged -= OnAlarmAcknowledged;
     }
 }
 ```

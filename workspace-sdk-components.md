@@ -24,7 +24,7 @@ components. For details, see
 
 All components inherit from a specialized abstract class such as `ContentBuilder`, `TileWidgetBuilder`, or `DashboardWidgetBuilder`. These classes inherit from the `Component` base class, which provides the shared registration and initialization infrastructure.
 
-Do not inherit from `Component` directly. Each specialized component class seals the `Type` property to return a predefined identifier that the system uses to route the component to the correct consumer. Inheriting from `Component` directly produces a component that the system does not know how to use.
+Do not inherit from `Component` directly. Inherit from the component-family base class for the extension point you are building, such as `ContentBuilder`, `TileWidgetBuilder`, or `DashboardWidgetBuilder`. The base class returns the component type identifier that the system uses to route the component to the correct consumer.
 
 ### Component members
 
@@ -32,7 +32,7 @@ Do not inherit from `Component` directly. Each specialized component class seals
 |--------|------|-------------|
 | `Name` | Property (abstract) | Display name for the component. |
 | `UniqueId` | Property (abstract) | Unique identifier for this component instance. Each component must return a distinct GUID. |
-| `Type` | Property (abstract) | Component type identifier. Sealed by each specialized class. Do not override this yourself. |
+| `Type` | Property (abstract) | Component type identifier returned by the component-family base class. Do not override this yourself. |
 | `IsAvailable` | Property | Whether the component is currently available. Defaults to `false`. Set to `true` after initialization. |
 | `Workspace` | Property | The workspace instance. Available after `Initialize(Workspace)` is called. |
 | `Initialize(Workspace)` | Method | Initializes the component with the workspace. Call this before registering the component. |

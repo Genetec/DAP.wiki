@@ -281,7 +281,7 @@ public class SampleModule : Module
 }
 ```
 
-The page class must be public and have a `PageAttribute` with a valid descriptor.
+The page class must be public, have a public constructor with no parameters, and have a `PageAttribute` with a valid descriptor.
 
 ### Singleton pages
 

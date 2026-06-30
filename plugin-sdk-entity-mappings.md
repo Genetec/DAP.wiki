@@ -82,7 +82,7 @@ The Role class provides convenience methods for working with EntityMappings:
 public void AddMapping(Guid localEntity, string info);
 ```
 
-This method creates and adds a new EntityMapping to the role's EntityMappings collection.
+This method adds a mapping for the entity, or updates the existing mapping if the entity already has one. Each role stores at most one mapping per entity, so calling `AddMapping` for an entity that already has a mapping updates that mapping rather than adding a second one.
 
 ### RemoveMapping method
 

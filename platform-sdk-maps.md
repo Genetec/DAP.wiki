@@ -86,7 +86,7 @@ if (toRemove != null)
 }
 ```
 
-`Id` is the `Guid` assigned when the map object is added. It identifies the entry within the map and is independent of the linked entity's `Guid`.
+`Id` is the `Guid` that identifies the map object within the map. It is independent of the linked entity's `Guid`, so always pass `Id`, not `LinkedEntity`, to `Remove`.
 
 ## Coordinates on georeferenced and non-georeferenced maps
 
@@ -94,4 +94,4 @@ if (toRemove != null)
 
 ## See also
 
-- [MapObjectsSample](https://github.com/Genetec/DAP/tree/main/Samples/Platform%20SDK/MapObjectsSample): runnable example in the DAP repository on GitHub.
+- [MapSample](https://github.com/Genetec/DAP/tree/main/Samples/Platform%20SDK/MapSample): runnable example in the DAP repository on GitHub.

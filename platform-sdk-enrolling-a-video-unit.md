@@ -1,6 +1,6 @@
 # Enrolling a video unit
 
-The end-to-end workflow to add a new video unit (an IP camera, encoder, or video server) to a running archiver. After successful enrollment, the unit appears as a `VideoUnit` entity, its `Camera` entities are visible in the system, and an `EnrollmentResult.Added` event is raised on `Engine.VideoUnitManager`.
+The end-to-end workflow to add a new video unit (an IP camera, encoder, or video server) to a running archiver. After successful enrollment, the unit appears as a `VideoUnit` entity, its `Camera` entities are visible in the system, and the `EnrollmentStatusChanged` event is raised on `Engine.VideoUnitManager` with `EnrollmentResult.Added`.
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ The end-to-end workflow to add a new video unit (an IP camera, encoder, or video
    };
    ```
 
-2. Discover the product information for the target manufacturer. `FindProductsByManufacturer` returns a `VideoUnitProductInfo` for each product type the manufacturer reports; pick the one matching the physical hardware.
+2. Discover the product information for the target manufacturer. `FindProductsByManufacturer` returns a `VideoUnitProductInfo` for each product type the manufacturer reports; pick the one matching the physical hardware. Get valid manufacturer names from `engine.VideoUnitManager.Manufacturers`, and choose one from that collection before calling `FindProductsByManufacturer`. A name that is not in the collection produces no matching products, so `productInfo` ends up `null`.
 
    ```csharp
    VideoUnitProductInfo productInfo = engine.VideoUnitManager
@@ -47,13 +47,13 @@ The end-to-end workflow to add a new video unit (an IP camera, encoder, or video
        Console.WriteLine($"Request rejected: {response.Error}, missing: {response.MissingInformation}");
    ```
 
-4. Wait for `EnrollmentStatusChanged` to fire with `EnrollmentResult.Added`. The event also reports terminal failures including `BadLogin`, `LicenseError`, `Timeout`, `AlreadyAdded`, and `AlreadyExistingElsewhere`. The event signals the whole thing is done; only then is the new `VideoUnit` reachable through `engine.GetEntity<VideoUnit>`.
+4. Wait until `EnrollmentStatusChanged` is raised with `EnrollmentResult.Added`. The event also reports terminal failures including `BadLogin`, `LicenseError`, `Timeout`, `AlreadyAdded`, and `AlreadyExistingElsewhere`. The event signals the whole thing is done; only then is the new `VideoUnit` reachable through `engine.GetEntity<VideoUnit>`.
 
 ## Variants
 
 To attach the unit's cameras to a specific area on enrollment, use the `AddVideoUnit(AddVideoUnitInfo, Guid archiverRole, Guid area)` overload.
 
-To remove a unit, call `engine.VideoUnitManager.DeleteVideoUnit(Guid unitGuid, bool deleteVideoArchives)`. Setting `deleteVideoArchives` to `false` converts the unit's cameras into ghost cameras and preserves the recorded archives; setting it to `true` deletes them along with the unit.
+To remove a unit, call `engine.VideoUnitManager.DeleteVideoUnit(Guid unitGuid, bool deleteVideoArchives)`. Setting `deleteVideoArchives` to `false` converts the unit's cameras into ghost cameras and preserves the recorded archives; setting it to `true` deletes them along with the unit. The archiver hosting the unit must be running for the deletion to take effect. You can observe completion through the `UnitDeleted` event.
 
 ## See also
 

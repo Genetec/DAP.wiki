@@ -8,6 +8,7 @@ Before any Media SDK code runs, the application needs:
 
 - The Security Center SDK installed on the machine.
 - A valid SDK certificate and a Security Center license that includes Media SDK access.
+- An application that targets .NET Framework. The Media SDK runs on .NET Framework only and is not supported on .NET 8, including the `net8.0-windows` SDK build; the DAP Media SDK samples target `net481`.
 - References to `Genetec.Sdk.dll` (the Platform SDK) and `Genetec.Sdk.Media.dll` (the Media SDK).
 - A Platform SDK `Engine` that is signed in to a Directory.
 - The Security Center privileges required for the operation: live video, playback, export, PTZ control, audio transmission, and so on.

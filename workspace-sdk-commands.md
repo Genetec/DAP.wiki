@@ -43,7 +43,7 @@ Access the command manager through `Workspace.Commands`:
 | Method | Description |
 |--------|-------------|
 | `this[Guid]` | Get command by ID |
-| `Evaluate(Guid, object)` | Check if command can execute |
+| `Evaluate(Guid, object)` | Trigger command evaluation; read the result from the `Evaluated` event through `EvaluatedEventArgs.CanExecute` |
 | `Execute(Guid, object)` | Execute command synchronously |
 | `ExecuteAsync(Guid, object, CancellationToken)` | Execute command asynchronously |
 

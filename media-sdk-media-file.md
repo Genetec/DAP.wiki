@@ -43,7 +43,7 @@ A `UniqueSource` identifies one source stream inside the file (a camera, an audi
 | `IsAudio` | `bool` | `true` when the source carries audio. |
 | `Encoder` | `Guid` | Identity of the encoder that produced the source. |
 | `EncoderName` | `string` | Human-readable encoder name. |
-| `Origin` | `Guid` | Identity of the origin entity (camera or microphone). |
+| `Origin` | `Guid` | Identity of the server or resource that produced the stream. |
 | `Collection` | `Guid` | Identity of the collection the source belongs to. |
 | `CollectionName` | `string` | Human-readable collection name. |
 | `MediaType` | `Guid` | Media type identifier (video, audio, or metadata). |

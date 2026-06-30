@@ -529,16 +529,16 @@ await client.UnregisterFromCallback(callbackId, cancellationToken);
 
 ## Error handling
 
-All `IMobileCredentialClient` methods are asynchronous and surface failures by throwing `SdkException`. The exception's `SdkError` value identifies the failure category:
+The `IMobileCredentialClient` methods are asynchronous. `GetUsers` translates a failed HID Origo request into an `SdkException`; read its `ErrorCode` (an `SdkError` value) to identify the failure category. The credential-builder call in the issuance flow can also throw `SdkException`:
 
 | `SdkError` | Cause | Where it is observed |
 |------------|-------|----------------------|
-| `SdkRequestError` | The HID Origo request failed (network error, authentication failure, invalid id, HID Origo rejected the operation) | Any client call after `AuthenticateClient` |
+| `SdkRequestError` | The HID Origo request failed (network error, authentication failure, invalid id, HID Origo rejected the operation) | `GetUsers`, when HID Origo returns an error other than not-found |
 | `InvalidValue` | The credential cannot be built because no credential format or credential request was set | `EntityManager.GetCredentialBuilder().SetName(...).Build()` |
 
-`GetUsers` returns an empty collection when no user matches the supplied `externalId`; it does not throw for this case. `GetUserIds`, by contrast, throws `SdkException` for the same condition. `GetCredentialFormat` returns `null` for unsupported card formats and for the Corporate 1000 formats when `CompanyId` cannot be parsed as `int`.
+`GetUsers` returns an empty collection when no user matches the supplied `externalId`; it does not throw for this case. `GetUserIds` does not apply the same empty-result handling, so a no-match condition surfaces as an exception rather than an empty collection. `GetCredentialFormat` returns `null` for unsupported card formats and for the Corporate 1000 formats when `CompanyId` cannot be parsed as `int`.
 
-Wrap each client call in a `try`/`catch` for `SdkException` and inspect `SdkError` to decide whether to retry, surface the error to the operator, or fail the issuance flow.
+Wrap client calls in a `try`/`catch`. Methods other than `GetUsers` can surface a failed request as an exception type other than `SdkException`, so catch broadly enough to handle them, and decide whether to retry, surface the error to the operator, or fail the issuance flow.
 
 ## See also
 

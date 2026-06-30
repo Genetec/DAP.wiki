@@ -117,7 +117,7 @@ Antipassback prevents a credential from being used to enter the area twice witho
 - `AntipassbackMode` (read+write `AntipassbackMode` enum): the enforcement mode.
 - `AntipassbackSchedule` (read+write `Guid`): the schedule during which antipassback is enforced.
 - `AntipassbackStrict` (read+write `bool`): when `true`, the system rejects credentials that violate antipassback. When `false`, violations are logged but access is granted.
-- `AntipassbackTimeout` (read+write `int`): how long an entry remains "open" before the system forgets it for antipassback purposes.
+- `AntipassbackTimeout` (read+write `int`): how long, in minutes, an entry remains "open" before the system stops counting it for antipassback. Valid values are 0 through 120.
 
 To clear an antipassback violation on a specific cardholder, `Engine.ActionManager.ForgiveAntipassback(Guid entity)` resets the entity's antipassback state.
 

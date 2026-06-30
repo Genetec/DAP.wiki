@@ -111,7 +111,7 @@ Drive button enabled state from `PlayerStateChanged`. A command can succeed asyn
 | `Starting` | Initializing the stream rendering pipeline. Raised on initialization and on each restart. |
 | `Buffering` | Waiting for stream data. |
 | `Playing` | Receiving and rendering a stream forward. |
-| `Rewinding` | Receiving and rendering a stream backward (negative `PlaySpeed`). |
+| `Rewinding` | Receiving and rendering a stream backward (during `Rewind`). |
 | `Paused` | A stream is loaded but rendering is paused. |
 | `WaitingForArchiverData` | Near-live playback is waiting for the archiver to write more data before resuming. |
 | `EndReached` | Forward playback reached the end of the available sequence. |
@@ -124,41 +124,9 @@ Drive button enabled state from `PlayerStateChanged`. A command can succeed asyn
 
 `PlayerState.DelayedSeek` is obsolete and is not raised.
 
-### How states are derived
+### Reacting to state changes
 
-The engine derives the next `PlayerState` from three inputs: `IsPaused`, `PlaySpeed.IsForward`, and the current buffer state. The mapping is deterministic:
-
-| Buffer state | `IsPaused` | `PlaySpeed.IsForward` | Resulting `PlayerState` |
-|---|---|---|---|
-| `Ready` | `true` | (any) | `Paused` |
-| `Ready` | `false` | `true` | `Playing` |
-| `Ready` | `false` | `false` | `Rewinding` |
-| `Buffering` | (any) | (any) | `Buffering` |
-| `EndReached` | (any) | `true` | `EndReached` |
-| `EndReached` | (any) | `false` | `BeginReached` |
-| `Awaiting` | (any) | (any) | `AwaitingSynchronizedTime` |
-| `WaitingInNearLive` | (any) | (any) | `WaitingForArchiverData` |
-| `NoMoreKey` | (any) | (any) | `InsufficientSecurityInformation` |
-| `MaximumUnitConnectionReached`, `BandwidthLimitExceeded`, `NoVideo` | (any) | (any) | `NoVideoSequenceAvailable` |
-
-`Pause()` sets `IsPaused = true` but does not change `PlayerState` directly; the state moves to `Paused` at the next buffer-state evaluation. `ResumePlaying()` clears `IsPaused` and re-evaluates.
-
-`Error` is sticky: while the player is in `Error`, subsequent buffer-state changes do not move it out. The state leaves `Error` only through restart or stop.
-
-A change of `PlaySpeed` direction (forward to reverse or vice versa) flips between `Playing` and `Rewinding` at the next buffer evaluation.
-
-### Event-delivery rules
-
-- A state change that resolves to the same `PlayerState` as the current value is suppressed and does not raise `PlayerStateChanged`, except when the new state satisfies `IsPlaybackImpossible` (`EndReached`, `BeginReached`, `NoVideoSequenceAvailable`, `InsufficientSecurityInformation`, `Error`). Those re-raise so subscribers can re-evaluate.
-- When synchronized playback is looping a range, a state change that triggers a loop wrap is intercepted: the player seeks to the loop start and `PlayerStateChanged` is not raised for that transition.
-- A `PlaySpeed` change that occurs while the engine is in an `IsPlaybackImpossible` state re-raises `PlayerStateChanged` with the same state so the consumer can re-evaluate the new speed against the impossibility condition.
-
-### `Stop()` and `Error` interaction
-
-- From any non-`Error` state, `Stop()` raises `Stopping` and then `Stopped`.
-- From `Error`, `Stop()` leaves the state at `Error`. The player does not transition from `Error` to `Stopping` to `Stopped`. The error remains observable until the player is re-initialized.
-- Some `Error` causes trigger an automatic `Stop()` after `Error` is raised. The codes that **do not** auto-stop (the player remains in `Error` for inspection until the application acts) are: `CantDisplay`, `ConnectionFailed`, `ConnectionLost`, `LiveCapacityExceeded`, `PlaybackCapacityExceeded`, `UnitPlaybackUnavailable`, `StreamNotFound`, `NotSupported`, `MissingCertificate`. Every other `ErrorCode` triggers the automatic stop.
-- A `PlaybackCapacityExceeded` condition that occurs while the engine is already in an `IsPlaybackImpossible` state forces a transition to `Error` with that error code.
+Playback commands take effect asynchronously, so `State` does not necessarily change the moment you call a command, and the player can pass through intermediate states such as `Starting` and `Buffering` before `Playing`. Drive your UI from `PlayerStateChanged` and react to the state the player reports rather than predicting the next value. When the player reports `Error`, read `ErrorDetails.Code` and `ErrorDetails.Details` for the cause.
 
 ### Useful state groupings
 
@@ -247,7 +215,7 @@ Dispose the `MediaPlayerSynchronizer` when the view that owns it closes.
 
 `GetPlaybackAuditReport()` returns a `PlaybackAuditReport` with the archive ranges the operator viewed during the current playback session. Each `PlaybackRange` entry exposes the archive start and end times and the wall-clock range during which the operator was watching that segment.
 
-This is the supported way to produce investigation audit information from the playback session itself. To query where recordings exist independently of playback, use `PlaybackSequenceQuerier`.
+This is the supported way to produce investigation audit information from the playback session itself. To query where recordings exist independently of playback, use [PlaybackSequenceQuerier](media-sdk-playback-sequence-querier).
 
 ## Metadata streams
 

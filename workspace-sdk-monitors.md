@@ -71,7 +71,7 @@ Access monitors through `Workspace.Monitors`:
 
 | Member | Description |
 |--------|-------------|
-| `this[int]` | Get monitor by logical ID |
+| `this[int]` | Get the monitor at the specified zero-based index. The index must be greater than or equal to `0` and less than `Count`. |
 | `Count` | Number of monitors |
 | `GetEnumerator()` | Enumerate all monitors |
 
@@ -108,6 +108,8 @@ Workspace.ActiveMonitorChanged += (sender, args) =>
 
 Each monitor has its own page collection:
 
+In the example, `MyPage` is a custom class that derives from `Page`. To create a custom page, see [About pages](workspace-sdk-pages). Initialize the page with the `Workspace` instance before adding it to a monitor.
+
 ```csharp
 // Add page to active monitor
 var page = new MyPage();
@@ -117,8 +119,11 @@ Workspace.ActiveMonitor.ActivePage = page;
 ```
 
 ```csharp
-// Add page to specific monitor
-var monitor = Workspace.Monitors[1];
+// Add page to the second monitor, if one exists
+var monitor = Workspace.Monitors.Count > 1
+    ? Workspace.Monitors[1]
+    : Workspace.DefaultMonitor;
+
 monitor.Pages.Add(page);
 monitor.ActivePage = page;
 ```

@@ -81,6 +81,29 @@ unit.AddAccessControlInterfaces(new List<GenericAccessControlInterface>
 - `InterfaceType` (read-only `AccessControlInterfacePeripheralsType`): the family selector chosen at construction.
 - `Properties` (read-only `ReadOnlyDictionary<AccessControlInterfaceProperty, object>`): the dynamic property dictionary populated based on the chosen `InterfaceType`.
 
+## Strongly typed interface classes
+
+Each supported interface module also has a dedicated class that exposes its settings as typed properties instead of dictionary entries. Parent controllers (subclasses of `AccessControlInterfaceParentBase`, such as `MercuryLP1502`) expose `IpAddress`, `Hostname`, `Port`, and `Channel`, along with the `CustomSupervisedInputs` collection described below. Child boards (subclasses of `AccessControlInterfaceChildBase`, such as `MercuryMR52`) and sub-child devices (subclasses of `AccessControlInterfaceSubChildBase`, which add `DoorLockNumber`) follow the same pattern. Each class has a public parameterless constructor. These classes live under `Genetec.Sdk.Entities.AccessControl.AccessControlInterfaces`, in its `AccessControlInterfaceParent`, `AccessControlInterfaceChild`, and `AccessControlInterfaceSubChild` namespaces.
+
+These typed classes are not `GenericAccessControlInterface` instances, so you cannot pass them to `Unit.AddAccessControlInterfaces`. Persist them through the access-control peripherals builder from `Engine.EntityManager`:
+
+```csharp
+var controller = new MercuryLP1502
+{
+    IpAddress = IPAddress.Parse("192.168.1.50"),
+    Port = 3001,
+};
+
+var mr52 = new MercuryMR52();
+
+engine.EntityManager.GetAccessControlInterfacePeripheralsBuilder(unitGuid)
+    .AddAccessControlBusInterface("Lobby controller", controller)
+    .AddAccessControlChildInterface("MR52 (lobby door)", mr52, controller.Guid)
+    .Build();
+```
+
+Use the typed classes for compile-time-checked network and connection settings, or `GenericAccessControlInterface` with `SetProperty` for a single construction class that covers every module type.
+
 ## The peripherals type enum
 
 `AccessControlInterfacePeripheralsType` (in `Genetec.Sdk.Entities.AccessControl.AccessControlInterfaces`) is the family selector and covers Mercury LP/MP/EP series controllers, Mercury MR child boards, HID Mercury M-series children, Honeywell PW boards, PRO panels, and wireless lock ecosystems (AD300/AD400, Schlage NDE, Engage gateway, PIM400, SimonVoss, SmartHandle, Padlock, Cylinder, and others). Pick the value that matches the physical hardware being installed; the IDE will show the full set.

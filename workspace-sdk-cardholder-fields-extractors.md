@@ -58,6 +58,8 @@ public class VCardFieldsExtractor : CardholderFieldsExtractor
 
 When an operator clicks the import option and selects "Read vCard...", the extractor opens a file dialog, parses the selected vCard file, and returns the extracted fields to populate the cardholder record.
 
+> For the complete extractor, including the `VCard` and `VCardReader` helper classes used here, see the [CardholderFieldsExtractorSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/CardholderFieldsExtractorSample) on GitHub.
+
 ### CardholderFieldsExtractor required members
 
 | Member | Description |
@@ -96,15 +98,15 @@ The `CardholderFields` class defines the cardholder data that an extractor can p
 | `Email` | `string` | The cardholder's email address |
 | `Description` | `string` | The cardholder's description |
 | `Picture` | `ImageSource` | The cardholder's photo |
-| `CustomFields` | `IDictionary<Guid, object>` | Custom field values keyed by custom field GUID. Initialized to an empty dictionary. |
-| `CardholderGroups` | `List<Guid>` | Cardholder groups to assign |
+| `CustomFields` | `IDictionary<Guid, object>` | Custom field values keyed by custom field GUID. Read-only and initialized to an empty dictionary; add entries to it directly (`fields.CustomFields[fieldId] = value`) rather than assigning a new dictionary. |
+| `CardholderGroups` | `List<Guid>` | Cardholder groups to assign. `null` by default; assign a list before adding groups. |
 | `BadgeTemplate` | `Guid?` | Badge template to associate |
 | `ExpirationDate` | `DateTime?` | The cardholder's expiration date |
-| `Credentials` | `List<CredentialFields>` | Credentials to attach to the cardholder |
+| `Credentials` | `List<CredentialFields>` | Credentials to attach to the cardholder. `null` by default; assign a list before adding credentials. |
 
 ### Populating credentials
 
-To attach credentials to the cardholder, create `CredentialFields` objects and add them to the `Credentials` list.
+To attach credentials to the cardholder, assign a `List<CredentialFields>` to `Credentials`, then add the `CredentialFields` objects.
 
 | Member | Type | Description |
 |----------|------|-------------|
@@ -113,7 +115,7 @@ To attach credentials to the cardholder, create `CredentialFields` objects and a
 | `RawData` | `string` | Raw credential data |
 | `BitLength` | `uint?` | Bit length of the credential |
 | `FriendlyName` | `string` | Display name for the credential |
-| `CustomFields` | `IDictionary<Guid, object>` | Custom field values for the credential |
+| `CustomFields` | `IDictionary<Guid, object>` | Custom field values for the credential. `null` by default; assign a new dictionary before adding entries. |
 | `Description` | `string` | Credential description |
 | `ExpirationDate` | `DateTime?` | Credential expiration date (UTC) |
 | `ActivationDate` | `DateTime?` | Credential activation date (UTC) |

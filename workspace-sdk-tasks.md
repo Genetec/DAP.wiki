@@ -41,7 +41,7 @@ public class MyTask : Genetec.Sdk.Workspace.Tasks.Task
 | `Description` | string | Task description shown as tooltip text. |
 | `Icon` | ImageSource | 16x16 icon shown in tab headers and task lists. The SDK provides a default icon if not set. |
 | `Thumbnail` | ImageSource | 256x256 image shown on the home page tile. The SDK provides a default thumbnail if not set. |
-| `CategoryId` | Guid | Determines where the task appears on the home page. Set to a `TaskCategories` constant to place the task under a built-in category header. Set to a `TaskGroup` ID to nest it under a custom group. When `Guid.Empty` (the default), the task appears at the root level outside any category. |
+| `CategoryId` | Guid | Determines where the task appears on the home page. Use `new Guid(TaskCategories.<Name>)` to place the task under a built-in category header, or use a `TaskGroup` ID to nest it under a custom group. When `Guid.Empty` (the default), the task appears at the root level outside any category. |
 | `PositionIndex` | int (virtual) | Sort priority on the home page (default 0). Higher values appear first. Tasks with the same value are sorted alphabetically by name. |
 | `HideHomePageAfterExecution` | bool | Whether the home page closes after the task executes (default true). When false, the home page remains visible, which is useful for tasks that perform a quick action without opening a page. Operators can override this by holding **Ctrl** or clicking with the middle mouse button. |
 | `Workspace` | Workspace | Workspace instance. Available after `Initialize` is called. |

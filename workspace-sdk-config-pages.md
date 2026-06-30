@@ -275,7 +275,7 @@ public class RoleConfiguration
 
 ### Restricted configuration
 
-Use `RestrictedConfiguration` for sensitive data that must be encrypted at rest. Private values can only be written from Config Tool and read from the server-side plugin.
+Use `RestrictedConfiguration` for sensitive data that must be encrypted at rest. A configuration page can write private values with `SetPrivateValue`, but only the server-side plugin that owns the role can read them.
 
 | Method | Description |
 |--------|-------------|

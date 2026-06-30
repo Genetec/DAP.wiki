@@ -155,7 +155,8 @@ public class SampleModule : Module
 | `IsAvailable` | Property (inherited) | Gets or sets component availability |
 | `Workspace` | Property (inherited) | Gets the workspace after initialization |
 | `Encode(CredentialEncoderData)` | Method (abstract) | Encodes the credential data |
-| `Initialize()` | Method (virtual, inherited) | Override for component initialization |
+| `Initialize(Workspace)` | Method (inherited) | Passes the current workspace to the component. Call this before registering the component. |
+| `Initialize()` | Method (virtual, inherited) | Override this hook to run setup after `Workspace` is available. |
 
 ## See also
 

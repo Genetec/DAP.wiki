@@ -52,6 +52,7 @@ The `CustomAction` object exposes:
 | `CustomActionType` | Guid | The custom action type identifier. Match this against your descriptor's GUID. |
 | `Payload` | string | The string returned by `Serialize()` in the view. |
 | `Recipient` | Guid | The entity GUID from the view's `Recipients` collection. |
+| `AllRecipients` | IEnumerable&lt;Guid&gt; | All entity GUIDs from the view's `Recipients` collection when the action targets more than one recipient. |
 | `SourceEvent` | Event | The event that triggered the action. Contains the event type, source entity, and timestamp. |
 
 Custom actions can also be triggered programmatically through `Engine.ActionManager.SendCustomAction()`. See [Triggering custom actions programmatically](#triggering-custom-actions-programmatically) for the call pattern and parameters.

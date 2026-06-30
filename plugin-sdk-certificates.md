@@ -103,7 +103,7 @@ public class MyPluginDescriptor : PluginDescriptor
 
 ### How it works
 
-When the plugin initializes, Security Center extracts the ApplicationId from the `.cert` file and compares it against the entries in this list. If no match is found, the plugin fails with `IllegitimateCertificate` error.
+When the plugin initializes, Security Center extracts the ApplicationId from the `.cert` file and compares it against the entries in this list. If no match is found, the plugin fails to start.
 
 If the `ApplicationId` list is empty (the default), this check is skipped for backward compatibility.
 

@@ -91,7 +91,7 @@ Console.WriteLine($"Status: {credential.Status.State}");
 
 A `CredentialType` is a coarse classification: `None`, `Keypad`, `UndecodedWiegand`, `LicensePlate`, or `CardRequest`. Most regular card credentials carry `None`; the `Format` describes the actual card.
 
-`Credential.HasAccess(DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)` return an `AccessResult` evaluating whether the credential currently grants access at a door side or elevator floor at a given moment. They run the same evaluation the access control runtime performs at the reader, so SDK applications can validate rule setup without involving the hardware.
+`Credential.HasAccess(Door.DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)` return an `AccessResult` evaluating whether the credential currently grants access at a door side or elevator floor at a given moment. They run the same evaluation the access control runtime performs at the reader, so SDK applications can validate rule setup without involving the hardware.
 
 To change the format on an existing credential, use `ChangeCredentialFormat(Guid formatGuid)` for a previously defined format or `SetCredentialFormat(string formatName, byte[] rawData)` to assign raw credential bytes against a named format.
 

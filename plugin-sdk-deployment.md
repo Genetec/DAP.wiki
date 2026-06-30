@@ -431,7 +431,7 @@ For pre-5.13 systems:
 No. Security Center continuously monitors the XML folder and automatically detects changes within seconds. Only restart if you need to overwrite a DLL that's currently in use.
 
 **Can I use relative paths in configuration?**
-No. Always use full absolute paths for both `ServerModule` and `ClientModule`. Relative paths will not be resolved. However, environment variable paths like `%ProgramFiles%\Genetec\Plugins\MyPlugin.dll` are supported.
+No. Always use full absolute paths for both `ServerModule` and `ClientModule`. Relative paths will not be resolved. However, a fixed set of path tokens is supported: `%CurrentPath%`, `%ExecPath%`, and `%<SpecialFolder>%` tokens named after .NET `Environment.SpecialFolder` values (for example `%ProgramFiles%\Genetec\Plugins\MyPlugin.dll`). Arbitrary Windows environment variables are not expanded.
 
 **What happens if a DLL path is invalid?**
 The system silently skips loading that component. Server and client components load independently; if one fails, the other can still succeed.
