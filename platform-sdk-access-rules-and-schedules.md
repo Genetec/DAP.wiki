@@ -52,13 +52,13 @@ rule.RemoveCardholders(retiredCardholderGuid);
 
 ### Membership checks
 
-`AccessRule.IsMember(Guid entityGuid)` and `AccessRule.IsMember(Entity entity)` test whether a specific cardholder or entity is currently covered by the rule:
+`AccessRule.IsMember(Guid entityGuid)` and `AccessRule.IsMember(Entity entity)` test whether the supplied entity is listed directly in the rule's `Cardholders` collection:
 
 ```csharp
 bool covered = rule.IsMember(cardholderGuid);
 ```
 
-This check considers direct membership *and* indirect membership through cardholder groups: a cardholder that belongs to a group covered by the rule is reported as a member.
+The collection can contain cardholder guids and cardholder-group guids. `IsMember` returns `true` only for those exact guids; it does not expand a group into its cardholders. To find rules that cover a cardholder, including rules assigned through a group, use `Cardholder.AccessRules`.
 
 ### Attaching a rule to a door or elevator
 
@@ -161,10 +161,12 @@ The end-to-end workflow to grant a set of cardholders access to a door side on a
 
 ### Procedure
 
-1. Create the access rule entity.
+1. Create the access rule with the type you need. Use `AccessRuleType.Temporary` when the rule must have start and end dates. Use `AccessRuleType.Permanent` when the rule does not expire.
 
    ```csharp
-   var rule = (AccessRule)engine.CreateEntity("Office hours - Lobby", EntityType.AccessRule);
+   AccessRule rule = engine.CreateAccessRule(
+       "Office hours - Lobby",
+       AccessRuleType.Temporary);
    ```
 
 2. Set the schedule the rule honors.
@@ -180,7 +182,7 @@ The end-to-end workflow to grant a set of cardholders access to a door side on a
    rule.AddCardholders(new[] { cardholderA, cardholderB, employeeGroupGuid });
    ```
 
-4. (Optional) Bound the rule's validity window. Outside this window the rule does not grant access regardless of the schedule.
+4. For a temporary rule, set the start and end dates. After `EndTime`, the rule stops granting access immediately. Security Center does not delete the temporary access rule at `EndTime`; it keeps the expired rule for a grace period, then automatically deletes the rule entity. The default grace period is 7 days.
 
    ```csharp
    rule.StartTime = DateTime.UtcNow;

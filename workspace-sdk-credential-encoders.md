@@ -89,8 +89,9 @@ not catch exceptions from your implementation.
 2. The system resolves the selected encoder. If no saved
    encoder is found, it falls back to the first available
    encoder.
-3. The system converts the selected `ICredential` to
-   `CredentialFormat`.
+3. The system converts the selected credential to
+   `CredentialFormat`. If the conversion produces no result,
+   the encoder is not called.
 4. The system calls `Encode(CredentialEncoderData)` on
    your component.
 

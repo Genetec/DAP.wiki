@@ -47,13 +47,13 @@ camera.StartRecording(
 camera.StopRecording();
 ```
 
-A four-argument `StartRecording(TimeSpan, bool, Guid)` overload directs the recording at a specific archiver when the camera has multiple archiver targets; `StopRecording(Guid targetedRole)` is the matching stop. The older `StartRecording(TimeSpan)`, `StartRecording(TimeSpan, RecordingInitiator)`, and matching stop overloads are obsolete.
+A three-argument `StartRecording(TimeSpan, bool, Guid)` overload directs the recording at a specific archiver when the camera has multiple archiver targets; `StopRecording(Guid targetedRole)` is the matching stop. The older `StartRecording(TimeSpan)`, `StartRecording(TimeSpan, RecordingInitiator)`, and matching stop overloads are obsolete.
 
 When the integration only holds a Guid (no `Camera` instance), `Engine.ActionManager.StartRecording(Guid camera, TimeSpan recordingLength, bool locked)` and `StopRecording(Guid camera)` give the same result through the action manager.
 
 ## Stream usage and per-stream configuration
 
-A camera typically exposes several `VideoStream` entities. The SDK binds each stream to a *streaming type* (`Live`, `Remote`, `HighQuality`, `LowQuality`, `Archiving`) and applications retrieve a stream by intent rather than by guessing. `Camera.SetStreamUsage(StreamingType, Guid)` binds a stream to a role.
+A camera typically exposes several `VideoStream` entities. Each stream can be assigned a usage (`Live`, `Remote`, `HighQuality`, `LowQuality`, or `Archiving`), and applications retrieve a stream by that usage instead of guessing. `Camera.SetStreamUsage(StreamingType streamType, Guid videoStreamId)` assigns the selected usage to the video stream identified by `videoStreamId`.
 
 ```csharp
 foreach (VideoStreamUsage usage in camera.StreamUsages)
@@ -111,12 +111,12 @@ DateTime end = new DateTime(2025, 1, 15, 10, 0, 0, DateTimeKind.Utc);
 camera.AddVideoProtection(start, end, duration: TimeSpan.FromDays(30));
 ```
 
-For an ongoing recording (a window whose end is "now plus the trailing span"):
+For video archived after the call:
 
-- `Camera.StartVideoProtection(TimeSpan span, TimeSpan duration)` protects the trailing `span` of recorded video for the protection duration.
-- `Camera.StopVideoProtection(TimeSpan delay)` ends an ongoing protection after a delay.
+- `Camera.StartVideoProtection(TimeSpan span, TimeSpan duration)` protects video archived during the next `span` for the protection duration. Protection starts immediately. The method does not start recording, so it protects only video recorded during that period.
+- `Camera.StopVideoProtection(TimeSpan delay)` stops applying protection after the delay. Use `TimeSpan.Zero` to stop immediately. It does not remove protection from archived video.
 
-To remove a protection on a specific past window, call `Camera.RemoveVideoProtection(DateTime startTime, DateTime endTime)`.
+To protect or remove protection from an already archived time range, use `AddVideoProtection` or `RemoveVideoProtection`.
 
 For protecting a window across multiple cameras at once, `Engine.ActionManager.AddVideoProtection(IEnumerable<Guid>, DateTime, DateTime, TimeSpan)` and the matching `RemoveVideoProtection` overload operate on a list of cameras.
 

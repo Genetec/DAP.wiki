@@ -292,7 +292,7 @@ Security Center has built-in system partitions that cannot be deleted:
 | Root partition | The default partition (`Partition.DefaultPartitionGuid`) |
 | System partition | Public partition accessible by all users |
 
-Attempting to delete a system partition has no effect; the partition is automatically preserved.
+Calling `DeleteEntity` for a system partition, such as the root partition (`Partition.DefaultPartitionGuid`), throws an `SdkException` with `SdkError.InvalidOperation`.
 
 ## Administrator bypass
 

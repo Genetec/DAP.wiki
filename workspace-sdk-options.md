@@ -36,7 +36,7 @@ public class MyOptions : OptionsExtension
 | `Name` | string (abstract) | Extension identifier |
 | `Title` | string (abstract) | Display title |
 | `Icon` | ImageSource (abstract) | Extension icon |
-| `PageTitle` | string (virtual) | Page title (defaults to Title) |
+| `PageTitle` | string (virtual) | Page title. Defaults to `null` unless you override it. |
 | `Priority` | uint (virtual) | Sort priority (default 0) |
 | `IsInitialized` | bool | Initialization status |
 | `Workspace` | Workspace | Workspace instance |
@@ -125,36 +125,34 @@ public bool EnableFeature
 }
 ```
 
-Unregister a previously registered property by calling `UnregisterDependency(string propertyName)` from inside your `OptionsExtension` subclass:
-
-```csharp
-public class MyOptions : OptionsExtension
-{
-    protected override void Initialize()
-    {
-        RegisterProperty("OldProperty", typeof(string), defaultValue: "");
-
-        // Later, when the property is no longer needed:
-        UnregisterDependency("OldProperty");
-    }
-}
-```
-
 ## Option pages
 
-Add visual UI pages by creating a class that inherits from `OptionPage`:
+Add a visual UI page by creating a class that inherits from `OptionPage`. In this example, `MyOptions` is your `OptionsExtension` subclass.
 
 ```csharp
 public class MyOptionsPage : OptionPage
 {
-    private readonly MyOptionsPageView m_view;
+    private readonly MyOptions m_extension;
 
-    public MyOptionsPage()
+    public MyOptionsPage(MyOptions extension)
     {
-        m_view = new MyOptionsPageView();
+        m_extension = extension;
+        View = new MyOptionsPageView(this);
     }
 
-    public override UIElement View => m_view;
+    public override UIElement View { get; }
+
+    public override void Load()
+    {
+        // Copy current values from the extension into the page.
+    }
+
+    public override void Save()
+    {
+        // Copy edited values from the page back into the extension.
+    }
+
+    public override bool Validate() => true;
 }
 ```
 
@@ -163,31 +161,27 @@ Register your option page in the extension's `Initialize` method:
 ```csharp
 protected override void Initialize()
 {
-    var page = new MyOptionsPage();
+    var page = new MyOptionsPage(this);
     AddOptionPage(page);
 }
 ```
 
-Add pages to a specific extension by passing the extension name as the second argument to `AddOptionPage`. Both overloads must be called from inside your `OptionsExtension` subclass because `AddOptionPage` is a protected method:
+Add option pages in the `Initialize()` override. Calling `AddOptionPage` before the extension is initialized throws `SdkException` with `SdkError.InvalidOperation`.
 
-```csharp
-public class MyOptions : OptionsExtension
-{
-    protected override void Initialize()
-    {
-        var page = new MyOptionsPage();
-        AddOptionPage(page, "ParentExtensionName");
-    }
-}
-```
+Most custom option pages should use `AddOptionPage(page)`. Use `AddOptionPage(page, extensionName)` only when the page is owned by the current `OptionsExtension` but must be displayed under another registered options extension. The `extensionName` value must match that extension's `Name` value, not the page name.
 
 ### OptionPage members
 
 | Member | Type | Description |
 |--------|------|-------------|
 | `View` | UIElement (abstract) | The WPF element to display |
+| `Load()` | void (abstract) | Copy current values from the extension into the page |
+| `Save()` | void (abstract) | Copy edited values from the page back into the extension |
+| `Validate()` | bool (abstract) | Return `true` when the page values are valid to save |
 
 ## Loading and saving
+
+For settings that belong to the current operator, save the values in the logged-on user's settings. `Workspace.Sdk.LoggedUser.Settings[...]` stores a string value under a `Guid`.
 
 Implement `Load` to read settings from your storage mechanism:
 

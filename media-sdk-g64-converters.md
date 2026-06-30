@@ -171,7 +171,7 @@ await mp4Converter.ConvertAsync();
 
 ### MP4 codecs, audio, and partial success
 
-MP4 video supports H.264, MPEG-4, HEVC, AV1, and MJPEG by default. H.263 is supported only when an administrator enables exotic MP4 formats in the Security Center server configuration.
+MP4 video supports H.264, MPEG-4, HEVC, AV1, and MJPEG by default.
 
 MP4 audio supports AAC. If `exportAudio` is `true` but the audio codec is not supported for MP4, the converter drops the audio and reports `PartiallySuccessful` instead of failing the entire conversion.
 

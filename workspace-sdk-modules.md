@@ -17,7 +17,7 @@ The `Workspace` property is not available in the constructor. Access it only in 
 
 ### Loading order
 
-Modules are loaded in the order they are discovered from the plugin configuration. There is no guaranteed loading order between modules, and no priority mechanism exists. Do not depend on another module being loaded before yours.
+Modules are loaded from plugin installation entries. A deployment file can set the `Priority` item for a plugin entry; lower values load first. Entries without `Priority` use the default priority and have no guaranteed order relative to each other. If one assembly contains multiple module classes, do not rely on the order of those classes. Avoid module-to-module load-order dependencies.
 
 ### Exception handling
 
@@ -273,7 +273,7 @@ public override void Unload()
 }
 ```
 
-The `Unload()` method is called when the workspace is disposed during normal application shutdown. Modules are unloaded in reverse order of loading. However, `Unload()` may not be called if the application crashes, is forcefully terminated, or exits abnormally. Design for graceful degradation if cleanup does not occur.
+The `Unload()` method is called when the workspace is disposed during normal application shutdown. Do not rely on modules unloading in a specific order. `Unload()` may not be called if the application crashes, is forcefully terminated, or exits abnormally, so do not make required cleanup depend only on `Unload()`.
 
 ## See also
 

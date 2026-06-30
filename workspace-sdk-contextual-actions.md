@@ -42,8 +42,8 @@ public class MyAction : ContextualAction
 | `Id` | Guid (abstract) | Unique action identifier |
 | `Group` | Guid (virtual) | Action group identifier |
 | `Priority` | int (virtual) | Sort priority (lower values appear first) |
-| `Name` | string (virtual) | Display name |
-| `Icon` | ImageSource (virtual) | Menu icon |
+| `Name` | string (get/set) | Display name; set it in the constructor |
+| `Icon` | ImageSource (get/set) | Menu icon; set it in the constructor |
 | `Workspace` | Workspace | Workspace instance |
 
 ### Abstract methods
@@ -138,9 +138,12 @@ Group related actions together by creating a class that inherits from `Contextua
 ```csharp
 public class MyActionGroup : ContextualActionGroup
 {
-    public override Guid Id => new Guid("...");
+    public MyActionGroup()
+    {
+        Name = "My Actions";
+    }
 
-    public override string Name => "My Actions";
+    public override Guid Id => new Guid("...");
 
     public override int Priority => 100;
 }

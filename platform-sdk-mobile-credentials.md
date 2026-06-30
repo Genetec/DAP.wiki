@@ -534,7 +534,7 @@ All `IMobileCredentialClient` methods are asynchronous and surface failures by t
 | `SdkError` | Cause | Where it is observed |
 |------------|-------|----------------------|
 | `SdkRequestError` | The HID Origo request failed (network error, authentication failure, invalid id, HID Origo rejected the operation) | Any client call after `AuthenticateClient` |
-| `InvalidValue` | A required argument is missing or invalid (for example, `SetName` not called on `CredentialBuilder` before `Build`) | `EntityManager.GetCredentialBuilder().Build()` |
+| `InvalidValue` | The credential cannot be built because no credential format or credential request was set | `EntityManager.GetCredentialBuilder().SetName(...).Build()` |
 
 `GetUsers` returns an empty collection when no user matches the supplied `externalId`; it does not throw for this case. `GetUserIds`, by contrast, throws `SdkException` for the same condition. `GetCredentialFormat` returns `null` for unsupported card formats and for the Corporate 1000 formats when `CompanyId` cannot be parsed as `int`.
 

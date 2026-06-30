@@ -54,8 +54,9 @@ var controller = new GenericAccessControlInterface(
     Name = "Lobby controller",
 };
 
-// Set network properties (inherited from AccessControlInterfaceParentBase
-// for parent-style interfaces).
+// Configure connection and network settings through Properties.
+// On GenericAccessControlInterface, settings such as channel and
+// connection address are not strongly typed members.
 
 var mr52 = new GenericAccessControlInterface(
     AccessControlInterfacePeripheralsType.MR52)

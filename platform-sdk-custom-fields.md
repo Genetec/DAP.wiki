@@ -27,7 +27,7 @@ CustomField byOwner = service.GetCustomField(
     "Department", EntityType.Cardholder, ownerGuid);
 ```
 
-`CustomField` carries the field's `Guid`, `Name`, `EntityType`, `ValueType`, `Mandatory`, `Unique`, `IsEncrypted`, `DefaultValue`, `GroupName`, `GroupPriority`, and `Owner`. The display-related properties (`Name`, `GroupName`, `GroupPriority`, `IsEncrypted`, `ShowInReports`, `DefaultValue`) are writable; identity and typing properties are read-only after the field is built.
+`CustomField` carries the field's `Guid`, `Name`, `EntityType`, `ValueType`, `Mandatory`, `Unique`, `IsEncrypted`, `DefaultValue`, `GroupName`, `GroupPriority`, `Owner`, and `ShowInReports`. `Name`, `GroupName`, `GroupPriority`, `IsEncrypted`, and `DefaultValue` have public setters. The other properties in that list are read-only on a built field.
 
 ## Custom field value types
 
@@ -64,7 +64,7 @@ await service.AddCustomFieldAsync(field);
 - `SetName`, `SetEntityType`, and `SetValueType` are required. `Build()` throws `InvalidOperationException` if any of the three is missing.
 - `Name` must be unique by the combination of `EntityType`, `Owner`, and `CustomEntityTypeId`. A duplicate raises `InvalidOperationException`.
 - A unique custom field must also be mandatory. Calling `SetUnique(true)` without `SetMandatory(true)` raises `InvalidOperationException`.
-- `Mandatory` is not supported on `AccessControlUnit`, `VideoUnit`, `LprUnit`, or `IntrusionUnit` entity types. `SetMandatory(true)` on one of these (or `Build()` after such an attempt) raises an exception.
+- `Mandatory` is not supported on the `Unit` (access control unit), `VideoUnit`, `LprUnit`, or `IntrusionUnit` entity types. `SetMandatory(true)` on one of these (or `Build()` after such an attempt) raises an exception.
 - When `EntityType` is `EntityType.CustomEntity`, `SetCustomEntityTypeId` is required and must be a non-empty `Guid`. For every other entity type, `SetCustomEntityTypeId` must not be set.
 - `GroupPriority` must be greater than zero.
 - For `DateTime` value types, the default value must be a `DateTime` instance or a parseable date string. `Local`-kind values are converted to UTC; unspecified-kind values are treated as UTC.

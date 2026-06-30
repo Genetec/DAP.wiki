@@ -432,7 +432,7 @@ Implement the interface with the `Initialize` method:
 ```csharp
 public sealed class AnalysisService : IAnalysisService
 {
-    private Workspace _workspace { get; private set; }
+    private Workspace _workspace;
 
     public void Initialize(Workspace workspace)
     {

@@ -24,7 +24,7 @@ Internal integrations refer to plugins (custom Roles) and workspace modules (Sec
 
 ## Backward compatibility definition and scope
 
-In the context of the Security Center SDK, backward compatibility refers strictly to the ability of a Security Center server to accept client connections from external applications using earlier runtime SDK versions. This feature only applies to the scenario where an external application is connecting to Security Center as a client. It is not relevant to plugins or workspace modules. Security Center typically allows backward compatibility for up to three major SDK runtime versions prior to the current system version, but this feature must be explicitly enabled in the Security Center Admin Console. If backward compatibility is not enabled, only clients using the exact same SDK version as the server will be allowed to connect.
+In the context of the Security Center SDK, backward compatibility refers strictly to the ability of a Security Center server to accept client connections from external applications using earlier runtime SDK versions. This feature applies only when an external application connects to Security Center as a client. It is not relevant to plugins or workspace modules. Security Center allows backward compatibility for up to three major SDK runtime versions before the current system version, and backward compatibility is enabled by default. For stronger security, an administrator can restrict or disable it in Server Admin, under the Secure communication section, using the Allow applications starting from version (backward compatibility) list. If the allowed version is set to the server's current version, only clients running the same major version as the server can connect.
 
 ### External application example
 
@@ -59,8 +59,9 @@ No. The backward compatibility feature in Security Center applies only to extern
 ### What happens if there are breaking changes between SDK versions?
 If your code relies on SDK methods, properties, or behaviors that have been removed or changed, your application or plugin may fail to load, throw runtime errors, or behave unexpectedly. Review SDK release notes and test your integrations thoroughly when upgrading.
 
-### How do I enable backward compatibility in Security Center?
-Backward compatibility must be explicitly enabled by an administrator using the Security Center Admin Console. Only then will the server accept client connections from runtime SDKs up to three major versions behind the current system version.
+### How do I configure backward compatibility in Security Center?
+
+Backward compatibility is enabled by default, so no action is required for clients within the supported window to connect. To restrict or change which earlier versions are accepted, an administrator connects to Server Admin on the main server, opens the main server, and in the Secure communication section sets the Allow applications starting from version (backward compatibility) list, then saves. Selecting the server's current version disables backward compatibility; older clients then receive a `Client-server versions are incompatible` error.
 
 ### Can I use the same plugin or workspace binary across different Security Center versions?
 You can, as long as there are no breaking changes in the SDK APIs your code relies on. There is no enforced backward compatibility window for plugins or workspace modules, so testing on each target version is essential.
@@ -69,7 +70,7 @@ You can, as long as there are no breaking changes in the SDK APIs your code reli
 No. Copying SDK DLLs with your application is not supported and may not work. You must install the official Security Center SDK on each target machine, use the provided environment variables and registry keys for resolution, and load the assemblies dynamically at runtime as described above.
 
 ### What should I do after a Security Center upgrade to ensure my integrations still work?
-Confirm the runtime SDK versions, review the Security Center release notes for breaking changes, test all integration features, and, for external applications, ensure backward compatibility is enabled if you are using a supported older runtime SDK.
+Confirm the runtime SDK versions, review the Security Center release notes for breaking changes, and test all integration features. For external applications running an older but supported runtime SDK, verify that backward compatibility has not been disabled in Server Admin. After all clients and servers are upgraded, disable backward compatibility for stronger security.
 
 ## See also
 

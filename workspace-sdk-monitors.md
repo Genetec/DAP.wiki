@@ -56,7 +56,7 @@ The `Monitor` class represents a display screen in Security Desk:
 | `LogicalId` | int | Screen identifier |
 | `Window` | Window | WPF window reference |
 | `IsActive` | bool (readonly) | Whether monitor is active |
-| `IsDefault` | bool | Whether primary monitor |
+| `IsDefault` | bool (readonly) | Whether this is the primary monitor |
 
 ### Monitor events
 

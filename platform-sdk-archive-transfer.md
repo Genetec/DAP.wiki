@@ -117,7 +117,7 @@ For one-time transfers that should not be persisted as a recurring group, the ma
 
 ## Querying transfer status and history
 
-`ArchiveTransferManager` does not surface report queries. To inspect the live state of a transfer group or the history of past attempts, query `ArchiveTransferReport` and `TransferHistoryReport` through the report manager. For more information, see [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference).
+`ArchiveTransferManager` does not surface report queries. To inspect the live state of a transfer group, create an `ArchiveTransferQuery` with `ReportType.ArchiveTransferReport`. To inspect past transfer attempts, create a `TransferHistoryQuery` with `ReportType.TransferHistoryReport`. Use `TransferHistoryDetailsQuery` with `ReportType.TransferHistoryDetailsReport` for per-file detail. For more information, see [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference).
 
 ## See also
 

@@ -87,7 +87,7 @@ ArchivedVisitor archivedByCardholder = engine.VisitorManager
 
 Both methods raise `SdkException` with `SdkError.InvalidValue` if no matching archived visitor is found.
 
-`ArchivedVisitor` carries the archived state as a mutable data object. The `Guid` is read-only; every other property is writable: `Name`, `FirstName`, `LastName`, `EmailAddress`, `MobilePhoneNumber`, `Description`, `ActivationDate`, `ExpirationDate`, `ExpirationMode`, `CheckinDate`, `CheckoutDate`, `CardholderId`, `CustomFields`, `Escort`, `Escort2`, `VisitDate`, `MandatoryEscort`, `VisitState`, `Picture`. Adjust these in memory before recreating the visitor when you need to amend contact details, escort assignments, or custom field values on the new entity.
+`ArchivedVisitor` contains the archived visitor state. `Guid` and `CardholderId` are read-only. You can change these properties before calling `CreateVisitor`: `Name`, `FirstName`, `LastName`, `EmailAddress`, `MobilePhoneNumber`, `Description`, `ActivationDate`, `ExpirationDate`, `ExpirationMode`, `CheckinDate`, `CheckoutDate`, `CustomFields`, `Escort`, `Escort2`, `VisitDate`, `MandatoryEscort`, `VisitState`, `Picture`. Change them when the new visitor needs different contact details, escort assignments, or custom field values.
 
 ## Recreating a visitor
 

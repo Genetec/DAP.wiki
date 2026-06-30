@@ -72,7 +72,7 @@ When an operator clicks the import option and selects "Read vCard...", the extra
 |--------|---------|-------------|
 | `Icon` | Import icon | The icon shown next to the name in the menu. |
 | `Priority` | `int.MaxValue` | Controls menu ordering. Lower values appear first. |
-| `IsAvailable` | `false` | Set to `true` to make the extractor available in menus. |
+| `IsAvailable` | `true` | Set to `false` to hide the extractor from the import menu. |
 
 ## GetFields
 
@@ -166,7 +166,7 @@ The extractor becomes available immediately after registration and appears in th
 
 ## Dynamic availability
 
-Use the `IsAvailable` property to show or hide an extractor based on runtime conditions.
+Extractors appear in the import menu by default. Set `IsAvailable` to `false` to hide an extractor when it cannot run.
 
 ```csharp
 protected override void Initialize()
@@ -187,7 +187,7 @@ When `IsAvailable` is `false`, the extractor does not appear in the import menu.
 | `Icon` | Property (virtual) | Gets the icon shown in menus. Default is the import icon. |
 | `Type` | Property | Gets the component type GUID (always `Components.CardholderFieldsExtractor`) |
 | `Priority` | Property (virtual) | Gets the menu ordering priority. Default is `int.MaxValue`. |
-| `IsAvailable` | Property | Gets or sets whether the extractor is currently available |
+| `IsAvailable` | Property | Gets or sets whether the extractor appears in the import menu. Default is `true`. |
 | `Workspace` | Property | Gets the workspace after initialization |
 | `GetFields(CardholderFieldsExtractorData)` | Method (abstract) | Called to extract cardholder fields. Returns `CardholderFields` or `null`. |
 | `Initialize()` | Method (virtual) | Override to perform setup. Called when `Initialize(Workspace)` is invoked. |

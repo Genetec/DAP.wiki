@@ -1,6 +1,6 @@
 # About doors, areas, elevators, and access points
 
-The location layer of access control has four related entities. They share a base class (`AccessPointGroup`) that gives every location entity a uniform handle for partition behavior:
+Access control uses four related entity types: `Door`, `Area`, `Elevator`, and `AccessPoint`. `Door`, `Area`, and `Elevator` inherit from `AccessPointGroup`. `AccessPoint` inherits from `Entity` and represents a monitored point used to enter or exit a secured area, such as a door side or elevator floor. The `AccessPoint` subclasses are `DoorSide`, `Floor`, `FloorInput`, and `FloorOutput`.
 
 - `Door`: a barrier with two sides, each side having its own readers, access rules, and state.
 - `Area`: a logical region of the system that contains doors, elevators, cameras, and other entities and that drives antipassback, max-occupancy, and threat-level policy.

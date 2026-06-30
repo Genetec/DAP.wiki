@@ -11,9 +11,9 @@ ReadOnlyCollection<MapObject> existingObjects = map.MapObjects;
 
 ## Map object types
 
-All concrete map object types live in `Genetec.Sdk.Entities.Maps`, derive from `MapObject`, and have a public parameterless constructor. The available types are:
+Map object types that you can create live in `Genetec.Sdk.Entities.Maps`, derive from `MapObject`, and have a public parameterless constructor. The available types are:
 
-- Entity-linked: `CameraMapObject`, `DoorMapObject`, `UnitMapObject`, `AccessControlUnitMapObject`, `LprUnitMapObject`, `DeviceMapObject`, `ZoneMapObject`, `IntrusionAreaMapObject`, `AreaMapObject`, `MacroMapObject`, `MapMapObject`, `CustomEntityMapObject`, `AlarmMapObject`, `TilePluginMapObject`, `SequenceMapObject`.
+- Entity-linked: `CameraMapObject`, `DoorMapObject`, `AccessControlUnitMapObject`, `LprUnitMapObject`, `DeviceMapObject`, `ZoneMapObject`, `IntrusionAreaMapObject`, `AreaMapObject`, `MacroMapObject`, `MapMapObject`, `CustomEntityMapObject`, `AlarmMapObject`, `TilePluginMapObject`, `SequenceMapObject`.
 - Shapes: `EllipseMapObject`, `RectangleMapObject`, `LineMapObject`, `PolygonMapObject`.
 - Image and text: `ImageMapObject`, `TextBlockMapObject`.
 

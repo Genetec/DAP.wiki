@@ -55,7 +55,7 @@ The command manager exposes events for monitoring command activity:
 |-------|------------|-------------|
 | `Evaluating` | `CommandCancelExecutionEventArgs` | Fires before command evaluation |
 | `Evaluated` | `EvaluatedEventArgs` | Fires after command evaluation |
-| `Executing` | `CommandExecutionEntitiesEventArgs` | Fires before command execution |
+| `Executing` | `CommandCancelExecutionEventArgs` | Fires before command execution |
 | `Executed` | `ExecutedEventArgs` | Fires after command execution |
 | `Invalidated` | `CommandEventArgs` | Fires when command state changes |
 
@@ -212,7 +212,7 @@ The command system is designed for UI-level operations. For programmatic operati
 | Unlock door | UI button/shortcut triggers `UnlockDoor` | Platform SDK: `Engine.ActionManager.UnlockDoor(doorGuid)` |
 | Acknowledge alarm | UI button triggers `AckAlarm` on selection | Platform SDK: `Engine.AlarmManager.AcknowledgeAlarm(...)` |
 | Start recording | UI button triggers `ToggleRecording` | Platform SDK: `Engine.ActionManager.StartRecording(...)` |
-| PTZ control | Keyboard/joystick triggers `PtzPanLeft`, etc. | Media SDK: `Camera.Ptz.Pan(...)`, `Camera.Ptz.GoToPreset(...)` |
+| PTZ control | Keyboard/joystick triggers `PtzPanLeft`, etc. | Media SDK: initialize `PtzCoordinatesManager`, then call `ControlPtz(PtzCommandType, int, int)` |
 
 Use commands for: Intercepting user actions and triggering UI operations (display entity, select tile).
 
