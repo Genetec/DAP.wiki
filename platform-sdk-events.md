@@ -80,6 +80,7 @@ When `EventReceivedEventArgs.Event` is not null, it provides additional properti
 |----------|------|-------------|
 | `Type` | `EventType` | The event type |
 | `SourceEntity` | `Guid` | The source entity GUID |
+| `GroupId` | `Guid` | Shared by events that represent the same occurrence so Security Desk shows them as a single entry |
 | `Timestamp` | `DateTime` | Event timestamp |
 | `Coordinates` | `GeoCoordinate` | Geographic coordinates (if applicable) |
 | `RelatedEntities` | `IEnumerable<Guid>` | Related entity GUIDs |
@@ -201,7 +202,7 @@ Event eventInstance = engine.ActionManager.BuildEvent(EventType.DoorRexOn, doorG
 engine.ActionManager.RaiseEvent(eventInstance);
 ```
 
-The `BuildEvent` method creates an event instance for the specified event type and source entity. Some event types return specialized classes with additional properties that you can set before raising the event.
+The `BuildEvent` method creates an event instance for the specified event type and source entity. Some event types return specialized classes with additional properties that you can set before raising the event. If the SDK cannot create an event instance for the specified `EventType`, `BuildEvent` throws an `SdkException`.
 
 Each entity has a `SupportedEvents` property that lists the event types it can raise:
 
@@ -231,7 +232,7 @@ Not all event types can be raised programmatically. Security Center restricts wh
 | SDK application | Custom events on any entity, plus specific event types like camera bookmarks and video analytics |
 | Plugin | Events on entities the plugin owns, such as door events on doors managed by an access control plugin |
 
-Attempting to raise an unsupported event type throws an `SdkException`. Many event types are system-generated only and cannot be raised by any application, such as `AlarmTriggered`, `UserLoggedOn`, and unit connection events.
+Calling `RaiseEvent` with an event type that the current application is not allowed to raise throws an `SdkException`. Many event types are system-generated only and cannot be raised by any application, such as `AlarmTriggered`, `UserLoggedOn`, and unit connection events.
 
 Events raised via `RaiseEvent` are broadcast to connected clients but may not be persisted to the database. To ensure persistence, use entity-specific methods when available.
 
