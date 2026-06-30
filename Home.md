@@ -4,7 +4,6 @@ Use this wiki to build Security Center integrations, from .NET applications and 
 
 Choose the guide that matches what you want to build.
 
-* Learn the Platform SDK step by step: [Platform SDK tutorial track](platform-sdk-tutorials)
 * Build a .NET application that connects to Security Center: [Platform SDK overview](platform-sdk-overview)
 * Build a server-side role that runs inside Security Center: [Plugin SDK overview](plugin-sdk-overview)
 * Extend Security Desk or Config Tool with custom UI: [Workspace SDK overview](workspace-sdk-overview)
