@@ -29,7 +29,7 @@ With `DownloadAllRelatedData = false` (the default), each matched entity returns
 - Properties specific to the matched entity type. For example, a `Cardholder` includes `FirstName`, `LastName`, and `MobilePhoneNumber`.
 - Running status and entity status
 - Parent partition assignment
-- Custom field values, when `DownloadCustomFields = true` (the default)
+- Custom field values. In a standalone Platform SDK application, custom-field loading is enabled for default-mode entity configuration queries and cannot be disabled.
 
 The only relationship loaded under default mode is the parent-partition relationship. Other membership and dependency relationships (cardholder groups, access rules, child access points, video streams, and so on) are not loaded. Navigating from a matched entity to those relationships through `engine.GetEntity()` may trigger additional Directory queries.
 
@@ -179,7 +179,7 @@ Entities deleted between the query running and the result returning are excluded
 
 ### DownloadCustomFields interaction
 
-`DownloadCustomFields` only matters when `DownloadAllRelatedData = false`. With `DownloadAllRelatedData = true`, custom field values are already loaded for the matched entities.
+Custom-field loading affects only default mode (`DownloadAllRelatedData = false`). When `DownloadAllRelatedData = true`, custom field values are loaded as part of the related-data request. Standalone Platform SDK applications cannot turn custom-field loading off; the option to disable it is only honored for server-side plugin code.
 
 ## See also
 
