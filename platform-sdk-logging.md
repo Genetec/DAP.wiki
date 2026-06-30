@@ -503,10 +503,12 @@ After initialization, open the console in your browser:
 http://localhost:<webServerPort>/Console
 ```
 
-Built-in consoles for Security Desk and Config Tool are also accessible at:
+Security Desk and Config Tool include console ports in their `.gconfig` files:
 
-- Security Desk: `http://localhost:6020/Genetec/Overview`
-- Config Tool: `http://localhost:6021/Genetec/Overview`
+- Security Desk: `http://localhost:6020/Console`
+- Config Tool: `http://localhost:6021/Console`
+
+In the shipped configuration, the `gNetServer` element is disabled (`enabled="false"`), so these URLs are not served by default. To use one of these built-in consoles, enable `gNetServer` in the corresponding `.gconfig` file.
 
 ### Cleanup
 
@@ -596,4 +598,3 @@ These are located in the Security Center installation folder.
 
 - [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.
 - [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and signing in to Security Center.
-

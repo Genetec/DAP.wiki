@@ -41,7 +41,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 Manual transactions (using `CreateTransaction()` and `CommitTransaction()`) are **globally serialized** across your entire application through a synchronization lock. This means only one manual transaction can be active at any time, regardless of how many threads your application has. When Thread A starts a manual transaction, Thread B attempting to start a manual transaction will block and wait until Thread A completes.
 
-`ExecuteTransaction()` also uses this same lock, but releases it upon completion. Multiple `ExecuteTransaction()` calls don't necessarily block each other unless they overlap in time.
+`ExecuteTransaction()` also uses this same lock. It holds the lock while the delegate runs and until the commit finishes. If another transaction starts during that time, it waits until the current transaction completes.
 
 This serialization prevents data corruption by ensuring that multiple threads cannot create conflicting changes to related entities simultaneously. While this might seem like a performance limitation, it's actually a critical safety feature.
 
@@ -299,7 +299,7 @@ Plugins run inside the Security Center process and have specific threading requi
 
 - **EngineThread Requirement**: All entity operations must execute on the EngineThread
 - **Thread Detection**: Use `engine.IsEngineThread` to check if you're on the correct thread (returns true only when actually on EngineThread)
-- **Automatic Threading**: `ExecuteTransactionAsync` automatically ensures operations run on the EngineThread
+- **Automatic threading**: Call `ExecuteTransactionAsync` from a thread other than the engine thread. The method runs the transaction on the engine thread and manages commit and rollback for you. If `engine.IsEngineThread` is `true`, use `ExecuteTransaction` instead.
 - **Alternative Methods**: `QueueUpdate` and `QueueUpdateAndWait` can execute operations on EngineThread without automatic transaction creation
 
 #### External applications (Console, WPF, WinForms, Windows Service, ASP.NET)
@@ -315,8 +315,9 @@ External applications have more threading flexibility:
 Understanding when to use these different methods is important for plugin development:
 
 #### ExecuteTransactionAsync
-- EngineThread execution + automatic transaction management
-- Use when you want both proper threading and transaction benefits
+- Runs the transaction on the engine thread and manages commit and rollback
+- Use from a thread other than the engine thread
+- Throws `InvalidOperationException` when called while `engine.IsEngineThread` is `true`
 
 #### QueueUpdate
 - EngineThread execution + no automatic transaction
