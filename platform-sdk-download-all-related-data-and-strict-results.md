@@ -69,7 +69,7 @@ In addition to the universal relationships above, certain entity types load type
 
 | Matched entity type | Additional related entities loaded |
 |---------------------|-----------------------------------|
-| AccessControlUnit, IntrusionUnit, LprUnit, VideoUnit | Devices, interface modules. IntrusionUnit also loads its intrusion areas. |
+| Unit, IntrusionUnit, LprUnit, VideoUnit | Devices, interface modules. IntrusionUnit also loads its intrusion areas. |
 | AccessPoint | Access rules referencing the access point. The parent access-point group (Door, Area, Elevator, Zone, ParkingZone) is loaded through the universal entity-hierarchy relationship. |
 | AccessRule | Cardholders, cardholder groups, visitors, schedule, access points |
 | Agent | Server hosting the agent |

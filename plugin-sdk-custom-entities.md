@@ -156,7 +156,7 @@ The following entity types can be children of a custom entity:
 
 - Area, Camera, Door, Elevator, Zone, IntrusionArea, Sequence, AnalogMonitor, ParkingZone, TilePlugin, TileLayout, CashRegister
 - Cardholder, Credential
-- VideoUnit, AccessControlUnit, LprUnit, Patroller
+- VideoUnit, Unit, LprUnit, Patroller
 - Other custom entities (via `HierarchicalChildCustomTypes`)
 
 > [!NOTE]

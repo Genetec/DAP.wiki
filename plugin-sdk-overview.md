@@ -385,7 +385,7 @@ This Engine provides access to all Platform SDK functionality:
 - Event subscriptions (`SetEventFilter`, `EventReceived`)
 - Action handling (`ActionReceived`)
 - Request/response communication (`RequestManager`)
-- Entity change notifications (`EntitiesInvalidated`)
+- Entity change notifications (`EntityAdded`, `EntitiesAdded`)
 
 Critical difference from client applications:
 - **No login required** - Engine is already authenticated
