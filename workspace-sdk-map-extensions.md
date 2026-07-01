@@ -466,6 +466,7 @@ public bool SupportsGeoReferencedMap(Workspace workspace, Guid mapId)
 
 ## See also
 
+- [About maps](platform-sdk-maps): The `Map` entity, the `MapObject` model, and the shipped concrete map object types.
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
 - [About components](workspace-sdk-components): The component registry and registration lifecycle.
 - [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.

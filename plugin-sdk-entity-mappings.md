@@ -169,13 +169,7 @@ role.RemoveMapping(mapping);
 
 ## Event notifications
 
-When EntityMappings are modified, the system raises the following events:
-
-- `EntityInvalidated`: Raised on the Engine instance for the specific role entity.
-- `EntitiesInvalidated`: Raised on the Engine instance for the collection of roles affected.
-- `FieldsChanged`: Raised on the role instance to indicate that a field has been updated.
-
-These events allow applications to respond to changes in EntityMappings and update their own cached data or user interfaces accordingly.
+When EntityMappings change, the role raises `FieldsChanged`, and the engine raises both `EntityInvalidated` (obsolete, fired once per affected entity) and `EntitiesInvalidated` (fired once with the full batch) every time. These are the role's general configuration-change notifications: they signal that the role changed but don't identify which mapping was added, updated, or removed. To act on a change, re-read `role.EntityMappings` and compare against your cached copy.
 
 ## Data persistence
 

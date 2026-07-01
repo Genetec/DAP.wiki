@@ -653,7 +653,7 @@ While EntityConfigurationQuery is the most common way to load entities, the SDK 
 - Email filtering
 - Status filtering (Activated, Deactivated)
 - UserGroupIds filtering
-- SecurityLevel range filtering
+- Security-level range filtering (lower and upper bounds, each with a range operator)
 - GroupRecursive search option
 
 **AccessRuleConfigurationQuery**: Offers access rule filtering:

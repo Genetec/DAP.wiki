@@ -8,9 +8,9 @@ To capture and send the workstation microphone, use [AudioRecorder](media-sdk-au
 
 ## How transmission works
 
-`AudioTransmitter` initializes against a connected `Engine` and a camera GUID. After `StartTransmitting`, the application calls `QueueBuffer(data, offset, size)` to push PCM bytes. The transmitter accumulates small queued buffers until it has enough data to send, and splits oversized queued buffers into payloads of `IdealPayloadSize`.
+`AudioTransmitter` initializes against a connected `Engine` and a camera GUID. After `StartTransmitting`, the application calls `QueueBuffer(data, offset, size)` to push PCM bytes. Use 8 kHz, 16-bit, single-channel PCM audio. The transmitter accumulates small queued buffers until it has enough data to send, and splits oversized queued buffers into payloads of `IdealPayloadSize`.
 
-If the camera does not expose audio output, `Initialize` throws `NoAudioOnCameraException`.
+If the camera does not expose audio output, `Initialize` throws `NoAudioOnCameraException`. If the engine is not connected to a Directory or the camera is not native, `Initialize` throws `InvalidOperationException`. If the system license does not allow Media SDK access, it throws `NotSupportedException`.
 
 ## AudioTransmitter
 
@@ -43,7 +43,7 @@ finally
 
 | Member | Description |
 |---|---|
-| `Initialize(IEngine, Guid cameraGuid)` | Bind the transmitter to a camera. Throws `NoAudioOnCameraException` if the camera has no audio output. The camera must be a native camera. |
+| `Initialize(IEngine, Guid cameraGuid)` | Bind the transmitter to a native camera. The engine must be connected to a Directory, and the system license must allow Media SDK access. Throws `InvalidOperationException` when the engine is not connected or the camera is not native. Throws `NotSupportedException` when Media SDK access is not licensed. Throws `NoAudioOnCameraException` when the camera has no audio output. |
 | `StartTransmitting()` | Start the transmission session. Returns a `Task`. |
 | `QueueBuffer(byte[] data, int offset, int size)` | Push a PCM buffer to be sent. |
 | `StopTransmitting()` | Stop the session. |

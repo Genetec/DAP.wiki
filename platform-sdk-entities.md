@@ -713,13 +713,23 @@ var cardholder = (Cardholder)engine.CreateEntity("John Doe", EntityType.Cardhold
 var camera = (Camera)engine.CreateEntity("Lobby Camera", EntityType.Camera);
 var area = (Area)engine.CreateEntity("Building A", EntityType.Area);
 
-// Create with parent relationship (applicable to Device, AccessPoint, and IntrusionArea)
-var parentArea = engine.GetEntity<Area>(parentAreaGuid);
-var childArea = (Area)engine.CreateEntity("Floor 1", EntityType.Area, parentArea.Guid);
+// Create with parent relationship
+var intrusionUnit = (IntrusionUnit)engine.CreateEntity(
+    "Perimeter unit",
+    EntityType.IntrusionUnit);
+
+var intrusionArea = (IntrusionArea)engine.CreateEntity(
+    "Perimeter",
+    EntityType.IntrusionArea,
+    intrusionUnit.Guid);
 
 // Create with parent and pre-specified GUID
 var predefinedGuid = Guid.NewGuid();
-var device = (Device)engine.CreateEntity("Custom Device", EntityType.Device, parentGuid, predefinedGuid);
+var secondIntrusionArea = (IntrusionArea)engine.CreateEntity(
+    "Storage",
+    EntityType.IntrusionArea,
+    intrusionUnit.Guid,
+    predefinedGuid);
 ```
 
 The `CreateEntity` method has three overloads:
@@ -728,7 +738,7 @@ The `CreateEntity` method has three overloads:
 - `CreateEntity(name, entityType, parent, entityGuid)`: Creates an entity with a pre-specified GUID
 
 > [!NOTE]
-> The parent parameter is applicable to Device, AccessPoint, and IntrusionArea entity types. To place other entity types under an Area, create the entity first and then use the Area's Add methods.
+> For `IntrusionArea`, pass the parent intrusion unit to `CreateEntity`. For `Device` and `AccessPoint`, use `CreateDevice` and `CreateAccessPoint` because those methods let you pass the device type or access point type. To place an `Area` under another `Area`, create the child area first, then call `AddCaptiveArea` on the parent area.
 
 ### CreateAccessRule method
 

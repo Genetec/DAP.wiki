@@ -6,9 +6,9 @@
 
 ## How recording works
 
-`AudioRecorder` initializes against a connected `Engine` and a camera GUID. The default microphone on the workstation is the audio source; the camera's audio output is the destination.
+`AudioRecorder` initializes against a signed-in `Engine` and a camera GUID. The default microphone on the workstation is the audio source; the camera's audio output is the destination.
 
-If the camera does not expose audio output, `Initialize` throws `NoAudioOnCameraException`.
+If the engine is not connected to a Directory, `Initialize` throws `InvalidOperationException`. If the system license does not allow Media SDK access, it throws `NotSupportedException`. If the camera does not expose audio output, it throws `NoAudioOnCameraException`.
 
 The recorder runs until the application calls `StopRecording`. The application is responsible for the duration of the session (push-to-talk, dialog interaction, time limit, and so on).
 
@@ -42,7 +42,7 @@ finally
 
 | Member | Description |
 |---|---|
-| `Initialize(IEngine, Guid cameraGuid)` | Bind the recorder to a camera. Throws `NoAudioOnCameraException` if the camera has no audio output. |
+| `Initialize(IEngine, Guid cameraGuid)` | Bind the recorder to a camera. The engine must be connected to a Directory, and the system license must allow Media SDK access. Throws `InvalidOperationException` when the engine is not connected. Throws `NotSupportedException` when Media SDK access is not licensed. Throws `NoAudioOnCameraException` when the camera has no audio output. |
 | `StartRecording()` | Start capturing the workstation microphone and sending it to the camera. |
 | `StopRecording()` | Stop the session. |
 | `UnhandledException` | Event raised when recording encounters an unhandled exception. |

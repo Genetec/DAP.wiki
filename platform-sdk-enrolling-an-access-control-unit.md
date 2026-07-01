@@ -35,7 +35,7 @@ The end-to-end workflow to add a new access control unit (a Synergis Cloud Link,
        .EnrollAccessControlUnit(unitInfo, accessManagerRoleGuid);
    ```
 
-3. Wait for `UnitEnrollmentSucceeded` to fire. The system raises an `EntitiesAdded` event for the new `Unit` shortly after; resolve the entity through `engine.GetEntity<Unit>` once that event arrives.
+3. Wait for `UnitEnrollmentSucceeded`. The new `Unit` entity is already committed by the time this event is raised, so resolve it directly through `engine.GetEntity<Unit>`.
 
 4. Attach interface modules to the newly enrolled unit. See [Adding an interface module](platform-sdk-access-control-units#adding-an-interface-module-genericaccesscontrolinterface) for the construction details.
 

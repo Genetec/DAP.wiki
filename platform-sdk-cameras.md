@@ -100,7 +100,7 @@ For the `BookmarkEventQuery` filter properties, see [Platform SDK report manager
 
 ## Video protection
 
-Video protection prevents a window of recorded video from being deleted by automatic cleanup. Use it to preserve evidence beyond the configured retention period. The protection duration must be at least one day; a shorter duration throws `ArgumentOutOfRangeException`. To protect a window indefinitely, pass `TimeSpan.MaxValue` as the duration.
+Video protection prevents a window of recorded video from being deleted by automatic cleanup. Use it to preserve evidence beyond the configured retention period. `AddVideoProtection` requires a duration longer than one day; `StartVideoProtection` requires at least one day. Either throws `ArgumentOutOfRangeException` for a shorter duration. To protect a window indefinitely with `AddVideoProtection`, pass `TimeSpan.MaxValue` as the duration.
 
 For a known past window:
 

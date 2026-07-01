@@ -2,7 +2,7 @@
 
 All plugin roles **require an SDK certificate** to connect to Security Center. The Plugin SDK automatically locates and validates the certificate using a specific file naming convention and folder structure.
 
-Unlike Platform SDK applications where you can set the `ApplicationId` programmatically, plugins rely on **file-based certificate discovery**.
+Unlike Platform SDK applications, which can set `Engine.ClientCertificate` directly, plugins rely on **file-based certificate discovery**.
 
 ## Certificate file naming
 

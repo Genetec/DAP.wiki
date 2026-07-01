@@ -23,12 +23,12 @@ Media SDK components do not authenticate. Sign in with the Platform SDK first, t
 1. Create and connect the Platform SDK `Engine`.
 2. Resolve the camera, stream, or other entity you need from the Platform SDK.
 3. Create the Media SDK component.
-4. Set any startup properties that must be configured before `Initialize`. Common examples: `VideoSourceFilter.ForceYUVOutput`, `AudioVideoSourceFilter.IsAudioEnabled`, `MediaPlayer.HardwareAccelerationEnabled`, `AllowSharedPlayback` on source-filter components.
+4. Before `Initialize`, set the properties that the SDK only accepts before initialization, such as `VideoSourceFilter.ForceYUVOutput` and `AllowSharedPlayback` on `VideoSourceFilter` or `AudioVideoSourceFilter`. Other properties, such as `AudioVideoSourceFilter.IsAudioEnabled` and `MediaPlayer.HardwareAccelerationEnabled`, can be changed after initialization.
 5. Subscribe to the events you need.
 6. Call `Initialize` (or the equivalent constructor / factory method).
 7. Start the operation: `PlayLive`, `PlayArchive`, `ExportAsync`, `ConvertAsync`, `BeginEncryption` / `EndEncryption`, and similar.
 
-Setting startup properties after `Initialize` is silently ignored or throws, depending on the property. When in doubt, configure before `Initialize`.
+Setting `VideoSourceFilter.ForceYUVOutput` or `AllowSharedPlayback` after `Initialize` throws `InvalidOperationException`. `AudioVideoSourceFilter.IsAudioEnabled` and `MediaPlayer.HardwareAccelerationEnabled` do not have that restriction.
 
 ## Identifiers
 

@@ -75,7 +75,6 @@ public override void Load()
 ```
 
 The `ApplicationType` enumeration includes:
-- `None` - No specific application (used by Report Manager automation and other non-interactive contexts)
 - `ConfigTool` - The Config Tool administration application
 - `SecurityDesk` - The Security Desk monitoring application
 

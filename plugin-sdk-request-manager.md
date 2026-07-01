@@ -303,6 +303,18 @@ Requests are routed by:
 If the recipient entity is owned by a plugin role, the RequestManager routes the request to the owner role.
 Multiple plugins can handle the same request type as long as the recipient entity differs.
 
+### Sending a request
+
+A client issues a request through the engine's request manager, targeting the recipient entity GUID:
+
+```csharp
+var response = engine.RequestManager.SendRequest<GetStatusRequest, StatusResponse>(
+    pluginRoleEntityGuid,
+    new GetStatusRequest());
+```
+
+`SendRequestAsync<TRequest, TResponse>(recipientId, request)` is the async form, and both have an overload that takes a `TimeSpan timeout`. `recipientId` is the GUID of the entity the plugin role owns, often the plugin role itself.
+
 ### Request Classes
 
 Define request and response classes:
@@ -332,10 +344,9 @@ public class DeviceInfo
 ```
 
 Requirements:
-- Must be `[Serializable]`
-- Must be able to serialize/deserialize (JSON or binary)
-- Keep classes simple (POCOs)
-- Avoid complex object graphs
+- Request and response types must be public and serializable. Use `[Serializable]`, or use `[DataContract]` with `[DataMember]` on each member that must be sent.
+- The sender and handler must use matching request and response types. Prefer sharing the same classes in a common assembly. If the client and plugin define the classes separately, use the same class name, namespace, and serialized members on both sides.
+- Use simple member types, such as primitive values, strings, GUIDs, dates, lists, dictionaries, and other public serializable classes.
 
 ## Common request patterns
 

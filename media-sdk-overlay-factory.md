@@ -114,7 +114,7 @@ When you pass WPF `Brush` or `Pen` objects to drawing methods, freeze them befor
 
 ## Color values
 
-String color overloads expect an 8-digit hexadecimal ARGB color value in the form `#AARRGGBB`.
+String color overloads accept 8-digit hexadecimal ARGB color values in the form `#AARRGGBB`. This form is recommended because it includes the alpha value. Standard WPF color names, such as `Red`, are also accepted.
 
 ```csharp
 layer.DrawRectangle(

@@ -124,7 +124,9 @@ Read the current list with `template.GetCurrentAccessRuleDescriptors()`. The `Ac
 template.Apply(doorGuid, unitGuid, interfaceGuid);
 ```
 
-The four-argument overload accepts a `createMissingConnections` flag. When `true`, the call adds connection types defined in the template that the target door does not yet have:
+The four-argument overload accepts a `createMissingConnections` flag. When `true`, the call can create missing connections defined by the template.
+
+Before either overload applies the template, matching existing connections on the target door are removed. For example, if the target door already has buzzer connections and the template defines a buzzer connection, the door's existing buzzer connections are removed before the template settings are applied.
 
 ```csharp
 template.Apply(

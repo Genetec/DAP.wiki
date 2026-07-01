@@ -6,7 +6,7 @@
 
 ## How the controller works
 
-You don't construct `AnalogMonitorController` directly. Get one from `AnalogMonitorControllerFactory`, passing the connected engine and the GUID of the plugin role that owns the analog monitor workflow. The factory returns `null` when the engine is not connected to a Directory.
+You don't construct `AnalogMonitorController` directly. Get one from `AnalogMonitorControllerFactory`, passing the connected engine and the GUID of the plugin role that owns the analog monitor workflow. The factory returns `null` when the engine is `null` or is not connected to a Directory. If the engine is connected but the system license does not allow Media SDK access, `CreateAnalogMonitorController` throws `NotSupportedException`.
 
 Subscribe to the events you care about, then keep the controller alive for as long as the integration needs to receive notifications. Dispose it when the workflow ends.
 
@@ -68,7 +68,7 @@ private static void OnStreamBeginPlay(
 
 ## BlockedCameraRequested
 
-Fires when the analog monitor was asked to display a camera that is currently blocked for the user identified by `CameraBlockingUserId`. `CameraBlockedEventArgs` carries the analog monitor identity, the camera identity, the user identity, and the block level that caused the denial.
+Raised when the analog monitor was asked to display a camera that is currently blocked for the user identified by `CameraBlockingUserId`. `CameraBlockedEventArgs` carries the analog monitor identity, the camera identity, the user identity, and the block level that caused the denial.
 
 ```csharp
 private static void OnBlockedCameraRequested(

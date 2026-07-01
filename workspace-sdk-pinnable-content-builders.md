@@ -39,6 +39,8 @@ public class MyPinnableContentBuilder : PinnableContentBuilder
 
 | Member | Type | Description |
 |--------|------|-------------|
+| `Name` | Property (abstract) | Display name shown for the builder. |
+| `UniqueId` | Property (abstract) | Unique identifier for this builder component. |
 | `CreateContent()` | Method (abstract) | Create and return the visual content for the pinnable popup. |
 
 ## Registering a pinnable content builder

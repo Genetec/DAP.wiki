@@ -6,15 +6,17 @@
 
 ## Supported files
 
-Use `FileCryptingManager` for Security Center archive files that decrypt to valid `.g64` or `.g64x` content. Encryption creates an encrypted `.gek` file. Decryption validates the decrypted content before reporting success.
+Use `FileCryptingManager` only when your application targets .NET Framework. In that target, encryption creates an encrypted `.gek` file, and decryption reports success only when the decrypted content is a valid `.g64` or `.g64x` archive.
 
-Do not use `FileCryptingManager` for ASF, MP4, or general-purpose file encryption. The encrypt operation can write an encrypted stream for a local file, but the decrypt operation reports failure unless the decrypted content validates as a G64 or G64x archive.
+Do not use `FileCryptingManager` for ASF, MP4, general-purpose file encryption, or .NET 8 applications.
 
 ## Passwords
 
-Use an ASCII password that is exactly 16, 24, or 32 characters. Other lengths fail because the encryption uses a 128-bit, 192-bit, or 256-bit AES key derived directly from the ASCII password bytes.
+Password support depends on the target framework.
 
-Decryption requires the same password the file was encrypted with. A wrong password reports failure. `FileEncryptionResult` does not identify wrong passwords separately from other failures.
+When your application targets .NET 8, `BeginEncryption` and `BeginDecryption` complete with `FileEncryptionResult.Success == false`. No password length makes the operation succeed. Treat `FileCryptingManager` as unavailable for .NET 8 applications.
+
+When your application targets .NET Framework, use an ASCII password that is exactly 16, 24, or 32 characters. Other lengths fail. Decryption requires the same password used for encryption. A wrong password returns `Success == false`, and `FileEncryptionResult` does not identify wrong passwords separately from other failures.
 
 ## Output files
 

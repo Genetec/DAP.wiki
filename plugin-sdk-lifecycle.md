@@ -55,6 +55,7 @@ flowchart TB
 | `OnPluginLoaded()` | End of `Initialize()` | Register handlers, filters, and services |
 | `OnPluginStart()` | After database layer starts (if supported) | Start background work and runtime processing |
 | `Dispose()` | Plugin shutdown | Clean up resources and unsubscribe events |
+| `OnQueryReceived(ReportQueryReceivedEventArgs)` | Whenever a report query is routed to the plugin | Required override. `Plugin` is abstract and declares this method abstract, so every plugin must override it. See [Plugin SDK queries](plugin-sdk-queries) for populating results. |
 
 ## Constructor
 
@@ -162,7 +163,7 @@ protected override void OnPluginStart()
 - Start data processing
 - Perform initialization that does not require a connected database
 
-For database-dependent work, wait for `DatabaseState.Connected` in `OnDatabaseStateChanged()`.
+For database-dependent work, override `OnDatabaseStateChanged(DatabaseNotification notification)` on your `DatabaseManager` and wait until `notification.State` is `DatabaseState.Connected`.
 
 ## Dispose()
 
@@ -215,7 +216,7 @@ When a plugin implements `IPluginDatabaseSupport`, initialization happens in thi
 ### This means
 - In `OnPluginLoaded()`, database may not be ready.
 - `OnPluginStart()` does not guarantee `DatabaseState.Connected`.
-- Use `OnDatabaseStateChanged()` to wait for `DatabaseState.Connected`.
+- Use `OnDatabaseStateChanged(DatabaseNotification notification)` on your `DatabaseManager` to wait for `DatabaseState.Connected`.
 
 For details, see [Plugin SDK database](plugin-sdk-database).
 
@@ -250,4 +251,3 @@ For detailed threading patterns, QueueUpdate usage, async/await considerations, 
 - [Plugin SDK queries](plugin-sdk-queries): Implementing custom report queries in a plugin.
 - [Plugin SDK database](plugin-sdk-database): SQL Server integration through `IPluginDatabaseSupport`.
 - [Plugin SDK state management](plugin-sdk-state-management): Reporting plugin and entity health to Config Tool.
-

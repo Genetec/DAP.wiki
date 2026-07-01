@@ -2,7 +2,7 @@
 
 `MediaPlayer` is a WPF control that displays live camera streams, archived video, or local G64 and G64x files. It owns rendering, playback commands, snapshots, stream statistics, metadata stream subscription, and synchronized playback across multiple instances.
 
-`MediaPlayer` requires a Platform SDK `Engine` that is signed in to a Directory before you call `Initialize`. The engine must have Media SDK access enabled in its access level.
+`MediaPlayer` requires a Platform SDK `Engine` that is logged on before you call `Initialize`. The SDK certificate must grant Media SDK access. If media access is not allowed, playback does not start and `MediaPlayer.UnhandledException` reports an `SdkException` with `ErrorCode` set to `SdkError.InsufficientCapability`.
 
 ## How playback works
 

@@ -67,7 +67,7 @@ When an operator clicks the cardholder photo and selects "Load from vCard...", t
 | Member | Default | Description |
 |--------|---------|-------------|
 | `Priority` | `int.MaxValue` | Controls menu ordering. Lower values appear first. |
-| `IsAvailable` | `false` | Set to `true` to make the extractor available in menus. |
+| `IsAvailable` | `true` | Set to `false` to hide a registered extractor from matching menus. Set it back to `true` to show it again. |
 
 ## GetImage
 
@@ -185,7 +185,7 @@ The extractor becomes available immediately after registration and appears in im
 
 ## Dynamic availability
 
-Use the `IsAvailable` property to show or hide an extractor based on runtime conditions.
+Registered extractors are available by default. Set `IsAvailable` to `false` when a required condition is not met, and set it back to `true` when the extractor can run again.
 
 ```csharp
 protected override void Initialize()

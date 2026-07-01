@@ -214,7 +214,7 @@ How it works:
 1. When the plugin starts, Security Center reads the ApplicationId from the plugin's `.cert` file
 2. The certificate's ApplicationId is compared against each entry in this list
 3. If a match is found, the plugin continues to license validation
-4. If no match is found, the plugin fails with `IllegitimateCertificate` error
+4. If no match is found, Security Center rejects the certificate and the plugin role does not come online
 
 When ApplicationId is empty (default):
 - Certificate legitimacy check is skipped
@@ -223,7 +223,7 @@ When ApplicationId is empty (default):
 
 When ApplicationId contains values:
 - The `.cert` file's ApplicationId must match one of the entries in this list
-- If no match is found, plugin initialization fails with `IllegitimateCertificate` error
+- If no match is found, Security Center rejects the certificate and the plugin role does not come online
 - This ensures the deployed certificate file is one specifically issued for this plugin
 
 Why it is a list:

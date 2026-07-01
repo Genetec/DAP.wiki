@@ -215,40 +215,33 @@ private string SecureStringToString(SecureString secureString)
 
 ### Setting credentials from a config page
 
-Custom configuration page can set credentials (typically entered by administrator):
+A config page runs in Config Tool, so it uses `Workspace.Sdk`, not the plugin's own `Engine`. Capture the value as a `SecureString` directly from the UI, a WPF `PasswordBox`'s `SecurePassword`, for example, and set it immediately; do not round-trip it through a plain `string` parameter first, since that defeats the point of keeping it out of ordinary managed memory.
 
 ```csharp
-// In custom config page or request handler
-private void SaveCredentials(string username, string password)
-{
-    Engine.TransactionManager.ExecuteTransaction(() =>
-    {
-        var role = Engine.GetEntity<Role>(PluginGuid);
+private Role m_role;
 
-        // Convert string to SecureString
-        using (var securePassword = StringToSecureString(password))
+private void SaveCredentials(SecureString username, SecureString password)
+{
+    Workspace.Sdk.TransactionManager.ExecuteTransaction(() =>
+    {
+        IRestrictedConfiguration restrictedConfiguration = m_role.RestrictedConfiguration;
+
+        if (username is not null)
         {
-            role.RestrictedConfiguration.SetPrivateValue("Username",
-                StringToSecureString(username));
-            role.RestrictedConfiguration.SetPrivateValue("Password",
-                securePassword);
+            restrictedConfiguration.SetPrivateValue("Username", username);
+        }
+
+        if (password is not null)
+        {
+            restrictedConfiguration.SetPrivateValue("Password", password);
         }
     });
-
-    Logger.TraceInformation("Credentials saved successfully");
-}
-
-private SecureString StringToSecureString(string str)
-{
-    var secureString = new SecureString();
-    foreach (char c in str)
-    {
-        secureString.AppendChar(c);
-    }
-    secureString.MakeReadOnly();
-    return secureString;
 }
 ```
+
+Setting the value does not, on its own, tell the running plugin about it in a way it can act on. `SetPrivateValue` raises `FieldsChanged` on every connected client, including the plugin's own `Role` object, through the same mechanism `SpecificConfiguration` uses, but that event only says *something* on the role changed, not which private value, and not even that a private value changed rather than some unrelated field. Reacting to it the way a `SpecificConfiguration` change is normally handled, by unconditionally reloading everything, would mean decrypting and holding every credential in memory on any unrelated role change.
+
+The precise alternative is a request/response pair sent through `RequestManager`, see [About plugin request handling](plugin-sdk-request-manager) for how to define and register one, carrying only the key that changed, "Username" or "Password", never the value itself: the value is already stored by the time the request is sent, so the plugin re-reads it through `TryGetPrivateValue` rather than receiving it a second time over the wire.
 
 ### Deleting Credentials
 
@@ -357,98 +350,31 @@ public class ExternalSystemPlugin : Plugin
             m_apiKey = null;
             m_httpClient?.Dispose();
         }
-        base.Dispose(disposing);
     }
 }
 ```
 
-## Request handler example: credential management
+## Reading the changed value on the plugin side
+
+Once your request handler is registered (see [About plugin request handling](plugin-sdk-request-manager) for how to define a request/response pair and register a handler for it in `OnPluginLoaded`), re-read the value through `TryGetPrivateValue`, using the key the request carried, never the value itself:
 
 ```csharp
-[Serializable]
-public class SetCredentialsRequest
-{
-    public string Username { get; set; }
-    public string Password { get; set; }
-    public string ApiKey { get; set; }
-}
-
-[Serializable]
-public class SetCredentialsResponse
-{
-    public bool Success { get; set; }
-    public string Error { get; set; }
-}
-
-// In Plugin class
-protected override void OnPluginLoaded()
-{
-    // Use Plugin's protected helper method to register handler
-    AddRequestHandler<SetCredentialsRequest, SetCredentialsResponse>(HandleSetCredentials);
-}
-
-private SetCredentialsResponse HandleSetCredentials(SetCredentialsRequest request)
+if (role.RestrictedConfiguration.TryGetPrivateValue(request.Key, out SecureString secureString))
 {
     try
     {
-        Engine.TransactionManager.ExecuteTransaction(() =>
-        {
-            var role = Engine.GetEntity<Role>(PluginGuid);
-
-            if (!string.IsNullOrEmpty(request.Username))
-            {
-                using (var secureUsername = StringToSecureString(request.Username))
-                {
-                    role.RestrictedConfiguration.SetPrivateValue("Username", secureUsername);
-                }
-            }
-
-            if (!string.IsNullOrEmpty(request.Password))
-            {
-                using (var securePassword = StringToSecureString(request.Password))
-                {
-                    role.RestrictedConfiguration.SetPrivateValue("Password", securePassword);
-                }
-            }
-
-            if (!string.IsNullOrEmpty(request.ApiKey))
-            {
-                using (var secureApiKey = StringToSecureString(request.ApiKey))
-                {
-                    role.RestrictedConfiguration.SetPrivateValue("ApiKey", secureApiKey);
-                }
-            }
-        });
-
-        Logger.TraceInformation("Credentials updated successfully");
-
-        // Reload credentials and reconnect
-        ReloadCredentialsAndReconnect();
-
-        return new SetCredentialsResponse { Success = true };
+        string value = SecureStringToString(secureString);
+        Logger.TraceInformation("{0} changed", request.Key);
+        // Use value here, e.g. to reconnect with the new credential. Never log or store the plaintext value itself.
     }
-    catch (Exception ex)
+    finally
     {
-        Logger.TraceError(ex, "Failed to set credentials");
-        return new SetCredentialsResponse
-        {
-            Success = false,
-            Error = ex.Message
-        };
+        secureString.Dispose();
     }
-}
-
-private SecureString StringToSecureString(string str)
-{
-    var secureString = new SecureString();
-    foreach (char c in str)
-    {
-        secureString.AppendChar(c);
-    }
-    secureString.MakeReadOnly();
-    return secureString;
 }
 ```
+
+`Dispose`ing `secureString` once you are done with it, in the `finally` block, matches the interface's own documented contract for the value it hands back (reusing the `SecureStringToString` helper from "Storing Credentials" above).
 
 ## Error handling
 

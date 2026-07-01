@@ -8,6 +8,8 @@ Use `PlaybackStreamReader` when the application needs the recorded bytes (analyt
 
 Create a reader through one of three factory methods, depending on the kind of stream (`CreateVideoReader`, `CreateAudioReader`, `CreateReader`). Call `ConnectAsync`, then `SeekAsync(DateTime)` to position the reader at a UTC time, then read frames in a loop with `ReadAsync`.
 
+`ConnectAsync` does not complete until at least one playback source is available. Call it before `SeekAsync` or `ReadAsync`; calling either before a successful connect raises `ConnectionLostException`.
+
 `ReadAsync` returns a `RawDataContent` object for each frame. The reader signals end-of-recording by returning `null` from `ReadAsync` once. Calling `ReadAsync` again past the end without seeking throws `EndReachedException`.
 
 `PlaybackStreamReader` implements `IDisposable` and exposes a `DisposeAsync()` method (returning `Task`) for asynchronous disposal. Use `await reader.DisposeAsync()` for async cleanup, or `reader.Dispose()` in synchronous contexts.

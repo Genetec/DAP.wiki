@@ -20,7 +20,7 @@ Use logon providers when operators need to authenticate through a mechanism that
 
 ## LogonProvider
 
-Inherit from `LogonProvider` and implement the abstract members:
+Inherit from `LogonProvider` and implement the required members `Name`, `UniqueId`, and `LogOn`:
 
 ```csharp
 public class MyLogonProvider : LogonProvider
@@ -47,6 +47,8 @@ public class MyLogonProvider : LogonProvider
 
 | Member | Type | Description |
 |--------|------|-------------|
+| `Name` | Property (abstract) | The logon provider's display name. |
+| `UniqueId` | Property (abstract) | A stable GUID that uniquely identifies this logon provider. |
 | `ConfigurationName` | Property (virtual) | The logon provider configuration name. Defaults to `null`. |
 | `IsIdleMode` | Property | Whether the application is in idle mode due to operator inactivity. |
 | `Priority` | Property (virtual) | Provider priority. Higher values take precedence. Defaults to `0`. |

@@ -38,7 +38,7 @@ public class MyWidgetBuilder : DashboardWidgetBuilder
 
     public override bool IsSupported(DashboardWidgetBuilderContext context)
     {
-        return true;
+        return context.Type == UniqueId;
     }
 
     public override DashboardWidget CreateWidget(DashboardWidgetBuilderContext context)
@@ -52,6 +52,8 @@ public class MyWidgetBuilder : DashboardWidgetBuilder
 
 | Member | Type | Description |
 |--------|------|-------------|
+| `Name` | Property (abstract) | Name shown in the widget picker. |
+| `UniqueId` | Property (abstract) | Identifier for this builder. Use the same value that the widget returns from `WidgetTypeId`. |
 | `Description` | Property (abstract) | Widget description displayed in the widget picker. |
 | `Thumbnail` | Property (abstract) | Preview image displayed in the widget picker. |
 | `Category` | Property (virtual) | Widget category identifier. Defaults to `Guid.Empty`. |

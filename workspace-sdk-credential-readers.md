@@ -74,6 +74,8 @@ public class MyCredentialReader : CredentialReader
 
 | Member | Type | Description |
 |--------|------|-------------|
+| `Name` | Property (abstract) | Display name shown for the reader. |
+| `UniqueId` | Property (abstract) | Unique identifier for this reader component. |
 | `IsValid` | Property (abstract) | Whether the reader is in a valid state and ready to read credentials. |
 | `OperationMode` | Property (abstract) | The current operation mode of the reader. |
 | `Priority` | Property (virtual) | Display order when multiple readers are available. Lower values appear first. Defaults to `int.MaxValue`. |

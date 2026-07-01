@@ -284,6 +284,12 @@ Report type: `IntrusionUnitActivity`
 
 Query intrusion unit activity events.
 
+Filters:
+
+| Filter property | Type | Description |
+|-----------------|------|-------------|
+| `IntrusionUnits` | `Collection<Guid>` | Intrusion unit GUIDs |
+
 ## Alarm queries
 
 This section covers queries that return alarm activity and history.
@@ -644,4 +650,3 @@ Filters:
 - [About the Report Manager](platform-sdk-report-manager): Running queries against the Directory and processing results.
 - [Understanding DownloadAllRelatedData and StrictResults](platform-sdk-download-all-related-data-and-strict-results): How configuration queries control which entities load and which appear in the result.
 - [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
-

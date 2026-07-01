@@ -69,6 +69,8 @@ Interface requirements:
 
 Create a class inheriting from `DatabaseManager`:
 
+Every `DatabaseManager` subclass must override `GetSpecificCreationScript` and `SetDatabaseInformation`. Override `OnDatabaseStateChanged`, `GetDatabaseCleanupThresholds`, `DatabaseCleanup`, and `GetDatabaseUpgradeItems` only when your plugin needs state notifications, cleanup settings, cleanup work, or database upgrade scripts.
+
 ```csharp
 public class MyDatabaseManager : DatabaseManager
 {
@@ -189,6 +191,8 @@ DatabaseConfiguration properties:
 - `ConnectionString` - SQL Server connection string (does not include credentials if using SqlCredential)
 - `DatabaseCredential` - SqlCredential for authentication (null if using Windows integrated security)
 - `CreateSqlDatabaseConnection()` - Creates a configured SqlConnection ready for use
+
+`CreateSqlDatabaseConnection()` returns a `Microsoft.Data.SqlClient.SqlConnection`, and `DatabaseCredential` is a `Microsoft.Data.SqlClient.SqlCredential` - not the legacy `System.Data.SqlClient` types. Reference the `Microsoft.Data.SqlClient` package if you declare these types explicitly or build commands and parameters yourself.
 
 When called:
 - Before the database layer starts

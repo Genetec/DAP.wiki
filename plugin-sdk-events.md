@@ -85,6 +85,8 @@ The Engine provides several methods for managing event filters:
 | `GetEventFilter()` | Returns the current list of filtered event types |
 | `ClearEventFilter()` | Clears the filter to receive all events |
 
+Clearing the filter, or calling `SetEventFilter` with an empty collection, switches the plugin to receive all event types. This is the opposite of an empty `SupportedEventSubscription`, which yields no events at initialization. To stop receiving events at runtime, set a filter to a known, narrow set rather than clearing it.
+
 ```csharp
 // Add event type based on configuration
 if (config.MonitorDoorEvents)

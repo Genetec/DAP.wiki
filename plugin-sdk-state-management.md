@@ -150,6 +150,8 @@ Requirements:
 - The entity must be owned by your plugin (`entity.OwnerRole == PluginGuid`)
 - Or the entity must be the plugin role itself
 
+Passing a GUID that does not resolve to an entity throws `SdkException`. If the entity exists but is neither the plugin role nor owned by the plugin, the call has no effect and does not throw. Reporting an error state (`IsError = true`) for an entity that cannot enter a Not Running state throws `SdkException`.
+
 For more information about plugin entity ownership, see [About plugin entity ownership](plugin-sdk-entity-ownership).
 
 ### Example: Device status reporting

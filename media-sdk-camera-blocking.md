@@ -29,7 +29,9 @@ var blocking = new LiveBlockingConfiguration(engine);
 bool isBlocked = blocking.IsLiveBlocked(cameraGuid, userGuid);
 ```
 
-`IsLiveBlocked` returns `true` when live video is blocked for the camera and user. It also returns `true` when the engine is not signed in to a Directory; the integration cannot prove the camera is unblocked, so the API treats it as blocked.
+`IsLiveBlocked` returns `true` when live video is blocked for the camera and user. If an existing `LiveBlockingConfiguration` is used after the engine disconnects from the Directory, `IsLiveBlocked` also returns `true`; the integration cannot prove the camera is unblocked, so the API treats it as blocked. If `LiveBlockingConfiguration` is created while the engine is not connected to a Directory, the constructor can fail before `IsLiveBlocked` runs.
+
+`IsLiveBlocked` throws `SdkException` when the camera or user identifier does not resolve to an entity that the current Security Center user can access. Resolve the camera and user entities before calling `IsLiveBlocked`, and handle `SdkException` when either identifier cannot be resolved.
 
 Run this check before starting a live workflow that should not begin when video is blocked. It does not subscribe to changes; for ongoing blocking awareness during a session, use `BlockCameraUpdated` on the source filter.
 
@@ -67,6 +69,8 @@ filter.Initialize(engine, cameraGuid);
 filter.BlockCameraUpdated += OnBlockCameraUpdated;
 filter.PlayLive();
 ```
+
+Set `userLevel` to the security level you want to evaluate. For a specific Security Center user and camera, get the value from the user entity with `user.GetSecurityLevelForCamera(cameraGuid)`.
 
 ```csharp
 private static void OnBlockCameraUpdated(

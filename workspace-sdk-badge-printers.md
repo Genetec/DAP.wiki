@@ -21,7 +21,7 @@ Use badge printers when you need to support specialized badge printing hardware 
 
 ## BadgePrinter
 
-Inherit from `BadgePrinter` and override the virtual members:
+Inherit from `BadgePrinter`. You must override `Name` and `UniqueId`; override `Print`, `PrintAndEncode`, or `PrintAndEnroll` for the operations your printer supports.
 
 ```csharp
 public class MyBadgePrinter : BadgePrinter
@@ -42,6 +42,8 @@ public class MyBadgePrinter : BadgePrinter
 
 | Member | Type | Description |
 |--------|------|-------------|
+| `Name` | Property (abstract) | Required override. Display name shown in the printer selection list. |
+| `UniqueId` | Property (abstract) | Required override. Stable GUID that identifies the printer; used to persist and restore the operator's selection across sessions. |
 | `Priority` | Property (virtual) | Display order when multiple badge printers are available. Lower values appear first. Defaults to `int.MaxValue`. |
 | `SupportsEncoding` | Property (virtual) | Whether the printer supports encoding credentials onto badges. Defaults to `false`. |
 | `SupportsDecoding` | Property (virtual) | Whether the printer supports decoding credentials from badges. Defaults to `false`. |

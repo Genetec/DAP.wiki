@@ -10,7 +10,7 @@
 
 `VideoSourceFilter` opens a streaming session like `MediaPlayer` and decodes incoming frames in the background. For each decoded video frame, it raises `FrameDecoded` with a `FrameDecodedEventArgs` that carries the decoded buffer.
 
-`FrameDecodedEventArgs` and the `DecodedFrameContent` it carries are tied to native buffers that the SDK owns. Your handler must dispose the event argument before returning. Reading buffer pointers (`Data`, `Y`, `U`, `V`, or `Bitmap`) after disposal is undefined.
+`FrameDecodedEventArgs` and the `DecodedFrameContent` it carries are tied to native buffers that the SDK owns. Your handler must dispose the event argument before returning. Calling `Data`, `Y`, `U`, `V`, `Width`, `Height`, or `DataSize` after disposal throws `ObjectDisposedException`. An `IntPtr` value read from `Y`, `U`, or `V`, or a `Bitmap` obtained from `GetBitmap()`, before disposal is different: the exception does not retroactively invalidate it. The native memory it points to can be freed or handed to a later frame, so using that captured value after disposal silently reads the wrong data. Copy what you need before disposing.
 
 `FrameDecoded` can fire many times per second. Slow handlers create back-pressure on decoding; copy what you need, enqueue work to a processing pipeline, and dispose the event payload before returning.
 
@@ -140,7 +140,7 @@ Set `AllowSharedPlayback = true` before `Initialize` when multiple source filter
 
 ## Lifetime rules
 
-These rules apply to every frame handler. Violations cause undefined behavior in native buffers.
+These rules apply to every frame handler. Re-accessing a disposed `DecodedFrameContent` throws `ObjectDisposedException`. An `IntPtr` or `Bitmap` obtained before disposal is not invalidated by that exception; using it afterward can silently read stale or reused memory.
 
 - Dispose `FrameDecodedEventArgs` (or `AudioFrameDecodedEventArgs`) before the handler returns. Use `using (e)` so disposal happens even on exceptions.
 - Do not store `DecodedFrameContent`, `DecodedAudioFrameContent`, `RgbDecodedFrame`, or the event argument beyond the handler. Copy data into application-owned buffers if a later thread needs to process it.

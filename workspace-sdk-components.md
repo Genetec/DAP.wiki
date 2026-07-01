@@ -73,7 +73,7 @@ public class SampleModule : Module
 
 ## Component type identifiers
 
-`Genetec.Sdk.Workspace.Components.Components` is the static catalog of component type GUIDs used by the specialized Workspace component base classes. In normal extension code you rarely read these fields directly because each specialized component class seals `Type` for you, but the identifiers are useful when you inspect `Workspace.Components`, compare component families, or read API tables.
+`Genetec.Sdk.Workspace.Components.Components` is the static catalog of component type GUIDs used by the specialized Workspace component base classes. In normal extension code you rarely read these fields directly because the specialized component base classes set `Type` for you, but the identifiers are useful when you inspect `Workspace.Components`, compare component families, or read API tables.
 
 Common identifiers include:
 

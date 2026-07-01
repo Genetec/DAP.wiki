@@ -260,21 +260,37 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 }
 ```
 
-## Supported query types
+## Native report categories
 
-Plugins can respond to any `ReportQueryType` by adding it to `SupportedQueries`. Common types include:
+Plugins can contribute rows to Security Center's own built-in reports, not just answer custom ones (Tutorial 04 walks through this end to end). Contribute to a **native** report when your integration answers a question Security Center already asks, so your rows appear in the task operators already use; build a **custom** report only when no built-in category fits your data's shape.
 
-| Category | Query Types |
-|----------|-------------|
-| Access Control | `CardholderActivity`, `DoorActivity`, `AreaActivity`, `ElevatorActivity`, `CredentialActivity`, `UnitActivity`, `ZoneActivity`, `AccessPointActivity` |
-| Video | `CameraEvent`, `VideoMotionEvent`, `VideoFile`, `VideoSequence`, `ArchiverEvent` |
-| Intrusion | `IntrusionAreaActivity`, `IntrusionUnitActivity`, `IntrusionDetectionActivity` |
-| Health | `Health`, `HealthEvent`, `HealthStatistics` |
-| LPR | `LprReads`, `LprHits`, `PatrollerPositions` |
-| Custom | `Custom` (requires `SupportedCustomReports`) |
-| Other | `AuditTrails`, `ActivityTrails`, `EntityState`, `Thumbnail` |
+Every native category is one of three shapes, which decides how your handler builds a row:
 
-See the `ReportQueryType` enum for the complete list.
+- **Column**: fill the product's `DataTable` using the column-name constants the query type publishes.
+- **Trail**: build a row with a row builder (`ActivityTrailRow`, `AuditTrailRow`) that implements `IRow`, instead of filling columns by hand.
+- **Aggregate**: like a column report, but one row per source entity with no time range (Health statistics).
+
+| Category | `ReportQueryType` | Built-in task | Shape | Contribute when |
+|---|---|---|---|---|
+| Door activity | `DoorActivity` | Door activities | Column | Your integration records door-centric access events. |
+| Cardholder activity | `CardholderActivity` | Cardholder activities | Column | Your data is about the cardholder rather than the door. |
+| Credential activity | `CredentialActivity` | Credential activities | Column | Your data is about the credential used. |
+| Area activity | `AreaActivity` | Area activities | Column | Your events describe movement into or out of an area. |
+| Elevator activity | `ElevatorActivity` | Elevator activities | Column | Your events are floor-level access on an elevator. |
+| Access control unit activity | `UnitActivity` | Access control unit events | Column | Your integration reports the health or tamper state of an access control unit. |
+| Zone activity | `ZoneActivity` | Zone activities | Column | Your integration drives or observes zone state (I/O zones, hardwired zones). |
+| Intrusion area activity | `IntrusionAreaActivity` | Intrusion detection area activities | Column | Your integration is an intrusion panel or bridges one into Security Center. |
+| Intrusion unit activity | `IntrusionUnitActivity` | Intrusion detection unit events | Column | Same as above, for the panel's own hardware events. |
+| Camera / video events | `CameraEvent`, `VideoMotionEvent` | Camera events | Column | Your integration produces camera or video-analytics events. |
+| Health events | `HealthEvent` | Health history | Column | Your integration reports discrete health events for its devices or services. |
+| Health statistics | `HealthStatistics` | Health statistics | Aggregate | You report rolled-up availability metrics (uptime, MTBF, MTTR) rather than individual events. |
+| Activity trails | `ActivityTrails` | Activity trails | Trail | Your integration performs trackable operator or system actions. |
+| Audit trails | `AuditTrails` | Audit trails | Trail | Your integration changes configuration. |
+| Custom | `Custom` | Your own task | Column | No category above fits your data's shape. |
+
+The access control activity family (Door, Cardholder, Credential, Area, Elevator, Access control unit activity) share one result schema, and Camera events has its own; for the exact filters and result columns of every one of these, see [ReportManager query reference](platform-sdk-report-manager-query-reference) rather than re-deriving them here.
+
+Health events, Health statistics, Activity trails, and Audit trails are not part of that reference, since they are answered only by a plugin, not run as ordinary Platform SDK queries. Health events (query type `HealthEvent`, column shape) returns: Health event number, Event timestamp, Severity (Information, Warning, Error), Health event, Source entity, Occurrence count, Entity description, Description, Machine, Observer entity (the role, server, or unit that reported it), IP address, Physical address (MAC). Health statistics, Activity trails, and Audit trails have no fixed column list to publish, since the aggregate shape and the two row builders (`ActivityTrailRow`, `AuditTrailRow`) construct the row for you; see [Tutorial 04, Step 12](plugin-sdk-tutorial-04-answer-native-reports-from-your-plugin) (Health statistics), [Step 10](plugin-sdk-tutorial-04-answer-native-reports-from-your-plugin) (Activity trails), and [Step 11](plugin-sdk-tutorial-04-answer-native-reports-from-your-plugin) (Audit trails) for what each builder sets.
 
 ## Query performance considerations
 
@@ -309,4 +325,5 @@ for (int i = 0; i < allResults.Count; i += ChunkSize)
 - [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
 - [Plugin SDK threading](plugin-sdk-threading): Engine thread, QueueUpdate, and async patterns for plugins.
 - [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
+- [ReportManager query reference](platform-sdk-report-manager-query-reference): filters and result columns for every query type, including the native report categories a plugin can contribute to.
 - [About transactions](platform-sdk-transactions): Batching multiple entity operations into one request.
