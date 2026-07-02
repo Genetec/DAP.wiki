@@ -78,7 +78,7 @@ For partition assignment:
 
 ## The Credential entity
 
-A `Credential` is the token a cardholder presents to a reader. Each credential is assigned to one cardholder, has a `CredentialFormat` describing its on-the-wire shape, and carries its own status object for activation and expiration.
+A `Credential` is the token a cardholder presents to a reader. A credential is assigned to at most one cardholder at a time, or it can be unassigned (`CardholderGuid` is `Guid.Empty`). It has a `CredentialFormat` describing how its data is encoded, and carries its own status object for activation and expiration.
 
 ```csharp
 Credential credential = engine.GetEntity<Credential>(credentialGuid);
@@ -89,11 +89,11 @@ Console.WriteLine($"Format: {credential.Format?.Name}");
 Console.WriteLine($"Status: {credential.Status.State}");
 ```
 
-A `CredentialType` is a coarse classification: `None`, `Keypad`, `UndecodedWiegand`, `LicensePlate`, or `CardRequest`. Most regular card credentials carry `None`; the `Format` describes the actual card.
+A `CredentialType` is a coarse classification: `None`, `Keypad`, `UndecodedWiegand`, `LicensePlate`, `CardRequest`, or `RandomKeypadRequest`. `None` is the initial state before a format is assigned; most regular card credentials carry `UndecodedWiegand` once formatted, and the `Format` describes the actual card.
 
 `Credential.HasAccess(Door.DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)` return an `AccessResult` evaluating whether the credential currently grants access at a door side or elevator floor at a given moment. They run the same evaluation the access control runtime performs at the reader, so SDK applications can validate rule setup without involving the hardware.
 
-To change the format on an existing credential, use `ChangeCredentialFormat(Guid formatGuid)` for a previously defined format or `SetCredentialFormat(string formatName, byte[] rawData)` to assign raw credential bytes against a named format.
+Use `ChangeCredentialFormat(Guid formatGuid)` to decode an existing undecoded Wiegand credential into a matching configured format; it returns `false` if the credential's data isn't undecoded Wiegand or no matching format is found. Use `SetCredentialFormat(string formatName, byte[] rawData)` only on a credential that doesn't already have a format; it returns `false` if the credential is already formatted.
 
 ## Credential lifecycle: the Status object
 

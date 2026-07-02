@@ -44,9 +44,7 @@ Use SpecificConfiguration for:
 
 Administrator-only configuration storage.
 
-Storage format: The property stores a string value. While technically you can store any string format, the API is designed for XML and includes special handling for XML serialization (carriage return normalization for XML deserializers).
-
-Recommended: Use XML format as intended by the API design.
+Storage format: The property stores a plain string, and any format works, JSON included; nothing parses or validates it as XML despite the name. The one thing worth knowing: the string round-trips through `System.Xml.Serialization` internally, which normalizes `\r\n`/`\r` line endings to `\n`. This affects any multi-line content you store here, XML or not, and is not a reason to prefer XML over another format.
 
 ### Access Control
 
@@ -174,9 +172,8 @@ protected override void OnPluginLoaded()
     // Check if credentials exist
     var role = Engine.GetEntity<Role>(PluginGuid);
     
-    if (!role.RestrictedConfiguration.TryGetPrivateValue("ApiKey", out var apiKey))
+    if (!role.RestrictedConfiguration.TryGetPrivateValue("ApiKey", out SecureString apiKey))
     {
-        Logger.TraceWarning("API key not configured");
         ModifyPluginState(new PluginStateEntry("Configuration",
             "API key not configured") { IsWarning = true });
         return;
@@ -213,6 +210,8 @@ private string SecureStringToString(SecureString secureString)
 }
 ```
 
+`TryGetPrivateValue` is not limited to startup: call it any time your plugin needs the value. Whatever tells your plugin the value may have changed, dispose the `SecureString` it hands back once you are done with it, as shown above; that matches the interface's own documented contract.
+
 ### Setting credentials from a config page
 
 A config page runs in Config Tool, so it uses `Workspace.Sdk`, not the plugin's own `Engine`. Capture the value as a `SecureString` directly from the UI, a WPF `PasswordBox`'s `SecurePassword`, for example, and set it immediately; do not round-trip it through a plain `string` parameter first, since that defeats the point of keeping it out of ordinary managed memory.
@@ -225,23 +224,15 @@ private void SaveCredentials(SecureString username, SecureString password)
     Workspace.Sdk.TransactionManager.ExecuteTransaction(() =>
     {
         IRestrictedConfiguration restrictedConfiguration = m_role.RestrictedConfiguration;
-
-        if (username is not null)
-        {
-            restrictedConfiguration.SetPrivateValue("Username", username);
-        }
-
-        if (password is not null)
-        {
-            restrictedConfiguration.SetPrivateValue("Password", password);
-        }
+        restrictedConfiguration.SetPrivateValue("Username", username);
+        restrictedConfiguration.SetPrivateValue("Password", password);
     });
 }
 ```
 
 Setting the value does not, on its own, tell the running plugin about it in a way it can act on. `SetPrivateValue` raises `FieldsChanged` on every connected client, including the plugin's own `Role` object, through the same mechanism `SpecificConfiguration` uses, but that event only says *something* on the role changed, not which private value, and not even that a private value changed rather than some unrelated field. Reacting to it the way a `SpecificConfiguration` change is normally handled, by unconditionally reloading everything, would mean decrypting and holding every credential in memory on any unrelated role change.
 
-The precise alternative is a request/response pair sent through `RequestManager`, see [About plugin request handling](plugin-sdk-request-manager) for how to define and register one, carrying only the key that changed, "Username" or "Password", never the value itself: the value is already stored by the time the request is sent, so the plugin re-reads it through `TryGetPrivateValue` rather than receiving it a second time over the wire.
+The plugin has to react to that coarse signal itself: reload and compare against the previously held value, as shown in [Complete example: external system integration](#complete-example-external-system-integration) below.
 
 ### Deleting Credentials
 
@@ -268,31 +259,53 @@ public class ExternalSystemPlugin : Plugin
 {
     private HttpClient m_httpClient;
     private string m_apiKey;
-    
+    private Role m_role;
+
     protected override void OnPluginLoaded()
     {
-        // Load configuration
+        m_role = (Role)Engine.GetEntity(PluginGuid);
+        m_role.FieldsChanged += OnRoleFieldsChanged;
+
+        ApplyCredentials();
+    }
+
+    private void OnRoleFieldsChanged(object sender, FieldsChangedEventArgs e)
+    {
+        ApplyCredentials();
+    }
+
+    private void ApplyCredentials()
+    {
+        string previousApiKey = m_apiKey;
+
         if (!LoadCredentials())
         {
+            m_httpClient?.Dispose();
+            m_httpClient = null;
+
             ModifyPluginState(new PluginStateEntry("Configuration",
-                "Credentials not configured") { IsError = true });
+                "Credentials not configured") { IsWarning = true });
             return;
         }
-        
-        // Initialize HTTP client with credentials
+
+        if (m_apiKey == previousApiKey)
+        {
+            return;
+        }
+
+        // The API key actually changed: rebuild the HTTP client with the new value.
+        m_httpClient?.Dispose();
         m_httpClient = new HttpClient();
         m_httpClient.DefaultRequestHeaders.Add("X-API-Key", m_apiKey);
-        
+
         ModifyPluginState(new PluginStateEntry("Configuration", "Configured"));
     }
-    
+
     private bool LoadCredentials()
     {
         try
         {
-            var role = Engine.GetEntity<Role>(PluginGuid);
-            
-            if (!role.RestrictedConfiguration.TryGetPrivateValue("ApiKey", out var apiKey))
+            if (!m_role.RestrictedConfiguration.TryGetPrivateValue("ApiKey", out SecureString apiKey))
             {
                 Logger.TraceWarning("API key not found in RestrictedConfiguration");
                 return false;
@@ -346,6 +359,11 @@ public class ExternalSystemPlugin : Plugin
     {
         if (disposing)
         {
+            if (m_role is not null)
+            {
+                m_role.FieldsChanged -= OnRoleFieldsChanged;
+            }
+
             // Clear sensitive data from memory
             m_apiKey = null;
             m_httpClient?.Dispose();
@@ -354,27 +372,7 @@ public class ExternalSystemPlugin : Plugin
 }
 ```
 
-## Reading the changed value on the plugin side
-
-Once your request handler is registered (see [About plugin request handling](plugin-sdk-request-manager) for how to define a request/response pair and register a handler for it in `OnPluginLoaded`), re-read the value through `TryGetPrivateValue`, using the key the request carried, never the value itself:
-
-```csharp
-if (role.RestrictedConfiguration.TryGetPrivateValue(request.Key, out SecureString secureString))
-{
-    try
-    {
-        string value = SecureStringToString(secureString);
-        Logger.TraceInformation("{0} changed", request.Key);
-        // Use value here, e.g. to reconnect with the new credential. Never log or store the plaintext value itself.
-    }
-    finally
-    {
-        secureString.Dispose();
-    }
-}
-```
-
-`Dispose`ing `secureString` once you are done with it, in the `finally` block, matches the interface's own documented contract for the value it hands back (reusing the `SecureStringToString` helper from "Storing Credentials" above).
+`m_role.FieldsChanged` fires for any change to the role, not specifically the API key, so `OnRoleFieldsChanged` cannot tell whether the credential itself changed or something else did entirely: an administrator renaming the role, editing its description, or changing any other field on it all raise the same event. Telling those apart needs decrypting the value: `SecureString` exposes no way to compare two values, or even get a stable fingerprint, without exposing the plaintext, and a cheap proxy like `SecureString.Length` is not safe here, since API keys and similar credentials are frequently a fixed length regardless of value, so a same-length rotation would go undetected. `ApplyCredentials` accepts that cost and decrypts on every `FieldsChanged`, but the `previousApiKey` comparison at least avoids the worse one: disposing and rebuilding the `HttpClient`, and disrupting in-flight requests, only when the decrypted value actually changed.
 
 ## Error handling
 
@@ -390,99 +388,8 @@ Guidance:
 - Always check engine connectivity before calling APIs that require a connected engine.
 - When running inside a plugin role, many privilege checks are relaxed for the owning plugin; other callers (Config Tool, clients, other roles) will encounter standard privilege errors.
 
-A concise example of how to handle errors:
-
-```csharp
-try
-{
-    if (role.RestrictedConfiguration.TryGetPrivateValue("ApiKey", out var secure))
-    {
-        try { /* use secure */ }
-        finally { secure?.Dispose(); }
-    }
-}
-catch (SdkException ex) when (ex.ErrorCode == SdkError.NotConnected)
-{
-    Logger.TraceError("RestrictedConfiguration: engine not connected");
-}
-catch (SdkException ex) when (ex.ErrorCode == SdkError.UnsufficientPrivilege)
-{
-    Logger.TraceWarning("RestrictedConfiguration: insufficient privileges");
-}
-catch (SdkException ex)
-{
-    Logger.TraceError(ex, "RestrictedConfiguration operation failed");
-}
-```
-
-
-
-
-### Graceful Degradation
-
-```csharp
-protected override void OnPluginLoaded()
-{
-    if (!LoadCredentials())
-    {
-        ModifyPluginState(new PluginStateEntry("Configuration",
-            "Credentials not configured. Please configure credentials in Config Tool.")
-            { IsWarning = true });
-
-        // Continue running in limited mode
-        m_operatingMode = OperatingMode.Limited;
-        return;
-    }
-
-    // Full functionality available
-    m_operatingMode = OperatingMode.Full;
-    InitializeFullFunctionality();
-}
-```
-
-## Comparison with SpecificConfiguration
-
-
-### Example configuration strategy
-
-```csharp
-// SpecificConfiguration - General settings (JSON recommended)
-public class PluginConfig
-{
-    public string ServerUrl { get; set; }
-    public int PollingInterval { get; set; }
-    public bool EnableDebugLogging { get; set; }
-}
-
-// RestrictedConfiguration.AdminConfigXml - Admin-only (XML)
-[XmlRoot("AdminConfig")]
-public class AdminConfig
-{
-    public List<string> AllowedIpRanges { get; set; }
-    public int MaxRetries { get; set; }
-}
-
-// RestrictedConfiguration.PrivateValues - Credentials (SecureString)
-// - Username
-// - Password
-// - ApiKey
-// - Certificate
-
-protected override void OnPluginLoaded()
-{
-    // Load all configurations
-    var config = LoadConfiguration();              // SpecificConfiguration (JSON)
-    var adminConfig = LoadAdminConfiguration();    // RestrictedConfiguration.AdminConfigXml (XML)
-    var credentials = LoadCredentials();           // RestrictedConfiguration.PrivateValues (SecureString)
-    
-    // Apply all settings
-    ApplyConfiguration(config, adminConfig, credentials);
-}
-```
-
 ## See also
 
 - [Plugin SDK configuration](plugin-sdk-configuration): Role-level configuration storage and update flow.
 - [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
 - [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
-- [Plugin SDK request manager](plugin-sdk-request-manager): Request and response communication between plugin and config pages.

@@ -121,7 +121,7 @@ When the Engine loses connection to the server:
 - `GetEntity()` will return `null` for previously cached entities
 - **Existing entity references** continue to exist but point to disposed objects
 - These disposed entity objects have `IsDisposed = true`
-- Accessing properties on disposed entities returns default values (empty string, `Guid.Empty`, 0, etc.)
+- A disposed entity reference is no longer usable; check `IsDisposed` before reading its data, and after reconnecting, reload and get fresh instances from the cache
 - Upon reconnection, you must reload entities to repopulate the cache
 - Existing references still point to the old disposed objects, not new fresh ones
 
@@ -135,8 +135,6 @@ Console.WriteLine(camera.Name);       // "Camera 01" - actual name
 
 // Connection is lost...
 Console.WriteLine(camera.IsDisposed); // True - entity is disposed
-Console.WriteLine(camera.Name);       // "" - empty string (default value)
-Console.WriteLine(camera.Guid);       // Guid.Empty (default value)
 
 // Always check IsDisposed before using entity data
 if (!camera.IsDisposed)

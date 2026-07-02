@@ -4,27 +4,7 @@ Entities are the fundamental building blocks in Security Center that represent a
 
 ## Entity base class architecture
 
-All entities in the SDK inherit from the abstract `Entity` base class, creating a unified object model:
-
-```csharp
-// Entity is the abstract base class
-public abstract class Entity
-{
-    public Guid Guid { get; }
-    public int? LogicalId { get; set; }
-    public string Name { get; set; }
-    public string Description { get; set; }
-    public DateTime CreatedOn { get; }
-    public EntityType EntityType { get; }
-    // ... other common properties
-}
-
-// Specific entity types inherit from Entity
-public class Camera : Entity { /* Camera-specific properties */ }
-public class Cardholder : Entity { /* Cardholder-specific properties */ }
-public class Door : Entity { /* Door-specific properties */ }
-public class AccessRule : Entity { /* AccessRule-specific properties */ }
-```
+All entities in the SDK inherit from the abstract `Entity` base class, which gives every entity a consistent set of properties and behaviors. Specific types such as `Camera`, `Cardholder`, `Door`, and `AccessRule` inherit from `Entity` and add their own members. The shared members are listed in [Common entity properties](#common-entity-properties) below.
 
 ## Working with entity inheritance
 

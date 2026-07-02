@@ -55,12 +55,13 @@ When applied:
 Serialization format:
 - JSON is recommended (human-readable, well-supported)
 - XML is also supported
-- Binary formats work but harder to troubleshoot
-- Must be string-serializable
+- `SpecificConfiguration` is a plain `string`, so a binary format must be encoded first (for example, Base64)
 
 ## Reading configuration
 
 Read configuration in `OnPluginLoaded()`:
+
+Inside a `Plugin` class, `Engine` is the SDK engine provided by the plugin host, and `PluginGuid` is the GUID of the current plugin role. Use `Engine.GetEntity<Role>(PluginGuid)` to read that role's `SpecificConfiguration`.
 
 ```csharp
 public class PluginConfig
@@ -69,6 +70,7 @@ public class PluginConfig
     public int PollInterval { get; set; }
     public bool EnableLogging { get; set; }
     public TimeSpan Timeout { get; set; }
+    public int SchemaVersion { get; set; } = 2;
 }
 
 protected override void OnPluginLoaded()
@@ -99,6 +101,17 @@ private PluginConfig LoadConfiguration()
     }
 }
 
+private PluginConfig CreateDefaultConfiguration()
+{
+    return new PluginConfig
+    {
+        ServerUrl = "http://localhost:8080",
+        PollInterval = 30,
+        EnableLogging = true,
+        Timeout = TimeSpan.FromSeconds(10)
+    };
+}
+
 private void ApplyConfiguration(PluginConfig config)
 {
     Logger.TraceInformation($"Applying configuration: ServerUrl={config.ServerUrl}");
@@ -118,7 +131,7 @@ Best practices:
 
 ## Updating configuration
 
-Plugins can programmatically update their configuration:
+Use this pattern when the plugin changes settings stored on its own role. For settings changed by an administrator, assign `Role.SpecificConfiguration` in the Config Tool configuration page's `Save()` method.
 
 ```csharp
 private void UpdateConfiguration(PluginConfig config)
@@ -133,17 +146,14 @@ private void UpdateConfiguration(PluginConfig config)
 }
 ```
 
-When to update:
-- In response to request from config page
-- After auto-discovery of settings
-- To persist runtime state changes
-- When defaults need adjustment
+When to update from plugin code:
+- To save settings that the plugin creates and needs after a restart
+- To adjust default values for this role
 
 Considerations:
-- Updates trigger the plugin role's `FieldsChanged` event
-- Other plugin instances will see the change
-- Changes are immediately visible in Config Tool
-- Use transactions to ensure atomicity
+- The value is stored on this role. Other roles created from the same plugin type keep their own `SpecificConfiguration`.
+- Other SDK code can detect the role update with `Role.FieldsChanged`, or with `Engine.EntitiesInvalidated` by checking for this role GUID.
+- Use a transaction to group this value with other entity changes that must be saved together.
 
 ## Monitoring configuration changes
 
@@ -191,24 +201,9 @@ When fired:
 
 ## Configuration validation
 
-Validate configuration values:
+Validate configuration values so a bad edit in Config Tool cannot put the plugin into a broken state:
 
 ```csharp
-private PluginConfig LoadConfiguration()
-{
-    var config = ParseConfiguration();
-    
-    if (!ValidateConfiguration(config, out string error))
-    {
-        Logger.TraceError($"Invalid configuration: {error}");
-        ModifyPluginState(new PluginStateEntry("Configuration",
-            $"Invalid configuration: {error}") { IsError = true });
-        return CreateDefaultConfiguration();
-    }
-    
-    return config;
-}
-
 private bool ValidateConfiguration(PluginConfig config, out string error)
 {
     if (string.IsNullOrWhiteSpace(config.ServerUrl))
@@ -240,6 +235,18 @@ private bool ValidateConfiguration(PluginConfig config, out string error)
 }
 ```
 
+Call `ValidateConfiguration` from `LoadConfiguration` (shown in [Reading configuration](#reading-configuration) above) right after deserializing, and fall back to `CreateDefaultConfiguration()` when it fails:
+
+```csharp
+if (!ValidateConfiguration(config, out string error))
+{
+    Logger.TraceError($"Invalid configuration: {error}");
+    ModifyPluginState(new PluginStateEntry("Configuration",
+        $"Invalid configuration: {error}") { IsWarning = true });
+    return CreateDefaultConfiguration();
+}
+```
+
 Validation strategies:
 - Validate on load and on change
 - Report errors via `ModifyPluginState()`
@@ -255,7 +262,7 @@ For sensitive data, use **`RestrictedConfiguration`** instead:
 
 ```csharp
 // WRONG - Plaintext password in SpecificConfiguration
-public class PluginConfig
+public class BadPluginConfig
 {
     public string ServerUrl { get; set; }
     public string Password { get; set; }  // DON'T DO THIS!
@@ -269,71 +276,39 @@ protected override void OnPluginLoaded()
     
     // Load credentials from RestrictedConfiguration
     var role = Engine.GetEntity<Role>(PluginGuid);
-    if (role.RestrictedConfiguration.TryGetPrivateValue("Password", out var securePassword))
+    if (role.RestrictedConfiguration.TryGetPrivateValue("Password", out SecureString securePassword))
     {
-        // Use secure password
-        InitializeConnection(config.ServerUrl, securePassword);
-        securePassword.Dispose();
+        try
+        {
+            InitializeConnection(config.ServerUrl, SecureStringToString(securePassword));
+        }
+        finally
+        {
+            securePassword.Dispose();
+        }
     }
 }
 ```
 
-**See [Plugin SDK Restricted Configuration](plugin-sdk-restricted-configuration) for secure credential storage.**
+**See [Plugin SDK Restricted Configuration](plugin-sdk-restricted-configuration) for secure credential storage**, including the `SecureStringToString` helper used above.
 
 ### Configuration storage comparison
 
 | Storage | Purpose | Format | Security | Access |
 |---------|---------|--------|----------|--------|
-| `SpecificConfiguration` | General settings | JSON/XML/any string | Plaintext | Anyone with role access |
-| `RestrictedConfiguration.AdminConfigXml` | Admin config | XML | Plaintext | Plugin or administrators |
+| `SpecificConfiguration` | General settings | Any string (JSON recommended) | Plaintext | Anyone with role access |
+| `RestrictedConfiguration.AdminConfigXml` | Admin config | Any string (no XML-specific handling) | Plaintext | Plugin or administrators |
 | `RestrictedConfiguration` (methods) | Credentials | SecureString | Secure | Plugin only (read), admin (write) |
 
-Best practice: Store non-sensitive configuration in `SpecificConfiguration`, sensitive credentials in `RestrictedConfiguration` using `GetPrivateValue()`/`SetPrivateValue()` methods.
+Best practice: Store non-sensitive configuration in `SpecificConfiguration`, sensitive credentials in `RestrictedConfiguration` using `TryGetPrivateValue()`/`SetPrivateValue()` methods.
 
 ## Configuration migration
 
-Handle configuration schema changes between versions:
+Handle configuration schema changes between versions. `PluginConfig`'s `SchemaVersion` property (shown in [Reading configuration](#reading-configuration) above, defaulting to the current version) lets the plugin tell an older, deserialized configuration apart from a current one:
 
 ```csharp
-private PluginConfig LoadConfiguration()
-{
-    var role = Engine.GetEntity<Role>(PluginGuid);
-    string configJson = role.SpecificConfiguration;
-    
-    if (string.IsNullOrEmpty(configJson))
-        return CreateDefaultConfiguration();
-    
-    try
-    {
-        // Try to parse as current version
-        var config = JsonConvert.DeserializeObject<PluginConfig>(configJson);
-        
-        // Check if migration needed
-        if (NeedsMigration(config))
-        {
-            config = MigrateConfiguration(config);
-            
-            // Save migrated configuration
-            Engine.TransactionManager.ExecuteTransaction(() =>
-            {
-                role.SpecificConfiguration = JsonConvert.SerializeObject(config);
-            });
-            
-            Logger.TraceInformation("Configuration migrated to new format");
-        }
-        
-        return config;
-    }
-    catch (Exception ex)
-    {
-        Logger.TraceError(ex, "Configuration parse error");
-        return CreateDefaultConfiguration();
-    }
-}
-
 private bool NeedsMigration(PluginConfig config)
 {
-    // Check for old property or schema version
     return config.SchemaVersion < 2;
 }
 
@@ -341,12 +316,34 @@ private PluginConfig MigrateConfiguration(PluginConfig config)
 {
     if (config.SchemaVersion == 1)
     {
-        // Migrate v1 to v2
-        config.NewProperty = ConvertOldProperty(config.OldProperty);
+        // Schema version 1 predates the Timeout property; default it.
+        if (config.Timeout == TimeSpan.Zero)
+        {
+            config.Timeout = TimeSpan.FromSeconds(10);
+        }
+
         config.SchemaVersion = 2;
     }
-    
+
     return config;
+}
+```
+
+Call `NeedsMigration`/`MigrateConfiguration` from `LoadConfiguration`, right after deserializing, and persist the result so the migration only runs once:
+
+```csharp
+var config = JsonConvert.DeserializeObject<PluginConfig>(configJson);
+
+if (NeedsMigration(config))
+{
+    config = MigrateConfiguration(config);
+
+    Engine.TransactionManager.ExecuteTransaction(() =>
+    {
+        role.SpecificConfiguration = JsonConvert.SerializeObject(config);
+    });
+
+    Logger.TraceInformation("Configuration migrated to the current schema version");
 }
 ```
 
@@ -357,53 +354,31 @@ Migration best practices:
 
 ## Configuration UI
 
-Custom config pages can read/write configuration via RequestManager:
+A custom configuration page in Config Tool reads and writes `SpecificConfiguration` directly through `Workspace.Sdk` (the `IEngine` a `ConfigPage` runs against), the same way the plugin itself reads and writes it through `Engine`. `SpecificConfiguration` is a plain property on the `Role` entity, which the config page already has access to once it resolves the entity in its `Entity` setter, so no request/response round trip through the plugin is involved:
 
-Plugin side:
 ```csharp
-protected override void OnPluginLoaded()
+protected override void Refresh()
 {
-    // Use Plugin's protected helper methods to register handlers
-    AddRequestHandler<GetConfigRequest, PluginConfig>(HandleGetConfig);
-    AddRequestHandler<SetConfigRequest, SetConfigResponse>(HandleSetConfig);
+    m_configuration.Load(m_role.SpecificConfiguration);
 }
 
-private PluginConfig HandleGetConfig(GetConfigRequest request)
+protected override void Save()
 {
-    return LoadConfiguration();
-}
-
-private SetConfigResponse HandleSetConfig(SetConfigRequest request)
-{
-    try
+    Workspace.Sdk.TransactionManager.ExecuteTransaction(() =>
     {
-        if (!ValidateConfiguration(request.Config, out string error))
-        {
-            return new SetConfigResponse { Success = false, Error = error };
-        }
-        
-        UpdateConfiguration(request.Config);
-        ApplyConfiguration(request.Config);
-        
-        return new SetConfigResponse { Success = true };
-    }
-    catch (Exception ex)
-    {
-        Logger.TraceError(ex, "Failed to update configuration");
-        return new SetConfigResponse 
-        { 
-            Success = false, 
-            Error = ex.Message 
-        };
-    }
+        m_role.SpecificConfiguration = m_configuration.Serialize();
+    });
 }
 ```
 
-For request and response details, see [Plugin SDK request manager](plugin-sdk-request-manager).
+The plugin picks up the change the same way it picks up any other edit made in Config Tool: through the `FieldsChanged` event, shown in [Monitoring configuration changes](#monitoring-configuration-changes) above.
+
+For the full `ConfigPage` implementation, including the `Entity` setter that resolves `m_role` and the `RoleConfiguration` serialization helper, see [Configuring plugin roles](workspace-sdk-config-pages#configuring-plugin-roles).
 
 ## See also
 
 - [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
 - [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
-- [Plugin SDK request manager](plugin-sdk-request-manager): Request and response communication between plugin and config pages.
+- [Workspace SDK config pages](workspace-sdk-config-pages): Building the Config Tool page that reads and writes this configuration.
+- [Plugin SDK Restricted Configuration](plugin-sdk-restricted-configuration): Storing credentials and other sensitive values.
 - [About transactions](platform-sdk-transactions): Batching multiple entity operations into one request.

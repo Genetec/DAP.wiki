@@ -2,7 +2,7 @@
 
 `MediaPlayer` is a WPF control that displays live camera streams, archived video, or local G64 and G64x files. It owns rendering, playback commands, snapshots, stream statistics, metadata stream subscription, and synchronized playback across multiple instances.
 
-`MediaPlayer` requires a Platform SDK `Engine` that is logged on before you call `Initialize`. The SDK certificate must grant Media SDK access. If media access is not allowed, playback does not start and `MediaPlayer.UnhandledException` reports an `SdkException` with `ErrorCode` set to `SdkError.InsufficientCapability`.
+For live and archive playback from a camera, call `Initialize` with a signed-in Platform SDK `Engine`. The SDK certificate must grant Media SDK access; if media access is not allowed, `MediaPlayer.UnhandledException` reports an `SdkException` with `ErrorCode` set to `SdkError.InsufficientCapability`. For local file playback, call `OpenFile(filePath)` and `PlayFile()`; that path does not require `Initialize` or an `Engine`.
 
 ## How playback works
 
@@ -50,7 +50,7 @@ These global static properties affect every `MediaPlayer` created afterward in t
 
 | Member | Type | Description |
 |---|---|---|
-| `MediaPlayer.CacheRootLocation` | string | Folder used for the playback cache. Default is local user storage under a `videobuffering` subfolder. |
+| `MediaPlayer.CacheRootLocation` | `string` | Folder used for the playback cache. By default, when the local user application-data path is writable, the SDK uses a `VideoCache` subfolder under that path. |
 | `MediaPlayer.MaximumCacheSize` | long | Cache size in megabytes. |
 | `MediaPlayer.PlayOutBufferCache` | TimeSpan | Play-out buffer length used to absorb packet delay variation. |
 | `MediaPlayer.AutomaticallyStartOverlayStream` | bool | Have new players automatically subscribe to overlay metadata streams as they become available. |
@@ -173,9 +173,7 @@ Overloads accept a target size for fitting the snapshot to a fixed output size, 
 
 ## Synchronizing several players
 
-Two synchronization paths are available, depending on how much control the application needs.
-
-For the simple case, add players to the process-wide synchronized group:
+Add players to the process-wide synchronized group:
 
 ```csharp
 MediaPlayer playerA = new MediaPlayer();
@@ -190,26 +188,6 @@ playerB.RemoveFromSynchronizedPlayback();
 ```
 
 Use `IsInSynchronizedPlayback()` to check membership. Remove players from the group before disposing them.
-
-For full control over the synchronization context, including loop ranges and frame-by-frame transport across all registered players, register each player with a `MediaPlayerSynchronizer` through `RegisterMediaPlayer` or `RegisterAndStartMediaPlayer` and drive playback through the synchronizer:
-
-| Member | Description |
-|---|---|
-| `RegisterMediaPlayer(MediaPlayer)` | Add a player to the synchronization context. |
-| `RegisterAndStartMediaPlayer(MediaPlayer, DateTime)` | Add a player and start its archive playback at the given UTC time. |
-| `UnregisterMediaPlayer(MediaPlayer)` | Remove a player from the context. |
-| `IsSynchingMediaPlayer(MediaPlayer)` | Check whether a specific player is part of the context. |
-| `PlayLive()`, `PlayArchive(DateTime)`, `Pause()`, `ResumePlaying()`, `ResumePause()` | Drive transport on every registered player. |
-| `Seek(DateTime)`, `Rewind()` | Move every registered player to a UTC time. |
-| `PlayNextFrame()`, `PlayPreviousFrame()` | Step every registered player when `IsFrameByFrameSupported` is `true`. |
-| `SetTimeLineRange(DateTime, DateTime)` | Restrict synchronized playback to a UTC range. |
-| `TryGetLoopRange(out DateTime start, out DateTime end)` | Read the active loop range. Returns `true` and populates the `out` parameters when a loop range is set. |
-| `PlaySpeed` | Drive playback speed for the whole context. |
-| `CurrentSynchronizationTime` | Read the current synchronized UTC time. |
-| `IsSynchronizationActive`, `IsPlayingLive`, `IsLooping` | Read context state flags. |
-| `IsFrameByFrameSupported`, `IsSmoothReverseSupported` | Check optional capabilities before enabling the corresponding UI. |
-
-Dispose the `MediaPlayerSynchronizer` when the view that owns it closes.
 
 ## Tracking viewed archive ranges
 

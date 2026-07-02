@@ -127,6 +127,8 @@ Alternative - Use ModifyEntityState:
 
 For entities that need to display diagnostic information in Config Tool, use `ModifyEntityState()` instead of setting `RunningState` directly. This method updates both the running state and displays diagnostic messages. See [About plugin state management](plugin-sdk-state-management) for details.
 
+Call `ModifyEntityState()` from your `Plugin` class for the plugin role or for an entity that the plugin owns. Use `PluginStateEntry` from `Genetec.Sdk.Plugin` to set the status text.
+
 ```csharp
 // Reports status and updates RunningState based on IsWarning/IsError
 ModifyEntityState(deviceEntityId, new PluginStateEntry("Status", "Online"));
@@ -158,6 +160,8 @@ Plugin-owned entities follow the plugin's lifecycle:
 - Created when the plugin creates them
 - Maintained while the plugin is running
 - Should be deleted or released when no longer needed
+
+Plugin-owned entities remain in Security Center after the plugin role stops or restarts. They are not deleted automatically. To remove an entity, delete it explicitly. To keep the entity but make it no longer owned by the plugin, call `ReleaseOwnership()`. When your plugin starts again, update each owned entity's `RunningState` or call `ModifyEntityState()` so Config Tool shows the current status.
 
 ## Plugin root area
 

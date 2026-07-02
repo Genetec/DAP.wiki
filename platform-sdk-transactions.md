@@ -95,8 +95,8 @@ engine.TransactionManager.ExecuteTransaction(() =>
 - **Medium requests (10-50)**: Significant performance improvement  
 - **Many requests (100+)**: Major performance improvement
 
-#### No transaction overhead
-Creating a transaction is essentially free, it just tells the SDK to start collecting operations in memory instead of sending them immediately. The real work happens when you commit, which sends all the collected operations to the Directory Server in one efficient batch.
+#### Low overhead
+Creating a transaction is lightweight: it starts collecting operations in memory instead of sending each one immediately, and the real work happens when you commit, sending all the collected operations to the Directory Server in one batch. It does acquire an exclusive update lock, so keep transactions short and always commit or roll back a manual transaction to avoid blocking other updates.
 
 ### Data consistency
 

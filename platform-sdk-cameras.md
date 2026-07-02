@@ -15,7 +15,7 @@ A unit can host one or many cameras; a camera always has exactly one parent vide
 
 ## Updating network settings atomically
 
-For network changes, prefer `VideoUnit.UpdateNetworkSettings(IPAddress, IPAddress, IPAddress)` over piecemeal property updates. The single call validates the IP, subnet mask, and gateway as a unit; piecemeal property writes can leave the unit in an invalid intermediate state. `IsNetworkSettingsCombinationValid(...)` lets the integration pre-check before committing.
+For network changes, prefer `VideoUnit.UpdateNetworkSettings(IPAddress, IPAddress, IPAddress)` over setting properties one at a time. The single call validates the IP, subnet mask, and gateway together; separate property writes can leave the unit in an invalid intermediate state. `IsNetworkSettingsCombinationValid(...)` lets the integration check before committing, an invalid combination is rejected rather than applied. A successful call also turns off DHCP and switches the unit to a static configuration, and requires the connected user to have write access to the unit.
 
 ## Recording inheritance and scheduled modes
 
@@ -131,7 +131,7 @@ unit.IsOnlineChanged += (sender, e) =>
 };
 ```
 
-`Camera.SupportsLiveStreaming` reports `false` when the unit is offline or the live stream is not configured. For archiver-side per-camera health (recording problems, disk and encoder load), `ArchiverRole.ArchiverStatisticsCollection` exposes structured `RecordingProblem` entries that surface before archive queries reflect the issue. See [Archiver and auxiliary archiver roles](platform-sdk-archiver-role) for the full statistics surface.
+`Camera.SupportsLiveStreaming` is a capability of the camera. It is `false` for ghost cameras and wearable cameras and does not indicate whether the unit is online or the stream is currently configured. Check `camera.IsOnline` and the camera's stream configuration separately before requesting live video. For camera health from the archiver's side, such as recording problems or disk and encoder load, use `ArchiverRole.ArchiverStatisticsCollection`. Each camera's `ArchiverEncoderStatistics.Description` exposes a `RecordingProblem` value that surfaces before an archive query shows the same issue. See [Archiver and auxiliary archiver roles](platform-sdk-archiver-role) for the full statistics surface.
 
 For unit-level recovery, `Engine.ActionManager.ReconnectVideoUnit(Guid)` and `RebootVideoUnit(Guid)` are the operator-side actions.
 

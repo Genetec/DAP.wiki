@@ -60,12 +60,14 @@ door.RemoveAutoUnlockOverride();
 
 ### Hardware connections
 
-A door connects to its physical hardware through access points. Each access point is a typed handle (`AccessPointType` values include `CardReader`, `Rex`, `DoorSensor`, `DoorLock`, `Buzzer`, `EntrySensor`, `LockSensor`, plus a few more) on a specific side.
+A door connects to its physical hardware through access points. Each access point is a typed handle (an `AccessPointType`) on a specific side.
 
-`Door.AddConnection(Guid device, AccessPointType type)` adds a connection and returns the new access point's `Guid`. `Door.UpdateConnection(Guid accessPoint, Guid device)` rewires an existing connection. `Door.RemoveConnection(Guid accessPointGuid)` deletes the connection. `Door.RemoveConnectionByDevice(Guid deviceGuid)` removes any connection wired to a specific device. `Door.GetConnections(AccessPointType)` lists every existing connection of a given type.
+`Door.AddConnection(Guid device, AccessPointType type)` adds a connection and returns the new access point's `Guid`. `Door.UpdateConnection(Guid accessPoint, Guid device)` rewires an existing connection. `Door.RemoveConnection(Guid accessPointGuid)` deletes the connection. `Door.RemoveConnectionByDevice(Guid deviceGuid)` removes any connection wired to a specific device. `Door.GetConnections(AccessPointType)` lists every existing connection of a given type. These connection methods accept the types `DoorLock`, `PullStation`, `Rex`, `DoorSensor`, `Buzzer`, and `LockSensor`.
+
+Card readers are not added this way. Each door side exposes its reader read-only as `DoorSideIn.Reader` and `DoorSideOut.Reader`, and you wire a physical device to any access point with `SetDevice(Guid)`.
 
 ```csharp
-Guid readerAp = door.AddConnection(readerDeviceGuid, AccessPointType.CardReader);
+Guid lockAp = door.AddConnection(lockDeviceGuid, AccessPointType.DoorLock);
 Guid sensorAp = door.AddConnection(sensorDeviceGuid, AccessPointType.DoorSensor);
 ```
 
@@ -154,7 +156,7 @@ For working with map objects on the resulting map (placing cameras, doors, areas
 
 ### Access permission level
 
-`Area.AccessPermissionLevel` (read+write `int`) sets the area's permission level. Cardholders with a permission level lower than the area's required level are denied access regardless of access rules.
+`Area.AccessPermissionLevel` (`int`) reports the area's current permission level. Cardholders with a permission level lower than the area's required level are denied access regardless of access rules. The level is controlled by threat-level activation and deactivation, not set directly through this property.
 
 ## Elevators
 

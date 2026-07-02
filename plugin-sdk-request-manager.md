@@ -1,6 +1,6 @@
 # About plugin request handling
 
-Plugins can handle custom requests from client applications (custom tasks, config pages, other plugins) using the `RequestManager`.
+Plugins can handle custom requests from client applications (custom tasks, other plugins) using the `RequestManager`.
 
 ## Request/Response Architecture
 
@@ -31,12 +31,6 @@ Key concepts:
 - Synchronous, asynchronous, and completion-based handlers
 
 ## Use Cases
-
-Custom configuration pages:
-- Page requests current settings
-- Plugin returns configuration
-- Page sends updated settings
-- Plugin validates and applies
 
 Custom tasks:
 - User triggers task in Security Desk
@@ -101,28 +95,17 @@ private async Task<TestConnectionResponse> HandleTestConnectionAsync(
     TestConnectionRequest request,
     RequestManagerContext context)
 {
-    try
+    var startTime = DateTime.UtcNow;
+
+    // A failed or timed-out connection throws; the exception propagates to the caller.
+    await TestConnectionToExternalSystemAsync(
+        request.Timeout,
+        context.RequestCancellationToken);
+
+    return new TestConnectionResponse
     {
-        var startTime = DateTime.UtcNow;
-        await TestConnectionToExternalSystemAsync(
-            request.Timeout,
-            context.RequestCancellationToken);
-        var elapsed = DateTime.UtcNow - startTime;
-        
-        return new TestConnectionResponse
-        {
-            Success = true,
-            ResponseTime = elapsed
-        };
-    }
-    catch (Exception ex)
-    {
-        return new TestConnectionResponse
-        {
-            Success = false,
-            Error = ex.Message
-        };
-    }
+        ResponseTime = DateTime.UtcNow - startTime
+    };
 }
 ```
 
@@ -165,13 +148,10 @@ private async Task<Response> HandleRequestAsync(
     Request request,
     RequestManagerContext context)
 {
-    // Pass cancellation token to async operations
+    // Pass the cancellation token to async work; if the caller cancels, the await
+    // throws OperationCanceledException, which propagates to the caller.
     var data = await FetchDataAsync(context.RequestCancellationToken);
-    
-    // Check if cancelled
-    if (context.RequestCancellationToken.IsCancellationRequested)
-        return new Response { Cancelled = true };
-        
+
     return new Response { Data = data };
 }
 ```
@@ -181,16 +161,16 @@ User-specific logic:
 private Response HandleRequest(Request request, RequestManagerContext context)
 {
     var user = Engine.GetEntity<User>(context.SourceUser);
-    
+
     Logger.TraceInformation($"Request from {context.SourceUsername} received at {context.ReceptionTimestamp}");
-    
-    // Apply user-specific permissions or behavior
-    if (user.HasPrivilege(MyPrivilege))
+
+    // Reject an unauthorized caller by throwing; the exception propagates to the caller.
+    if (!user.HasPrivilege(MyPrivilege))
     {
-        return ProcessRequest(request);
+        throw new UnauthorizedAccessException("Insufficient privileges");
     }
-    
-    return new Response { Error = "Insufficient privileges" };
+
+    return ProcessRequest(request);
 }
 ```
 
@@ -201,20 +181,14 @@ private async Task<Response> HandleRequestAsync(
     RequestManagerContext context)
 {
     Logger.TraceDebug($"Request timeout: {context.RequestTimeout}");
-    
-    try
-    {
-        // Use the timeout from context
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(
-            context.RequestCancellationToken);
-        cts.CancelAfter(context.RequestTimeout);
-        
-        return await ProcessWithTimeoutAsync(request, cts.Token);
-    }
-    catch (OperationCanceledException)
-    {
-        return new Response { Error = "Request timed out" };
-    }
+
+    // Enforce the caller's timeout; on expiry the await throws
+    // OperationCanceledException, which propagates to the caller.
+    using var cts = CancellationTokenSource.CreateLinkedTokenSource(
+        context.RequestCancellationToken);
+    cts.CancelAfter(context.RequestTimeout);
+
+    return await ProcessWithTimeoutAsync(request, cts.Token);
 }
 ```
 
@@ -263,8 +237,7 @@ When to use:
 protected override void OnPluginLoaded()
 {
     // Register multiple handlers using Plugin's protected helper methods
-    AddRequestHandler<GetConfigRequest, PluginConfig>(HandleGetConfig);
-    AddRequestHandler<SetConfigRequest, SetConfigResponse>(HandleSetConfig);
+    AddRequestHandler<GetStatusRequest, StatusResponse>(HandleGetStatus);
     AddAsyncRequestHandler<TestConnectionRequest, TestConnectionResponse>(
         HandleTestConnectionAsync);
 }
@@ -278,8 +251,7 @@ protected override void Dispose(bool disposing)
     if (disposing)
     {
         // Remove handlers using Plugin's protected helper methods
-        RemoveRequestHandler<GetConfigRequest, PluginConfig>(HandleGetConfig);
-        RemoveRequestHandler<SetConfigRequest, SetConfigResponse>(HandleSetConfig);
+        RemoveRequestHandler<GetStatusRequest, StatusResponse>(HandleGetStatus);
         RemoveAsyncRequestHandler<TestConnectionRequest, TestConnectionResponse>(
             HandleTestConnectionAsync);
     }
@@ -350,43 +322,6 @@ Requirements:
 
 ## Common request patterns
 
-### Configuration Requests
-
-```csharp
-// Get configuration
-AddRequestHandler<GetConfigRequest, PluginConfig>(request => LoadConfiguration());
-
-// Set configuration
-AddRequestHandler<SetConfigRequest, SetConfigResponse>(request =>
-{
-    try
-    {
-        if (!ValidateConfiguration(request.Config, out string error))
-        {
-            return new SetConfigResponse
-            {
-                Success = false,
-                Error = error
-            };
-        }
-
-        UpdateConfiguration(request.Config);
-        ApplyConfiguration(request.Config);
-
-        return new SetConfigResponse { Success = true };
-    }
-    catch (Exception ex)
-    {
-        Logger.TraceError(ex, "Failed to update configuration");
-        return new SetConfigResponse
-        {
-            Success = false,
-            Error = ex.Message
-        };
-    }
-});
-```
-
 ### Test Connection
 
 ```csharp
@@ -395,37 +330,15 @@ AddAsyncRequestHandler<TestConnectionRequest, TestConnectionResponse>(
     {
         var sw = Stopwatch.StartNew();
 
-        try
-        {
-            await ConnectToExternalSystemAsync(
-                request.Timeout,
-                context.RequestCancellationToken);
+        // A connection failure or timeout throws; the exception propagates to the caller.
+        await ConnectToExternalSystemAsync(
+            request.Timeout,
+            context.RequestCancellationToken);
 
-            return new TestConnectionResponse
-            {
-                Success = true,
-                Message = "Connection successful",
-                ResponseTime = sw.Elapsed
-            };
-        }
-        catch (TimeoutException)
+        return new TestConnectionResponse
         {
-            return new TestConnectionResponse
-            {
-                Success = false,
-                Message = "Connection timeout",
-                ResponseTime = sw.Elapsed
-            };
-        }
-        catch (Exception ex)
-        {
-            return new TestConnectionResponse
-            {
-                Success = false,
-                Message = ex.Message,
-                ResponseTime = sw.Elapsed
-            };
-        }
+            ResponseTime = sw.Elapsed
+        };
     });
 ```
 
@@ -443,20 +356,13 @@ AddAsyncRequestHandler<ExecuteCommandRequest, CommandResponse>(
                 request.Parameters,
                 context.RequestCancellationToken);
 
-            return new CommandResponse
-            {
-                Success = true,
-                Result = result
-            };
+            return new CommandResponse { Result = result };
         }
         catch (Exception ex)
         {
+            // Log on the plugin side, then let the exception propagate to the caller.
             Logger.TraceError(ex, "Command execution failed");
-            return new CommandResponse
-            {
-                Success = false,
-                Error = ex.Message
-            };
+            throw;
         }
     });
 ```
@@ -485,38 +391,9 @@ AddRequestHandler<GetDeviceStateRequest, DeviceStateResponse>(request =>
 
 ## Error Handling
 
-### Return error in response
+When a handler throws, the RequestManager captures the exception and delivers it to the caller, where `SendRequest` and `SendRequestAsync` rethrow it as an `SdkException`.
 
-```csharp
-private SetConfigResponse HandleSetConfig(SetConfigRequest request)
-{
-    try
-    {
-        ValidateAndApplyConfig(request.Config);
-        return new SetConfigResponse { Success = true };
-    }
-    catch (ValidationException ex)
-    {
-        return new SetConfigResponse 
-        { 
-            Success = false, 
-            Error = ex.Message,
-            ValidationErrors = ex.Errors
-        };
-    }
-    catch (Exception ex)
-    {
-        Logger.TraceError(ex, "Configuration update failed");
-        return new SetConfigResponse 
-        { 
-            Success = false, 
-            Error = "Internal error occurred"
-        };
-    }
-}
-```
-
-### Throw Exception
+### Throw from the handler
 
 ```csharp
 private StatusResponse HandleGetStatus(GetStatusRequest request)
@@ -525,43 +402,32 @@ private StatusResponse HandleGetStatus(GetStatusRequest request)
     {
         throw new InvalidOperationException("Plugin not initialized");
     }
-    
+
     return new StatusResponse { ... };
 }
 ```
 
-Exception handling:
-- Exceptions are serialized and sent to client
-- Client receives exception details
-- Use exceptions for unexpected errors
-- Prefer returning error in response for expected errors
+For a completion-based handler, report failure with `completion.SetError(ex)` instead of throwing; it reaches the caller the same way.
 
-## Thread Safety
-
-Request handlers run on a background thread, not the engine thread.
-Use `Engine.QueueUpdate()` or `Engine.QueueUpdateAndWait()` when work
-needs to update entities or other Engine state.
-
-If handler spawns async work:
+### Catch on the caller
 
 ```csharp
-private void HandleLongOperation(
-    LongOperationRequest request,
-    RequestCompletion<LongOperationResponse> completion)
+try
 {
-    Task.Run(async () =>
-    {
-        var result = await DoLongWorkAsync();
-
-        // Queue back to engine thread for Engine access
-        Engine.QueueUpdate(() =>
-        {
-            UpdateEntityState(result);
-            completion.SetResponse(new LongOperationResponse { ... });
-        });
-    });
+    var status = engine.RequestManager.SendRequest<GetStatusRequest, StatusResponse>(
+        pluginRoleEntityGuid,
+        new GetStatusRequest());
+}
+catch (SdkException ex)
+{
+    Logger.TraceError(ex, "Status request failed");
 }
 ```
+
+Guidance:
+- A handler that fails should throw, or call `completion.SetError`; the failure reaches the caller as an `SdkException`.
+- To record a failure on the plugin side without swallowing it, catch it, log, and rethrow.
+- Model a legitimate not-found or empty outcome as a value on the response, such as `DeviceStateResponse.Found`, rather than as an error.
 
 ## Federated action requests
 
@@ -604,9 +470,7 @@ public class MyFederatedRequest
 [Serializable]
 public class MyFederatedResponse
 {
-    public bool Success { get; set; }
     public string Result { get; set; }
-    public string Error { get; set; }
 }
 
 public class MyPlugin : Plugin
@@ -626,26 +490,16 @@ public class MyPlugin : Plugin
             // Process the request
             string result = ProcessCommand(federatedRequest.Command, federatedRequest.Parameters);
 
-            // Create and serialize response
-            var response = new MyFederatedResponse
-            {
-                Success = true,
-                Result = result
-            };
+            // Serialize the result payload
+            var response = new MyFederatedResponse { Result = result };
 
             return new SdkFederationActionResponse(JsonConvert.SerializeObject(response));
         }
         catch (Exception ex)
         {
+            // Log on the plugin side, then let the exception propagate to the caller.
             Logger.TraceError(ex, "Failed to process federated request");
-
-            var errorResponse = new MyFederatedResponse
-            {
-                Success = false,
-                Error = ex.Message
-            };
-
-            return new SdkFederationActionResponse(JsonConvert.SerializeObject(errorResponse));
+            throw;
         }
     }
 
@@ -660,7 +514,7 @@ public class MyPlugin : Plugin
 Usage notes:
 - Use JSON or another serialization format for request/response payloads
 - Return `null` if your plugin does not handle federated requests
-- Handle exceptions and return error responses rather than throwing
+- Let a failure throw; the RequestManager delivers it to the caller, so you do not serialize an error into the response payload
 - Works for both federated and non-federated Security Center deployments
 
 ## See also
@@ -668,5 +522,4 @@ Usage notes:
 - [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
 - [Plugin SDK threading](plugin-sdk-threading): Engine thread, QueueUpdate, and async patterns for plugins.
 - [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
-- [Plugin SDK configuration](plugin-sdk-configuration): Role-level configuration storage and update flow.
-- [About logging](platform-sdk-logging): SDK logging configuration and severity levels.
+- [About logging](platform-sdk-logging): SDK logging severity levels and targets.
