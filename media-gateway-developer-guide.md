@@ -351,7 +351,7 @@ sequenceDiagram
 
     Client->>Role: DESCRIBE rtsp://gateway/{camera}/live
     Role->>Role: Select reachable agent
-    Role-->>Client: RTSP 302 Found<br/>Location: rtsp://agent/{camera}/live?redirected=true
+    Role-->>Client: RTSP 302 Found (Location: rtsp://agent/{camera}/live?redirected=true)
     Client->>Agent: DESCRIBE redirected URL
     Agent->>Agent: Detect redirected=true
     Agent->>Video: Open upstream stream if needed
