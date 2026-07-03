@@ -189,6 +189,11 @@ If this file does not exist, create it manually. After making changes to the con
 
 `MaximumLiveSessionCount` and `MaximumPlaybackSessionCount` are enforced per agent, not at the role level. With N agents the cluster total is N times the configured value. When an agent reaches its limit, it rejects new sessions of the matching type with `RTSP 503 Service Unavailable`. A client that is rejected by one agent may succeed on another, since each agent counts only its own sessions.
 
+> [!NOTE]
+> These limits are keyed only on stream type. An agent counts live sessions against `MaximumLiveSessionCount` and playback sessions against `MaximumPlaybackSessionCount`, and applies each count to every session of that type regardless of which user, application, or client opened it. The Media Gateway does not offer a session limit scoped to a specific user, credential, source address, or consumer, so a single role cannot reserve a distinct share of its capacity for one consumer and a different share for another.
+
+To give different consumers different limits, assign each consumer its own Media Gateway role (see [Deployment](#deployment)) and set that role's limits in its own `MediaGateway.gconfig`. Each role also carries its own allowed-user list, which controls who may authenticate to it. Two constraints apply. Because the limits are enforced per agent, a role that runs on more than one server enforces the configured value on each server, so keep a consumer's role on a single server when the limit must be an exact number. And because the gateway does not bind a consumer to a particular role, a client that can reach another role's agent can be served there (see [Bypassing load balancing](#bypassing-load-balancing)); restricting which clients can reach each role's endpoints is a network-layer task, not a Media Gateway setting.
+
 ### Configuration examples
 
 Use these examples to adapt the configuration for common deployment needs.
