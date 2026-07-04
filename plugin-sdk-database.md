@@ -76,12 +76,16 @@ public class MyDatabaseManager : DatabaseManager
 {
     private DatabaseConfiguration m_config;
 
-    public override string GetSpecificCreationScript(string databaseName) { }
-    public override void SetDatabaseInformation(DatabaseConfiguration config) { }
-    public override void OnDatabaseStateChanged(DatabaseNotification notification) { }
-    public override IEnumerable<DatabaseCleanupThreshold> GetDatabaseCleanupThresholds() { }
-    public override void DatabaseCleanup(string name, int retentionPeriod) { }
-    public override IEnumerable<DatabaseUpgradeItem> GetDatabaseUpgradeItems() { }
+    public override string GetSpecificCreationScript(string databaseName)
+    {
+        // Return the SQL that creates your plugin's tables.
+        return string.Empty;
+    }
+
+    public override void SetDatabaseInformation(DatabaseConfiguration config)
+    {
+        m_config = config;
+    }
 }
 ```
 
