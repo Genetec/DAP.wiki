@@ -72,9 +72,9 @@ When enabled:
 - Good for active-passive failover scenarios
 
 When disabled:
-- Plugin stays on current server until failure
-- Manual intervention required to switch servers
-- Good for active-active scenarios
+- The role stays on its current server and does not automatically switch back to a higher-priority server when one recovers
+- Moving the role to a specific server requires manual selection
+- The plugin runs on only one server at a time
 
 ### Manual server selection
 
@@ -170,8 +170,8 @@ private void RemoveServer(Guid serverGuid)
 ```
 
 Considerations:
-- Cannot remove server if plugin is currently running on it
-- Must switch to different server first
+- The method removes the server from the role's server list; it does not block removing the server the role is currently running on, and it does not require switching to another server first
+- Removing the server that currently runs the role affects where the role runs, so change the server list deliberately
 - Config Tool reflects change immediately
 
 ### SetCurrentServer()
@@ -503,27 +503,11 @@ private void OnStateChanged()
 }
 ```
 
-## Load Balancing
+## Distributing work across servers
 
-For plugins that don't require failover (stateless operations):
+A plugin role runs on a single server at a time. `SetForceExecutionByPriority(false)` only stops the role from switching back to a higher-priority server when one recovers; it does not run the plugin on additional servers.
 
-### Active-Active Pattern
-
-```csharp
-protected override void OnPluginLoaded()
-{
-    // Disable automatic failover
-    SetForceExecutionByPriority(false);
-    
-    // Each instance processes independently
-    StartProcessingQueue();
-}
-```
-
-Use cases:
-- Stateless query processing
-- Parallel data processing
-- Distributed workloads
+If your plugin must process work concurrently on more than one server, use a workload distribution design outside the single-role failover model.
 
 ### Geographic Distribution
 
