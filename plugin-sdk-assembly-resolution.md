@@ -2,13 +2,11 @@
 
 Plugins and workspace modules often rely on additional assemblies beyond the official Genetec SDK libraries. These include third-party libraries or custom-built dependencies that are not part of the Security Center installation.
 
-However, when Security Center loads a plugin or workspace module, it does not automatically scan the module's directory for these non-SDK assemblies. The .NET runtime will fail to load them unless explicit resolution logic is in place.
+By default, when Security Center loads a plugin or workspace module, it does not probe the module's directory for these non-SDK assemblies, so the .NET runtime fails to load them.
 
-To solve this, you must register an assembly resolver that intercepts load failures and locates the required DLLs manually. The resolver looks for the missing assemblies in the same directory as the plugin or workspace module and loads them dynamically.
+For dependencies located in the same folder as your plugin or workspace module DLL, no code is required: set `AddFoldersToAssemblyProbe` to `True` in the module's registration. Security Center probes that folder and resolves a missing dependency only when a DLL there matches the exact assembly identity requested: its name, version, culture, and public key token. This covers most integrations, where each dependency is copied next to the module and its version matches what the module was built against. Because the match is exact, it does not resolve a dependency whose on-disk version differs from the one requested.
 
-If your module depends on such libraries, you must ensure that the resolver is registered early in the module or plugin lifecycle, before any of the dependent types are referenced. A static constructor is typically used to register the resolver class when the plugin or module is first loaded.
-
-Genetec provides a sample implementation of an assembly resolver. For more information, see [the AssemblyResolver sample](https://github.com/Genetec/DAP/blob/main/Samples/Shared/AssemblyResolver.cs) on GitHub.
+Register a custom assembly resolver when that exact-match probing does not fit, for example when a dependency's version differs from what the module references, when a dependency lives outside the module folder, or when certain assemblies must be excluded from probing. A custom resolver is your own code, so you control how it matches assemblies and where it looks for them. The [AssemblyResolver sample](https://github.com/Genetec/DAP/blob/main/Samples/Shared/AssemblyResolver.cs) probes the folder of the module that includes it and loads `<name>.dll` by name alone, without checking the version, and skips generated `*.XmlSerializers` assemblies. Register the resolver early in the plugin or module lifecycle, before any dependent types are referenced; a static constructor is the typical place, and calling the sample's `Initialize()` method there ensures the static constructor runs.
 
 ## Important note for workspace modules
 
@@ -20,17 +18,17 @@ Workspace developers must therefore align versions of shared libraries across al
 
 Use these answers to resolve the most common assembly-resolution questions.
 
-### Why is an assembly resolver required for plugins or workspace modules?
-By default, the .NET runtime resolves assemblies using the application base directory and the Global Assembly Cache (GAC). Genetec plugins and workspace modules are loaded dynamically by Security Center, and their dependencies are not located in standard probing paths. If your integration relies on third-party or custom assemblies, you must register a custom resolver to guide the runtime to the correct location. Without it, the assembly load will fail at runtime.
+### How do plugins and workspace modules load third-party or custom assemblies?
+By default, the .NET runtime resolves assemblies using the application base directory and the Global Assembly Cache (GAC). Genetec plugins and workspace modules are loaded dynamically by Security Center, and their dependencies are not on those standard probing paths, so a dependency fails to load unless the module's folder is probed. The code-free way to enable that probing is to set `AddFoldersToAssemblyProbe` to `True` in the module's registration. Register a custom resolver only when its exact-version, same-folder matching does not fit, as described above.
 
 ### Does this apply to Genetec SDK assemblies as well?
 No. The `Genetec.Sdk.*.dll` assemblies are provided and loaded automatically by Security Center. You must not attempt to load or override them manually. This guidance applies only to additional assemblies your module depends on.
 
 ### Where should I place my third-party or custom assemblies?
-You should place all non-SDK dependencies in the same directory as your plugin DLL (for Role integrations) or workspace module DLL (for UI integrations). Your assembly resolver should probe this location when resolving missing assemblies.
+Place all non-SDK dependencies in the same directory as your plugin DLL (for role integrations) or workspace module DLL (for UI integrations). Both `AddFoldersToAssemblyProbe` and a custom resolver probe this location when resolving missing assemblies.
 
-### Where should I call the assembly resolver from?
-Call `AssemblyResolver.Initialize()` in a static constructor within your plugin class or workspace module class. This ensures the resolver is registered before any dependent assemblies are loaded by the runtime.
+### Where should I call a custom assembly resolver from?
+When you use a custom resolver such as the AssemblyResolver sample, call its `Initialize()` method in a static constructor within your plugin class or workspace module class. This registers the resolver before any dependent assemblies are loaded by the runtime.
 
 ### Can I just copy my assemblies into the Security Center installation folder?
 No. That directory is managed by the Genetec installer and must never be modified. Files placed there may be deleted or replaced during upgrades, and doing so may result in an unsupported configuration.
