@@ -1,8 +1,11 @@
 # About plugin entity mappings
 
-The `EntityMappings` property is a `List<EntityMapping>` collection on the Role entity that allows plugins to store custom configuration data or metadata associated with specific entities. This is a plugin-specific feature for maintaining private data relationships between your plugin role and other entities in Security Center.
+The `EntityMappings` property is a `List<EntityMapping>` collection on the Role entity that allows plugins to store custom configuration data or metadata associated with specific entities. A mapping associates the role with another entity, such as a door, a camera, or a cardholder, and stores a string payload of custom data or metadata for it.
 
-Think of EntityMappings as private custom fields that belong to your role. While Security Center's custom fields are system-wide and visible to all applications, EntityMappings allow your role to maintain its own private data associated with any entity. This data is only accessible through your role and won't interfere with other applications or system-wide configurations.
+A mapping behaves like a custom field scoped to a role rather than to the mapped entity: unlike system-wide custom fields, mappings do not appear in Config Tool, Security Desk, or other standard interfaces. They are not access-restricted to the application that created them, though. Any application that can access the role can read its mappings, and any application with write access to the role, whether a plugin, a workspace module, or an external application, can add, change, or remove them.
+
+> [!IMPORTANT]
+> Because of this, mappings are not a secure or private store. Do not use them for secrets or for data that must be hidden from other integrations.
 
 ## EntityMapping class structure
 
@@ -25,17 +28,17 @@ public class EntityMapping
 
 ## Common use cases
 
-Use entity mappings when your role needs private, role-scoped data associated with Security Center entities.
+Use entity mappings when a role needs role-scoped data associated with Security Center entities.
 
 ### Plugin role configuration
 
 EntityMappings is typically used with plugin roles to store custom configuration data specific to individual entities. This is the most common and recommended use case.
 
-Unlike custom fields that are visible in Config Tool and Security Desk, EntityMappings provides role-private storage. Your plugin can associate custom data with any entity (doors, cardholders, cameras, etc.) without affecting other applications or appearing in Security Center's user interfaces.
+Unlike custom fields that are visible in Config Tool and Security Desk, `EntityMappings` provides role-scoped storage that does not appear in Security Center's user interfaces. Your plugin can associate custom data with any entity (doors, cardholders, cameras, and so on).
 
 ### Entity-specific role configuration
 
-Store entity-specific configuration data within any role type. This allows roles to maintain custom settings or metadata for each entity they manage.
+Store entity-specific configuration data within any role type, not only plugin roles. `EntityMappings` is defined on the base `Role`, so a built-in role can hold mappings as well; for example, mapping cameras on the Archiver role attaches custom metadata to those cameras.
 
 ### Custom entity configuration
 
@@ -82,7 +85,7 @@ The Role class provides convenience methods for working with EntityMappings:
 public void AddMapping(Guid localEntity, string info);
 ```
 
-This method adds a mapping for the entity, or updates the existing mapping if the entity already has one. Each role stores at most one mapping per entity, so calling `AddMapping` for an entity that already has a mapping updates that mapping rather than adding a second one.
+This method adds a mapping for the entity. It does not update an existing mapping; to change a mapping, modify the `EntityMappings` collection and reassign it.
 
 ### RemoveMapping method
 
@@ -91,6 +94,12 @@ public void RemoveMapping(EntityMapping mapping);
 ```
 
 This method removes the specified EntityMapping from the role's collection.
+
+### Mapping lifecycle
+
+Mappings are removed automatically when either end is deleted. Deleting the role removes all of its mappings, and deleting a mapped entity removes the mappings that reference it, so you do not need to clean up mappings yourself when an entity is removed.
+
+Adding, changing, or removing a mapping requires write access to the role. Reading a role's mappings requires only that your application can access the role.
 
 ### Performance considerations for bulk operations
 
@@ -113,7 +122,10 @@ mappings.AddRange(manyMappings);
 role.EntityMappings = mappings;
 ```
 
-Use the helper methods (`AddMapping`, `RemoveMapping`) for single operations, but prefer direct list manipulation for bulk operations.
+Direct assignment is faster because the setter applies the entire collection in one update transaction and reconciles it in a single pass over the mappings. Each `AddMapping` or `RemoveMapping` call runs its own update transaction and scans the role's mappings on every call, so changing N mappings one at a time is N transactions (2N when you remove and re-add) with a scan per call. For a large set, that is one bulk update instead of thousands of individual ones.
+
+> [!TIP]
+> Use `AddMapping` or `RemoveMapping` for a single change. To change many mappings at once, read `EntityMappings`, modify the list, and reassign it so the whole set is applied in one transaction.
 
 ## Working with EntityMappings
 
@@ -169,7 +181,7 @@ role.RemoveMapping(mapping);
 
 ## Event notifications
 
-When EntityMappings change, the role raises `FieldsChanged`, and the engine raises both `EntityInvalidated` (obsolete, fired once per affected entity) and `EntitiesInvalidated` (fired once with the full batch) every time. These are the role's general configuration-change notifications: they signal that the role changed but don't identify which mapping was added, updated, or removed. To act on a change, re-read `role.EntityMappings` and compare against your cached copy.
+When a role's mappings change, applications with the role loaded receive `Engine.EntitiesInvalidated`, with the role among the invalidated entities. Mapping changes do not raise the role's `FieldsChanged` event, which reports changes to the role's own fields, not to its mappings. The invalidation signals that the role changed but does not identify which mapping was added, changed, or removed. To act on a change, handle `EntitiesInvalidated`, check whether the role is in the invalidated set, then re-read `role.EntityMappings` and compare it against your cached copy.
 
 ## Data persistence
 
