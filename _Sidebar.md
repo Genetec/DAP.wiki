@@ -54,6 +54,7 @@
 * [Request manager](plugin-sdk-request-manager)
 * [Database](plugin-sdk-database)
 * [Entity ownership](plugin-sdk-entity-ownership)
+* [Engine extensions](plugin-sdk-engine-extensions)
 * [Entity mappings](plugin-sdk-entity-mappings)
 * [Server management](plugin-sdk-server-management)
 * [Custom privileges](plugin-sdk-custom-privileges)
