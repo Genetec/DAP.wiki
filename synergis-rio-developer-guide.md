@@ -90,7 +90,7 @@ The main resources are:
 | Poll commands | `GET {LongPollUri}?reqid={n}` | Retrieves downstream commands for the active session. |
 | End command polling | `GET {HangupUri}` | Ends the long-polling session. |
 
-Use HTTPS and keep the authenticated session cookie for subsequent requests. Production implementations should use TLS 1.2 or later.
+Use HTTPS and keep the authenticated session cookie for subsequent requests. Production implementations must use TLS 1.2 or later.
 
 ## Authorization model
 
@@ -296,7 +296,7 @@ A delete removes the RIO bus and the corresponding hardware endpoints. Do not de
 
 ## Runtime lifecycle
 
-A production RIO runtime should follow this lifecycle:
+A production RIO runtime follows this lifecycle:
 
 1. Authenticate to the Synergis appliance.
 2. Confirm the channel exists with `GET /ExternalIntegrations/{channel-name}`.
@@ -316,7 +316,7 @@ Keepalive and connected state are separate:
 - If the keepalive expires, Softwire marks the RIO interfaces offline and sends a downstream `KeepaliveTimeout` message.
 - A later `StatusKeepalive` replaces the previous watchdog duration.
 
-Use a keepalive duration that is longer than the send interval. A common pattern is to send a keepalive every 5 seconds with a 10 second duration. Slower devices can use a longer interval, but the duration should normally be about twice the send interval.
+Use a keepalive duration that is longer than the send interval. A common pattern is to send a keepalive every 5 seconds with a 10 second duration. Slower devices can use a longer interval, but set the duration to about twice the send interval.
 
 ## BusUpdate envelope
 
@@ -571,7 +571,7 @@ PIN validation:
 
 `OfflineDecision` reports an access decision that the hardware made while operating offline.
 
-Use this only when the hardware made the decision locally because it could not ask Softwire for an online decision. Do not use `OfflineDecision` during normal online operation.
+Use this only when the hardware made the decision locally because it was unable to ask Softwire for an online decision. Do not use `OfflineDecision` during normal online operation.
 
 Granted offline decision with a card:
 
@@ -956,7 +956,7 @@ The typical online sequence is:
 9. Runtime applies commands to the reader and output hardware.
 10. Runtime continues reporting inputs, card reads, PIN entries, and connectivity changes.
 
-The access decision is made by Softwire. Your runtime should not grant online access on its own while Softwire is reachable.
+Softwire makes the access decision. Your runtime must not grant online access on its own while Softwire is reachable.
 
 ## Door configuration in Security Center
 
@@ -1067,7 +1067,7 @@ Implementation guidance:
 - Avoid unnecessary channel replacement.
 - Refresh keepalive on a fixed timer.
 - Debounce noisy inputs before sending state changes.
-- Treat output commands as idempotent. Applying the same command twice should not damage state.
+- Treat output commands as idempotent. Applying the same command twice must not damage state.
 - Separate runtime health monitoring from access events in your logs.
 - Test with more than one interface per channel if your product supports multiple panels.
 
@@ -1120,15 +1120,15 @@ Validation:
 
 RIO is not an access control system bridge. If your product has its own PACS server, database, cardholder synchronization, and access decision engine, RIO is usually not the right integration model.
 
-RIO does not make Security Center call your server to ask whether access should be granted. Your hardware sends card reads and PIN entries to Softwire. Softwire makes the online decision.
+RIO does not make Security Center call your server to ask whether to grant access. Your hardware sends card reads and PIN entries to Softwire. Softwire makes the online decision.
 
 RIO does not require a Security Center plugin. The integration point is the Synergis appliance HTTPS API.
 
 RIO is not only for simple doors. Because Softwire owns the logic, RIO hardware can be used in the Security Center access control model where the hardware capabilities and Security Center configuration support the scenario.
 
-RIO hardware should not invent Security Center entities. The channel defines hardware endpoints. Security Center configuration maps those endpoints to access control entities.
+RIO hardware must not invent Security Center entities. The channel defines hardware endpoints. Security Center configuration maps those endpoints to access control entities.
 
 ## See also
 
-- [Plugin SDK overview](plugin-sdk-overview): Server-side Security Center plugin concepts
-- [Platform SDK overview](platform-sdk-overview): Core Security Center SDK concepts
+- [Plugin SDK overview](plugin-sdk-overview): Server-side Security Center plugin concepts.
+- [Platform SDK overview](platform-sdk-overview): Core Security Center SDK concepts.

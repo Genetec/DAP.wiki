@@ -212,7 +212,7 @@ The same questions appear repeatedly in access control integration requests. Res
 | "Can a plugin expose every controller, reader, input, and output from another PACS?" | Only if the external PACS API exposes that data and the plugin models it. Mirrored objects are not the same as native Synergis hardware. |
 | "Can Security Center lock, unlock, lockdown, or reset external PACS doors?" | Only for commands that the external PACS API supports and that the plugin implements. Security Center routes the command to the external PACS. |
 | "Can Security Center show video for external access events?" | Yes, if the plugin maps events to Security Center context that operators and reports can use. Playback behavior depends on timestamps, entity mapping, and the UI or report workflow. |
-| "Which direction should cardholder and credential synchronization use?" | Choose one system of record. Synchronization direction is an architecture decision, not an SDK detail. Avoid bidirectional writes unless you have conflict rules. |
+| "Which system owns cardholder and credential data?" | Choose one system of record. Synchronization direction is an architecture decision, not an SDK detail. Avoid bidirectional writes unless you have conflict rules. |
 | "Is a widget or context menu mandatory?" | No. Client UI extensions are optional. They help operators run commands or view status, but they do not define the integration architecture. |
 | "Can RIO integrate an entire PACS server?" | No. RIO integrates hardware into Synergis. It is not intended to mirror another complete access control system. |
 
@@ -239,7 +239,7 @@ These examples show how to classify common requests.
 
 | Request | Recommended architecture | Reason |
 | --- | --- | --- |
-| "We manufacture an access control interface panel and want it to work with Synergis." | RIO | The panel should behave as Synergis-connected hardware and Softwire should make decisions. |
+| "We manufacture an access control interface panel and want it to work with Synergis." | RIO | The panel must behave as Synergis-connected hardware, and Softwire must make access decisions. |
 | "We have an existing PACS deployment and want Security Center operators to monitor events and unlock doors." | External PACS plugin | The external PACS already owns the controllers and decision logic. |
 | "We want to create cardholders and credentials from another business application." | Platform SDK or Web SDK application | The application works with Security Center data. It does not integrate hardware. |
 | "We want to add a Security Desk button for a custom access control command." | Workspace SDK plus server-side implementation | The button is client UI. The command still needs a server-side or external-system path. |
@@ -247,7 +247,7 @@ These examples show how to classify common requests.
 
 ## See also
 
-- [Synergis RIO developer guide](synergis-rio-developer-guide): Minimum implementation path for a RIO hardware integration.
+- [Synergis RIO developer guide](synergis-rio-developer-guide): Minimum implementation path for an access control integration using the RIO protocol.
 - [About access control](platform-sdk-access-control): Core Security Center access control concepts exposed by the Platform SDK.
 - [About access control units and interface modules](platform-sdk-access-control-units): Access control unit and interface-module entities in the Platform SDK.
 - [About cardholders and credentials](platform-sdk-cardholders-and-credentials): Cardholder and credential lifecycle in Security Center.
