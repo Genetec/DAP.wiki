@@ -143,6 +143,11 @@
 * [Under the hood](web-sdk-under-the-hood)
 * [Troubleshooting](web-sdk-troubleshooting)
 
+## Synergis RIO
+
+* [Integration architecture](access-control-integration-architecture)
+* [Developer guide](synergis-rio-developer-guide)
+
 ## Media Gateway
 
 * [Developer guide](media-gateway-developer-guide)
