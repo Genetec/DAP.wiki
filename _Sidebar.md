@@ -9,6 +9,7 @@
 * [SDK compatibility](platform-sdk-compatibility)
 * [Entities](platform-sdk-entities)
 * [Entity cache](platform-sdk-entity-cache)
+* [Entity loading, cache, and query options](platform-sdk-entity-loading-cache-and-query-behavior)
 * [Transactions](platform-sdk-transactions)
 * [Events](platform-sdk-events)
 * [Actions](platform-sdk-actions)
