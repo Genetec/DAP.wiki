@@ -1,10 +1,10 @@
 # About VideoSourceFilter
 
-`VideoSourceFilter` is a headless playback component that delivers decoded video frames to your code instead of rendering them to a control. It exposes the same playback surface as `MediaPlayer` (live, archive, seek, pause, capabilities, statistics) and adds the `FrameDecoded` event for frame-level access.
+`VideoSourceFilter` is a headless playback component that delivers decoded video frames to your code instead of rendering them to a control. It exposes the same playback members as `MediaPlayer` (live, archive, seek, pause, capabilities, statistics) and adds the `FrameDecoded` event for frame-level access.
 
 `AudioVideoSourceFilter` inherits from `VideoSourceFilter` and adds `AudioDataPlayed` for synchronized PCM audio. Use it when the workflow needs both decoded video and decoded audio aligned to the same stream.
 
-`VideoSourceFilter` requires a Platform SDK `Engine` that is signed in to a Directory before you call `Initialize`. The engine must have Media SDK access enabled in its access level.
+`VideoSourceFilter` requires a Platform SDK `Engine` that is logged on to a Directory before you call `Initialize`. The Security Center license must include the Media SDK option; `Initialize` fails when it does not.
 
 ## How frame delivery works
 
@@ -12,7 +12,7 @@
 
 `FrameDecodedEventArgs` and the `DecodedFrameContent` it carries are tied to native buffers that the SDK owns. Your handler must dispose the event argument before returning. Calling `Data`, `Y`, `U`, `V`, `Width`, `Height`, or `DataSize` after disposal throws `ObjectDisposedException`. An `IntPtr` value read from `Y`, `U`, or `V`, or a `Bitmap` obtained from `GetBitmap()`, before disposal is different: the exception does not retroactively invalidate it. The native memory it points to can be freed or handed to a later frame, so using that captured value after disposal silently reads the wrong data. Copy what you need before disposing.
 
-`FrameDecoded` can fire many times per second. Slow handlers create back-pressure on decoding; copy what you need, enqueue work to a processing pipeline, and dispose the event payload before returning.
+`FrameDecoded` can be raised many times per second. Slow handlers create back-pressure on decoding; copy what you need, enqueue work to a processing pipeline, and dispose the event payload before returning.
 
 ## VideoSourceFilter
 
@@ -128,7 +128,7 @@ For archive processing, decide on the time window and cancellation strategy befo
 
 ## Capabilities and state
 
-The filters expose `FeatureCapabilities`, `EventCapabilities`, `StatisticsCapabilities`, `PlayerStateChanged`, `StreamingConnectionStatusChanged`, and the same cache/buffering members as `MediaPlayer`. Use them to drive UI state, gate optional behavior, and surface stream issues. Capability flags reflect the current stream connection; before a stream connects, they are empty.
+The filters expose `FeatureCapabilities`, `EventCapabilities`, `StatisticsCapabilities`, `PlayerStateChanged`, `StreamingConnectionStatusChanged`, and the same cache/buffering members as `MediaPlayer`. Use them to drive UI state, enable or disable optional behavior, and show stream issues. Capability flags reflect the current stream connection; before a stream connects, they are empty.
 
 ## AllowSharedPlayback
 

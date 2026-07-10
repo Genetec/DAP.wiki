@@ -6,6 +6,7 @@ The end-to-end workflow to add a new video unit (an IP camera, encoder, or video
 
 - The Media SDK license option must be enabled on the system.
 - The target `ArchiverRole` must be running.
+- The logged-on user must hold the Add video units privilege.
 - You must know the unit's manufacturer name, product type, address (IP or hostname), port, and login credentials.
 
 ## Procedure
@@ -47,7 +48,7 @@ The end-to-end workflow to add a new video unit (an IP camera, encoder, or video
        Console.WriteLine($"Request rejected: {response.Error}, missing: {response.MissingInformation}");
    ```
 
-4. Wait until `EnrollmentStatusChanged` is raised with `EnrollmentResult.Added`. The event also reports terminal failures including `BadLogin`, `LicenseError`, `Timeout`, `AlreadyAdded`, and `AlreadyExistingElsewhere`. The event signals the whole thing is done; only then is the new `VideoUnit` reachable through `engine.GetEntity<VideoUnit>`.
+4. Wait until `EnrollmentStatusChanged` is raised with `EnrollmentResult.Added`. The event is also raised for progress, such as `EnrollmentResult.Connecting`, so wait for a terminal result rather than the first notification: `Added` is success, and values such as `BadLogin`, `LicenseError`, `Timeout`, `AlreadyAdded`, and `AlreadyExistingElsewhere` are terminal failures. Only after `Added` is the new `VideoUnit` reachable through `engine.GetEntity<VideoUnit>`.
 
 ## Variants
 

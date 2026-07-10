@@ -24,7 +24,7 @@ OverlayFactory.Initialize(engine);
 Overlay overlay = OverlayFactory.Get(cameraGuid, "AnalyticsOverlay");
 ```
 
-The `Engine` must be connected to the Directory and must have Media SDK access. Calling `Get` before `Initialize` throws `InvalidOperationException`.
+The `Engine` must be connected to the Directory, and the Security Center license must include the Media SDK option. Calling `Get` before `Initialize` throws `InvalidOperationException`.
 
 | Member | Description |
 |---|---|
@@ -59,7 +59,7 @@ Layer layer = overlay.CreateLayer(
 | `StateChange` | Raised when overlay update readiness changes. Use `OverlayStatusEventArgs.CanPropagateUpdate` to check the new state. |
 | `Dispose()` | Release the overlay object and recorder resources. This does not remove the overlay stream and does not dispose layers created from the overlay. |
 
-`Initialize` can be called again only with the same dimensions. Calling it with a different height or width after initialization throws `InvalidOperationException`. If the camera resolution or application coordinate system changes, create a new overlay/layer setup rather than resizing the existing overlay.
+Call `Initialize` once per overlay. Calling it again with different dimensions is not supported. If the camera resolution or the application coordinate system changes, create a new overlay and layer setup rather than resizing the existing overlay.
 
 ## Drawing surface and coordinates
 

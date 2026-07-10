@@ -110,6 +110,8 @@ public class SampleTilePage : TilePage
 
 A custom page can host the dashboard widget area. Retrieve `SharedComponents.DashboardPane` from the monitor and connect it to a host control in your page view.
 
+Connecting `DashboardPane` displays the dashboard pane for the monitor. It does not create dashboard widgets or configure dashboard content for the custom page.
+
 ```xaml
 <UserControl
     x:Class="SampleDashboardPageView"

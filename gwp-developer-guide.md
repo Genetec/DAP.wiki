@@ -1514,7 +1514,7 @@ Common 401 response bodies:
 2. Verify the SDK certificate string.
 3. Check the Authorization header format: `Basic <Base64(username;sdkCertificate:password)>`.
 4. Ensure no extra spaces or special characters in credentials.
-5. Test signing in to Security Center Config Tool to confirm that the credentials work.
+5. Test logging on to Security Center Config Tool to confirm that the credentials work.
 
 #### Check Security Center privileges
 

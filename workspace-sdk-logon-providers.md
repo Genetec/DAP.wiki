@@ -1,6 +1,6 @@
 # About logon providers
 
-Logon providers customize how operators sign in to Security Center client applications. They replace the default sign-in mechanism with a custom authentication flow, enabling integration with external identity systems.
+Logon providers customize how operators log on to Security Center client applications. They replace the default logon mechanism with a custom authentication flow, enabling integration with external identity systems.
 
 Use logon providers when operators need to authenticate through a mechanism that Security Center does not natively support. Examples include:
 
@@ -12,7 +12,7 @@ Use logon providers when operators need to authenticate through a mechanism that
 
 1. The module registers a `LogonProvider` with the workspace during `Load`.
 2. The system selects the provider with the highest `Priority` value.
-3. When the sign-in dialog appears, the system calls `LogOn()` on the provider.
+3. When the logon dialog appears, the system calls `LogOn()` on the provider.
 4. The provider collects credentials (from a UI, hardware, or external system) and calls `LogOnAsync()` with a `LogonInfo` object.
 5. The provider raises the `Connecting` event to indicate authentication is in progress.
 6. `LogOnAsync()` returns a `ConnectionStateCode` indicating success or the reason for failure.
@@ -52,32 +52,32 @@ public class MyLogonProvider : LogonProvider
 | `ConfigurationName` | Property (virtual) | The logon provider configuration name. Defaults to `null`. |
 | `IsIdleMode` | Property | Whether the application is in idle mode due to operator inactivity. |
 | `Priority` | Property (virtual) | Provider priority. Higher values take precedence. Defaults to `0`. |
-| `LogOn()` | Method (abstract) | Implement the sign-in mechanism. Collect credentials and call `LogOnAsync` with a `LogonInfo` object. |
-| `LogOnAsync(LogonInfo, CancellationToken)` | Method (protected) | Perform the sign-in operation. Returns a `ConnectionStateCode` indicating the result. |
+| `LogOn()` | Method (abstract) | Implement the logon mechanism. Collect credentials and call `LogOnAsync` with a `LogonInfo` object. |
+| `LogOnAsync(LogonInfo, CancellationToken)` | Method (protected) | Perform the logon operation. Returns a `ConnectionStateCode` indicating the result. |
 
 ### Events
 
 | Event | Description |
 |-------|-------------|
-| `Canceled` | Raised when the operator cancels the sign-in operation. |
-| `Connecting` | Raised when the sign-in operation is in progress. |
+| `Canceled` | Raised when the operator cancels the logon operation. |
+| `Connecting` | Raised when the logon operation is in progress. |
 
 ## LogonInfo
 
-`LogonInfo` provides the credentials for a sign-in operation.
+`LogonInfo` provides the credentials for a logon operation.
 
 ### Constructors
 
 Create a `LogonInfo` with the server address and credentials:
 
 ```csharp
-// Sign in with username and password
+// Log on with username and password
 var info = new LogonInfo("server-address", "username", "password");
 
-// Sign in with a certificate
+// Log on with a certificate
 var info = new LogonInfo("server-address", "username", certificate);
 
-// Sign in with current Windows credentials
+// Log on with current Windows credentials
 var info = new LogonInfo("server-address");
 ```
 
@@ -89,7 +89,7 @@ var info = new LogonInfo("server-address");
 | `Username` | string | The username for authentication. |
 | `Password` | string | The password for authentication. |
 | `Certificate` | X509Certificate2 | The certificate for authentication. |
-| `UseWindowsCredentials` | bool | Whether to sign in using the current Windows credentials. |
+| `UseWindowsCredentials` | bool | Whether to log on using the current Windows credentials. |
 | `RetryCount` | int | Number of connection retries. Defaults to `-1` (no retry limit). |
 | `SupervisorName` | string | The supervisor's username for supervised operations. |
 | `SupervisorPassword` | string | The supervisor's password for supervised operations. |
@@ -107,7 +107,7 @@ The `LogOnAsync` method returns a `ConnectionStateCode` indicating the result:
 | `LicenseError` | A license error prevented the connection. |
 | `PasswordExpired` | The password has expired. |
 | `UserAccountDisabledOrLocked` | The operator account is disabled or locked. |
-| `LogonAborted` | The operator aborted the sign-in. |
+| `LogonAborted` | The operator aborted the logon. |
 | `Failed` | The connection failed. |
 
 ## Registering a logon provider

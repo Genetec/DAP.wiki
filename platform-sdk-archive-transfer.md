@@ -2,7 +2,7 @@
 
 In Security Center, *archive transfer* is the mechanism that moves recorded video between archivers. The Platform SDK exposes the workflow through `Engine.ArchiveTransferManager`, a manager that creates and operates transfer groups for backups, retrievals, restores, and trickling transfers.
 
-`ArchiveTransferManager` requires a Platform SDK `Engine` that is signed in to a Directory and has Media SDK enabled in its access level. Access the manager through the engine:
+`ArchiveTransferManager` requires a Platform SDK `Engine` that is logged on to a Directory, and the Security Center license must include the Media SDK option. Access the manager through the engine:
 
 ```csharp
 ArchiveTransferManager manager = engine.ArchiveTransferManager;
@@ -70,12 +70,9 @@ On the builders, use one of the supported time-range setters:
 - `SetTimeRangeBetween(TimeSpan startTimeOfDay, TimeSpan endTimeOfDay)` for a time-of-day window.
 - `SetFromLastMinute(int)`, `SetFromLastHour(int)`, `SetFromLastDays(int)` for a relative window ending when the transfer runs.
 
-> [!NOTE]
-> On the builders, `SetTimeRange(DateTime fromUTC, DateTime toUTC)` is marked obsolete and will not compile. Use `SetTimeRangeBetween` for a time-of-day window or one of the `SetFromLast*` methods for a relative window.
-
 ## Recurrence
 
-By default, a transfer group runs on a recurring schedule. To make it manual (started by your application via `StartTransfer`), call `SetManual`. Calling `EnableRecurring(false)` is equivalent: the implementation switches the transfer to manual mode internally.
+By default, the builders start with a manual, non-recurring schedule. The transfer group runs only when your application calls `StartTransfer`. To make it recurring, call one of the recurrence setters below, or `EnableRecurring(true)`. To return the group to manual mode, call `SetManual`; `EnableRecurring(false)` is equivalent and switches the transfer to manual mode.
 
 To configure recurrence, choose one of:
 
@@ -101,7 +98,7 @@ Both methods have an `IEnumerable<Guid>` overload that operates on multiple tran
 
 ## One-off transfers
 
-For one-time transfers that should not be persisted as a recurring group, the manager exposes three services. Each has its own surface and its own pre-conditions for `StartTransfer`.
+For one-time transfers that should not be persisted as a recurring group, the manager exposes three services. Each has its own members and its own pre-conditions for `StartTransfer`.
 
 ### Manual backup
 

@@ -12,7 +12,7 @@ The Security Center SDK consists of multiple assemblies. The Platform SDK is the
 | `Genetec.Sdk.Plugin.dll` | Hosting infrastructure for custom roles that run on Security Center servers. See [Plugin SDK](plugin-sdk-overview). |
 | `Genetec.Sdk.Workspace.dll` | Components for extending Security Desk and Config Tool with custom pages, tasks, and tiles. |
 | `Genetec.Sdk.Media.dll` | Video and audio playback, frame decoding, media player controls, audio recording and transmission. |
-| `Genetec.Sdk.Controls.dll` | Reusable WPF and Windows Forms controls (date pickers, IP address inputs, color pickers, etc.). |
+| `Genetec.Sdk.Controls.dll` | Reusable WPF controls (date pickers, IP address inputs, color pickers, etc.). |
 
 All assemblies except `Genetec.Sdk.dll` are optional. Include only what your application needs.
 
@@ -85,7 +85,7 @@ Platform SDK guides also cover specific Security Center subsystems:
 
 ## See also
 
-- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and signing in to Security Center.
+- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and logging on to Security Center.
 - [SDK certificates](platform-sdk-certificates): SDK certificate fundamentals shared across all SDK families.
 - [Referencing assemblies](platform-sdk-referencing-assemblies): Referencing SDK assemblies and runtime resolution.
 - [Compatibility](platform-sdk-compatibility): Backward-compatibility rules between client and server SDK versions.

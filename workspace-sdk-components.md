@@ -145,7 +145,7 @@ These components extend cardholder and credential management. They are available
 
 | Component | Base class | Description |
 |-----------|------------|-------------|
-| Badge printer | `BadgePrinter` | Implements badge printing through `IBadgeService`. |
+| Badge printer | `BadgePrinter` | Prints credentials and badges on custom printing hardware. Override `Print`, and optionally `PrintAndEncode` or `PrintAndEnroll` to encode or enroll in the same operation. |
 | Credential encoder | `CredentialEncoder` | Encodes credential data to external hardware. Override `Encode(CredentialEncoderData)`. |
 | Credential reader | `CredentialReader` | Reads credential data from external hardware. `CardholderCredentialReader` provides a specialized variant for cardholder workflows. |
 | Cardholder fields extractor | `CardholderFieldsExtractor` | Imports cardholder data from external sources such as HR systems, vCard files, or custom integrations. Extracts fields like name, email, photo, credentials, and group assignments. |
@@ -174,7 +174,7 @@ These components extend cardholder and credential management. They are available
 | Component | Base class | Description |
 |-----------|------------|-------------|
 | Pinnable content builder | `PinnableContentBuilder` | Creates visual content for pinnable popups (floating panels) in monitor windows. |
-| Logon provider | `LogonProvider` | Customizes sign-in behavior for Security Center client applications. |
+| Logon provider | `LogonProvider` | Customizes logon behavior for Security Center client applications. |
 | Custom action | `CustomActionBuilder` | Adds custom actions to the event-to-action system. The builder creates `CustomActionView` instances for configuring the action. |
 | Incident | `IncidentBuilder` | Adds custom incident types to the incident management system. The builder creates `IncidentView` instances for editing incident data. |
 

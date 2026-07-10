@@ -25,7 +25,7 @@ Credential readers appear in both Security Desk and Config Tool. The system pres
 6. The system reads the credential data from the event arguments.
 7. The system calls `Deactivate()` when the workflow completes, and `Dispose()` to release resources.
 
-For `CardholderCredentialReader`, the system sets `CardholderId` before calling `Activate()` when the workflow operates within a cardholder context. The `CarholderIdChanged` event fires when the cardholder context changes during the reader's lifetime.
+For `CardholderCredentialReader`, the system sets `CardholderId` before calling `Activate()` when the workflow operates within a cardholder context. The `CarholderIdChanged` event is raised when the cardholder context changes during the reader's lifetime.
 
 ## CredentialReader
 

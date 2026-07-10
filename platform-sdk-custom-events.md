@@ -18,10 +18,10 @@ Custom events have an owner that determines who can delete them:
 | Owner | Created by | Can be deleted by |
 |-------|------------|-------------------|
 | None (local) | SDK applications | Anyone with the `GeneralSettingsEvents` privilege |
-| Plugin | Plugin roles | Only the owning plugin |
+| Plugin | Plugin roles | Anyone with the `GeneralSettingsEvents` privilege |
 | Federated system | External Security Center | Cannot be deleted locally |
 
-When a plugin creates a custom event, the event is automatically associated with that plugin's subtype GUID. This ensures the custom event remains available as long as the plugin is registered, and only that plugin can remove it.
+When a plugin creates a custom event, the event is automatically associated with that plugin's subtype GUID. This ensures the custom event remains available as long as the plugin is registered. Because it is a local custom event, any caller with the `GeneralSettingsEvents` privilege can remove it.
 
 SDK applications create local custom events with no owner. These events can be deleted by any user with sufficient privileges.
 
@@ -99,6 +99,10 @@ if (result.Success)
 ```
 
 The `CustomEvent.Id` property is also updated with the assigned ID after a successful add.
+
+Adding, updating, and removing custom events all require the caller to hold the `GeneralSettingsEvents` privilege; without it, these operations do not complete. Building an event with `ICustomEventBuilder` does not require the privilege.
+
+Custom event names must be unique. Adding an event with a name that already exists does not succeed; choose a distinct name or update the existing event instead.
 
 ### Ownership when adding
 
@@ -202,7 +206,7 @@ Remove by object:
 CustomEventUpdateResult result = customEventService.Remove(customEvent);
 ```
 
-You can only remove custom events that are local (no owner) or owned by your plugin. Attempting to remove a custom event owned by another plugin or a federated system throws an `SdkException`.
+You can remove any local custom event, whether it has no owner or is plugin-owned, if you have the `GeneralSettingsEvents` privilege. Custom events from a federated system are not local and cannot be removed.
 
 ## Raising custom events
 
@@ -310,13 +314,7 @@ var descriptor = new CustomEntityTypeDescriptor(
     capabilities: CustomEntityTypeCapabilities.IsVisible,
     version: new Version(1, 0, 0));
 
-// Support built-in events
-descriptor.SupportedEvents = new[]
-{
-    EventType.CustomEvent
-};
-
-// Support specific custom events by ID
+// Declare which custom events this entity type supports, by ID
 descriptor.SupportedCustomEvents = new[] { 1001, 1002, 1003 };
 ```
 

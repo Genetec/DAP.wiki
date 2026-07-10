@@ -34,6 +34,28 @@ System and area scopes are independent: a level activated on the system applies 
 
 The deactivation list is what undoes the change cleanly. Treat it as the inverse so the system returns to its pre-incident state when the threat level clears.
 
+## Observing threat level changes
+
+A connected SDK application is notified of threat level activation and deactivation through `Engine.EventReceived`. The event argument is an `EventReceivedEventArgs` that can be cast to `ThreatLevelActivatedEventArgs` or `ThreatLevelDeactivatedEventArgs`. Both expose `ThreatLevel` (the level that changed) and `Target` (where it applied: the system for a system-wide change, or the area for an area-scoped one).
+
+```csharp
+private void OnEventReceived(object sender, EventReceivedEventArgs e)
+{
+    if (e is ThreatLevelActivatedEventArgs activated)
+    {
+        Guid level = activated.ThreatLevel;
+        Guid target = activated.Target;
+    }
+    else if (e is ThreatLevelDeactivatedEventArgs deactivated)
+    {
+        Guid level = deactivated.ThreatLevel;
+        Guid target = deactivated.Target;
+    }
+}
+```
+
+For how to subscribe to and filter engine events, see [About events](platform-sdk-events).
+
 ## Operator display
 
 `ThreatLevel.Color` is the visual color used in Security Desk so operators can see the active level at a glance. Set it on the entity when configuring the level.

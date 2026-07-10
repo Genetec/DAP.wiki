@@ -15,16 +15,16 @@ The command system enables modules to:
 Commands go through distinct phases when evaluated or executed:
 
 Evaluation flow:
-1. `Evaluating` event fires (can cancel evaluation)
+1. `Evaluating` event is raised (can cancel evaluation)
 2. Command evaluates whether it can execute
-3. `Evaluated` event fires with `CanExecute` result
+3. `Evaluated` event is raised with `CanExecute` result
 
 Execution flow:
-1. `Executing` event fires (can cancel execution)
+1. `Executing` event is raised (can cancel execution)
 2. If not cancelled, command executes
-3. `Executed` event fires
+3. `Executed` event is raised
 
-The `Invalidated` event fires when a command's state changes due to context changes, such as a different entity being selected or privileges being modified.
+The `Invalidated` event is raised when a command's state changes due to context changes, such as a different entity being selected or privileges being modified.
 
 ## Command
 
@@ -44,7 +44,7 @@ Access the command manager through `Workspace.Commands`:
 |--------|-------------|
 | `this[Guid]` | Get command by ID |
 | `Evaluate(Guid, object)` | Trigger command evaluation; read the result from the `Evaluated` event through `EvaluatedEventArgs.CanExecute` |
-| `Execute(Guid, object)` | Execute command synchronously |
+| `Execute(Guid, object)` | Start command execution. The call returns without waiting for the command to finish; use `ExecuteAsync` when you need to await completion. |
 | `ExecuteAsync(Guid, object, CancellationToken)` | Execute command asynchronously |
 
 ## Command events
@@ -53,11 +53,11 @@ The command manager exposes events for monitoring command activity:
 
 | Event | Event args | Description |
 |-------|------------|-------------|
-| `Evaluating` | `CommandCancelExecutionEventArgs` | Fires before command evaluation |
-| `Evaluated` | `EvaluatedEventArgs` | Fires after command evaluation |
-| `Executing` | `CommandCancelExecutionEventArgs` | Fires before command execution |
-| `Executed` | `ExecutedEventArgs` | Fires after command execution |
-| `Invalidated` | `CommandEventArgs` | Fires when command state changes |
+| `Evaluating` | `CommandCancelExecutionEventArgs` | Raised before command evaluation |
+| `Evaluated` | `EvaluatedEventArgs` | Raised after command evaluation |
+| `Executing` | `CommandCancelExecutionEventArgs` | Raised before command execution |
+| `Executed` | `ExecutedEventArgs` | Raised after command execution |
+| `Invalidated` | `CommandEventArgs` | Raised when command state changes |
 
 ### Subscribing to events
 

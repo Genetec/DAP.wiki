@@ -1,6 +1,6 @@
 # About custom fields
 
-In Security Center, *custom fields* are user-defined attributes attached to entities. They let an integration store domain-specific data on cardholders, areas, doors, or any other entity type without modifying the schema. The Platform SDK manages them through the `ICustomFieldService` exposed on the system configuration entity:
+In Security Center, *custom fields* are user-defined attributes attached to entities. They let an integration store domain-specific data on supported entity types, such as cardholders, areas, and doors, without modifying the schema. The Platform SDK manages them through the `ICustomFieldService` exposed on the system configuration entity:
 
 ```csharp
 SystemConfiguration systemConfig = engine.GetEntity<SystemConfiguration>(
@@ -13,7 +13,7 @@ The same read and write operations are available through the service (passing th
 
 ## Looking up custom field definitions
 
-Each custom field is described by a `CustomField` object. Enumerate every defined field through `service.CustomFields`, or fetch one by identifier, by name and entity type, or by name and owner:
+Each custom field is described by a `CustomField` object. Enumerate every defined field through `service.CustomFields`, or fetch one by identifier, by name and entity type, or by name, entity type, and owner:
 
 ```csharp
 IReadOnlyList<CustomField> all = service.CustomFields;
@@ -61,15 +61,15 @@ await service.AddCustomFieldAsync(field);
 
 `Build()` enforces these rules:
 
-- `SetName`, `SetEntityType`, and `SetValueType` are required. `Build()` throws `InvalidOperationException` if any of the three is missing.
-- `Name` must be unique by the combination of `EntityType`, `Owner`, and `CustomEntityTypeId`. A duplicate raises `InvalidOperationException`.
-- A unique custom field must also be mandatory. Calling `SetUnique(true)` without `SetMandatory(true)` raises `InvalidOperationException`.
-- `Mandatory` is not supported on the `Unit` (access control unit), `VideoUnit`, `LprUnit`, or `IntrusionUnit` entity types. `SetMandatory(true)` on one of these (or `Build()` after such an attempt) raises an exception.
+- `SetName`, `SetEntityType`, and `SetValueType` are required. `Build()` does not produce a field until all three are set.
+- `Name` must be unique by the combination of `EntityType`, `Owner`, and `CustomEntityTypeId`. `Build()` rejects a definition whose combination already exists.
+- A unique custom field must also be mandatory. `Build()` rejects a definition marked unique without also being mandatory.
+- `Mandatory` is not supported on the `Unit` (access control unit), `VideoUnit`, `LprUnit`, or `IntrusionUnit` entity types. `SetMandatory(true)` is rejected for these types, as is `Build()` after such an attempt.
 - When `EntityType` is `EntityType.CustomEntity`, `SetCustomEntityTypeId` is required and must be a non-empty `Guid`. For every other entity type, `SetCustomEntityTypeId` must not be set.
 - `GroupPriority` must be greater than zero.
 - For `DateTime` value types, the default value must be a `DateTime` instance or a parseable date string. `Local`-kind values are converted to UTC; unspecified-kind values are treated as UTC.
 
-`AddCustomFieldAsync(field)` and `AddCustomFields(field)` both raise `SdkException(SdkError.AlreadyExist)` if a field with the same `Name`/`EntityType`/`Owner`/`CustomEntityTypeId` combination already exists, and `SdkException(SdkError.InvalidEntityType)` if the entity type is not supported for custom fields.
+`AddCustomFieldAsync(field)` and `AddCustomFields(field)` both fail if a field with the same `Name`, `EntityType`, `Owner`, and `CustomEntityTypeId` combination already exists, or if the entity type does not support custom fields.
 
 To reuse a previously defined `CustomFieldType` (a constrained list of allowed values), pass it to the `SetValueType(CustomFieldType)` overload instead of the value-type enum.
 
@@ -90,7 +90,7 @@ CustomFieldValue companyValue = values.FirstOrDefault(
     v => v.Name == "Company");
 ```
 
-`GetCustomFields()` and `GetCustomFieldsAsync()` return `IReadOnlyList<CustomFieldValue>`. Each `CustomFieldValue` exposes `CustomField`, `Name`, `ValueType`, and `Value`.
+`GetCustomFields()` and `GetCustomFieldsAsync()` return `IReadOnlyList<CustomFieldValue>`, with one entry for every custom field defined for the entity's type; a field that has not been assigned a value is still included. Each `CustomFieldValue` exposes `CustomField`, `Name`, `ValueType`, and `Value`.
 
 ## Writing values
 
@@ -107,13 +107,13 @@ await cardholder.SetCustomFieldAsync("Department", "Engineering");
 
 `SetValue` and `SetValueAsync` compare the new value against the current value and skip the write when they match. `Image`-typed fields require the value to be a `System.Drawing.Image` instance.
 
-To reset a field to its configured default, call `ClearValue`:
+To reset a field, call `ClearValue`:
 
 ```csharp
 service.ClearValue(field, cardholder.Guid);
 ```
 
-`ClearValue` writes the field's `DefaultValue`, not `null`. It raises `SdkException(SdkError.InvalidValue)` if the field has no default value defined.
+`ClearValue` writes a type-specific empty value for most fields: an empty string for text, `0` for numeric and decimal, `false` for Boolean, and an empty GUID for image and entity fields. For date and date/time fields, and for text fields constrained to a custom data type, it writes the field's configured `DefaultValue` instead.
 
 ## Removing custom field definitions
 
@@ -125,7 +125,7 @@ service.RemoveCustomField(field.Guid);
 await service.RemoveCustomFieldAsync(field.Guid);
 ```
 
-Both overloads validate access and ownership and raise `KeyNotFoundException` if no matching definition is found.
+Both overloads check the caller's access to and ownership of the definition, and the operation fails if no matching definition is found.
 
 ## See also
 

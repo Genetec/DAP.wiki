@@ -36,7 +36,7 @@ The `id` must be a unique GUID that identifies your custom entity type. Use the 
 
 The `version` parameter is required but the platform does not act on it. Use it for your own internal versioning to track type definition changes.
 
-Entities do not store their own version. They only store a reference to their type GUID. When you access `entity.TypeDescriptor`, it fetches the current type descriptor from `SystemConfiguration`. This means when you update the type descriptor version, all existing entities immediately see the new version.
+After you update a type descriptor, `entity.TypeDescriptor` returns the updated descriptor for existing entities.
 
 ```csharp
 // Check the registered version before updating
@@ -465,7 +465,7 @@ foreach (var kvp in descriptor.EnumerateValues())
 }
 ```
 
-Use custom property keys that your plugin owns, such as `MyCompany.MyPlugin.Category`. Do not use the `SC.` prefix for custom descriptor properties. Security Center reserves the `SC.` prefix for keys that back built-in descriptor fields such as `Name`, `Version`, `Capabilities`, and `SingleInstance`. Setting one of those reserved keys through the indexer throws an `SdkException`.
+Use custom property keys that your plugin owns, such as `MyCompany.MyPlugin.Category`. Do not use the `SC.` prefix for custom descriptor properties. Security Center uses specific `SC.` keys for built-in descriptor fields, including `SC.Name`, `SC.Version`, `SC.Capabilities`, and `SC.SingleInstance`. Setting one of those built-in keys through the indexer throws an `SdkException`.
 
 ## See also
 

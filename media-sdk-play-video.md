@@ -2,7 +2,9 @@
 
 `MediaPlayer` is a WPF control that displays live camera streams, archived video, or local G64 and G64x files. It owns rendering, playback commands, snapshots, stream statistics, metadata stream subscription, and synchronized playback across multiple instances.
 
-For live and archive playback from a camera, call `Initialize` with a signed-in Platform SDK `Engine`. The SDK certificate must grant Media SDK access; if media access is not allowed, `MediaPlayer.UnhandledException` reports an `SdkException` with `ErrorCode` set to `SdkError.InsufficientCapability`. For local file playback, call `OpenFile(filePath)` and `PlayFile()`; that path does not require `Initialize` or an `Engine`.
+For live and archive playback from a camera, call `Initialize` with a logged-on Platform SDK `Engine`. The Security Center license must include the Media SDK option; without it, the `Initialize` call fails and camera playback does not start. For local file playback, call `OpenFile(filePath)` and `PlayFile()`; that path does not require `Initialize` or an `Engine`.
+
+On this page, `MediaPlayer` is `Genetec.Sdk.Media.MediaPlayer`, not the WPF `System.Windows.Media.MediaPlayer`. In a WPF application, qualify the type or alias it: `using MediaPlayer = Genetec.Sdk.Media.MediaPlayer;`.
 
 ## How playback works
 
@@ -42,9 +44,10 @@ Set these on the instance before calling `Initialize`:
 | Member | Type | Description |
 |---|---|---|
 | `HardwareAccelerationEnabled` | bool | Use GPU decoding when the host machine supports it. |
-| `IsLiveCachingEnabled` | bool | Cache live frames so the player can pause, rewind, and resume the live feed. |
 | `IsAudioEnabled` | bool | Decode audio when the camera carries an audio stream. |
-| `FillRenderedVideoContainer` | bool | Stretch the rendered video to fill the host control instead of preserving aspect ratio. |
+| `FillRenderedVideoContainer` | bool | Fill the host control with the rendered video while preserving the aspect ratio; parts of the image can be cropped. When `false` (the default), the whole image is displayed inside the host control. |
+
+Set `IsLiveCachingEnabled` after calling `Initialize`; a value set before `Initialize` is discarded. When enabled, the player keeps a local buffer of recent live video so the operator can rewind and replay it, then return to live (instant replay).
 
 These global static properties affect every `MediaPlayer` created afterward in the process. Set them during application startup, before any player is created:
 
@@ -101,7 +104,7 @@ Drive button enabled state from `PlayerStateChanged`. A command can succeed asyn
 
 ## Player state lifecycle
 
-`State` is a `PlayerState` value on `MediaPlayer` and on each source filter (through their shared `PublicMediaPlayerProxy` base). `PlayerStateChanged` fires after the value changes. The event argument carries the new state only; an application that needs to detect a specific transition must remember the previous value itself.
+`State` is a `PlayerState` value on `MediaPlayer` and on each source filter (through their shared `PublicMediaPlayerProxy` base). `PlayerStateChanged` is raised after the value changes. The event argument carries the new state only; an application that needs to detect a specific transition must remember the previous value itself.
 
 ### States
 
@@ -121,8 +124,6 @@ Drive button enabled state from `PlayerStateChanged`. A command can succeed asyn
 | `InsufficientSecurityInformation` | The stream cannot be decrypted (no decryption key). Playback stops as for `NoVideoSequenceAvailable`. |
 | `Error` | The player is in error mode. Read `ErrorDetails` for the cause. |
 | `Stopping` | Transient state raised during `Stop()` from a non-error state, immediately before `Stopped`. |
-
-`PlayerState.DelayedSeek` is obsolete and is not raised.
 
 ### Reacting to state changes
 
@@ -231,7 +232,7 @@ player.AvailableMetadataStreamChange += (_, _) =>
 | `BufferingProgressChanged` | Reports archive or playback buffering progress through `BufferingProgressChangedEventArgs.BufferingProgressPercentage` (0-100). |
 | `LiveCachingDisabled` | Raised when live caching is disabled because the player cannot buffer data, such as when disk space is unavailable. |
 
-`BufferingWriteCapacityChanged` is kept for compatibility. `PlayOutBufferCacheNotBigEnough` and `PlayOutBufferCacheOverflow` are kept in the API for backward compatibility but never fire. Use `BufferingProgressChanged` and `LiveCachingDisabled` together with `State`, `StreamingConnectionStatus`, and `ErrorDetails` for current playback feedback.
+`BufferingWriteCapacityChanged` is kept for compatibility. `PlayOutBufferCacheNotBigEnough` and `PlayOutBufferCacheOverflow` are kept in the API for backward compatibility but are never raised. Use `BufferingProgressChanged` and `LiveCachingDisabled` together with `State`, `StreamingConnectionStatus`, and `ErrorDetails` for current playback feedback.
 
 ## Stream quality and rendering events
 
@@ -242,7 +243,7 @@ Subscribe to these events to surface quality information or react to stream chan
 | `FrameRendered` | Raised after each frame renders. Carries the rendered frame time. |
 | `BitRateRefreshed`, `FrameRateRefreshed` | Updated stream quality values. |
 | `RtpPacketsLostRefreshed` | Updated packet loss count. |
-| `VideoDimensionRefreshed`, `VideoRotationChange` | Stream dimensions or rotation changed. Re-layout when this fires. |
+| `VideoDimensionRefreshed`, `VideoRotationChange` | Stream dimensions or rotation changed. Re-layout when this is raised. |
 | `EncryptionStateChanged` | Encrypted stream state changed. |
 
 ## Disposing the player

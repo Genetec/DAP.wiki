@@ -31,7 +31,7 @@ Existing files are not overwritten. If the generated path already exists, the fi
 
 The input file is not modified. For decryption, the final extension depends on the decrypted archive:
 
-- G64 output keeps the extension stored in the encryption header. Files encrypted by `FileCryptingManager` normally decrypt to `.g64`.
+- G64 output uses the `.g64` extension, regardless of the original file's extension.
 - G64x output is renamed to `.g64x` after the decrypted file validates as a G64x archive.
 
 ## Start and complete an operation

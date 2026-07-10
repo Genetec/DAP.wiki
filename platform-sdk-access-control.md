@@ -7,7 +7,7 @@ In Security Center, access control is a policy-and-hardware system that decides 
 - **Policy**: `AccessRule` ties cardholders or groups to a `Schedule` and a set of access points.
 - **Hardware**: an access control unit (the SDK class is `Unit`) hosts `InterfaceModule` boards. Each interface module wires physical readers, REX buttons, door sensors, and door locks to the door's logical access points.
 
-Deny rules at an access point take precedence over grant rules at the same point. Outside a rule's schedule (or its `StartTime`/`EndTime` window), the rule does not grant access.
+Deny rules at an access point take precedence over grant rules at the same point. Outside a rule's schedule, the rule does not grant access. A temporary access rule (`AccessRuleType.Temporary`) adds a `StartTime`/`EndTime` activation window and grants no access outside it; a permanent rule is governed by its schedule alone.
 
 ## Where to go next
 

@@ -39,6 +39,8 @@ rtsp://<username>:<password>@<authority>:<port>/<cameraId>/<stream>?<parameters>
 - **stream:** Specifies the stream type: `live`, `playback`, or any other configured streams (`remote`, `highres`, `lowres`).
 - **parameters:** Optional. Used for specifying playback options such as time range.
 
+To obtain a camera GUID, check whether a camera is online, or read a camera's stream resolution and codec before connecting, use the Web SDK. See [About video in the Web SDK](web-sdk-video). That guide's [Finding the Media Gateway role](web-sdk-video#finding-the-media-gateway-role) section also shows how to read this role's listen port, RTSPS setting, assigned servers, and running state.
+
 ## Live streaming
 
 For live streaming, the URI does not require parameters:
@@ -582,5 +584,6 @@ The individual formats accept additional fields.
 
 ## See also
 
+- [About video in the Web SDK](web-sdk-video): Finding cameras, reading camera state, and finding the Media Gateway role and its endpoint through the Web SDK.
 - [Genetec Web Player developer guide](gwp-developer-guide): Embedding the Genetec Web Player in browser-based applications.
 - [About MediaExporter](media-sdk-export-archived-media): Exporting recorded video to G64 or G64x files with the Media SDK.

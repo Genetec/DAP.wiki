@@ -37,9 +37,9 @@ engine.TransactionManager.ExecuteTransaction(() =>
 3. **Commit transaction**: All accumulated operations are sent to the server in one batch
 4. **Server processing**: Security Center applies all changes atomically - either all succeed or all fail
 
-### Global serialization
+### Per-engine serialization
 
-Manual transactions (using `CreateTransaction()` and `CommitTransaction()`) are **globally serialized** across your entire application through a synchronization lock. This means only one manual transaction can be active at any time, regardless of how many threads your application has. When Thread A starts a manual transaction, Thread B attempting to start a manual transaction will block and wait until Thread A completes.
+Manual transactions (using `CreateTransaction()` and `CommitTransaction()`) are **serialized per `Engine`** through a synchronization lock. This means only one manual transaction can be active on a given engine at any time, regardless of how many threads use that engine. When Thread A starts a manual transaction, Thread B attempting to start a manual transaction on the same engine will block and wait until Thread A completes.
 
 `ExecuteTransaction()` also uses this same lock. It holds the lock while the delegate runs and until the commit finishes. If another transaction starts during that time, it waits until the current transaction completes.
 
@@ -185,7 +185,14 @@ try
 }
 catch (Exception ex)
 {
-    // With default rollBackOnFailure: true, rollback already happened automatically
+    // Automatic rollback happens only when CommitTransaction itself fails.
+    // An exception thrown before CommitTransaction runs leaves the
+    // transaction active, so roll it back here.
+    if (engine.TransactionManager.IsTransactionActive)
+    {
+        engine.TransactionManager.RollbackTransaction();
+    }
+
     logger.LogError(ex, "Transaction failed: {Message}", ex.Message);
     throw;
 }
@@ -206,10 +213,11 @@ engine.TransactionManager.CommitTransaction(rollBackOnFailure: false);
 ```
 
 #### When you need manual rollback
-Manual rollback is only needed in two scenarios:
+Manual rollback is needed in three scenarios:
 
-1. **When using rollBackOnFailure: false** (rarely needed)
-2. **When you want to abort before committing** (business logic decision)
+1. **When an exception occurs before `CommitTransaction` runs**: nothing rolls back automatically, so the transaction stays active and keeps its lock; roll back in your catch block
+2. **When using rollBackOnFailure: false** (rarely needed)
+3. **When you want to abort before committing** (business logic decision)
 
 ```csharp
 engine.TransactionManager.CreateTransaction();
@@ -229,7 +237,13 @@ try
 }
 catch (Exception ex)
 {
-    // Rollback already handled automatically
+    // CommitTransaction rolls back automatically when it fails, but an
+    // exception thrown before it runs leaves the transaction active.
+    if (engine.TransactionManager.IsTransactionActive)
+    {
+        engine.TransactionManager.RollbackTransaction();
+    }
+
     throw;
 }
 ```
@@ -284,11 +298,11 @@ Console.WriteLine(engine.TransactionManager.IsTransactionActive); // True on Thr
 Console.WriteLine(engine.TransactionManager.IsTransactionActive); // False on Thread B
 ```
 
-#### Global serialization
-Despite per-thread state tracking, manual transactions are globally serialized. Only one manual transaction can be active across the entire application at any time. When Thread A starts a manual transaction, Thread B attempting to start a manual transaction will block until Thread A completes.
+#### Per-engine serialization
+Despite per-thread state tracking, manual transactions are serialized per `Engine`. Only one manual transaction can be active on a given engine at any time. When Thread A starts a manual transaction, Thread B attempting to start a manual transaction on the same engine will block until Thread A completes.
 
 #### Thread affinity for manual transactions
-Manual transactions must start and complete on the same thread. Attempting to commit or rollback a transaction from a different thread than the one that started it will result in synchronization exceptions.
+Manual transactions must start and complete on the same thread. Attempting to commit or roll back from a different thread does not complete the transaction and leaves it holding its update lock.
 
 ### Plugin applications vs external applications
 
@@ -317,7 +331,7 @@ Understanding when to use these different methods is important for plugin develo
 #### ExecuteTransactionAsync
 - Runs the transaction on the engine thread and manages commit and rollback
 - Use from a thread other than the engine thread
-- Throws `InvalidOperationException` when called while `engine.IsEngineThread` is `true`
+- Do not call it from the engine thread; when `engine.IsEngineThread` is `true`, call `ExecuteTransaction` instead
 
 #### QueueUpdate
 - EngineThread execution + no automatic transaction
@@ -480,26 +494,9 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 ## Error handling
 
-Understanding the specific exceptions that can occur during transaction operations helps you build robust applications.
-
-### Exceptions from CommitTransaction
-
-`CommitTransaction()` can throw these exceptions:
-
-#### Before attempting commit
-- `SdkException(SdkError.NoActiveTransaction)` - No transaction is currently active
-
-#### During commit (server communication errors)
-- `SecurityException` - Insufficient privileges for the operations
-- `SdkException(SdkError.LicenseCountExceeded)` - Operations would exceed license limits
-- `SdkException(SdkError.RecursionViolation)` - Operations would cause a recursion violation
-- `SdkException(SdkError.UnsufficientPrivilege)` - User lacks required privileges for entity or field update
-- `SdkException(SdkError.TransactionFailed)` - General server error (default case)
-
-### Example
+Wrap a transaction so that a failure does not leave your code assuming the changes were applied. When a commit fails, none of the batched changes take effect, and the same error surfaces to the calling code:
 
 ```csharp
-
 try
 {
     engine.TransactionManager.ExecuteTransaction(() =>
@@ -509,48 +506,23 @@ try
         cardholder.LastName = "User";
         cardholder.EmailAddress = "test@example.com";
     });
-    
+
     logger.LogInformation("Transaction completed successfully");
-}
-catch (SecurityException ex)
-{
-    logger.LogError(ex, "Insufficient privileges for transaction");
-}
-catch (SdkException ex)
-{
-    logger.LogError(ex, "SDK transaction failed: {ErrorMessage}", ex.Message);
-    
-    switch (ex.ErrorCode)
-    {
-        case SdkError.LicenseCountExceeded:
-            logger.LogError("License limit exceeded");
-            break;
-
-        case SdkError.RecursionViolation:
-            logger.LogError("Transaction caused a recursion violation");
-            break;
-
-        case SdkError.UnsufficientPrivilege:
-            logger.LogError("User lacks required privileges");
-            break;
-
-        case SdkError.TransactionFailed:
-            logger.LogError("General transaction failure");
-            break;
-
-        default:
-            logger.LogError("Unknown SDK error: {ErrorCode}", ex.ErrorCode);
-            break;
-    }
 }
 catch (Exception ex)
 {
-    logger.LogError(ex, "Unexpected error during transaction");
+    logger.LogError(ex, "Transaction failed and no changes were applied");
     throw;
 }
 ```
 
-### Manual transaction error handling
+A commit typically fails for one of these reasons:
+
+- The logged-on user does not have the privileges required to create or modify one of the entities or fields. Grant the required privileges to the user, or run under an account that has them.
+- The operation would exceed a licensed limit (for example, the licensed number of a given entity type). Reduce the batch or adjust licensing.
+- The batched changes are not valid together (for example, they would create a disallowed relationship between entities). Correct the operations so they form a consistent set.
+
+`ExecuteTransaction` rolls the transaction back for you before the error surfaces. With a manual transaction, an exception raised inside the body before `CommitTransaction` runs leaves the transaction active, so roll it back in your catch block:
 
 ```csharp
 engine.TransactionManager.CreateTransaction();
@@ -559,26 +531,17 @@ try
     var cardholder = (Cardholder)engine.CreateEntity("Manual Transaction User", EntityType.Cardholder);
     cardholder.FirstName = "Manual";
     cardholder.LastName = "User";
-    
-    // Default rollBackOnFailure: true means automatic rollback on commit failure
+
     engine.TransactionManager.CommitTransaction();
-}
-catch (SdkException ex)
-{
-    // Rollback already happened automatically due to default rollBackOnFailure: true
-    logger.LogError(ex, "Transaction failed and was automatically rolled back");
-    throw;
 }
 catch (Exception ex)
 {
-    // For non-SDK exceptions, check if rollback is needed
     if (engine.TransactionManager.IsTransactionActive)
     {
-        logger.LogWarning("Manual rollback needed for non-SDK exception");
         engine.TransactionManager.RollbackTransaction();
     }
-    
-    logger.LogError(ex, "Unexpected error in manual transaction");
+
+    logger.LogError(ex, "Manual transaction failed and was rolled back");
     throw;
 }
 ```

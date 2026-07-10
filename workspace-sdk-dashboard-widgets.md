@@ -134,7 +134,7 @@ public class MyWidget : DashboardWidget
 | Member | Type | Description |
 |--------|------|-------------|
 | `DefaultShowTitle` | Property (virtual) | Whether to display the title above the widget. Defaults to `false`. |
-| `DefaultTitle` | Property (virtual) | Title text displayed above the widget when `DefaultShowTitle` is `true`. Defaults to empty string. |
+| `DefaultTitle` | Property (virtual) | Title text displayed above the widget when `DefaultShowTitle` is `true`. Not set by default; override to supply a title. |
 | `DefaultBackgroundColor` | Property (virtual) | Widget background color. Defaults to dark gray (`#282828`). |
 
 ### Refresh

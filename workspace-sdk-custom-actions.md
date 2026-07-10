@@ -233,7 +233,7 @@ The `CustomActionTypeDescriptor` defines the action type's metadata:
 | `Name` | The display name for the action type. |
 | `SupportedActionUsage` | The `ActionUsage` flags that control where the action is available. |
 | `Privilege` | The privilege required to execute the action. Defaults to administrator-only. Set to a specific `SdkPrivilege` to control which operators can trigger the action. |
-| `HandleByServer` | Whether the server enforces the `Privilege` configured on the descriptor before the action reaches the recipient. Defaults to `true`. |
+| `HandleByServer` | Whether the Directory handles the action on the server instead of forwarding it to a destination application to run. Defaults to `true`. |
 | `Icon` | The icon displayed for the action in the user interface. |
 | `Description` | Description text for the action type. |
 | `NameKey` | Resource key for the localized action name. Use with `ResourceManagerTypeName` to localize the display name. |

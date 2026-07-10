@@ -148,10 +148,10 @@ The `IAsyncResult` returned by `BeginLogOn` provides:
 - `AsyncWaitHandle` property (`ManualResetEvent`) for blocking until completion
 
 The SDK sets `IsCompleted` to `true` when:
-- The logon succeeds (`LoggedOn` event fires)
-- The logon is cancelled (`LoggedOff` event fires)
+- The logon succeeds (`LoggedOn` event is raised)
+- The logon is cancelled (`LoggedOff` event is raised)
 
-The SDK **does not** set `IsCompleted` to `true` when logon fails (`LogonFailed` event fires).
+The SDK **does not** set `IsCompleted` to `true` when logon fails (`LogonFailed` event is raised).
 
 > [!IMPORTANT]
 > The `EndLogOn` method does not wait for the operation to complete. Instead, it **cancels** the logon operation.
@@ -414,7 +414,7 @@ Each connection event delivers an event-args object with these properties:
 
 ### Validating the Directory certificate
 
-Security Center uses TLS/SSL to encrypt communication between the SDK and the Directory. When connecting for the first time, or when the Directory's certificate has not been accepted yet, the `RequestDirectoryCertificateValidation` event fires:
+Security Center uses TLS/SSL to encrypt communication between the SDK and the Directory. When connecting for the first time, or when the Directory's certificate has not been accepted yet, the `RequestDirectoryCertificateValidation` event is raised:
 
 ```csharp
 engine.LoginManager.RequestDirectoryCertificateValidation += (sender, e) =>
@@ -441,7 +441,7 @@ engine.LoginManager.RequestDirectoryCertificateValidation += (sender, e) =>
 };
 ```
 
-The event fires once per Windows user per computer per certificate. After accepting a certificate, the system stores the acceptance decision and does not prompt again.
+The event is raised once per Windows user per computer per certificate. After accepting a certificate, the system stores the acceptance decision and does not prompt again.
 
 > [!NOTE]
 > This event validates the Secure Communication Certificate used for TLS/SSL encryption. This is separate from the SDK certificate that controls which applications can connect.
@@ -462,7 +462,7 @@ engine.LoginManager.RequestUserChangePassword += (sender, e) =>
 };
 ```
 
-Set `e.NewPassword` (a string) or `e.SecureNewPassword` (a `SecureString`). The SDK forwards the value to the Directory and continues the logon. If the Directory rejects the new password, the event fires again with `e.LastException` set to the previous rejection, and the handler can supply another password.
+Set `e.NewPassword` (a string) or `e.SecureNewPassword` (a `SecureString`). The SDK forwards the value to the Directory and continues the logon. If the Directory rejects the new password, the event is raised again with `e.LastException` set to the previous rejection, and the handler can supply another password.
 
 If the application does not subscribe to `RequestUserChangePassword`, or if the handler returns without setting a new password, `LogOnAsync` returns `ConnectionStateCode.MissingRequestUserChangePassordEvent`.
 
@@ -470,7 +470,7 @@ Register this event handler before calling `LogOnAsync`.
 
 ### Connection progress tracking
 
-The `LogonStatusChanged` event fires multiple times during connection. Use it to display progress:
+The `LogonStatusChanged` event is raised multiple times during connection. Use it to display progress:
 
 ```csharp
 engine.LoginManager.LogonStatusChanged += (sender, e) => 
@@ -565,7 +565,7 @@ This property returns `null` when not connected.
 
 ### Application entity
 
-When a client signs in to the Directory, Security Center creates an `Application` entity (`EntityType.Application`) that represents the connection. Every client that connects to the Directory has its own Application entity. This includes operator workstations running Security Desk or Config Tool, server roles such as Access Manager, Federation, and Mobile Server, and external integrations built with the Platform SDK.
+When a client logs on to the Directory, Security Center creates an `Application` entity (`EntityType.Application`) that represents the connection. Every client that connects to the Directory has its own Application entity. This includes operator workstations running Security Desk or Config Tool, server roles such as Access Manager, Federation, and Mobile Server, and external integrations built with the Platform SDK.
 
 The `ApplicationType` property identifies the type of client:
 
@@ -587,8 +587,8 @@ The Application entity exposes:
 | Property | Type | Description |
 |----------|------|-------------|
 | `ApplicationType` | `ApplicationType` | The type of client. |
-| `LoggedUser` | `User` | The user entity signed in to this application. |
-| `LoggedUserGuid` | `Guid` | The GUID of the signed-in user. |
+| `LoggedUser` | `User` | The user entity logged on to this application. |
+| `LoggedUserGuid` | `Guid` | The GUID of the logged-on user. |
 | `Monitors` | `ReadOnlyCollection<Guid>` | The GUIDs of Monitor entities registered by this application. Security Desk registers one monitor per display. |
 | `ApplicationVersion` | `string` | The version of the client application. |
 | `Name` | `string` | The workstation and application name (for example, "WS01 - SecurityDesk"). Inherited from `Entity`. |
@@ -601,6 +601,8 @@ The Engine provides two properties to access your own Application entity:
 Application myApp = engine.Client;
 Guid myAppGuid = engine.ClientGuid;
 ```
+
+`Application` here is `Genetec.Sdk.Entities.Application`, not `System.Windows.Application`. In a WPF app, qualify or alias the type to avoid the collision.
 
 To discover other applications connected to the system, query for them using `EntityConfigurationQuery`. The `GetEntities` method returns cached entities only. For details on how the entity cache works, see [About the Engine entity cache](platform-sdk-entity-cache).
 
@@ -639,7 +641,7 @@ For async operations, use `BeginLogOff`:
 engine.LoginManager.BeginLogOff();
 ```
 
-The `LoggingOff` event fires when disconnection starts. The `LoggedOff` event fires when complete:
+The `LoggingOff` event is raised when disconnection starts. The `LoggedOff` event is raised when complete:
 
 ```csharp
 engine.LoginManager.LoggingOff += (sender, e) => 
@@ -804,7 +806,7 @@ engine.ConnectionRetry = 1;
 engine.ConnectionRetry = 5;
 ```
 
-During these retry attempts, the SDK handles each connection attempt. The `LogOnAsync` method returns only after all retry attempts are exhausted. The `LogonStatusChanged` event fires during retries to report connection progress. The `LogonFailed` event fires only when all retry attempts fail.
+During these retry attempts, the SDK handles each connection attempt. The `LogOnAsync` method returns only after all retry attempts are exhausted. The `LogonStatusChanged` event is raised during retries to report connection progress. The `LogonFailed` event is raised only when all retry attempts fail.
 
 The retry mechanism applies to initial connection only. After a successful connection, the SDK handles network interruptions differently.
 
@@ -826,7 +828,7 @@ engine.LoginManager.LoggedOff += (sender, e) =>
 };
 ```
 
-When `AutoReconnect` is `true`, the SDK reconnects in the background. The `LoggedOn` event fires again when reconnection succeeds. The `LogonFailed` event fires if reconnection fails.
+When `AutoReconnect` is `true`, the SDK reconnects in the background. The `LoggedOn` event is raised again when reconnection succeeds. The `LogonFailed` event is raised if reconnection fails.
 
 **Do not write custom reconnection logic.** The SDK manages reconnection automatically. Simply handle the `LoggedOn` event to resume operations after reconnection.
 
@@ -907,9 +909,9 @@ During connection, the SDK handles redirection automatically:
 1. Client calls `LogOnAsync` with a Directory address
 2. Directory Manager evaluates available directories and may redirect to another server
 3. SDK receives `DirectoryRedirect` response and automatically connects to the redirected server
-4. `LogonStatusChanged` event fires with `DirectoryRedirect` status
+4. `LogonStatusChanged` event is raised with `DirectoryRedirect` status
 5. SDK completes connection to the redirected Directory
-6. `LoggedOn` event fires with the actual server name
+6. `LoggedOn` event is raised with the actual server name
 
 The redirection is transparent. Applications do not need to handle `DirectoryRedirect` differently from other connection progress events.
 
@@ -956,10 +958,10 @@ Each Engine instance reads the cached failover list on startup. If the primary D
 
 #### The failover process (after initial connection)
 
-1. Connection to primary Directory is lost (`LoggedOff` event fires with `AutoReconnect=true`)
+1. Connection to primary Directory is lost (`LoggedOff` event is raised with `AutoReconnect=true`)
 2. SDK automatically attempts to connect to each configured failover directory from the stored list
-3. `LogonStatusChanged` events fire during failover attempts
-4. When connection to failover directory succeeds, `LoggedOn` event fires
+3. `LogonStatusChanged` events are raised during failover attempts
+4. When connection to failover directory succeeds, `LoggedOn` event is raised
 5. Application resumes normal operation on the failover Directory
 
 #### Initial connection reliability
@@ -1163,7 +1165,7 @@ engine.LoginManager.LoggedOn += (sender, e) =>
 };
 ```
 
-The SDK reconnects automatically and fires `LoggedOn` when reconnection succeeds.
+The SDK reconnects automatically and raises `LoggedOn` when reconnection succeeds.
 
 ## Next steps
 

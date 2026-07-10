@@ -6,7 +6,7 @@
 
 ## How inspection works
 
-The `MediaFile` constructor opens the file and validates it. It throws when the path does not exist, the file is not a valid G64 or G64x package, or the file is empty.
+The `MediaFile` constructor opens the file and validates it. It throws when the path does not exist, the file is not a valid G64 or G64x package, or the file is empty. A missing path throws `FileNotFoundException`. Invalid or empty files throw during construction, so wrap construction in a try/catch when inspecting files whose validity is not guaranteed.
 
 After construction, the file's structure is available through `UniqueSources` and `ContainedFiles`. `MediaFile` does not need an `Engine` and does not require a connection to Security Center; inspection is local.
 
@@ -44,10 +44,10 @@ A `UniqueSource` identifies one source stream inside the file (a camera, an audi
 | `Encoder` | `Guid` | Identity of the encoder that produced the source. |
 | `EncoderName` | `string` | Human-readable encoder name. |
 | `Origin` | `Guid` | Identity of the server or resource that produced the stream. |
-| `Collection` | `Guid` | Identity of the collection the source belongs to. |
+| `Collection` | `Guid` | Identifier of the logical group of streams the source belongs to, usually a camera. |
 | `CollectionName` | `string` | Human-readable collection name. |
 | `MediaType` | `Guid` | Media type identifier (video, audio, or metadata). |
-| `Usage` | `Guid` | Stream usage identifier. |
+| `Usage` | `Guid` | Identifies the version or variant of the stream. |
 
 ## MediaFile.ContainedFile
 
@@ -59,7 +59,7 @@ A `UniqueSource` identifies one source stream inside the file (a camera, an audi
 | `StartTime` | UTC start time of the contained recording. |
 | `EndTime` | UTC end time of the contained recording. |
 | `TimeZone` | `TimeZoneInfo` recorded when the file was created. |
-| `IsWatermarked` | `true` when the recording was exported with a watermark. |
+| `IsWatermarked` | `true` when the contained recording is watermarked. |
 | `UniqueSource` | The `UniqueSource` this file belongs to. |
 
 ## See also

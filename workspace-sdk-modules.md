@@ -190,9 +190,9 @@ public override void Load()
 | Component | `Workspace.Components` | `Register(Component)` |
 | OptionsExtension | `Workspace.Options` | `Register(OptionsExtension)` |
 | IService | `Workspace.Services` | `Register(IService)` |
-| ContextualAction | `IContextualActionsService` | `Register(ContextualAction)` |
-| EventExtender | `IEventService` | `RegisterEventExtender(EventExtender)` |
-| ConfigPage | `IConfigurationService` | `Register(ConfigPage)` |
+| ContextualAction | `Workspace.Services.Get<IContextualActionsService>()` | `Register(ContextualAction)` |
+| EventExtender | `Workspace.Services.Get<IEventService>()` | `RegisterEventExtender(EventExtender)` |
+| ConfigPage | `Workspace.Services.Get<IConfigurationService>()` | `Register(ConfigPage)` |
 
 ### Application-specific registration
 

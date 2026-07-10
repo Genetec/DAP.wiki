@@ -6,7 +6,9 @@
 
 ## How recording works
 
-`AudioRecorder` initializes against a signed-in `Engine` and a camera GUID. The default microphone on the workstation is the audio source; the camera's audio output is the destination.
+`AudioRecorder` initializes against a logged-on `Engine` and a camera GUID. The default microphone on the workstation is the audio source; the camera's audio output is the destination.
+
+The logged-on user must also hold the `UseAudio` privilege for the target camera; without it, `Initialize` fails.
 
 If the engine is not connected to a Directory, `Initialize` throws `InvalidOperationException`. If the system license does not allow Media SDK access, it throws `NotSupportedException`. If the camera does not expose audio output, it throws `NoAudioOnCameraException`.
 

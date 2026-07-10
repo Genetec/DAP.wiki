@@ -59,7 +59,7 @@ The part number also defines the maximum number of **simultaneous concurrent con
 - Certificates have **no expiration date**
 - Certificates do **not need to be renewed**
 - Certificates are **independent of Security Center version**
-- Certificates are specific to the integration they were issued for and cannot be reused across different applications
+- A production certificate is issued for a specific integration and should not be reused across unrelated applications; the shared development certificate (below) is the exception
 
 ## Development vs production certificates
 

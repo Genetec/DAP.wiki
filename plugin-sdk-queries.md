@@ -240,21 +240,25 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 {
     Task.Run(() => 
     {
+        bool succeeded = true;
+        ReportError error = ReportError.None;
         try
         {
             // Long-running query processing
-            var results = ProcessQuery(args.Query);
+            ReportQueryResults results = ProcessQuery(args.Query);
             Engine.ReportManager.SendQueryResult(args.MessageId, results);
         }
         catch (Exception ex)
         {
             Logger.TraceError(ex, "Query processing failed");
+            succeeded = false;
+            error = ReportError.Unknown;
         }
         finally
         {
             Engine.ReportManager.SendQueryCompleted(
                 args.MessageId, args.QuerySource, PluginGuid, 
-                true, ReportError.None, string.Empty);
+                succeeded, error, string.Empty);
         }
     });
 }
@@ -290,7 +294,7 @@ Every native category is one of three shapes, which decides how your handler bui
 
 The access control activity family (Door, Cardholder, Credential, Area, Elevator, Access control unit activity) share one result schema, and Camera events has its own; for the exact filters and result columns of every one of these, see [ReportManager query reference](platform-sdk-report-manager-query-reference) rather than re-deriving them here.
 
-Health events, Health statistics, Activity trails, and Audit trails are not part of that reference, since they are answered only by a plugin, not run as ordinary Platform SDK queries. Health events (query type `HealthEvent`, column shape) returns: Health event number, Event timestamp, Severity (Information, Warning, Error), Health event, Source entity, Occurrence count, Entity description, Description, Machine, Observer entity (the role, server, or unit that reported it), IP address, Physical address (MAC). Health statistics, Activity trails, and Audit trails have no fixed column list to publish, since the aggregate shape and the two row builders (`ActivityTrailRow`, `AuditTrailRow`) construct the row for you; see [Tutorial 04, Step 12](plugin-sdk-tutorial-04-answer-native-reports-from-your-plugin) (Health statistics), [Step 10](plugin-sdk-tutorial-04-answer-native-reports-from-your-plugin) (Activity trails), and [Step 11](plugin-sdk-tutorial-04-answer-native-reports-from-your-plugin) (Audit trails) for what each builder sets.
+Health events, Health statistics, Activity trails, and Audit trails are not part of that reference, since they are answered only by a plugin, not run as ordinary Platform SDK queries. Health events (query type `HealthEvent`) returns: Health event number, Event source type, Source entity, Event description, Machine, Event timestamp, Severity (Information, Warning, Error), Error number, Occurrence count, and Observer entity (the role, server, or unit that reported it). Health statistics, Activity trails, and Audit trails have no fixed column list to publish, since the aggregate shape and the two row builders (`ActivityTrailRow`, `AuditTrailRow`) construct the row for you; see [Tutorial 04, Step 12](plugin-sdk-tutorial-04-answer-native-reports-from-your-plugin) (Health statistics), [Step 10](plugin-sdk-tutorial-04-answer-native-reports-from-your-plugin) (Activity trails), and [Step 11](plugin-sdk-tutorial-04-answer-native-reports-from-your-plugin) (Audit trails) for what each builder sets.
 
 ## Query performance considerations
 

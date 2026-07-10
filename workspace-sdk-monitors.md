@@ -8,11 +8,11 @@ Use the monitor APIs when your extension needs to open pages on a specific displ
 
 When developing for multi-monitor configurations:
 
-**Page placement**: Pages belong to specific monitors. Use `Workspace.ActiveMonitor` for the current context or explicitly target a monitor by ID.
+**Page placement**: Pages belong to specific monitors. Use `Workspace.ActiveMonitor` for the current context, or index into `Workspace.Monitors` by position to target a specific monitor.
 
 **Component sharing**: Use shared components for UI elements that should appear across monitors.
 
-**Event handling**: Monitor-specific events fire only for that monitor. Subscribe to workspace-level events for global notifications.
+**Event handling**: Monitor-specific events are raised only for that monitor. Subscribe to workspace-level events for global notifications.
 
 **Window references**: Access `Monitor.Window` for WPF window operations, but avoid assumptions about window state in multi-monitor scenarios.
 
@@ -62,8 +62,8 @@ The `Monitor` class represents a display screen in Security Desk:
 
 | Event | Description |
 |-------|-------------|
-| `Activated` | Fires when monitor becomes active |
-| `ActivePageChanged` | Fires when active page changes |
+| `Activated` | Raised when monitor becomes active |
+| `ActivePageChanged` | Raised when active page changes |
 
 ## MonitorCollection
 

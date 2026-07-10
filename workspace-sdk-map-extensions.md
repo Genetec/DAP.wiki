@@ -322,7 +322,6 @@ public sealed class VehicleTracker
 | `UniqueId` | Guid | Unique component identifier. |
 | `Priority` | int | Build order. Lower values are preferred. |
 | `CreateViews(IEnumerable<MapObject>, MapContext)` | `IEnumerable<IMapObjectView>` | Creates views for the supplied map objects. |
-| `CreateView(MapObject)` | `MapObjectView` | Obsolete single-object overload kept for backward compatibility. |
 
 The builder receives the current `MapContext`, which lets you inspect the active map while deciding how to render the supplied objects.
 

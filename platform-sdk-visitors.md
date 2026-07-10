@@ -1,6 +1,6 @@
 # About visitors
 
-In Security Center, a *visitor* is a temporary cardholder modeled as a `Visitor` entity (a subtype of `Cardholder`). Active visitors live in the system while they are checked in. When a visitor is no longer active, the system archives the visitor's data so it can be retrieved or used to recreate the visitor on a future visit. The Platform SDK exposes both states through `Engine.VisitorManager`:
+In Security Center, a *visitor* is a temporary cardholder modeled as a `Visitor` entity (a subtype of `Cardholder`). The system retains an active visitor record while the visitor is checked in. When a visitor is no longer active, the system archives the visitor's data so it can be retrieved or used to recreate the visitor on a future visit. The Platform SDK exposes archived visitors through `Engine.VisitorManager`:
 
 ```csharp
 VisitorManager manager = engine.VisitorManager;
@@ -102,13 +102,14 @@ Visitor recreated = engine.VisitorManager.CreateVisitor(archived);
 
 The following fields are copied from the archived visitor onto the new entity:
 
+- `Name`, used as the new entity's name
 - `FirstName`, `LastName`, `EmailAddress`, `Description`, `MobilePhoneNumber`
 - `Escort` and `Escort2` (through `AssignEscorts`)
 - `MandatoryEscort`
 - `Picture`
 - All visitor-type custom field values
 
-The visitor's lifecycle dates are not copied: `ActivationDate`, `ExpirationDate`, `ExpirationMode`, `CheckinDate`, `CheckoutDate`, and `VisitDate` start at their defaults on the new entity. Set them explicitly on the returned `Visitor` when you need them carried over.
+The visitor's lifecycle dates and state are not copied: `ActivationDate`, `ExpirationDate`, `ExpirationMode`, `CheckinDate`, `CheckoutDate`, `VisitDate`, and `VisitState` start at their defaults on the new entity. Set them explicitly on the returned `Visitor` when you need them carried over.
 
 ## See also
 

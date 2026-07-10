@@ -1,6 +1,6 @@
 # Managing users and user groups
 
-Security Center users are the accounts that people use to sign in to Security Desk, Config Tool, and other client applications. User groups hold users and can be assigned privileges collectively. Users inherit the privilege state of any group they belong to. A privilege set directly on a user overrides what would otherwise be inherited from the group.
+Security Center users are the accounts that people use to log on to Security Desk, Config Tool, and other client applications. User groups hold users and can be assigned privileges collectively. Users inherit the privilege state of any group they belong to. A privilege set directly on a user overrides what would otherwise be inherited from the group.
 
 ## Creating users and user groups
 
@@ -40,7 +40,7 @@ GET /entity?q=entity={user-guid},Name,FirstName,LastName,Description,EmailAddres
 | `ExpirationDate` | DateTime | Read/Write | The date the account expires. Set when `ExpirationMode` is `Expiring`. |
 | `ExpirationDuration` | int | Read/Write | Days of inactivity before the account expires. Set when `ExpirationMode` is `WhenNotUsed`. |
 | `ExpirationIsInherited` | bool | Read | Whether the expiration settings are inherited from the user group. |
-| `NeedChangePassword` | bool | Read/Write | Whether the user is prompted to change their password on next sign-in. |
+| `NeedChangePassword` | bool | Read/Write | Whether the user is prompted to change their password on next logon. |
 | `PasswordExpiration` | int | Read/Write | Number of days before the password expires. Supported range: `0` to `999`. `0` means the password does not expire. |
 | `PasswordLastModified` | DateTime | Read | The last time the password was changed. |
 | `DefaultMeasurementSystem` | `MeasurementSystemType` | Read/Write | The measurement system for the user. Values: `Metric`, `Imperial`. |

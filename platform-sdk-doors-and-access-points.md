@@ -1,6 +1,6 @@
 # About doors, areas, elevators, and access points
 
-Access control uses four related entity types: `Door`, `Area`, `Elevator`, and `AccessPoint`. `Door`, `Area`, and `Elevator` inherit from `AccessPointGroup`. `AccessPoint` inherits from `Entity` and represents a monitored point used to enter or exit a secured area, such as a door side or elevator floor. The `AccessPoint` subclasses are `DoorSide`, `Floor`, `FloorInput`, and `FloorOutput`.
+Access control uses four related entity types: `Door`, `Area`, `Elevator`, and `AccessPoint`. `Door`, `Area`, and `Elevator` inherit from `AccessPointGroup`. `AccessPoint` inherits from `Entity` and represents a monitored point used to enter or exit a secured area, such as a door side or elevator floor. The supported `AccessPoint` subclasses are `Floor`, `FloorInput`, and `FloorOutput`. A door side is represented by `Door.DoorSide`, accessed through `Door.DoorSideIn` and `Door.DoorSideOut`. Each `Door.DoorSide` groups the access points associated with that side of the door.
 
 - `Door`: a barrier with two sides, each side having its own readers, access rules, and state.
 - `Area`: a logical region of the system that contains doors, elevators, cameras, and other entities and that drives antipassback, max-occupancy, and threat-level policy.
@@ -9,7 +9,7 @@ Access control uses four related entity types: `Door`, `Area`, `Elevator`, and `
 
 ## Doors
 
-A `Door` is a barrier with two sides (`DoorSideIn`, `DoorSideOut`). Each side has its own readers, its own access rules, and its own state in the system. The door's runtime state is exposed by `IsLocked` and `IsOpen`, and a rich configuration surface controls timings, locking behavior, and schedule overrides.
+A `Door` is a barrier with two sides (`DoorSideIn`, `DoorSideOut`). Each side has its own readers, its own access rules, and its own state in the system. The door's runtime state is exposed by `IsLocked` and `IsOpen`, and a rich set of configuration members controls timings, locking behavior, and schedule overrides.
 
 ```csharp
 Door door = engine.GetEntity<Door>(doorGuid);
@@ -116,7 +116,7 @@ An area exposes its members through read-only collections (`AllDoors`, `Perimete
 
 Antipassback prevents a credential from being used to enter the area twice without a corresponding exit:
 
-- `AntipassbackMode` (read+write `AntipassbackMode` enum): the enforcement mode.
+- `AntipassbackMode` (read+write `AntipassbackMode` enum): the enforcement mode. Set this to `Soft` or `Hard` before the other antipassback properties; while it is `None`, setting `AntipassbackSchedule`, `AntipassbackStrict`, or `AntipassbackTimeout` is rejected.
 - `AntipassbackSchedule` (read+write `Guid`): the schedule during which antipassback is enforced.
 - `AntipassbackStrict` (read+write `bool`): when `true`, the system rejects credentials that violate antipassback. When `false`, violations are logged but access is granted.
 - `AntipassbackTimeout` (read+write `int`): how long, in minutes, an entry remains "open" before the system stops counting it for antipassback. Valid values are 0 through 120.

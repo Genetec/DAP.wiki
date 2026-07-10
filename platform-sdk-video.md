@@ -19,7 +19,7 @@ The four conceptual layers of the video subsystem:
 
 ## Stream usage by streaming type
 
-The SDK binds each stream to a *streaming type* (an intent like Live, Archiving, or low-quality) and applications retrieve a stream by intent rather than by guessing which physical stream is which. Change which stream serves a given role through `Camera.SetStreamUsage(StreamingType, Guid)`. The bit-rate, frame-rate, resolution, key-frame interval, multicast, connection-type, and compression surface lives on `VideoStream`; for the setters, see [About cameras](platform-sdk-cameras).
+The SDK binds each stream to a *streaming type* (an intent like Live, Archiving, or low-quality) and applications retrieve a stream by intent rather than by guessing which physical stream is which. Change which stream serves a given role through `Camera.SetStreamUsage(StreamingType, Guid)`. Multicast address, preferred and supported connection types, and the compression configurations are defined directly on `VideoStream`. Bit rate, frame rate, resolution, and key-frame interval are defined on each compression configuration that a `VideoStream` exposes. For the setters, see [About cameras](platform-sdk-cameras).
 
 ## Recording inheritance
 
@@ -47,7 +47,7 @@ For the builder pattern, manual transfer services, and `Apply`/`Start`/`Stop` op
 
 ## Health signals
 
-`ArchiverRole.ArchiverStatisticsCollection` surfaces per-camera statistics, including `RecordingProblem` entries when a stream cannot be recorded. Treat this as the early signal: a recording problem appears here before it shows up in archive queries. `Camera.SupportsLiveStreaming` reports `false` when the unit is offline or the live stream is not configured. Both `VideoUnit` and `Camera` raise `IsOnlineChanged` when their connectivity transitions.
+`ArchiverRole.ArchiverStatisticsCollection` is indexed per archiver server. Each element reports aggregate figures (active and archiving camera counts, network throughput) and disk group statistics; within a disk group, the per-encoder statistics report a recording problem, such as a stream not being received or the disk being full, when a stream cannot be recorded. Treat this as the early signal: a recording problem appears here before it shows up in archive queries. `Camera.SupportsLiveStreaming` is a capability of the camera; it is `false` for ghost cameras and wearable cameras and does not indicate whether the unit is online or the stream is currently configured. Check `Camera.IsOnline` and the camera's stream configuration separately. Both `VideoUnit` and `Camera` raise `IsOnlineChanged` when their connectivity transitions.
 
 ## See also
 

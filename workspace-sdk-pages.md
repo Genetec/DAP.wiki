@@ -306,20 +306,6 @@ When executed, `CreatePageTask<T>`:
 4. Adds the page to the active monitor's page collection
 5. Sets the page as the active page on the monitor
 
-## Legacy page extensions
-
-The Workspace assembly still exposes the older `Genetec.Sdk.Workspace.Extensions` page-extension types, but they are obsolete and should only be used when maintaining legacy code:
-
-| Legacy type | Status | Use instead |
-|-------------|--------|-------------|
-| `IPageExtension` | Obsolete | `Task` or `CreatePageTask<T>` |
-| `PageExtension` | Obsolete | `Task` or `CreatePageTask<T>` |
-| `CustomPageExtension` | Obsolete | `CreatePageTask<T>` |
-| `PageGroupExtension` | Obsolete | `TaskGroup` |
-| `Extensions.TaskCategory` | Obsolete | `Tasks.TaskCategories` |
-
-`CustomPageExtension` wraps a public page type decorated with `[Page(...)]` and opens it on the active monitor. `PageGroupExtension` creates a legacy home-page group for related page entries. New documentation and new samples should use the modern task APIs described on this page and in [About tasks](workspace-sdk-tasks).
-
 ## Page collections
 
 Each `Monitor` has a `PageCollection` accessible through `Monitor.Pages`:

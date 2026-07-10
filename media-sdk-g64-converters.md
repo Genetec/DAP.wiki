@@ -24,7 +24,9 @@ The converter implements `IDisposable`. Dispose it after the conversion complete
 
 `ConvertAsync` returns a non-generic `Task`. Awaiting it tells you the conversion finished, but it does not return the result. The result reaches your code through `ConversionFinished`.
 
-`BeginConversion` is marked `[Obsolete]`. Call `ConvertAsync` instead.
+A converter runs one conversion per `Initialize` call. To run another conversion with the same converter instance, call `Initialize` again before calling `ConvertAsync`, or construct a new converter.
+
+`ProgressChanged` reports conversion progress. The handler receives a `System.ComponentModel.ProgressChangedEventArgs`; read its `ProgressPercentage` for a value from 0 to 100.
 
 ## Initialize overloads
 
@@ -38,9 +40,9 @@ ASF and MP4 conversion both have overloads with and without an `Engine`.
 | `G64ToMp4Converter` | `Initialize(IEngine engine, string filePath, bool exportAudio, string outputFilePath)` | The converter must validate Security Center privileges, including removal of encrypted video. |
 | `G64xPasswordProtectionConverter` | `Initialize(string filePath, string outputFilePath, string password)` | The output must remain G64x and be protected by a password. |
 
-All `Initialize` methods validate that `filePath`, `outputFilePath`, and, for password protection, `password` are not null or empty. They also check that the input file exists and throw `FileNotFoundException` before conversion starts when it does not. Pass `outputFilePath` with a directory and file name; do not pass only a file name.
+All `Initialize` methods validate that `filePath`, `outputFilePath`, and, for password protection, `password` are not null or empty. They also confirm that the input file exists before the conversion starts. Pass `outputFilePath` with a directory and file name; do not pass only a file name.
 
-For ASF and MP4 conversion, passing an `Engine` affects encrypted video handling. During initialization, the converter checks the signed-in user's `ConvertExportedFiles` privilege. It allows encrypted video to be converted to an unencrypted output only when the engine is logged on and the user has the `RemoveEncryption` privilege.
+For ASF and MP4 conversion, passing an `Engine` affects encrypted video handling. During initialization, the converter checks the logged-on user's `ConvertExportedFiles` privilege. It allows encrypted video to be converted to an unencrypted output only when the engine is logged on and the user has the `RemoveEncryption` privilege.
 
 ## ConversionFinishedEventArgs
 
@@ -140,7 +142,7 @@ If the local system returns no ASF profiles, the returned list is empty. Do not 
 
 Date/time and camera name are written into the video pixels. They are not separate metadata that can be hidden later.
 
-ASF conversion decodes the input video and writes ASF samples. Overlay frames of type `StreamingType.OverlayStream` are rendered into the output. Other overlay stream types are removed and reported as partial success.
+ASF conversion decodes the input video and writes ASF samples. Standard overlay streams recorded with the video are rendered into the output. Overlay data that ASF conversion does not support is removed and reported as partial success.
 
 ## G64ToMp4Converter
 
@@ -175,7 +177,7 @@ MP4 video supports H.264, MPEG-4, HEVC, AV1, and MJPEG by default.
 
 MP4 audio supports AAC. If `exportAudio` is `true` but the audio codec is not supported for MP4, the converter drops the audio and reports `PartiallySuccessful` instead of failing the entire conversion.
 
-Unsupported video behaves differently from unsupported audio. When the video cannot be written or transcoded to an MP4-supported codec, the result is `CodecNotSupported`. MP4 transcoding is denied unless an administrator enables MP4 transcoding in the Security Center server configuration, user burning is enabled, or privacy protection conversion is active. When transcoding is available, the conversion uses H.264 as the encoded output.
+When the video cannot be written or transcoded to an MP4-supported codec, the result is `CodecNotSupported`.
 
 MP4 conversion can also return `PartiallySuccessful` when it removes overlay streams, skips encrypted sequences, encounters frame-format warnings, finds frames going back in time, or drops H.264 frames with missing slice data.
 
@@ -204,13 +206,13 @@ passwordConverter.Initialize(
 await passwordConverter.ConvertAsync();
 ```
 
-This converter keeps the file format as G64x and adds password protection. Use it for controlled sharing of G64x packages. The output remains a Security Center export package; the password gates playback.
+This converter keeps the file format as G64x and adds password protection. Use it for controlled sharing of G64x packages. The output remains a Security Center export package; the password controls access to playback.
 
 `G64xPasswordProtectionConverter.Initialize` does not have an `Engine` parameter. It validates the input path, output path, and password before conversion starts.
 
 The converter always writes `.g64x`, even when the input is `.g64`. It uses the output path only for the directory and base file name.
 
-Because the SDK converter does not expose an `Engine` overload, it cannot use the signed-in user's Security Center privileges to remove existing Security Center encryption. If a G64x input already contains encrypted media and the converter cannot remove that encryption, conversion returns `EncryptedFile`.
+Because the SDK converter does not expose an `Engine` overload, it cannot use the logged-on user's Security Center privileges to remove existing Security Center encryption. If a G64x input already contains encrypted media and the converter cannot remove that encryption, conversion returns `EncryptedFile`.
 
 ## See also
 

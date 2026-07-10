@@ -20,7 +20,7 @@ External applications are standalone programs, such as console applications, Win
 
 These require the Security Center SDK to be installed on the server running the integration. The runtime SDK version used by these integrations is determined by the installed SDK assemblies, not by the version used at compile time.
 
-Internal integrations refer to plugins (custom Roles) and workspace modules (Security Desk and Config Tool) that are deployed directly onto the Security Center server. These run within the same process as Security Center itself, using the exact SDK assemblies bundled with the installed Security Center version. There is no requirement to install a separate SDK for these integrations. Instead, internal integrations simply load against the runtime SDK provided by the Security Center environment.
+Internal integrations are plugins (custom Roles) and workspace modules. Plugins are deployed on the Security Center server and hosted by its server-side plugin host; workspace modules are deployed on client workstations and hosted by Security Desk or Config Tool. Either way, the integration uses the SDK assemblies bundled with the installed Security Center version, so there is no requirement to install a separate SDK. It simply loads against the runtime SDK provided by its host.
 
 ## Backward compatibility definition and scope
 
@@ -53,7 +53,7 @@ Not necessarily. If there are no breaking changes in the APIs your application u
 Compatibility is determined by the runtime SDK version used when the application runs, not by the version of the SDK used to compile the application. Security Center checks the SDK version of the connecting client at runtime.
 
 ### How do I check which runtime SDK version my application is using?
-The runtime SDK version is determined by the SDK assemblies present on the machine where your application runs. You can inspect the file version of Genetec SDK DLLs in your application's bin directory or use reflection in your code to log the loaded assembly versions. Note that the assembly version of the Genetec SDK DLLs reports only the major and minor numbers (for example, `5.14.0.0`), while the file version carries the full build number (for example, `5.14.178.8`). Use the file version when you need the exact patch level.
+The runtime SDK version is the version of the Genetec SDK assemblies loaded from the installed Security Center SDK on the machine where your application runs. Because the SDK is installed separately and resolved at runtime rather than copied next to your application, read the version from the loaded assembly at runtime through reflection, or check the file version of the resolved SDK assembly. Note that the assembly version reports only the major and minor numbers (for example, `5.14.0.0`), while the file version carries the full build number (for example, `5.14.178.8`). Use the file version when you need the exact patch level.
 
 ### Does backward compatibility apply to plugins or workspace modules?
 No. The backward compatibility feature in Security Center applies only to external applications that connect as clients. Plugins and workspace modules are loaded using the SDK assemblies provided by the Security Center installation and must be compatible with the version installed on the system.

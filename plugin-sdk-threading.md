@@ -19,7 +19,7 @@ External threads must queue work to engine thread
 - Entity cache reads are thread-safe but have I/O considerations (see below).
 - Lifecycle methods `OnPluginLoaded` and `OnPluginStart` run on the engine thread.
 - `Dispose` may be called from any thread.
-- Most other callbacks (event handlers, query handlers, request handlers) run on background threads.
+- `EventReceived` and `ActionReceived` handlers run on the engine thread, so entity writes from them do not need `QueueUpdate`.
 - External callbacks (`System.Timers.Timer`, Task continuations, ThreadPool work items) run on different threads.
 
 ### GetEntity and I/O
@@ -34,11 +34,7 @@ Every plugin has a dedicated engine thread where entity operations are performed
 - Processes entity updates and transactions.
 - Does not have a [`System.Threading.SynchronizationContext`](https://learn.microsoft.com/en-us/dotnet/api/system.threading.synchronizationcontext).
 
-Most other callbacks run on background threads, not the engine thread:
-
-- Event handlers (`EventReceived`, `ActionReceived`, `EntitiesInvalidated`) run on the event raising thread.
-- Query handlers (`OnQueryReceived`) run on a report processing thread.
-- Request handlers (added via `AddRequestHandler`) run on an async worker thread.
+In a plugin, `EventReceived` and `ActionReceived` handlers run on the engine thread. `Engine.IsEngineThread` returns `true` inside these handlers, so you can create, update, or delete entities directly from them without calling `QueueUpdate`. Callbacks that originate on other threads, such as `System.Timers.Timer` elapsed handlers, `Task` continuations, and `ThreadPool` work items, do not run on the engine thread; marshal entity writes from those with `QueueUpdate` or `QueueUpdateAndWait`.
 
 ### Engine thread constraints
 - Avoid blocking I/O operations (network calls, file operations, database queries).
@@ -125,7 +121,7 @@ private void ProcessData(ExternalData data)
 }
 ```
 
-This check is required for write operations (create, update, delete entities) and when using the `TransactionManager`. Entity cache reads with `GetEntity(guid, query: false)` are thread-safe and do not require queueing. However, `GetEntity(guid)` with default behavior may trigger server I/O if the entity is not cached.
+This check is required before code creates, updates, or deletes entities, and before it starts a transaction. If `Engine.IsEngineThread` is `true`, use the synchronous `TransactionManager.ExecuteTransaction` method; do not call `TransactionManager.ExecuteTransactionAsync` from the engine thread. Entity cache reads with `GetEntity(guid, query: false)` are thread-safe and do not require queueing. However, `GetEntity(guid)` with default behavior may trigger server I/O if the entity is not cached.
 
 ## Exception handling
 

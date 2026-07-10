@@ -47,6 +47,8 @@ await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
 
 The following example finds all Security Desk sessions for a specific user and reads the content of their first tile on each monitor:
 
+In this example, `Application` and `Monitor` are `Genetec.Sdk.Entities.Application` and `Genetec.Sdk.Entities.Monitor`, not `System.Windows.Application` or `System.Threading.Monitor`. Qualify or alias them if your app imports those namespaces.
+
 ```csharp
 var securityDeskApps = engine.GetEntities(EntityType.Application)
     .OfType<Application>()
@@ -72,7 +74,7 @@ foreach (Application app in securityDeskApps)
 }
 ```
 
-A user with multiple screens has multiple Monitor entities under a single Application. A user signed in on multiple workstations has multiple Application entities, each with its own set of monitors.
+A user with multiple screens has multiple Monitor entities under a single Application. A user logged on to multiple workstations has multiple Application entities, each with its own set of monitors.
 
 ## Displaying entities by user or group
 
@@ -257,7 +259,7 @@ engine.ActionManager.SendUserTaskToMonitor(int monitorId, Guid userTaskId);
 | `monitorId` | `int` | The logical ID of the target monitor. |
 | `userTaskId` | `Guid` | The GUID of a saved user task entity. |
 
-If the task is not already open, it is added as a new page on the target monitor and becomes the active page. If the same task is already open on that monitor, it is reloaded in place. If the task is open on a different monitor, it is moved to the target monitor.
+If the task is not already open, it is added as a new page on the target monitor and becomes the active page. If the same task is already open on that monitor, it is reloaded in place.
 
 Retrieve available user tasks through `UserTaskManager`:
 
@@ -326,5 +328,5 @@ engine.ActionManager.ShowProtectedStreamsForAllTiles(IEnumerable<Guid> recipient
 
 ## See also
 
-- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and signing in to Security Center.
+- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and logging on to Security Center.
 - [About the Engine entity cache](platform-sdk-entity-cache): How the Engine caches entity data locally.

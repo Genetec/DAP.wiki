@@ -59,7 +59,7 @@ When an operator clicks the cardholder photo and selects "Load from vCard...", t
 | `UniqueId` | A GUID that uniquely identifies this extractor. Generate a new GUID for each extractor type. |
 | `Name` | The display text shown in the image selection menu. Include an ellipsis (...) if the extractor shows a dialog. |
 | `Icon` | The icon shown next to the name in the menu. Use a 16x16 or 24x24 pixel image. |
-| `GetImage()` | Called when the user selects this extractor. Display any required UI and return the captured image, or `null` if cancelled. |
+| `GetImage()` | Called when the user selects this extractor. Display any required UI and return the captured image as a `BitmapSource` (for example, a `BitmapImage` or `RenderTargetBitmap`), or `null` if cancelled. |
 | `SupportsContext(ImageExtractorContext)` | Returns whether this extractor is available for a given context. |
 
 ### ImageExtractor optional members
@@ -143,6 +143,7 @@ Built-in extractors use these priority values:
 |-----------|----------|
 | File | 100 |
 | Webcam | 200 |
+| Camera snapshot | 300 |
 | Clipboard | 400 |
 | Scanner/Signature pad | 500 |
 
@@ -208,7 +209,7 @@ When `IsAvailable` is `false`, the extractor does not appear in image selection 
 | `Priority` | Property (virtual) | Gets the menu ordering priority. Default is `int.MaxValue`. |
 | `IsAvailable` | Property | Gets or sets whether the extractor is currently available |
 | `Workspace` | Property | Gets the workspace after initialization |
-| `GetImage()` | Method (abstract) | Called to obtain an image. Returns `ImageSource` or `null`. |
+| `GetImage()` | Method (abstract) | Called to obtain an image. Return a `BitmapSource` (for example, a `BitmapImage` or `RenderTargetBitmap`), or `null`. |
 | `SupportsContext(ImageExtractorContext)` | Method (abstract) | Returns whether this extractor supports a given context |
 | `Initialize()` | Method (virtual) | Override to perform setup. Called when `Initialize(Workspace)` is invoked. |
 

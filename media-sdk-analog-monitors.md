@@ -6,7 +6,7 @@
 
 ## How the controller works
 
-You don't construct `AnalogMonitorController` directly. Get one from `AnalogMonitorControllerFactory`, passing the connected engine and the GUID of the plugin role that owns the analog monitor workflow. The factory returns `null` when the engine is `null` or is not connected to a Directory. If the engine is connected but the system license does not allow Media SDK access, `CreateAnalogMonitorController` throws `NotSupportedException`.
+You don't construct `AnalogMonitorController` directly. Get one from `AnalogMonitorControllerFactory`, passing the connected engine and the GUID of the plugin role that owns the analog monitor workflow. The factory returns `null` when the engine is `null` or is not connected to a Directory. Getting a controller also requires the system license to allow Media SDK access.
 
 Subscribe to the events you care about, then keep the controller alive for as long as the integration needs to receive notifications. Dispose it when the workflow ends.
 
@@ -38,7 +38,7 @@ controller.BlockedCameraRequested += OnBlockedCameraRequested;
 
 | Member | Type | Description |
 |---|---|---|
-| `CameraBlockingUserId` | Guid | The Security Center user identity used for camera-blocking checks. Set to `Guid.Empty` to use the default behavior. |
+| `CameraBlockingUserId` | Guid | The Security Center user identity used for camera-blocking checks. Set to `Guid.Empty` to evaluate against the user who last displayed the camera on the monitor. |
 | `StreamBeginPlay` | event `EventHandler<BeginPlayEventArgs>` | Raised when the analog monitor begins playing a stream. |
 | `BlockedCameraRequested` | event `EventHandler<CameraBlockedEventArgs>` | Raised when a requested camera is blocked for the configured user. |
 | `DisplayAnalogMonitorState()` | void | Debug method that displays the current state of the analog monitor. |
@@ -46,7 +46,7 @@ controller.BlockedCameraRequested += OnBlockedCameraRequested;
 
 ## StreamBeginPlay
 
-Fires when the analog monitor begins playing a stream. `BeginPlayEventArgs` carries the analog monitor identity, the multicast endpoint, the source identity, and the compression value.
+Raised when the analog monitor begins playing a stream. `BeginPlayEventArgs` carries the analog monitor identity, the multicast endpoint, the source identity, and the compression value.
 
 ```csharp
 private static void OnStreamBeginPlay(
@@ -86,12 +86,12 @@ private static void OnBlockedCameraRequested(
 |---|---|---|
 | `AnalogMonitorId` | Guid | Identity of the analog monitor whose request was denied. |
 | `CameraId` | Guid | Identity of the camera that was blocked. |
-| `UserId` | Guid | Identity of the user whose blocking rules denied the request. |
+| `UserId` | Guid | Identity of the user whose blocking rules denied the request. `Guid.Empty` indicates no specific local user, which typically corresponds to a federated camera. |
 | `BlockLevel` | int | Block level that caused the denial. |
 
 ## CameraBlockingUserId
 
-Determines whose blocking rules `BlockedCameraRequested` evaluates against. Set this before subscribing to `BlockedCameraRequested` if the integration acts on behalf of a specific user. Leave it `Guid.Empty` to use the default user context.
+Determines whose blocking rules `BlockedCameraRequested` evaluates against. Set this before subscribing to `BlockedCameraRequested` if the integration acts on behalf of a specific user. Leave it `Guid.Empty` to evaluate blocking against the user who last displayed the camera on the analog monitor.
 
 ```csharp
 controller.CameraBlockingUserId = userGuid;
@@ -99,7 +99,7 @@ controller.CameraBlockingUserId = userGuid;
 
 ## Disposing the controller
 
-`AnalogMonitorController` exposes a `Dispose()` method. Call it when the integration no longer needs to observe analog monitor activity.
+`AnalogMonitorController` exposes a `Dispose()` method but does not implement `IDisposable`, so it cannot be the target of a `using` statement. Call `Dispose()` directly when the integration no longer needs to observe analog monitor activity.
 
 ```csharp
 controller.Dispose();

@@ -107,7 +107,7 @@ When the framework calls `Update`, the widget's `Page`, `TileState`, `ContentGro
 
 ### TileWidget lifecycle
 
-TileWidget provides virtual methods that fire when the tile context changes:
+TileWidget provides virtual methods that are called when the tile context changes:
 
 | Method | Invoked when |
 |--------|--------------|
@@ -276,6 +276,9 @@ public class SampleModule : Module
 
     public override void Load()
     {
+        if (Workspace.ApplicationType != ApplicationType.SecurityDesk)
+            return;
+
         m_widgetBuilder = new MyTileWidgetBuilder();
         m_widgetBuilder.Initialize(Workspace);
         Workspace.Components.Register(m_widgetBuilder);
@@ -347,7 +350,7 @@ A `ContentGroup` contains one or more `Content` objects. When a content group ha
 
 | Event | Description |
 |-------|-------------|
-| `CurrentChanged` | Fires when the active content changes (cycling) |
+| `CurrentChanged` | Raised when the active content changes (cycling) |
 
 ### Content types
 

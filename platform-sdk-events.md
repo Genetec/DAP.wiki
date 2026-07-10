@@ -70,7 +70,7 @@ All event args expose common properties:
 | `SourceGuid` | `Guid` | The entity GUID that generated the event |
 | `Timestamp` | `DateTime` | When the event occurred (UTC) |
 | `GroupId` | `Guid` | Context identifier for grouping related events |
-| `Event` | `Event` | The underlying event object (null if no SDK class exists for this event type) |
+| `Event` | `Event` | The underlying event object. For event types without a specialized event class, this is a generic `Event` instance rather than null. |
 
 ## Event object properties
 
@@ -204,7 +204,7 @@ engine.ActionManager.RaiseEvent(eventInstance);
 
 The `BuildEvent` method creates an event instance for the specified event type and source entity. Some event types return specialized classes with additional properties that you can set before raising the event. If the SDK cannot create an event instance for the specified `EventType`, `BuildEvent` throws an `SdkException`.
 
-Each entity has a `SupportedEvents` property that lists the event types it can raise:
+Each entity has a `SupportedEvents` property that lists the event types it produces:
 
 ```csharp
 var door = engine.GetEntity(doorGuid);
@@ -214,7 +214,7 @@ foreach (var eventType in door.SupportedEvents)
 }
 ```
 
-The SDK does not validate that the source entity matches the event type. Verify compatibility using `SupportedEvents` before raising events.
+`SupportedEvents` lists the event types that an entity can produce, not the event types that your application can raise. The application type determines which event types your application can raise, as described below.
 
 You can set `Timestamp` to a past time and `OfflinePeriod` to indicate the event occurred while offline:
 
@@ -232,9 +232,9 @@ Not all event types can be raised programmatically. Security Center restricts wh
 | SDK application | Custom events on any entity, plus specific event types like camera bookmarks and video analytics |
 | Plugin | Events on entities the plugin owns, such as door events on doors managed by an access control plugin |
 
-Calling `RaiseEvent` with an event type that the current application is not allowed to raise throws an `SdkException`. Many event types are system-generated only and cannot be raised by any application, such as `AlarmTriggered`, `UserLoggedOn`, and unit connection events.
+Calling `RaiseEvent` with an event type that the current application is not allowed to raise throws an `SdkException`. Many event types are system-generated only and cannot be raised by any application, such as `AlarmTriggered` and `UserLoggedOn`.
 
-Events raised via `RaiseEvent` are broadcast to connected clients but may not be persisted to the database. To ensure persistence, use entity-specific methods when available.
+Events raised via `RaiseEvent` are broadcast to other connected applications that have the source entity loaded, but not back to the application that raised them. They may not be persisted to the database; to ensure persistence, use entity-specific methods when available.
 
 See [Raising custom events](platform-sdk-custom-events) for the event type that all SDK applications can raise on any entity.
 

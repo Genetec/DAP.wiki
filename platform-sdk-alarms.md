@@ -27,6 +27,8 @@ bool removed = alarm.RemoveSchedule(scheduleGuid);
 
 `RemoveSchedule` returns `true` when the schedule is removed, and `false` when the schedule is not in the list or when the alarm has only one schedule remaining: the SDK refuses to leave the alarm with no schedules.
 
+Both methods first require `scheduleGuid` to resolve to a `Schedule`. If the GUID does not identify a schedule that the engine can load, the call fails without changing the schedule list, rather than returning `false`.
+
 For the common case of a single-schedule alarm, two shortcut properties are available:
 
 - `Alarm.Schedule`: gets or sets the first schedule as a `Schedule` entity.
@@ -61,7 +63,7 @@ The Guid-based overloads progressively layer additional context:
 - `TriggerAlarm(Guid alarm, Guid sourceEntityGuid, DynamicAlarmContent dynamicAlarmContent, int acknowledgementConditionId, bool userAcknowledgementRequired)`: combine dynamic content and an acknowledgement condition.
 - `TriggerAlarm(Guid alarm, Guid sourceEntityGuid, DynamicAlarmContent dynamicAlarmContent, GeoCoordinate location)`: attach a geographic location alongside the dynamic content.
 
-Each of the above has a parallel `Alarm`-typed overload that accepts an `Alarm` entity instead of a Guid:
+The `Alarm`-typed overloads accept an `Alarm` entity instead of a Guid:
 
 - `TriggerAlarm(Alarm alarm)`
 - `TriggerAlarm(Alarm alarm, Guid sourceEntityGuid)`
@@ -69,11 +71,7 @@ Each of the above has a parallel `Alarm`-typed overload that accepts an `Alarm` 
 - `TriggerAlarm(Alarm alarm, Guid sourceEntityGuid, DynamicAlarmContent dynamicAlarmContent)`
 - `TriggerAlarm(Alarm alarm, Guid sourceEntityGuid, DynamicAlarmContent dynamicAlarmContent, GeoCoordinate location)`
 
-Validation:
-
-- `Guid.Empty` for `alarm` raises `ArgumentOutOfRangeException`.
-- A null `Alarm` raises `ArgumentNullException`.
-- A null `DynamicAlarmContent` raises `ArgumentNullException`.
+The `alarm` GUID must be non-empty, an `Alarm` argument must be non-null, and any `DynamicAlarmContent` argument must be non-null. A call that does not meet these requirements does not create an alarm instance.
 
 When an alarm is triggered with an `acknowledgementConditionId`, the resulting instance cannot be acknowledged until the condition is cleared with `ClearSourceCondition` or until `ForceAcknowledgeAlarm` is used to bypass the condition.
 
@@ -101,14 +99,14 @@ int instanceId = engine.AlarmManager.TriggerAlarm(
 Properties on `DynamicAlarmContent`:
 
 - `Context` (string, read-only): freeform description shown with the alarm in Security Desk. Set through the constructor.
-- `Priority` (byte): priority value for the alarm instance, in the range 1 (highest) through 255 (lowest). The setter raises `ArgumentOutOfRangeException` for values outside that range.
+- `Priority` (byte): priority value for the alarm instance, in the range 1 (highest) through 255 (lowest). Only values within that range are accepted.
 - `AttachedEntities` (`List<Guid>`): entities to attach to the instance, such as cameras showing the scene or doors involved. Mutate the returned list directly.
 - `ForwardedRecipients` (`List<Guid>`): users to forward the instance to, in addition to the alarm's configured recipients. Mutate the returned list directly.
 - `Urls` (`List<string>`): hyperlinks shown with the alarm. Mutate the returned list directly.
 
 ## Acknowledging an alarm
 
-Use the alarm instance ID returned by `TriggerAlarm` together with the alarm's Guid to acknowledge an instance. `AcknowledgementType` selects a positive (`Ack`) or negative (`Nack`) acknowledgement; passing any other value raises `ArgumentOutOfRangeException`.
+Use the alarm instance ID returned by `TriggerAlarm` together with the alarm's Guid to acknowledge an instance. `AcknowledgementType` selects a positive (`Ack`) or negative (`Nack`) acknowledgement.
 
 ```csharp
 bool ok = engine.AlarmManager.AcknowledgeAlarm(
@@ -139,7 +137,7 @@ engine.AlarmManager.ClearSourceCondition(
     acknowledgementConditionId);
 ```
 
-`ClearSourceCondition` raises `ArgumentNullException` if `sourceEntityGuid` is `Guid.Empty`.
+`ClearSourceCondition` requires a non-empty `sourceEntityGuid`.
 
 To bypass condition checks and acknowledge regardless, use `ForceAcknowledgeAlarm`:
 
@@ -174,11 +172,7 @@ engine.AlarmManager.ForwardAlarm(
     new[] { supervisorGuid, supervisorGroupGuid });
 ```
 
-Validation on `ForwardAlarm`:
-
-- A null `recipients` argument raises `ArgumentNullException`.
-- A connection is required: an unconnected engine raises `SdkException` with `SdkError.InvalidOperation`.
-- An `instanceId` that does not resolve to an existing alarm instance raises `ArgumentException`.
+`ForwardAlarm` requires a connected engine, a non-null `recipients` collection, and an `instanceId` that resolves to an existing alarm instance. If any of these is not met, the call does not forward the alarm.
 
 `EditAlarmContext` replaces the descriptive context on an instance:
 
@@ -189,7 +183,7 @@ bool ok = engine.AlarmManager.EditAlarmContext(
     "Updated context after on-site check");
 ```
 
-`EditAlarmContext` raises `ArgumentOutOfRangeException` if `alarmGuid` is `Guid.Empty`.
+`EditAlarmContext` requires a non-empty `alarmGuid`.
 
 ## Querying alarm state
 

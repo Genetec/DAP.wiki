@@ -431,7 +431,7 @@ For pre-5.13 systems:
 No. Security Center continuously monitors the XML folder and automatically detects changes within seconds. Only restart if you need to overwrite a DLL that's currently in use.
 
 **Can I use relative paths in configuration?**
-No. Always use full absolute paths for both `ServerModule` and `ClientModule`. Relative paths will not be resolved. However, a fixed set of path tokens is supported: `%CurrentPath%`, `%ExecPath%`, and `%<SpecialFolder>%` tokens named after .NET `Environment.SpecialFolder` values (for example `%ProgramFiles%\Genetec\Plugins\MyPlugin.dll`). Arbitrary Windows environment variables are not expanded.
+Use absolute paths, or supported path tokens that expand to absolute paths, for `ServerModule`, `ClientModule`, and `Client`. Security Center does not resolve relative paths against the plugin XML file location or the plugin installation folder. Supported tokens are `%CurrentPath%`, `%ExecPath%`, and .NET `Environment.SpecialFolder` names such as `%ProgramFiles%`, `%ProgramFilesX86%`, and `%CommonApplicationData%`. Example: `%ProgramFiles%\Genetec\Plugins\MyPlugin.dll`. Arbitrary Windows environment variables, such as `%TEMP%` or custom variables, are not expanded.
 
 **What happens if a DLL path is invalid?**
 The system silently skips loading that component. Server and client components load independently; if one fails, the other can still succeed.
@@ -451,4 +451,3 @@ When Security Center starts, it automatically scans registry locations and creat
 - [About plugin certificates](plugin-sdk-certificates): SDK certificate file naming and discovery for plugins.
 - [About plugin assembly resolution](plugin-sdk-assembly-resolution): Resolving non-SDK assemblies that the plugin depends on.
 - [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
-

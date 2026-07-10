@@ -79,7 +79,7 @@ bool granted = await engine.SecurityManager.IsPrivilegeGrantedAsync(
     entityGuid);
 ```
 
-The async overload validates workstation access in addition to user privileges.
+The four-argument overload validates the workstation associated with the application in addition to the user's privilege and partition access. It applies only to entity privileges and requires a specific entity GUID; it does not evaluate global privileges.
 
 ## Privilege states
 
@@ -205,20 +205,6 @@ SdkPrivilege.RemoveCameras
 // Root privilege (parent of all privileges)
 SdkPrivilege.Root
 ```
-
-### Obsolete privileges
-
-Some privileges were split into multiple privileges in later versions. When checking an obsolete privilege, the SDK checks both replacement privileges:
-
-| Obsolete privilege | Replaced by |
-|-------------------|-------------|
-| `AddDeleteSchedules` | `AddSchedules` and `DeleteSchedules` |
-| `AddDeleteUnits` | `AddAccessControlUnits` and `DeleteAccessControlUnits` |
-| `AddDeleteCardholders` | `AddCardholders` and `DeleteCardholders` |
-
-When you call `IsPrivilegeGranted()` with an obsolete privilege, it returns `true` only if both replacement privileges are granted.
-
-When you call `SetPrivilegeState()` with an obsolete privilege, it sets the state on both replacement privileges.
 
 ## Privilege hierarchy
 

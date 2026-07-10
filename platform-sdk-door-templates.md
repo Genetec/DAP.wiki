@@ -2,7 +2,7 @@
 
 In Security Center, a *door template* is a reusable bundle of door configuration that you project onto one or more doors. Instead of configuring each door individually, you build a template once and apply it to every door that should share the same configuration.
 
-A `DoorTemplate` (in `Genetec.Sdk.Entities.AccessPoints.DoorTemplates`) bundles four independent categories. Each category is gated by a feature toggle on the template:
+A `DoorTemplate` (in `Genetec.Sdk.Entities.AccessPoints.DoorTemplates`) bundles four independent categories. Each category is enabled by a feature toggle on the template:
 
 | Toggle | Category covered |
 |---|---|
@@ -80,7 +80,7 @@ When `IsHardwareSettingsEnabled = true`, the template carries per-side card-and-
 ```csharp
 var alphaSide = new CardAndPinSettingsDescriptor(
     cardAndPinCoverage: scheduleGuid,
-    cardAndPinTimeout: 15,
+    cardAndPinTimeout: 15000,
     readerMode: ReaderMode.CardAndPin,
     side: AccessPointSide.Alpha);
 
@@ -94,7 +94,7 @@ template.UpdateCardAndPinSettings(
 Read the current settings with `template.GetCurrentCardAndPinSettings()`.
 
 - `CardAndPinCoverage` is `Guid?` and points to a `Schedule` entity that scopes when the card-and-pin mode is active.
-- `CardAndPinTimeout` is `int?` and bounds how long the reader waits after the card before timing out.
+- `CardAndPinTimeout` is `int?`, in milliseconds, and bounds how long the reader waits after the card before timing out. For example, `15000` is 15 seconds.
 - `ReaderMode` selects how the reader authenticates: `None`, `CardOrPin`, `CardAndPin`, or `AssuranceProfile`.
 - `Side` chooses which side of the door the entry applies to.
 

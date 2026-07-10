@@ -36,7 +36,7 @@ public class MyTask : Genetec.Sdk.Workspace.Tasks.Task
 
 | Member | Type | Description |
 |--------|------|-------------|
-| `Id` | Guid | Unique task identifier. Auto-generated if not set. |
+| `Id` | Guid | Unique task identifier. If you do not assign one, the framework uses a generated identifier that is not exposed on the task. Assign `Id` explicitly when you plan to run the task later with `ITaskService`. |
 | `Name` | string | Display name shown on the home page. |
 | `Description` | string | Task description shown as tooltip text. |
 | `Icon` | ImageSource | 16x16 icon shown in tab headers and task lists. The SDK provides a default icon if not set. |

@@ -54,13 +54,11 @@ EntityMappings is commonly used to map Security Center entities to external thir
 
 | Feature | EntityMappings | Custom fields |
 |---------|----------------|---------------|
-| Scope | Role-private | System-wide |
-| Visibility | Only accessible through your role | Visible in Config Tool and other applications |
+| Scope | Role-scoped | System-wide |
+| Visibility | Not shown in Config Tool or Security Desk, but readable by any application with access to the role | Visible in Config Tool and other applications |
 | Purpose | Internal plugin data and integration mappings | User-configurable entity properties |
 | UI integration | No automatic UI representation | Appears in Security Center interfaces |
 | Use case | Plugin-specific configuration and external system mappings | Business properties users can modify |
-
-EntityMappings is ideal when you need to store configuration data that should remain private to your application and not appear in the standard Security Center user interfaces.
 
 
 ### EntityMappings property

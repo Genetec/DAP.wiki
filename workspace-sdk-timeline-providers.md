@@ -147,8 +147,6 @@ public class AlarmTimelineProvider : TimelineProvider, IDisposable
 | `RemoveEvent(TimelineEvent)` | protected | Remove an event from the timeline |
 | `ClearCache()` | protected | Clear all cached events |
 
-The base class also exposes `OnQueryCompleted()`, but the current Workspace timeline adapter and the public DAP alarm sample do not rely on it.
-
 ## Timeline events
 
 Create custom event types for display on the timeline by inheriting from `TimelineEvent` and implementing `GetVisual`:

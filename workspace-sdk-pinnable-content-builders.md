@@ -12,7 +12,7 @@ Use pinnable content builders when you need to display persistent, supplementary
 
 1. The module registers a `PinnableContentBuilder` with the workspace during `Load`.
 2. Code calls `CreateContent()` on the builder to obtain a `FrameworkElement`.
-3. The content is placed inside a `PinnablePopup` and displayed as a floating bubble.
+3. The workspace places the returned content in a floating popup in the monitor window.
 4. The operator can pin the popup to dock it as a side panel in the monitor window.
 5. Unpinning or closing the popup removes it from the display.
 6. When the operator signs out, the popup hides automatically.

@@ -1398,8 +1398,45 @@ Unblock video:
 POST /entity?q=entity={camera-guid},Unblock({start-utc},{end-utc})
 ```
 
+## Finding the Media Gateway role
+
+The Media Gateway role serves live and playback video to third-party applications over RTSP. When you build an RTSP integration against it (see [Media Gateway developer guide](media-gateway-developer-guide)), use the Web SDK to read the role's identity, endpoint, assigned servers, and health.
+
+The Media Gateway role is entity type `Role` with `Type` `RtspMediaRouter`. This distinguishes it from the legacy `Media Router` role, whose `Type` is `MediaRouter`.
+
+List the roles and identify the Media Gateway by its `Type`:
+
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Role,ReturnFields@Name,PageSize=100
+```
+
+Read the role directly:
+
+```http
+GET /entity?q=entity={media-gateway-role-guid},Name,Type,RunningState,IsOnline,RoleServers,CurrentServer,ListenPort,UseRtsps,NeedsAuthentication,HttpPort,HttpsPort,WebApplicationPath
+```
+
+The fields most useful to an RTSP integration are:
+
+- `ListenPort` is the RTSP port to use in the stream URL. The default is `654`.
+- `UseRtsps` indicates whether the role serves `rtsps://` over TLS instead of `rtsp://`.
+- `NeedsAuthentication` indicates whether credentials are required to stream.
+- `RoleServers` lists the servers assigned to the role, and `CurrentServer` is the active one. Each value is a `Server` entity GUID.
+- `RunningState` and `IsOnline` report the role's health.
+- `HttpPort`, `HttpsPort`, and `WebApplicationPath` describe the HTTP endpoint used for video export.
+
+Resolve an assigned server GUID to its host name:
+
+```http
+GET /entity?q=entity={server-guid},Name,EntityType
+```
+
+> [!NOTE]
+> The `MediaGateway.gconfig` settings, such as `MaximumLiveSessionCount`, `MaximumPlaybackSessionCount`, and `DisableLoadBalancing`, are not exposed as Web SDK entity properties. Configure those settings in `MediaGateway.gconfig` as described in the [Media Gateway developer guide](media-gateway-developer-guide).
+
 ## See also
 
+- [Media Gateway developer guide](media-gateway-developer-guide): Streaming live and playback video to third-party applications over RTSP.
 - [The /action endpoint](web-sdk-actions): The `/action` endpoint and operational commands.
 - [The /report endpoint](web-sdk-reports): The `/report` endpoint and report query filters.
 - [Reference](web-sdk-reference): Well-known GUIDs, card format identifiers, and enumerations.

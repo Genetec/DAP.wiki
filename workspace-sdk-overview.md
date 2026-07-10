@@ -104,10 +104,10 @@ The `Workspace` class provides access to all SDK features:
 | `Culture` | CultureInfo | Current culture |
 
 The `Workspace` class also exposes events:
-- `Initialized` - Fires when workspace initialization completes.
-- `ActiveMonitorChanged` - Fires when the active monitor changes.
-- `IsMultipleMonitorChanged` - Fires when multi-monitor mode changes.
-- `PagesLoaded` - Fires when all pages finish loading.
+- `Initialized` - Raised when workspace initialization completes.
+- `ActiveMonitorChanged` - Raised when the active monitor changes.
+- `IsMultipleMonitorChanged` - Raised when multi-monitor mode changes.
+- `PagesLoaded` - Raised when all pages finish loading.
 
 ## See also
 

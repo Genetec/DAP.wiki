@@ -193,7 +193,7 @@ protected override void Dispose(bool disposing)
 }
 ```
 
-When fired:
+When raised:
 - Configuration changed in Config Tool
 - Configuration updated programmatically by SDK client
 - Any other role property changed

@@ -9,6 +9,8 @@ The Genetec SDK provides a flexible logging framework and an optional diagnostic
 If you only need your application to generate logs, you can configure and use the logging facilities without enabling the `DiagnosticServer`.
 You only need to initialize the `DiagnosticServer` if you want to expose the Diagnostic Console and enable debug methods.
 
+In the C# examples on this page, these types are in `Genetec.Sdk.Diagnostics` (`DiagnosticServer`), `Genetec.Sdk.Diagnostics.Logging.Core` (`Logger`), and `Genetec.Sdk.Diagnostics.Logging` (`DebugMethodAttribute`, `UserCommandAttribute`).
+
 ## Basic logging
 
 Basic logging in the SDK uses `.gconfig` files and `Logger` instances.
@@ -101,7 +103,7 @@ Writes log messages to flat text files. Files are created in a `Logs` folder by 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `prefix` | string | (empty) | Prefix for log file names |
-| `logFolder` | string | `Logs` | Folder path for log files. Use `%EXE%` pattern for path relative to executable |
+| `logFolder` | string | `Logs` | Folder path for log files. Use `%EXE%` pattern for path relative to the current working directory |
 | `deleteOlderThanNDays` | int | `14` | Delete log files older than this many days |
 | `logMaxLine` | int | (unlimited) | Maximum lines per file before creating a new file |
 | `maxDiskUsage` | string | (unlimited) | Maximum total disk usage (for example, `500MB`, `1GB`) |
@@ -597,4 +599,4 @@ These are located in the Security Center installation folder.
 ## See also
 
 - [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.
-- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and signing in to Security Center.
+- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and logging on to Security Center.

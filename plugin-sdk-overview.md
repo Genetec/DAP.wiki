@@ -437,6 +437,7 @@ For deployment details, see [Deploying plugins](plugin-sdk-deployment).
 - [Plugin SDK database](plugin-sdk-database): SQL Server integration through `IPluginDatabaseSupport`.
 - [Plugin SDK entity mappings](plugin-sdk-entity-mappings): External system integration.
 - [Plugin SDK entity ownership](plugin-sdk-entity-ownership): Plugin-owned entities and their running-state contract.
+- [Plugin SDK engine extensions](plugin-sdk-engine-extensions): Plugin-specific `Engine` extension methods.
 - [Plugin SDK events](plugin-sdk-events): Subscribing to events from a plugin role.
 - [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
 - [Plugin SDK queries](plugin-sdk-queries): Implementing custom report queries in a plugin.

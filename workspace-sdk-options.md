@@ -102,7 +102,7 @@ The `Workspace.Options` collection manages registered extensions:
 
 ## Property registration
 
-Register properties in the constructor to track settings values with automatic persistence:
+Register properties in the constructor to track settings values in memory, each with a default value. Registration does not persist anything; to store the values across sessions, read and write them in `Load` and `Save`:
 
 ```csharp
 public class MyOptions : OptionsExtension

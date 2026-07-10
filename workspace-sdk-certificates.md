@@ -133,6 +133,7 @@ Types that do not require a certificate:
 | `MapSearcher` |
 | `Notification` |
 | `OptionPage` |
+| `OptionsExtension` |
 | `ReportPage` |
 | `Task` |
 

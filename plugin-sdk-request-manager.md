@@ -158,7 +158,7 @@ private async Task<Response> HandleRequestAsync(
 
 User-specific logic:
 ```csharp
-private Response HandleRequest(Request request, RequestManagerContext context)
+private async Task<Response> HandleRequestAsync(Request request, RequestManagerContext context)
 {
     var user = Engine.GetEntity<User>(context.SourceUser);
 
@@ -170,7 +170,7 @@ private Response HandleRequest(Request request, RequestManagerContext context)
         throw new UnauthorizedAccessException("Insufficient privileges");
     }
 
-    return ProcessRequest(request);
+    return await ProcessRequestAsync(request);
 }
 ```
 

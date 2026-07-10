@@ -2,7 +2,7 @@
 
 The Media SDK (`Genetec.Sdk.Media.dll`) is the .NET assembly that gives a Security Center integration direct access to video and audio: live and recorded playback, decoded frames, archived export, file inspection and conversion, recorded-stream reading, overlays, PTZ control, audio output, camera-blocking checks, and analog monitor activity.
 
-The Media SDK builds on the Platform SDK. Every workflow starts with a Platform SDK `Engine` that is signed in to a Directory and a Security Center user with the privileges needed for the operation. The Media SDK itself does not authenticate or manage entities.
+The Media SDK builds on the Platform SDK. Workflows that access Security Center resources, such as live or recorded playback, export, PTZ, overlays, or blocking data, start with a Platform SDK `Engine` that is logged on to a Directory as a Security Center user with the privileges needed for the operation. Local-file workflows, such as inspecting a file with `MediaFile`, converting a G64 or G64x file, or encrypting one with `FileCryptingManager`, operate on the file directly and do not require a logged-on `Engine`. The Media SDK itself does not authenticate or manage entities.
 
 ## When to use it
 
@@ -22,7 +22,7 @@ For workflows that have nothing to do with media, choose another SDK:
 | Manage entities, alarms, events, reports, schedules, roles, or privileges | Platform SDK |
 | Build a module that runs inside Security Desk or Config Tool | Workspace SDK |
 | Build a server-side role, unit manager, or server extension | Plugin SDK |
-| Play video in a browser | Web SDK and Genetec Web Player |
+| Play video in a browser | Genetec Web Player |
 | Configure a camera or read camera properties | Platform SDK |
 
 ## Components
@@ -43,16 +43,6 @@ The Media SDK is organized as small, focused components. Each one wraps a specif
 | `AudioTransmitter`, `AudioRecorder` | Send raw PCM audio (`AudioTransmitter`) or workstation microphone audio (`AudioRecorder`) to a camera audio output. |
 | `LiveBlockingConfiguration`, `MediaBlockingConfiguration` | Check whether live video is currently blocked, or evaluate blocking rules at a specific time and security level. |
 | `AnalogMonitorController` | Observe analog monitor stream activity and blocked-camera requests. |
-
-## How the components combine
-
-A camera GUID, a UTC time range, and a local file path are the three handles you pass into Media SDK components. The same camera or the same file can flow through several components in sequence:
-
-- A video-wall application uses `MediaPlayer` to display each camera, `PlaybackSequenceQuerier` to enable timeline regions only where recordings exist, and `Overlay` to draw analytics results on top.
-- A forensic workflow uses `MediaExporter` to produce an export, `MediaFile` to inspect what landed in the package, and `G64ToMp4Converter` to produce a shareable copy.
-- An analytics workflow uses `VideoSourceFilter` to get decoded frames, applies image processing, and uses `Overlay` to draw the result back onto the same camera.
-
-Source-filter components (`VideoSourceFilter`, `AudioVideoSourceFilter`) expose `AllowSharedPlayback`, which lets multiple components on the same camera share the local playback cache. This is intended for a small number of consumers of the same stream; do not rely on it to scale to many simultaneous instances.
 
 ## See also
 

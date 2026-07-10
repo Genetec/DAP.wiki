@@ -64,6 +64,8 @@ foreach (PlaybackSource source in sources)
 }
 ```
 
+The returned list contains every playback source configured for the camera, including sources with no recordings in the requested range. Those entries have an empty `Sequences` list rather than `null`. `IsOnline` reflects whether the source was reachable at the moment of the query.
+
 | `PlaybackSource` member | Description |
 |---|---|
 | `PlaybackSourceGuid` | Identity of the playback source. |
@@ -74,7 +76,7 @@ Use `PlaybackSourceGuid` when constructing a `PlaybackStreamReader` that must re
 
 ## Disposing
 
-`PlaybackSequenceQuerier` exposes `DisposeAsync()` returning a `Task`. Use `await querier.DisposeAsync()` to release resources. The synchronous `Dispose()` method is `[Obsolete]`; calling it blocks on the async disposal and can cause sync-over-async issues.
+`PlaybackSequenceQuerier` exposes `DisposeAsync()` returning a `Task`. Use `await querier.DisposeAsync()` to release resources.
 
 ## See also
 

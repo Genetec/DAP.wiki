@@ -9,6 +9,7 @@ Camera blocking is configured outside the Media SDK. The Media SDK exposes APIs 
 | Surface | Question it answers | Use |
 |---|---|---|
 | `LiveBlockingConfiguration.IsLiveBlocked` | Is live video blocked for this camera and user, right now? | Pre-flight check before starting a live-video action |
+| `MediaPlayer.StreamingConnectionStatus` | Is the stream the player is showing blocked right now? | Check for `StreamingConnectionStatus.Blocked`; subscribe to `StreamingConnectionStatusChanged` |
 | `FrameDecodedEventArgs.IsBlocked` | Did a decoded frame arrive without content because video is blocked? | Inside a `VideoSourceFilter` or `AudioVideoSourceFilter` frame handler |
 | `BlockCameraUpdated` event + `MediaBlockingConfiguration` | Did the blocking configuration change while the source filter was running? | Subscribe on the source filter |
 | `MediaBlockingConfiguration.IsBlocked(DateTime, byte)` | Is video blocked at a specific time for a given security level? | Inside the `BlockCameraUpdated` handler |
@@ -31,9 +32,13 @@ bool isBlocked = blocking.IsLiveBlocked(cameraGuid, userGuid);
 
 `IsLiveBlocked` returns `true` when live video is blocked for the camera and user. If an existing `LiveBlockingConfiguration` is used after the engine disconnects from the Directory, `IsLiveBlocked` also returns `true`; the integration cannot prove the camera is unblocked, so the API treats it as blocked. If `LiveBlockingConfiguration` is created while the engine is not connected to a Directory, the constructor can fail before `IsLiveBlocked` runs.
 
-`IsLiveBlocked` throws `SdkException` when the camera or user identifier does not resolve to an entity that the current Security Center user can access. Resolve the camera and user entities before calling `IsLiveBlocked`, and handle `SdkException` when either identifier cannot be resolved.
+`IsLiveBlocked` requires a camera identifier and a user identifier that resolve to entities the logged-on user can access. Resolve the camera and user entities before calling `IsLiveBlocked`.
 
 Run this check before starting a live workflow that should not begin when video is blocked. It does not subscribe to changes; for ongoing blocking awareness during a session, use `BlockCameraUpdated` on the source filter.
+
+## MediaPlayer
+
+`MediaPlayer` reports blocking through `StreamingConnectionStatus`: the value is `StreamingConnectionStatus.Blocked` while video is blocked for the logged-on user. Read the property for a point-in-time check, or subscribe to `StreamingConnectionStatusChanged` to react while the player is running. `VideoSourceFilter` and `AudioVideoSourceFilter` expose the same property and event.
 
 ## FrameDecodedEventArgs.IsBlocked
 

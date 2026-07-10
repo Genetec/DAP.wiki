@@ -214,7 +214,7 @@ If the header starts with `Basic `, use the response code to narrow the credenti
 | Non-Base64 content after `Basic ` | HTTP 500 | Base64-encode the credential string. |
 | Base64 content without the password separator (`:`) | HTTP 400 | Use the `username;applicationId:password` format. |
 | Base64 content with a password separator but no `;` between username and Application ID | HTTP 403 | Add the Application ID after the username and separate them with `;`. |
-| Well-formed credentials with an incorrect username, Application ID, password, SDK privilege, or certificate type | HTTP 403 | Verify the account, SDK certificate, and Web SDK sign-in requirements. |
+| Well-formed credentials with an incorrect username, Application ID, password, SDK privilege, or certificate type | HTTP 403 | Verify the account, SDK certificate, and Web SDK logon requirements. |
 
 Solution:
 
@@ -240,7 +240,7 @@ Example:
 
 ## Fixing HTTP 403 Forbidden errors
 
-A 403 error means the Web SDK accepted the Basic authentication scheme but rejected the credential content or the account. Common causes include an incorrect username or password, a missing or wrong Application ID, an account that does not meet the Web SDK sign-in requirements, or a certificate type mismatch.
+A 403 error means the Web SDK accepted the Basic authentication scheme but rejected the credential content or the account. Common causes include an incorrect username or password, a missing or wrong Application ID, an account that does not meet the Web SDK logon requirements, or a certificate type mismatch.
 
 ### Reading the Web SDK log to identify the rejection reason
 
@@ -272,8 +272,8 @@ The `FailureCode` value names which check the Directory ran and rejected. Match 
 | `InsufficientPrivileges` | The account authenticated, but does not have the `Log on using the SDK` privilege. | See [Checking user privileges](#checking-user-privileges). |
 | `CertificateRegistrationError` | The Application ID was missing, malformed, did not match an SDK certificate registered on this Directory, or the certificate's connection limit was reached. The exception line names the specific cause, for example `The client certificate's application id is invalid or corrupted`, `The client certificate could not be located on disk.`, `The specified client certificate is not part of your Security Center license`, or `The specified client certificate registration exceeded the limit allowed by your Security Center license`. | See [Confirming the certificate type matches the system](#confirming-the-certificate-type-matches-the-system). For the "exceeded the limit" exception, the certificate's licensed concurrent-connection cap is reached; wait for an existing connection to time out, or have your administrator raise the cap. |
 | `UserAccountDisabledOrLocked` | The account exists but is deactivated, or has been locked out. | Reactivate or unlock the account in Config Tool. |
-| `PasswordExpired` | The account's password expired under the system password policy. | Sign in interactively as the account to set a new password, then retry. |
-| `MissingRequestUserChangePassordEvent` | The account is flagged "must change password at next logon", but the Web SDK does not present an interactive password-change prompt. | Sign in interactively as the account to set a new password, or clear the flag in Config Tool. |
+| `PasswordExpired` | The account's password expired under the system password policy. | Log on interactively as the account to set a new password, then retry. |
+| `MissingRequestUserChangePassordEvent` | The account is flagged "must change password at next logon", but the Web SDK does not present an interactive password-change prompt. | Log on interactively as the account to set a new password, or clear the flag in Config Tool. |
 | `BruteForceThrottling` | The Directory throttled the account or its origin after repeated failures. | Wait for the throttle to clear, then retry with correct credentials. |
 | `DisallowedBySchedule` | The account is restricted by a logon schedule that excludes the time of the request. | Update the account's logon schedule, or retry within the allowed window. |
 | `InsufficientSecurityLevel` | The account's security level does not meet the threshold the Directory requires. | Adjust the account's security level. |
@@ -304,7 +304,7 @@ Solution:
 3. Confirm the Application ID matches your SDK certificate
 4. If you build the Authorization header yourself, confirm the decoded value uses the `username;applicationId:password` format
 
-Web SDK sign-in requirements:
+Web SDK logon requirements:
 
 - Security Center local user account
 - "Log on using the SDK" privilege

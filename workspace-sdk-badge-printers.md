@@ -16,7 +16,7 @@ Use badge printers when you need to support specialized badge printing hardware 
 4. When the operator prints a badge, the system checks `SupportsEncoding`:
    - If `false`, the system calls `Print()` with the credential, badge, and cardholder identifiers.
    - If `true`, the system calls `PrintAndEncode()` with the badge document and credential format data.
-5. For enrollment workflows, the system calls `PrintAndEnroll()` and uses the returned `BadgePrinterEnrollResult` to create the credential.
+5. For enrollment workflows, the system calls `PrintAndEnroll()` and uses the returned `BadgePrinterEnrollResult` to create the credential. Enrollment is offered only for printers that return `SupportsDecoding = true`.
 6. The operator's printer selection is persisted across sessions.
 
 ## BadgePrinter
@@ -48,8 +48,8 @@ public class MyBadgePrinter : BadgePrinter
 | `SupportsEncoding` | Property (virtual) | Whether the printer supports encoding credentials onto badges. Defaults to `false`. |
 | `SupportsDecoding` | Property (virtual) | Whether the printer supports decoding credentials from badges. Defaults to `false`. |
 | `Print(Guid, Guid, Guid)` | Method (virtual) | Print a badge. Receives the credential identifier, badge identifier, and cardholder identifier. Return `true` on success. |
-| `PrintAndEncode(BadgePrinterEncodingData)` | Method (virtual) | Print and encode a badge. Override when `SupportsEncoding` returns `true`. |
-| `PrintAndEnroll(BadgePrinterPrintData)` | Method (virtual) | Print a badge and enroll the credential. Returns a `BadgePrinterEnrollResult`. |
+| `PrintAndEncode(BadgePrinterEncodingData)` | Method (virtual) | Print and encode a badge. Override when `SupportsEncoding` returns `true`. Return `true` on success. |
+| `PrintAndEnroll(BadgePrinterPrintData)` | Method (virtual) | Print a badge and enroll the credential. Override when `SupportsDecoding` returns `true`. Returns a `BadgePrinterEnrollResult`. |
 
 ## Print data types
 

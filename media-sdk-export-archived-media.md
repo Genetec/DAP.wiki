@@ -2,7 +2,7 @@
 
 `MediaExporter` retrieves recorded video from Security Center and writes it to a G64 or G64x package on disk. One exporter handles one or more cameras, one or more time ranges per camera, an optional set of archive sources, a watermark, a playback mode, and the choice of file format.
 
-`MediaExporter` requires a Platform SDK `Engine` that is signed in to a Directory before you call `Initialize`. The engine must have Media SDK access enabled in its access level.
+`MediaExporter` requires a Platform SDK `Engine` that is logged on to a Directory before you call `Initialize`. The Security Center license must include the Media SDK option.
 
 ## How export works
 
@@ -15,6 +15,9 @@
 Create the exporter, initialize it against an engine and destination folder, then call `ExportAsync`:
 
 ```csharp
+using Genetec.Sdk.Media;
+using Genetec.Sdk.Media.Export;
+
 using MediaExporter exporter = new MediaExporter();
 exporter.StatisticsReceived += OnExportStatisticsReceived;
 
@@ -62,7 +65,7 @@ Use `Guid.Empty` for `clientSubnet` when the default media route is correct. Pas
 
 | Parameter | Type | Description |
 |---|---|---|
-| `engine` | IEngine | Connected Platform SDK engine signed in to a Directory. |
+| `engine` | IEngine | Connected Platform SDK engine logged on to a Directory. |
 | `destinationFolder` | string | Folder where the exporter writes output files. |
 | `clientSubnet` | Guid | Media route selector. Pass `Guid.Empty` for the default route, or a specific subnet GUID when the application must resolve media through that route. |
 | `exportOriginalStream` | bool | When `true`, export the original stream without applying privacy protection. |
@@ -75,7 +78,7 @@ Validation performed by `Initialize`:
 - `destinationFolder` must already exist.
 - `sdkEngine` must be a Platform SDK `Engine`.
 - The engine must be connected.
-- The engine access level must allow Media SDK use.
+- The Security Center license must include the Media SDK option.
 
 ## Export format
 
@@ -129,7 +132,7 @@ var fileSourceGuids = results.Data.Rows
     .ToList();
 ```
 
-For an Archiver source, `VideoFileQuery.ArchiveSourceGuidColumnName` corresponds to an Archiver archive source, also known as an agent. Map that agent back to the owning Archiver role before passing a GUID to `CameraExportConfig`. For an Auxiliary Archiver source, the source GUID is the Auxiliary Archiver role GUID.
+For an Archiver source, `VideoFileQuery.ArchiveSourceGuidColumnName` corresponds to an Archiver archive source, also known as an agent. Map that agent back to the owning Archiver role before passing a GUID to `CameraExportConfig`: enumerate the Archiver roles and select the one whose `ArchiveSources` collection contains the agent GUID. For an Auxiliary Archiver source, the source GUID is the Auxiliary Archiver role GUID.
 
 ## Multi-camera export
 
@@ -159,7 +162,7 @@ Pass a base name without an extension for `outputFileName`. For G64x export sets
 
 Before starting a multi-camera export:
 
-1. Sign in with an `Engine` that has Media SDK access.
+1. Log on with an `Engine` that has Media SDK access.
 2. Verify the destination folder exists and is writable by the application process.
 3. Use `MediaExportFileFormat.G64X`.
 4. Use UTC ranges.
@@ -179,7 +182,7 @@ Before starting a multi-camera export:
 | Check | Failure behavior |
 |---|---|
 | `cameraExportConfigs` is null or empty | Throws an argument exception. |
-| The exporter was not initialized | Throws `InvalidOperationException`. |
+| The exporter was not initialized | Returns `ExportResults.Cancelled`; if an `Initialize` call was started but did not complete, the export call fails instead. |
 | Another export is already running on the same instance | Returns `ExportResults.Cancelled` with an exception explaining that another export is in progress. |
 | `exportOriginalStream` is `true` for a privacy-protected camera and the user lacks the remove privacy protection privilege | Returns `ExportResults.InsufficientPrivilege`. |
 | A camera GUID is empty or does not resolve to a camera | Throws an argument exception. |
@@ -191,7 +194,7 @@ Before starting a multi-camera export:
 | G64 is used with more than one camera or more than one range | Throws `InvalidOperationException`. |
 | The output path cannot be written during export | Returns `ErrorNoWriteAccess`, `NotEnoughSpace`, `NoPathAvailable`, `ErrorFileAllocation`, or another file-related result. |
 
-Archive viewing limitations are applied during export. If the logged-in user cannot view the requested time range, the exporter adjusts the start time when possible. If the whole requested range is outside the user's archive viewing limit, the export fails with `InsufficientPrivilege`.
+Archive viewing limitations are applied during export. If the logged-on user cannot view part of a requested time range, the exporter adjusts the start time to the earliest time the user can view. For a G64 export, a range that is entirely outside the archive viewing limit fails the export with `InsufficientPrivilege`. For a G64x export, each range that is entirely outside the limit is excluded from the export, and the remaining ranges are exported.
 
 ## Output files
 
@@ -229,7 +232,7 @@ exporter.ExportStarted += (sender, e) =>
 | Event | Args | Description |
 |---|---|---|
 | `ExportStarted` | `ExportStartedEventArgs` | Raised when the export begins. Carries the export file path. |
-| `StatisticsReceived` | `ExportStatisticsEventArgs` | Periodic progress: percentage (0-100), bit rate, frame rate, transferred bytes. Only fires when `ExportProgressReporting` is supported. |
+| `StatisticsReceived` | `ExportStatisticsEventArgs` | Periodic progress: percentage (0-100), bit rate, frame rate, transferred bytes. Only raised when `ExportProgressReporting` is supported. |
 | `ExportEnded` | `ExportEndedEventArgs` | Raised when the export finishes. Equivalent to the awaited `ExportEndedResult` returned by `ExportAsync`. |
 
 For new code, await `ExportAsync` and read `ExportEndedResult` directly. Use `ExportEnded` for event-driven integrations that do not await `ExportAsync`.

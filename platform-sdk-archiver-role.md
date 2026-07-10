@@ -1,23 +1,21 @@
 # About archiver and auxiliary archiver roles
 
-Archiver roles are the server-side roles that record video. `ArchiverRole` records the video produced by its assigned cameras. `AuxiliaryArchiverRole` records selected cameras for redundancy or to a different storage location. Both extend `ArchiverRoleBase`, which provides the role-and-server inheritance, certificate handling, and per-camera statistics common to both.
+Archiver roles are the server-side roles that record video. `ArchiverRole` records the video produced by its assigned cameras. `AuxiliaryArchiverRole` records selected cameras for redundancy or to a different storage location. Both extend `ArchiverRoleBase`, which provides the role-and-server inheritance and per-camera statistics common to both.
 
 ## Which cameras is this archiver responsible for?
 
-`ArchiverRole.ArchiveSources` and `AuxiliaryArchiverRole.ArchiveSources` list the cameras the role currently records. This is the right read for "what is this archiver recording right now."
+`ArchiverRole.Cameras` lists the cameras attached to the role. This is the read for "which cameras does this archiver handle."
 
 ```csharp
 ArchiverRole archiver = engine.GetEntity<ArchiverRole>(archiverGuid);
 
-Console.WriteLine($"Archiver: {archiver.Name} ({archiver.ArchiveSources.Count} cameras)");
-foreach (Guid cameraGuid in archiver.ArchiveSources)
+Console.WriteLine($"Archiver: {archiver.Name} ({archiver.Cameras.Count} cameras)");
+foreach (Guid cameraGuid in archiver.Cameras)
 {
     Camera camera = engine.GetEntity<Camera>(cameraGuid);
-    Console.WriteLine($"  Recording: {camera.Name}");
+    Console.WriteLine($"  Camera: {camera.Name}");
 }
 ```
-
-The inherited `ArchiverRoleBase.Cameras` collection lists every camera attached to the role, but `ArchiveSources` is the more useful read for live recording state.
 
 To move a camera's parent video unit (and therefore its archiver) to a different archiver, use `Engine.ActionManager.MoveVideoUnit(VideoUnit unit, ArchiverRole destination)`.
 
@@ -33,7 +31,7 @@ Console.WriteLine($"Pre-event buffer: {defaults.PreEventRecordingTime}");
 Console.WriteLine($"Post-event recording: {defaults.PostEventRecordingTime}");
 ```
 
-For the full recording surface (audio recording, automatic cleanup, scheduled modes, redundancy, encryption) and the inheritance lever, see [About cameras](platform-sdk-cameras).
+For the full recording configuration (audio recording, automatic cleanup, scheduled modes, redundancy, encryption) and the inheritance lever, see [About cameras](platform-sdk-cameras).
 
 ## Which stream does an auxiliary archiver record?
 
@@ -53,25 +51,26 @@ Inherited from `ArchiverRoleBase`:
 - `RoleServers` is the configured set: where the role *can* run.
 - `AgentServers` is the running set: where the role's agent is currently active.
 - `CurrentServer` is the live answer: the server actively hosting the role right now.
-- `ArchiverRole.PrimaryServerGuid` is the primary in a multi-server deployment.
+
+`ArchiverRole.PrimaryServerGuid` (defined on `ArchiverRole`, not the base) identifies the primary server in a multi-server deployment; `AuxiliaryArchiverRole` does not expose it.
 
 In a multi-server deployment, `CurrentServer` is the read for "where is the runtime now"; the configured/agent collections describe potential and active hosts but are not the same answer.
 
 ## How do I detect recording failure before querying archives?
 
-`ArchiverRole.ArchiverStatisticsCollection` (an `IArchiverStatisticsCollection`) and the same collection on `AuxiliaryArchiverRole` expose per-camera runtime statistics indexed by camera Guid. The structured `RecordingProblem` value on each camera's encoder statistics is the early signal: a recording problem appears here before it shows up as a gap in `ArchiverEventQuery` results.
+`ArchiverRole.ArchiverStatisticsCollection` (an `IArchiverStatisticsCollection`) and the same collection on `AuxiliaryArchiverRole` expose runtime statistics indexed by server Guid. Per-camera details are available under each server's disk-group and encoder statistics. The `RecordingProblem` value on an encoder's statistics is the early signal: a recording problem appears here before it shows up as a gap in `ArchiverEventQuery` results.
 
 ```csharp
 IArchiverStatisticsCollection stats = archiver.ArchiverStatisticsCollection;
-IArchiverStatistics cameraStats = stats[cameraGuid];
+IArchiverStatistics serverStats = stats[archiver.CurrentServer];
 
-foreach (ArchiverDiskGroupStatistics group in cameraStats.DiskGroupStats)
+foreach (ArchiverDiskGroupStatistics group in serverStats.DiskGroupStats)
 {
     foreach (ArchiverEncoderStatistics encoder in group.EncoderStats)
     {
         if (encoder.Description != RecordingProblem.None)
         {
-            Console.WriteLine($"Camera {cameraGuid}: {encoder.Description}");
+            Console.WriteLine($"Encoder {encoder.Guid}: {encoder.Description}");
         }
     }
 
@@ -105,7 +104,7 @@ archiver.AddCertificates(cert);
 
 ## NTP
 
-`ArchiverRole.NtpConfiguration` is an `NtpSettings` value (read+write) that controls how the archiver synchronizes its time source.
+`ArchiverRole.NtpConfiguration` is an `NtpSettings` value (read+write) that controls how the archiver synchronizes its time source. `NtpSettings` carries the time-source `Server`, `Port`, and `PollTimeout` (in minutes, 1 to 1440); construct one with `new NtpSettings(server, port, pollTimeout)` and assign it to `NtpConfiguration` to change the source.
 
 ## See also
 

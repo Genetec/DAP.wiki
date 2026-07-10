@@ -28,8 +28,8 @@ else if (someEntity is Cardholder cardholder)
 }
 
 // Direct casting when you know the type
-Camera camera = (Camera)engine.GetEntity(cameraGuid);
-Cardholder cardholder = (Cardholder)engine.GetEntity(cardholderGuid);
+Camera knownCamera = (Camera)engine.GetEntity(cameraGuid);
+Cardholder knownCardholder = (Cardholder)engine.GetEntity(cardholderGuid);
 ```
 
 Or use the generic overload, which avoids the explicit cast:
@@ -94,17 +94,6 @@ The GUID is a 128-bit unique identifier that **guarantees uniqueness across all 
 // Every entity has a GUID
 Camera camera = engine.GetEntity<Camera>(cameraGuid);
 Console.WriteLine($"Camera GUID: {camera.Guid}");
-
-// GUIDs are unique across all Security Center systems
-Guid cameraGuid = new Guid("12345678-1234-1234-1234-123456789ABC");
-// This GUID will never exist on any other Security Center system
-
-// Use GUID for reliable entity references
-var myEntityReferences = new Dictionary<Guid, string>
-{
-    { camera.Guid, "Main entrance camera" },
-    { cardholder.Guid, "John Doe employee record" }
-};
 ```
 
 ### Logical ID
@@ -195,9 +184,10 @@ cardholderQuery.VisitorsOnly = false;                       // AND
 // This finds cameras that have BOTH conditions
 var cameraQuery = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
 cameraQuery.EntityTypeFilter.Add(EntityType.Camera);
-cameraQuery.Name = "Lobby";           // Name contains "Lobby" AND
-cameraQuery.Description = "Main";     // Description contains "Main"
-// Result: Only cameras where name contains "Lobby" AND description contains "Main"
+// Name and Description use StringSearchMode.StartsWith by default (no search mode set here)
+cameraQuery.Name = "Lobby";           // Name starts with "Lobby" AND
+cameraQuery.Description = "Main";     // Description starts with "Main"
+// Result: Only cameras where name starts with "Lobby" AND description starts with "Main"
 
 // This finds entities of multiple types (this IS an OR for entity types)
 cameraQuery.EntityTypeFilter.Add(EntityType.Camera);  // EntityType = Camera OR
@@ -230,9 +220,9 @@ The `EntityConfigurationQuery` class is used for querying entities:
 |--------|------|-------------|
 | `EntityTypeFilter` | `EntityTypeCollection` | Entity types to include (OR logic between types) |
 | `Name` | `string` | Filter by entity name |
-| `NameSearchMode` | `StringSearchMode` | How to match the name (Contains, StartsWith, Is) |
+| `NameSearchMode` | `StringSearchMode` | How to match the name (`Contains`, `StartsWith`, `EndsWith`, `Is`, and negated variants). Defaults to `StartsWith` when not set. |
 | `Description` | `string` | Filter by entity description |
-| `DescriptionSearchMode` | `StringSearchMode` | How to match the description |
+| `DescriptionSearchMode` | `StringSearchMode` | How to match the description. Defaults to `StartsWith` when not set. |
 | `EntityGuids` | `Collection<Guid>` | Load specific entities by GUID |
 | `CustomEntityTypes` | `Collection<Guid>` | Filter custom entities by their type GUID |
 | `LogicalId` | `int?` | Filter by logical ID |

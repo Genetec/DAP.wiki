@@ -73,7 +73,7 @@ Pass `null` for unused slots.
 > [!IMPORTANT]
 > In partition-isolated deployments, such as Security Center SaaS (Classic), users often do not have access to the root partition. In those environments, set `DefaultEntityCreationPartitions` to one or more partitions the user can access before you create entities.
 
-If the user cannot access the partition where a new entity is placed, creation fails with a `SecurityException`. The message reports that the logged-on user does not have sufficient privileges for the `View` operation on the new entity. To create entities in a partition, the user also needs the add and view privileges for that entity type in that partition.
+If the logged-on user cannot access the partition where a new entity is placed, the entity is not created. To create entities in a partition, the user needs the add and view privileges for that entity type in that partition.
 
 ## Removing entities from partitions
 
@@ -292,7 +292,7 @@ Security Center has built-in system partitions that cannot be deleted:
 | Root partition | The default partition (`Partition.DefaultPartitionGuid`) |
 | System partition | Public partition accessible by all users |
 
-Calling `DeleteEntity` for a system partition, such as the root partition (`Partition.DefaultPartitionGuid`), throws an `SdkException` with `SdkError.InvalidOperation`.
+The root partition (`Partition.DefaultPartitionGuid`) is a built-in system partition and cannot be deleted; it remains in the system.
 
 ## Administrator bypass
 
@@ -306,7 +306,7 @@ if (user.IsAdministrator)
 }
 ```
 
-Because administrators bypass partition restrictions, you cannot limit their access with partition exceptions. Calling `CreateOrUpdatePartitionException`, `RemovePartitionException`, or `SetConfigurationPrivilegesPartitionExceptions` with an administrator as the target throws `SdkException` with `SdkError.InvalidOperation`.
+Because administrators bypass partition restrictions, you cannot limit their access with partition exceptions. `CreateOrUpdatePartitionException`, `RemovePartitionException`, and `SetConfigurationPrivilegesPartitionExceptions` reject an administrator as the target and make no change.
 
 ## Creating partitions
 

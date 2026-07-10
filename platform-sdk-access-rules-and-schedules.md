@@ -28,7 +28,7 @@ Console.WriteLine($"  Valid: {rule.StartTime:d} to {rule.EndTime:d}");
 - `IsSystemRule` (read-only `bool`): `true` for built-in rules created by Security Center itself. System rules are typically not editable.
 - `Cardholders` (read-only `IReadOnlyList<Guid>`): the cardholder Guids the rule applies to. Mutate through the methods below; do not modify the list directly.
 - `Schedule` (read+write `Schedule`) and `ScheduleGuid` (read+write `Guid`): the schedule the rule honors.
-- `StartTime` (read+write `DateTime`) and `EndTime` (read+write `DateTime`): bound the rule's validity window. Outside this window the rule does not grant access regardless of the schedule.
+- `StartTime` (read+write `DateTime`) and `EndTime` (read+write `DateTime`): bound the rule's validity window. Outside this window the rule does not grant access regardless of the schedule. These properties are settable only on `Temporary` rules; assigning either on a `Permanent` rule is rejected.
 - `RelatedAccessPoints` (read-only collection): every access point the rule was attached to. The attachment is bidirectional: doors and elevators add or remove rules through `Door.AddAccessRule(Guid, AccessRuleSide)` and `Elevator.AddAccessRule(Guid)`.
 
 ### Membership management
@@ -111,7 +111,7 @@ Console.WriteLine($"Schedule '{schedule.Name}' active right now: {open}");
 ### Properties
 
 - `Coverage` (read+write `Coverage`): the schedule's coverage definition. The `Coverage` object carries the day-of-week, time-of-day, and date-range information.
-- `SupportTwilightCoverage` (read-only `bool`): `true` when the schedule supports sunset and sunrise rules. Do not assign a twilight schedule to an access rule; setting `AccessRule.Schedule` or `AccessRule.ScheduleGuid` to one throws `InvalidOperationException`.
+- `SupportTwilightCoverage` (read-only `bool`): `true` when the schedule supports sunset and sunrise rules. Do not assign a twilight schedule to an access rule.
 - `AccessRules` (read-only `IReadOnlyCollection<Guid>`): every access rule that currently honors this schedule. This is the backref from access rules.
 
 ### Methods
@@ -147,7 +147,7 @@ rule.AddCardholders(groupOrCardholderGuids);
 door.AddAccessRule(rule.Guid, AccessRuleSide.In);
 ```
 
-For evaluating whether a specific cardholder's credential currently grants access at a door side or floor, use `Credential.HasAccess(DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)`. These methods perform the same evaluation the runtime performs at the reader.
+For evaluating whether a specific cardholder's credential currently grants access at a door side or floor, use `Credential.HasAccess(Door.DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)`. These methods perform the same evaluation the runtime performs at the reader.
 
 ## Creating an access rule
 

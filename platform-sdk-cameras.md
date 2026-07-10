@@ -2,7 +2,7 @@
 
 A `Camera` is the SDK's logical channel for video. It represents one feed produced by a piece of video hardware. Each camera lives on a parent `VideoUnit` (the device: IP camera, encoder, or video server) and is recorded by an `ArchiverRole` or `AuxiliaryArchiverRole`. Operators view the camera's live and playback streams in Security Desk; SDK applications configure the camera, manage its recording behavior, work with its archives, and observe its status.
 
-A unit can host one or many cameras; a camera always has exactly one parent video unit. `VideoUnit` identification (`Manufacturer`, `Model`, `SerialNumber`, `MacAddress`, `FirmwareVersion`, `HardwareVersion`) is read-only. The writable surface is the network and credentials side, plus `TimeZone` and `GeographicalLocation`.
+A unit can host one or many cameras; a camera always has exactly one parent video unit. `VideoUnit` identification (`Manufacturer`, `Model`, `SerialNumber`, `MacAddress`, `FirmwareVersion`, `HardwareVersion`) is read-only. The writable members are the network and credentials side, plus `TimeZone` and `GeographicalLocation`.
 
 ## Common tasks
 
@@ -15,11 +15,11 @@ A unit can host one or many cameras; a camera always has exactly one parent vide
 
 ## Updating network settings atomically
 
-For network changes, prefer `VideoUnit.UpdateNetworkSettings(IPAddress, IPAddress, IPAddress)` over setting properties one at a time. The single call validates the IP, subnet mask, and gateway together; separate property writes can leave the unit in an invalid intermediate state. `IsNetworkSettingsCombinationValid(...)` lets the integration check before committing, an invalid combination is rejected rather than applied. A successful call also turns off DHCP and switches the unit to a static configuration, and requires the connected user to have write access to the unit.
+For network changes, prefer `VideoUnit.UpdateNetworkSettings(IPAddress, IPAddress, IPAddress)` over setting properties one at a time. The single call validates the IP, subnet mask, and gateway together. Writing the address properties one at a time also validates, but each write is checked against the values still stored for the other two, so a valid target combination that changes more than one value can be rejected or only partially applied. `IsNetworkSettingsCombinationValid(...)` lets the integration check before committing, an invalid combination is rejected rather than applied. A successful call also turns off DHCP and switches the unit to a static configuration, and requires the connected user to have write access to the unit.
 
 ## Recording inheritance and scheduled modes
 
-A camera records when a recording mode fires. The mode and schedule live on `Camera.RecordingConfiguration` (an `ICameraRecordingConfiguration`). `UseCustomRecordingSettings` is the inheritance lever: when `false`, the camera inherits the configuration from its parent `ArchiverRole`; when `true`, the camera's local configuration is used. This is how installations carry archiver-wide defaults onto most cameras and override on a few.
+A camera records while an active schedule selects a recording mode other than `Off`. The mode and schedule are defined by `Camera.RecordingConfiguration` (an `ICameraRecordingConfiguration`). `UseCustomRecordingSettings` is the inheritance lever: when `false`, the camera inherits the configuration from its parent `ArchiverRole`; when `true`, the camera's local configuration is used. This is how installations carry archiver-wide defaults onto most cameras and override on a few.
 
 A `ScheduledRecordingMode` pairs a `Schedule` with a `RecordingMode` (`Off`, `Continuous`, `OnMotionOrManual`, `Manual`). Build one through the static factory `ScheduledRecordingMode.CreateFrom(Schedule, RecordingMode)`. Static singletons `ContinuousRecording`, `ManualRecording`, `OffRecording`, and `OnMotionOrManualRecording` are exposed as the always-schedule shortcut.
 
@@ -47,7 +47,7 @@ camera.StartRecording(
 camera.StopRecording();
 ```
 
-A three-argument `StartRecording(TimeSpan, bool, Guid)` overload directs the recording at a specific archiver when the camera has multiple archiver targets; `StopRecording(Guid targetedRole)` is the matching stop. The older `StartRecording(TimeSpan)`, `StartRecording(TimeSpan, RecordingInitiator)`, and matching stop overloads are obsolete.
+A three-argument `StartRecording(TimeSpan, bool, Guid)` overload directs the recording at a specific archiver when the camera has multiple archiver targets; `StopRecording(Guid targetedRole)` is the matching stop.
 
 When the integration only holds a Guid (no `Camera` instance), `Engine.ActionManager.StartRecording(Guid camera, TimeSpan recordingLength, bool locked)` and `StopRecording(Guid camera)` give the same result through the action manager.
 
@@ -81,7 +81,7 @@ foreach (Guid streamGuid in camera.Streams)
 
 ## Bookmarks
 
-A bookmark is a moment on a camera's timeline tagged for later reference. The SDK exposes bookmarks through three surfaces:
+A bookmark is a moment on a camera's timeline tagged for later reference. The SDK exposes bookmarks through three APIs:
 
 - **Events** raised on the camera: `CameraBookmarkEvent`, `CameraLiveBookmarkAddedEvent`, `CameraPlaybackBookmarkAddedEvent`.
 - **Queries** through the report manager: `BookmarkEventQuery` retrieves bookmarks by camera and time range.
@@ -100,7 +100,7 @@ For the `BookmarkEventQuery` filter properties, see [Platform SDK report manager
 
 ## Video protection
 
-Video protection prevents a window of recorded video from being deleted by automatic cleanup. Use it to preserve evidence beyond the configured retention period. `AddVideoProtection` requires a duration longer than one day; `StartVideoProtection` requires at least one day. Either throws `ArgumentOutOfRangeException` for a shorter duration. To protect a window indefinitely with `AddVideoProtection`, pass `TimeSpan.MaxValue` as the duration.
+Video protection prevents a window of recorded video from being deleted by automatic cleanup. Use it to preserve evidence beyond the configured retention period. `AddVideoProtection` requires a duration longer than one day; `StartVideoProtection` requires at least one day. A shorter duration is rejected and no protection is applied. To protect a window indefinitely with `AddVideoProtection`, pass `TimeSpan.MaxValue` as the duration.
 
 For a known past window:
 
@@ -131,7 +131,7 @@ unit.IsOnlineChanged += (sender, e) =>
 };
 ```
 
-`Camera.SupportsLiveStreaming` is a capability of the camera. It is `false` for ghost cameras and wearable cameras and does not indicate whether the unit is online or the stream is currently configured. Check `camera.IsOnline` and the camera's stream configuration separately before requesting live video. For camera health from the archiver's side, such as recording problems or disk and encoder load, use `ArchiverRole.ArchiverStatisticsCollection`. Each camera's `ArchiverEncoderStatistics.Description` exposes a `RecordingProblem` value that surfaces before an archive query shows the same issue. See [Archiver and auxiliary archiver roles](platform-sdk-archiver-role) for the full statistics surface.
+`Camera.SupportsLiveStreaming` is a capability of the camera. It does not indicate whether the unit is online or the stream is currently configured. Check `camera.IsOnline` and the camera's stream configuration separately before requesting live video. For camera health from the archiver's side, such as recording problems or disk and encoder load, use `ArchiverRole.ArchiverStatisticsCollection`. Each encoder's `ArchiverEncoderStatistics.Description` contains a `RecordingProblem` value before an archive query shows the same issue. See [Archiver and auxiliary archiver roles](platform-sdk-archiver-role) for the available statistics members.
 
 For unit-level recovery, `Engine.ActionManager.ReconnectVideoUnit(Guid)` and `RebootVideoUnit(Guid)` are the operator-side actions.
 

@@ -37,6 +37,8 @@ For example:
 
 The `<Private>False</Private>` setting corresponds to `CopyLocal=False` in Visual Studio.
 
+The .NET 8 SDK assemblies are built for `net8.0-windows`, so reference them from a `net8.0-windows` project; a plain `net8.0` project cannot use them.
+
 ## Why `CopyLocal` must be set to `False`
 
 When you reference SDK assemblies, **you must not copy them to your application's output directory**. Setting `CopyLocal=False` (or `<Private>False</Private>`) ensures that these assemblies remain where the SDK installer placed them, and they are not redundantly included in your application's deployment.
@@ -78,7 +80,7 @@ For .NET 8 applications, use the .NET 8 sample resolver as the starting point. I
 You must call the appropriate `Initialize()` method early in your application's startup sequence, **before any SDK APIs are used**, to ensure the correct assemblies are loaded.
 
 > [!NOTE]
-> Internal integrations such as plugins and workspace modules run inside the Security Center process and automatically use the SDK assemblies already included with Security Center. They do not require a separate SDK installation or a custom assembly resolver.
+> Plugins are hosted by Security Center's server-side plugin host, and Workspace modules are hosted by Security Desk or Config Tool. In both cases the host loads the SDK assemblies already included with Security Center, so they do not require a separate SDK installation or a custom assembly resolver for SDK assemblies.
 
 ## Important notes
 
@@ -86,7 +88,7 @@ You must call the appropriate `Initialize()` method early in your application's 
 - **Runtime and compile-time versions may differ.** It is expected that the version of the SDK assemblies present on the machine at runtime may be newer than the version you compiled against. The SDK is designed to maintain backward compatibility, so your application continues to work as long as no breaking changes have been introduced in the newer version.
 - **Environment variables.** The `GSC_SDK` and `GSC_SDK_CORE` environment variables are automatically created by the SDK installer. You should never hardcode paths.
 - **SDK assemblies already included with Security Center.** The Security Center installation itself already includes the SDK assemblies, placed in its installation directory. On a machine where Security Center is installed, there is no need to also install the separate SDK package just to run an integration. Your application can resolve and load the SDK assemblies directly from the Security Center installation folder if needed. The registry keys created by the Security Center installer can also be used by your assembly resolver to locate the correct installation path.
-- **Internal integrations.** Internal integrations such as plugins and Workspace modules run inside the Security Center process and use the SDK assemblies bundled with Security Center. They do not require a separate SDK installation or custom assembly resolver.
+- **Internal integrations.** Plugins are hosted by Security Center's server-side plugin host; Workspace modules are hosted by Security Desk or Config Tool. In both cases the host loads the SDK assemblies bundled with Security Center, so they do not require a separate SDK installation or a custom assembly resolver for SDK assemblies.
 
 ## Assembly reference checklist
 

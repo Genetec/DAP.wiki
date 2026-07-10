@@ -500,7 +500,11 @@ Report type: `CameraConfiguration`
 
 Searches for cameras by configuration attributes.
 
-Uses only inherited filters.
+Filters:
+
+| Filter property | Type | Description |
+|-----------------|------|-------------|
+| `Cameras` | `Collection<Guid>` | Camera GUIDs to include |
 
 Result Columns:
 

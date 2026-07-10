@@ -36,11 +36,11 @@ Before you can issue a mobile credential through the SDK:
 - A Mobile Credential Manager role is created and online, with at least one server assigned. Only one Mobile Credential Manager role exists per Security Center system.
 - A mobile credential profile is configured on the Mobile Credential Manager role's **Configuration** tab, with a valid part number, card format, and (depending on the format) facility code or company id.
 - The user account running the SDK application holds the `CreateMobileCredential` privilege.
-- HID Origo configuration values are available. `baseUrl`, `idpUrl`, `contentType`, `applicationVersion`, `applicationId`, and `resourceType` ship in the `MobileAccessProviders.gconfig` file installed with Security Center (see [Locating HID Origo configuration values](#locating-hid-origo-configuration-values)). `customerId`, `clientId`, and the client secret come from your HID Origo tenant.
+- HID Origo configuration values are available. `baseUrl`, `idpUrl`, `contentType`, `applicationVersion`, and `resourceType` ship in the `MobileAccessProviders.gconfig` file installed with Security Center (see [Locating HID Origo configuration values](#locating-hid-origo-configuration-values)). `applicationId` comes from your HID Origo integration configuration. `customerId`, `clientId`, and the client secret come from your HID Origo tenant.
 
 ## Locating HID Origo configuration values
 
-Six of the values you pass to `HidOrigoMobileCredentialConfiguration` are stored in `MobileAccessProviders.gconfig`, an XML file installed by Security Center. The default location is `C:\Program Files (x86)\Genetec Security Center <version>` on both the server and any client running Config Tool or Security Desk.
+Five of the values you pass to `HidOrigoMobileCredentialConfiguration` are stored in `MobileAccessProviders.gconfig`, an XML file installed by Security Center. The default location is `C:\Program Files (x86)\Genetec Security Center <version>` on both the server and any client running Config Tool or Security Desk.
 
 Each provider is a `<Provider>` element. Read the element whose `Type` attribute is `HIDV2Origo`. Its attributes map to the constructor parameters as follows:
 
@@ -51,10 +51,11 @@ Each provider is a `<Provider>` element. Read the element whose `Type` attribute
 | `LegacyTokenUri` | `idpUrl` (when calling the `isLegacyIdp: true` overload) |
 | `ContentType` | `contentType` |
 | `ApplicationVersion` | `applicationVersion` |
-| `ApplicationId` | `applicationId` |
 | `ResourceType` | `resourceType` |
 
 `LegacyTokenUri` is optional and only present when the deployment still needs the legacy HID identity provider.
+
+`applicationId` is not stored in this file. Obtain it from your HID Origo integration configuration.
 
 > [!NOTE]
 > The URL values in this file changed in Security Center 5.13.3.0. When integrating against that release, apply the updated values from [KBA-79270](https://techdocs.genetec.com/r/en-US/KBA-79270-Error-on-Mobile-Credential-Manager-role-after-upgrade-to-5.13.3.0) in the Genetec Tech Doc Hub. The issue is fixed in 5.13.3.1.
@@ -529,19 +530,14 @@ await client.UnregisterFromCallback(callbackId, cancellationToken);
 
 ## Error handling
 
-The `IMobileCredentialClient` methods are asynchronous. `GetUsers` translates a failed HID Origo request into an `SdkException`; read its `ErrorCode` (an `SdkError` value) to identify the failure category. The credential-builder call in the issuance flow can also throw `SdkException`:
+The `IMobileCredentialClient` methods are asynchronous and communicate with HID Origo, so any of them can fail: a network error, an authentication failure, an invalid id, or HID Origo rejecting the operation. The credential-builder call in the issuance flow can also fail when no credential format or credential request has been set.
 
-| `SdkError` | Cause | Where it is observed |
-|------------|-------|----------------------|
-| `SdkRequestError` | The HID Origo request failed (network error, authentication failure, invalid id, HID Origo rejected the operation) | `GetUsers`, when HID Origo returns an error other than not-found |
-| `InvalidValue` | The credential cannot be built because no credential format or credential request was set | `EntityManager.GetCredentialBuilder().SetName(...).Build()` |
+`GetUsers` returns an empty collection when no user matches the supplied `externalId`; it does not fail for this case. `GetUserIds` does not apply the same empty-result handling, so a no-match condition fails instead of returning an empty collection. `GetCredentialFormat` returns `null` for unsupported card formats and for the Corporate 1000 formats when `CompanyId` cannot be parsed as `int`.
 
-`GetUsers` returns an empty collection when no user matches the supplied `externalId`; it does not throw for this case. `GetUserIds` does not apply the same empty-result handling, so a no-match condition surfaces as an exception rather than an empty collection. `GetCredentialFormat` returns `null` for unsupported card formats and for the Corporate 1000 formats when `CompanyId` cannot be parsed as `int`.
-
-Wrap client calls in a `try`/`catch`. Methods other than `GetUsers` can surface a failed request as an exception type other than `SdkException`, so catch broadly enough to handle them, and decide whether to retry, surface the error to the operator, or fail the issuance flow.
+Wrap client calls in a `try`/`catch`, and on failure decide whether to retry, report the error to the operator, or fail the issuance flow.
 
 ## See also
 
-- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and signing in to Security Center.
+- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and logging on to Security Center.
 - [Entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
 - [Privileges](platform-sdk-privileges): Privilege types, states, and per-user privilege computation.

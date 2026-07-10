@@ -22,7 +22,7 @@ A few non-obvious behaviors:
 - `Cardholder.AccessRules` is the inverse of `AccessRule.Cardholders` and is read-only. Manage rule membership through the rule (or by adding the cardholder to a group the rule covers), not through this collection.
 - `LastAccessPoint` returns a `CardholderAccessPointInfo` with the access-point Guid (`AccessPointGuid`), the timestamp (`AccessPointDate`), and a granted/denied flag (`AccessGranted`).
 - `cardholder.IsMemberOf(CardholderGroup)` checks group membership (including transitively through nested groups).
-- `cardholder.CanSetPicture()` reports whether the picture can be assigned; it depends on entity restrictions and the storage configuration.
+- `cardholder.CanSetPicture()` reports whether the picture can be assigned; it depends on entity restrictions.
 
 ## Cardholder lifecycle: the Status object
 
@@ -73,7 +73,7 @@ Properties:
 
 For partition assignment:
 
-- `InsertIntoPartition(Guid partition)` and `RemoveFromPartition(Guid partition)` apply only to the group itself.
+- `InsertIntoPartition(Guid partition)` and `RemoveFromPartition(Guid partition)` can also move the group's members into or out of the partition, not only the group itself, depending on the system's automatic cardholder-move setting.
 - `InsertCardholderGroupIntoPartition(Guid partition, bool applyToChildren)` and `RemoveCardholderGroupFromPartition(Guid partition, bool applyToChildren)` apply to the group, optionally cascading to nested children.
 
 ## The Credential entity
@@ -131,7 +131,7 @@ A `CredentialBadgeRequest` captures the operator's request for a credential to b
 - `SetFormatFromModel(ICredentialFormatModel credentialFormatModel)`: assign a format derived from a structured model (useful when constructing custom formats).
 - `SetCredentialRequest(CredentialBadgeRequest credentialBadgeRequest)`: attach a badge request.
 
-For mobile credentials specifically, the issuance workflow uses dedicated SDK surface; see [Mobile credentials](platform-sdk-mobile-credentials).
+For mobile credentials specifically, the issuance workflow uses dedicated SDK members; see [Mobile credentials](platform-sdk-mobile-credentials).
 
 ## Creating a cardholder with credentials
 

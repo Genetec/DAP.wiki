@@ -8,7 +8,7 @@ Use `PlaybackStreamReader` when the application needs the recorded bytes (analyt
 
 Create a reader through one of three factory methods, depending on the kind of stream (`CreateVideoReader`, `CreateAudioReader`, `CreateReader`). Call `ConnectAsync`, then `SeekAsync(DateTime)` to position the reader at a UTC time, then read frames in a loop with `ReadAsync`.
 
-`ConnectAsync` does not complete until at least one playback source is available. Call it before `SeekAsync` or `ReadAsync`; calling either before a successful connect raises `ConnectionLostException`.
+`ConnectAsync` does not complete until at least one playback source is available. Call `ConnectAsync` before `SeekAsync` or `ReadAsync`: the reader cannot seek until it is connected to a playback source.
 
 `ReadAsync` returns a `RawDataContent` object for each frame. The reader signals end-of-recording by returning `null` from `ReadAsync` once. Calling `ReadAsync` again past the end without seeking throws `EndReachedException`.
 
@@ -67,10 +67,8 @@ Each factory has an overload that accepts a playback source GUID as the last par
 |---|---|---|
 | `RawDataContent` | A frame is available. | Read the data, dispose the content, continue the loop. |
 | `null` | The reader reached the end of recording (first time). | Break the loop, or call `SeekAsync` to resume from a different time. |
-| `EndReachedException` | `ReadAsync` was called past the end without an intervening `SeekAsync`. | Seek to a new time before reading again. |
-| `ConnectionLostException` | The reader is no longer connected to a playback source. | Reconnect or stop the workflow. |
-| `TaskCanceledException` | The cancellation token canceled the operation. | End the reader workflow. |
-| `ObjectDisposedException` | The reader has been disposed. | Do not reuse the instance. |
+
+After the end of recording, reposition the reader with `SeekAsync` before calling `ReadAsync` again. If the reader is no longer connected to a playback source, reconnect with `ConnectAsync` or end the workflow. Do not call `ReadAsync` on a disposed reader.
 
 ## RawDataContent
 

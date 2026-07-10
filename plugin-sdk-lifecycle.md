@@ -86,6 +86,7 @@ Called by the plugin host.
 ### What happens
 - `Engine`, `PluginGuid`, `Logger`, and `Culture` are set.
 - Report filters are applied from `SupportedQueries` and `SupportedCustomReports`.
+- The plugin host builds the event filter from `SupportedEventSubscription`.
 - Query and entity event handlers are registered.
 - `OnPluginLoaded()` is called.
 

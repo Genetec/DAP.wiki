@@ -1,6 +1,6 @@
 # Receiving actions
 
-The Security Center SDK allows applications to receive actions directed at entities. Actions are commands that tell an entity to do something, such as triggering an output relay or arming a zone.
+The Security Center SDK allows applications to receive actions directed at entities. Actions are commands that instruct an entity to do something, such as triggering an output relay or arming a zone.
 
 > [!NOTE]
 > Actions are commands directed at entities. For notifications that something already happened (a door opened, an alarm triggered), see [Working with events](platform-sdk-events). To send commands to entities from your application rather than receive them, use the methods on `Engine.ActionManager`.
@@ -24,15 +24,13 @@ private void OnActionReceived(object sender, ActionReceivedEventArgs e)
 
 ## Action routing
 
-Actions are received when:
-- The target entity is loaded in the engine's entity cache.
-- Your application has subscribed to `ActionReceived`.
+The Directory routes an action to the application that owns or controls the recipient entity, such as the role that manages a door or a unit. An application that does not own or control the recipient does not receive that entity's actions; `ActionReceived` delivers only the actions your application is responsible for carrying out.
 
-The `ActionReceived` event notifies you when actions are directed at entities you have loaded. This is used for monitoring what actions are being executed in the system.
+To observe activity on entities your application does not control, such as a door being unlocked, subscribe to their events instead. Your application receives an entity's events once it has loaded the entity. See [Working with events](platform-sdk-events).
 
 ## Handling specific action types
 
-Cast the `Action` property to specific action classes:
+Cast the `Action` property to specific action classes, which are defined in the `Genetec.Sdk.Actions` namespace:
 
 ```csharp
 private void OnActionReceived(object sender, ActionReceivedEventArgs e)
@@ -86,10 +84,6 @@ Commonly used action classes:
 | `SetThreatLevelAction` | Set threat level |
 | `BypassInputAction` | Bypass an input |
 | `UnbypassInputAction` | Remove input bypass |
-
-## Loading entities to receive actions
-
-You only receive actions for entities loaded in the engine's entity cache. See [Subscribing to events](platform-sdk-events) for details on loading entities.
 
 ## Unsubscribing from actions
 

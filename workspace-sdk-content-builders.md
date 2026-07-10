@@ -2,7 +2,7 @@
 
 Content builders control what appears inside tiles across all tile-based pages in Security Desk. This includes the monitoring task, alarm monitoring, and activity/report tasks such as door activity and cardholder activity. Any page that displays tiles uses content builders to produce the visual content for those tiles.
 
-When an entity is dragged onto a tile, an event fires, or an alarm triggers, the system asks registered content builders to produce the content for the tile.
+When an entity is dragged onto a tile, an event is raised, or an alarm triggers, the system asks registered content builders to produce the content for the tile.
 
 The system iterates through all registered `ContentBuilder` components sorted by `Priority` (lowest value first). The first builder that returns a non-null result provides the content for the tile. Builders that return `null` pass control to the next builder in the chain.
 
@@ -354,7 +354,7 @@ The content builder intercepts the entity before the default handler and returns
 
 ## Use case: Configuring video playback from a custom event
 
-When a custom event fires on a camera, a content builder can configure how the video tile displays the event. For example, it can set the video to play back at a specific timestamp instead of showing a live feed.
+When a custom event is raised on a camera, a content builder can configure how the video tile displays the event. For example, it can set the video to play back at a specific timestamp instead of showing a live feed.
 
 This use case combines three components: a custom event with a JSON payload, an event extender that deserializes the payload into fields, and a content builder that reads those fields to configure the video content.
 
@@ -527,7 +527,7 @@ When `BuildContent` is called as part of sub-content assembly, the context provi
 
 Content builders return objects from two parallel hierarchies: `Content` and `ContentGroup`.
 
-A `ContentGroup` is a container that holds one or more `Content` objects. Each tile in Security Desk displays exactly one `ContentGroup`. The `Contents` property is an `ObservableCollection<Content>` that holds all the content items in the group. A tile shows one content item at a time: the `Current` property points to the active item. When the operator cycles between items (for example, switching between a video feed and a map in the same tile), `Current` changes and the `CurrentChanged` event fires. Each `Content` item has a `DwellTime` property that controls how long it stays visible before the tile automatically advances to the next item in the group.
+A `ContentGroup` is a container that holds one or more `Content` objects. Each tile in Security Desk displays exactly one `ContentGroup`. The `Contents` property is an `ObservableCollection<Content>` that holds all the content items in the group. A tile shows one content item at a time: the `Current` property points to the active item. When the operator cycles between items (for example, switching between a video feed and a map in the same tile), `Current` changes and the `CurrentChanged` event is raised. Each `Content` item has a `DwellTime` property that controls how long it stays visible before the tile automatically advances to the next item in the group.
 
 A `Content` object represents a single displayable item, such as a video feed, a map, or a web page.
 
@@ -685,7 +685,7 @@ All `ContentGroup` subclasses share these base members:
 | `Icon` | `ImageSource` | The icon displayed for the group. |
 | `Contents` | `ObservableCollection<Content>` | The collection of content items in this group. Add or remove items to control what the tile can display. |
 | `Current` | `Content` (get/set) | The content item the tile is currently showing. Set this property to switch the tile to a different item in the `Contents` collection. |
-| `CurrentChanged` | `event EventHandler` | Fires when `Current` changes, whether set programmatically or by the operator cycling through contents. |
+| `CurrentChanged` | `event EventHandler` | Raised when `Current` changes, whether set programmatically or by the operator cycling through contents. |
 
 Content builders can add `Content` items to a `ContentGroup.Contents` collection before returning it from `BuildContentGroup`. The collection is synchronized with the tile rendering system, so items added at any point are displayed. For example, a builder could create an `EntityContentGroup`, add a `VideoContent` and a `MapContent` to its `Contents`, and return the group. The tile displays the first content item and the operator can cycle to the next.
 

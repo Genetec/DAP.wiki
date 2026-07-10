@@ -98,7 +98,7 @@ Each `ReportType` enum value creates a specific query class. Cast the returned `
 | Reports | `ExecuteSavedTask` | `ExecuteSavedTaskReportQuery` | Runs a saved report task configured in Config Tool |
 
 > [!NOTE]
-> Some query types require specific licenses or server configuration. If a query type is not available, `CreateReportQuery` throws a `SdkException` with `SdkError.InvalidOperation`.
+> Some query types are available only when a server feature is enabled. If the feature is not enabled on the connected system, `CreateReportQuery` does not return a usable query for that type; enable the feature on the server to make the type available.
 
 ### Entity configuration queries
 
@@ -207,7 +207,7 @@ When you execute an activity query, the SDK returns event rows with detailed col
 
 The `sourceTimeZone` parameter on `CreateReportQuery(ReportType, TimeZoneInfo sourceTimeZone)` controls how your `TimeRange` is interpreted. **This applies only to queries that support `TimeRange` filtering.**
 
-- `null` (default): Interpret your `TimeRange` as UTC. No timezone conversion is applied on the server.
+- `null`: Interpret your `TimeRange` as UTC. No timezone conversion is applied on the server. `null` is not the default: `CreateReportQuery(ReportType)` passes `TimeZoneInfo.Local` (the device-local path below), so pass `null` explicitly to the two-argument overload for this behavior.
 - Any `TimeZoneInfo` (for example, `TimeZoneInfo.Local`): Interpret your `TimeRange` as a wall-clock range and query using each device's local timezone. The server converts from your source zone to each device's zone.
 
 > [!NOTE]
@@ -218,8 +218,8 @@ The `sourceTimeZone` parameter on `CreateReportQuery(ReportType, TimeZoneInfo so
 UTC filtering (no device conversion):
 
 ```csharp
-// Uses UTC directly: CreateReportQuery(ReportType) or (ReportType, null)
-var q = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity);
+// No device conversion: pass null explicitly to the two-argument overload
+var q = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity, null);
 q.Doors.Add(doorGuid);
 q.TimeRange.SetTimeRange(DateTime.UtcNow.AddHours(-24), TimeSpan.FromHours(24));
 
@@ -339,7 +339,10 @@ var uniqueCardholderGuids = activityResults.Data.Rows
 
 // Step 3: Batch-load entities into cache
 var entityQuery = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
-entityQuery.EntityGuids.AddRange(uniqueCardholderGuids);
+foreach (Guid guid in uniqueCardholderGuids)
+{
+    entityQuery.EntityGuids.Add(guid);
+}
 
 await Task.Factory.FromAsync(entityQuery.BeginQuery, entityQuery.EndQuery, null);
 
@@ -365,18 +368,27 @@ foreach (DataRow row in activityResults.Data.Rows)
 ```csharp
 // Fast path - optimization enabled
 var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
-query.EntityGuids.AddRange(cameraGuids);
+foreach (Guid guid in cameraGuids)
+{
+    query.EntityGuids.Add(guid);
+}
 query.DownloadAllRelatedData = false;
 
 // Fast path - optimization enabled
 var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
-query.EntityGuids.AddRange(cameraGuids);
+foreach (Guid guid in cameraGuids)
+{
+    query.EntityGuids.Add(guid);
+}
 query.DownloadAllRelatedData = true;
 query.StrictResults = true;
 
 // Slow path - optimization disabled (related entities may be added to results)
 var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
-query.EntityGuids.AddRange(cameraGuids);
+foreach (Guid guid in cameraGuids)
+{
+    query.EntityGuids.Add(guid);
+}
 query.DownloadAllRelatedData = true;
 query.StrictResults = false; // default
 ```
@@ -391,7 +403,10 @@ for (int i = 0; i < uniqueCardholderGuids.Count; i += batchSize)
     var batch = uniqueCardholderGuids.Skip(i).Take(batchSize).ToList();
     
     var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
-    query.EntityGuids.AddRange(batch);
+    foreach (Guid guid in batch)
+    {
+        query.EntityGuids.Add(guid);
+    }
     
     await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
 }
@@ -521,7 +536,7 @@ query.BeginQuery(
     state: null);
 ```
 
-The `callbackPerQuery` fires each time a result chunk arrives, allowing you to process data as it streams in rather than waiting for all results. Each invocation receives that chunk's data, not a progress percentage.
+The `callbackPerQuery` is invoked each time a result chunk arrives, allowing you to process data as it streams in rather than waiting for all results. Each invocation receives that chunk's data, not a progress percentage.
 
 > [!NOTE]
 > Without `callbackPerQuery`, results accumulate silently and you receive everything merged when calling `EndQuery`. With `callbackPerQuery`, use `EndPageQuery` to retrieve each chunk as it arrives.
@@ -1028,7 +1043,7 @@ public class DoorActivityRecord
 
 #### Supported query types for QueryAsync
 
-`QueryAsync` supports the following query types. Using it with unsupported types throws a `SdkException` with `SdkError.InvalidOperation`.
+`QueryAsync` supports the following query types. For any query type not listed here, use the `BeginQuery`/`EndQuery` pattern instead.
 
 ##### Access control activity
 - `DoorActivityQuery` (`ReportType.DoorActivity`)

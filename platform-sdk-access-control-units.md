@@ -13,7 +13,7 @@ An *interface module* is one of the I/O boards installed under the unit (a Mercu
 
 ## The Unit entity
 
-The SDK class for the access control unit is `Unit` (in `Genetec.Sdk.Entities`). The same `Unit` class is used for other unit kinds in the system (intrusion units, LPR units), but its access-control members (`Doors`, `InterfaceModules`, `AccessManagerRole`, `AddAccessControlInterfaces`, and the chassis input states) are the surface that matters for access control.
+The SDK class for the access control unit is `Unit` (in `Genetec.Sdk.Entities`).
 
 ```csharp
 Unit unit = engine.GetEntity<Unit>(unitGuid);
@@ -88,6 +88,9 @@ Each supported interface module also has a dedicated class that exposes its sett
 These typed classes are not `GenericAccessControlInterface` instances, so you cannot pass them to `Unit.AddAccessControlInterfaces`. Persist them through the access-control peripherals builder from `Engine.EntityManager`:
 
 ```csharp
+using Genetec.Sdk.Entities.AccessControl.AccessControlInterfaces.AccessControlInterfaceParent;
+using Genetec.Sdk.Entities.AccessControl.AccessControlInterfaces.AccessControlInterfaceChild;
+
 var controller = new MercuryLP1502
 {
     IpAddress = IPAddress.Parse("192.168.1.50"),
@@ -122,13 +125,14 @@ foreach (var key in controller.Properties.Keys)
     Console.WriteLine($"  {key.PropertyName}: {key.PropertyType.Name}");
 }
 
-// Find a key by name and set its value.
-AccessControlInterfaceProperty connectionTypeKey = controller.Properties.Keys
-    .FirstOrDefault(k => k.PropertyName == "ConnectionType");
+// Find a key by name and set its value. For LP1502, ChannelIpPort
+// holds the controller's channel address as "ip:port".
+AccessControlInterfaceProperty channelIpPortKey = controller.Properties.Keys
+    .FirstOrDefault(k => k.PropertyName == "ChannelIpPort");
 
-if (connectionTypeKey != null)
+if (channelIpPortKey != null)
 {
-    controller.SetProperty(connectionTypeKey, value: "Tcp");
+    controller.SetProperty(channelIpPortKey, value: "192.168.1.50:3001");
 }
 ```
 

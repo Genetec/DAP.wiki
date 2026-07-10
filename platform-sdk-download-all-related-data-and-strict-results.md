@@ -2,12 +2,14 @@
 
 `DownloadAllRelatedData` and `StrictResults` are properties on `EntityConfigurationQuery` and on the query types that inherit from it. They control two different things and are easy to confuse.
 
-`DownloadAllRelatedData` controls how much data the query loads for each matched entity. `StrictResults` controls which entities appear in the result `DataTable`.
+`DownloadAllRelatedData` controls how much data the query loads for each matched entity. `StrictResults` controls whether the result `DataTable` is guaranteed to contain only the matched entities.
 
-If you remember only one rule, remember this:
+“Local cache” refers to entity data that is available to the `Engine`. It does not necessarily mean your code has already retrieved an `Entity` object for that data. For the broader loading model, see [Understanding entity loading, cache behavior, and query options](platform-sdk-entity-loading-cache-and-query-behavior).
+
+Use these rules to choose query options:
 
 - `DownloadAllRelatedData = true` makes the query also load entities related to the matched entities.
-- `StrictResults = true` keeps only the matched entities in the result `DataTable`. Related entities still load into the local cache, but they do not appear in the rows the SDK returns to you.
+- `StrictResults = true` guarantees that the result `DataTable` contains only the matched entities. Related entities load into the local cache and do not become result rows, so the result contains the matched entities in every combination.
 
 ## Query types that support these properties
 
@@ -31,10 +33,7 @@ With `DownloadAllRelatedData = false` (the default), each matched entity returns
 - Parent partition assignment
 - Custom field values. In a standalone Platform SDK application, custom-field loading is enabled for default-mode entity configuration queries and cannot be disabled.
 
-The only relationship loaded under default mode is the parent-partition relationship. Other membership and dependency relationships (cardholder groups, access rules, child access points, video streams, and so on) are not loaded. Navigating from a matched entity to those relationships through `engine.GetEntity()` may trigger additional Directory queries.
-
-> [!NOTE]
-> Because the parent-partition relationship loads even under default mode, a query with `DownloadAllRelatedData = false, StrictResults = false` can still produce result rows for the parent `Partition` entity in addition to the matched entities. Set `StrictResults = true` if you need a strict, single-type result `DataTable`.
+The only relationship loaded under default mode is the parent-partition relationship. Other membership and dependency relationships (cardholder groups, access rules, child access points, video streams, and so on) are not loaded. Navigating from a matched entity to those relationships through `engine.GetEntity()` can cause additional Directory queries.
 
 ## What changes when DownloadAllRelatedData is true
 
@@ -49,7 +48,7 @@ Because membership and dependency rows reference other entities, those related e
 
 Use `DownloadAllRelatedData = true` when the default result is not enough and your code reads relationship data, exports a comprehensive entity view, or needs to follow many references without issuing additional queries.
 
-The tradeoff is performance: the query takes longer and returns more data. With `StrictResults = false` (the default), the related entities also appear in the result `DataTable`, which means the result can contain entities of types other than the one you filtered on.
+The tradeoff is performance: the query takes longer and returns more data.
 
 ## Universal relationships loaded on every entity
 
@@ -61,11 +60,11 @@ Under `DownloadAllRelatedData = true`, every matched entity loads the following 
 - Parent map and the entity's map-layer placement (when the entity is placed on a map)
 - Event-filter-configuration relationship (when one is configured)
 
-These universal relationships apply whether you query a `Cardholder`, an `Alarm`, an `Area`, or any other type. They explain why `StrictResults = false` can return entities of unexpected types: a query for cameras can also return the partition each camera belongs to, the role that owns federated cameras, and the maps and map-layers the cameras are placed on.
+These universal relationships apply whether you query a `Cardholder`, an `Alarm`, an `Area`, or any other type. They explain why a camera query also loads the partition each camera belongs to, the role that owns federated cameras, and the maps and map-layers the cameras are placed on.
 
 ## Type-specific relationships
 
-In addition to the universal relationships above, certain entity types load type-specific relationships under `DownloadAllRelatedData = true`. For a row that appears in the table below, relationships not listed in that row do not load. Entity types not listed in the table at all (such as the LPR types noted below) load only the universal relationships and any LPR-specific extras documented in the LPR-rules note that follows the table.
+With `DownloadAllRelatedData = true`, every matched entity loads the universal relationships listed above. The entity types in the following table also load the relationships shown in their row. Each row is complete, except for LPR-specific entity types, which can load additional relationships that the table does not list.
 
 | Matched entity type | Additional related entities loaded |
 |---------------------|-----------------------------------|
@@ -74,7 +73,7 @@ In addition to the universal relationships above, certain entity types load type
 | AccessRule | Cardholders, cardholder groups, visitors, schedule, access points |
 | Agent | Server hosting the agent |
 | Alarm | User and user-group recipients, schedule |
-| Application | Controlled and executing entities |
+| Application | Monitors and roles owned by the application |
 | Area | Child access points, schedules, threat levels, transfer-group parent |
 | Camera | Video streams, archived streams, replacement cameras, transfer-group parent. The associated video encoder device is also prefetched. |
 | Cardholder, Visitor | Assigned credentials, parent cardholder groups, access rules referencing the cardholder. Query the credential directly if you need full credential details. |
@@ -94,21 +93,21 @@ In addition to the universal relationships above, certain entity types load type
 | Workstation | Users and user groups assigned to the workstation |
 
 > [!NOTE]
-> Loading a related entity loads only its basic identifying data (`Name`, `Description`, `Guid`, and a small set of common entity fields). It does not load the related entity's type-specific properties, status, custom fields, or its own relationships. Querying `Cardholder` with `DownloadAllRelatedData = true` loads the cardholder's assigned credentials enough to identify them, but `FirstName` of a related cardholder, the recording state of a related camera, and similar type-specific data are not populated. Query the related entity directly when you need full data.
+> A related entity loads with its base entity data only (`Name`, `Guid`, and other common fields): no type-specific properties, status, custom fields, or relationships of its own. For example, querying `Cardholder` with `DownloadAllRelatedData = true` loads the assigned credentials enough to identify them, but not each credential's format or state. Reading an unloaded property fetches it on demand, one entity at a time, so query the related entities directly when you need full data in bulk. Two exceptions load with the same full data as the matched entities: a camera's video encoder device and a door's child access points.
 
 LPR-specific entity types (`HotlistRule`, `ParkingRule`, `LprUnit` rules, and similar) are not exhaustively listed in the table above. If your code targets these types, verify the loaded relationships against your own integration before relying on a particular relationship being available.
 
 ## What StrictResults controls
 
-`StrictResults` does not change which filters the query applies. It changes what happens after the query has loaded related entities.
+`StrictResults` does not change which filters the query applies, and it does not change what the query loads into the local cache. It controls whether the result `DataTable` is guaranteed to contain only the matched entities.
 
-- `StrictResults = true`: the result `DataTable` contains only the entities that matched the filter. Related entities still load into the local cache, but they do not appear in the result rows.
-- `StrictResults = false` (the default): the result `DataTable` may contain related entities in addition to the matched entities.
+- `StrictResults = true`: The result `DataTable` is guaranteed to contain only the entities that matched the filter.
+- `StrictResults = false` (the default): The result `DataTable` can also include entities related to the matched entities. In practice it contains only the matched entities in this combination as well.
 
-`StrictResults` is most meaningful when `DownloadAllRelatedData = true`, because that is when related entities are loaded in bulk. Under `DownloadAllRelatedData = false`, the only relationship that loads is the parent partition, so `StrictResults` only changes whether parent `Partition` rows can appear alongside the matched entities in the result `DataTable`.
+Set `StrictResults = true` when your code must rely on every row being an entity that matched the filter. Otherwise the setting makes no observable difference.
 
 > [!IMPORTANT]
-> `StrictResults = true` does not prevent related entities from being available locally. After a strict query, calling `engine.GetEntity(relatedGuid)` on a related entity returns the cached data without a server round trip. The setting only changes the rows in the result `DataTable`.
+> `StrictResults = true` does not prevent related entities from being available locally. After a strict query, `engine.GetEntity(relatedGuid)` uses locally loaded related data when possible. If your code reads a property that the query did not load, the SDK can still fetch the missing data on demand.
 
 ## Examples
 
@@ -132,42 +131,26 @@ foreach (DataRow row in result.Data.Rows)
 }
 ```
 
-Query for cameras and let related entities also appear in the result:
-
-```csharp
-var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
-query.EntityTypeFilter.Add(EntityType.Camera);
-query.PageSize = 100;
-query.DownloadAllRelatedData = true;
-// StrictResults defaults to false
-
-var result = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
-
-// result.Data may contain rows for partitions, maps, streams, and
-// other entities related to the matched cameras.
-```
-
 ## Choosing the right combination
 
 | Goal | Combination |
 |------|-------------|
-| Read only the matched entities and their core properties | `DownloadAllRelatedData = false`. Set `StrictResults = true` to exclude parent-partition rows from the result `DataTable`. |
-| Read the matched entities with full data and relationships, but keep result rows limited to the matched entities | `DownloadAllRelatedData = true`, `StrictResults = true` |
-| Read the matched entities and let related entities appear in the result | `DownloadAllRelatedData = true`, `StrictResults = false` |
+| Read the matched entities and their own data | `DownloadAllRelatedData = false` (the default) |
+| Read the matched entities and follow their relationships without issuing additional queries | `DownloadAllRelatedData = true` |
 
-In most cases where you iterate the result `DataTable` to process entities of a specific type, set `StrictResults = true` so the loop processes only the type you queried. When you want a snapshot of an entity and everything connected to it, leave `StrictResults = false`.
+`StrictResults` is independent of the goal: the result `DataTable` contains the matched entities either way. Set `StrictResults = true` when your code must rely on that behavior as a guarantee.
 
 ## Edge cases
 
-The following situations affect how `DownloadAllRelatedData` and `StrictResults` behave in practice. Most code does not need to handle these cases explicitly, but they explain results that can otherwise look surprising.
+Some query combinations affect how `DownloadAllRelatedData` and `StrictResults` behave in practice. Most code does not need to handle these cases explicitly, but they explain results that are easy to misread.
+
+### Partition queries
+
+A `Partition` query with `DownloadAllRelatedData = true` loads the partition's member entities into the Engine's local data. Do not use this setting only to find one entity type inside a partition. For that case, read `Partition.Members`, add those GUIDs to `EntityGuids`, add the target type to `EntityTypeFilter`, and set `GuidsOnly = true` when you only need identifiers.
 
 ### Federated cameras
 
 Federated cameras do not have a separate `VideoUnit` or `Device` entity. The SDK skips the explicit device prefetch for federated cameras to avoid loading the camera as if it were also its own device. The camera entity still loads with its full data; only the separate device entry does not exist.
-
-### Pagination interaction
-
-`DownloadAllRelatedData = true, StrictResults = false` evaluates the related-entity walk on each page individually. Related entities that appear in the result `DataTable` reflect the relationships of the entities returned on the current page, not the relationships of the full filter result. Changing `PageSize` changes the related-entity rows in the result.
 
 ### GuidsOnly queries
 

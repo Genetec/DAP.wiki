@@ -79,7 +79,7 @@ manager.UnhandledException += OnPtzException;
 manager.Initialize(engine, cameraGuid);
 ```
 
-`Initialize` requires a connected `Engine` and Media SDK access. `Initialize(engine, cameraGuid)` calls the overload that accepts a client subnet with `Guid.Empty`.
+`Initialize` requires a connected `Engine`, and the Security Center license must include the Media SDK option. `Initialize(engine, cameraGuid)` calls the overload that accepts a client subnet with `Guid.Empty`.
 
 ## Choose the client subnet
 
@@ -97,7 +97,7 @@ manager.Initialize(engine, cameraGuid, clientSubnet);
 
 When `clientSubnet` is `Guid.Empty`, the route uses the local network from the Directory proxy. The effective consumer subnet in the RTSP URL is the local network GUID, not `Guid.Empty`.
 
-If the camera is reached through another configured network and the SDK application uses the wrong `clientSubnet`, the PTZ route can be built for the wrong consumer network. Depending on the network configuration, this can produce a PTZ URL the SDK application cannot reach, or no PTZ URL at all. When that happens, the manager initializes but commands silently do not reach the camera: `CoordinatesReceived` does not fire, and the command methods return without a per-command delivery result.
+If the camera is reached through another configured network and the SDK application uses the wrong `clientSubnet`, the PTZ route can be built for the wrong consumer network. Depending on the network configuration, this can produce a PTZ URL the SDK application cannot reach, or no PTZ URL at all. When that happens, the manager initializes but commands silently do not reach the camera: `CoordinatesReceived` is not raised, and the command methods return without a per-command delivery result.
 
 For `AggregatePtzCoordinatesManager`, `Initialize(engine, clientSubnet)` stores the same value and uses it when cameras are added. The aggregate uses that network when it builds standalone PTZ URLs and shared agent PTZ URLs for the cameras in the aggregate.
 
@@ -299,7 +299,7 @@ Common validation and error behavior:
 
 ## Events
 
-| Event | Args | When it fires |
+| Event | Args | When it is raised |
 |---|---|---|
 | `CoordinatesReceived` | `PtzCoordinatesEventArgs` | The camera reported non-normalized coordinates. |
 | `NormalizedCoordinatesReceived` | `PtzNormalizedCoordinatesEventArgs` | The camera reported normalized coordinates. |
@@ -309,11 +309,13 @@ Common validation and error behavior:
 | `NormalizedPtzStopped` | `PtzNormalizedCoordinatesEventArgs` | Normalized PTZ movement stopped. |
 | `UnhandledException` | `UnhandledExceptionEventArgs` | A PTZ operation raised an unhandled exception. |
 
+`PtzCoordinatesEventArgs.Coordinates` returns a `PtzCoordinates` object with read-only `Pan`, `Tilt`, and `Zoom` values and a `CoordinatesType` value that indicates whether the coordinates are absolute or relative. `PtzNormalizedCoordinatesEventArgs.Coordinates` returns a `PtzNormalizedCoordinates` object; read it with the `Contains...` properties and typed getters described in [Normalized coordinates](#normalized-coordinates).
+
 `PtzStarted` and `PtzStopped` are based on coordinate changes. A movement is considered started when new coordinates differ from the previous coordinates after the manager was stopped. A movement is considered stopped when two consecutive coordinate updates are equal while the manager was moving.
 
 ## SetUserId
 
-`SetUserId(Guid userId)` runs subsequent PTZ commands under a specific Security Center user identity. Leave it unset when the signed-in SDK user is the right command context.
+`SetUserId(Guid userId)` runs subsequent PTZ commands under a specific Security Center user identity. Leave it unset when the logged-on SDK user is the right command context.
 
 The selected user must:
 
@@ -323,7 +325,7 @@ The selected user must:
 
 ## AggregatePtzCoordinatesManager
 
-`AggregatePtzCoordinatesManager` controls several PTZ cameras from one object. It exposes the same command surface as `PtzCoordinatesManager`, but every method takes a camera GUID as the first argument, and every event carries the camera GUID.
+`AggregatePtzCoordinatesManager` uses a single manager instance to control PTZ for each camera added to it. It exposes the same command methods as `PtzCoordinatesManager`, but every command method takes a camera GUID as the first argument, and the coordinate and movement events carry the camera GUID. The `UnhandledException` event does not identify a camera.
 
 ```csharp
 using AggregatePtzCoordinatesManager aggregate =
@@ -343,7 +345,7 @@ aggregate.ControlPtz(
 aggregate.RemoveCamera(new List<Guid> { cameraGuid });
 ```
 
-`Initialize` must be called once. It requires a connected `Engine` and Media SDK access. The overload that accepts `clientSubnet` uses the route behavior described in [Choose the client subnet](#choose-the-client-subnet).
+`Initialize` must be called once. It requires a connected `Engine`, and the Security Center license must include the Media SDK option. The overload that accepts `clientSubnet` uses the route behavior described in [Choose the client subnet](#choose-the-client-subnet).
 
 | Aggregate-only method | Description |
 |---|---|
@@ -356,12 +358,6 @@ Wait for `AddCameraAsync` before sending commands. `ControlPtz` returns `void`, 
 Sending a command for a camera that was never added throws `ArgumentException`.
 
 Aggregate events use aggregate event-arg types that carry the camera GUID alongside the coordinate data: `AggregatePtzCoordinatesEventArgs`, `AggregatePtzNormalizedCoordinatesEventArgs`, and the corresponding started/stopped variants.
-
-## PTZ through MediaPlayer
-
-`MediaPlayer` also has a PTZ command path. Use the same command types and `arg1`/`arg2` meanings when controlling PTZ through a player. Use `PtzCoordinatesManager` when the workflow needs coordinate events, normalized-coordinate helpers, absolute/relative coordinate helpers, click-to-center, or box zoom.
-
-The player command path checks privileges and camera PTZ capabilities before sending. When the streaming connection is in a not-enough-bandwidth state, only the four stop commands `StopZoom`, `StopPanTilt`, `StopIris`, and `StopFocus` are still sent. Every other PTZ command is dropped, including stop commands for patterns, preset tours, and auxiliaries.
 
 ## Disposing
 
