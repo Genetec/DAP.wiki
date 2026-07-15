@@ -7,7 +7,10 @@ Entities in Security Center are the foundational components that represent physi
 
 ## Entity GUID (globally unique identifier)
 
-The **Entity GUID** is a universally unique identifier assigned to every entity in Security Center. The system automatically generates GUIDs when the entity is created, and they are **permanent**; you cannot change or modify them.
+The **Entity GUID** is a universally unique identifier assigned to every entity in Security Center. Security Center assigns the GUID when it creates the entity. You cannot change the GUID while the entity exists.
+
+> [!NOTE]
+> A GUID identifies the Security Center entity, not the physical hardware. Removing a video unit without deleting its video archives keeps its cameras as ghost cameras. Re-enrolling the same video unit restores those cameras and retains their GUIDs. Do not assume that a GUID will be retained if you delete and recreate an entity or replace the unit with different hardware.
 
 -   **Format**: A GUID is a 128-bit value represented as a string.
     Example: `4eaf92b8-2f3c-4d9b-a6d5-3a5b6eebf6a4`
