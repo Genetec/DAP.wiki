@@ -1,27 +1,30 @@
 # About plugin configuration
 
-Plugins store configuration in the `Role.SpecificConfiguration` property as a serialized string (typically JSON).
+Plugins store role-specific configuration in `Role.SpecificConfiguration`, which accepts a string.
 
 ## Configuration architecture
 
 ```text
 PluginDescriptor.SpecificDefaultConfig
     ↓
-Provides default configuration when role is created
+Provides the initial configuration when the role is created
     ↓
 Role.SpecificConfiguration
     ↓
-Stored in Security Center database
+Persists with the role
     ↓
-Plugin reads on startup and monitors for changes
+Plugin explicitly reads the value and, when needed, subscribes to:
+├── Role.FieldsChanged for changes to the loaded role
+└── Engine.EntitiesInvalidated for engine-wide invalidation notifications
 ```
 
 Key points:
-- Configuration is stored per-role instance
-- Multiple instances of same plugin have separate configurations
+
+- Configuration is stored per role instance
+- Multiple instances of the same plugin have separate configurations
 - Changes persist across plugin restarts
-- Configuration changes trigger the plugin role's `FieldsChanged` event
-- Configuration is a string, plugin chooses serialization format
+- Changes to `SpecificConfiguration` raise `Role.FieldsChanged` for the loaded role and are included in `Engine.EntitiesInvalidated`
+- Configuration is a string; the plugin chooses the serialization format
 
 ## Default configuration
 
@@ -39,7 +42,8 @@ public class MyPluginDescriptor : PluginDescriptor
                 ServerUrl = "http://localhost:8080",
                 PollInterval = 30,
                 EnableLogging = true,
-                Timeout = TimeSpan.FromSeconds(10)
+                Timeout = TimeSpan.FromSeconds(10),
+                SchemaVersion = 2
             };
             return JsonConvert.SerializeObject(config);
         }
@@ -48,14 +52,14 @@ public class MyPluginDescriptor : PluginDescriptor
 ```
 
 When applied:
+
 - Applied when plugin role is first created in Config Tool
 - Not applied to existing roles (preserves customization)
 - If `SpecificDefaultConfig` returns empty string, no default applied
 
 Serialization format:
-- JSON is recommended (human-readable, well-supported)
-- XML is also supported
-- `SpecificConfiguration` is a plain `string`, so a binary format must be encoded first (for example, Base64)
+
+`SpecificConfiguration` does not enforce a serialization format. Use a format understood by the plugin and any configuration UI that reads or writes the value, such as JSON or XML. Encode binary data as text before assigning it, for example by using Base64.
 
 ## Reading configuration
 
@@ -70,7 +74,7 @@ public class PluginConfig
     public int PollInterval { get; set; }
     public bool EnableLogging { get; set; }
     public TimeSpan Timeout { get; set; }
-    public int SchemaVersion { get; set; } = 2;
+    public int SchemaVersion { get; set; }
 }
 
 protected override void OnPluginLoaded()
@@ -92,7 +96,15 @@ private PluginConfig LoadConfiguration()
     
     try
     {
-        return JsonConvert.DeserializeObject<PluginConfig>(configJson);
+        PluginConfig config = JsonConvert.DeserializeObject<PluginConfig>(configJson);
+
+        if (config == null)
+        {
+            Logger.TraceWarning("Configuration is null, using defaults");
+            return CreateDefaultConfiguration();
+        }
+
+        return config;
     }
     catch (Exception ex)
     {
@@ -108,7 +120,8 @@ private PluginConfig CreateDefaultConfiguration()
         ServerUrl = "http://localhost:8080",
         PollInterval = 30,
         EnableLogging = true,
-        Timeout = TimeSpan.FromSeconds(10)
+        Timeout = TimeSpan.FromSeconds(10),
+        SchemaVersion = 2
     };
 }
 
@@ -123,34 +136,29 @@ private void ApplyConfiguration(PluginConfig config)
 }
 ```
 
-Best practices:
-- Always handle missing/invalid configuration gracefully
-- Log configuration values (except secrets)
-- Validate configuration values
-- Fall back to safe defaults on errors
-
 ## Updating configuration
 
-Use this pattern when the plugin changes settings stored on its own role. For settings changed by an administrator, assign `Role.SpecificConfiguration` in the Config Tool configuration page's `Save()` method.
+Assign `Role.SpecificConfiguration` directly when the plugin changes settings stored on its own role. For settings changed by an administrator, assign the property in the Config Tool configuration page's `Save()` method.
 
 ```csharp
 private void UpdateConfiguration(PluginConfig config)
 {
-    Engine.TransactionManager.ExecuteTransaction(() =>
-    {
-        var role = Engine.GetEntity<Role>(PluginGuid);
-        role.SpecificConfiguration = JsonConvert.SerializeObject(config);
-    });
-    
+    Role role = Engine.GetEntity<Role>(PluginGuid);
+    role.SpecificConfiguration = JsonConvert.SerializeObject(config);
+
     Logger.TraceInformation("Configuration updated");
 }
 ```
 
 When to update from plugin code:
+
 - To save settings that the plugin creates and needs after a restart
-- To adjust default values for this role
+- To update settings for the current role instance
+
+To change the initial configuration for roles created later, update `PluginDescriptor.SpecificDefaultConfig`.
 
 Considerations:
+
 - The value is stored on this role. Other roles created from the same plugin type keep their own `SpecificConfiguration`.
 - Other SDK code can detect the role update with `Role.FieldsChanged`, or with `Engine.EntitiesInvalidated` by checking for this role GUID.
 - Use a transaction to group this value with other entity changes that must be saved together.
@@ -161,24 +169,35 @@ Subscribe to the plugin role's `FieldsChanged` event to detect configuration cha
 
 ```csharp
 private Role m_pluginRole;
+private string m_appliedConfigurationJson;
 
 protected override void OnPluginLoaded()
 {
     m_pluginRole = Engine.GetEntity<Role>(PluginGuid);
     m_pluginRole.FieldsChanged += OnPluginRoleFieldsChanged;
-    
-    // Load initial configuration
-    var config = LoadConfiguration();
+
+    PluginConfig config = LoadConfiguration();
     ApplyConfiguration(config);
+    m_appliedConfigurationJson = m_pluginRole.SpecificConfiguration;
 }
 
 private void OnPluginRoleFieldsChanged(object sender, FieldsChangedEventArgs e)
 {
-    Logger.TraceDebug("Plugin configuration changed");
-    
-    // Reload and apply configuration
-    var config = LoadConfiguration();
+    string configurationJson = m_pluginRole.SpecificConfiguration;
+
+    if (string.Equals(
+        configurationJson,
+        m_appliedConfigurationJson,
+        StringComparison.Ordinal))
+    {
+        return;
+    }
+
+    PluginConfig config = LoadConfiguration();
     ApplyConfiguration(config);
+    m_appliedConfigurationJson = configurationJson;
+
+    Logger.TraceDebug("Plugin configuration changed");
 }
 
 protected override void Dispose(bool disposing)
@@ -194,10 +213,13 @@ protected override void Dispose(bool disposing)
 ```
 
 When raised:
+
 - Configuration changed in Config Tool
-- Configuration updated programmatically by SDK client
+- Configuration updated programmatically by an SDK client
 - Any other role property changed
-- Occurs on the engine thread (safe to use Engine)
+- Do not assume that the handler runs on the engine thread. Check `Engine.IsEngineThread`, and use `Engine.QueueUpdate` or `Engine.QueueUpdateAndWait` when an operation must run there.
+
+`FieldsChanged` does not identify which role property changed. Reload the configuration that the plugin uses and compare it with the previously applied values. For the event's scope and `IsLocalUpdate` behavior, see [Detecting entity changes](platform-sdk-detecting-entity-changes).
 
 ## Configuration validation
 
@@ -235,7 +257,7 @@ private bool ValidateConfiguration(PluginConfig config, out string error)
 }
 ```
 
-Call `ValidateConfiguration` from `LoadConfiguration` (shown in [Reading configuration](#reading-configuration) above) right after deserializing, and fall back to `CreateDefaultConfiguration()` when it fails:
+After deserializing and migrating the configuration, call `ValidateConfiguration`. If validation fails, report the error and return `CreateDefaultConfiguration()`. If validation succeeds, clear any previous `"Configuration"` warning:
 
 ```csharp
 if (!ValidateConfiguration(config, out string error))
@@ -245,30 +267,28 @@ if (!ValidateConfiguration(config, out string error))
         $"Invalid configuration: {error}") { IsWarning = true });
     return CreateDefaultConfiguration();
 }
+
+ModifyPluginState(new PluginStateEntry("Configuration", string.Empty));
 ```
 
-Validation strategies:
-- Validate on load and on change
-- Report errors via `ModifyPluginState()`
-- Fall back to safe defaults on validation failure
-- Log validation errors
-- Don't crash plugin on invalid config
+`LoadConfiguration` runs this validation when the plugin starts and when `SpecificConfiguration` changes. A validation failure is logged and reported through `ModifyPluginState()`, and the plugin continues with the default configuration.
 
 ## Secrets and sensitive data
 
-**DO NOT store passwords or API keys in `SpecificConfiguration`** - it is stored as plaintext in the database.
+> [!WARNING]
+> Do not store passwords or API keys in `SpecificConfiguration`. SDK clients that can access the plugin role can read this string. Store credentials as `RestrictedConfiguration` private values.
 
-For sensitive data, use **`RestrictedConfiguration`** instead:
+The following example keeps ordinary settings in `SpecificConfiguration` and retrieves the password from a private value:
 
 ```csharp
-// WRONG - Plaintext password in SpecificConfiguration
+// Do not put a password in SpecificConfiguration.
 public class BadPluginConfig
 {
     public string ServerUrl { get; set; }
-    public string Password { get; set; }  // DON'T DO THIS!
+    public string Password { get; set; }
 }
 
-// CORRECT - Use RestrictedConfiguration for credentials
+// Retrieve the password from a restricted private value.
 protected override void OnPluginLoaded()
 {
     // Load non-sensitive config from SpecificConfiguration
@@ -290,21 +310,21 @@ protected override void OnPluginLoaded()
 }
 ```
 
-**See [Plugin SDK Restricted Configuration](plugin-sdk-restricted-configuration) for secure credential storage**, including the `SecureStringToString` helper used above.
+For the private-value access rules and the `SecureStringToString` helper, see [Plugin SDK Restricted Configuration](plugin-sdk-restricted-configuration).
 
 ### Configuration storage comparison
 
-| Storage | Purpose | Format | Security | Access |
-|---------|---------|--------|----------|--------|
-| `SpecificConfiguration` | General settings | Any string (JSON recommended) | Plaintext | Anyone with role access |
-| `RestrictedConfiguration.AdminConfigXml` | Admin config | Any string (no XML-specific handling) | Plaintext | Plugin or administrators |
-| `RestrictedConfiguration` (methods) | Credentials | SecureString | Secure | Plugin only (read), admin (write) |
+| Storage | Use it for | Value type | Read access | Change access |
+|---|---|---|---|---|
+| `SpecificConfiguration` | Ordinary role settings | `string` | SDK callers with access to the role | SDK callers with write access to the role |
+| `RestrictedConfiguration.AdminConfigXml` | Administrator-managed settings consumed by the plugin | `string` | The owning plugin and administrators with access to the role | The owning plugin and administrators with write access to the role |
+| `RestrictedConfiguration` private values | Credentials | `SecureString` | The owning plugin | The owning plugin and SDK callers authorized to edit the role |
 
-Best practice: Store non-sensitive configuration in `SpecificConfiguration`, sensitive credentials in `RestrictedConfiguration` using `TryGetPrivateValue()`/`SetPrivateValue()` methods.
+Store ordinary settings in `SpecificConfiguration`. Store credentials in `RestrictedConfiguration` private values by using `TryGetPrivateValue()` and `SetPrivateValue()`.
 
 ## Configuration migration
 
-Handle configuration schema changes between versions. `PluginConfig`'s `SchemaVersion` property (shown in [Reading configuration](#reading-configuration) above, defaulting to the current version) lets the plugin tell an older, deserialized configuration apart from a current one:
+Use `PluginConfig.SchemaVersion` to identify the serialized configuration schema. A configuration created before this property was added deserializes with the default integer value of `0`. Set `SchemaVersion` to the current schema value when creating new configuration. Maintain a migration path for each earlier schema that can still exist in deployed roles, and log each successful migration:
 
 ```csharp
 private bool NeedsMigration(PluginConfig config)
@@ -314,9 +334,8 @@ private bool NeedsMigration(PluginConfig config)
 
 private PluginConfig MigrateConfiguration(PluginConfig config)
 {
-    if (config.SchemaVersion == 1)
+    if (config.SchemaVersion < 2)
     {
-        // Schema version 1 predates the Timeout property; default it.
         if (config.Timeout == TimeSpan.Zero)
         {
             config.Timeout = TimeSpan.FromSeconds(10);
@@ -329,7 +348,13 @@ private PluginConfig MigrateConfiguration(PluginConfig config)
 }
 ```
 
-Call `NeedsMigration`/`MigrateConfiguration` from `LoadConfiguration`, right after deserializing, and persist the result so the migration only runs once:
+Process serialized configuration in `LoadConfiguration` in this order:
+
+1. Deserialize the value and reject a `null` result.
+2. Migrate an older schema in memory.
+3. Validate the migrated configuration.
+4. Persist the migrated value only after validation succeeds.
+5. Return the configuration for application.
 
 ```csharp
 var config = JsonConvert.DeserializeObject<PluginConfig>(configJson);
@@ -337,20 +362,11 @@ var config = JsonConvert.DeserializeObject<PluginConfig>(configJson);
 if (NeedsMigration(config))
 {
     config = MigrateConfiguration(config);
-
-    Engine.TransactionManager.ExecuteTransaction(() =>
-    {
-        role.SpecificConfiguration = JsonConvert.SerializeObject(config);
-    });
+    role.SpecificConfiguration = JsonConvert.SerializeObject(config);
 
     Logger.TraceInformation("Configuration migrated to the current schema version");
 }
 ```
-
-Migration best practices:
-- Include schema version in configuration
-- Support migrating from any previous version
-- Log migrations
 
 ## Configuration UI
 
@@ -364,10 +380,7 @@ protected override void Refresh()
 
 protected override void Save()
 {
-    Workspace.Sdk.TransactionManager.ExecuteTransaction(() =>
-    {
-        m_role.SpecificConfiguration = m_configuration.Serialize();
-    });
+    m_role.SpecificConfiguration = m_configuration.Serialize();
 }
 ```
 
