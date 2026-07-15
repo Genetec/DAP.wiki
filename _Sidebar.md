@@ -99,6 +99,7 @@
 
 * [Overview](media-sdk-overview)
 * [Getting started](media-sdk-getting-started)
+* [Media file formats](media-sdk-media-file-formats)
 * [MediaPlayer](media-sdk-play-video)
 * [VideoSourceFilter](media-sdk-video-source-filter)
 * [MediaExporter](media-sdk-export-archived-media)

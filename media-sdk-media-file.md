@@ -1,14 +1,29 @@
 # About MediaFile
 
-`MediaFile` inspects an existing G64 or G64x file on disk. It exposes the unique sources contained in the file (cameras, audio, metadata streams) and the contained elementary files with their start time, end time, time zone, and watermark status.
+`MediaFile` inspects an existing G64, G64x, or MP4 file on disk. It exposes the unique sources represented by the file and the contained files with their start time, end time, time zone, and watermark status. The available values depend on the file format.
 
-`MediaFile` does not retrieve recordings from Security Center. It operates purely on a file that already exists. To produce that file, use [MediaExporter](media-sdk-export-archived-media).
+`MediaFile` does not retrieve recordings from Security Center. It operates purely on a file that already exists. Use [MediaExporter](media-sdk-export-archived-media) to produce G64 or G64x files. Use [G64ToMp4Converter](media-sdk-g64-converters#g64tomp4converter) to produce MP4 files.
 
 ## How inspection works
 
-The `MediaFile` constructor opens the file and validates it. It throws when the path does not exist, the file is not a valid G64 or G64x package, or the file is empty. A missing path throws `FileNotFoundException`. Invalid or empty files throw during construction, so wrap construction in a try/catch when inspecting files whose validity is not guaranteed.
+The `MediaFile` constructor opens the file and validates it. It throws when the path does not exist, the file is not a valid G64, G64x, or MP4 file, or the file is empty. A missing path throws `FileNotFoundException`. Invalid or empty files throw during construction, so wrap construction in a try/catch when inspecting files whose validity is not guaranteed.
 
 After construction, the file's structure is available through `UniqueSources` and `ContainedFiles`. `MediaFile` does not need an `Engine` and does not require a connection to Security Center; inspection is local.
+
+## Supported formats
+
+The values returned by `MediaFile` differ by format.
+
+| Format | Sources and files | Security Center identifiers and names | Recording details |
+|---|---|---|---|
+| G64x | Returns one or more `UniqueSources` and `ContainedFiles`. | Returns the source and encoder identifiers and names stored in the package. | Returns the recording times, time zone, and watermark status for each contained file. |
+| G64 | Returns one `UniqueSource` and one `ContainedFile`. | Returns source and encoder identifiers. `CollectionName` and `EncoderName` are empty. | Returns the recording times, time zone, and watermark status. |
+| MP4 | Returns one `UniqueSource` and one `ContainedFile`. | For MP4 files created by `G64ToMp4Converter`, returns the retained source and encoder identifiers. `CollectionName` and `EncoderName` are empty. | Returns the recording times and time zone. `IsWatermarked` is `false`. |
+
+MP4 files created by `G64ToMp4Converter` also contain Windows and iTunes-compatible display tags, including the camera name and recording time information. `MediaFile` does not return these display tags or expose MP4 metadata streams. Use an MP4 metadata reader to retrieve the display tags. For details, see [MP4 metadata](media-sdk-g64-converters#mp4-metadata).
+
+> [!IMPORTANT]
+> For an MP4 file that was not created by `G64ToMp4Converter`, do not treat `Collection` or `Encoder` as Security Center entity identifiers. `MediaFile` can return generated values for these members.
 
 ## MediaFile
 
@@ -42,28 +57,29 @@ A `UniqueSource` identifies one source stream inside the file (a camera, an audi
 | `IsVideo` | `bool` | `true` when the source carries video. |
 | `IsAudio` | `bool` | `true` when the source carries audio. |
 | `Encoder` | `Guid` | Identity of the encoder that produced the source. |
-| `EncoderName` | `string` | Human-readable encoder name. |
+| `EncoderName` | `string` | Encoder name stored in a G64x package. Empty for G64 and MP4 files. |
 | `Origin` | `Guid` | Identity of the server or resource that produced the stream. |
 | `Collection` | `Guid` | Identifier of the logical group of streams the source belongs to, usually a camera. |
-| `CollectionName` | `string` | Human-readable collection name. |
+| `CollectionName` | `string` | Collection name stored in a G64x package. Empty for G64 and MP4 files. |
 | `MediaType` | `Guid` | Media type identifier (video, audio, or metadata). |
 | `Usage` | `Guid` | Identifies the version or variant of the stream. |
 
 ## MediaFile.ContainedFile
 
-`ContainedFile` describes one elementary file inside the package. A G64x package can contain several `ContainedFile` entries (multiple cameras or multiple time ranges).
+`ContainedFile` describes one file represented by the input. A G64x package can contain several `ContainedFile` entries for multiple cameras or time ranges. G64 and MP4 files return one entry.
 
 | Member | Description |
 |---|---|
-| `Filename` | Name of the elementary file inside the package. |
+| `Filename` | Name of the elementary file inside a G64x package, or the input file path for G64 and MP4 files. |
 | `StartTime` | UTC start time of the contained recording. |
 | `EndTime` | UTC end time of the contained recording. |
 | `TimeZone` | `TimeZoneInfo` recorded when the file was created. |
-| `IsWatermarked` | `true` when the contained recording is watermarked. |
+| `IsWatermarked` | Watermark status for G64 and G64x recordings. For MP4 files, the value is `false`. |
 | `UniqueSource` | The `UniqueSource` this file belongs to. |
 
 ## See also
 
+- [About media file formats](media-sdk-media-file-formats): Choosing between G64x, G64, and MP4 output.
 - [About MediaExporter](media-sdk-export-archived-media): Producing G64 and G64x export packages from Security Center recordings.
-- [About G64 converters](media-sdk-g64-converters): Converting G64 and G64x packages to ASF or MP4.
+- [About G64 converters](media-sdk-g64-converters): Converting G64 and G64x packages to ASF or MP4, including MP4 metadata behavior.
 - [About FileCryptingManager](media-sdk-file-crypting-manager): Encrypting and decrypting local media files.

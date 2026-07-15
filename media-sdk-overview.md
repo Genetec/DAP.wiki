@@ -2,7 +2,7 @@
 
 The Media SDK (`Genetec.Sdk.Media.dll`) is the .NET assembly that gives a Security Center integration direct access to video and audio: live and recorded playback, decoded frames, archived export, file inspection and conversion, recorded-stream reading, overlays, PTZ control, audio output, camera-blocking checks, and analog monitor activity.
 
-The Media SDK builds on the Platform SDK. Workflows that access Security Center resources, such as live or recorded playback, export, PTZ, overlays, or blocking data, start with a Platform SDK `Engine` that is logged on to a Directory as a Security Center user with the privileges needed for the operation. Local-file workflows, such as inspecting a file with `MediaFile`, converting a G64 or G64x file, or encrypting one with `FileCryptingManager`, operate on the file directly and do not require a logged-on `Engine`. The Media SDK itself does not authenticate or manage entities.
+The Media SDK builds on the Platform SDK. Workflows that access Security Center resources, such as live or recorded playback, export, PTZ, overlays, or blocking data, start with a Platform SDK `Engine` that is logged on to a Directory as a Security Center user with the privileges needed for the operation. Local-file workflows, such as inspecting a G64, G64x, or MP4 file with `MediaFile`, converting a G64 or G64x file, or encrypting one with `FileCryptingManager`, operate on the file directly and do not require a logged-on `Engine`. The Media SDK itself does not authenticate or manage entities.
 
 ## When to use it
 
@@ -34,7 +34,7 @@ The Media SDK is organized as small, focused components. Each one wraps a specif
 | `MediaPlayer` | WPF control that displays live, recorded, or local video. |
 | `VideoSourceFilter`, `AudioVideoSourceFilter` | Headless playback that delivers decoded video frames (and optionally PCM audio) to your code. |
 | `MediaExporter` | Creates G64 or G64x export packages from Security Center recordings. |
-| `MediaFile` | Inspects an existing G64 or G64x file: which sources, which time ranges, what content. |
+| `MediaFile` | Inspects an existing G64, G64x, or MP4 file: which sources, which time ranges, what content. |
 | `G64ToAsfConverter`, `G64ToMp4Converter`, `G64xPasswordProtectionConverter` | Convert exported G64/G64x to other formats or apply password protection. |
 | `FileCryptingManager` | Encrypts and decrypts local media files. |
 | `PlaybackSequenceQuerier`, `PlaybackStreamReader` | Find where recordings exist and read raw recorded video, audio, or metadata frames. |

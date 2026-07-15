@@ -150,5 +150,5 @@ When `Success` is `false`, the operation did not produce a usable output file an
 ## See also
 
 - [About G64 converters](media-sdk-g64-converters): Converting G64 and G64x packages to ASF or MP4.
-- [About MediaFile](media-sdk-media-file): Inspecting an existing G64 or G64x file on disk.
+- [About MediaFile](media-sdk-media-file): Inspecting an existing G64, G64x, or MP4 file on disk.
 - [About MediaExporter](media-sdk-export-archived-media): Producing G64 and G64x export packages from Security Center recordings.
