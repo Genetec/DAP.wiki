@@ -4,7 +4,7 @@ Partitions organize entities in Security Center and control which users can acce
 
 ## How partitions work
 
-A partition is a container for entities. When you add an entity to a partition, only users with access to that partition can see the entity.
+A partition is a container for entities. A user can see an entity when the user has access to at least one partition that contains the entity. An entity can belong to multiple partitions.
 
 Partitions work together with privileges:
 
@@ -59,7 +59,7 @@ var camera = (Camera)engine.CreateEntity("Lobby Camera", EntityType.Camera);
 
 This setting only applies to the current `Engine` connection. Each connection maintains its own default partitions.
 
-You can specify up to three default partitions:
+The three-parameter constructor accepts up to three default partitions:
 
 ```csharp
 engine.DefaultEntityCreationPartitions = new CreationPartitions(
@@ -68,12 +68,12 @@ engine.DefaultEntityCreationPartitions = new CreationPartitions(
     partition3Guid);
 ```
 
-Pass `null` for unused slots.
+Pass `null` only for trailing unused parameters. If you need to provide a collection of partition GUIDs, use the `CreationPartitions(IEnumerable<Guid>)` constructor.
 
 > [!IMPORTANT]
 > In partition-isolated deployments, such as Security Center SaaS (Classic), users often do not have access to the root partition. In those environments, set `DefaultEntityCreationPartitions` to one or more partitions the user can access before you create entities.
 
-If the logged-on user cannot access the partition where a new entity is placed, the entity is not created. To create entities in a partition, the user needs the add and view privileges for that entity type in that partition.
+Setting `DefaultEntityCreationPartitions` throws `SdkException` with `SdkError.UnsufficientPrivilege` if the logged-on user cannot access any specified partition. Creating an entity also requires the add and view privileges for that entity type in each creation partition.
 
 ## Removing entities from partitions
 
@@ -97,19 +97,20 @@ camera.RemoveFromPartition(partitionGuid);
 
 ### Moving between partitions
 
-To move an entity to a different partition, remove it from existing partitions and add it to the new one:
+To move an entity to a different partition, add it to the new partition before removing its previous memberships:
 
 ```csharp
-var camera = (Camera)engine.GetEntity(cameraGuid);
+Camera camera = (Camera)engine.GetEntity(cameraGuid);
+Guid[] previousPartitionGuids = camera.GetPartitions()
+    .Where(partitionGuid => partitionGuid != newPartitionGuid)
+    .ToArray();
 
-// Remove from current partitions
-foreach (Guid currentPartition in camera.GetPartitions())
-{
-    camera.RemoveFromPartition(currentPartition);
-}
-
-// Add to new partition
 camera.InsertIntoPartition(newPartitionGuid);
+
+foreach (Guid previousPartitionGuid in previousPartitionGuids)
+{
+    camera.RemoveFromPartition(previousPartitionGuid);
+}
 ```
 
 ## Querying partition membership
@@ -118,30 +119,31 @@ These APIs let you inspect partition membership from either the partition or the
 
 ### Getting partition members
 
-Retrieve all entities in a partition:
+Retrieve the direct members of a partition:
 
 ```csharp
-var partition = (Partition)engine.GetEntity(partitionGuid);
+Partition partition = (Partition)engine.GetEntity(partitionGuid);
 ReadOnlyCollection<Guid> members = partition.Members;
 
 foreach (Guid memberGuid in members)
 {
-    var entity = engine.GetEntity(memberGuid);
+    Entity entity = engine.GetEntity(memberGuid);
     Console.WriteLine(entity.Name);
 }
 ```
 
 ### Getting an entity's partitions
 
-Retrieve all partitions an entity belongs to:
+Retrieve the partitions to which an entity is directly assigned:
 
 ```csharp
-var camera = (Camera)engine.GetEntity(cameraGuid);
+Camera camera = (Camera)engine.GetEntity(cameraGuid);
 IEnumerable<Guid> partitions = camera.GetPartitions();
 
 foreach (Guid partitionGuid in partitions)
 {
-    var partition = engine.GetEntity(partitionGuid);
+    Partition partition =
+        (Partition)engine.GetEntity(partitionGuid);
     Console.WriteLine(partition.Name);
 }
 ```
@@ -175,13 +177,13 @@ partition.RemoveUserAccess(userGuid);
 Get all users and user groups with access to a partition:
 
 ```csharp
-var partition = (Partition)engine.GetEntity(partitionGuid);
-ReadOnlyCollection<Guid> users = partition.UserAccesses;
+Partition partition = (Partition)engine.GetEntity(partitionGuid);
+ReadOnlyCollection<Guid> userAccesses = partition.UserAccesses;
 
-foreach (Guid userGuid in users)
+foreach (Guid userOrGroupGuid in userAccesses)
 {
-    var user = engine.GetEntity(userGuid);
-    Console.WriteLine(user.Name);
+    Entity userOrGroup = engine.GetEntity(userOrGroupGuid);
+    Console.WriteLine(userOrGroup.Name);
 }
 ```
 
@@ -202,10 +204,7 @@ parentPartition.AddMember(childPartition);
 
 ### Access inheritance
 
-When a user has access to a parent partition:
-
-- They can see the parent partition and its direct entity members.
-- Child partition access follows the same rules as other entities.
+When a user has access to a parent partition, child partitions inherit that access unless an access restriction is configured on a child partition. The user can see entities in the parent and accessible child partitions, subject to the user's privileges.
 
 When an intermediate partition is deleted, its child partitions are automatically moved to the parent partition.
 
@@ -235,13 +234,22 @@ partition.RemovePartitionException(userGuid, SdkPrivilege.ModifyCameras);
 
 ### Checking possible exception states
 
-Before creating an exception, check what states are possible:
+`GetPrivilegeExceptionPossibleStates` returns the states that can be assigned. Because `PrivilegeAccess` is a flags enumeration, test for the required state before creating the exception:
 
 ```csharp
-var partition = (Partition)engine.GetEntity(partitionGuid);
-PrivilegeAccess possibleStates = partition.GetPrivilegeExceptionPossibleStates(
-    userGuid,
-    SdkPrivilege.ModifyCameras);
+Partition partition = (Partition)engine.GetEntity(partitionGuid);
+PrivilegeAccess possibleStates =
+    partition.GetPrivilegeExceptionPossibleStates(
+        userGuid,
+        SdkPrivilege.ModifyCameras);
+
+if ((possibleStates & PrivilegeAccess.Denied) != 0)
+{
+    partition.CreateOrUpdatePartitionException(
+        userGuid,
+        SdkPrivilege.ModifyCameras,
+        PrivilegeAccess.Denied);
+}
 ```
 
 ### Restrictions
@@ -306,7 +314,7 @@ if (user.IsAdministrator)
 }
 ```
 
-Because administrators bypass partition restrictions, you cannot limit their access with partition exceptions. `CreateOrUpdatePartitionException`, `RemovePartitionException`, and `SetConfigurationPrivilegesPartitionExceptions` reject an administrator as the target and make no change.
+Because administrators bypass partition restrictions, you cannot limit their access with partition exceptions. `CreateOrUpdatePartitionException`, `RemovePartitionException`, and `SetConfigurationPrivilegesPartitionExceptions` throw `SdkException` with `SdkError.InvalidOperation` and make no change when the target is an administrator or the logged-on user.
 
 ## Creating partitions
 

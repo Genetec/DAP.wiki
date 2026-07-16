@@ -125,19 +125,20 @@ These methods:
 
 Use these methods for all new SDK applications.
 
-### Legacy APM methods
+### Legacy `IAsyncResult` methods
 
-**`BeginLogOn` and `EndLogOn` methods** implement the Asynchronous Programming Model (APM) from .NET Framework 2.0:
+`BeginLogOn` starts an asynchronous logon operation and returns `IAsyncResult`. Despite the `Begin` and `End` naming, the SDK reports completion through connection events, and `EndLogOn` cancels an in-progress logon operation:
 
 ```csharp
 IAsyncResult asyncResult = engine.BeginLogOn(server, username, password);
-// ... wait for completion
+
+// Cancel the in-progress logon if needed
 engine.EndLogOn(asyncResult);
 ```
 
 These methods:
 - Return `IAsyncResult` (specifically `LogOnAsyncResult`) for tracking operation status
-- Use callback patterns instead of async/await
+- Use SDK connection events instead of async/await to report completion
 - Require subscribing to events to determine success or failure
 - Do not return `ConnectionStateCode` values
 - Exist for backward compatibility only
@@ -167,7 +168,7 @@ The SDK **does not** set `IsCompleted` to `true` when logon fails (`LogonFailed`
 > // Do NOT use result.AsyncWaitHandle.WaitOne() - it doesn't signal on failure
 > ```
 
-**Do not use these methods in new code.** They are less efficient and harder to maintain than async/await.
+**Do not use these methods in new code.** Their event-driven completion model is harder to maintain than async/await.
 
 ### Legacy synchronous methods
 
@@ -186,9 +187,9 @@ These methods:
 
 Use synchronous methods only when maintaining legacy code that cannot be refactored to async/await.
 
-### Legacy method compatibility table
+### Method compatibility table
 
-All three method families support the same authentication modes:
+All three method families support the same authentication modes, but differ in how they accept custom ports and certificate parameters:
 
 | Feature | LogOnAsync | BeginLogOn | LogOn |
 |---------|------------|------------|-------|
@@ -555,7 +556,7 @@ Console.WriteLine($"Last name: {currentUser.LastName}");
 Console.WriteLine($"User GUID: {currentUser.Guid}");
 
 // Check user privileges
-foreach (var privilege in currentUser.Privileges)
+foreach (PrivilegeInformation privilege in currentUser.Privileges)
 {
     Console.WriteLine($"Privilege: {privilege.PrivilegeGuid}, State: {privilege.State}");
 }
@@ -793,10 +794,10 @@ The SDK includes built-in mechanisms to handle connection failures and network i
 
 ### Initial connection retry
 
-When connecting, the SDK automatically retries failed attempts. The default is 10 retries. Configure this before calling `LogOnAsync`:
+When connecting, the SDK automatically retries failed attempts. By default, it makes up to 10 connection attempts per Directory endpoint. Configure this before calling `LogOnAsync`:
 
 ```csharp
-// Retry indefinitely until connection succeeds
+// Retry retryable connection failures indefinitely
 engine.ConnectionRetry = -1;
 
 // Try only once (no retries)
@@ -806,7 +807,7 @@ engine.ConnectionRetry = 1;
 engine.ConnectionRetry = 5;
 ```
 
-During these retry attempts, the SDK handles each connection attempt. The `LogOnAsync` method returns only after all retry attempts are exhausted. The `LogonStatusChanged` event is raised during retries to report connection progress. The `LogonFailed` event is raised only when all retry attempts fail.
+During these attempts, the SDK handles each connection attempt. For retryable errors, `LogOnAsync` returns after all configured attempts are exhausted. Non-retryable errors can end the operation earlier. The `LogonStatusChanged` event reports connection progress. The `LogonFailed` event is raised when the SDK stops attempting to connect without establishing a connection.
 
 The retry mechanism applies to initial connection only. After a successful connection, the SDK handles network interruptions differently.
 
@@ -830,15 +831,15 @@ engine.LoginManager.LoggedOff += (sender, e) =>
 
 When `AutoReconnect` is `true`, the SDK reconnects in the background. The `LoggedOn` event is raised again when reconnection succeeds. The `LogonFailed` event is raised if reconnection fails.
 
-**Do not write custom reconnection logic.** The SDK manages reconnection automatically. Simply handle the `LoggedOn` event to resume operations after reconnection.
+When `LoggedOffEventArgs.AutoReconnect` is `true`, the SDK manages reconnection automatically. Handle the `LoggedOn` event to resume operations after reconnection.
 
-### Understanding transient vs permanent errors
+### Understanding retryable and non-retryable results
 
-The SDK distinguishes between transient errors that may resolve with retries and permanent errors that require fixing the underlying issue. This distinction determines which errors trigger automatic reconnection and which do not.
+The SDK classifies connection results according to whether it should retry automatically. This classification determines whether the SDK continues the logon operation or returns the result to the application.
 
-#### Transient errors (SDK retries automatically)
+#### Results that allow automatic retry
 
-These errors indicate temporary problems that may resolve on subsequent attempts:
+These results allow the SDK to retry or continue the connection process automatically:
 
 - `ConnectionLost` - Network connection interrupted
 - `Timeout` - Connection attempt timed out
@@ -850,9 +851,9 @@ These errors indicate temporary problems that may resolve on subsequent attempts
 - `DirectoryRedirect` - Load balancer redirected to another Directory
 - `NewBackupConnection` - Connection status notifications
 
-#### Permanent errors (SDK does not retry automatically)
+#### Results that stop automatic retry
 
-These errors indicate configuration problems that will not resolve without changes:
+These results stop automatic retry. Some require corrective action, while others describe the current application or connection state:
 
 - `InvalidCredential` - Username or password is incorrect
 - `InsufficientPrivileges` - User lacks "Log on using the SDK" privilege
@@ -880,21 +881,25 @@ When building applications, check the `ConnectionStateCode` from `LogOnAsync` to
 ```csharp
 ConnectionStateCode result = await engine.LogOnAsync(server, username, password);
 
-if (result == ConnectionStateCode.InvalidCredential || 
+if (result == ConnectionStateCode.InvalidCredential ||
     result == ConnectionStateCode.InsufficientPrivileges ||
     result == ConnectionStateCode.UserAccountDisabledOrLocked)
 {
-    // Permanent errors - prompt user to fix credentials or contact administrator
-    Console.WriteLine("Authentication failed. Please check your credentials.");
+    Console.WriteLine("Authentication failed. Check the credentials or contact the Security Center administrator.");
+}
+else if (result == ConnectionStateCode.Timeout ||
+         result == ConnectionStateCode.ConnectionLost ||
+         result == ConnectionStateCode.Failed)
+{
+    Console.WriteLine("Connection failed because of a temporary condition.");
 }
 else if (result != ConnectionStateCode.Success)
 {
-    // Transient errors - may work if tried again later
-    Console.WriteLine("Connection failed. Please try again.");
+    Console.WriteLine($"Connection failed: {result}");
 }
 ```
 
-This distinction helps applications provide appropriate error messages and avoid wasteful retry attempts for permanent failures.
+Handle known results with specific guidance. For unhandled results, report the result code without assuming that retrying will help.
 
 ### Understanding directory failover and load balancing
 
@@ -971,7 +976,7 @@ Since failover only works after the first successful connection, consider the fo
 ##### Use the ConnectionRetry property
 
 ```csharp
-engine.ConnectionRetry = -1; // Retry indefinitely until primary Directory responds
+engine.ConnectionRetry = -1; // Retry retryable connection failures indefinitely
 ```
 
 ##### Handle initial connection failure
@@ -987,9 +992,9 @@ if (result != ConnectionStateCode.Success)
 }
 ```
 
-##### Use transient error detection
+##### Check retryable results
 
-After all retry attempts are exhausted, check the `ConnectionStateCode` to distinguish transient errors from permanent ones:
+After the configured connection attempts are exhausted, inspect the `ConnectionStateCode` to determine whether a later logon operation might be appropriate:
 
 ```csharp
 ConnectionStateCode result = await engine.LogOnAsync(server, username, password);
@@ -997,12 +1002,12 @@ ConnectionStateCode result = await engine.LogOnAsync(server, username, password)
 if (result == ConnectionStateCode.Timeout || 
     result == ConnectionStateCode.Failed)
 {
-    // Transient - may succeed later when server comes back
+    // A later logon operation might succeed
     Console.WriteLine("Unable to reach server. Check network connectivity.");
 }
 else if (result == ConnectionStateCode.InvalidCredential)
 {
-    // Permanent - requires fixing credentials
+    // Correct the credentials before trying again
     Console.WriteLine("Invalid username or password.");
 }
 ```
@@ -1011,7 +1016,7 @@ See [Antipatterns to avoid](#antipatterns-to-avoid) for common mistakes when han
 
 #### No manual failover required
 
-Applications should not implement custom failover or retry logic. The SDK automatically manages failover after obtaining the directory list. Simply handle the `LoggedOn` event to resume operations after automatic failover completes.
+Applications should not implement custom failover logic. After obtaining the failover Directory list, the SDK manages failover automatically. Handle the `LoggedOn` event to resume operations after automatic failover completes.
 
 #### Detecting which Directory you are connected to
 
@@ -1051,9 +1056,9 @@ This bypasses load balancing and prevents automatic failover. The SDK connects o
 
 These examples highlight common connection patterns that interfere with the SDK's built-in connection management.
 
-### Do not write custom retry logic
+### Avoid nested logon retry loops
 
-The SDK already handles retries, so review these patterns before you add your own retry loop.
+`ConnectionRetry` controls the connection attempts made by each logon operation. Do not wrap `LogOnAsync` in another immediate retry loop, because every call starts its own configured attempt cycle.
 
 #### Incorrect pattern - Wrapping LogOnAsync in a retry loop
 
@@ -1062,7 +1067,7 @@ The SDK already handles retries, so review these patterns before you add your ow
 int maxAttempts = 10;
 for (int attempt = 0; attempt < maxAttempts; attempt++)
 {
-    var result = await engine.LogOnAsync(server, username, password);
+    ConnectionStateCode result = await engine.LogOnAsync(server, username, password);
     
     if (result == ConnectionStateCode.Success)
         break;
@@ -1071,7 +1076,7 @@ for (int attempt = 0; attempt < maxAttempts; attempt++)
 }
 ```
 
-This creates a double-retry situation. The SDK already retries based on `ConnectionRetry`. Wrapping `LogOnAsync` in your own loop means if `ConnectionRetry` is 10, and your loop attempts 10 times, the application makes 100 connection attempts (10 × 10).
+This creates a nested retry cycle. If `ConnectionRetry` is `10` and the outer loop starts up to 10 logon operations, the application can make up to 100 connection attempts per Directory endpoint when all failures are retryable. A successful connection or non-retryable result can end an operation earlier.
 
 #### Correct pattern - Use the built-in ConnectionRetry property
 
@@ -1080,10 +1085,10 @@ This creates a double-retry situation. The SDK already retries based on `Connect
 engine.ConnectionRetry = 10;
 
 // LogOnAsync handles all retries configured by ConnectionRetry
-var result = await engine.LogOnAsync(server, username, password);
+ConnectionStateCode result = await engine.LogOnAsync(server, username, password);
 ```
 
-The SDK manages timing, exponential backoff, and connection state for the retry cycle. Custom retry logic interferes with this mechanism and wastes resources.
+The SDK manages retry timing and connection state for the retry cycle. Custom retry logic duplicates the configured attempts and can produce more connection attempts than intended.
 
 ### Do not poll IsConnected in a loop
 
@@ -1106,7 +1111,7 @@ This blocking pattern wastes CPU cycles and prevents the application from respon
 #### Correct pattern - Use LogOnAsync with await
 
 ```csharp
-var result = await engine.LogOnAsync(server, username, password);
+ConnectionStateCode result = await engine.LogOnAsync(server, username, password);
 
 if (result == ConnectionStateCode.Success)
 {
@@ -1130,9 +1135,9 @@ engine.LoginManager.LogonFailed += (sender, e) =>
 engine.LogOn(server, username, password);
 ```
 
-### Do not write custom reconnection handlers
+### Do not reconnect during automatic reconnection
 
-Use these patterns to let the SDK handle reconnection without conflicting retry logic.
+When `LoggedOffEventArgs.AutoReconnect` is `true`, the SDK has already started the reconnection process. Do not call `LogOnAsync` from the `LoggedOff` handler in this state.
 
 #### Incorrect pattern - Manually calling LogOnAsync after connection loss
 
@@ -1171,7 +1176,7 @@ The SDK reconnects automatically and raises `LoggedOn` when reconnection succeed
 
 After connecting successfully:
 
-- Access entities through the entity cache - see [Entities](platform-sdk-entities)
-- Subscribe to real-time events - see [Events](platform-sdk-events)
-- Execute queries - see [Report Manager](platform-sdk-report-manager)
-- Perform system actions - see [Actions](platform-sdk-actions)
+- Access entities through the entity cache: [Entities](platform-sdk-entities)
+- Subscribe to Security Center events: [Security Center events](platform-sdk-events)
+- Execute queries: [Report Manager](platform-sdk-report-manager)
+- Perform system actions: [Actions](platform-sdk-actions)

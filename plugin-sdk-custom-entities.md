@@ -34,7 +34,7 @@ The `id` must be a unique GUID that identifies your custom entity type. Use the 
 
 ## Type versioning
 
-The `version` parameter is required but the platform does not act on it. Use it for your own internal versioning to track type definition changes.
+The `version` parameter is required but the platform does not act on it. Use it for integration-specific versioning to track type definition changes.
 
 After you update a type descriptor, `entity.TypeDescriptor` returns the updated descriptor for existing entities.
 
@@ -346,7 +346,7 @@ systemConfig.RemoveCustomEntityType(customEntityTypeGuid);
 
 ## Configuring auditable properties
 
-Define which properties within `Xml` or `XmlExtra` should be included in audit trails when they change:
+Define the properties within `Xml` or `XmlExtra` to include in audit trails when they change:
 
 ```csharp
 descriptor.AuditableProperties = new[]

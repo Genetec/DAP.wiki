@@ -50,7 +50,7 @@ Shared Engine instance: All modules share the same Platform SDK `Engine` instanc
 - All modules operate under the same user credentials.
 - Entity changes made by one module are visible to all other modules.
 
-Do not create your own `Engine` instance. The host application manages the Engine lifecycle, including connection and authentication. Your module receives the shared Engine through `Workspace.Sdk` and should never call `LoginManager.LogOn()` or `LoginManager.LogOff()`. To react to connection state changes, subscribe to `LoginManager.LoggedOn` and `LoginManager.LoggingOff` events, or check `LoginManager.IsConnected`.
+Do not create your own `Engine` instance. The host application manages the Engine lifecycle, including connection and authentication. Your module receives the shared Engine through `Workspace.Sdk` and must not call `LoginManager.LogOn()` or `LoginManager.LogOff()`. To react to connection state changes, subscribe to `LoginManager.LoggedOn` and `LoginManager.LoggingOff` events, or check `LoginManager.IsConnected`.
 
 Assembly loading: Once an assembly is loaded, it cannot be unloaded until the process shuts down. If multiple modules use different versions of the same third-party library, only the first version loaded will be used.
 

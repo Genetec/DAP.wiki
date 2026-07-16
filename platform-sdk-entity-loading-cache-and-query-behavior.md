@@ -2,11 +2,13 @@
 
 The Platform SDK has several ways to find and read Security Center entities. These APIs look similar, but they do different work. Use this page to choose between `EntityConfigurationQuery`, `Engine.GetEntity`, `Engine.GetEntities`, `GuidsOnly`, `EntityGuids`, `EntityTypeFilter`, `DownloadAllRelatedData`, and `StrictResults`.
 
-Most confusion comes from treating query result rows, locally available entity data, and `Entity` objects as the same thing. Keep those concepts separate when you design a loading pattern.
+Query result rows, locally available entity data, and `Entity` objects are distinct concepts. Keep them separate when you design a loading pattern.
 
-## The mental model
+The examples assume that `engine` is a connected `Engine` instance. Methods that receive `candidateGuids` or `cardholderGuids` require the entity identifiers that your application must process.
 
-Entity loading has three reader-visible concepts. They often appear together, but each one answers a different question.
+## Distinguish query results, local data, and entity objects
+
+Entity loading involves three distinct concepts. Each answers a different question.
 
 ### Query result rows
 
@@ -24,7 +26,7 @@ For example, an `EntityConfigurationQuery` for cardholders with `DownloadAllRela
 
 Your code works with SDK objects such as `Camera`, `Cardholder`, `Partition`, and `Entity`. You retrieve those objects with methods such as `Engine.GetEntity` and `Engine.GetEntities`.
 
-A query can make entity data available before your code retrieves the corresponding `Entity` object. `Engine.GetEntity` and `Engine.GetEntities` return `Entity` objects based on data that is already available locally when possible.
+A query can make entity data available before your code retrieves the corresponding `Entity` object. `Engine.GetEntities` returns objects for entity data that is already available locally. `Engine.GetEntity` uses local data when available and can query the Directory for a missing entity.
 
 ## How the main APIs differ
 
@@ -42,9 +44,9 @@ Each API has a specific job. Choose the API based on whether you need to discove
 | `Engine.GetEntity(guid, false)` | Returns one `Entity` object only if the entity is already available locally. |
 | `Engine.GetEntities(entityType)` | Returns `Entity` objects for entities of that type that are already known locally. It does not run a discovery query for missing entities. |
 
-## How EntityConfigurationQuery loads data
+## How `EntityConfigurationQuery` loads data
 
-`EntityConfigurationQuery` is the standard way to discover and load entity configuration data. A typical query has an entity type filter and paging settings.
+`EntityConfigurationQuery` discovers and loads entity configuration data. The following example filters for cardholders and configures pagination.
 
 ```csharp
 var query = (EntityConfigurationQuery)
@@ -71,7 +73,7 @@ var cardholders = engine
     .OfType<Cardholder>();
 ```
 
-## Use GuidsOnly for discovery
+## Use `GuidsOnly` for discovery
 
 Set `GuidsOnly = true` when you need identifiers but do not want to load entity data.
 
@@ -94,31 +96,34 @@ Use this pattern when you want to count, compare, batch, or select entities befo
 > [!NOTE]
 > `GuidsOnly = true` prevents the query from loading matched entity data. `DownloadAllRelatedData` and `StrictResults` do not add observable value to a GUID-only query.
 
-## Use EntityGuids for a known candidate set
+## Use `EntityGuids` for a known candidate set
 
 Use `EntityGuids` when you already have a list of candidate GUIDs and want to load or filter only those entities.
 
 ```csharp
-IEnumerable<Guid> candidateGuids = Array.Empty<Guid>();
-
-var query = (EntityConfigurationQuery)
-    engine.ReportManager.CreateReportQuery(
-        ReportType.EntityConfiguration);
-
-foreach (Guid guid in candidateGuids)
+async Task<QueryCompletedEventArgs> QueryCandidatesAsync(
+    Engine engine,
+    IEnumerable<Guid> candidateGuids)
 {
-    query.EntityGuids.Add(guid);
-}
+    var query = (EntityConfigurationQuery)
+        engine.ReportManager.CreateReportQuery(
+            ReportType.EntityConfiguration);
 
-var result = await Task.Factory.FromAsync(
-    query.BeginQuery,
-    query.EndQuery,
-    null);
+    foreach (Guid guid in candidateGuids)
+    {
+        query.EntityGuids.Add(guid);
+    }
+
+    return await Task.Factory.FromAsync(
+        query.BeginQuery,
+        query.EndQuery,
+        null);
+}
 ```
 
-If the list is large, split the GUIDs into batches that are appropriate for your application and server.
+If the list is large, split the GUIDs into batches to limit the work performed by each query.
 
-## Use EntityGuids and EntityTypeFilter together
+## Use `EntityGuids` and `EntityTypeFilter` together
 
 Use `EntityGuids` and `EntityTypeFilter` together to search a candidate GUID set and return only entities of the requested type.
 
@@ -173,7 +178,7 @@ async Task<IReadOnlyList<Guid>> GetPartitionMembersOfTypeAsync(
 }
 ```
 
-When a query uses only `EntityGuids`, it loads the specified GUIDs without applying an entity-type filter. When you add `EntityTypeFilter`, the query returns only candidates of that type.
+When a query uses `EntityGuids` without `EntityTypeFilter`, it loads the entities identified by the specified GUIDs without filtering by entity type. Adding `EntityTypeFilter` limits the result to candidates of that type.
 
 ## Use DownloadAllRelatedData for relationships
 
@@ -205,43 +210,49 @@ Related data can still be available locally after a strict query. `StrictResults
 
 ## Understand lazy loading
 
-`Engine.GetEntity(guid)` can retrieve a single entity that is not already available locally. This is convenient, but it can create performance issues when called repeatedly in a loop.
+`Engine.GetEntity(guid)` can retrieve a single entity that is not already available locally. Repeated calls for entities that are not locally available can send repeated Directory queries.
 
 ```csharp
-IEnumerable<Guid> cardholderGuids = Array.Empty<Guid>();
-
-foreach (Guid guid in cardholderGuids)
+void PrintCardholderNamesIndividually(
+    Engine engine,
+    IEnumerable<Guid> cardholderGuids)
 {
-    var cardholder = engine.GetEntity(guid) as Cardholder;
-    Console.WriteLine(cardholder?.FirstName);
+    foreach (Guid guid in cardholderGuids)
+    {
+        var cardholder = engine.GetEntity(guid) as Cardholder;
+        Console.WriteLine(cardholder?.FirstName);
+    }
 }
 ```
 
-If the cardholders are not already loaded, this pattern can cause many Directory queries. Load the cardholders with `EntityConfigurationQuery` first, then retrieve the `Cardholder` objects from the Engine.
+To avoid per-entity retrieval, load the cardholders with `EntityConfigurationQuery`, then retrieve the `Cardholder` objects from the `Engine`.
 
 ```csharp
-IEnumerable<Guid> cardholderGuids = Array.Empty<Guid>();
-
-var query = (EntityConfigurationQuery)
-    engine.ReportManager.CreateReportQuery(
-        ReportType.EntityConfiguration);
-
-query.EntityTypeFilter.Add(EntityType.Cardholder);
-
-foreach (Guid guid in cardholderGuids)
+async Task PrintCardholderNamesAsync(
+    Engine engine,
+    IReadOnlyCollection<Guid> cardholderGuids)
 {
-    query.EntityGuids.Add(guid);
-}
+    var query = (EntityConfigurationQuery)
+        engine.ReportManager.CreateReportQuery(
+            ReportType.EntityConfiguration);
 
-await Task.Factory.FromAsync(
-    query.BeginQuery,
-    query.EndQuery,
-    null);
+    query.EntityTypeFilter.Add(EntityType.Cardholder);
 
-foreach (Guid guid in cardholderGuids)
-{
-    var cardholder = engine.GetEntity(guid) as Cardholder;
-    Console.WriteLine(cardholder?.FirstName);
+    foreach (Guid guid in cardholderGuids)
+    {
+        query.EntityGuids.Add(guid);
+    }
+
+    await Task.Factory.FromAsync(
+        query.BeginQuery,
+        query.EndQuery,
+        null);
+
+    foreach (Guid guid in cardholderGuids)
+    {
+        var cardholder = engine.GetEntity(guid) as Cardholder;
+        Console.WriteLine(cardholder?.FirstName);
+    }
 }
 ```
 
@@ -249,7 +260,7 @@ Reading a property that was not loaded by the query can still cause the SDK to f
 
 ## Choose the right pattern
 
-Use the smallest loading pattern that gives your code the data it needs.
+Choose a pattern that loads only the entity data your code requires.
 
 | Goal | Recommended pattern |
 |------|---------------------|
@@ -266,6 +277,7 @@ Use the smallest loading pattern that gives your code the data it needs.
 ## See also
 
 - [Understanding DownloadAllRelatedData and StrictResults](platform-sdk-download-all-related-data-and-strict-results): Relationship loading and result-row behavior for configuration queries.
-- [About the Engine entity cache](platform-sdk-entity-cache): Behavior of cached `Entity` objects and cache events.
-- [About the Report Manager](platform-sdk-report-manager): Running report queries from the Platform SDK.
-- [Report Manager query reference](platform-sdk-report-manager-query-reference): Query types, filters, and result schemas.
+- [About the Engine entity cache](platform-sdk-entity-cache): Behavior and lifecycle of cached `Entity` objects.
+- [Detecting entity changes](platform-sdk-detecting-entity-changes): Loading and subscription requirements for change notifications.
+- [About the ReportManager](platform-sdk-report-manager): Running report queries from the Platform SDK.
+- [ReportManager query reference](platform-sdk-report-manager-query-reference): Query types, filters, and result schemas.

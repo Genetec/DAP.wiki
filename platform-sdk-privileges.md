@@ -26,13 +26,15 @@ Use `SecurityManager.IsPrivilegeGranted()` to check if a user has a specific pri
 
 ### Basic privilege check
 
-Check if the logged-on user has a privilege:
+Check whether the logged-on user has a Task privilege or has an Entity privilege in at least one partition:
 
 ```csharp
-bool canViewCameras = engine.SecurityManager.IsPrivilegeGranted(SdkPrivilege.ViewCameras);
+bool canViewCameras =
+    engine.SecurityManager.IsPrivilegeGranted(
+        SdkPrivilege.ViewCameras);
 ```
 
-This returns `true` if the privilege is granted, `false` if denied or undefined.
+For an Entity privilege, this overload returns `true` when the privilege is granted in at least one partition. To check the effective privilege for a specific entity, use the overload that accepts the entity GUID.
 
 ### Entity-specific privilege check
 
@@ -46,7 +48,7 @@ bool canModifyCamera = engine.SecurityManager.IsPrivilegeGranted(SdkPrivilege.Mo
 This check considers partition access. The method returns `false` if:
 
 - The privilege is denied or undefined.
-- The user does not have access to the partition containing the entity.
+- The user does not have access to any partition containing the entity.
 
 If the user belongs to a user group that has partition access, the method returns `true` even if the user does not have direct partition membership.
 
@@ -58,14 +60,14 @@ Check if a specific user has a privilege on an entity:
 Guid userGuid = /* user entity GUID */;
 Guid cameraGuid = /* camera entity GUID */;
 bool userCanModify = engine.SecurityManager.IsPrivilegeGranted(
-    SdkPrivilege.RemoveCameras,
+    SdkPrivilege.ModifyCameras,
     userGuid,
     cameraGuid);
 ```
 
 Pass `Guid.Empty` as the entity parameter to check a basic privilege without entity context.
 
-Administrator users always return `true` for privilege checks.
+Administrator users have every privilege supported by the system license. A privilege check can still return `false` or throw an exception when the privilege is unavailable or a supplied user, application, privilege, or entity identifier is invalid.
 
 ### Async privilege checks
 
@@ -89,11 +91,9 @@ A privilege can be in one of three states:
 |-------|-------|---------|
 | Granted | `PrivilegeAccess.Granted` | User can perform the action |
 | Denied | `PrivilegeAccess.Denied` | User cannot perform the action |
-| Undefined | `PrivilegeAccess.Undefined` | No explicit setting; treated as denied |
+| Undefined | `PrivilegeAccess.Undefined` | No direct assignment; the effective state can be inherited from a user group |
 
-When checking privileges with `IsPrivilegeGranted()`, both `Denied` and `Undefined` return `false`.
-
-For newly created users with undefined privileges, if they belong to a user group, the system evaluates the user group's privileges. The user may have effective access through group membership even if their own privilege is undefined.
+`IsPrivilegeGranted()` evaluates the effective privilege state. It returns `false` when the effective state is `Denied` or remains `Undefined` after user-group inheritance. A user whose direct assignment is `Undefined` can still receive the privilege through a user group.
 
 ## Querying privileges
 
@@ -104,9 +104,10 @@ Use the SecurityManager APIs to inspect the privilege definitions that are curre
 Use `GetPrivilegeDefinitions()` to retrieve all privilege definitions:
 
 ```csharp
-var allPrivileges = engine.SecurityManager.GetPrivilegeDefinitions();
+ReadOnlyCollection<PrivilegeDefinitionInformation> allPrivileges =
+    engine.SecurityManager.GetPrivilegeDefinitions();
 
-foreach (var privilege in allPrivileges)
+foreach (PrivilegeDefinitionInformation privilege in allPrivileges)
 {
     Console.WriteLine($"{privilege.Description}");
     Console.WriteLine($"  ID: {privilege.Id}");
@@ -132,7 +133,7 @@ Access the `Privileges` property on a `User` or `UserGroup` entity:
 ```csharp
 var user = (User)engine.GetEntity(userGuid);
 
-foreach (var privilege in user.Privileges)
+foreach (PrivilegeInformation privilege in user.Privileges)
 {
     Console.WriteLine($"{privilege.PrivilegeGuid}: {privilege.State}");
 }
@@ -151,7 +152,7 @@ The `Privileges` property returns the raw privilege assignments on the user. It 
 - Partition exceptions
 - Effective privilege computation
 
-To determine the effective privilege state, use `IsPrivilegeGranted()` instead.
+Use `IsPrivilegeGranted(privilege)` to determine whether an Entity privilege is granted in at least one partition. Use `IsPrivilegeGranted(privilege, entityGuid)` to include the entity's partition access and partition exceptions.
 
 ## Setting privileges on users
 
@@ -182,9 +183,10 @@ user.SetPrivilegeState(
 
 The following restrictions apply when setting privileges:
 
-- **Administrator users and groups cannot be modified.** They always have all privileges. Attempting to change their privileges throws an exception.
-- **The logged-on user must have modify access** to the target user's partition.
-- **Cannot set state to `PrivilegeAccess.None`.** Use `Granted`, `Denied`, or `Undefined`.
+- **Administrator privileges cannot be changed.** `SetPrivilegeState` throws `SdkException` with `SdkError.ReadonlyField` when the target user or user group is an administrator.
+- **The logged-on user must have modify access.** The logged-on user must have modify access to the target user's or user group's partition. Otherwise, the operation throws `SdkException`.
+- **`PrivilegeAccess.None` cannot be assigned.** Passing `PrivilegeAccess.None` throws `ArgumentException`. Use `Granted`, `Denied`, or `Undefined`.
+- **The change behavior must be valid.** Use `PrivilegeChangeBehavior.Default` or `PrivilegeChangeBehavior.ApplyToChildrenPrivileges`. Any other value throws `ArgumentOutOfRangeException`.
 
 ## Built-in privileges
 

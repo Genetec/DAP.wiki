@@ -1,6 +1,10 @@
 # ReportManager query reference
 
+This reference lists report types, filters, and returned `DataTable` columns for entity configuration, access control, intrusion, alarm, video, and archive-transfer queries. The filter tables focus on properties specific to each query family. See the Report Manager page in the See also section for query creation, execution, and common `ReportQuery` properties.
+
 ## Entity configuration queries
+
+Entity configuration queries return entity identifiers and provide filters for entity configuration data.
 
 ### Result schema (all configuration queries)
 
@@ -26,7 +30,7 @@ General-purpose entity search.
 | `LogicalId` | `int?` | Logical ID filter |
 | `Owner` | `Guid` | Owner/external system GUID |
 | `Page` | `int` | Page number |
-| `PageSize` | `int` | Results per page |
+| `PageSize` | `int` | Requested rows per page. When another page exists, the result includes one additional row, which is the first row of the next page |
 | `DownloadAllRelatedData` | `bool` | Download all properties, memberships, and related entities |
 | `StrictResults` | `bool` | Exclude related entities from the result DataTable |
 | `GuidsOnly` | `bool` | Return only GUIDs (faster) |
@@ -57,6 +61,8 @@ Search for cardholders with access control-specific filters.
 | `ExpirationTimeRange` | `TimeRange` | Expiration date range |
 | `VisitorsOnly` | `bool?` | `true` = visitors only, `false` = cardholders only, `null` = both |
 | `EntitySharingCriteria` | `EntitySharingCriteria` | Sharing criteria filter |
+| `MobileStatus` | `List<MobileStatus>` | Mobile credential statuses to include |
+| `ProfileReference` | `string` | Mobile credential profile reference |
 
 ### CredentialConfigurationQuery
 
@@ -70,7 +76,7 @@ Inherits all `EntityConfigurationQuery` filters, plus:
 |-----------------|------|-------------|
 | `UniqueIds` | `CredentialUniqueIdCollection` | Credential unique IDs to search for |
 | `FormatType` | `List<Guid>` | Credential format GUIDs to filter by |
-| `UnassignedOnly` | `bool` | `true` = unassigned only, `false` = assigned only |
+| `UnassignedOnly` | `bool` | When explicitly set, `true` returns only unassigned credentials and `false` returns only assigned credentials. If you do not set the property, the query returns both, although the getter returns `false` |
 | `MobileCredentialOnly` | `bool?` | `true` = mobile only, `false` = exclude mobile, `null` = both |
 | `MobileStatus` | `List<MobileStatus>` | Filter by mobile credential status |
 | `ProfileReference` | `string` | Profile reference filter |
@@ -142,6 +148,20 @@ Search for custom entities. Inherits from `EntityConfigurationQuery`.
 | `LastCustomEntityUpdateTimeRange` | `TimeRange` | Filter by last update time |
 
 ## Access control activity queries
+
+Access control activity queries return access control events. They share the filters and result columns documented in this section.
+
+### Common filters
+
+| Filter property | Type | Description |
+|-----------------|------|-------------|
+| `Events` | `Collection<EventType>` | Standard event types to include |
+| `CustomEvents` | `Collection<int>` | Custom event IDs to include |
+| `IncludedExpansionEntities` | `ICollection<Guid>` | Areas or entities whose related entities are included |
+| `ExcludedExpansionEntities` | `ICollection<Guid>` | Areas or entities whose related entities are excluded |
+| `OfflinePeriodTypes` | `ICollection<OfflinePeriodType>` | Offline period values to include. Assign a collection; the property cannot be read |
+| `AccessDecisionAuthorities` | `ICollection<AccessDecisionAuthority>` | Access decision authorities to include. Assign a collection; the property cannot be read |
+| `UseDeviceTimeZone` | `bool` | Whether the query uses each device's time zone |
 
 ### Common result schema
 
@@ -223,7 +243,7 @@ Filters:
 |-----------------|------|-------------|
 | `Zones` | `Collection<Guid>` | Zone GUIDs or `SystemConfiguration.SystemConfigurationGuid` |
 
-Additional Result Columns:
+Additional result columns:
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -254,6 +274,35 @@ Filters:
 |-----------------|------|-------------|
 | `Units` | `Collection<Guid>` | Access control unit GUIDs |
 
+## Intrusion activity queries
+
+`IntrusionAreaActivityQuery` and `IntrusionUnitQuery` return this result schema:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| Timestamp | `DateTime` | Event time in UTC |
+| EventType | `int` | Event type code |
+| IntrusionUnitId | `Guid` | Intrusion unit |
+| IntrusionAreaId | `Guid` | Intrusion area |
+| DeviceId | `Guid` | Device |
+| SourceGuid | `Guid` | Source entity |
+| OccurrencePeriod | `int` | Offline period type |
+| TimeZoneId | `string` | Source time zone identifier |
+| UserId | `Guid` | Obsolete user initiator column |
+| CardholderId | `Guid` | Obsolete cardholder initiator column |
+| InitiatorId | `Guid` | User or cardholder that initiated the event |
+
+### Common filters
+
+Both intrusion activity queries initialize `Events` with their supported standard event types and `CustomEvents` with custom events defined for the queried entity type. To restrict results to a subset, clear both collections, then add the standard and custom events to include. When both collections are empty, the query applies no event filter.
+
+| Filter property | Type | Description |
+|-----------------|------|-------------|
+| `Events` | `Collection<EventType>` | Standard event types to return |
+| `CustomEvents` | `Collection<int>` | Custom event IDs to return |
+| `IncludedExpansionEntities` | `ICollection<Guid>` | Area or intrusion area GUIDs to include through entity expansion. Supported only by `IntrusionAreaActivityQuery`. Assign a collection; the property cannot be read |
+| `ExcludedExpansionEntities` | `ICollection<Guid>` | Area or intrusion area GUIDs to exclude from expansion. Applies only when `IncludedExpansionEntities` is set. Supported only by `IntrusionAreaActivityQuery` |
+
 ### IntrusionAreaActivityQuery
 
 Report type: `IntrusionAreaActivity`
@@ -262,27 +311,15 @@ Filters:
 
 | Filter property | Type | Description |
 |-----------------|------|-------------|
-| `IntrusionAreas` | `Collection<Guid>` | IntrusionArea GUIDs, Area GUIDs, or `SystemConfiguration.SystemConfigurationGuid` |
-
-Result Columns:
-
-| Column | Type | Description |
-|--------|------|-------------|
-| Timestamp | `DateTime` | Event time (UTC) |
-| EventType | `int` | Event type code |
-| IntrusionAreaId | `Guid` | Intrusion area GUID |
-| IntrusionUnitId | `Guid` | Intrusion unit GUID |
-| DeviceId | `Guid` | Device GUID |
-| SourceGuid | `Guid` | Source entity |
-| TimeZoneId | `string` | Timezone ID |
-| OccurrencePeriod | `int` | Offline period type |
-| InitiatorId | `Guid` | User or cardholder who initiated |
+| `IntrusionAreas` | `Collection<Guid>` | Intrusion area GUIDs. To scope by area, assign the area GUIDs to `IncludedExpansionEntities` |
 
 ### IntrusionUnitQuery
 
 Report type: `IntrusionUnitActivity`
 
-Query intrusion unit activity events.
+Returns intrusion unit activity events.
+
+`IntrusionUnitQuery` inherits the expansion properties but does not support entity expansion. Setting `IncludedExpansionEntities` causes the query to fail with `ReportError.DispatchFailed`; setting only `ExcludedExpansionEntities` has no effect. Use `IntrusionUnits` to filter the query.
 
 Filters:
 
@@ -309,14 +346,15 @@ Filters:
 | `AcknowlegedTimeRange` | `TimeRange` | Acknowledgement time range |
 | `InvestigatedTimeRange` | `TimeRange` | Investigation time range |
 | `AckBy` | `Collection<Guid>` | Users who acknowledged |
-| `AckReason` | `ICollection<AckReason>` | Acknowledgement reasons |
+| `AckReason` | `ICollection<AckReason>` | Acknowledgement reasons. Assign a collection; the property cannot be read |
 | `InvestigatedBy` | `Collection<Guid>` | Users who investigated |
 | `TriggerEntities` | `ICollection<Guid>` | Triggering entities |
-| `TriggerEvents` | `ICollection<EventType>` | Triggering event types |
+| `TriggerEvents` | `ICollection<EventType>` | Triggering event types. Assign a collection; the property cannot be read |
 | `DynamicContext` | `string` | Dynamic context filter |
+| `DynamicContextSearchMode` | `StringSearchMode` | Dynamic context matching mode |
 | `User` | `Guid` | Recipient user |
 
-Result Columns:
+Result columns:
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -325,38 +363,80 @@ Result Columns:
 | TriggerEntity | `Guid` | Entity that triggered |
 | TriggerEvent | `int` | Triggering event type |
 | TriggerTime | `DateTime` | Time triggered (UTC) |
-| AckedTime | `DateTime` | Time acknowledged |
+| AckedTime | `DateTime` | Time acknowledged in UTC |
 | AckedBy | `Guid` | User who acknowledged |
-| CreationTime | `DateTime` | Alarm creation time |
+| CreationTime | `DateTime` | Alarm creation time in UTC |
 | OfflinePeriod | `OfflinePeriodType` | Offline period |
 | AckReason | `int` | Acknowledgement reason |
 | ExternalInstanceID | `int` | External instance ID |
 | InvestigatedBy | `Guid` | User who investigated |
-| InvestigatedTime | `DateTime` | Investigation time |
+| InvestigatedTime | `DateTime` | Investigation time in UTC |
 | State | `byte` | Alarm state |
+| HasSourceCondition | `bool` | Whether the alarm has a source condition |
 | Priority | `byte` | Alarm priority |
 | DynamicContext | `string` | Dynamic context |
 
+The completed query result is an `AlarmActivityQueryCompletedEventArgs`. It also exposes these result tables:
+
+`DynamicAttachedEntitiesData`:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| InstanceID | `int` | Alarm instance |
+| AttachedEntity | `Guid` | Entity attached to the alarm |
+
+`DynamicUrlsData`:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| InstanceID | `int` | Alarm instance |
+| DynamicUrl | `string` | URL attached to the alarm |
+
+`ForwardsData`:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| InstanceID | `int` | Alarm instance |
+| ForwardedID | `int` | Forward operation identifier |
+| ForwardedBy | `Guid` | User that forwarded the alarm |
+| ForwardedTime | `DateTime` | Forward time in UTC |
+
+`ForwardedToData`:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| InstanceID | `int` | Alarm instance |
+| ForwardedID | `int` | Forward operation identifier |
+| ForwardRecipient | `Guid` | Forward recipient |
+
 ## Video queries
 
-All video queries inherit the `Cameras` filter from the `VideoQuery` base class and the `TimeRange`, `MaximumResultCount`, `QueryTimeout`, and `SortOrder` filters from `ReportQuery`. Each section below documents only the class-specific filters.
+Video event, sequence, motion, file, thumbnail, and integrity queries inherit `Cameras` from `VideoQuery`. `CameraConfigurationQuery` declares its own `Cameras` filter. These queries also support the applicable properties inherited from `ReportQuery`, including `TimeRange`, `MaximumResultCount`, `QueryTimeout`, and `SortOrder`. Each section below documents only the class-specific filters.
 
-### Common video event result schema
+### Common video event filter and result schema
 
-`BookmarkEventQuery`, `CameraEventQuery`, `MotionEventQuery`, `RecordingEventQuery`, `BlockingVideoEventQuery`, and `FileDeletionEventQuery` all inherit from `VideoEventQuery` and return the same result schema:
+`BookmarkEventQuery`, `CameraEventQuery`, `MotionEventQuery`, `RecordingEventQuery`, `BlockingVideoEventQuery`, and `FileDeletionEventQuery` all inherit from `VideoEventQuery`. They use the following common filter and return the same result schema.
+
+Common filter:
+
+| Filter property | Type | Description |
+|-----------------|------|-------------|
+| `Events` | `Collection<EventType>` | Event types to return. Except for `RecordingEventQuery`, a new query starts with its default event types. To request a subset, clear the collection and add at least one event type. If the collection is empty when the query executes, the existing event filter remains unchanged. `RecordingEventQuery` is described separately |
+
+Result columns:
 
 | Column | Type | Description |
 |--------|------|-------------|
 | CameraGuid | `Guid` | Camera where the event occurred |
-| ArchiveSourceGuid | `Guid` | Archiver Agent entity |
-| EventTime | `DateTime` | Event time (UTC), ISO 8601 |
+| ArchiveSourceGuid | `Guid` | Archive source identifier |
+| EventTime | `DateTime` | Event time in UTC |
 | EventType | `uint` | Event type code |
 | Value | `uint` | Event-specific value |
 | Notes | `string` | Event notes or description |
 | XMLData | `string` | Additional XML data |
 | Capabilities | `uint` | Event capabilities flags |
 | TimeZone | `string` | Camera timezone |
-| Thumbnail | `byte[]` | Thumbnail image bytes, base64-encoded in JSON responses |
+| Thumbnail | `byte[]` | Thumbnail image bytes |
 
 ### BookmarkEventQuery
 
@@ -393,12 +473,14 @@ Filters:
 
 Report type: `RecordingEvent`
 
+A newly created `RecordingEventQuery` has an empty `Events` collection. Add the recording `EventType` values to return. The relevant member names use the ArchivingStarted and ArchivingStopped prefixes, for example, `ArchivingStartedAutomatically`. If `Events` remains empty, the query returns no results.
+
 Filters:
 
 | Filter property | Type | Description |
 |-----------------|------|-------------|
-| `StartRecordingFilter` | `bool` | Include recording-start events |
-| `StopRecordingFilter` | `bool` | Include recording-stop events |
+| `StartRecordingFilter` | `bool` | Does not restrict returned rows. Use `Events` instead |
+| `StopRecordingFilter` | `bool` | Does not restrict returned rows. Use `Events` instead |
 
 ### BlockingVideoEventQuery
 
@@ -425,12 +507,12 @@ Returns time periods when recorded video is available for the selected cameras.
 
 Uses only inherited filters.
 
-Result Columns:
+Result columns:
 
 | Column | Type | Description |
 |--------|------|-------------|
 | CameraGuid | `Guid` | Camera GUID |
-| ArchiveSourceGuid | `Guid` | Archiver Agent entity |
+| ArchiveSourceGuid | `Guid` | Archive source identifier |
 | StartTime | `DateTime` | Sequence start (UTC) |
 | EndTime | `DateTime` | Sequence end (UTC) |
 | Capabilities | `uint` | Sequence capabilities flags |
@@ -460,26 +542,26 @@ Filters:
 
 Report type: `VideoFile`
 
-Lists recorded video files on an Archiver.
+Lists recorded video files available from archive sources.
 
 Filters:
 
 | Filter property | Type | Description |
 |-----------------|------|-------------|
-| `IsInfiniteProtection` | `bool` | Include only files with infinite protection |
+| `IsInfiniteProtection` | `bool` | Has an effect only when `VideoProtectionStates` contains at least one value and `ProtectionEndDate` is not set. When `true`, the query includes infinitely protected files in both the `Protected` and `ProtectedByAlarm` states, even if one or both states are absent from `VideoProtectionStates`, and excludes finitely protected files in those states. When `false`, the property has no effect |
 | `ProtectionEndDate` | `DateTime` | Protection end-date filter |
-| `SecondStartTime` | `DateTime` | Secondary time filter |
+| `SecondStartTime` | `DateTime` | Exclusive upper bound for file start times |
 | `VideoProtectionStates` | `IList<VideoProtectionState>` | Filter by protection states |
 
-Result Columns:
+Result columns:
 
 | Column | Type | Description |
 |--------|------|-------------|
 | CameraGuid | `Guid` | Camera GUID |
-| ArchiveSourceGuid | `Guid` | Archiver Agent entity |
+| ArchiveSourceGuid | `Guid` | Archive source identifier |
 | StartTime | `DateTime` | File start (UTC) |
 | EndTime | `DateTime` | File end (UTC) |
-| FilePath | `string` | Absolute path on the Archiver |
+| FilePath | `string` | Absolute file path reported by the archive source |
 | FileSize | `decimal` | File size in bytes |
 | MetadataPath | `string` | Associated metadata path |
 | ProtectionStatus | `uint` | Protection state code |
@@ -492,7 +574,17 @@ Result Columns:
 
 Report type: `Thumbnail`
 
-Returns thumbnail images for cameras at specific times. Uses only inherited filters.
+Returns thumbnail images for cameras at specific times. Configure the requested timestamps with `AddTimestamp`, `AddTimestampRange`, or `AddTimestamps`. Use `GetTimestamps` to retrieve the configured timestamp criteria for a camera.
+
+Result columns:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| Camera | `Guid` | Camera |
+| Timestamp | `DateTime` | Requested timestamp in UTC |
+| Thumbnail | `byte[]` | Thumbnail image bytes |
+| Context | `Guid` | Context supplied with the request |
+| LatestFrame | `DateTime` | Latest available frame time in UTC |
 
 ### CameraConfigurationQuery
 
@@ -506,7 +598,7 @@ Filters:
 |-----------------|------|-------------|
 | `Cameras` | `Collection<Guid>` | Camera GUIDs to include |
 
-Result Columns:
+Result columns:
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -550,6 +642,17 @@ Report type: `CameraIntegrity`
 
 Returns video tampering detection events. Uses only inherited filters. Requires the camera-integrity feature to be enabled on the target cameras.
 
+Result columns:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| CameraGuid | `Guid` | Camera |
+| EventTime | `DateTime` | Event time in UTC |
+| EventType | `uint` | Event type code |
+| Notes | `string` | Event description |
+| Thumbnail | `byte[]` | Thumbnail image bytes |
+| Value | `uint` | Event-specific value |
+
 ## Archive and transfer queries
 
 These queries return archiver events and statistics, and the history of archive transfer jobs. They use filters specific to Archiver roles and transfer groups rather than the `Cameras` filter used by video queries.
@@ -565,7 +668,15 @@ Filters:
 | Filter property | Type | Description |
 |-----------------|------|-------------|
 | `Archivers` | `List<Guid>` | Archiver role GUIDs |
-| `Events` | `List<EventType>` | Event types to include |
+| `Events` | `List<EventType>` | Event types to return. The collection starts empty, but a new query uses its default Archiver event types. Adding one or more values replaces the current event filter. Executing with an empty collection leaves the current event filter unchanged |
+
+Result columns:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| ArchiveSourceGuid | `Guid` | Archive source identifier |
+| EventTime | `DateTime` | Event time in UTC |
+| EventType | `uint` | Event type code |
 
 ### ArchiverStatisticsQuery
 
@@ -579,7 +690,7 @@ Filters:
 |-----------------|------|-------------|
 | `Archivers` | `Collection<Guid>` | Archiver role GUIDs |
 
-Result Columns:
+Result columns:
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -615,7 +726,23 @@ Filters:
 |-----------------|------|-------------|
 | `TransferGroupIds` | `Collection<Guid>` | Transfer group GUIDs |
 | `OnlyActiveTransfers` | `bool` | Include only active transfers |
-| `TotalDuration` | `TimeSpan` | Duration filter |
+| `TotalDuration` | `TimeSpan` | How long the query remains active and receives periodic transfer-state updates. The default is 10 minutes. Values above one hour cause the query to fail |
+
+Result columns:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| TransferGroupId | `Guid` | Transfer group |
+| Name | `string` | Transfer group name |
+| Type | `TransferGroupType` | Transfer group type |
+| Recurrence | `string` | Currently returns a zero-duration value |
+| Status | `TransferStateStatus` | Current transfer status |
+| TransferDataSize | `ulong` | Currently returns `0` |
+| LastTransferStart | `DateTime` | Last transfer start time |
+| LastTransferEnd | `DateTime` | Last transfer end time |
+| LastTransferState | `TransferStateStatus` | Last transfer status |
+| NextTransfer | `DateTime` | Next scheduled transfer time |
+| ArchiveSourceId | `Guid` | Archive source |
 
 ### TransferHistoryQuery
 
@@ -627,13 +754,29 @@ Filters:
 
 | Filter property | Type | Description |
 |-----------------|------|-------------|
-| `ResultsCount` | `int?` | Result count filter |
-| `RowId` | `long?` | Row ID filter |
-| `ResultsTimeRange` | `DateTimeRange` | Time range filter |
+| `ResultsCount` | `int?` | Maximum number of most recent attempts returned for each transfer group after the applicable filters |
+| `RowId` | `long?` | Exact transfer-attempt row identifier. When set, the other row filters are not applied; `TransferGroupsToQuery` must still contain the owning transfer group |
+| `ResultsTimeRange` | `DateTimeRange` | Include attempts whose `InitialStartTime` is on or after the start and whose `EndTransferTime` is on or before the end |
 | `TransferGroupsToQuery` | `List<Guid>` | Transfer group GUIDs |
-| `TransferResultsFilter` | `List<TransferResult>` | Filter by result values |
-| `TransferTypeFilter` | `List<TransferType>` | Filter by transfer type |
-| `TriggerReasonFilter` | `List<TriggerReason>` | Filter by trigger reason |
+| `TransferResultsFilter` | `List<TransferResult>` | Does not work as a filter. A nonempty collection causes the query to return no results |
+| `TransferTypeFilter` | `List<TransferType>` | Does not work as a filter. A nonempty collection causes the query to return no results |
+| `TriggerReasonFilter` | `List<TriggerReason>` | Does not restrict returned rows |
+
+Leave `TriggerReasonFilter`, `TransferResultsFilter`, and `TransferTypeFilter` empty, then filter the corresponding result columns after the query completes.
+
+Result columns:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| TransferGroupId | `Guid` | Transfer group |
+| InitialStartTime | `DateTime` | Initial transfer start time |
+| EndTransferTime | `DateTime` | Transfer end time |
+| TriggerReason | `TriggerReason` | Reason the transfer started |
+| TransferType | `TransferType` | Transfer type |
+| TransferResult | `TransferResult` | Transfer result |
+| PartialFailure | `bool` | Whether part of the transfer failed |
+| RetryCount | `int` | Number of retries |
+| RowId | `long` | Transfer-attempt row identifier |
 
 ### TransferHistoryDetailsQuery
 
@@ -645,12 +788,22 @@ Filters:
 
 | Filter property | Type | Description |
 |-----------------|------|-------------|
-| `TransferGroupId` | `Guid` | Transfer group GUID |
+| `TransferGroupId` | `Guid` | Transfer group used to locate the requested attempt details. If empty or unknown, the query returns no results |
 | `TransferAttemptIds` | `List<long>` | Transfer attempt IDs |
 | `CollectionIds` | `List<Guid>` | Collection GUIDs |
+
+Result columns:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| TransferGroupAttemptId | `long` | Transfer group attempt |
+| CollectionId | `Guid` | Transferred collection |
+| TransferResult | `TransferStateStatus` | Collection transfer status |
+| ErrorCode | `TransferResultCode` | Transfer error code |
+| TransferredDataSize | `long` | Amount of transferred data |
 
 ## See also
 
 - [About the Report Manager](platform-sdk-report-manager): Running queries against the Directory and processing results.
 - [Understanding DownloadAllRelatedData and StrictResults](platform-sdk-download-all-related-data-and-strict-results): How configuration queries control which entities load and which appear in the result.
-- [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
+- [About entities](platform-sdk-entities): Entity types, identifiers, configuration queries, and entity operations.

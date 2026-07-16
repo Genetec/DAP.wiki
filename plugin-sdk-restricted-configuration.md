@@ -83,11 +83,13 @@ After the event is raised:
 
 Because the notification does not identify what changed, the plugin cannot determine from the event alone whether an administrator changed `AdminConfigXml`, changed a private value, deleted a private value, or modified an unrelated role property. Subscribe when the plugin loads and unsubscribe when it is disposed.
 
+For the general distinction between `FieldsChanged`, `EntitiesInvalidated`, and relationship-specific events, see [Detecting entity changes](platform-sdk-detecting-entity-changes).
+
 ## Access failures
 
 Restricted-configuration operations require a connected SDK engine and a compatible plugin role. The SDK reports an error when the caller lacks the required access, the role does not support the operation, or the engine is disconnected. `TryGetPrivateValue` prevents an error only for a missing key; it does not bypass connection or access checks.
 
 ## See also
 
-- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization and disposal phases
-- [Workspace SDK config pages](workspace-sdk-config-pages): Config Tool pages that edit role configuration
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization and disposal phases.
+- [Workspace SDK config pages](workspace-sdk-config-pages): Config Tool pages that edit role configuration.

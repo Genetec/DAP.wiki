@@ -1,13 +1,12 @@
 # Receiving actions
 
-The Security Center SDK allows applications to receive actions directed at entities. Actions are commands that instruct an entity to do something, such as triggering an output relay or arming a zone.
+Security Center actions instruct an entity to perform an operation, such as triggering an output relay or arming a zone. Applications can receive actions directed at entities they own or control.
 
-> [!NOTE]
-> Actions are commands directed at entities. For notifications that something already happened (a door opened, an alarm triggered), see [Working with events](platform-sdk-events). To send commands to entities from your application rather than receive them, use the methods on `Engine.ActionManager`.
+For notifications that an operation occurred, see [Working with Security Center events](platform-sdk-events). To send actions from your application, use the methods on `Engine.ActionManager`.
 
-## Action subscription
+## Subscribe to actions
 
-Subscribe to actions using `Engine.ActionReceived`:
+The following partial examples assume that `engine` is a connected `Engine` field and that the methods belong to the same class. Subscribe to actions using `Engine.ActionReceived`:
 
 ```csharp
 private void Initialize()
@@ -24,11 +23,11 @@ private void OnActionReceived(object sender, ActionReceivedEventArgs e)
 
 ## Action routing
 
-The Directory routes an action to the application that owns or controls the recipient entity, such as the role that manages a door or a unit. An application that does not own or control the recipient does not receive that entity's actions; `ActionReceived` delivers only the actions your application is responsible for carrying out.
+`ActionReceived` reports only actions whose recipient is owned or controlled by your application. It does not report actions for entities managed by another application or role.
 
-To observe activity on entities your application does not control, such as a door being unlocked, subscribe to their events instead. Your application receives an entity's events once it has loaded the entity. See [Working with events](platform-sdk-events).
+To observe activity on entities your application does not control, such as a door being unlocked, subscribe to their events instead. Your application receives an entity's events once it has loaded the entity.
 
-## Handling specific action types
+## Handle specific action types
 
 Cast the `Action` property to specific action classes, which are defined in the `Genetec.Sdk.Actions` namespace:
 
@@ -49,15 +48,15 @@ private void OnActionReceived(object sender, ActionReceivedEventArgs e)
 }
 ```
 
-## ActionReceivedEventArgs properties
+## `ActionReceivedEventArgs` properties
 
 | Property | Type | Description |
 |----------|------|-------------|
 | `ActionType` | `ActionType` | The type of action received |
 | `Action` | `Action` | The action object with details |
-| `Timestamp` | `DateTime` | When the action was triggered (UTC) |
+| `Timestamp` | `DateTime` | Action timestamp in Coordinated Universal Time (UTC) |
 
-## Action object properties
+## `Action` properties
 
 The `Action` base class provides:
 
@@ -71,7 +70,7 @@ The `Action` base class provides:
 
 ## Action types
 
-Commonly used action classes:
+The following action classes represent output, zone, intrusion area, macro, threat level, and input operations:
 
 | Class | Description |
 |-------|-------------|
@@ -85,9 +84,9 @@ Commonly used action classes:
 | `BypassInputAction` | Bypass an input |
 | `UnbypassInputAction` | Remove input bypass |
 
-## Unsubscribing from actions
+## Unsubscribe from actions
 
-Remove action handlers during disposal:
+In the class that subscribed to `ActionReceived`, remove the handler during disposal:
 
 ```csharp
 protected override void Dispose(bool disposing)
@@ -102,5 +101,4 @@ protected override void Dispose(bool disposing)
 
 ## See also
 
-- [Working with events](platform-sdk-events): Subscribing to system events from the Platform SDK.
 - [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.

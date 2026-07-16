@@ -1,9 +1,11 @@
-# Working with events
+# Working with Security Center events
 
 The Security Center SDK allows applications to subscribe to events from entities in the system and raise events programmatically. Events notify your application when something happens, such as a door opening, a camera going offline, or a custom event being raised.
 
 > [!NOTE]
 > Events are notifications that something happened. For commands directed at entities your application owns (a request to unlock a door, arm a zone), see [Receiving actions](platform-sdk-actions). To send commands to entities from your application, use the methods on `Engine.ActionManager`.
+
+This page covers operational events delivered through `Engine.EventReceived`, such as access granted, door state, video, and alarm events. To detect changes to entity properties, custom fields, relationships, or entity lifecycle, see [Detecting entity changes](platform-sdk-detecting-entity-changes).
 
 ## Event subscription
 
@@ -20,31 +22,33 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 
 ## Filtering event types
 
-By default, you receive all events from entities in the cache. Use `AddToEventFilter` to receive only specific event types:
+By default, the `Engine` receives every event type for entities in its cache. For an `Engine` that your application instantiated, use `SetEventFilter` to replace the current filter with the event types your application must receive:
 
 ```csharp
-engine.AddToEventFilter(new[] { EventType.DoorOpen, EventType.DoorClose, EventType.AccessGranted });
+engine.SetEventFilter(new[] { EventType.DoorOpen, EventType.DoorClose, EventType.AccessGranted });
 ```
 
-Call `ClearEventFilter` to remove the filter and receive all events again:
+Use `AddToEventFilter` to add event types to an existing restricted filter. It does not restrict the default all-events filter. Call `ClearEventFilter` to restore all event types:
 
 ```csharp
 engine.ClearEventFilter();
 ```
 
-## Event args types
+If your application did not instantiate the `Engine`, `SetEventFilter` adds the requested event types instead of replacing filters used by other consumers of that `Engine`.
+
+## Event argument types
 
 The `EventReceivedEventArgs` base class can be cast to specialized types that provide event-specific properties. Common examples:
 
 | Type | Description |
 |------|-------------|
-| `LicensePlateReadEventArgs` | LPR plate reads with `Plate` property |
+| `LicensePlateReadEventArgs` | License plate recognition (LPR) reads with a `Plate` property |
 | `LicensePlateHitEventArgs` | LPR hotlist hits |
 | `VideoAnalyticsEventArgs` | Video analytics events |
 | `AccessRequestedEventArgs` | Access requests requiring confirmation |
 | `AlarmTriggeredRoutableEventArgs` | Alarm events with alarm details |
 
-Many more specialized types exist for parking, PTZ, health monitoring, and other subsystems. Use pattern matching to check the actual type:
+Specialized event argument types also cover parking, pan-tilt-zoom, health monitoring, and other subsystems. Use pattern matching to check the actual type:
 
 ```csharp
 private void OnEventReceived(object sender, EventReceivedEventArgs e)
@@ -60,7 +64,7 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 }
 ```
 
-## EventReceivedEventArgs properties
+## `EventReceivedEventArgs` properties
 
 All event args expose common properties:
 
@@ -72,7 +76,7 @@ All event args expose common properties:
 | `GroupId` | `Guid` | Context identifier for grouping related events |
 | `Event` | `Event` | The underlying event object. For event types without a specialized event class, this is a generic `Event` instance rather than null. |
 
-## Event object properties
+## `Event` properties
 
 When `EventReceivedEventArgs.Event` is not null, it provides additional properties:
 
@@ -115,18 +119,19 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 
 The `SourceGuid` (on `EventReceivedEventArgs`) or `SourceEntity` (on the `Event` object) identifies the entity that generated the event. This is the primary entity the event is about.
 
-For example:
-- An "Access Granted" event has the door as its source entity.
-- A "Motion On" event has the camera as its source entity.
-- A "Unit Lost" event has the access control unit as its source entity.
+Source entity examples include:
+
+- An `AccessGranted` event can use an area, door, or elevator as its source entity.
+- A `CameraMotionOn` event uses a camera as its source entity.
+- A `UnitDisconnected` event can use an access control, intrusion, license plate recognition, or video unit as its source entity.
 
 An event can have multiple related entities stored in the `RelatedEntities` collection. The `SourceEntity` property returns the first entity in this collection. When processing events, use `SourceGuid` or `SourceEntity` to identify which entity triggered the event.
 
-## About GroupId
+## Group related events with `GroupId`
 
 The `GroupId` property enables event de-duplication in the Monitoring task. When multiple events share the same non-empty `GroupId`, Security Desk displays them as a single entry while still triggering event-to-actions for each individual event.
 
-This is useful when the same logical event arrives through multiple paths in the system. For example, an access event might be generated by both the access control unit and the Access Manager role. By assigning the same `GroupId` to both events, operators see one entry in the Monitoring task instead of duplicates.
+Use `GroupId` when multiple components report the same occurrence. For example, if an access control unit and the Access Manager role both report the same access event, assign the same `GroupId` to both events. Security Desk then displays one entry in the Monitoring task instead of duplicates.
 
 When raising events from multiple sources that represent the same logical occurrence, assign the same `GroupId` to consolidate their display:
 
@@ -145,7 +150,7 @@ engine.ActionManager.RaiseEvent(event2);
 
 Both events trigger their configured actions, but the Monitoring task displays only one entry.
 
-## About OfflinePeriodType
+## Classify delayed events with `OfflinePeriodType`
 
 The `OfflinePeriod` property indicates when an event occurred relative to unit connectivity. This applies to events from devices that can store events locally while disconnected from Security Center, such as access control units.
 
@@ -158,12 +163,10 @@ When a unit reconnects after being offline, it uploads stored events to Security
 | `OfflineAlarmPeriod` | 3 days | Only alarm-related actions execute |
 | `Offline` | Beyond 3 days | Event is logged only, no actions execute |
 
-The grace period and offline alarm period thresholds are configured on the Access Manager role. The defaults shown above can be changed by administrators. This tiered approach prevents a flood of outdated actions from executing when a unit reconnects after an extended outage.
-
 ```csharp
 private void OnEventReceived(object sender, EventReceivedEventArgs e)
 {
-    if (e.Event?.OfflinePeriod == OfflinePeriodType.Offline)
+    if (e.Event.OfflinePeriod == OfflinePeriodType.Offline)
     {
         // This event occurred while the unit was offline for an extended period
         // No event-to-actions were triggered for this event
@@ -234,7 +237,7 @@ Not all event types can be raised programmatically. Security Center restricts wh
 
 Calling `RaiseEvent` with an event type that the current application is not allowed to raise throws an `SdkException`. Many event types are system-generated only and cannot be raised by any application, such as `AlarmTriggered` and `UserLoggedOn`.
 
-Events raised via `RaiseEvent` are broadcast to other connected applications that have the source entity loaded, but not back to the application that raised them. They may not be persisted to the database; to ensure persistence, use entity-specific methods when available.
+Events raised through `RaiseEvent` are sent to other connected applications that have the source entity loaded, but not to the application that raised them. `RaiseEvent` does not guarantee persistence. When the SDK provides an entity-specific method for the operation, use that method instead of constructing the corresponding event manually.
 
 See [Raising custom events](platform-sdk-custom-events) for the event type that all SDK applications can raise on any entity.
 
@@ -242,29 +245,23 @@ See [Raising custom events](platform-sdk-custom-events) for the event type that 
 
 When raising multiple events, use an event transaction to batch them together. This sends all events to Security Center in a single request, improving performance.
 
-Create a transaction with `TransactionManager.CreateEventTransaction`, add events, then commit:
+Create an event transaction, add the prebuilt events, then commit the transaction:
 
 ```csharp
-var transaction = engine.TransactionManager.CreateEventTransaction();
-
-foreach (var door in doors)
+bool RaiseEvents(Engine engine, IEnumerable<Event> events)
 {
-    Event eventInstance = engine.ActionManager.BuildEvent(EventType.DoorRexOn, door.Guid);
-    transaction.AddEvent(eventInstance);
-}
+    EventTransaction transaction = engine.TransactionManager.CreateEventTransaction();
 
-transaction.CommitTransaction();
-```
+    foreach (Event eventInstance in events)
+    {
+        transaction.AddEvent(eventInstance);
+    }
 
-Alternatively, use a `using` statement to commit automatically when the scope exits:
-
-```csharp
-using (var transaction = engine.TransactionManager.CreateEventTransaction())
-{
-    transaction.AddEvent(event1);
-    transaction.AddEvent(event2);
+    return transaction.CommitTransaction();
 }
 ```
+
+Disposing an `EventTransaction` also commits it, so you can use a `using` statement when you do not need the commit result.
 
 You can run multiple event transactions in parallel since each transaction maintains its own context.
 

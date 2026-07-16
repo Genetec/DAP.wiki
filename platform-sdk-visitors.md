@@ -1,19 +1,19 @@
 # About visitors
 
-In Security Center, a *visitor* is a temporary cardholder modeled as a `Visitor` entity (a subtype of `Cardholder`). The system retains an active visitor record while the visitor is checked in. When a visitor is no longer active, the system archives the visitor's data so it can be retrieved or used to recreate the visitor on a future visit. The Platform SDK exposes archived visitors through `Engine.VisitorManager`:
+In Security Center, a *visitor* is a temporary cardholder represented by a `Visitor` entity, which derives from `Cardholder`. The entity represents the visitor's current visit. After checkout, Security Center can retain an archived visit record according to the archived visitor retention configuration. Use `Engine.VisitorManager` to retrieve an archived visit and recreate a `Visitor` entity when the visitor returns:
 
 ```csharp
 VisitorManager manager = engine.VisitorManager;
 ```
 
-Active visitors are queried like other entities through the report manager. Archived visitors are retrieved as `ArchivedVisitor` snapshots through the manager and can be recreated as new `Visitor` entities when a visitor returns.
+Use the report manager to query active and archived visitors. Retrieve an archived visitor as an `ArchivedVisitor` snapshot through `VisitorManager`.
 
 ## Querying visitors
 
 Use `VisitorQuery` to search for active or archived visitors by state, name, contact information, or time range. Create the query through the report manager and execute it with `BeginQuery`/`EndQuery`:
 
 ```csharp
-var query = (VisitorQuery)engine.ReportManager
+VisitorQuery query = (VisitorQuery)engine.ReportManager
     .CreateReportQuery(ReportType.Visitor);
 query.VisitorStates.Add(VisitorState.Archived);
 query.LastName = "Smith";
@@ -25,18 +25,16 @@ QueryCompletedEventArgs result = await Task.Factory.FromAsync(
     query.EndQuery,
     null);
 
-if (result.Success)
+foreach (DataRow row in result.Data.Rows)
 {
-    foreach (DataRow row in result.Data.Rows)
-    {
-        Guid visitorGuid = row.Field<Guid>("Guid");
-        VisitorState state = row.Field<VisitorState>("VisitorState");
-        // ...
-    }
+    Guid visitorGuid = row.Field<Guid>("Guid");
+    VisitorState state = row.Field<VisitorState>("VisitorState");
+
+    Console.WriteLine($"{visitorGuid}: {state}");
 }
 ```
 
-`VisitorQuery.VisitorStates` is a collection: add either or both `VisitorState.Active` and `VisitorState.Archived` to filter on state.
+`VisitorQuery.VisitorStates` is empty by default, which queries both active and archived visitors. Add `VisitorState.Active` or `VisitorState.Archived` to restrict the results to one state.
 
 > [!NOTE]
 > `VisitorQuery` is not supported by `ReportManager.QueryAsync`. Use `BeginQuery`/`EndQuery` (shown above) or the synchronous `Query()` method.
@@ -47,7 +45,8 @@ Filter properties on `VisitorQuery`:
 - Contact filters: `Email`, `MobilePhoneNumber`, also paired with `*SearchMode`.
 - Time-range filters: `ActivationTimeRange`, `ArrivalTimeRange`, `DepartureTimeRange`, `ExpirationTimeRange`. Mutate each through its `SetTimeRange` methods.
 - `EntityGuids` to restrict the result to specific visitor identifiers.
-- `LastConfiguration` for the most recent configuration only.
+- `CustomFields` to filter by visitor custom field values.
+- `LastConfiguration`, which defaults to `true`, to return only the latest archived configuration and omit archived configurations for current visitor entities. Set it to `false` to include earlier archived configurations.
 - `MaximumResultCount` to cap the result set.
 
 The result table includes these columns, in order:
@@ -71,7 +70,7 @@ The result table includes these columns, in order:
 - `MobilePhoneNumber`
 - `VisitorState`
 
-For active-visitor rows, only the `Guid` and `VisitorState` columns are populated. Resolve the live entity with `engine.GetEntity<Visitor>(visitorGuid)` to access the rest of its current state. Archived-visitor rows populate every column.
+Active and archived visitor rows use the same 18-column result schema. A column can contain `DBNull` or a default value when the visitor has no value for that field. For an active row, `Guid` identifies the current `Visitor` entity. Retrieve it with `engine.GetEntity<Visitor>(visitorGuid)` when you need entity members or operations such as `Checkout`.
 
 ## Retrieving an archived visitor
 
@@ -85,13 +84,15 @@ ArchivedVisitor archivedByCardholder = engine.VisitorManager
     .GetArchivedVisitorByCardholderId(cardholderGuid);
 ```
 
-Both methods raise `SdkException` with `SdkError.InvalidValue` if no matching archived visitor is found.
+Use `GetArchivedVisitor` with the `Guid` value from an archived `VisitorQuery` row. This identifier represents one archived visit. Use `GetArchivedVisitorByCardholderId` with the original `Visitor` entity identifier, which `ArchivedVisitor.CardholderId` exposes.
 
-`ArchivedVisitor` contains the archived visitor state. `Guid` and `CardholderId` are read-only. You can change these properties before calling `CreateVisitor`: `Name`, `FirstName`, `LastName`, `EmailAddress`, `MobilePhoneNumber`, `Description`, `ActivationDate`, `ExpirationDate`, `ExpirationMode`, `CheckinDate`, `CheckoutDate`, `CustomFields`, `Escort`, `Escort2`, `VisitDate`, `MandatoryEscort`, `VisitState`, `Picture`. Change them when the new visitor needs different contact details, escort assignments, or custom field values.
+When you require a specific archived visit, query archived visitors and pass the row's `Guid` to `GetArchivedVisitor`. `GetArchivedVisitor` raises `SdkException` with `SdkError.InvalidValue` when no archived visit matches the identifier.
+
+`ArchivedVisitor` is a snapshot of an archived visit. `Guid` and `CardholderId` are read-only. Before calling `CreateVisitor`, you can change the contact details, escort assignments, picture, and custom field values that the method copies. Changes to lifecycle properties on the snapshot do not affect the recreated visitor.
 
 ## Recreating a visitor
 
-`CreateVisitor` produces a new `Visitor` entity from an `ArchivedVisitor` and persists it through a transaction. The new entity reuses the original `CardholderId`:
+`CreateVisitor` creates a new `Visitor` entity from an `ArchivedVisitor` and uses `ArchivedVisitor.CardholderId` as the new entity's `Guid`:
 
 ```csharp
 ArchivedVisitor archived = engine.VisitorManager
@@ -103,15 +104,15 @@ Visitor recreated = engine.VisitorManager.CreateVisitor(archived);
 The following fields are copied from the archived visitor onto the new entity:
 
 - `Name`, used as the new entity's name
-- `FirstName`, `LastName`, `EmailAddress`, `Description`, `MobilePhoneNumber`
-- `Escort` and `Escort2` (through `AssignEscorts`)
+- `FirstName`, `LastName`, `EmailAddress`, `Description`, and `MobilePhoneNumber`
+- `Escort` and `Escort2`
 - `MandatoryEscort`
 - `Picture`
-- All visitor-type custom field values
+- Archived values for visitor custom fields that still exist and contain a value
 
-The visitor's lifecycle dates and state are not copied: `ActivationDate`, `ExpirationDate`, `ExpirationMode`, `CheckinDate`, `CheckoutDate`, `VisitDate`, and `VisitState` start at their defaults on the new entity. Set them explicitly on the returned `Visitor` when you need them carried over.
+`CreateVisitor` does not copy `ActivationDate`, `ExpirationDate`, `ExpirationMode`, `CheckinDate`, `CheckoutDate`, `VisitDate`, or `VisitState`. Configure the new visit through supported `Visitor` members such as `Arrival`, `Departure`, and `VisitDate`. `CheckinDate` is read-only, and the archived checkout date and visit state remain historical information.
 
 ## See also
 
-- [About access control](platform-sdk-access-control): The access control hub.
-- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): Cardholder and credential lifecycle in depth.
+- [About access control](platform-sdk-access-control): Access control entities and their relationships.
+- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): Cardholder, group, and credential configuration and lifecycle.

@@ -252,3 +252,4 @@ For detailed threading patterns, QueueUpdate usage, async/await considerations, 
 - [Plugin SDK queries](plugin-sdk-queries): Implementing custom report queries in a plugin.
 - [Plugin SDK database](plugin-sdk-database): SQL Server integration through `IPluginDatabaseSupport`.
 - [Plugin SDK state management](plugin-sdk-state-management): Reporting plugin and entity health to Config Tool.
+- [Detecting entity changes](platform-sdk-detecting-entity-changes): Registering and releasing Engine-level and entity-level change handlers.

@@ -1,8 +1,10 @@
 # About transactions
 
-Transactions in the Genetec SDK are a **local batching mechanism** that groups multiple entity operations together and sends them to Security Center as a single request. This provides significant performance benefits and ensures that related operations either all succeed together or all fail together.
+Entity transactions collect configuration changes made through an `Engine` and send them to the Directory in one request when committed. Security Center applies the submitted entity changes as a unit, so the complete batch is committed or rejected.
 
-Think of transactions like filling an online shopping cart before checking out, rather than buying items one at a time. Each item you add to the cart is stored locally, and only when you "checkout" (commit) does the actual purchase (server communication) happen.
+Atomicity applies only to the entity changes collected by the transaction. Logging, file operations, network calls, actions, and other external side effects are not part of the transaction and are not rolled back.
+
+This page covers entity transactions. To batch events raised through the SDK, see [Event transactions](platform-sdk-events#event-transactions).
 
 ## Understanding transactions
 
@@ -39,64 +41,19 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 ### Per-engine serialization
 
-Manual transactions (using `CreateTransaction()` and `CommitTransaction()`) are **serialized per `Engine`** through a synchronization lock. This means only one manual transaction can be active on a given engine at any time, regardless of how many threads use that engine. When Thread A starts a manual transaction, Thread B attempting to start a manual transaction on the same engine will block and wait until Thread A completes.
+Entity transactions are serialized per `Engine`. `ExecuteTransaction` and manual transactions hold the engine's update lock until commit or rollback. Another entity update that uses the same `Engine` waits for that lock.
 
-`ExecuteTransaction()` also uses this same lock. It holds the lock while the delegate runs and until the commit finishes. If another transaction starts during that time, it waits until the current transaction completes.
-
-This serialization prevents data corruption by ensuring that multiple threads cannot create conflicting changes to related entities simultaneously. While this might seem like a performance limitation, it's actually a critical safety feature.
+This lock does not coordinate transactions from other `Engine` instances or other applications.
 
 ## When and why to use transactions
 
 Transactions are most useful when you want better performance, consistent multi-entity changes, or both.
 
-### Performance benefits
+### Request batching
 
-The performance impact of transactions is based on the number of **requests to the directory server**. Each property change that results in a database update equals one request.
+Outside a transaction, an entity creation or persistent property update sends an entity-update request to the Directory. During a transaction, those changes remain local until commit and are sent together in one request.
 
-#### Understanding requests to the Directory server
-
-Without transactions, every update to an entity is sent **immediately** to the Directory Server as a separate request:
-
-```csharp
-var cardholder = (Cardholder)engine.CreateEntity("John", EntityType.Cardholder);
-// → Sent to Directory Server immediately (Request #1)
-
-cardholder.FirstName = "John";                                       
-// → Sent to Directory Server immediately (Request #2)
-
-cardholder.LastName = "Doe";                                         
-// → Sent to Directory Server immediately (Request #3)
-
-cardholder.EmailAddress = "john@example.com";                        
-// → Sent to Directory Server immediately (Request #4)
-
-partition.AddMember(cardholder);                                     
-// → Sent to Directory Server immediately (Request #5)
-// Total: 5 requests to Directory Server
-```
-
-With transactions, all updates are collected locally and sent as **one batch** when you commit:
-
-```csharp
-engine.TransactionManager.ExecuteTransaction(() =>
-{
-    var cardholder = (Cardholder)engine.CreateEntity("John", EntityType.Cardholder); // Stored locally
-    cardholder.FirstName = "John";                                       // Stored locally
-    cardholder.LastName = "Doe";                                         // Stored locally
-    cardholder.EmailAddress = "john@example.com";                        // Stored locally
-    partition.AddMember(cardholder);                                     // Stored locally
-    // All operations sent together as 1 request when transaction commits
-});
-// Total: 1 request to Directory Server
-```
-
-#### Performance impact
-- **Few requests (1-5)**: Minor performance improvement
-- **Medium requests (10-50)**: Significant performance improvement  
-- **Many requests (100+)**: Major performance improvement
-
-#### Low overhead
-Creating a transaction is lightweight: it starts collecting operations in memory instead of sending each one immediately, and the real work happens when you commit, sending all the collected operations to the Directory Server in one batch. It does acquire an exclusive update lock, so keep transactions short and always commit or roll back a manual transaction to avoid blocking other updates.
+Batching reduces Directory round trips. The performance difference depends on the number and cost of the entity changes, the network, and Directory processing. Keep each transaction focused and short.
 
 ### Data consistency
 
@@ -150,25 +107,34 @@ await engine.TransactionManager.ExecuteTransactionAsync(() =>
 
 #### Returning values
 ```csharp
-var cardholderGuid = engine.TransactionManager.ExecuteTransaction(() =>
+Guid cardholderGuid = engine.TransactionManager.ExecuteTransaction(() =>
 {
-    var cardholder = (Cardholder)engine.CreateEntity("Bob Smith", EntityType.Cardholder);
+    Cardholder cardholder = (Cardholder)engine.CreateEntity("Bob Smith", EntityType.Cardholder);
     cardholder.FirstName = "Bob";
     cardholder.LastName = "Smith";
     return cardholder.Guid;
 });
 ```
 
-#### Benefits of ExecuteTransaction
-- Automatic transaction lifecycle management
-- Built-in exception handling with automatic rollback
-- Thread-safe operation
-- Works correctly in both plugin and external application contexts
-- Prevents common mistakes like forgetting to commit or rollback
+#### How ExecuteTransaction manages the lifecycle
+
+`ExecuteTransaction`:
+
+- Creates a transaction when none is active on the current thread.
+- Participates in the existing transaction when called from the transaction-owning thread.
+- Rolls back and rethrows the exception if the delegate throws.
+- Commits after the synchronous delegate returns.
+- Supports returning a value through `Func<TResult>`.
+
+`ExecuteTransactionAsync` schedules the same synchronous transaction work and returns a `Task` that completes after the transaction finishes.
 
 ### Manual transaction control
 
 Manual transactions give you explicit control over the transaction lifecycle but require careful error handling and threading considerations.
+
+Do not call `CreateTransaction()` while a manual transaction is already active. Manual transactions do not support nesting.
+
+Calling `CommitTransaction()` or `RollbackTransaction()` without an active transaction throws `SdkException` with `SdkError.NoActiveTransaction`.
 
 #### Basic manual transaction
 ```csharp
@@ -199,81 +165,47 @@ catch (Exception ex)
 ```
 
 #### Understanding the rollBackOnFailure parameter
-```csharp
-// These are equivalent (true is the default)
-engine.TransactionManager.CommitTransaction();
-engine.TransactionManager.CommitTransaction(rollBackOnFailure: true);
+`CommitTransaction()` is equivalent to `CommitTransaction(rollBackOnFailure: true)`. If the Directory rejects the commit, the transaction is rolled back before the SDK throws the corresponding exception.
 
-// With rollBackOnFailure: true (default):
-// If CommitTransaction throws an exception, RollbackTransaction is called automatically
-
-// With rollBackOnFailure: false:
-// You must manually handle rollback in your catch block
-engine.TransactionManager.CommitTransaction(rollBackOnFailure: false);
-```
+With `rollBackOnFailure: false`, a rejected commit leaves the transaction active. Call `RollbackTransaction()` in the catch block before continuing.
 
 #### When you need manual rollback
 Manual rollback is needed in three scenarios:
 
-1. **When an exception occurs before `CommitTransaction` runs**: nothing rolls back automatically, so the transaction stays active and keeps its lock; roll back in your catch block
-2. **When using rollBackOnFailure: false** (rarely needed)
-3. **When you want to abort before committing** (business logic decision)
+1. **When an exception occurs before `CommitTransaction` runs**: Nothing rolls back automatically, so the transaction stays active and keeps its lock. Roll back in your catch block.
+2. **When using `rollBackOnFailure: false`**: A rejected commit leaves the transaction active.
+3. **When you want to abort before committing**: Call `RollbackTransaction()` and then leave the operation.
 
-```csharp
-engine.TransactionManager.CreateTransaction();
-try
-{
-    var cardholder = (Cardholder)engine.CreateEntity("John Doe", EntityType.Cardholder);
-    
-    // Check some business condition
-    if (SomeBusinessConditionFails())
-    {
-        // Decide to abort before even attempting commit
-        engine.TransactionManager.RollbackTransaction();
-        return;
-    }
-    
-    engine.TransactionManager.CommitTransaction(); // Automatic rollback on failure
-}
-catch (Exception ex)
-{
-    // CommitTransaction rolls back automatically when it fails, but an
-    // exception thrown before it runs leaves the transaction active.
-    if (engine.TransactionManager.IsTransactionActive)
-    {
-        engine.TransactionManager.RollbackTransaction();
-    }
-
-    throw;
-}
-```
+The catch block must still roll back if an earlier operation throws while the transaction remains active.
 
 ### Participating transactions (not true nesting)
 
-When you call `ExecuteTransaction` from within another `ExecuteTransaction`, the inner call participates in the existing transaction rather than creating a new nested transaction. This is **not true nesting** like SQL Server supports - it's all one single transaction.
+An `ExecuteTransaction` call made on the transaction-owning thread while another transaction is active participates in the existing transaction. Only the outer call commits or rolls back the transaction.
 
 ```csharp
 engine.TransactionManager.ExecuteTransaction(() =>
 {
-    // Outer transaction
-    var partition = (Partition)engine.CreateEntity("Engineering", EntityType.Partition);
-    
-    // This call participates in the same transaction
-    CreateUsersInPartition(partition);
-    
-    // Everything commits together as one atomic operation
+    Partition partition = (Partition)engine.CreateEntity(
+        "Engineering",
+        EntityType.Partition);
+
+    CreateCardholdersInPartition(engine, partition);
 });
 
-void CreateUsersInPartition(Partition partition)
+void CreateCardholdersInPartition(Engine engine, Partition partition)
 {
-    // This automatically participates in the outer transaction if one exists
     engine.TransactionManager.ExecuteTransaction(() =>
     {
-        var user1 = (Cardholder)engine.CreateEntity("User 1", EntityType.Cardholder);
-        var user2 = (Cardholder)engine.CreateEntity("User 2", EntityType.Cardholder);
-        
-        partition.AddMember(user1);
-        partition.AddMember(user2);
+        Cardholder cardholder1 = (Cardholder)engine.CreateEntity(
+            "Cardholder 1",
+            EntityType.Cardholder);
+
+        Cardholder cardholder2 = (Cardholder)engine.CreateEntity(
+            "Cardholder 2",
+            EntityType.Cardholder);
+
+        partition.AddMember(cardholder1);
+        partition.AddMember(cardholder2);
     });
 }
 ```
@@ -286,43 +218,31 @@ Understanding the threading model is crucial for using transactions correctly, a
 
 Use this section to understand how transaction state is stored and how threads affect it.
 
-#### Per-thread transaction state
-The `IsTransactionActive` property returns different values for different threads. Each thread tracks its own transaction state independently.
+#### Transaction owner
 
-```csharp
-// Thread A
-engine.TransactionManager.CreateTransaction();
-Console.WriteLine(engine.TransactionManager.IsTransactionActive); // True on Thread A
-
-// Thread B (simultaneously) 
-Console.WriteLine(engine.TransactionManager.IsTransactionActive); // False on Thread B
-```
+`IsTransactionActive` returns `true` only on the thread that owns the current transaction. It returns `false` on other threads, even while those threads are waiting for the same engine's update lock.
 
 #### Per-engine serialization
-Despite per-thread state tracking, manual transactions are serialized per `Engine`. Only one manual transaction can be active on a given engine at any time. When Thread A starts a manual transaction, Thread B attempting to start a manual transaction on the same engine will block until Thread A completes.
+Manual transactions are serialized per `Engine`. Only one manual transaction can be active on a given engine at any time. When one thread starts a manual transaction, another thread attempting to start a manual transaction on the same engine waits until the first transaction finishes.
 
 #### Thread affinity for manual transactions
-Manual transactions must start and complete on the same thread. Attempting to commit or roll back from a different thread does not complete the transaction and leaves it holding its update lock.
+Manual transactions must start and complete on the same thread. Moving the transaction lifecycle between threads is unsupported.
 
 ### Plugin applications vs external applications
 
 Use these distinctions to choose the right transaction pattern for your hosting model.
 
-#### Plugin applications (custom roles)
-Plugins run inside the Security Center process and have specific threading requirements:
+#### Plugin applications
 
-- **EngineThread Requirement**: All entity operations must execute on the EngineThread
-- **Thread Detection**: Use `engine.IsEngineThread` to check if you're on the correct thread (returns true only when actually on EngineThread)
-- **Automatic threading**: Call `ExecuteTransactionAsync` from a thread other than the engine thread. The method runs the transaction on the engine thread and manages commit and rollback for you. If `engine.IsEngineThread` is `true`, use `ExecuteTransaction` instead.
-- **Alternative Methods**: `QueueUpdate` and `QueueUpdateAndWait` can execute operations on EngineThread without automatic transaction creation
+- Run entity update work on the engine thread.
+- When `engine.IsEngineThread` is `true`, use `ExecuteTransaction`.
+- From another thread, await `ExecuteTransactionAsync` to schedule the transaction on the engine thread.
+- Use `QueueUpdate` or `QueueUpdateAndWait` when engine-thread execution is required without automatic transaction management.
 
-#### External applications (Console, WPF, WinForms, Windows Service, ASP.NET)
-External applications have more threading flexibility:
+#### External applications
 
-- **Any Thread**: Can use both `ExecuteTransaction` and `ExecuteTransactionAsync` on any thread
-- **Manual Transactions**: Work on any thread, but must stay on the same thread throughout the transaction lifecycle
-- **Thread Detection**: `engine.IsEngineThread` checks if on the proxy thread; in external apps, this depends on the proxy thread registration, but is generally not a concern for threading decisions
-- **Full Control**: Complete control over threading model
+- `ExecuteTransaction` and `ExecuteTransactionAsync` can be used without plugin engine-thread dispatch.
+- A manual transaction must remain on the thread that created it for its complete lifecycle.
 
 ### QueueUpdate vs ExecuteTransactionAsync
 
@@ -367,66 +287,27 @@ engine.TransactionManager.QueueUpdate(() =>
     }
     catch
     {
-        // Rollback handled automatically with default rollBackOnFailure: true
+        if (engine.TransactionManager.IsTransactionActive)
+        {
+            engine.TransactionManager.RollbackTransaction();
+        }
+
         throw;
     }
 });
 ```
 
-## Rules and restrictions
+## Transaction delegate requirements
 
-Keep transaction bodies short and focused on entity operations so the SDK can commit them quickly and safely.
+Transaction delegates are synchronous. Do not pass an async lambda to `ExecuteTransaction` or `ExecuteTransactionAsync`. The transaction can commit when the lambda returns its `Task`, before the asynchronous work finishes.
 
-### What you can do inside transactions
+Do not call `CreateTransaction`, `CommitTransaction`, or `RollbackTransaction` inside an `ExecuteTransaction` delegate. The helper owns that lifecycle.
 
-Keep transaction bodies focused on operations that are safe to serialize and commit together.
+Keep transaction delegates short because they hold the engine's update lock. Complete file, network, database, and other potentially blocking work before entering the transaction or after it commits.
 
-#### Entity operations (primary purpose)
-- Create entities: `engine.CreateEntity("Name", EntityType.Cardholder)`
-- Update entity properties: `cardholder.FirstName = "John"`
-- Delete entities
+Run report queries outside the entity transaction. Query results do not participate in the entity commit.
 
-#### Acceptable supporting operations
-- Simple logging for debugging purposes
-- Fast calculations and data transformations
-- Conditional logic and loops for entity processing
-- Memory operations and variable assignments
-
-### What you must never do inside transactions
-
-Avoid these operations because they can block or destabilize transaction execution.
-
-#### I/O operations
-- File system access (reading or writing files)
-- Network requests or HTTP calls
-- Database calls to external databases
-- Any operation that accesses external resources
-
-#### Async operations
-- Never use `await` keywords inside transactions (breaks thread affinity)
-- No `Task.Delay()` or any delay operations
-
-#### Blocking operations
-- `Thread.Sleep()` calls
-- Waiting on external events or signals
-
-- Any operation that could block indefinitely
-
-#### Query operations
-- Never execute queries inside transactions, there is no point in doing so
-- Queries should be executed before starting transactions or after committing them
-
-### Why these restrictions exist
-
-These restrictions exist because:
-
-1. **Global serialization**: Transactions hold locks that prevent other transactions from running. Any slow operation affects your entire application's transaction throughput.
-
-2. **Thread affinity**: Manual transactions must complete on the same thread they started on. Async operations can cause thread switching.
-
-3. **Performance impact**: Long-running operations inside transactions create bottlenecks for all other transaction operations.
-
-4. **Design purpose**: The transaction system is specifically optimized for fast, local entity operations, not general-purpose operations.
+External side effects are not rolled back if the entity commit fails.
 
 ## Practical examples
 
@@ -467,34 +348,43 @@ await engine.TransactionManager.ExecuteTransactionAsync(() =>
         cardholder.EmailAddress = $"user{i}@example.com";
     }
     
-    // Much faster than 10 individual operations
+    // All 10 cardholders are sent to the Directory in one request
 });
 ```
 
 ### Conditional operations within transactions
 
 ```csharp
-engine.TransactionManager.ExecuteTransaction(() =>
+Guid CreateCardholder(
+    Engine engine,
+    Partition employeePartition,
+    string emailAddress)
 {
-    var cardholder = (Cardholder)engine.CreateEntity("Jane Smith", EntityType.Cardholder);
-    cardholder.FirstName = "Jane";
-    cardholder.LastName = "Smith";
-    cardholder.EmailAddress = "jane@example.com";
-    
-    // Conditional logic based on data is fine
-    if (cardholder.EmailAddress.EndsWith("@company.com"))
+    return engine.TransactionManager.ExecuteTransaction(() =>
     {
-        var employeePartition = (Partition)engine.CreateEntity("Employees", EntityType.Partition);
-        employeePartition.AddMember(cardholder);
-        
-        logger.LogDebug("Created employee cardholder {Name}", cardholder.Name);
-    }
-});
+        Cardholder cardholder = (Cardholder)engine.CreateEntity(
+            "Jane Smith",
+            EntityType.Cardholder);
+
+        cardholder.FirstName = "Jane";
+        cardholder.LastName = "Smith";
+        cardholder.EmailAddress = emailAddress;
+
+        if (emailAddress.EndsWith(
+            "@company.com",
+            StringComparison.OrdinalIgnoreCase))
+        {
+            employeePartition.AddMember(cardholder);
+        }
+
+        return cardholder.Guid;
+    });
+}
 ```
 
 ## Error handling
 
-Wrap a transaction so that a failure does not leave your code assuming the changes were applied. When a commit fails, none of the batched changes take effect, and the same error surfaces to the calling code:
+If the transaction delegate throws, `ExecuteTransaction` rolls back and rethrows that exception. If the Directory rejects the commit, the SDK rolls back by default and reports the failure as a public exception.
 
 ```csharp
 try
@@ -516,13 +406,15 @@ catch (Exception ex)
 }
 ```
 
-A commit typically fails for one of these reasons:
+Commit failures are reported as follows:
 
-- The logged-on user does not have the privileges required to create or modify one of the entities or fields. Grant the required privileges to the user, or run under an account that has them.
-- The operation would exceed a licensed limit (for example, the licensed number of a given entity type). Reduce the batch or adjust licensing.
-- The batched changes are not valid together (for example, they would create a disallowed relationship between entities). Correct the operations so they form a consistent set.
+- A security failure can throw `SecurityException`.
+- A recursion violation throws `SdkException` with `SdkError.RecursionViolation`.
+- A license limit failure throws `SdkException` with `SdkError.LicenseCountExceeded`.
+- A privilege failure throws `SdkException` with `SdkError.UnsufficientPrivilege`.
+- Other commit failures throw `SdkException` with `SdkError.TransactionFailed`.
 
-`ExecuteTransaction` rolls the transaction back for you before the error surfaces. With a manual transaction, an exception raised inside the body before `CommitTransaction` runs leaves the transaction active, so roll it back in your catch block:
+With a manual transaction, an exception raised inside the body before `CommitTransaction` runs leaves the transaction active. Roll it back in your catch block:
 
 ```csharp
 engine.TransactionManager.CreateTransaction();
@@ -548,6 +440,7 @@ catch (Exception ex)
 
 ## See also
 
-- [About entities](platform-sdk-entities): Entity model and `IPartitionSupport`.
+- [About entities](platform-sdk-entities): Entity creation, updates, deletion, and partition membership.
 - [About the Engine entity cache](platform-sdk-entity-cache): How the Engine caches entity data locally.
+- [Tutorial 11: Batch updates with transactions](platform-sdk-tutorial-11-batch-updates-with-transactions): A step-by-step entity transaction example.
 - [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.

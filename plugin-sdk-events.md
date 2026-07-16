@@ -1,8 +1,8 @@
 # About plugin event handling
 
-Plugins can subscribe to and receive events from Security Center entities. This guide covers plugin-specific event handling patterns.
+Plugins receive operational Security Center events through `Engine.EventReceived` and actions through `Engine.ActionReceived`. This page covers the plugin-specific subscription and handling patterns for those notifications.
 
-For general event and action concepts, see [Platform SDK Events](platform-sdk-events) and [Platform SDK Actions](platform-sdk-actions).
+For the general operational event model, see [Working with Security Center events](platform-sdk-events). To detect entity configuration, relationship, or lifecycle changes, see [Detecting entity changes](platform-sdk-detecting-entity-changes). For actions, see [Receiving actions](platform-sdk-actions).
 
 ## Event subscription methods
 
@@ -418,7 +418,6 @@ public class AccessEvent
 
 ## See also
 
-- [Working with events](platform-sdk-events): Subscribing to system events from the Platform SDK.
 - [Receiving actions](platform-sdk-actions): Receiving actions directed at entities.
 - [Plugin SDK threading](plugin-sdk-threading): Engine thread, QueueUpdate, and async patterns for plugins.
 - [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.

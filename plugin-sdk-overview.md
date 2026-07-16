@@ -385,11 +385,11 @@ This Engine provides access to all Platform SDK functionality:
 - Event subscriptions (`SetEventFilter`, `EventReceived`)
 - Action handling (`ActionReceived`)
 - Request/response communication (`RequestManager`)
-- Entity change notifications (`EntityAdded`, `EntitiesAdded`)
+- Entity change notifications (`EntitiesAdded`, `EntitiesInvalidated`, and `EntitiesRemoved`). For event selection and handling, see [Detecting entity changes](platform-sdk-detecting-entity-changes).
 
 Critical difference from client applications:
-- **No login required** - Engine is already authenticated
-- **Server context** - Runs under admin account
+- **No login required**: Engine is already authenticated
+- **Server context**: Runs under admin account
 
 For all entity operations, queries, events, and transactions, refer to the Platform SDK guides. The Plugin SDK adds hosting and lifecycle management on top of the Platform SDK foundation.
 
@@ -397,20 +397,22 @@ For all entity operations, queries, events, and transactions, refer to the Platf
 
 Plugins can implement various capabilities by overriding methods and implementing interfaces:
 
-### Core Capabilities
-- **[Lifecycle Management](plugin-sdk-lifecycle)** - Initialize, start, and clean up resources
-- **[Query Processing](plugin-sdk-queries)** - Respond to report queries from clients
-- **[Event Handling](platform-sdk-events)** - Subscribe to and process system events
-- **[Action Handling](platform-sdk-actions)** - Respond to actions from clients
-- **Entity Management** - Create and manage entities (see [Plugin SDK Entity Ownership](plugin-sdk-entity-ownership))
+### Core capabilities
 
-### Optional Capabilities
-- **[Database Integration](plugin-sdk-database)** - Persistent storage with SQL Server
-- **[Configuration Management](plugin-sdk-configuration)** - Store and manage plugin settings
-- **[Restricted Configuration](plugin-sdk-restricted-configuration)** - Secure credential storage and admin-only configuration
-- **[State Reporting](plugin-sdk-state-management)** - Report health and diagnostics
-- **[Request Handling](plugin-sdk-request-manager)** - Handle custom client requests
-- **[Server Management](plugin-sdk-server-management)** - Control high availability and failover
+- **[Lifecycle management](plugin-sdk-lifecycle)**: Initialize, start, and clean up resources
+- **[Query processing](plugin-sdk-queries)**: Respond to report queries from clients
+- **[Event handling](platform-sdk-events)**: Subscribe to and process system events
+- **[Action handling](platform-sdk-actions)**: Respond to actions from clients
+- **[Entity management](plugin-sdk-entity-ownership)**: Create and manage entities
+
+### Optional capabilities
+
+- **[Database integration](plugin-sdk-database)**: Persistent storage with SQL Server
+- **[Configuration management](plugin-sdk-configuration)**: Store and manage plugin settings
+- **[Restricted configuration](plugin-sdk-restricted-configuration)**: Secure credential storage and admin-only configuration
+- **[State reporting](plugin-sdk-state-management)**: Report health and diagnostics
+- **[Request handling](plugin-sdk-request-manager)**: Handle custom client requests
+- **[Server management](plugin-sdk-server-management)**: Control high availability and failover
 
 Each capability is covered in detail in its dedicated guide.
 

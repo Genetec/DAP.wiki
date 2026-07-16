@@ -1,6 +1,8 @@
 # About custom fields
 
-In Security Center, *custom fields* are user-defined attributes attached to entities. They let an integration store domain-specific data on supported entity types, such as cardholders, areas, and doors, without modifying the schema. The Platform SDK manages them through the `ICustomFieldService` exposed on the system configuration entity:
+Custom fields are application-defined attributes attached to supported Security Center entities, such as cardholders, areas, and doors. Access custom field definitions and values through the `ICustomFieldService` exposed on the system configuration entity.
+
+The examples on this page are partial and assume that `engine` is a connected `Engine` instance and that `customFieldGuid`, `ownerGuid`, and `cardholder` identify existing objects:
 
 ```csharp
 SystemConfiguration systemConfig = engine.GetEntity<SystemConfiguration>(
@@ -9,9 +11,9 @@ SystemConfiguration systemConfig = engine.GetEntity<SystemConfiguration>(
 ICustomFieldService service = systemConfig.CustomFieldService;
 ```
 
-The same read and write operations are available through the service (passing the target entity's `Guid`) or through any `Entity` instance's `GetCustomFields()` and `SetCustomField()` methods. The entity-side methods delegate to the service with the entity's own `Guid`, so the two paths are interchangeable.
+Use `ICustomFieldService` with the target entity's `Guid`, or call `GetCustomFields` and `SetCustomField` on an `Entity`. The entity methods target that entity's own `Guid`, so both approaches provide the same read and write operations.
 
-## Looking up custom field definitions
+## Look up custom field definitions
 
 Each custom field is described by a `CustomField` object. Enumerate every defined field through `service.CustomFields`, or fetch one by identifier, by name and entity type, or by name, entity type, and owner:
 
@@ -27,7 +29,7 @@ CustomField byOwner = service.GetCustomField(
     "Department", EntityType.Cardholder, ownerGuid);
 ```
 
-`CustomField` carries the field's `Guid`, `Name`, `EntityType`, `ValueType`, `Mandatory`, `Unique`, `IsEncrypted`, `DefaultValue`, `GroupName`, `GroupPriority`, `Owner`, and `ShowInReports`. `Name`, `GroupName`, `GroupPriority`, `IsEncrypted`, and `DefaultValue` have public setters. The other properties in that list are read-only on a built field.
+`CustomField` identifies the definition through `Guid`, `Name`, `EntityType`, `ValueType`, and `Owner`. It also exposes `Mandatory`, `Unique`, `IsEncrypted`, `DefaultValue`, `GroupName`, `GroupPriority`, and `ShowInReports`. You can set `Name`, `GroupName`, `GroupPriority`, `IsEncrypted`, and `DefaultValue`. The remaining properties are read-only after the field is built.
 
 ## Custom field value types
 
@@ -44,7 +46,7 @@ The `CustomFieldValueType` enum selects the value shape used by a custom field:
 | `Entity` | 6 | A reference to another entity, stored as a `Guid`. |
 | `Date` | 7 | Date-only values. |
 
-## Creating a custom field
+## Create a custom field
 
 Use `service.CreateCustomFieldBuilder()` and the fluent setters, then call `Build()` to produce a `CustomField`. Persist the new definition with `AddCustomFieldAsync(...)` (or the synchronous `AddCustomFields(...)`):
 
@@ -67,9 +69,9 @@ await service.AddCustomFieldAsync(field);
 - `Mandatory` is not supported on the `Unit` (access control unit), `VideoUnit`, `LprUnit`, or `IntrusionUnit` entity types. `SetMandatory(true)` is rejected for these types, as is `Build()` after such an attempt.
 - When `EntityType` is `EntityType.CustomEntity`, `SetCustomEntityTypeId` is required and must be a non-empty `Guid`. For every other entity type, `SetCustomEntityTypeId` must not be set.
 - `GroupPriority` must be greater than zero.
-- For `DateTime` value types, the default value must be a `DateTime` instance or a parseable date string. `Local`-kind values are converted to UTC; unspecified-kind values are treated as UTC.
+- For `DateTime` value types, the default value must be a `DateTime` instance or a parseable date string. Values with `DateTimeKind.Local` are converted to Coordinated Universal Time (UTC). Values with `DateTimeKind.Unspecified` are treated as UTC.
 
-`AddCustomFieldAsync(field)` and `AddCustomFields(field)` both fail if a field with the same `Name`, `EntityType`, `Owner`, and `CustomEntityTypeId` combination already exists, or if the entity type does not support custom fields.
+`AddCustomFieldAsync` and `AddCustomFields` throw an `SdkException` with `SdkError.AlreadyExist` for a duplicate definition and `SdkError.InvalidEntityType` for an unsupported entity type.
 
 To reuse a previously defined `CustomFieldType` (a constrained list of allowed values), pass it to the `SetValueType(CustomFieldType)` overload instead of the value-type enum.
 
@@ -79,7 +81,7 @@ To reuse a previously defined `CustomFieldType` (a constrained list of allowed v
 
 Create one custom field for the data, not one field per language. Use its GUID in integration logic. A custom Workspace view can map that GUID to an integration resource key and resolve the label with `Workspace.Culture`. For this pattern, see [Workspace SDK localization](workspace-sdk-localization#distinguish-display-labels-from-identifiers).
 
-## Reading values
+## Read values
 
 Read through the service or through the entity. Both return the boxed value, with generic `<T>` overloads for typed access:
 
@@ -98,7 +100,7 @@ CustomFieldValue companyValue = values.FirstOrDefault(
 
 `GetCustomFields()` and `GetCustomFieldsAsync()` return `IReadOnlyList<CustomFieldValue>`, with one entry for every custom field defined for the entity's type; a field that has not been assigned a value is still included. Each `CustomFieldValue` exposes `CustomField`, `Name`, `ValueType`, and `Value`.
 
-## Writing values
+## Write values
 
 Write through the service (synchronous or asynchronous) or through the entity:
 
@@ -111,7 +113,9 @@ cardholder.SetCustomField(field, "Engineering");
 await cardholder.SetCustomFieldAsync("Department", "Engineering");
 ```
 
-`SetValue` and `SetValueAsync` compare the new value against the current value and skip the write when they match. `Image`-typed fields require the value to be a `System.Drawing.Image` instance.
+A custom field value change raises the target entity's `CustomFieldsChanged` event, not its `FieldsChanged` event. The event does not identify which custom field changed. For subscription and refresh guidance, see [Detecting entity changes](platform-sdk-detecting-entity-changes).
+
+`SetValue` and `SetValueAsync` do not write an update when the new value equals the current value. `Image`-typed fields require the value to be a `System.Drawing.Image` instance.
 
 To reset a field, call `ClearValue`:
 
@@ -119,9 +123,9 @@ To reset a field, call `ClearValue`:
 service.ClearValue(field, cardholder.Guid);
 ```
 
-`ClearValue` writes a type-specific empty value for most fields: an empty string for text, `0` for numeric and decimal, `false` for Boolean, and an empty GUID for image and entity fields. For date and date/time fields, and for text fields constrained to a custom data type, it writes the field's configured `DefaultValue` instead.
+`ClearValue` writes a type-specific empty value for most fields: an empty string for text, `0` for numeric and decimal, `false` for Boolean, and an empty GUID for image and entity fields. For `Date` and `DateTime` fields, and for text fields constrained to a custom data type, it writes the configured `DefaultValue` instead.
 
-## Removing custom field definitions
+## Remove custom field definitions
 
 Remove a definition by its identifier:
 
@@ -131,7 +135,7 @@ service.RemoveCustomField(field.Guid);
 await service.RemoveCustomFieldAsync(field.Guid);
 ```
 
-Both overloads check the caller's access to and ownership of the definition, and the operation fails if no matching definition is found.
+Both overloads verify access to and local ownership of each definition. They throw an `SdkException` with `SdkError.UnsufficientPrivilege` when either check fails. A removal can throw `KeyNotFoundException` when no requested definition matches after validation.
 
 ## See also
 

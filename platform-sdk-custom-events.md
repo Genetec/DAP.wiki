@@ -1,6 +1,6 @@
 # Custom events
 
-Custom events extend Security Center with application-specific events that can be raised on entities, monitored in real-time, and used to trigger actions.
+Applications can raise custom events on entities, monitor them in real time, and use them to trigger actions.
 
 ## About custom events
 
@@ -10,6 +10,15 @@ Custom events are user-defined events that supplement the built-in Security Cent
 - Raise events on any entity in the system
 - Display events in the Monitoring task
 - Trigger event-to-action rules
+
+## Access the custom event service
+
+Access the `ICustomEventService` through the `SystemConfiguration` entity:
+
+```csharp
+var systemConfig = (SystemConfiguration)engine.GetEntity(SystemConfiguration.SystemConfigurationGuid);
+ICustomEventService customEventService = systemConfig.CustomEventService;
+```
 
 ## Custom event ownership
 
@@ -27,7 +36,7 @@ SDK applications create local custom events with no owner. These events can be d
 
 Custom events from federated Security Center systems appear in your system but cannot be modified or deleted locally.
 
-### Inspecting ownership
+### Inspect ownership
 
 Use the `Owner` property to get the GUID of the custom event's owner:
 
@@ -49,16 +58,7 @@ if (evt.LocalCustomEvent)
 
 This property returns `true` for local and plugin-owned events, and `false` for federated events. You can remove events only when this property returns `true`.
 
-## Accessing the custom event service
-
-Access the `ICustomEventService` through the `SystemConfiguration` entity:
-
-```csharp
-var systemConfig = (SystemConfiguration)engine.GetEntity(SystemConfiguration.SystemConfigurationGuid);
-ICustomEventService customEventService = systemConfig.CustomEventService;
-```
-
-## Creating custom events
+## Create custom events
 
 Use `ICustomEventBuilder` to define a new custom event:
 
@@ -73,7 +73,7 @@ CustomEvent customEvent = builder
 
 The `SetName()` and `SetEntityType()` methods are required. The entity type specifies which entities can raise this event.
 
-### Specifying a custom event ID
+### Specify a custom event identifier (ID)
 
 By default, the system assigns the next available ID when the event is added. To specify a particular ID:
 
@@ -85,7 +85,7 @@ CustomEvent customEvent = builder
     .Build();
 ```
 
-## Adding custom events to the system
+## Add custom events to the system
 
 After building a custom event, add it to the system:
 
@@ -100,13 +100,13 @@ if (result.Success)
 
 The `CustomEvent.Id` property is also updated with the assigned ID after a successful add.
 
-Adding, updating, and removing custom events all require the caller to hold the `GeneralSettingsEvents` privilege; without it, these operations do not complete. Building an event with `ICustomEventBuilder` does not require the privilege.
+Adding, updating, and removing custom events require the caller to hold the `GeneralSettingsEvents` privilege. If the current user lacks the privilege, these methods throw an `SdkException` with `SdkError.UnsufficientPrivilege`. Building an event with `ICustomEventBuilder` does not require the privilege.
 
-Custom event names must be unique. Adding an event with a name that already exists does not succeed; choose a distinct name or update the existing event instead.
+Custom event names must be unique. `Add` throws an `ArgumentException` if an event with the same name already exists. Choose a distinct name or update the existing event instead.
 
 ### Ownership when adding
 
-When called from a **plugin**, the custom event is automatically owned by that plugin. When called from an **SDK application**, the custom event is local (no owner).
+When called from a plugin, the custom event is automatically owned by that plugin. When called from an SDK application, the custom event is local (no owner).
 
 Plugins can create local custom events instead of plugin-owned events by passing `Guid.Empty`:
 
@@ -114,9 +114,9 @@ Plugins can create local custom events instead of plugin-owned events by passing
 CustomEventUpdateResult result = customEventService.Add(Guid.Empty, customEvent);
 ```
 
-### Adding multiple custom events
+### Add multiple custom events
 
-Use the async method to add multiple custom events efficiently. The method batches operations in groups of 200 and wraps them in transactions:
+Use `AddAsync` to add multiple custom events in one asynchronous operation:
 
 ```csharp
 CustomEvent event1 = builder.SetName("Event One").SetEntityType(EntityType.Camera).Build();
@@ -131,11 +131,11 @@ CustomEventUpdateResult[] results = await customEventService.AddAsync(event1, ev
 
 Create one custom event for the event meaning, not one event per language. Use its ID in integration logic. A custom Workspace view can map that ID to an integration resource key and resolve the label with `Workspace.Culture`. For this pattern, see [Workspace SDK localization](workspace-sdk-localization#distinguish-display-labels-from-identifiers).
 
-## Retrieving custom events
+## Retrieve custom events
 
 After creating custom events, you can inspect the full collection or retrieve individual definitions by identifier.
 
-### Getting all custom events
+### Get all custom events
 
 ```csharp
 IReadOnlyList<CustomEvent> allEvents = customEventService.CustomEvents;
@@ -146,7 +146,7 @@ foreach (CustomEvent evt in allEvents)
 }
 ```
 
-### Getting a specific custom event
+### Get a specific custom event
 
 Retrieve by ID:
 
@@ -166,13 +166,13 @@ Retrieve by name:
 CustomEvent evt = customEventService.GetCustomEvent("Equipment Malfunction");
 ```
 
-### Checking if a custom event exists
+### Check whether a custom event exists
 
 ```csharp
 bool exists = customEventService.Contains(1001);
 ```
 
-## Updating custom events
+## Update custom events
 
 Update a custom event's name using `CustomEventUpdateInfo`:
 
@@ -192,7 +192,7 @@ To get the updated `CustomEvent` object:
 CustomEventUpdateResult result = customEventService.Update(updateInfo, out CustomEvent updatedEvent);
 ```
 
-## Removing custom events
+## Remove custom events
 
 Remove by ID:
 
@@ -214,13 +214,13 @@ CustomEventUpdateResult result = customEventService.Remove(customEvent);
 
 You can remove any local custom event, whether it has no owner or is plugin-owned, if you have the `GeneralSettingsEvents` privilege. Custom events from a federated system are not local and cannot be removed.
 
-## Raising custom events
+## Raise custom events
 
 To raise a custom event on an entity:
 
-1. Build the event using `ActionManager.BuildEvent`
-2. Cast to `CustomEventInstance` and set the event ID and message
-3. Call `RaiseEvent`
+1. Build the event using `ActionManager.BuildEvent`.
+2. Cast to `CustomEventInstance` and set the event ID and message.
+3. Call `RaiseEvent`.
 
 ```csharp
 var eventInstance = (CustomEventInstance)engine.ActionManager.BuildEvent(
@@ -235,7 +235,7 @@ engine.ActionManager.RaiseEvent(eventInstance);
 
 Custom event IDs must be 1 or greater. Passing 0 or a negative value to `CustomEventId` throws an `ArgumentException`.
 
-### Reporting access control custom events
+### Report access control custom events
 
 When you raise a custom event on an entity managed by an Access Manager, Security Center records the event in the native access control activity reports. Use the report that matches the entity type that received the custom event:
 
@@ -253,7 +253,7 @@ Use the positive custom event ID when you filter a report query by custom event.
 > [!IMPORTANT]
 > Access Manager records custom events only for entities it manages. For areas, use an access-control area that participates in the access control topology. Do not use `ActivityTrailsQuery` to retrieve these event rows because activity trails report administrative activity, not access control event activity.
 
-### Adding related entities
+### Add related entities
 
 Associate additional entities with the event:
 
@@ -262,15 +262,15 @@ eventInstance.AddRelatedEntity(relatedCameraGuid);
 eventInstance.AddRelatedEntities(new[] { entity1Guid, entity2Guid });
 ```
 
-### Including hidden payload
+### Include hidden payload
 
-Send data that is not displayed in the UI but is available to SDK applications:
+Send data that is not displayed in the user interface (UI) but is available to SDK applications:
 
 ```csharp
 eventInstance.ExtraHiddenPayload = "{\"sensorId\": 42, \"reading\": 98.6}";
 ```
 
-## Subscribing to custom events
+## Subscribe to custom events
 
 Subscribe to the `Engine.EventReceived` event and check for `CustomEventReceivedEventArgs`:
 
@@ -292,11 +292,11 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 ```
 
 > [!NOTE]
-> To receive events for an entity, that entity must be loaded in the engine's entity cache. Use `engine.GetEntity()` to load the entity before expecting to receive its events.
+> To receive events for an entity, that entity must be loaded in the `Engine` entity cache. Use `engine.GetEntity` to load the entity before expecting to receive its events.
 
-## Listening for custom event changes
+## Monitor custom event definition changes
 
-Subscribe to changes in the custom event definitions:
+Subscribe to changes in the custom event definitions. The handler in this example refreshes the custom event collection after a change:
 
 ```csharp
 var systemConfig = (SystemConfiguration)engine.GetEntity(SystemConfiguration.SystemConfigurationGuid);
@@ -304,7 +304,6 @@ systemConfig.CustomEventsChanged += OnCustomEventsChanged;
 
 private void OnCustomEventsChanged(object sender, EventArgs e)
 {
-    // Refresh the list of custom events
     IReadOnlyList<CustomEvent> events = systemConfig.CustomEventService.CustomEvents;
 }
 ```
@@ -320,13 +319,12 @@ var descriptor = new CustomEntityTypeDescriptor(
     capabilities: CustomEntityTypeCapabilities.IsVisible,
     version: new Version(1, 0, 0));
 
-// Declare which custom events this entity type supports, by ID
-descriptor.SupportedCustomEvents = new[] { 1001, 1002, 1003 };
+    descriptor.SupportedCustomEvents = new[] { 1001, 1002, 1003 };
 ```
 
 ## See also
 
-- [Working with events](platform-sdk-events): Subscribing to system events from the Platform SDK.
-- [ReportManager](platform-sdk-report-manager): Creating and executing report queries.
+- [Working with Security Center events](platform-sdk-events): Receiving operational events from Security Center.
+- [About the ReportManager](platform-sdk-report-manager): Creating and executing report queries.
 - [Access control raw events](platform-sdk-access-control-raw-events): Reading the raw Access Manager event stream.
 - [Receiving actions](platform-sdk-actions): Receiving actions directed at entities.
