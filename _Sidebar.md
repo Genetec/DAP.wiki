@@ -44,6 +44,7 @@
 ## Plugin SDK
 
 * [Overview](plugin-sdk-overview)
+* [Localization](plugin-sdk-localization)
 * [Certificates](plugin-sdk-certificates)
 * [Lifecycle](plugin-sdk-lifecycle)
 * [Threading](plugin-sdk-threading)
@@ -67,6 +68,7 @@
 ## Workspace SDK
 
 * [Overview](workspace-sdk-overview)
+* [Localization](workspace-sdk-localization)
 * [Certificates](workspace-sdk-certificates)
 * [Creating modules](workspace-sdk-modules)
 * [Tasks](workspace-sdk-tasks)

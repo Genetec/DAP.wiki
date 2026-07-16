@@ -159,7 +159,7 @@ The privilege file has a root `ModulePrivileges` element containing `Resources` 
 
 #### Description and detail elements
 
-Descriptions can be specified as attributes or child elements. Child elements support localization:
+Descriptions can be specified as attributes or child elements. Child elements support localization. Define an element without a `language` attribute as the fallback:
 
 ```xml
 <Privilege id="{...}" parentId="{...}" type="Task">
@@ -178,8 +178,10 @@ The `type` attribute for Description and Detail elements:
 | Type | Description |
 |------|-------------|
 | `Embedded` | The text is directly in the XML |
-| `Language` | The text is a resource key for localization lookup |
-| `Trademark` | The text is a trademark resource key |
+| `Language` | The text is a Security Center language resource key |
+| `Trademark` | The text is a Security Center trademark resource key |
+
+Use `Embedded` for integration-owned translations. `Language` and `Trademark` do not load keys from integration `.resx` files. Security Center checks the selected culture, its parent cultures and two-letter language, then the element without a `language` attribute. For the complete localization model, see [Plugin SDK localization](plugin-sdk-localization#localize-custom-privilege-text).
 
 #### License requirements
 

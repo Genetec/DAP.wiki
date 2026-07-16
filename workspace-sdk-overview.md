@@ -101,7 +101,7 @@ The `Workspace` class provides access to all SDK features:
 | `IsInitialized` | bool | Initialization status |
 | `IsLoaded` | bool | Full load status |
 | `IsMultipleMonitor` | bool | Multi-monitor mode |
-| `Culture` | CultureInfo | Current culture |
+| `Culture` | CultureInfo | Security Center UI culture selected for the client application |
 
 The `Workspace` class also exposes events:
 - `Initialized` - Raised when workspace initialization completes.
@@ -111,6 +111,7 @@ The `Workspace` class also exposes events:
 
 ## See also
 
+- [Workspace SDK localization](workspace-sdk-localization): Loading integration strings with the Security Center culture and supporting right-to-left layouts.
 - [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
 - [About tasks](workspace-sdk-tasks): Adding executable menu items and home tasks.
 - [About pages](workspace-sdk-pages): Custom pages displayed in monitor windows.

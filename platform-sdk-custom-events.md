@@ -125,6 +125,12 @@ CustomEvent event2 = builder.SetName("Event Two").SetEntityType(EntityType.Door)
 CustomEventUpdateResult[] results = await customEventService.AddAsync(event1, event2);
 ```
 
+## Localize custom event names
+
+`CustomEvent.Id` is the value used to reference the custom event definition in SDK operations. `Name` is stored display text, and Security Center does not resolve it through a per-client resource key. Native Security Center pages display the same stored name after the client language changes.
+
+Create one custom event for the event meaning, not one event per language. Use its ID in integration logic. A custom Workspace view can map that ID to an integration resource key and resolve the label with `Workspace.Culture`. For this pattern, see [Workspace SDK localization](workspace-sdk-localization#distinguish-display-labels-from-identifiers).
+
 ## Retrieving custom events
 
 After creating custom events, you can inspect the full collection or retrieve individual definitions by identifier.

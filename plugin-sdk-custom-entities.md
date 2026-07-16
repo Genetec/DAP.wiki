@@ -398,35 +398,49 @@ Combine hints using bitwise OR to control how the audit trail displays the value
 
 ### Localized property names
 
-Use `NameKey` instead of `Name` for localized audit trail entries:
+Set `Name` as the neutral fallback and `NameKey` as the localized resource key:
 
 ```csharp
-new CustomEntityAuditableProperty
+using Genetec.Sdk.Entities;
+
+CustomEntityAuditableProperty compartmentCountProperty = new()
 {
     Path = "config/compartments",
+    Name = "Compartment Count",
     NameKey = "AuditProperty_CompartmentCount",
     SourceProperty = AuditPropertySource.Xml
-}
+};
 ```
 
-For localization to work, the `NameKey` value should exist in the resource manager specified by `ResourceManagerTypeName` on the type descriptor. If the key cannot be resolved, the audit trail falls back to the `Name` property, or displays the unknown label if `Name` is not provided.
+The `NameKey` value must exist in the resource manager specified by `ResourceManagerTypeName` to resolve a translation. If the key cannot be resolved, the audit trail falls back to the `Name` property, or displays the unknown label if `Name` is not provided.
 
 ## Localizing custom entity types
 
-Configure localization for your custom entity type to display translated names in the Security Center UI.
+Configure localization for your custom entity type to display translated names in the Security Center UI. Keep `Name` as a neutral fallback and use the same descriptor ID in every language.
 
 ### Setting up localization
 
-1. Create a resource file (typically in your workspace module or plugin assembly) with translations for the languages you want to support. Missing translations will fall back to the `Name` property.
-2. Set the `ResourceManagerTypeName` to the assembly-qualified name of your resource manager
-3. Use `NameKey` instead of `Name` for the entity type name
+1. Create neutral and culture-specific resource files in an assembly installed with the client integration.
+2. Set `ResourceManagerTypeName` to the assembly-qualified name of the generated resource class.
+3. Set `NameKey` in addition to the neutral `Name` value.
 
 ```csharp
-descriptor.ResourceManagerTypeName = typeof(MyPluginResources).AssemblyQualifiedName;
-descriptor.NameKey = "EntityType_EvidenceLocker";
+using System;
+using Genetec.Sdk.Entities;
+
+static void ConfigureLocalization(
+    CustomEntityTypeDescriptor descriptor,
+    Type resourceManagerType)
+{
+    descriptor.ResourceManagerTypeName =
+        resourceManagerType.AssemblyQualifiedName;
+    descriptor.NameKey = "EntityType_EvidenceLocker";
+}
 ```
 
-The assembly containing the resource manager must be loaded on the client machine. This typically happens when your workspace module loads.
+Pass the generated resource class as `resourceManagerType`, such as `typeof(MyPluginResources)`.
+
+The assembly containing the resource manager must be installed and loaded on the client machine. This typically happens when a companion Workspace module loads. For culture selection, resource packaging, and fallback guidance, see [Plugin SDK localization](plugin-sdk-localization#localize-custom-entity-type-names).
 
 ### Localized audit property names
 

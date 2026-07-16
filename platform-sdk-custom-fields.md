@@ -73,6 +73,12 @@ await service.AddCustomFieldAsync(field);
 
 To reuse a previously defined `CustomFieldType` (a constrained list of allowed values), pass it to the `SetValueType(CustomFieldType)` overload instead of the value-type enum.
 
+## Localize custom field labels
+
+`CustomField.Guid` identifies the field definition. `Name` and `GroupName` are stored display text, and Security Center does not resolve them through a per-client resource key. Native Security Center pages display the same stored text after the client language changes.
+
+Create one custom field for the data, not one field per language. Use its GUID in integration logic. A custom Workspace view can map that GUID to an integration resource key and resolve the label with `Workspace.Culture`. For this pattern, see [Workspace SDK localization](workspace-sdk-localization#distinguish-display-labels-from-identifiers).
+
 ## Reading values
 
 Read through the service or through the entity. Both return the boxed value, with generic `<T>` overloads for typed access:
