@@ -79,6 +79,7 @@
 * [Tile extensions](workspace-sdk-tiles)
 * [Services](workspace-sdk-services)
 * [Contextual actions](workspace-sdk-contextual-actions)
+* [Custom actions](workspace-sdk-custom-actions)
 * [Options extensions](workspace-sdk-options)
 * [Configuration pages](workspace-sdk-config-pages)
 * [Monitors](workspace-sdk-monitors)
