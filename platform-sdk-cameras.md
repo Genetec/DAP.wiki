@@ -135,6 +135,18 @@ unit.IsOnlineChanged += (sender, e) =>
 
 For unit-level recovery, `Engine.ActionManager.ReconnectVideoUnit(Guid)` and `RebootVideoUnit(Guid)` are the operator-side actions.
 
+`Engine.ActionManager.ChangeUnitPassword(Guid unit, SecureString newPassword)` changes the unit's password to a value you supply. `ChangeUnitPassword(Guid unit)` and `ChangeUnitPasswordBatch(IEnumerable<Guid> units)` request auto-generated password changes. Pass a video unit or access control unit GUID, not a camera GUID.
+
+The overload that accepts a `SecureString` validates the target and reports failures by throwing `SdkException`. The auto-generated password overloads submit changes only for video units and access control units that the logged-on user has permission to update. They ignore other nonempty GUIDs and return without sending an action when no supported unit remains. These overloads do not report the eventual per-unit result synchronously. Password changes require the `UpdatePasswordVideoUnits` or `UpdatePasswordAccessControlUnits` privilege and the Unit Assistant role.
+
+```csharp
+using System.Net;
+
+engine.ActionManager.ChangeUnitPassword(
+    videoUnitGuid,
+    new NetworkCredential("", "NewUnitPassword1!").SecurePassword);
+```
+
 ## See also
 
 - [About video](platform-sdk-video): The video hub.
