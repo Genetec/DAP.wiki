@@ -4,7 +4,7 @@ Security Center SDK projects reference SDK assemblies from the installed SDK at 
 
 ## Compile-time references
 
-At compile time, reference each documented SDK assembly that provides types used by your integration. The main Platform SDK assembly is `Genetec.Sdk.dll`. These assemblies are installed as part of the **Security Center SDK**, and the installer automatically creates two environment variables:
+At compile time, reference each documented SDK assembly that provides types used by your integration. The main Platform SDK assembly is `Genetec.Sdk.dll`. The same pattern applies to the other SDK assemblies, such as `Genetec.Sdk.Media.dll` for the Media SDK. These assemblies are installed as part of the **Security Center SDK**, and the installer automatically creates two environment variables:
 
 - `GSC_SDK`: points to the SDK installation directory for .NET Framework
 - `GSC_SDK_CORE`: points to the SDK installation directory for .NET 8
