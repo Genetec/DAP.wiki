@@ -101,6 +101,9 @@ Actions on tiles in Security Desk.
 
 Access tile content through `State.Content` which returns a `ContentGroup` containing the displayed entity.
 
+> [!IMPORTANT]
+> `State` is the tile whose context menu the operator opened, and it is the only tile the context carries. Security Desk selects one tile at a time, so a tile contextual action always acts on a single tile. To act on several tiles, track your own selection in the module.
+
 ### SystemStatusContextualActionContext
 
 Actions in system status displays.
