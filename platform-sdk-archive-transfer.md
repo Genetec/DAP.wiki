@@ -96,6 +96,38 @@ manager.StopTransfer(backup.Guid);
 
 Both methods have an `IEnumerable<Guid>` overload that operates on multiple transfer groups in one call.
 
+## Monitoring transfer progress
+
+`Engine.TransferGroupManager` reports live transfer progress for the transfer groups you register. Add the transfer groups to the monitored set, then subscribe to `TransferStateChanged`:
+
+```csharp
+engine.TransferGroupManager
+    .AddTransferGroupsToMonitor(new[] { backup.Guid });
+engine.TransferGroupManager.TransferStateChanged +=
+    OnTransferStateChanged;
+```
+
+The event arguments carry the transfer groups whose state changed. Each `TransferState` identifies the transfer group (`Id`, `FriendlyName`) and exposes `Items`, the per-camera progress, and `Sources`, the per-source progress including the next scheduled start:
+
+```csharp
+private void OnTransferStateChanged(
+    object sender, TransferStateChangedEventArgs e)
+{
+    foreach (TransferState state in e.ModifiedTransferStates)
+    {
+        foreach (TransferStateItem item in state.Items)
+        {
+            Console.WriteLine(
+                $"{item.CameraName}: {item.Status}, " +
+                $"{item.Progression:F0}%, " +
+                $"{item.TransferedDataSize} bytes");
+        }
+    }
+}
+```
+
+A `TransferStateItem` also reports `LastStart` and `LastEnd`, the current file, the transfer bitrate, and, when a transfer fails, `ErrorCode` and `ErrorDetails`. `MonitoredTaskIds` lists the registered transfer groups, and `RemoveTransferGroupsToMonitor` stops the monitoring. To read the current state on demand instead of subscribing, call `GetTransferStates` with the transfer group GUIDs.
+
 ## One-off transfers
 
 For one-time transfers that should not be persisted as a recurring group, the manager exposes three services. Each has its own members and its own pre-conditions for `StartTransfer`.
