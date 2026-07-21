@@ -442,5 +442,4 @@ catch (Exception ex)
 
 - [About entities](platform-sdk-entities): Entity creation, updates, deletion, and partition membership.
 - [About the Engine entity cache](platform-sdk-entity-cache): How the Engine caches entity data locally.
-- [Tutorial 11: Batch updates with transactions](platform-sdk-tutorial-11-batch-updates-with-transactions): A step-by-step entity transaction example.
 - [About the Platform SDK](platform-sdk-overview): SDK assemblies and the `Engine` class.
