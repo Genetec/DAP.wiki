@@ -64,6 +64,10 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 }
 ```
 
+`LicensePlateReadEventArgs` also exposes the read's annotation values as string properties: `ConfidenceScore`, `StateName`, `VehicleType`, `VehicleMake`, `VehicleSpeed`, `RelativeMotion`, `CharactersHeight`, and `Context`. Each property reads a specific annotation field: `StateName` from "State Name", `VehicleType` from "Vehicle Type", `VehicleMake` from "Vehicle Make", `RelativeMotion` from "Relative Motion", `CharactersHeight` from "Characters Height", `ConfidenceScore` from "Confidence Score", `Context` from "Context", and `VehicleSpeed` from "Speed". The values are present when the ALPR unit supplies the annotation; the matching is not case sensitive. Annotation fields are configured in the ALPR settings of Security Center.
+
+For a custom annotation field, cast `e.Event` to `LprReadEvent` and call `GetAttributeValue(name)`, passing the annotation field name; the lookup is not case sensitive and returns `null` when the field is absent. `AttributesXml` holds the same data as an XML document, with an `Attributes` root element whose `Attribute` child elements carry the field name in a `name` attribute and the value as element text, if you need to enumerate every field.
+
 ## `EventReceivedEventArgs` properties
 
 All event args expose common properties:
@@ -279,3 +283,4 @@ engine.EventReceived -= OnEventReceived;
 - [About the Engine entity cache](platform-sdk-entity-cache): How the Engine caches entity data locally.
 - [Raising custom events](platform-sdk-custom-events): Defining and raising custom events.
 - [Receiving actions](platform-sdk-actions): Receiving actions directed at entities.
+- [Event-to-actions](platform-sdk-event-to-actions): Creating rules that execute actions when events occur.
