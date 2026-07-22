@@ -35,6 +35,26 @@ engine.ClientCertificate = "KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2
 
 For certificate details and licensing requirements, see [SDK Certificates](platform-sdk-certificates).
 
+### Network ports
+
+An SDK application connects outbound to the Directory on TCP 5500 (TLS 1.2). If
+that port is blocked, the connection cannot be established. Applications that
+use the Media SDK video components also exchange media with the Media Router,
+the Archiver roles, and the redirectors.
+
+| Purpose | Direction | Port |
+|---------|-----------|------|
+| Directory connection | Outbound | TCP 5500 |
+| Image map downloads from the Map Manager role | Outbound | TCP 8012 |
+| Live and playback stream requests | Outbound | TCP 554, 555, 558, 560, 605 |
+| Unicast media reception | Inbound | UDP 6000-6500 |
+| Media transmission over TCP | Outbound | TCP 960 |
+| Live multicast video and audio | Inbound | UDP 47806, 47807 |
+
+Ports are configurable per system. For the complete per-role list, find
+[Default ports used by Security Center](https://techdocs.genetec.com/search/all?query=Default+ports+used+by+Security+Center&content-lang=en-US)
+for your version on the Genetec TechDoc Hub.
+
 ## Creating an Engine instance
 
 The `Engine` class is the main entry point for all SDK operations. Create an instance using the `using` statement to ensure proper disposal:
@@ -374,10 +394,39 @@ Common failure codes:
 |------|---------|
 | `InvalidCredential` | Username or password is incorrect |
 | `InsufficientPrivileges` | User account lacks "Log on using the SDK" privilege |
+| `UnableToRetrievePrivileges` | SDK could not load its privilege definition file, `Privileges.xml` |
 | `CertificateRegistrationError` | SDK certificate registration failed (missing or invalid file, certificate not included in the license, certificate count exceeded, or invalid application ID) |
 | `LicenseError` | License does not include the certificate's part number or connection limit exceeded |
 | `InvalidVersion` | SDK version is incompatible with the Security Center server |
 | `Timeout` | Connection attempt timed out |
+
+### Certificate registration failure messages
+
+When certificate registration fails, the `SdkException` available through
+`LogonFailedEventArgs.SdkException` identifies the precise cause. Check its
+`ErrorCode` (an `SdkError` value) and its message:
+
+| `ErrorCode` | Message | Cause |
+|-------------|---------|-------|
+| `MissingClientCertificate` | The client certificate could not be located on disk. | No certificate was supplied to the logon call and none was found on disk |
+| `InvalidClientCertificate` | The client certificate located on disk is invalid. | A certificate was found but its content is invalid |
+| `MissingCertificate` | The specified client certificate is not part of your Security Center license | The certificate is not included in the system's license |
+| `CertificateCountExceeded` | The specified client certificate registration exceeded the limit allowed by your Security Center license | Every licensed connection for the certificate is already in use |
+| `InvalidCertificateApplicationId` | The client certificate's application id is invalid or corrupted | The certificate's application ID does not match a valid application |
+
+### Privilege file failures
+
+A logon that fails with `ConnectionStateCode.UnableToRetrievePrivileges`
+means the SDK could not load its privilege definition file,
+`Privileges.xml`, which is installed with the SDK and with Security Center.
+The failure occurs when the application runs SDK assemblies copied into its
+output folder instead of loading them from an installed SDK. To resolve it,
+remove the copied SDK files from the deployment and load the SDK assemblies
+with the assembly resolver, as described in
+[Referencing SDK assemblies](platform-sdk-referencing-assemblies). Do not
+copy `Privileges.xml` beside your application: the copy overrides the
+installed file and breaks privilege checks after Security Center is
+upgraded.
 
 ## Subscribing to connection events
 
@@ -857,6 +906,7 @@ These results stop automatic retry. Some require corrective action, while others
 
 - `InvalidCredential` - Username or password is incorrect
 - `InsufficientPrivileges` - User lacks "Log on using the SDK" privilege
+- `UnableToRetrievePrivileges` - SDK could not load its privilege definition file (`Privileges.xml`)
 - `InsufficientSecurityLevel` - User security level is too low
 - `CertificateRegistrationError` - SDK certificate is missing or invalid
 - `LicenseError` - License does not include certificate or connection limit exceeded
