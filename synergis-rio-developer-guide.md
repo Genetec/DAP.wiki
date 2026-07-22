@@ -67,6 +67,17 @@ flowchart LR
 
 The RIO runtime talks directly to the Synergis appliance. There is no Security Center role plugin, no proxy service, and no third-party PACS server in the RIO architecture.
 
+## Prepare the Synergis appliance
+
+RIO development requires a Synergis appliance running Synergis Softwire, reachable over HTTPS on TCP 443. Enroll the appliance in Security Center under an Access Manager role as a unit of type Synergis; for the procedure, find [Enrolling Synergis units in Security Center](https://techdocs.genetec.com/search/all?query=Enrolling+Synergis+units+in+Security+Center&content-lang=en-US) for your version on the Genetec TechDoc Hub.
+
+Prepare the appliance for RIO development:
+
+- Create a dedicated user for the RIO runtime in the Synergis Appliance Portal, on the account management page at `https://UNIT-ADDRESS/smc/accountmanagement.html`, logged on as an administrator. The password is case sensitive, and the username you list in the channel's `AllowUsers` field must match the account name exactly, including case.
+- Use an administrator account to create, modify, or delete channels. The runtime user cannot manage channels; it can only send updates and poll commands for the channels that list it in `AllowUsers`.
+
+The unit's Hardware page in Config Tool does not display the RIO configuration tab by default. To display it, request `https://UNIT-ADDRESS/Features/DuiRIO/Enabled/Set?value=true` while logged on to the appliance as an administrator, for example by opening the URL in a browser. `GET https://UNIT-ADDRESS/Features/DuiRIO/Enabled` returns the current value, and `value=false` disables the tab after the next restart.
+
 ## Protocol summary
 
 RIO uses XML payloads over HTTPS. The API is exposed under the following base path on the Synergis appliance:
@@ -536,6 +547,28 @@ Credential encoding rules:
 
 After Softwire receives a card swipe, it evaluates the access decision. If access is granted, Softwire can send reader feedback and output commands through the long-polling channel. If access is denied, Softwire can send denied reader feedback.
 
+### Deriving the CardCode value
+
+`CardCode` contains the credential's raw card data with the meaningful bits right-aligned: pad the leading end with zero bits to fill full bytes. Set every pad bit to zero; a read whose pad bits are not zero does not match any credential.
+
+In the standard 26-bit Wiegand format, the bits are, in order: one even parity bit computed over the first 12 data bits, the 8-bit facility code, the 16-bit card number, and one odd parity bit computed over the last 12 data bits.
+
+To derive the value for facility code 55, card number 1667:
+
+1. Write the data bits: facility code 55 is `00110111`, and card number 1667 is `0000011010000011`.
+2. Compute the parity bits. The first 12 data bits `001101110000` contain five 1 bits, so the even parity bit is 1. The last 12 data bits `011010000011` contain five 1 bits, so the odd parity bit is 0.
+3. Assemble the 26 bits, `1 00110111 0000011010000011 0`, and pad with six leading zero bits to fill 4 bytes.
+4. The result is `CardCode` `026E0D06` with `BitCount` 26.
+
+For a custom card format, apply the same procedure using the field masks and parity checks of the format definition; see [custom card formats](web-sdk-custom-card-formats). To create credentials that match your test reads, see [About cardholders and credentials](platform-sdk-cardholders-and-credentials).
+
+### License plate credentials
+
+A license plate credential is matched when the plate text is reported as a `CardSwipe`: encode each character as two bytes, the character's ASCII value followed by `00`, and set `BitCount` to 16 times the number of characters. For the plate FET2605, `CardCode` is `4600450054003200360030003500` and `BitCount` is 112.
+
+- The match is exact on the plate text stored in the credential; unlike an ALPR reader, no misread tolerance is applied.
+- The resulting access events are not attributed to the credential entity, so reports such as Door activities do not identify the credential.
+
 ## PinEntry
 
 `PinEntry` reports a PIN entered at a reader.
@@ -973,6 +1006,41 @@ Typical door mapping:
 | Lock output | `Output/O1` |
 
 The exact mapping depends on the door design. Once mapped, Softwire uses the RIO devices as part of the normal Synergis access control model. That means the same RIO hardware can participate in supported Synergis features such as doors, elevators, zones, I/O zones, schedules, card and PIN behavior, interlocks, and antipassback, depending on the Security Center configuration and licensed features.
+
+### Discover the generated entities
+
+After the channel is created, the Synergis appliance appears as a `Unit` entity, each RIO interface as an `InterfaceModule` entity, and each reader, input, and output as a `Device` entity. For the unit and interface module model, see [About access control units and interface modules](platform-sdk-access-control-units).
+
+The unit's `Devices` property returns the GUIDs of its devices, and its `InterfaceModules` property returns the GUIDs of its interface modules. A device's `UniqueId` property contains its hardware path, so the path segments identify the channel name, the interface address, and the device ID that `BusUpdate` messages use. The `DeviceType` property distinguishes readers, inputs, and outputs, and the `InterfaceModule` and `Unit` properties identify the device's interface module and unit. Match devices on the full `UniqueId` path: a device ID such as `R1` repeats on every interface.
+
+```csharp
+void PrintRioDevices(Engine engine, Guid unitGuid, string channelName)
+{
+    var unit = (Unit)engine.GetEntity(unitGuid);
+    string prefix = $"/Devices/Bus/External/{channelName}/";
+
+    foreach (Guid deviceGuid in unit.Devices)
+    {
+        var device = (Device)engine.GetEntity(deviceGuid);
+        if (device.UniqueId != null && device.UniqueId.StartsWith(prefix))
+        {
+            Console.WriteLine($"{device.DeviceType}: {device.UniqueId}");
+        }
+    }
+}
+```
+
+For the DemoCampus channel, the output contains lines such as `Reader: /Devices/Bus/External/DemoCampus/MainEntrance/Reader/R1`.
+
+The Web SDK forms:
+
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Unit,PageSize=100,ReturnFields@Name
+GET /entity?q=entity={unit-guid},Devices,InterfaceModules
+GET /entity?q=entity={device-guid},Name,UniqueId,DeviceType
+```
+
+The returned GUIDs are the values that the door wiring calls below expect: `SetPreferredInterface` takes the `InterfaceModule` GUID, and `UpdateConnection` takes the `Device` GUIDs.
 
 ### Configure a mapped RIO door for validation
 
