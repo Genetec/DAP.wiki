@@ -1270,4 +1270,3 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 - [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
 - [The /report endpoint](web-sdk-reports): The `/report` endpoint and report query filters.
 - [Working with custom fields](web-sdk-custom-fields): Custom entity properties.
-- [Understanding Web SDK internals](web-sdk-under-the-hood): How `q=` requests are interpreted and route limitations.

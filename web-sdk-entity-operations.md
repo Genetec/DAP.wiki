@@ -560,4 +560,3 @@ These endpoints provide **read-only** convenience access.
 ## See also
 
 - [Referencing entities](web-sdk-referencing-entities): Entity discovery, search, and parameter formats.
-- [Understanding Web SDK internals](web-sdk-under-the-hood): How `q=` requests are interpreted and route limitations.
