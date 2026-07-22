@@ -417,7 +417,7 @@ The constructor forms shown later in this guide use decimal numeric arguments un
 | HID Corporate 1000 35-bit | `{company-id}`, `{card-id}` | `{company-id}`: `0` to `4095`; `{card-id}`: `0` to `1048575` |
 | HID H10302 37-bit | `{number}` | `0` to `34359738367` |
 | HID H10304 37-bit | `{facility}`, `{card-id}` | `{facility}`: `0` to `65535`; `{card-id}`: `0` to `524287` |
-| HID Corporate 1000 48-bit | `{company-id}`, `{card-id}` | `{company-id}`: `0` to `4194304`; `{card-id}`: `0` to `8388608` |
+| HID Corporate 1000 48-bit | `{company-id}`, `{card-id}` | `{company-id}`: `0` to `4194303`; `{card-id}`: `0` to `8388607` |
 | CSN 32-bit | `{card-id}` | Decimal `0` to `4294967295` |
 | PIN | `{pin}` | Up to `16` digits |
 | License plate | `{license-plate}` | Up to `12` characters after spaces are removed |
