@@ -334,19 +334,19 @@ Define incremental schema upgrades:
 ```csharp
 public override IEnumerable<DatabaseUpgradeItem> GetDatabaseUpgradeItems()
 {
-    // Upgrade from version 1 to version 2
+    // Upgrade from version 500001 to 500002
     yield return new DatabaseUpgradeItem(
-        sourceVersion: 1,
-        targerVersion: 2,
+        sourceVersion: 500001,
+        targerVersion: 500002,
         upgradeScript: @"
             ALTER TABLE EventLog
             ADD [Severity] INT NOT NULL DEFAULT 0;
         ");
 
-    // Upgrade from version 2 to version 3
+    // Upgrade from version 500002 to 500003
     yield return new DatabaseUpgradeItem(
-        sourceVersion: 2,
-        targerVersion: 3,
+        sourceVersion: 500002,
+        targerVersion: 500003,
         upgradeScript: @"
             CREATE TABLE AuditLog (
                 Id INT IDENTITY(1,1) PRIMARY KEY,
@@ -356,10 +356,10 @@ public override IEnumerable<DatabaseUpgradeItem> GetDatabaseUpgradeItems()
             );
         ");
 
-    // Upgrade from version 3 to version 4
+    // Upgrade from version 500003 to 500004
     yield return new DatabaseUpgradeItem(
-        sourceVersion: 3,
-        targerVersion: 4,
+        sourceVersion: 500003,
+        targerVersion: 500004,
         upgradeScript: @"
             CREATE INDEX IX_AuditLog_Timestamp
             ON AuditLog(Timestamp);
@@ -379,19 +379,31 @@ DatabaseUpgradeItem(int sourceVersion, int targerVersion, string upgradeScript)
 > [!NOTE]
 > The parameter name `targerVersion` contains a typo in the SDK API. Use this exact spelling when using named parameters.
 
+### Version tracking
 
-How upgrades work:
-- Security Center tracks current database version
-- Applies upgrades sequentially (1 -> 2 -> 3 -> 4)
-- Each upgrade runs in a transaction
-- If upgrade fails, database stays at previous version
-- Upgrades run during database state transitions and can still be in progress when `OnPluginStart()` runs
+Security Center records the schema version of the plugin's database as an integer in a `Version` table that it creates in that database. Do not create, modify, or drop this table in your creation or upgrade scripts; read it only when diagnosing an upgrade problem.
 
-Version numbering rules:
+The expected version of the database is the `TargetVersion` of the last upgrade item (the items are ordered by `SourceVersion`), or 500001 when the plugin returns no upgrade items. On a new database, no upgrade scripts run: Security Center runs the creation script, then writes the expected version to the `Version` table. The creation script must therefore always produce the full, current schema.
 
-- Each upgrade specifies source and target versions
-- Upgrades must be sequential (no gaps)
-- Never change existing upgrade scripts after deployment
+### Which upgrade items run
+
+When the stored version is behind the expected version, the database enters the `WaitingForUpgrade` state. During the upgrade, the items run ordered by `SourceVersion`, and only the items with a `TargetVersion` higher than the stored version run; the other items are skipped.
+
+Each item runs in its own transaction: Security Center splits the script into batches on lines that contain only `GO`, executes the batches, and updates the stored version to the item's `TargetVersion` in the same transaction. When an item fails, the transaction rolls back, the remaining items do not run, and the database returns to the `WaitingForUpgrade` state at the last committed version.
+
+Upgrades run during database state transitions and can still be in progress when `OnPluginStart()` runs.
+
+### Version numbering
+
+- Chain the items: each item's `SourceVersion` is the previous item's `TargetVersion`, in ascending order.
+- When the first release of a plugin returns no upgrade items, its databases are created at version 500001. Number the first upgrade item from 500001 (for example, 500001 to 500002); an item with a lower `TargetVersion` never runs on those databases.
+- Never edit or renumber an upgrade script after shipping it. Databases at or above its `TargetVersion` skip the item, so the change never reaches them.
+
+### Database version warnings
+
+- When the stored version is behind the expected version, the role enters a warning state with the message "Database waiting for upgrade." Upgrade the database from the role's **Resources** tab in Config Tool (see [Database configuration in Config Tool](#database-configuration-in-config-tool)). While the upgrade runs, the message is "Database update in progress."
+- When the stored version is higher than the expected version, the role does not connect to the database, and the role logs report "Database version is higher than current version". This happens when a previous plugin version connects to a database that a newer plugin version already upgraded. Deploy the current plugin version, or restore the database backup that matches the installed version.
+- When an upgrade item fails, the role reports "Database update failed:" with the SQL error, and the database stays at the last committed version.
 
 ## Using the Database
 
@@ -442,9 +454,10 @@ private void InsertEvent(string description, string eventType)
 Use async methods for database access:
 
 ```csharp
-private async Task<List<EventRecord>> GetRecentEventsAsync(int count)
+private async Task<List<(DateTime Timestamp, string EventType,
+    string Description)>> GetRecentEventsAsync(int count)
 {
-    var events = new List<EventRecord>();
+    var events = new List<(DateTime, string, string)>();
 
     using (var connection = m_dbConfig.CreateSqlDatabaseConnection())
     {
@@ -462,12 +475,10 @@ private async Task<List<EventRecord>> GetRecentEventsAsync(int count)
             {
                 while (await reader.ReadAsync())
                 {
-                    events.Add(new EventRecord
-                    {
-                        Timestamp = reader.GetDateTime(0),
-                        EventType = reader.GetString(1),
-                        Description = reader.GetString(2)
-                    });
+                    events.Add((
+                        reader.GetDateTime(0),
+                        reader.GetString(1),
+                        reader.GetString(2)));
                 }
             }
         }
