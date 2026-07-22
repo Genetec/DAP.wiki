@@ -1,6 +1,6 @@
-# ReportManager query reference
+# `ReportManager` query reference
 
-This reference lists report types, filters, and returned `DataTable` columns for entity configuration, access control, intrusion, alarm, video, and archive-transfer queries. The filter tables focus on properties specific to each query family. See the Report Manager page in the See also section for query creation, execution, and common `ReportQuery` properties.
+This reference lists report types and filters for entity configuration, access control, intrusion, audit trail, alarm, incident, automatic license plate recognition (ALPR), video, and archive-transfer queries. It also lists the result columns for query families that return a compact, fixed `DataTable` schema. For query creation, execution, and common `ReportQuery` properties, see [About the `ReportManager` class](platform-sdk-report-manager).
 
 ## Entity configuration queries
 
@@ -10,9 +10,9 @@ Entity configuration queries return entity identifiers and provide filters for e
 
 | Column | Type | Description |
 |--------|------|-------------|
-| Guid | `System.Guid` | Entity unique identifier |
+| Guid | `Guid` | Entity unique identifier |
 
-### EntityConfigurationQuery
+### `EntityConfigurationQuery`
 
 Report type: `EntityConfiguration`
 
@@ -32,14 +32,16 @@ General-purpose entity search.
 | `Page` | `int` | Page number |
 | `PageSize` | `int` | Requested rows per page. When another page exists, the result includes one additional row, which is the first row of the next page |
 | `DownloadAllRelatedData` | `bool` | Download all properties, memberships, and related entities |
-| `StrictResults` | `bool` | Exclude related entities from the result DataTable |
-| `GuidsOnly` | `bool` | Return only GUIDs (faster) |
+| `StrictResults` | `bool` | Exclude related entities from the result `DataTable` |
+| `GuidsOnly` | `bool` | Return only GUIDs without loading entity data |
 
-### CardholderConfigurationQuery
+### `CardholderConfigurationQuery`
 
 Report type: `CardholderConfiguration`
 
 Search for cardholders with access control-specific filters.
+
+Inherits all `EntityConfigurationQuery` filters, plus:
 
 | Filter property | Type | Description |
 |-----------------|------|-------------|
@@ -49,22 +51,22 @@ Search for cardholders with access control-specific filters.
 | `LastName` | `string` | Last name filter |
 | `LastNameSearchMode` | `StringSearchMode` | Last name matching mode |
 | `LastNameOrder` | `OrderByType` | Last name sort order |
-| `FullName` | `string` | Full name (FirstName + LastName) filter |
+| `FullName` | `string` | Full name (`FirstName` + `LastName`) filter |
 | `FullNameSearchMode` | `StringSearchMode` | Full name matching mode |
 | `Email` | `string` | Email filter |
 | `EmailSearchMode` | `StringSearchMode` | Email matching mode |
 | `MobilePhoneNumber` | `string` | Mobile phone filter |
 | `MobilePhoneNumberSearchMode` | `StringSearchMode` | Mobile phone matching mode |
 | `CardholderGroupIds` | `List<Guid>` | Cardholder groups to search in |
-| `AccessStatus` | `ICollection<CardholderState>` | Filter by status (Active, Inactive, Expired) |
+| `AccessStatus` | `ICollection<CardholderState>` | Status values to include, such as `Active`, `Inactive`, and `Expired` |
 | `ActivationTimeRange` | `TimeRange` | Activation date range |
 | `ExpirationTimeRange` | `TimeRange` | Expiration date range |
-| `VisitorsOnly` | `bool?` | `true` = visitors only, `false` = cardholders only, `null` = both |
+| `VisitorsOnly` | `bool?` | `true` returns visitors, `false` returns cardholders, and `null` returns both |
 | `EntitySharingCriteria` | `EntitySharingCriteria` | Sharing criteria filter |
 | `MobileStatus` | `List<MobileStatus>` | Mobile credential statuses to include |
 | `ProfileReference` | `string` | Mobile credential profile reference |
 
-### CredentialConfigurationQuery
+### `CredentialConfigurationQuery`
 
 Report type: `CredentialConfiguration`
 
@@ -74,18 +76,25 @@ Inherits all `EntityConfigurationQuery` filters, plus:
 
 | Filter property | Type | Description |
 |-----------------|------|-------------|
-| `UniqueIds` | `CredentialUniqueIdCollection` | Credential unique IDs to search for |
+| `UniqueIds` | `CredentialUniqueIdCollection` | Credential formats or unique-ID strings to match |
 | `FormatType` | `List<Guid>` | Credential format GUIDs to filter by |
 | `UnassignedOnly` | `bool` | When explicitly set, `true` returns only unassigned credentials and `false` returns only assigned credentials. If you do not set the property, the query returns both, although the getter returns `false` |
 | `MobileCredentialOnly` | `bool?` | `true` = mobile only, `false` = exclude mobile, `null` = both |
 | `MobileStatus` | `List<MobileStatus>` | Filter by mobile credential status |
 | `ProfileReference` | `string` | Profile reference filter |
 
-### UserConfigurationQuery
+> [!WARNING]
+> Adding a `KeypadCredentialFormat` to `UniqueIds` does not filter by PIN. It matches all keypad credentials that satisfy the other query filters. Do not use this property to look up a keypad credential by PIN.
+
+For supported card-format examples, see [Finding a credential by card number or format](platform-sdk-cardholders-and-credentials#finding-a-credential-by-card-number-or-format).
+
+### `UserConfigurationQuery`
 
 Report type: `UserReport`
 
 Search for Security Center users.
+
+Inherits all `EntityConfigurationQuery` filters, plus:
 
 | Filter property | Type | Description |
 |-----------------|------|-------------|
@@ -99,18 +108,20 @@ Search for Security Center users.
 | `EmailSearchMode` | `StringSearchMode` | Email matching mode |
 | `UserGroupIds` | `List<Guid>` | User groups to search in |
 | `GroupRecursive` | `bool` | Search groups recursively |
-| `Status` | `ICollection<UserStatus>` | Filter by status (Activated, Deactivated) |
+| `Status` | `ICollection<UserStatus>` | Status values to include, such as `Activated` and `Deactivated` |
 | `SecurityLevelLowerBound` | `int` | Minimum security level |
 | `SecurityLevelLowerBoundOperator` | `FieldRangeType` | Lower bound operator |
 | `SecurityLevelUpperBound` | `int` | Maximum security level |
 | `SecurityLevelUpperBoundOperator` | `FieldRangeType` | Upper bound operator |
 | `EntitySharingCriteria` | `EntitySharingCriteria` | Sharing criteria filter |
 
-### UserGroupConfigurationQuery
+### `UserGroupConfigurationQuery`
 
 Report type: `UserGroupReport`
 
 Search for user groups.
+
+Inherits all `EntityConfigurationQuery` filters, plus:
 
 | Filter property | Type | Description |
 |-----------------|------|-------------|
@@ -125,21 +136,25 @@ Search for user groups.
 | `SecurityLevelUpperBoundOperator` | `FieldRangeType` | Upper bound operator |
 | `EntitySharingCriteria` | `EntitySharingCriteria` | Sharing criteria filter |
 
-### AccessRuleConfigurationQuery
+### `AccessRuleConfigurationQuery`
 
 Report type: `AccessRuleConfiguration`
 
 Search for access rules.
 
+Inherits all `EntityConfigurationQuery` filters, plus:
+
 | Filter property | Type | Description |
 |-----------------|------|-------------|
 | `AccessRuleType` | `AccessRuleType` | Type of access rule |
 
-### CustomEntityConfigurationQuery
+### `CustomEntityConfigurationQuery`
 
 Report type: `CustomEntityConfiguration`
 
-Search for custom entities. Inherits from `EntityConfigurationQuery`.
+Search for custom entities.
+
+Inherits all `EntityConfigurationQuery` filters, plus:
 
 | Filter property | Type | Description |
 |-----------------|------|-------------|
@@ -165,7 +180,7 @@ Access control activity queries return access control events. They share the fil
 
 ### Common result schema
 
-All Access Control activity queries return these columns:
+All access control activity queries return these columns:
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -178,12 +193,12 @@ All Access Control activity queries return these columns:
 | CredentialGuid | `Guid` | Primary credential |
 | CardholderGuid | `Guid` | Cardholder |
 | Credential2Guid | `Guid` | Secondary credential |
-| TimeZone | `string` | Event timezone |
+| TimeZone | `string` | Event time zone |
 | OccurrencePeriod | `int` | Offline period type |
 | AccessPointGroupGuid | `Guid` | Door or area |
 | CustomEventMessage | `string` | Custom event description |
 
-### DoorActivityQuery
+### `DoorActivityQuery`
 
 Report type: `DoorActivity`
 
@@ -193,7 +208,7 @@ Filters:
 |-----------------|------|-------------|
 | `Doors` | `Collection<Guid>` | Door GUIDs, Area GUIDs, or `SystemConfiguration.SystemConfigurationGuid` |
 
-### AreaActivityQuery
+### `AreaActivityQuery`
 
 Report type: `AreaActivity`
 
@@ -203,7 +218,7 @@ Filters:
 |-----------------|------|-------------|
 | `Areas` | `Collection<Guid>` | Area GUIDs or `SystemConfiguration.SystemConfigurationGuid` |
 
-### CardholderActivityQuery
+### `CardholderActivityQuery`
 
 Report type: `CardholderActivity`
 
@@ -213,7 +228,7 @@ Filters:
 |-----------------|------|-------------|
 | `Cardholders` | `Collection<Guid>` | Cardholder GUIDs |
 
-### CredentialActivityQuery
+### `CredentialActivityQuery`
 
 Report type: `CredentialActivity`
 
@@ -223,7 +238,7 @@ Filters:
 |-----------------|------|-------------|
 | `Credentials` | `Collection<Guid>` | Credential GUIDs |
 
-### ElevatorActivityQuery
+### `ElevatorActivityQuery`
 
 Report type: `ElevatorActivity`
 
@@ -233,7 +248,7 @@ Filters:
 |-----------------|------|-------------|
 | `Elevators` | `Collection<Guid>` | Elevator GUIDs or `SystemConfiguration.SystemConfigurationGuid` |
 
-### ZoneActivityQuery
+### `ZoneActivityQuery`
 
 Report type: `ZoneActivity`
 
@@ -250,11 +265,11 @@ Additional result columns:
 | EventId | `int` | Zone event ID |
 | TimeStampUtc | `DateTime` | Event time (UTC) |
 | TimeStampLocal | `DateTime` | Event time (local) |
-| TimeZoneId | `string` | Timezone ID |
+| TimeZoneId | `string` | Time zone ID |
 | ZoneId | `Guid` | Zone entity GUID |
 | OfflinePeriod | `int` | Offline period type |
 
-### VisitorActivityQuery
+### `VisitorActivityQuery`
 
 Report type: `VisitorActivity`
 
@@ -264,7 +279,7 @@ Filters:
 |-----------------|------|-------------|
 | `Visitor` | `Guid` | Visitor entity GUID |
 
-### AccessControlUnitQuery
+### `AccessControlUnitQuery`
 
 Report type: `AccessControlUnitActivity`
 
@@ -303,7 +318,7 @@ Both intrusion activity queries initialize `Events` with their supported standar
 | `IncludedExpansionEntities` | `ICollection<Guid>` | Area or intrusion area GUIDs to include through entity expansion. Supported only by `IntrusionAreaActivityQuery`. Assign a collection; the property cannot be read |
 | `ExcludedExpansionEntities` | `ICollection<Guid>` | Area or intrusion area GUIDs to exclude from expansion. Applies only when `IncludedExpansionEntities` is set. Supported only by `IntrusionAreaActivityQuery` |
 
-### IntrusionAreaActivityQuery
+### `IntrusionAreaActivityQuery`
 
 Report type: `IntrusionAreaActivity`
 
@@ -313,7 +328,7 @@ Filters:
 |-----------------|------|-------------|
 | `IntrusionAreas` | `Collection<Guid>` | Intrusion area GUIDs. To scope by area, assign the area GUIDs to `IncludedExpansionEntities` |
 
-### IntrusionUnitQuery
+### `IntrusionUnitQuery`
 
 Report type: `IntrusionUnitActivity`
 
@@ -327,11 +342,176 @@ Filters:
 |-----------------|------|-------------|
 | `IntrusionUnits` | `Collection<Guid>` | Intrusion unit GUIDs |
 
+## Audit trail queries
+
+`AuditTrailQuery` (`ReportType.AuditTrailsReport`) reports who created, modified, or deleted entities, with the old and new value of each change. `QueryAsync` accepts this query, but its result chunks do not contain the `AuditTrailQuery` result schema. Run it with `Query()` or `BeginQuery`/`EndQuery`. By default, results use descending modification time.
+
+### `AuditTrailQuery`
+
+| Filter property | Type | Description |
+|-----------------|------|-------------|
+| `Applications` | `Collection<ApplicationType>` | Application types that made the changes |
+| `AuditAttributes` | `Collection<Guid>` | Audited property IDs to include |
+| `EntityTypes` | `Collection<EntityType>` | Entity types to include. Targets that do not support this filter ignore it |
+| `ExcludedAreas` | `Collection<Guid>` | Areas to exclude. Applies only when `IncludedAreas` contains at least one GUID |
+| `IncludedAreas` | `Collection<Guid>` | Areas whose entities can match the query |
+| `MaximumResultCount` | `int` | Maximum number of rows |
+| `QueryEntities` | `Collection<Guid>` | Entities to include |
+| `TimeRange` | `TimeRange` | Filters on the modification time. Call `SetTimeRange` |
+| `Users` | `Collection<Guid>` | Users or roles that made the changes |
+
+On target systems that support the `EntityTypes` filter, executing a query that has values in both `QueryEntities` and `EntityTypes` throws `SdkException` with the message `Cannot query by both entities and entity types simultaneously.`
+
+Area filters also require target-system support. On an unsupported target, executing a query that has values in either area collection throws `SdkException` with `SdkError.InvalidOperation`.
+
+Result columns, as constants on `AuditTrailQuery`, in the order the result table defines them:
+
+| Constant | Column | Type |
+|----------|--------|------|
+| `IdColumnName` | Id | `int` |
+| `EntityGuidColumnName` | Guid | `Guid` |
+| `ModificationTimestampColumnName` | ModificationTimeStamp | `DateTime` |
+| `ModifiedByColumnName` | ModifiedBy | `Guid` |
+| `SourceApplicationGuidColumnName` | SourceApplicationGuid | `Guid` |
+| `NameColumnName` | Name | `string` |
+| `ModifiedByAsStringColumnName` | ModifiedByAsString | `string` |
+| `SourceApplicationAsStringColumnName` | SourceApplicationAsString | `string` |
+| `MachineColumnName` | Machine | `string` |
+| `SourceApplicationTypeColumnName` | SourceApplicationType | `ApplicationType` |
+| `OldValueColumnName` | OldValue | `string` |
+| `NewValueColumnName` | NewValue | `string` |
+| `CustomFieldIdColumnName` | CustomFieldId | `Guid` |
+| `CustomFieldNameColumnName` | CustomFieldName | `string` |
+| `CustomFieldValueTypeColumnName` | CustomFieldValueType | `CustomFieldValueType` |
+| `AuditTrailModificationTypeColumnName` | AuditTrailModificationType | `AuditTrailModificationType` |
+| `EntityTypeColumnName` | Type | `EntityType` |
+| `DescriptionColumnName` | Description | `string` |
+| `AuditTrailModificationSubTypeColumnName` | AuditTrailModificationSubTypes | `AuditTrailModificationSubTypes` |
+| `ValueColumnName` | Value | `string` |
+
+Column behavior:
+
+- `ModificationTimeStamp` values are UTC.
+- For a custom field change, `CustomFieldId`, `CustomFieldName`, and `CustomFieldValueType` identify the field, and `OldValue` and `NewValue` contain the field values.
+- `AuditTrailModificationSubTypes` is obsolete and always contains `None`.
+- `Value` contains serialized change details. Use the typed columns when they contain the required data.
+
+## Activity trail queries
+
+`ActivityTrailsQuery` (`ReportType.ActivityTrailsReport`) reports user and application activity, such as logons and configuration changes, across Security Center applications. It uses the inherited `TimeRange`. Call `SetTimeRange`. Run it with `Query()` or `BeginQuery`/`EndQuery`.
+
+### `ActivityTrailsQuery`
+
+| Filter property | Type | Description |
+|-----------------|------|-------------|
+| `Activities` | `Collection<ActivityType>` | Activity types to include |
+| `Applications` | `Collection<ApplicationType>` | Application types that produced the activity |
+| `Description` | `string` | Text filter on the description |
+| `Events` | `Collection<EventType>` | Event types to include. Add items; the property cannot be assigned |
+| `InitiatorEntities` | `Collection<Guid>` | Entities that initiated the activity. Add items; the property cannot be assigned |
+| `InitiatorEntityTypes` | `Collection<EntityType>` | Initiator entity types to include |
+| `ImpactedEntities` | `Collection<Guid>` | Entities affected by the activity. Add items; the property cannot be assigned |
+| `ImpactedEntityTypes` | `Collection<EntityType>` | Impacted entity types to include |
+| `IncludedAreas` | `Collection<Guid>` | Areas whose entities can match. Add items; the property cannot be assigned |
+| `ExcludedAreas` | `Collection<Guid>` | Areas to exclude. Add items; the property cannot be assigned |
+| `MaximumResultCount` | `int` | Maximum number of rows |
+
+Result columns, as constants on `ActivityTrailsQuery`, in the order the result table defines them:
+
+| Constant | Column | Type |
+|----------|--------|------|
+| `InitiatorEntityIdColumnName` | InitiatorEntityId | `Guid` |
+| `InitiatorEntityNameColumnName` | InitiatorEntityName | `string` |
+| `InitiatorEntityTypeColumnName` | InitiatorEntityType | `int` |
+| `InitiatorEntityTypeNameColumnName` | InitiatorEntityTypeName | `string` |
+| `InitiatorEntityVersionColumnName` | InitiatorEntityVersion | `string` |
+| `DescriptionColumnName` | Description | `string` |
+| `ActivityTypeColumnName` | ActivityType | `int` |
+| `ActivityTypeNameColumnName` | ActivityTypeName | `string` |
+| `ImpactedEntityIdColumnName` | ImpactedEntityId | `Guid` |
+| `ImpactedEntityNameColumnName` | ImpactedEntityName | `string` |
+| `ImpactedEntityTypeColumnName` | ImpactedEntityType | `int` |
+| `ImpactedEntityTypeNameColumnName` | ImpactedEntityTypeName | `string` |
+| `InitiatorMachineNameColumnName` | InitiatorMachineName | `string` |
+| `InitiatorApplicationTypeColumnName` | InitiatorApplicationType | `int` |
+| `InitiatorApplicationNameColumnName` | InitiatorApplicationName | `string` |
+| `InitiatorApplicationVersionColumnName` | InitiatorApplicationVersion | `string` |
+| `EventTimestampColumnName` | EventTimestamp | `DateTime` |
+
+## Health monitoring queries
+
+Health monitoring queries return system health data. Run them with `Query()` or `BeginQuery`/`EndQuery`.
+
+### `HealthEventQuery`
+
+Report type: `HealthEvents`
+
+Returns health monitoring events reported by roles, servers, and units.
+
+| Filter property | Type | Description |
+|-----------------|------|-------------|
+| `EventSourceTypes` | `List<EventSourceType>` | Event source types to include |
+| `HealthEvents` | `List<HealthEventType>` | Health event types to include |
+| `HealthEventTimeRange` | `TimeRange` | Event time range. Call `SetTimeRange` |
+| `MachineName` | `string` | Machine name filter |
+| `MachineNameSearchMode` | `StringSearchMode` | How `MachineName` is matched |
+| `Severities` | `List<HealthSeverity>` | Severities to include |
+| `Sources` | `Collection<Guid>` | Source entities to include |
+| `ObserverEntities` | `Collection<Guid>` | Observer entities, the role, server, or unit that reported the event, to include |
+| `OnlyCurrentlyActiveEvents` | `bool` | Return only events that are currently active |
+| `MaximumResultCount` | `int` | Maximum number of rows |
+
+Result columns, as constants on `HealthEventQuery`, in the order the result table defines them:
+
+| Constant | Column | Type |
+|----------|--------|------|
+| `HealthEventIdColumnName` | HealthEventId | `int` |
+| `EventSourceTypeIdColumnName` | EventSourceTypeId | `int` |
+| `SourceEntityGuidColumnName` | SourceEntityGuid | `Guid` |
+| `EventDescriptionColumnName` | EventDescription | `string` |
+| `MachineNameColumnName` | MachineName | `string` |
+| `TimestampColumnName` | Timestamp | `DateTime` |
+| `SeverityIdColumnName` | SeverityId | `int` |
+| `ErrorNumberColumnName` | ErrorNumber | `int` |
+| `OccurrenceColumnName` | Occurrence | `long` |
+| `ObserverEntityColumnName` | ObserverEntity | `Guid` |
+
+### `HealthStatisticsQuery`
+
+Report type: `HealthStatistics`
+
+Returns availability and reliability statistics per source entity.
+
+| Filter property | Type | Description |
+|-----------------|------|-------------|
+| `Sources` | `Collection<Guid>` | Source entities to include |
+| `ObserverEntities` | `Collection<Guid>` | Observer entities to include |
+| `MaximumResultCount` | `int` | Maximum number of rows |
+
+Result columns, as constants on `HealthStatisticsQuery`, in the order the result table defines them:
+
+| Constant | Column | Type |
+|----------|--------|------|
+| `FailureCountColumnName` | FailureCount | `int` |
+| `RtpPacketLossColumnName` | RTPPacketLoss | `int` |
+| `CalculationStatusColumnName` | CalculationStatus | `int` |
+| `SourceEntityGuidColumnName` | SourceEntityGuid | `Guid` |
+| `EventSourceTypeColumnName` | EventSourceType | `int` |
+| `UnexpectedDowntimeColumnName` | UnexpectedDowntime | `TimeSpan` |
+| `ExpectedDowntimeColumnName` | ExpectedDowntime | `TimeSpan` |
+| `UptimeColumnName` | Uptime | `TimeSpan` |
+| `MttrColumnName` | Mttr | `float` |
+| `MtbfColumnName` | Mtbf | `float` |
+| `AvailabilityColumnName` | Availability | `float` |
+| `LastErrorTimestampColumnName` | LastErrorTimestamp | `DateTime` |
+| `ObserverEntityColumnName` | ObserverEntity | `Guid` |
+| `LastSeenOnlineColumnName` | LastSeenOnline | `DateTime` |
+
 ## Alarm queries
 
 This section covers queries that return alarm activity and history.
 
-### AlarmActivityQuery
+### `AlarmActivityQuery`
 
 Report type: `AlarmActivity`
 
@@ -409,6 +589,118 @@ The completed query result is an `AlarmActivityQueryCompletedEventArgs`. It also
 | ForwardedID | `int` | Forward operation identifier |
 | ForwardRecipient | `Guid` | Forward recipient |
 
+## Incident queries
+
+`IncidentSdkQuery` (`ReportType.Incident`) searches the incident reports that operators and SDK applications created. It does not support `QueryAsync`; run it with `BeginQuery`/`EndQuery`. For the workflow, see [About incidents](platform-sdk-incidents).
+
+### `IncidentSdkQuery`
+
+| Filter property | Type | Description |
+|-----------------|------|-------------|
+| `AlarmInstance` | `int` | Limits results to incidents linked to the alarm instance |
+| `CreationTimeRange` | `TimeRange` | Filters on the creation time. Call `SetTimeRange` |
+| `EventType` | `int` | Filters on the linked event type, as an integer value |
+| `Guids` | `Collection<Guid>` | Limits results to the specified incident IDs |
+| `IncidentTimeRange` | `TimeRange` | Filters on the incident timestamp. Call `SetTimeRange` |
+| `MaximumResultCount` | `int` | Maximum number of rows; same underlying value as `TopResult` |
+| `ModificationTimeRange` | `TimeRange` | Filters on the last modification time. Call `SetTimeRange` |
+| `Notes` | `string` | Text filter on the notes |
+| `NotesSearchMode` | `StringSearchMode` | How `Notes` is matched |
+| `ReferenceGuids` | `Collection<Guid>` | Limits results to incidents that reference the specified entities |
+| `TopResult` | `int` | Maximum number of rows |
+
+Result columns, as constants on `IncidentSdkQuery`. The incident timestamp constant is named `IncidentTimestamp`, without the `ColumnName` suffix the other constants use:
+
+| Constant | Column | Type |
+|----------|--------|------|
+| `InstanceGuidColumnName` | Guid | `Guid` |
+| `IncidentTemplateColumnName` | IncidentTemplate | `Guid` |
+| `DataColumnName` | Data | `string` |
+| `NoteColumnName` | Note | `string` |
+| `CreatedByColumnName` | CreatedBy | `Guid` |
+| `ModifiedByColumnName` | ModifiedBy | `Guid` |
+| `GuidReferenceColumnName` | GuidReference | `string` |
+| `CreationTimestampColumnName` | CreationTimestamp | `DateTime` |
+| `ModificationTimestampColumnName` | ModificationTimestamp | `DateTime` |
+| `AlarmInstanceColumnName` | AlarmInstance | `int` |
+| `EventTypeColumnName` | EventType | `int` |
+| `IncidentTimestamp` | IncidentTimestamp | `DateTime` |
+| `CategoryColumnName` | Category | `string` |
+| `AttachedDataColumnName` | AttachedData | `string` |
+| `TitleColumnName` | Title | `string` |
+| `LatitudeColumnName` | Latitude | `double` |
+| `LongitudeColumnName` | Longitude | `double` |
+
+`GuidReference` contains an XML list of referenced entity GUIDs. `AttachedData` also contains XML.
+
+## ALPR queries
+
+ALPR queries are defined in `Genetec.Sdk.Queries.LicensePlateManagement`. Result
+column names are available as string constants on each query class, such as
+`ReadQuery.PlateColumnName` and `HitQuery.Read1PlateColumnName`. Use these
+constants instead of hard-coded column strings. To include image data, set
+`RetrieveImagesOptions` (`None`, `Thumbnail`, or `FullSize`) before running the
+query. Live read and hit events carry thumbnail images only; to retrieve full-size
+images, query the read and filter `ReadIds` with the event's read GUID.
+
+### `ReadQuery`
+
+Report type: `LprRead`
+
+Search for ALPR reads from fixed ALPR units and Genetec Patroller entities. To fetch one read by its
+GUID, use `ReadByIdQuery` (report type `LprReadById`).
+
+| Filter property | Type | Description |
+|-----------------|------|-------------|
+| `SourceIds` | `ICollection<Guid>` | ALPR units, Genetec Patroller entities, or devices to include. Add items; the property cannot be assigned |
+| `ExcludedSourceIds` | `ICollection<Guid>` | ALPR units, Genetec Patroller entities, or devices to exclude. Add items; the property cannot be assigned |
+| `TimeRange` | `TimeRange` | Event time range. Call `SetTimeRange` |
+| `ImportedTimeRange` | `TimeRange` | Import time range. Call `SetTimeRange` |
+| `Plates` | `Collection<string>` | Plate strings to match. Add items; the property cannot be assigned |
+| `PartialMatchPlates` | `bool` | Match plates partially |
+| `ReadIds` | `Collection<Guid>` | Specific read GUIDs. Assign a collection; the property cannot be read |
+| `PatrollerIds` | `Collection<Guid>` | Genetec Patroller entities to include. Assign a collection; the property cannot be read |
+| `LprRuleIds` | `Collection<Guid>` | `HotlistRule` GUIDs. Assign a collection; the property cannot be read. Other ALPR rule types can return no results |
+| `UserIds` | `Collection<Guid>` | Users. Assign a collection; the property cannot be read |
+| `UserGroupIds` | `Collection<Guid>` | User groups. Assign a collection; the property cannot be read |
+| `CustomFieldFilters` | `Dictionary<Guid, string>` | Custom field values. Assign a dictionary; the property cannot be read |
+| `AnnotationFieldFilters` | `Dictionary<string, string>` | Annotation field values. Assign a dictionary; the property cannot be read |
+| `RetrieveImagesOptions` | `RetrieveImagesOptions` | Image data to include: `None`, `Thumbnail`, or `FullSize` |
+| `GeoBounds` | `IEnumerable<GeoBounds>` | Multiple geographic bounds |
+| `Polygons` | `IEnumerable<Polygon>` | Geographic polygons |
+| `MaximumResultCount` | `int` | Maximum number of results |
+
+### `HitQuery`
+
+Report type: `LprHit`
+
+Search for ALPR hits. Hit result columns prefix the associated read's columns with
+`Read1` and `Read2` (for example `HitQuery.Read1PlateColumnName`). To fetch one hit
+by its GUID, use `HitByIdQuery` (report type `LprHitById`).
+
+| Filter property | Type | Description |
+|-----------------|------|-------------|
+| `SourceIds` | `ICollection<Guid>` | ALPR units, Genetec Patroller entities, or devices to include. Add items; the property cannot be assigned |
+| `ExcludedSourceIds` | `ICollection<Guid>` | ALPR units, Genetec Patroller entities, or devices to exclude. Add items; the property cannot be assigned |
+| `TimeRange` | `TimeRange` | Event time range. Call `SetTimeRange` |
+| `ImportedTimeRange` | `TimeRange` | Import time range. Call `SetTimeRange` |
+| `HitTypes` | `Collection<HitType>` | Hit types: `Hotlist`, `Overtime`, `Permit`, `SharedPermit`. Assign a collection; the property cannot be read |
+| `ReasonTypes` | `Collection<HitReason>` | Hit reasons. Assign a collection; the property cannot be read |
+| `UserActions` | `Collection<HitUserAction>` | Actions taken on the hit. Assign a collection; the property cannot be read |
+| `RejectReasons` | `Collection<string>` | Rejection reasons. Add items; the property cannot be assigned |
+| `Plates` | `Collection<string>` | Plate strings to match |
+| `PartialMatchPlates` | `bool` | Match plates partially |
+| `LprRuleIds` | `Collection<Guid>` | `HotlistRule`, `OvertimeRule`, or `Permit` GUIDs. Assign a collection; the property cannot be read |
+| `UserIds` | `Collection<Guid>` | Users. Assign a collection; the property cannot be read |
+| `UserGroupIds` | `Collection<Guid>` | User groups. Assign a collection; the property cannot be read |
+| `CustomFieldFilters` | `Dictionary<Guid, string>` | Custom field values. Assign a dictionary; the property cannot be read |
+| `Metadata` | `IEnumerable<KeyValuePair<string, string>>` | Metadata filters. Assign; the property cannot be read |
+| `MetaFields` | `IEnumerable<MetaFieldFilter>` | Meta field filters. Assign; the property cannot be read |
+| `RetrieveImagesOptions` | `RetrieveImagesOptions` | Image data to include: `None`, `Thumbnail`, or `FullSize` |
+| `GeoBounds` | `IEnumerable<GeoBounds>` | Multiple geographic bounds |
+| `Polygons` | `IEnumerable<Polygon>` | Geographic polygons |
+| `MaximumResultCount` | `int` | Maximum number of results |
+
 ## Video queries
 
 Video event, sequence, motion, file, thumbnail, and integrity queries inherit `Cameras` from `VideoQuery`. `CameraConfigurationQuery` declares its own `Cameras` filter. These queries also support the applicable properties inherited from `ReportQuery`, including `TimeRange`, `MaximumResultCount`, `QueryTimeout`, and `SortOrder`. Each section below documents only the class-specific filters.
@@ -435,10 +727,10 @@ Result columns:
 | Notes | `string` | Event notes or description |
 | XMLData | `string` | Additional XML data |
 | Capabilities | `uint` | Event capabilities flags |
-| TimeZone | `string` | Camera timezone |
+| TimeZone | `string` | Camera time zone |
 | Thumbnail | `byte[]` | Thumbnail image bytes |
 
-### BookmarkEventQuery
+### `BookmarkEventQuery`
 
 Report type: `Bookmark`
 
@@ -448,7 +740,7 @@ Filters:
 |-----------------|------|-------------|
 | `DescriptionFilter` | `string` | Filter bookmarks by description, partial match |
 
-### CameraEventQuery
+### `CameraEventQuery`
 
 Report type: `CameraEvent`
 
@@ -459,7 +751,7 @@ Filters:
 | `DescriptionFilter` | `string` | Filter events by description, partial match |
 | `ValueFilter` | `int` | Filter by event value |
 
-### MotionEventQuery
+### `MotionEventQuery`
 
 Report type: `MotionEvent`
 
@@ -469,7 +761,7 @@ Filters:
 |-----------------|------|-------------|
 | `MotionThreshold` | `int` | Minimum motion threshold |
 
-### RecordingEventQuery
+### `RecordingEventQuery`
 
 Report type: `RecordingEvent`
 
@@ -482,13 +774,13 @@ Filters:
 | `StartRecordingFilter` | `bool` | Does not restrict returned rows. Use `Events` instead |
 | `StopRecordingFilter` | `bool` | Does not restrict returned rows. Use `Events` instead |
 
-### BlockingVideoEventQuery
+### `BlockingVideoEventQuery`
 
 Report type: `BlockingVideoEvent`
 
 Uses only inherited filters. Returns the common video event result schema.
 
-### FileDeletionEventQuery
+### `FileDeletionEventQuery`
 
 Report type: `FileDeletionEvent`
 
@@ -499,7 +791,7 @@ Filters:
 | `DateTimeFilter` | `DateTime` | File-deletion date filter |
 | `FileFilter` | `string` | File-name filter |
 
-### SequenceQuery
+### `SequenceQuery`
 
 Report type: `VideoSequence`
 
@@ -516,14 +808,14 @@ Result columns:
 | StartTime | `DateTime` | Sequence start (UTC) |
 | EndTime | `DateTime` | Sequence end (UTC) |
 | Capabilities | `uint` | Sequence capabilities flags |
-| TimeZone | `string` | Camera timezone |
+| TimeZone | `string` | Camera time zone |
 | EncoderGuid | `Guid` | Video encoder (VideoUnit) |
 | UsageGuid | `Guid` | Stream usage identifier |
 | OriginGuid | `Guid` | Origin entity identifier |
 | MediaTypeGuid | `Guid` | Media type identifier |
 | OriginType | `int` | Origin type code |
 
-### MotionQuery
+### `MotionQuery`
 
 Report type: `VideoMotion`
 
@@ -533,12 +825,12 @@ Filters:
 
 | Filter property | Type | Description |
 |-----------------|------|-------------|
-| `ConsecutivesFrames` | `int` | Minimum consecutive frames of motion |
-| `Mask` | `MotionMask` | Motion-detection mask |
-| `MotionThreshold` | `int` | Motion threshold, 0 to 100 |
-| `TimeBetweenFrames` | `int` | Minimum time between frames, in milliseconds |
+| `ConsecutivesFrames` | `int` | Number of consecutive frames that must exceed `MotionThreshold` before a motion period starts |
+| `Mask` | `MotionQuery.MotionMask` | Required motion mask that defines the area to evaluate. `MotionMask(int, int, bool)` fills the grid with one value. `MotionMask(int, int, bool[])` takes `width * height` values. The two-argument constructor is obsolete |
+| `MotionThreshold` | `int` | Number of motion blocks inside the mask that a frame must exceed to count as motion; 0 means any motion in the mask |
+| `TimeBetweenFrames` | `int` | Minimum time between analyzed frames, in milliseconds |
 
-### VideoFileQuery
+### `VideoFileQuery`
 
 Report type: `VideoFile`
 
@@ -570,11 +862,24 @@ Result columns:
 | Error | `uint` | Error code if applicable |
 | ProtectionEndDateTime | `DateTime` | Protection end time |
 
-### VideoThumbnailQuery
+### `VideoThumbnailQuery`
 
 Report type: `Thumbnail`
 
 Returns thumbnail images for cameras at specific times. Configure the requested timestamps with `AddTimestamp`, `AddTimestampRange`, or `AddTimestamps`. Use `GetTimestamps` to retrieve the configured timestamp criteria for a camera.
+
+Thumbnail generation requires recorded video for the requested time and the Archiver role's **Enable thumbnail requests** advanced setting.
+
+`AddTimestampRange(camera, start, end, thumbnailCount, width)` requests `thumbnailCount` thumbnails at timestamps distributed across the UTC time range, and `AddTimestamp(camera, timestamp, width)` requests one thumbnail at a specific time. Both accept an optional trailing `context` GUID that is returned in the `Context` column, to correlate rows with requests.
+
+Width behavior:
+
+- Use `-1` to request the source width.
+- Use a positive value to request a width in pixels. The height preserves the source aspect ratio.
+- A width larger than the source frame returns the source resolution. The image is not upscaled.
+- Do not use `0`.
+
+The `Thumbnail` bytes are a JPEG image. The query returns a row for each requested timestamp, and the `Thumbnail` cell is empty when no frame is available at that time; check the length before decoding.
 
 Result columns:
 
@@ -586,7 +891,7 @@ Result columns:
 | Context | `Guid` | Context supplied with the request |
 | LatestFrame | `DateTime` | Latest available frame time in UTC |
 
-### CameraConfigurationQuery
+### `CameraConfigurationQuery`
 
 Report type: `CameraConfiguration`
 
@@ -636,11 +941,11 @@ Result columns:
 | Failover1ArchivingStreamUsage | `string` | Failover 1 archiving stream usage |
 | Failover2ArchivingStreamUsage | `string` | Failover 2 archiving stream usage |
 
-### CameraIntegrityQuery
+### `CameraIntegrityQuery`
 
 Report type: `CameraIntegrity`
 
-Returns video tampering detection events. Uses only inherited filters. Requires the camera-integrity feature to be enabled on the target cameras.
+Returns video tampering detection events. Uses only inherited filters. Requires camera integrity monitoring to be enabled on the target cameras.
 
 Result columns:
 
@@ -655,13 +960,13 @@ Result columns:
 
 ## Archive and transfer queries
 
-These queries return archiver events and statistics, and the history of archive transfer jobs. They use filters specific to Archiver roles and transfer groups rather than the `Cameras` filter used by video queries.
+These queries return Archiver events and statistics, and the history of archive transfer jobs. They use filters specific to Archiver roles and transfer groups rather than the `Cameras` filter used by video queries.
 
-### ArchiverEventQuery
+### `ArchiverEventQuery`
 
 Report type: `ArchiverEvent`
 
-Returns archiver status change events.
+Returns Archiver status change events.
 
 Filters:
 
@@ -678,7 +983,7 @@ Result columns:
 | EventTime | `DateTime` | Event time in UTC |
 | EventType | `uint` | Event type code |
 
-### ArchiverStatisticsQuery
+### `ArchiverStatisticsQuery`
 
 Report type: `ArchiverStatisticsReport`
 
@@ -714,7 +1019,7 @@ Result columns:
 | CloudArchivesBacklogOldestFileStartTime | `DateTime` | Cloud backlog oldest file time |
 | CloudArchivesBacklogSizeInBytes | `ulong` | Cloud backlog size in bytes |
 
-### ArchiveTransferQuery
+### `ArchiveTransferQuery`
 
 Report type: `ArchiveTransferReport`
 
@@ -744,7 +1049,7 @@ Result columns:
 | NextTransfer | `DateTime` | Next scheduled transfer time |
 | ArchiveSourceId | `Guid` | Archive source |
 
-### TransferHistoryQuery
+### `TransferHistoryQuery`
 
 Report type: `TransferHistoryReport`
 
@@ -778,7 +1083,7 @@ Result columns:
 | RetryCount | `int` | Number of retries |
 | RowId | `long` | Transfer-attempt row identifier |
 
-### TransferHistoryDetailsQuery
+### `TransferHistoryDetailsQuery`
 
 Report type: `TransferHistoryDetailsReport`
 
@@ -804,6 +1109,5 @@ Result columns:
 
 ## See also
 
-- [About the Report Manager](platform-sdk-report-manager): Running queries against the Directory and processing results.
-- [Understanding DownloadAllRelatedData and StrictResults](platform-sdk-download-all-related-data-and-strict-results): How configuration queries control which entities load and which appear in the result.
-- [About entities](platform-sdk-entities): Entity types, identifiers, configuration queries, and entity operations.
+- [Understanding `DownloadAllRelatedData` and `StrictResults`](platform-sdk-download-all-related-data-and-strict-results): Control which entities load and which appear in configuration query results
+- [About entities](platform-sdk-entities): Work with entity types, identifiers, configuration queries, and entity operations
