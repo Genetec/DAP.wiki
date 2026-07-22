@@ -907,18 +907,22 @@ GET /report/VideoFile?q=IsInfiniteProtection=true,TimeRange.SetTimeRange(2025-01
 
 Purpose: Query video motion periods. Returns time ranges when motion was detected in camera video, different from MotionEvent which returns individual motion events.
 
+Motion is evaluated inside the mask: a frame counts as motion when the number of motion blocks inside the mask exceeds `MotionThreshold`, and a motion period starts when that holds for `ConsecutivesFrames` consecutive frames. `Mask` is required; the query fails on the server without it.
+
 #### Filters
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
 | `Cameras` | Guid | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
-| `ConsecutivesFrames` | int | Number of consecutive frames required for motion detection. | `ConsecutivesFrames=3` |
-| `MotionThreshold` | int | The motion threshold value (0-100). Motion percentage required to trigger detection. | `MotionThreshold=50` |
-| `TimeBetweenFrames` | int | Time between frames in milliseconds. | `TimeBetweenFrames=500` |
-| `Mask` | MotionMask | Motion mask defining the area for motion detection (complex object, not easily set via URL). | Not applicable |
+| `Mask` | MotionMask | Motion mask defining the area evaluated for motion (required). `MotionMask(width,height,value)` fills the whole grid with one value; `MotionMask(width,height,{v1,v2,...})` takes one value per block, row by row (width times height values). The type name must be written `MotionQuery+MotionMask`, with the `+` encoded as `%2B`. | `Mask=MotionQuery%2BMotionMask(2,2,true)` |
+| `MotionThreshold` | int | Number of motion blocks inside the mask that a frame must exceed to count as motion. 0 means any motion in the mask. Values at or above the number of `true` blocks in the mask return nothing. | `MotionThreshold=10` |
+| `ConsecutivesFrames` | int | Number of consecutive frames that must reach `MotionThreshold` before a motion period starts. | `ConsecutivesFrames=3` |
+| `TimeBetweenFrames` | int | Minimum time between analyzed frames, in milliseconds. | `TimeBetweenFrames=500` |
 | `MaximumResultCount` | int | Maximum number of results to return. Defaults to no limit. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
+
+The mask type name must include its declaring type: `Mask=MotionMask(...)` without the `MotionQuery%2B` prefix is rejected with an error ending `Please provide full class path (with namespace).`
 
 #### Response format
 
@@ -940,16 +944,22 @@ The response returns a JSON object with a `results` array containing motion peri
 
 #### Examples
 
-Example 1: Query motion periods for last 24 hours
+Example 1: Query motion periods over the whole frame. A 44x30 mask covers the full frame at the default motion detection grid size:
 
 ```http
-GET /report/VideoMotion?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/VideoMotion?q=Cameras@{camera-guid},Mask=MotionQuery%2BMotionMask(44,30,true),TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-Example 2: Query with motion threshold
+Example 2: Query with a motion threshold sustained over consecutive frames
 
 ```http
-GET /report/VideoMotion?q=MotionThreshold=50,ConsecutivesFrames=3,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/VideoMotion?q=Cameras@{camera-guid},Mask=MotionQuery%2BMotionMask(44,30,true),MotionThreshold=10,ConsecutivesFrames=3,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+```
+
+Example 3: Restrict detection to part of the frame by passing one value per block, row by row
+
+```http
+GET /report/VideoMotion?q=Cameras@{camera-guid},Mask=MotionQuery%2BMotionMask(2,2,{true,true,false,false}),TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 ### FileDeletionEvent
@@ -3020,7 +3030,6 @@ GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excl
 ## See also
 
 - [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication, your first API call, and Web SDK role setup.
-- [Understanding Web SDK internals](web-sdk-under-the-hood): How `q=` requests are interpreted and route limitations.
 - [Optimizing Web SDK performance](web-sdk-performance-guide): Optimizing Web SDK performance.
 - [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Ready-to-use example requests for Web SDK endpoints.
 
