@@ -42,6 +42,26 @@ As long as there are no breaking changes affecting the APIs used, the applicatio
 
 If a workspace module or plugin is compiled with version 5.8 and then deployed to a Security Center 5.13 system, it is loaded with the SDK assemblies provided by Security Center 5.13. As long as the APIs relied upon by the plugin or module remain present and unchanged in the newer SDK, the integration will run successfully. If there are breaking changes in the SDK, such as removed or modified methods or classes, the plugin or module may fail to load or produce runtime errors. This behavior is governed entirely by the .NET assembly binding model and is not subject to Security Center's backward compatibility window, which applies only to external client connections.
 
+## API compatibility across SDK versions
+
+The backward compatibility window above governs which client connections a server accepts. A separate question is what happens to your code when it is compiled or loaded with a newer SDK version. Genetec aims to keep the following usage patterns compatible across SDK versions:
+
+- Using documented SDK types and members.
+- Creating instances of SDK types.
+- Deriving from SDK classes, including abstract classes, and calling or overriding their protected and virtual members.
+- Implementing SDK interfaces, with the exception below.
+
+New releases add types and members, so compatibility means that your existing calls keep compiling and behaving the same, not that the assemblies are unchanged.
+
+The exception: do not implement an SDK interface that the SDK itself implements, such as `IEngine` (which `Engine` implements). A new version can add a member to the interface, and your implementing class would then fail to compile.
+
+The following patterns are outside the compatibility aim and can break in any release:
+
+- Reading or invoking members through reflection when the member is not public.
+- Extension methods on SDK types. When a later SDK version adds a member with the same signature, your recompiled code calls the SDK member instead of your extension method, without an error. Give extension methods on SDK types a distinctive prefix or suffix to keep their signatures from colliding.
+
+When a member is marked obsolete, the compiler warns when you use it. Migrate off obsolete members, because they can be removed in a later release. Recompiling against a new SDK version surfaces these warnings, together with any compile errors, before you deploy.
+
 ## Common questions
 
 Use these questions and answers to validate compatibility decisions during upgrades.
