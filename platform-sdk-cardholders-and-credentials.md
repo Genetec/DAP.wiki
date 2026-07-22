@@ -122,6 +122,75 @@ Read-only status properties: `ActivationDate`, `ActivationType`, `ExpirationDate
 
 A `CredentialBadgeRequest` captures the operator's request for a credential to be issued (typically printed on a badge) before the physical credential exists. It carries a `Reason`, a `BadgeTemplate` Guid, an `ActivationPeriod` (`Never`, `AfterEnrollment`, or `SpecificDate`) with optional `ActivationDate`, and `SendEmailWhenReady`/`EmailUserGuid` for notification. `Credential.GetCredentialRequest()` returns the request attached to a credential, if any. `Credential.CancelCredentialRequest()` cancels a pending request.
 
+## Finding a credential by card number or format
+
+To determine whether a card is already enrolled, or to locate the credential for a
+known card, query with `CredentialConfigurationQuery` and add a `CredentialFormat`
+describing the card to the query's `UniqueIds` collection. The query returns only
+credentials whose card data matches. Do not use it with `KeypadCredentialFormat`: the
+query does not filter on the PIN, so it returns every keypad credential in the system
+regardless of the value you pass.
+
+```csharp
+public async Task<Credential> FindCredentialAsync(
+    Engine engine, CredentialFormat format)
+{
+    var query = (CredentialConfigurationQuery)engine.ReportManager
+        .CreateReportQuery(ReportType.CredentialConfiguration);
+    query.UniqueIds.Add(format);
+
+    QueryCompletedEventArgs results = await Task.Factory.FromAsync(
+        query.BeginQuery, query.EndQuery, null);
+
+    return results.Data.Rows
+        .OfType<DataRow>()
+        .Select(row => engine.GetEntity<Credential>(
+            row.Field<Guid>(nameof(Guid))))
+        .FirstOrDefault();
+}
+```
+
+Standard Wiegand formats take their identifying values in the constructor. The CSN
+value is a `long` because card serial numbers extend beyond the `int` range.
+
+```csharp
+Credential standard = await FindCredentialAsync(
+    engine, new WiegandStandardCredentialFormat(facility: 12, cardId: 4567));
+
+Credential csn = await FindCredentialAsync(
+    engine, new WiegandCsn32CredentialFormat(3405691582));
+```
+
+`WiegandH10306CredentialFormat` and `WiegandH10304CredentialFormat` take
+`(int facility, int cardId)` like `WiegandStandardCredentialFormat`.
+`WiegandCorporate1000CredentialFormat` and `Wiegand48BitCorporate1000CredentialFormat`
+take `(int companyId, int cardId)`. `WiegandH10302CredentialFormat` takes a single
+`long cardId`, like `WiegandCsn32CredentialFormat`. For each format's accepted
+argument ranges, see
+[Built-in numeric credential ranges](web-sdk-access-control#built-in-numeric-credential-ranges).
+
+A custom card format is matched by its format ID and a dictionary that maps field
+names to values. Retrieve the format defined in the system to obtain its format ID;
+the field names come from the format definition.
+
+```csharp
+var systemConfiguration = (SystemConfiguration)engine.GetEntity(
+    SystemConfiguration.SystemConfigurationGuid);
+var customFormat = systemConfiguration.CustomCardFormatService
+    .GetCustomCardFormat("H2005386");
+
+var valuesByFieldName = new Dictionary<string, string>
+{
+    ["Facility Number"] = "2",
+    ["Account Number"] = "20",
+};
+
+Credential custom = await FindCredentialAsync(
+    engine, new CustomCredentialFormat(customFormat.FormatID, valuesByFieldName));
+```
+
+Query for the credential before creating one to avoid duplicates.
+
 ## Building a credential
 
 `ICredentialBuilder` is the fluent builder for new credentials. Obtain one through `Engine.EntityManager.GetCredentialBuilder()`, then chain:
@@ -130,6 +199,56 @@ A `CredentialBadgeRequest` captures the operator's request for a credential to b
 - `SetFormat(CredentialFormat credentialFormat)`: assign a format directly.
 - `SetFormatFromModel(ICredentialFormatModel credentialFormatModel)`: assign a format derived from a structured model (useful when constructing custom formats).
 - `SetCredentialRequest(CredentialBadgeRequest credentialBadgeRequest)`: attach a badge request.
+
+Card data must be unique in the system. Building a credential whose card data matches an existing credential fails with an `SdkException` whose `ErrorCode` is `SdkError.TransactionFailed`, and the credential is not created. Test `ErrorCode`, because the message text is not stable. To avoid the failure during bulk imports, [find the credential](#finding-a-credential-by-card-number-or-format) before creating it.
+
+Security Center does not enforce this uniqueness for PIN or license plate credentials. Two credentials can have the same PIN, or the same license plate.
+
+A newly built credential is active immediately and never expires. To set the activation and expiration dates, call `Status.Activate(activationDate, expirationDate)` on the credential that `Build()` returns.
+
+Prefer the builder over `Engine.CreateEntity` for credentials. `CreateEntity` persists the credential immediately without a format, and at most one format-less credential can exist in the system: while one exists, every call that commits a credential without format data, including `CreateEntity` itself, fails with the same exception. When you use `CreateEntity`, assign `Format` inside a [transaction](platform-sdk-transactions), so the credential and its format are committed together.
+
+### Creating a credential in a custom card format
+
+Construct the `CustomCredentialFormat` with the format ID and a dictionary of field
+values, then pass it to the builder. The constructor validates the field names and
+value ranges against the format definition, accepts decimal, hexadecimal, and UTF-8
+field values as strings, and rejects unknown names or out-of-range values with
+descriptive exceptions.
+
+```csharp
+var systemConfiguration = (SystemConfiguration)engine.GetEntity(
+    SystemConfiguration.SystemConfigurationGuid);
+var customFormat = systemConfiguration.CustomCardFormatService
+    .GetCustomCardFormat("H2005386");
+
+var format = new CustomCredentialFormat(
+    customFormat.FormatID,
+    new Dictionary<string, string>
+    {
+        ["Facility Number"] = "2",
+        ["Account Number"] = "20",
+    });
+
+Credential credential = engine.EntityManager.GetCredentialBuilder()
+    .SetName("Custom format card")
+    .SetFormat(format)
+    .Build();
+```
+
+To change the values on an existing `CustomCredentialFormat` instance, call
+`SetValues`. The values are positional: supply one value per non-fixed field, in the
+order given by `UnfixedFields`. `RetrieveFieldFormats()` returns each field's value
+representation.
+
+> [!WARNING]
+> When any field of the format is hexadecimal or UTF-8, the `long` overload of
+> `SetValues` sets no values and only logs a warning. Use the `string` overload,
+> which supports every representation.
+
+```csharp
+format.SetValues("2", "20");
+```
 
 For mobile credentials specifically, the issuance workflow uses dedicated SDK members; see [Mobile credentials](platform-sdk-mobile-credentials).
 
