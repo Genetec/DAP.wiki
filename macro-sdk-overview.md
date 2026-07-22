@@ -15,7 +15,7 @@ Macros add custom functionalities to Security Center beyond built-in features. T
 Macros can be created in two ways:
 
 - **Config Tool**: Manually create and configure macro entities through the graphical interface.
-- **Platform SDK**: Programmatically create macros using the `Engine.CreateEntity()` API.
+- **Platform SDK**: Programmatically create macros using the `Engine.CreateEntity()` API; see [Managing macros](platform-sdk-macros).
 
 ### Creating macros in Config Tool
 

@@ -9,7 +9,7 @@ Custom events are user-defined events that supplement the built-in Security Cent
 - Define events specific to your integration or workflow
 - Raise events on any entity in the system
 - Display events in the Monitoring task
-- Trigger event-to-action rules
+- Trigger event-to-action rules (see [Event-to-actions](platform-sdk-event-to-actions))
 
 ## Access the custom event service
 

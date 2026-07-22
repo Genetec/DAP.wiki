@@ -17,6 +17,8 @@
 * [Actions](platform-sdk-actions)
 * [Security Desk](platform-sdk-security-desk)
 * [Custom events](platform-sdk-custom-events)
+* [Event-to-actions](platform-sdk-event-to-actions)
+* [Managing macros](platform-sdk-macros)
 * [ReportManager](platform-sdk-report-manager)
 * [ReportManager query reference](platform-sdk-report-manager-query-reference)
 * [Access control raw events](platform-sdk-access-control-raw-events)
@@ -40,6 +42,7 @@
 * [Mobile credentials](platform-sdk-mobile-credentials)
 * [About threat levels](platform-sdk-threat-levels)
 * [About alarms](platform-sdk-alarms)
+* [About incidents](platform-sdk-incidents)
 * [Maps](platform-sdk-maps)
 * [Logging](platform-sdk-logging)
 

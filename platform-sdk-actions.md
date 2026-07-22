@@ -2,7 +2,7 @@
 
 Security Center actions instruct an entity to perform an operation, such as triggering an output relay or arming a zone. Applications can receive actions directed at entities they own or control.
 
-For notifications that an operation occurred, see [Working with Security Center events](platform-sdk-events). To send actions from your application, use the methods on `Engine.ActionManager`.
+For notifications that an operation occurred, see [Working with Security Center events](platform-sdk-events). To send actions from your application, use the methods on `Engine.ActionManager`. To create rules that execute actions when events occur, see [Event-to-actions](platform-sdk-event-to-actions).
 
 ## Subscribe to actions
 

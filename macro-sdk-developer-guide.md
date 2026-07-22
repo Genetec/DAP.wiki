@@ -16,7 +16,7 @@ The macro entity is a Security Center entity stored in the Directory (like camer
 
 Macro entities can be created in:
 - **Config Tool**: Manually through the graphical interface
-- **Platform SDK**: Programmatically using `Engine.CreateEntity(EntityType.Macro)`
+- **Platform SDK**: Programmatically using `Engine.CreateEntity(EntityType.Macro)`; see [Managing macros](platform-sdk-macros)
 
 ### UserMacro class
 

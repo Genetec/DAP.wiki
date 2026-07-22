@@ -66,6 +66,8 @@ The Platform SDK documentation covers these topics:
 | [About transactions](platform-sdk-transactions) | Committing related entity operations as one batch. |
 | [Working with Security Center events](platform-sdk-events) | Receiving operational events such as access, video, and alarm events. |
 | [Receiving actions](platform-sdk-actions) | Handling actions directed at entities that your application owns or controls. |
+| [Event-to-actions](platform-sdk-event-to-actions) | Creating rules that execute actions when events occur. |
+| [Managing macros](platform-sdk-macros) | Creating, configuring, executing, and monitoring macro entities. |
 | [About the ReportManager](platform-sdk-report-manager) | Querying historical data and entity lists. |
 | [About SDK logging](platform-sdk-logging) | Diagnostic logging configuration. |
 
@@ -78,6 +80,7 @@ Platform SDK guides also cover specific Security Center subsystems:
 | [About video](platform-sdk-video) | Cameras, video units, recording, archives, and archiver roles. |
 | [About access control](platform-sdk-access-control) | Cardholders, credentials, doors, areas, access rules, and access control units. |
 | [About alarms](platform-sdk-alarms) | Triggering, acknowledging, and configuring alarm schedules. |
+| [About incidents](platform-sdk-incidents) | Creating, querying, and managing Security Desk incident reports. |
 | [About threat levels](platform-sdk-threat-levels) | System-wide overrides that execute access control, video, and alarm actions during incidents. |
 | [About custom fields](platform-sdk-custom-fields) | Defining custom fields on entities and reading custom field values. |
 | [About maps](platform-sdk-maps) | Placing cameras, doors, and other objects on operator maps. |
