@@ -137,6 +137,12 @@ flowchart LR
 
 The plugin role is not a replacement for Access Manager or Softwire. It does not turn external controllers into Synergis controllers. It gives Security Center a server-side integration point that can synchronize entities, display status, raise events, answer reports, and route operator commands according to what the external PACS API supports.
 
+The plugin copies the entities that operators need to monitor: cardholders and their pictures, credentials, doors, readers, units, inputs, outputs, and areas, based on what the external PACS API provides.
+
+The plugin creates Security Center entities. Operators monitor an imported door the same way they monitor any other door, and they find imported cardholders, credentials, and areas in the same tasks, maps, and reports as the rest of the system. The difference is ownership: the plugin role owns these entities, not an Access Manager role. Security Center has no connection to the physical hardware; the external PACS controls the hardware. The state of a door, reader, unit, input, or output reflects what the external PACS last reported. When an operator sends a command to one of these entities, Security Center passes the command to the external PACS, and the external PACS operates the hardware.
+
+The plugin does not copy access rules or schedules. The external PACS decides who can go through which door, so the access rules and schedules stay in the external PACS. Each access event already identifies the cardholder and the door, and that is enough to monitor activity and run reports.
+
 Many PACS integrations use a proxy service. A proxy can isolate vendor SDK dependencies, run near the external PACS server, handle COM or bitness constraints, normalize vendor APIs, and keep the Security Center plugin role independent from vendor-specific runtime requirements.
 
 ## Plugin runtime behavior
@@ -158,6 +164,18 @@ sequenceDiagram
     Plugin->>SC: Raise or map event
     SC->>SD: Display event and associated context
 ```
+
+The external PACS continues to generate events while the plugin is disconnected. The plugin role can restart, the proxy service can restart, the network path can fail, or the external PACS server can go offline. The integration must define how it recovers the events generated during the disconnection.
+
+A recoverable event path has three parts:
+
+- The plugin persists a recovery marker for the last processed event, such as an event sequence number or timestamp assigned by the external PACS.
+- After a reconnection, the plugin queries the external PACS for the events generated after the marker, stores them with their original timestamps so reports stay complete, and then resumes the live feed.
+- The plugin deduplicates recovered events against events already received, because a push channel can redeliver events during a reconnection.
+
+Recovered events represent past activity. Store them for reports and history, and reserve live event monitoring for current activity.
+
+Event recovery depends on the external PACS API. If the API cannot return events for a past time range or replay missed notifications, events generated during a disconnection are lost. Confirm this capability during API evaluation, before implementation.
 
 Commands follow the opposite path. Security Center does not directly energize the lock. Security Center asks the plugin to perform an operation, and the plugin asks the external PACS to perform the operation.
 
