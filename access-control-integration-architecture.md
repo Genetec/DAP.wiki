@@ -90,7 +90,7 @@ The important architectural point is that the decision happens in Softwire. The 
 
 ## External PACS plugin integration architecture
 
-An external PACS plugin integration connects Security Center to another complete access control system. Examples of this architecture include integrations with systems such as CCURE, OnGuard, and SiPass.
+An external PACS plugin integration connects Security Center to another complete access control system.
 
 The external PACS keeps its own access control server, database, controllers, readers, inputs, outputs, and decision logic. The Security Center plugin role synchronizes or maps data from that system, receives events, and routes commands back to that system.
 
