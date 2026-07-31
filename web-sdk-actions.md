@@ -82,7 +82,7 @@ Parameters:
 - `entities` (list of GUIDs): List of entity GUIDs. Use `{guid}` for one entity, or `{{guid1},{guid2}}` for multiple entities.
 - `maintenanceEnabled` (bool): `true` to enable maintenance mode, `false` to disable maintenance mode.
 - `isInfinite` (bool): `true` for indefinite maintenance, `false` to use the specified duration.
-- `duration` (TimeSpan): Maintenance duration (format: hours:minutes:seconds). Ignored when `isInfinite` is `true`.
+- `duration` (duration): Maintenance duration (format: hours:minutes:seconds). Ignored when `isInfinite` is `true`.
 - `reason` (string): Maintenance reason text (URL encode if it contains spaces).
 
 Control door buzzer:
@@ -99,13 +99,13 @@ Override locking schedule:
 ```http
 POST /action?q=OverrideLockingScheduleOnDoor({door-guid},true,2025-01-15T08:00:00Z,2025-01-15T18:00:00Z)
 ```
-Temporarily unlocks (`true`) or locks (`false`) a door during the specified time period (start/end DateTime in UTC).
+Temporarily unlocks (`true`) or locks (`false`) a door during the specified time period (start and end timestamps in UTC).
 
 Parameters:
 - `door` (Guid): The door entity GUID.
 - `isUnlocking` (bool): `true` to unlock the door during the time period, `false` to lock the door.
-- `startTime` (DateTime): The start time for the override (UTC).
-- `endTime` (DateTime): The end time for the override (UTC).
+- `startTime` (timestamp): The start time for the override (UTC).
+- `endTime` (timestamp): The end time for the override (UTC).
 
 Override locking schedule by relative duration:
 ```http
@@ -123,15 +123,15 @@ Override floor locking schedule:
 ```http
 POST /action?q=OverrideLockingScheduleOnFloor({elevator-guid},{floor-guid},true,false,2025-01-15T08:00:00Z,2025-01-15T18:00:00Z)
 ```
-Temporarily unlocks (`true`) or locks (`false`) a floor during the specified time period (start/end DateTime in UTC).
+Temporarily unlocks (`true`) or locks (`false`) a floor during the specified time period (start and end timestamps in UTC).
 
 Parameters:
 - `elevator` (Guid): The elevator entity GUID.
 - `floor` (Guid): The floor entity GUID.
 - `isUnlocking` (bool): `true` to unlock the floor during the time period, `false` to lock the floor.
 - `isAllFloors` (bool): `true` to apply the override to all floors on the elevator, `false` to apply it only to the specified floor.
-- `startTime` (DateTime): The start time for the override (UTC).
-- `endTime` (DateTime): The end time for the override (UTC).
+- `startTime` (timestamp): The start time for the override (UTC).
+- `endTime` (timestamp): The end time for the override (UTC).
 
 Override floor locking schedule by relative duration:
 ```http
@@ -225,11 +225,11 @@ Start recording:
 ```http
 POST /action?q=StartRecording({camera-guid},00:10:00,false)
 ```
-Starts manual recording on the camera for the specified duration (TimeSpan format: hours:minutes:seconds). Third parameter: `true` to lock the recording (prevents automatic deletion), `false` for normal recording.
+Starts manual recording on the camera for the specified duration (duration format: hours:minutes:seconds). Third parameter: `true` to lock the recording (prevents automatic deletion), `false` for normal recording.
 
 Parameters:
 - `camera` (Guid): The camera entity GUID to start recording on.
-- `recordingLength` (TimeSpan): The desired recording duration (format: hours:minutes:seconds, for example, 00:10:00 for 10 minutes).
+- `recordingLength` (duration): The desired recording duration (format: hours:minutes:seconds, for example, 00:10:00 for 10 minutes).
 - `locked` (bool): `true` to lock the recording (prevents automatic deletion and uses the `OnLocked` recording state), `false` for normal recording (uses the `On` state).
 
 Start recording on a specific archiver:
@@ -240,7 +240,7 @@ Starts manual recording on a specific archiver role instead of the camera's defa
 
 Parameters:
 - `camera` (Guid): The camera entity GUID to start recording on.
-- `recordingLength` (TimeSpan): The desired recording duration (format: hours:minutes:seconds).
+- `recordingLength` (duration): The desired recording duration (format: hours:minutes:seconds).
 - `locked` (bool): `true` to lock the recording, `false` for normal recording.
 - `targetedRole` (Guid): The archiver role entity GUID to record on.
 
@@ -272,11 +272,11 @@ POST /action?q=AddCameraBookmark({camera-guid},2025-01-15T10:30:00Z,Incident at 
 Creates a bookmark at the specified timestamp with a description.
 
 > [!IMPORTANT]
-> `DateTime` must be UTC. If it is not UTC, the request throws an exception.
+> The timestamp must be UTC. If it is not UTC, the request throws an exception.
 
 Parameters:
 - `cameraGuid` (Guid): The camera entity GUID.
-- `bookmarkTimestamp` (DateTime): The timestamp for the bookmark (must be UTC, DateTime.Kind must be DateTimeKind.Utc).
+- `bookmarkTimestamp` (timestamp): The timestamp for the bookmark (must be UTC).
 - `description` (string): The description text for the bookmark.
 
 Edit bookmark:
@@ -290,7 +290,7 @@ Updates the description of an existing bookmark at the specified timestamp.
 
 Parameters:
 - `cameraGuid` (Guid): The camera entity GUID.
-- `bookmarkTimestamp` (DateTime): The timestamp of the existing bookmark (must be UTC, DateTime.Kind must be DateTimeKind.Utc).
+- `bookmarkTimestamp` (timestamp): The timestamp of the existing bookmark (must be UTC).
 - `description` (string): The new description text for the bookmark.
 
 Delete bookmark:
@@ -304,7 +304,7 @@ Removes the bookmark at the specified timestamp.
 
 Parameters:
 - `cameraGuid` (Guid): The camera entity GUID.
-- `bookmarkTimestamp` (DateTime): The timestamp of the bookmark to delete (must be UTC, DateTime.Kind must be DateTimeKind.Utc).
+- `bookmarkTimestamp` (timestamp): The timestamp of the bookmark to delete (must be UTC).
 
 ### PTZ camera control
 
@@ -395,13 +395,13 @@ POST /action?q=AddVideoProtection({camera-guid},2025-01-15T08:00:00Z,2025-01-15T
 # Protect multiple cameras at once
 POST /action?q=AddVideoProtection({{camera1},{camera2},{camera3}},2025-01-15T08:00:00Z,2025-01-15T18:00:00Z,365.00:00:00)
 ```
-Protects video footage from automatic deletion. Parameters: camera GUID(s), start time (UTC), end time (UTC), protection duration (TimeSpan: days.hours:minutes:seconds).
+Protects video footage from automatic deletion. Parameters: camera GUID(s), start time (UTC), end time (UTC), protection duration (duration: days.hours:minutes:seconds).
 
 Parameters:
 - `cameraGuids` (list of GUIDs): List of camera entity GUIDs to protect. Use `{guid}` for one camera, or `{{guid1},{guid2}}` for multiple cameras.
-- `startTime` (DateTime): The start time of the video sequence to protect.
-- `endTime` (DateTime): The end time of the video sequence to protect.
-- `duration` (TimeSpan): The duration for which the video should be protected (format: days.hours:minutes:seconds, for example, `365.00:00:00` for 1 year).
+- `startTime` (timestamp): The start time of the video sequence to protect.
+- `endTime` (timestamp): The end time of the video sequence to protect.
+- `duration` (duration): The duration for which the video should be protected (format: days.hours:minutes:seconds, for example, `365.00:00:00` for 1 year).
 
 > [!IMPORTANT]
 > `AddVideoProtection` and `RemoveVideoProtection` validate the time window and duration before the call runs. The following inputs are rejected:
@@ -424,9 +424,9 @@ Removes video protection from the specified time range. Accepts single or multip
 
 Parameters:
 - `cameraGuids` (list of GUIDs): List of camera entity GUIDs to unprotect. Use `{guid}` for one camera, or `{{guid1},{guid2}}` for multiple cameras.
-- `startTime` (DateTime): The start time of the video sequence to unprotect (UTC).
-- `endTime` (DateTime): The end time of the video sequence to unprotect (UTC).
-- `duration` (TimeSpan): The protection duration to remove (format: days.hours:minutes:seconds).
+- `startTime` (timestamp): The start time of the video sequence to unprotect (UTC).
+- `endTime` (timestamp): The end time of the video sequence to unprotect (UTC).
+- `duration` (duration): The protection duration to remove (format: days.hours:minutes:seconds).
 
 > [!NOTE]
 > Protection is not removed immediately. As a security measure, the video remains protected for 24 hours before protection is dropped. After that, the video is deleted according to the archiver role's automatic cleanup schedule.
@@ -448,7 +448,7 @@ Parameters:
 - `armingData` (ArmingData): Arming configuration object. Use the `ArmingData(...)` constructor with these parameters:.
   - `scope` (string): `Master` or `Perimeter` - defines the arming scope
   - `timing` (string): `Instant`, `DefaultDelay`, or `CustomDelay` - defines when the area will arm
-  - `customDelay` (TimeSpan): Custom delay duration (for example, `00:05:00` for 5 minutes) - only used when timing is `CustomDelay`
+  - `customDelay` (duration): Custom delay duration (for example, `00:05:00` for 5 minutes) - only used when timing is `CustomDelay`
   - `type` (string): `Normal`, `Forced`, or `Bypass` - defines the arming type
 
 Examples:
@@ -486,7 +486,7 @@ Postpones arming for the specified duration (5 minutes in this example).
 
 Parameters:
 - `intrusionArea` (Guid): The intrusion area entity GUID.
-- `postponeDelay` (TimeSpan): The delay duration to postpone arming (format: hours:minutes:seconds, for example, 00:05:00 for 5 minutes).
+- `postponeDelay` (duration): The delay duration to postpone arming (format: hours:minutes:seconds, for example, 00:05:00 for 5 minutes).
 
 ### Alarm management
 
@@ -879,7 +879,7 @@ Protects an LPR hit from automatic deletion forever.
 Parameters:
 - `hitId` (Guid): The LPR hit entity GUID.
 - `sourceId` (Guid): The source entity GUID (for example, LPR unit ID, patroller ID).
-- `hitTimestampUtc` (DateTime): The hit timestamp in UTC.
+- `hitTimestampUtc` (timestamp): The hit timestamp in UTC.
 
 Protect hit with duration:
 ```http
@@ -890,7 +890,7 @@ Protects an LPR hit for the specified number of days (365 days in this example).
 Parameters:
 - `hitId` (Guid): The LPR hit entity GUID.
 - `sourceId` (Guid): The source entity GUID (for example, LPR unit ID, patroller ID).
-- `hitTimestampUtc` (DateTime): The hit timestamp in UTC.
+- `hitTimestampUtc` (timestamp): The hit timestamp in UTC.
 - `days` (ushort): Number of days to protect (for example, 365 for one year).
 
 Protect hit with detailed duration:
@@ -902,7 +902,7 @@ Protects an LPR hit for 1 year, 6 months, and 30 days.
 Parameters:
 - `hitId` (Guid): The LPR hit entity GUID.
 - `sourceId` (Guid): The source entity GUID (for example, LPR unit ID, patroller ID).
-- `hitTimestampUtc` (DateTime): The hit timestamp in UTC.
+- `hitTimestampUtc` (timestamp): The hit timestamp in UTC.
 - `days` (ushort): Number of days to protect (for example, 30).
 - `months` (ushort): Number of months to protect (for example, 6).
 - `years` (ushort): Number of years to protect (for example, 1).
@@ -916,7 +916,7 @@ Removes protection from an LPR hit, allowing automatic deletion.
 Parameters:
 - `hitId` (Guid): The LPR hit entity GUID.
 - `sourceId` (Guid): The source entity GUID (for example, LPR unit ID, patroller ID).
-- `hitTimestampUtc` (DateTime): The hit timestamp in UTC.
+- `hitTimestampUtc` (timestamp): The hit timestamp in UTC.
 
 Protect LPR read:
 ```http
@@ -927,7 +927,7 @@ Protects an LPR read from automatic deletion forever.
 Parameters:
 - `readId` (Guid): The LPR read entity GUID.
 - `sourceId` (Guid): The source entity GUID (for example, LPR unit ID, patroller ID).
-- `readTimestampUtc` (DateTime): The read timestamp in UTC.
+- `readTimestampUtc` (timestamp): The read timestamp in UTC.
 
 Protect read with duration:
 ```http
@@ -938,7 +938,7 @@ Protects an LPR read for the specified number of days.
 Parameters:
 - `readId` (Guid): The LPR read entity GUID.
 - `sourceId` (Guid): The source entity GUID (for example, LPR unit ID, patroller ID).
-- `readTimestampUtc` (DateTime): The read timestamp in UTC.
+- `readTimestampUtc` (timestamp): The read timestamp in UTC.
 - `days` (ushort): Number of days to protect.
 
 Protect read with detailed duration:
@@ -950,7 +950,7 @@ Protects an LPR read for 1 year, 6 months, and 30 days.
 Parameters:
 - `readId` (Guid): The LPR read entity GUID.
 - `sourceId` (Guid): The source entity GUID (for example, LPR unit ID, patroller ID).
-- `readTimestampUtc` (DateTime): The read timestamp in UTC.
+- `readTimestampUtc` (timestamp): The read timestamp in UTC.
 - `days` (ushort): Number of days to protect (for example, 30).
 - `months` (ushort): Number of months to protect (for example, 6).
 - `years` (ushort): Number of years to protect (for example, 1).
@@ -964,7 +964,7 @@ Removes protection from an LPR read.
 Parameters:
 - `readId` (Guid): The LPR read entity GUID.
 - `sourceId` (Guid): The source entity GUID (for example, LPR unit ID, patroller ID).
-- `readTimestampUtc` (DateTime): The read timestamp in UTC.
+- `readTimestampUtc` (timestamp): The read timestamp in UTC.
 
 Trigger read on LPR unit:
 ```http
@@ -1190,8 +1190,8 @@ Response:
 Action methods use the same data type formats as entity operations:
 
 - **GUID**: `12345678-1234-1234-1234-123456789abc` or `{12345678-1234-1234-1234-123456789abc}`
-- **DateTime**: ISO 8601 format `2025-01-15T10:30:00Z` (UTC recommended)
-- **TimeSpan**: `days.hours:minutes:seconds` or `hours:minutes:seconds`
+- **Timestamp**: ISO 8601 format `2025-01-15T10:30:00Z` (UTC recommended)
+- **Duration**: `days.hours:minutes:seconds` or `hours:minutes:seconds`
 - **Boolean**: `true` or `false` (case-insensitive)
 - **String**: Plain text (URL encode if contains special characters)
 - **Integer**: Numeric value

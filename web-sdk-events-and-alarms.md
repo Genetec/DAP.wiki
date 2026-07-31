@@ -285,7 +285,7 @@ POST /entity?q=entity={alarm-guid},Recipients.Add({user-or-group-guid},00:00:00)
 
 Parameters:
 - First parameter (Guid): The user or user group entity GUID to add as a recipient
-- Second parameter (TimeSpan): The forward delay before the alarm is escalated to this recipient (use `00:00:00` for immediate delivery)
+- Second parameter (duration): The forward delay before the alarm is escalated to this recipient (use `00:00:00` for immediate delivery)
 
 Remove a recipient:
 ```http
@@ -623,8 +623,8 @@ Core alarm information:
 - `TriggerEntity` (GUID) - Source entity that triggered the alarm
 - `TriggerEvent` (int) - Event type that triggered the alarm
 - `TriggerEventSubType` (int) - Event subtype
-- `TriggerTime` (DateTime) - When alarm was triggered
-- `CreationTime` (DateTime) - When alarm instance was created
+- `TriggerTime` (timestamp) - When alarm was triggered
+- `CreationTime` (timestamp) - When alarm instance was created
 
 State and priority:
 - `State` (byte) - Alarm state (1 = Active, 2 = Acknowledged, etc.)
@@ -632,7 +632,7 @@ State and priority:
 - `HasSourceCondition` (bool) - Whether alarm has a source condition
 
 Acknowledgment information:
-- `AckTime` (DateTime) - When alarm was acknowledged (null if not acknowledged)
+- `AckTime` (timestamp) - When alarm was acknowledged (null if not acknowledged)
 - `AckBy` (GUID) - User who acknowledged the alarm
 - `AckByString` (string) - Username of acknowledging user
 - `AckReason` (int) - Acknowledgment reason code
@@ -641,7 +641,7 @@ Acknowledgment information:
 
 Investigation:
 - `InvestigatedBy` (GUID) - User who investigated the alarm
-- `InvestigatedTime` (DateTime) - When alarm was investigated
+- `InvestigatedTime` (timestamp) - When alarm was investigated
 
 Context and location:
 - `DynamicContent` (string) - Serialized XML containing the context message and alarm attributes. Parse the `<Context>` element to extract the plain-text context string. Use `GetActiveAlarms()` instead if you need the context as a plain string (returned in the `DynamicContext` field).
@@ -658,7 +658,7 @@ Forwarding information:
   - `ForwardedByString` (string) - Forwarding username
   - `ForwardedTo` (GUID array) - Recipients
   - `ForwardedToString` (string array) - Recipient usernames
-  - `ForwardedTime` (DateTime) - When forwarded
+  - `ForwardedTime` (timestamp) - When forwarded
 
 Other fields:
 - `ExternalInstanceID` (int) - External system instance ID

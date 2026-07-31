@@ -37,16 +37,16 @@ GET /entity?q=entity={user-guid},Name,FirstName,LastName,Description,EmailAddres
 | `EmailAddress` | string | Read/Write | The user's email address. |
 | `UserStatus` | `UserStatus` | Read/Write | Whether the account is active. Values: `Activated`, `Deactivated`. |
 | `ExpirationMode` | `UserExpirationMode` | Read/Write | How the account expires. Values: `DontExpire`, `Expiring`, `WhenNotUsed`. |
-| `ExpirationDate` | DateTime | Read/Write | The date the account expires. Set when `ExpirationMode` is `Expiring`. |
+| `ExpirationDate` | Timestamp | Read/Write | The date the account expires. Set when `ExpirationMode` is `Expiring`. |
 | `ExpirationDuration` | int | Read/Write | Days of inactivity before the account expires. Set when `ExpirationMode` is `WhenNotUsed`. |
 | `ExpirationIsInherited` | bool | Read | Whether the expiration settings are inherited from the user group. |
 | `NeedChangePassword` | bool | Read/Write | Whether the user is prompted to change their password on next logon. |
 | `PasswordExpiration` | int | Read/Write | Number of days before the password expires. Supported range: `0` to `999`. `0` means the password does not expire. |
-| `PasswordLastModified` | DateTime | Read | The last time the password was changed. |
+| `PasswordLastModified` | Timestamp | Read | The last time the password was changed. |
 | `DefaultMeasurementSystem` | `MeasurementSystemType` | Read/Write | The measurement system for the user. Values: `Metric`, `Imperial`. |
 | `SecurityLevel` | int | Read/Write | The user's security level (1 to 254), where `1` is the highest clearance and `254` is the lowest. Controls access to privacy-protected camera video. |
 | `IsSecurityLevelInherited` | bool | Read/Write | When `true`, the security level is inherited from the user group. Set to `false` to apply a custom security level. |
-| `ArchiveViewingLimitation` | TimeSpan | Read/Write | How far back the user can view recorded video. Format: `d.hh:mm:ss`. `00:00:00` means no restriction. |
+| `ArchiveViewingLimitation` | Duration | Read/Write | How far back the user can view recorded video. Format: `d.hh:mm:ss`. `00:00:00` means no restriction. |
 | `IsArchiveViewingLimitationInherited` | bool | Read/Write | When `true`, the archive viewing limitation is inherited from the user group. Set to `false` to apply a custom limit. |
 | `Domain` | string | Read | The domain value associated with the user. Set it once with `SetDomain()`. |
 | `ActiveDirectoryDomainName` | string | Read | Returns the same domain value exposed by `Domain`. |
@@ -138,7 +138,7 @@ POST /entity?q=entity={user-guid},IsSecurityLevelInherited=true
 
 ### Archive viewing limitation
 
-Restricts how far back a user can view recorded video. Use TimeSpan format `d.hh:mm:ss`. `00:00:00` means no restriction.
+Restricts how far back a user can view recorded video. Use the duration format `d.hh:mm:ss`. `00:00:00` means no restriction.
 
 ```http
 POST /entity?q=entity={user-guid},ArchiveViewingLimitation=7.00:00:00,IsArchiveViewingLimitationInherited=false
@@ -212,12 +212,12 @@ GET /entity?q=entity={group-guid},Name,Description,EmailAddress,ExternalUniqueId
 | `EmailAddress` | string | Read/Write | The group's email address. |
 | `ExternalUniqueId` | string | Read/Write | An external identity system identifier for the group. |
 | `ExpirationMode` | `UserExpirationMode` | Read/Write | How group membership expires. Values: `DontExpire`, `Expiring`, `WhenNotUsed`. |
-| `ExpirationDate` | DateTime | Read/Write | The date group membership expires. Set when `ExpirationMode` is `Expiring`. |
+| `ExpirationDate` | Timestamp | Read/Write | The date group membership expires. Set when `ExpirationMode` is `Expiring`. |
 | `ExpirationDuration` | int | Read/Write | Days of inactivity before membership expires. Set when `ExpirationMode` is `WhenNotUsed`. |
 | `ExpirationIsInherited` | bool | Read | Whether expiration is inherited from a parent group. |
 | `SecurityLevel` | int | Read/Write | The group's security level. Applies to all members who inherit it. |
 | `IsSecurityLevelInherited` | bool | Read/Write | Whether the security level is inherited from a parent group. |
-| `ArchiveViewingLimitation` | TimeSpan | Read/Write | Archive viewing limit applied to group members. |
+| `ArchiveViewingLimitation` | Duration | Read/Write | Archive viewing limit applied to group members. |
 | `IsArchiveViewingLimitationInherited` | bool | Read/Write | Whether the archive viewing limit is inherited from a parent group. |
 | `IsSystemAdministratorsUserGroup` | bool | Read | Whether this is the built-in Administrators group. |
 | `Children` | Guid[] | Read | The GUIDs of all direct members, including both users and nested child groups. Use `AddChild(...)` and `RemoveChild(...)` to manage membership. |

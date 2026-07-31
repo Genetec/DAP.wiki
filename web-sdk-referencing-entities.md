@@ -1167,7 +1167,7 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 - Format: `LogicalId(EntityType,ID)`
 - Example: `EntityId=LogicalId(Area,1)`
 
-### DateTime
+### Timestamps
 
 - Recommended format: ISO 8601 with explicit UTC, for example `2023-01-15T12:00:00Z`.
 - Accepted input: Date-time parameters accept ISO 8601 values, server-regional date-time formats, and date-only values, which default to midnight.
@@ -1181,7 +1181,7 @@ When providing parameter values, use the `Property=Value` format. Below are the 
   - `MM/dd/yyyy HH:mm:ss` and other formats accepted by the server's current culture
 
 > [!IMPORTANT]
-> Time-only values such as `10:30:00` are rejected, so a time-only string is never confused with a `TimeSpan` argument.
+> Time-only values such as `10:30:00` are rejected, so a time-only string is never confused with a duration argument.
 
 - Time zone handling:
   - Values with explicit timezone (`Z` or `±hh:mm`) are converted to UTC.
@@ -1189,7 +1189,7 @@ When providing parameter values, use the `Property=Value` format. Below are the 
   - All stored values are UTC.
 - Best practice: prefer ISO 8601 with the `Z` suffix for predictable cross-server behavior, since server-regional formats depend on the Web SDK host's current culture.
 
-### TimeSpan
+### Durations
 
 - Format: `hh:mm:ss` or `d.hh:mm:ss` (days.hours:minutes:seconds)
 - Examples:

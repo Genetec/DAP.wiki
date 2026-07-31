@@ -74,7 +74,7 @@ Key properties:
 - `Category` (string) - Incident category (must exist in system)
 - `FormattedText` (string) - Rich text formatted content
 - `Source` (GUID) - Source entity GUID
-- `Timestamp` (DateTime) - When incident occurred (defaults to 0001-01-01T00:00:00)
+- `Timestamp` (timestamp) - When incident occurred (defaults to 0001-01-01T00:00:00)
 - `References` (list of GUIDs) - Related entity GUIDs
 - `Template` (GUID) - Incident template GUID
 - `Event` - Trigger event type, as an event type name or its numeric value
@@ -275,16 +275,16 @@ The table below separates writable properties from server-managed metadata.
 | `FormattedText` | String | Read/Write | null | Rich text formatted content |
 | `Source` | GUID | Read/Write | 00000000-0000-0000-0000-000000000000 | Source entity GUID |
 | `Template` | GUID | Read/Write | 00000000-0000-0000-0000-000000000000 | Incident template GUID |
-| `Timestamp` | DateTime | Read/Write | 0001-01-01T00:00:00 | When incident occurred |
+| `Timestamp` | Timestamp | Read/Write | 0001-01-01T00:00:00 | When incident occurred |
 | `Event` | Event type | Read/Write | "None" | Trigger event type. Accepts a name or a numeric value on input. See [EventType enumeration](web-sdk-reference#eventtype-enumeration). |
 | `EventEntities` | List of GUIDs | Read/Write | [] (empty array) | Entities involved in event |
 | `References` | List of GUIDs | Read/Write | [] (empty array) | Related entities |
 | `AlarmInstance` | Integer | Read/Write | -1 | Linked alarm instance ID |
 | `Location` | GeoCoordinate | Read/Write | null | Geographic coordinates |
 | `CreatedBy` | GUID | Read-only | Authenticated user | User who created incident |
-| `CreationTime` | DateTime | Read-only | Current time | Creation timestamp |
+| `CreationTime` | Timestamp | Read-only | Current time | Creation timestamp |
 | `LastModifiedBy` | GUID | Read-only | Authenticated user | User who last modified |
-| `LastModificationTime` | DateTime | Read-only | Current time | Last modification timestamp |
+| `LastModificationTime` | Timestamp | Read-only | Current time | Last modification timestamp |
 
 ### Read-only vs writable properties
 

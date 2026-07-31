@@ -823,7 +823,7 @@ Stop recording on a specific archiver role:
 POST /action?q=StopRecording({camera-guid},{targeted-role-guid})
 ```
 
-`length` is a `TimeSpan` such as `00:10:00`. `locked` controls whether the recording is protected from normal deletion. `targeted-role-guid` is the GUID of the `ArchiverRole` or `AuxiliaryArchiverRole` that should receive the command.
+`length` is a duration such as `00:10:00`. `locked` controls whether the recording is protected from normal deletion. `targeted-role-guid` is the GUID of the `ArchiverRole` or `AuxiliaryArchiverRole` that should receive the command.
 
 If you need the camera's normal archiver, start by reading `RoleGuid` or `SourceArchivers` from the camera.
 
