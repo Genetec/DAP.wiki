@@ -913,9 +913,7 @@ Response:
 > [!NOTE]
 > Not every `EventType` value can be raised through this endpoint. Unsupported event types return `Rsp.Status: "Fail"` with `SdkErrorCode: "InvalidOperation"`. You cannot override the event timestamp when you raise a system or custom event through these endpoints.
 
-## EventType reference
-
-To check whether an event type can be raised, see the `Can Raise` column in the [EventType Enumeration](web-sdk-reference#eventtype-enumeration) in the Web SDK Reference.
+To check whether a specific event type can be raised, see the `Can Raise` column in [EventType enumeration](web-sdk-reference#eventtype-enumeration) in the Web SDK reference.
 
 ## Discovering entity events
 
