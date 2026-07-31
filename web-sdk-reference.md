@@ -1252,7 +1252,7 @@ Health event type. Returned as the `HealthEventId` column of the `HealthEvents` 
 
 ### HitReason enumeration
 
-Reason recorded with a license plate hit. Returned as the `ReasonType` column of the `LprHit` and `LprHitById` reports.
+Reason recorded with a license plate hit. Returned as the `ReasonType` column of the `LprHit` and `LprHitById` reports. `ReasonType` always returns `0`.
 
 | Name | Numeric value |
 |------|---------------|

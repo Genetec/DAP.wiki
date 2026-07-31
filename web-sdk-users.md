@@ -54,7 +54,7 @@ GET /entity?q=entity={user-guid},Name,FirstName,LastName,Description,EmailAddres
 | `ExternalSystemUserStatus` | `UserStatus` | Read | The user's status as reported by the external identity system. |
 | `IsAdministrator` | bool | Read | Whether this is the system administrator account. |
 | `IsSystemAdministratorUser` | bool | Read | Whether this is the built-in system administrator user. |
-| `UserGroups` | Guid[] | Read | The GUIDs of the user's direct parent groups. |
+| `UserGroups` | GUID[] | Read | The GUIDs of the user's direct parent groups. |
 | `PtzPriorities` | array | Read | PTZ camera priority entries assigned to this user. Each entry contains a camera GUID and a priority number. |
 
 > [!NOTE]
@@ -220,8 +220,8 @@ GET /entity?q=entity={group-guid},Name,Description,EmailAddress,ExternalUniqueId
 | `ArchiveViewingLimitation` | Duration | Read/Write | Archive viewing limit applied to group members. |
 | `IsArchiveViewingLimitationInherited` | bool | Read/Write | Whether the archive viewing limit is inherited from a parent group. |
 | `IsSystemAdministratorsUserGroup` | bool | Read | Whether this is the built-in Administrators group. |
-| `Children` | Guid[] | Read | The GUIDs of all direct members, including both users and nested child groups. Use `AddChild(...)` and `RemoveChild(...)` to manage membership. |
-| `UserGroups` | Guid[] | Read | The GUIDs of parent groups this group belongs to. |
+| `Children` | GUID[] | Read | The GUIDs of all direct members, including both users and nested child groups. Use `AddChild(...)` and `RemoveChild(...)` to manage membership. |
+| `UserGroups` | GUID[] | Read | The GUIDs of parent groups this group belongs to. |
 
 ### Security level
 

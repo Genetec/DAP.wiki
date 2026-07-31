@@ -284,7 +284,7 @@ POST /entity?q=entity={alarm-guid},Recipients.Add({user-or-group-guid},00:00:00)
 ```
 
 Parameters:
-- First parameter (Guid): The user or user group entity GUID to add as a recipient
+- First parameter (GUID): The user or user group entity GUID to add as a recipient
 - Second parameter (duration): The forward delay before the alarm is escalated to this recipient (use `00:00:00` for immediate delivery)
 
 Remove a recipient:

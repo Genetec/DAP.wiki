@@ -420,12 +420,12 @@ Reports in this group share the same filters and 13-column response format excep
 
 | Filter | Type | Required | Description | Example |
 |--------|------|----------|-------------|---------|
-| `{EntityCollection}` | Guid | Varies | Collection of entity GUIDs to query. The collection name varies by report type (see table below). Required for `DoorActivity` (`Doors`), `ZoneActivity` (`Zones`), and `ElevatorActivity` (`Elevators`). If omitted, the request succeeds but returns an empty result. Use the SystemConfiguration GUID (`00000000-0000-0000-0000-000000000007`) to query all entities of that type. Optional for all other access control reports. | `Cardholders@{guid1}@{guid2}` or `Doors@{door-guid}` |
+| `{EntityCollection}` | GUID | Varies | Collection of entity GUIDs to query. The collection name varies by report type (see table below). Required for `DoorActivity` (`Doors`), `ZoneActivity` (`Zones`), and `ElevatorActivity` (`Elevators`). If omitted, the request succeeds but returns an empty result. Use the SystemConfiguration GUID (`00000000-0000-0000-0000-000000000007`) to query all entities of that type. Optional for all other access control reports. | `Cardholders@{guid1}@{guid2}` or `Doors@{door-guid}` |
 | `TimeRange` | string | No | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default events for the entity type. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@CardholderAccessGranted@CardholderAccessRefused` or `Events*@DoorForcedOpen@DoorOpenedForTooLong` |
 | `CustomEvents` | int | No | Collection of custom event IDs to filter by. | `CustomEvents@1001@1002` |
-| `ExcludedExpansionEntities` | Guid | No | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
-| `IncludedExpansionEntities` | Guid | No | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
+| `ExcludedExpansionEntities` | GUID | No | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
+| `IncludedExpansionEntities` | GUID | No | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
 | `OfflinePeriodTypes` | string | No | Not supported in Web SDK `q=` syntax for these reports. | Not supported |
 | `AccessDecisionAuthorities` | string | No | Not supported in Web SDK `q=` syntax for these reports. | Not supported |
 | `SortOrder` | string | No | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
@@ -456,16 +456,16 @@ The response includes these columns:
 |------|------|-------------|
 | Timestamp | Timestamp | The time (UTC) at which the event occurred. |
 | EventType | int | The event type integer value of the access control event. |
-| UnitGuid | Guid | The unique identifier of the access control unit involved in the event. |
-| DeviceGuid | Guid | The unique identifier of the Device (Reader, InputDevice, etc.) involved in the event. |
-| APGuid | Guid | The unique identifier of the access point (DoorSide, etc.) involved in the event. |
-| SourceGuid | Guid | The GUID of the source entity (DoorSide, Door, Area). |
-| CredentialGuid | Guid | The unique identifier of the primary Credential involved in the event. |
-| CardholderGuid | Guid | The unique identifier of the Cardholder involved in the event. |
-| Credential2Guid | Guid | The unique identifier of the second Credential involved in the event. |
+| UnitGuid | GUID | The unique identifier of the access control unit involved in the event. |
+| DeviceGuid | GUID | The unique identifier of the Device (Reader, InputDevice, etc.) involved in the event. |
+| APGuid | GUID | The unique identifier of the access point (DoorSide, etc.) involved in the event. |
+| SourceGuid | GUID | The GUID of the source entity (DoorSide, Door, Area). |
+| CredentialGuid | GUID | The unique identifier of the primary Credential involved in the event. |
+| CardholderGuid | GUID | The unique identifier of the Cardholder involved in the event. |
+| Credential2Guid | GUID | The unique identifier of the second Credential involved in the event. |
 | TimeZone | string | The standard name of the Timezone in which the event occurred. |
 | OccurrencePeriod | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
-| AccessPointGroupGuid | Guid | The unique identifier of the access point group (Door, Area, etc.) involved in the event. |
+| AccessPointGroupGuid | GUID | The unique identifier of the access point group (Door, Area, etc.) involved in the event. |
 | CustomEventMessage | string | The message stored in the custom event description. |
 
 ### Custom events in access control reports
@@ -572,22 +572,22 @@ Special Notes:
 |------|------|-------------|
 | Timestamp | Timestamp | The time (UTC) at which the event occurred. |
 | EventType | int | The event type integer value of the access control event. |
-| UnitGuid | Guid | The unique identifier of the access control unit involved in the event. |
-| DeviceGuid | Guid | The unique identifier of the Device (Reader, InputDevice, etc.) involved in the event. |
-| APGuid | Guid | The unique identifier of the access point (DoorSide, etc.) involved in the event. |
-| SourceGuid | Guid | The GUID of the source entity (DoorSide, Door, Area). |
-| CredentialGuid | Guid | The unique identifier of the primary Credential involved in the event. |
-| CardholderGuid | Guid | The unique identifier of the Cardholder involved in the event. |
-| Credential2Guid | Guid | The unique identifier of the second Credential involved in the event. |
+| UnitGuid | GUID | The unique identifier of the access control unit involved in the event. |
+| DeviceGuid | GUID | The unique identifier of the Device (Reader, InputDevice, etc.) involved in the event. |
+| APGuid | GUID | The unique identifier of the access point (DoorSide, etc.) involved in the event. |
+| SourceGuid | GUID | The GUID of the source entity (DoorSide, Door, Area). |
+| CredentialGuid | GUID | The unique identifier of the primary Credential involved in the event. |
+| CardholderGuid | GUID | The unique identifier of the Cardholder involved in the event. |
+| Credential2Guid | GUID | The unique identifier of the second Credential involved in the event. |
 | TimeZone | string | The standard name of the Timezone in which the event occurred. |
 | OccurrencePeriod | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
-| AccessPointGroupGuid | Guid | The unique identifier of the access point group (Door, Area, etc.) involved in the event. |
+| AccessPointGroupGuid | GUID | The unique identifier of the access point group (Door, Area, etc.) involved in the event. |
 | CustomEventMessage | string | The message stored in the custom event description. |
 | EventId | int | The unique database table identifier of the event occurrence. |
 | TimeStampUtc | Timestamp | The timestamp (UTC) at which the event occurred. |
 | TimeStampLocal | Timestamp | The timestamp (local) at which the event occurred. |
 | TimeZoneId | string | The standard name of the Timezone in which the event occurred. |
-| ZoneId | Guid | The unique identifier of the Zone entity involved in the event. |
+| ZoneId | GUID | The unique identifier of the Zone entity involved in the event. |
 | OfflinePeriod | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
 
 ### Example request
@@ -607,8 +607,8 @@ Purpose: Calculate time spent in areas for time & attendance tracking. Reports i
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Areas` | Guid | Collection of area GUIDs to track. | `Areas@{area-guid1}@{area-guid2}` |
-| `Cardholders` | Guid | Collection of cardholder, cardholder group, or visitor GUIDs to track. | `Cardholders@{cardholder-guid1}@{cardholder-guid2}` |
+| `Areas` | GUID | Collection of area GUIDs to track. | `Areas@{area-guid1}@{area-guid2}` |
+| `Cardholders` | GUID | Collection of cardholder, cardholder group, or visitor GUIDs to track. | `Cardholders@{cardholder-guid1}@{cardholder-guid2}` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `DayStartOffset` | Duration | Sets the local day start time offset. Default is midnight (00:00:00). Use format `HH:MM:SS`. | `DayStartOffset=08:00:00` |
 | `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
@@ -668,7 +668,7 @@ Purpose: Query video sequences from cameras. Returns time periods when video is 
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Cameras` | Guid | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
+| `Cameras` | GUID | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `MaximumResultCount` | int | Maximum number of results to return. Defaults to no limit. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
@@ -719,7 +719,7 @@ Purpose: Query video bookmark events. Bookmarks are markers placed on video time
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Cameras` | Guid | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
+| `Cameras` | GUID | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
 | `Events` | int | Collection of event types to filter by. | `Events@{event-type1}@{event-type2}` |
 | `DescriptionFilter` | String | Filter bookmarks by description text. Searches for partial matches. | `DescriptionFilter=suspect` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
@@ -777,7 +777,7 @@ Purpose: Query video motion detection events. Returns motion events detected on 
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Cameras` | Guid | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
+| `Cameras` | GUID | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
 | `Events` | int | Collection of event types to filter by. | `Events@{event-type1}@{event-type2}` |
 | `MotionThreshold` | int | The motion threshold value for filtering (0-100). Only returns motion events with motion percentage at or above this threshold. | `MotionThreshold=50` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
@@ -841,7 +841,7 @@ To find all files that contain video in a specific window (for example, 10:00 to
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Cameras` | Guid | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
+| `Cameras` | GUID | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. See above for usage details. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `SecondStartTime` | Timestamp | Upper limit to the archive file start time. Use with TimeRange to query files intersecting a specific range. Format: UTC datetime. | `SecondStartTime=2025-01-12T11:00:00Z` |
 | `IsInfiniteProtection` | Boolean | Filter to query files with infinite protection status. | `IsInfiniteProtection=true` |
@@ -913,7 +913,7 @@ Motion is evaluated inside the mask: a frame counts as motion when the number of
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Cameras` | Guid | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
+| `Cameras` | GUID | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Mask` | MotionMask | Motion mask defining the area evaluated for motion (required). `MotionMask(width,height,value)` fills the whole grid with one value; `MotionMask(width,height,{v1,v2,...})` takes one value per block, row by row (width times height values). The type name must be written `MotionQuery+MotionMask`, with the `+` encoded as `%2B`. | `Mask=MotionQuery%2BMotionMask(2,2,true)` |
 | `MotionThreshold` | int | Number of motion blocks inside the mask that a frame must exceed to count as motion. 0 means any motion in the mask. Values at or above the number of `true` blocks in the mask return nothing. | `MotionThreshold=10` |
@@ -970,7 +970,7 @@ Purpose: Query video file deletion events. Returns events when video files were 
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Cameras` | Guid | Collection of camera GUIDs to query (optional). | `Cameras@{guid1}@{guid2}` |
+| `Cameras` | GUID | Collection of camera GUIDs to query (optional). | `Cameras@{guid1}@{guid2}` |
 | `Events` | int | Collection of event types to filter by. | `Events@{event-type1}@{event-type2}` |
 | `DateTimeFilter` | Timestamp | Datetime to query for file deletion events. Format: UTC datetime. | `DateTimeFilter=2025-01-12T10:00:00Z` |
 | `FileFilter` | String | File filter to query for file deletion events. Searches for partial file name matches. | `FileFilter=camera01` |
@@ -1016,7 +1016,7 @@ Purpose: Query video recording start/stop events. Returns events when cameras st
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Cameras` | Guid | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
+| `Cameras` | GUID | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
 | `Events` | int | Collection of event types to filter by. | `Events@{event-type1}@{event-type2}` |
 | `StartRecordingFilter` | Boolean | Filter for events where recording started. | `StartRecordingFilter=true` |
 | `StopRecordingFilter` | Boolean | Filter for events where recording stopped. | `StopRecordingFilter=true` |
@@ -1062,7 +1062,7 @@ Purpose: Query camera events. Returns various camera-related events such as stat
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Cameras` | Guid | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
+| `Cameras` | GUID | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
 | `Events` | int | Collection of event types to filter by. | `Events@{event-type1}@{event-type2}` |
 | `DescriptionFilter` | String | Filter events by description text. Searches for partial matches. | `DescriptionFilter=offline` |
 | `ValueFilter` | int | Filter events by value field. | `ValueFilter=1` |
@@ -1108,7 +1108,7 @@ Purpose: Query camera configuration information including manufacturer, model, s
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Cameras` | Guid | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
+| `Cameras` | GUID | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
@@ -1116,7 +1116,7 @@ Purpose: Query camera configuration information including manufacturer, model, s
 
 | Name | Type | Description |
 |------|------|-------------|
-| Guid | Guid | The unique identifier of the camera. |
+| GUID | GUID | The unique identifier of the camera. |
 | Manufacturer | string | The manufacturer of the camera. |
 | Model | string | The model of the camera. |
 | StreamUsage | string | The available stream usage of the camera. |
@@ -1159,7 +1159,7 @@ Purpose: Query blocking video events. These events occur when a camera is blocke
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Cameras` | Guid | Collection of camera GUIDs to query. | `Cameras@{guid1}@{guid2}` |
+| `Cameras` | GUID | Collection of camera GUIDs to query. | `Cameras@{guid1}@{guid2}` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Events` | int | Collection of event types to filter. | `Events@{eventType1}@{eventType2}` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
@@ -1205,7 +1205,7 @@ Purpose: Query video thumbnails for cameras. Returns thumbnail images for specif
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Cameras` | Guid | Collection of camera GUIDs to query. | `Cameras@{guid1}@{guid2}` |
+| `Cameras` | GUID | Collection of camera GUIDs to query. | `Cameras@{guid1}@{guid2}` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
@@ -1247,7 +1247,7 @@ Purpose: Query archiver statistics including camera counts, disk space usage, ne
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Archivers` | Guid | Collection of archiver role GUIDs to query (required). | `Archivers@{guid1}@{guid2}` |
+| `Archivers` | GUID | Collection of archiver role GUIDs to query (required). | `Archivers@{guid1}@{guid2}` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
@@ -1297,7 +1297,7 @@ Purpose: Query archiver events such as archiver state changes, disk space warnin
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Archivers` | Guid | Collection of archiver role GUIDs to query. | `Archivers@{guid1}@{guid2}` |
+| `Archivers` | GUID | Collection of archiver role GUIDs to query. | `Archivers@{guid1}@{guid2}` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Events` | int | Collection of event types to filter. | `Events@{eventType1}@{eventType2}` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
@@ -1336,7 +1336,7 @@ Purpose: Query camera integrity checks. This query returns events from the Camer
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Cameras` | Guid | Collection of camera GUIDs to query. | `Cameras@{guid1}@{guid2}` |
+| `Cameras` | GUID | Collection of camera GUIDs to query. | `Cameras@{guid1}@{guid2}` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
@@ -1373,7 +1373,7 @@ Purpose: Query archive transfer groups and their current state. Returns informat
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `TransferGroupIds` | Guid | Collection of transfer group GUIDs to query. | `TransferGroupIds@{guid1}@{guid2}` |
+| `TransferGroupIds` | GUID | Collection of transfer group GUIDs to query. | `TransferGroupIds@{guid1}@{guid2}` |
 | `OnlyActiveTransfers` | Boolean | Whether to only return currently active transfer groups. | `OnlyActiveTransfers=true` |
 | `TotalDuration` | Duration | Total duration of the query. | `TotalDuration=02:00:00` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
@@ -1417,7 +1417,7 @@ Purpose: Query archive transfer attempt history. Returns historical records of t
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `TransferGroupsToQuery` | Guid | List of transfer group GUIDs to query. | `TransferGroupsToQuery@{guid1}@{guid2}` |
+| `TransferGroupsToQuery` | GUID | List of transfer group GUIDs to query. | `TransferGroupsToQuery@{guid1}@{guid2}` |
 | `ResultsCount` | int | Number of results returned for each transfer group. | `ResultsCount=50` |
 | `RowId` | Long | Specific row in database to query. | `RowId=12345` |
 | `ResultsTimeRange` | DateTimeRange | Specific date time range to query. | `ResultsTimeRange=DateTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
@@ -1463,9 +1463,9 @@ Purpose: Query detailed information about specific archive transfer attempts. Re
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `TransferGroupId` | Guid | The specific transfer group to query. | `TransferGroupId={guid}` |
+| `TransferGroupId` | GUID | The specific transfer group to query. | `TransferGroupId={guid}` |
 | `TransferAttemptIds` | int | List of specific transfer group attempt row IDs to query (long integers, not GUIDs). | `TransferAttemptIds@{row-id1}@{row-id2}` |
-| `CollectionIds` | Guid | List of specific collection GUIDs to query. | `CollectionIds@{guid1}@{guid2}` |
+| `CollectionIds` | GUID | List of specific collection GUIDs to query. | `CollectionIds@{guid1}@{guid2}` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
@@ -1504,13 +1504,13 @@ Purpose: Query audit trails on entities. Returns a history of all modifications 
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `QueryEntities` | Guid | Collection of entity GUIDs to query audit trails for. | `QueryEntities@{guid1}@{guid2}` |
-| `Users` | Guid | Collection of user/role GUIDs who made modifications. | `Users@{guid1}@{guid2}` |
+| `QueryEntities` | GUID | Collection of entity GUIDs to query audit trails for. | `QueryEntities@{guid1}@{guid2}` |
+| `Users` | GUID | Collection of user/role GUIDs who made modifications. | `Users@{guid1}@{guid2}` |
 | `EntityTypes` | `EntityType` | Collection of entity types to query. Cannot be used with `QueryEntities`. | `EntityTypes@Cardholder@AccessPoint` |
 | `Applications` | `ApplicationType` | Collection of application types that made modifications. | `Applications@SecurityDesk@ConfigTool` |
-| `IncludedAreas` | Guid | Area GUIDs to include in query. | `IncludedAreas@{guid1}@{guid2}` |
-| `ExcludedAreas` | Guid | Area GUIDs to exclude from query. | `ExcludedAreas@{guid1}@{guid2}` |
-| `AuditAttributes` | Guid | Specific audit attribute (property ID) GUIDs to query. | `AuditAttributes@{guid1}@{guid2}` |
+| `IncludedAreas` | GUID | Area GUIDs to include in query. | `IncludedAreas@{guid1}@{guid2}` |
+| `ExcludedAreas` | GUID | Area GUIDs to exclude from query. | `ExcludedAreas@{guid1}@{guid2}` |
+| `AuditAttributes` | GUID | Specific audit attribute (property ID) GUIDs to query. | `AuditAttributes@{guid1}@{guid2}` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
@@ -1562,16 +1562,16 @@ Purpose: Query activity trails to track user and system activities across the sy
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `ImpactedEntities` | Guid | Collection of entity GUIDs that were affected by activities. | `ImpactedEntities@{guid1}@{guid2}` |
-| `InitiatorEntities` | Guid | Collection of role/user GUIDs that caused activities. | `InitiatorEntities@{guid1}@{guid2}` |
+| `ImpactedEntities` | GUID | Collection of entity GUIDs that were affected by activities. | `ImpactedEntities@{guid1}@{guid2}` |
+| `InitiatorEntities` | GUID | Collection of role/user GUIDs that caused activities. | `InitiatorEntities@{guid1}@{guid2}` |
 | `ImpactedEntityTypes` | `EntityType` | Collection of entity types that were impacted. Cannot be used with `ImpactedEntities`. | `ImpactedEntityTypes@Cardholder@Door` |
 | `InitiatorEntityTypes` | `EntityType` | Collection of entity types that initiated activities. Cannot be used with `InitiatorEntities`. | `InitiatorEntityTypes@User@Role` |
 | `Activities` | `ActivityType` | Collection of specific activity types to filter. | `Activities@VideoExport@GenerateReport` |
 | `Applications` | `ApplicationType` | Collection of application types that initiated activities. | `Applications@SecurityDesk@ConfigTool` |
 | `Events` | `EventType` | Collection of event types to filter (PTZ events). | `Events@{event-type}@{event-type}` |
 | `Description` | String | Description text to search for. | `Description=login` |
-| `IncludedAreas` | Guid | Area GUIDs to include in query. | `IncludedAreas@{guid1}@{guid2}` |
-| `ExcludedAreas` | Guid | Area GUIDs to exclude from query. | `ExcludedAreas@{guid1}@{guid2}` |
+| `IncludedAreas` | GUID | Area GUIDs to include in query. | `IncludedAreas@{guid1}@{guid2}` |
+| `ExcludedAreas` | GUID | Area GUIDs to exclude from query. | `ExcludedAreas@{guid1}@{guid2}` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
@@ -1630,7 +1630,7 @@ Purpose: Query license plate reads captured by LPR units or patrollers.
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `SourceIds` | Guid | Collection of LPR unit, patroller, or device GUIDs. | `SourceIds@{lpr-unit-guid}` |
+| `SourceIds` | GUID | Collection of LPR unit, patroller, or device GUIDs. | `SourceIds@{lpr-unit-guid}` |
 | `Plates` | string | License plate numbers to filter by. | `Plates@ABC123@XYZ789` |
 | `PartialMatchPlates` | Boolean | Perform partial matching on plates. | `PartialMatchPlates=true` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
@@ -1640,13 +1640,13 @@ Purpose: Query license plate reads captured by LPR units or patrollers.
 
 | Name | Type | Description |
 |------|------|-------------|
-| ReadId | Guid | Unique identifier for the license plate read |
-| UserId | Guid | User who performed the read (for manual reads) |
-| UnitId | Guid | LPR unit that captured the read |
-| PatrollerId | Guid | Patroller associated with the read |
-| LotId | Guid | Parking lot where the read occurred |
-| PermitCategoryId | Guid | Permit category associated with the read |
-| LprCameraDeviceId | Guid | LPR camera device that captured the plate |
+| ReadId | GUID | Unique identifier for the license plate read |
+| UserId | GUID | User who performed the read (for manual reads) |
+| UnitId | GUID | LPR unit that captured the read |
+| PatrollerId | GUID | Patroller associated with the read |
+| LotId | GUID | Parking lot where the read occurred |
+| PermitCategoryId | GUID | Permit category associated with the read |
+| LprCameraDeviceId | GUID | LPR camera device that captured the plate |
 | Timestamp | Timestamp | Local timestamp when the read occurred |
 | TimestampUtc | Timestamp | UTC timestamp when the read occurred |
 | TimeZoneId | string | Time zone identifier for the read location |
@@ -1669,7 +1669,7 @@ Purpose: Query license plate reads captured by LPR units or patrollers.
 | OverviewOrTireThumbnailImage | byte[] | Thumbnail version of the overview or tire image |
 | Watermark | byte[] | Digital watermark data for image authentication |
 | IsProtected | bool | Indicates if the read is protected from deletion |
-| ZoneId | Guid | Parking zone where the read occurred |
+| ZoneId | GUID | Parking zone where the read occurred |
 | TimestampImported | Timestamp | Local timestamp when the read was imported to the system |
 | TimestampImportedUtc | Timestamp | UTC timestamp when the read was imported to the system |
 | AttributesXml | string | XML-formatted custom attributes for the read |
@@ -1692,9 +1692,9 @@ Purpose: Query license plate hits (reads that matched hotlist rules). Returns co
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `SourceIds` | Guid | Collection of LPR unit, patroller, or device GUIDs. | `SourceIds@{lpr-unit-guid}` |
+| `SourceIds` | GUID | Collection of LPR unit, patroller, or device GUIDs. | `SourceIds@{lpr-unit-guid}` |
 | `Plates` | string | License plate numbers to filter by. | `Plates@ABC123` |
-| `LprRuleIds` | Guid | LPR rule GUIDs (hotlist, overtime, permit). | `LprRuleIds@{rule-guid}` |
+| `LprRuleIds` | GUID | LPR rule GUIDs (hotlist, overtime, permit). | `LprRuleIds@{rule-guid}` |
 | `HitTypes` | string | Hit types to filter by. | `HitTypes@Hotlist@Overtime` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
@@ -1703,23 +1703,23 @@ Purpose: Query license plate hits (reads that matched hotlist rules). Returns co
 
 | Name | Type | Description |
 |------|------|-------------|
-| HitId | Guid | Unique identifier for the hit |
-| LprRuleId | Guid | LPR rule (hotlist) that triggered the hit |
+| HitId | GUID | Unique identifier for the hit |
+| LprRuleId | GUID | LPR rule (hotlist) that triggered the hit |
 | HitType | int | Type of hit. Values: 0=Hotlist, 1=Overtime, 2=Permit, 3=SharedPermit. |
 | ReasonType | int | Reason code for the hit |
 | UserActionType | int | User action taken on the hit |
 | Timestamp | Timestamp | Local timestamp when the hit occurred |
 | TimestampUtc | Timestamp | UTC timestamp when the hit occurred |
-| Read1Id | Guid | GUID of the first associated read |
-| Read2Id | Guid | GUID of the second associated read (for overtime hits) |
+| Read1Id | GUID | GUID of the first associated read |
+| Read2Id | GUID | GUID of the second associated read (for overtime hits) |
 | TimeZoneId | string | Time zone identifier for the hit |
-| Read1ReadId | Guid | Unique identifier for the first read |
-| Read1UserId | Guid | User who performed the first read |
-| Read1UnitId | Guid | LPR unit that captured the first read |
-| Read1PatrollerId | Guid | Patroller associated with the first read |
-| Read1LotId | Guid | Parking lot where the first read occurred |
-| Read1PermitCategoryId | Guid | Permit category for the first read |
-| Read1LprCameraDeviceId | Guid | LPR camera device for the first read |
+| Read1ReadId | GUID | Unique identifier for the first read |
+| Read1UserId | GUID | User who performed the first read |
+| Read1UnitId | GUID | LPR unit that captured the first read |
+| Read1PatrollerId | GUID | Patroller associated with the first read |
+| Read1LotId | GUID | Parking lot where the first read occurred |
+| Read1PermitCategoryId | GUID | Permit category for the first read |
+| Read1LprCameraDeviceId | GUID | LPR camera device for the first read |
 | Read1Timestamp | Timestamp | Local timestamp of the first read |
 | Read1TimestampUtc | Timestamp | UTC timestamp of the first read |
 | Read1TimeZoneId | string | Time zone identifier for the first read |
@@ -1742,20 +1742,20 @@ Purpose: Query license plate hits (reads that matched hotlist rules). Returns co
 | Read1OverviewOrTireThumbnailImage | byte[] | Overview/tire thumbnail from the first read |
 | Read1Watermark | byte[] | Watermark from the first read |
 | Read1IsProtected | bool | Protection status of the first read |
-| Read1ZoneId | Guid | Zone where the first read occurred |
+| Read1ZoneId | GUID | Zone where the first read occurred |
 | Read1TimestampImported | Timestamp | Local import timestamp for the first read |
 | Read1TimestampImportedUtc | Timestamp | UTC import timestamp for the first read |
 | Read1AttributesXml | string | Custom attributes for the first read |
 | Read1ProtectionExpirationUtc | Timestamp | Protection expiration for the first read |
 | Read1InventoryIndex | short | Inventory index for the first read |
 | Read1AdditionalMediaContent | byte[] | Additional media from the first read |
-| Read2ReadId | Guid | Unique identifier for the second read |
-| Read2UserId | Guid | User who performed the second read |
-| Read2UnitId | Guid | LPR unit that captured the second read |
-| Read2PatrollerId | Guid | Patroller associated with the second read |
-| Read2LotId | Guid | Parking lot where the second read occurred |
-| Read2PermitCategoryId | Guid | Permit category for the second read |
-| Read2LprCameraDeviceId | Guid | LPR camera device for the second read |
+| Read2ReadId | GUID | Unique identifier for the second read |
+| Read2UserId | GUID | User who performed the second read |
+| Read2UnitId | GUID | LPR unit that captured the second read |
+| Read2PatrollerId | GUID | Patroller associated with the second read |
+| Read2LotId | GUID | Parking lot where the second read occurred |
+| Read2PermitCategoryId | GUID | Permit category for the second read |
+| Read2LprCameraDeviceId | GUID | LPR camera device for the second read |
 | Read2Timestamp | Timestamp | Local timestamp of the second read |
 | Read2TimestampUtc | Timestamp | UTC timestamp of the second read |
 | Read2TimeZoneId | string | Time zone identifier for the second read |
@@ -1778,7 +1778,7 @@ Purpose: Query license plate hits (reads that matched hotlist rules). Returns co
 | Read2OverviewOrTireThumbnailImage | byte[] | Overview/tire thumbnail from the second read |
 | Read2Watermark | byte[] | Watermark from the second read |
 | Read2IsProtected | bool | Protection status of the second read |
-| Read2ZoneId | Guid | Zone where the second read occurred |
+| Read2ZoneId | GUID | Zone where the second read occurred |
 | Read2TimestampImported | Timestamp | Local import timestamp for the second read |
 | Read2TimestampImportedUtc | Timestamp | UTC import timestamp for the second read |
 | Read2AttributesXml | string | Custom attributes for the second read |
@@ -1800,7 +1800,7 @@ Purpose: Query GPS position history for patrollers. Tracks patroller movements o
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Patrollers` | Guid | Patroller GUIDs to query positions for. | `Patrollers@{patroller-guid}` |
+| `Patrollers` | GUID | Patroller GUIDs to query positions for. | `Patrollers@{patroller-guid}` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=1000` |
 
@@ -1808,8 +1808,8 @@ Purpose: Query GPS position history for patrollers. Tracks patroller movements o
 
 | Name | Type | Description |
 |------|------|-------------|
-| PatrollerPositionId | Guid | The unique identifier of the Patroller position. |
-| PatrollerId | Guid | The unique identifier of the Patroller. |
+| PatrollerPositionId | GUID | The unique identifier of the Patroller position. |
+| PatrollerId | GUID | The unique identifier of the Patroller. |
 | Timestamp | Timestamp | The timestamp. |
 | TimestampUtc | Timestamp | The timestamp (UTC). |
 | TimeZoneId | string | The timezone. |
@@ -1833,7 +1833,7 @@ Purpose: Query daily usage statistics for patrollers. Provides operational metri
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `PatrollerId` | Guid | Patroller GUID to query (required). | `PatrollerId={patroller-guid}` |
+| `PatrollerId` | GUID | Patroller GUID to query (required). | `PatrollerId={patroller-guid}` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=31` |
 
@@ -1867,9 +1867,9 @@ Purpose: Query a specific license plate read by its unique identifier.
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `ReadId` | Guid | The unique identifier of the read (required). | `ReadId={read-guid}` |
-| `UnitSource` | Guid | The GUID of the LPR unit (required if PatrollerSource not set). | `UnitSource={lpr-unit-guid}` |
-| `PatrollerSource` | Guid | The GUID of the patroller (required if UnitSource not set). | `PatrollerSource={patroller-guid}` |
+| `ReadId` | GUID | The unique identifier of the read (required). | `ReadId={read-guid}` |
+| `UnitSource` | GUID | The GUID of the LPR unit (required if PatrollerSource not set). | `UnitSource={lpr-unit-guid}` |
+| `PatrollerSource` | GUID | The GUID of the patroller (required if UnitSource not set). | `PatrollerSource={patroller-guid}` |
 | `TimeRange` | string | Time range where the read occurred. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 
 > [!NOTE]
@@ -1879,13 +1879,13 @@ Purpose: Query a specific license plate read by its unique identifier.
 
 | Name | Type | Description |
 |------|------|-------------|
-| ReadId | Guid | The unique identifier of the read. |
-| UserId | Guid | The unique identifier of the User. |
-| UnitId | Guid | The unique identifier of the LprUnit. |
-| PatrollerId | Guid | The unique identifier of the Patroller. |
-| LotId | Guid | The unique identifier of the Lot. This can be Guid.Empty |
-| PermitCategoryId | Guid | The unique identifier of the permit category. This can be Guid.Empty |
-| LprCameraDeviceId | Guid | The unique identifier of the LprCamera. |
+| ReadId | GUID | The unique identifier of the read. |
+| UserId | GUID | The unique identifier of the User. |
+| UnitId | GUID | The unique identifier of the LprUnit. |
+| PatrollerId | GUID | The unique identifier of the Patroller. |
+| LotId | GUID | The unique identifier of the Lot. This can be Guid.Empty |
+| PermitCategoryId | GUID | The unique identifier of the permit category. This can be Guid.Empty |
+| LprCameraDeviceId | GUID | The unique identifier of the LprCamera. |
 | Timestamp | Timestamp | The Timestamp. |
 | TimestampUtc | Timestamp | The Timestamp (UTC). |
 | TimeZoneId | string | The timezone. |
@@ -1908,7 +1908,7 @@ Purpose: Query a specific license plate read by its unique identifier.
 | OverviewOrTireThumbnailImage | byte[] | The overview or tire thumbnail image. |
 | Watermark | byte[] | The watermark. |
 | IsProtected | bool | The protected information. True if it is protected, otherwise false. |
-| ZoneId | Guid | The unique identifier of the shared permit rule. |
+| ZoneId | GUID | The unique identifier of the shared permit rule. |
 | HasValidWatermark | bool | True if it has a valid watermark, otherwise false. |
 | TimestampImported | Timestamp | The timestamp imported. |
 | TimestampImportedUtc | Timestamp | The timestamp imported (UTC). |
@@ -1930,9 +1930,9 @@ Purpose: Query a specific license plate hit by its unique identifier.
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `HitId` | Guid | The unique identifier of the hit (required). | `HitId={hit-guid}` |
-| `UnitSource` | Guid | The GUID of the LPR unit (required if PatrollerSource not set). | `UnitSource={lpr-unit-guid}` |
-| `PatrollerSource` | Guid | The GUID of the patroller (required if UnitSource not set). | `PatrollerSource={patroller-guid}` |
+| `HitId` | GUID | The unique identifier of the hit (required). | `HitId={hit-guid}` |
+| `UnitSource` | GUID | The GUID of the LPR unit (required if PatrollerSource not set). | `UnitSource={lpr-unit-guid}` |
+| `PatrollerSource` | GUID | The GUID of the patroller (required if UnitSource not set). | `PatrollerSource={patroller-guid}` |
 | `TimeRange` | string | Time range where the hit occurred. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 
 > [!NOTE]
@@ -1942,8 +1942,8 @@ Purpose: Query a specific license plate hit by its unique identifier.
 
 | Name | Type | Description |
 |------|------|-------------|
-| HitId | Guid | The unique identifier of the Hit. |
-| LprRuleId | Guid | The unique identifier of the SharedPermitRule entity. |
+| HitId | GUID | The unique identifier of the Hit. |
+| LprRuleId | GUID | The unique identifier of the SharedPermitRule entity. |
 | Timestamp | Timestamp | The timestamp of the hit. |
 | TimestampUtc | Timestamp | The timestamp of the hit (UTC). |
 | TimeZoneId | string | The timezone. |
@@ -1952,13 +1952,13 @@ Purpose: Query a specific license plate hit by its unique identifier.
 | ReasonType | int | The hit reason. See [HitReason enumeration](web-sdk-reference#hitreason-enumeration). |
 | ExtraInfo | string | The extra information. |
 | AttributesXml | string | The xml attributes. |
-| Read1Id | Guid | The unique identifier of the Read1. |
-| Read1UserId | Guid | The unique identifier of the user id. This can return Guid.Empty. |
-| Read1UnitId | Guid | The unique identifier of the LprUnit entity. |
-| Read1PatrollerId | Guid | The unique identifier of the Patroller. |
-| Read1LotId | Guid | The unique identifier of the LotId. |
-| Read1PermitCategoryId | Guid | The unique identifier of the Permit category id. |
-| Read1LprCameraDeviceId | Guid | The unique identifier of the Device entity. |
+| Read1Id | GUID | The unique identifier of the Read1. |
+| Read1UserId | GUID | The unique identifier of the user id. This can return Guid.Empty. |
+| Read1UnitId | GUID | The unique identifier of the LprUnit entity. |
+| Read1PatrollerId | GUID | The unique identifier of the Patroller. |
+| Read1LotId | GUID | The unique identifier of the LotId. |
+| Read1PermitCategoryId | GUID | The unique identifier of the Permit category id. |
+| Read1LprCameraDeviceId | GUID | The unique identifier of the Device entity. |
 | Read1Timestamp | Timestamp | The read timestamp. |
 | Read1TimestampUtc | Timestamp | The read timestamp (UTC). |
 | Read1TimeZoneId | string | The timezone. |
@@ -1979,13 +1979,13 @@ Purpose: Query a specific license plate hit by its unique identifier.
 | Read1OverviewOrTireImage | Byte[] | The overview or tire image. |
 | Read1OverviewOrTireThumbnailImage | Byte[] | The overview of thumbnail image. |
 | Read1Watermark | Byte[] | The read watermark. |
-| Read2Id | Guid | The unique identifier of the Read2. |
-| Read2UserId | Guid | The unique identifier of the user id. This can return Guid.Empty. |
-| Read2UnitId | Guid | The unique identifier of the LprUnit entity. |
-| Read2PatrollerId | Guid | The unique identifier of the Patroller. |
-| Read2LotId | Guid | The unique identifier of the LotId. |
-| Read2PermitCategoryId | Guid | The unique identifier of the Permit category id. |
-| Read2LprCameraDeviceId | Guid | The unique identifier of the Device entity. |
+| Read2Id | GUID | The unique identifier of the Read2. |
+| Read2UserId | GUID | The unique identifier of the user id. This can return Guid.Empty. |
+| Read2UnitId | GUID | The unique identifier of the LprUnit entity. |
+| Read2PatrollerId | GUID | The unique identifier of the Patroller. |
+| Read2LotId | GUID | The unique identifier of the LotId. |
+| Read2PermitCategoryId | GUID | The unique identifier of the Permit category id. |
+| Read2LprCameraDeviceId | GUID | The unique identifier of the Device entity. |
 | Read2Timestamp | Timestamp | The read timestamp. |
 | Read2TimestampUtc | Timestamp | The read timestamp (UTC). |
 | Read2TimeZoneId | String | The timezone. |
@@ -2009,8 +2009,8 @@ Purpose: Query a specific license plate hit by its unique identifier.
 | Watermark | Byte[] | The watermark. |
 | IsProtected | bool | The isProtected. true if it is protected, otherwise false. |
 | RejectReason | string | The reject reason. |
-| Read1ZoneId | Guid | The unique identifier of the SharedPermitRule entity. |
-| Read2ZoneId | Guid | The unique identifier of the SharedPermitRule entity. |
+| Read1ZoneId | GUID | The unique identifier of the SharedPermitRule entity. |
+| Read2ZoneId | GUID | The unique identifier of the SharedPermitRule entity. |
 | TimestampImported | Timestamp | The timestamp imported. |
 | TimestampImportedUtc | Timestamp | The timestamp imported (Utc). |
 | Read1TimestampImported | Timestamp | The read1 timestamp imported. |
@@ -2039,8 +2039,8 @@ Purpose: Query parking session information including entry/exit times, durations
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `ParkingZones` | Guid | Parking zone GUIDs to filter by. | `ParkingZones@{zone-guid}` |
-| `PermitIds` | Guid | Permit GUIDs to filter by. | `PermitIds@{permit-guid}` |
+| `ParkingZones` | GUID | Parking zone GUIDs to filter by. | `ParkingZones@{zone-guid}` |
+| `PermitIds` | GUID | Permit GUIDs to filter by. | `PermitIds@{permit-guid}` |
 | `Plates` | string | License plate numbers to filter by. | `Plates@ABC123` |
 | `SessionStates` | int | Session states to filter by. | `SessionStates@0@3` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
@@ -2050,9 +2050,9 @@ Purpose: Query parking session information including entry/exit times, durations
 
 | Name | Type | Description |
 |------|------|-------------|
-| ParkingZoneId | Guid | Unique identifier of the parking zone |
-| ParkingZoneRuleId | Guid | Parking zone rule that governs this session |
-| ParkingSessionId | Guid | Unique identifier for the parking session |
+| ParkingZoneId | GUID | Unique identifier of the parking zone |
+| ParkingZoneRuleId | GUID | Parking zone rule that governs this session |
+| ParkingSessionId | GUID | Unique identifier for the parking session |
 | EntryPlateNumber | string | License plate number captured at entry |
 | EntryContextImage | byte[] | Context image captured at session entry |
 | EntryLPRImage | byte[] | LPR image captured at session entry |
@@ -2074,9 +2074,9 @@ Purpose: Query parking session information including entry/exit times, durations
 | PaidDuration | Duration | Duration of time that was paid for |
 | PaidTimestamp | Timestamp | Timestamp when payment was made |
 | ViolationDuration | Duration | Duration the vehicle was in violation |
-| ParkingEntryReadId | Guid | Read ID associated with the parking entry |
-| ParkingExitReadId | Guid | Read ID associated with the parking exit |
-| PermitId | Guid | Permit ID if session is associated with a permit |
+| ParkingEntryReadId | GUID | Read ID associated with the parking entry |
+| ParkingExitReadId | GUID | Read ID associated with the parking exit |
+| PermitId | GUID | Permit ID if session is associated with a permit |
 
 #### HTTP request example
 
@@ -2092,16 +2092,16 @@ Purpose: Query a specific parking session by its unique identifier.
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `ParkingSession` | Guid | The unique identifier of the parking session (required). | `ParkingSession={session-guid}` |
+| `ParkingSession` | GUID | The unique identifier of the parking session (required). | `ParkingSession={session-guid}` |
 | `TimeRange` | string | Time range where the session occurred. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 
 #### Response format
 
 | Name | Type | Description |
 |------|------|-------------|
-| ParkingZoneId | Guid | The unique identifier of the Parking Zone. |
-| ParkingRuleId | Guid | The unique identifier of the Parking Rule. |
-| ParkingSessionId | Guid | The unique identifier of the Parking Session. |
+| ParkingZoneId | GUID | The unique identifier of the Parking Zone. |
+| ParkingRuleId | GUID | The unique identifier of the Parking Rule. |
+| ParkingSessionId | GUID | The unique identifier of the Parking Session. |
 | EntryPlateNumber | string | The entry plate number. |
 | EntryContextImage | byte[] | The entry context image. |
 | EntryLPRImage | byte[] | The entry LPR image. |
@@ -2123,8 +2123,8 @@ Purpose: Query a specific parking session by its unique identifier.
 | PaidDuration | Duration | The paid duration timespan. |
 | PaidTimestamp | Timestamp | The paid timestamp. |
 | ViolationDuration | Duration | The violation duration timespan. |
-| ParkingEntryReadIdColumnName | Guid | The entry read ID. |
-| ParkingExitReadIdColumnName | Guid | The exit read ID. |
+| ParkingEntryReadIdColumnName | GUID | The entry read ID. |
+| ParkingExitReadIdColumnName | GUID | The exit read ID. |
 
 #### HTTP request example
 
@@ -2140,7 +2140,7 @@ Purpose: Query real-time and historical occupancy information for parking zones.
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `ParkingZones` | Guid | Parking zone GUIDs to query. | `ParkingZones@{zone-guid}` |
+| `ParkingZones` | GUID | Parking zone GUIDs to query. | `ParkingZones@{zone-guid}` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
@@ -2162,7 +2162,7 @@ Purpose: Query activity events within parking zones including entries, exits, an
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `ParkingZones` | Guid | Parking zone GUIDs to query. | `ParkingZones@{zone-guid}` |
+| `ParkingZones` | GUID | Parking zone GUIDs to query. | `ParkingZones@{zone-guid}` |
 | `EventsSelected` | int | Event types to filter by. | `EventsSelected@123@456` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
@@ -2208,8 +2208,8 @@ Purpose: Query patroller login/logout history. Tracks when patrollers log in and
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `PatrollerId` | Guid | Patroller GUID to query (required). | `PatrollerId={patroller-guid}` |
-| `UserIds` | Guid | User GUIDs to filter by. | `UserIds@{user-guid}` |
+| `PatrollerId` | GUID | Patroller GUID to query (required). | `PatrollerId={patroller-guid}` |
+| `UserIds` | GUID | User GUIDs to filter by. | `UserIds@{user-guid}` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=100` |
 
@@ -2218,7 +2218,7 @@ Purpose: Query patroller login/logout history. Tracks when patrollers log in and
 | Name | Type | Description |
 |------|------|-------------|
 | Date | Timestamp | Day of the Patroller shift. |
-| UserId | Guid | The unique identifier of the Patroller. |
+| UserId | GUID | The unique identifier of the Patroller. |
 | LoginTimestamp | Timestamp | Log on timestamp. |
 | LogoutTimestamp | Timestamp | Log off timestamp. |
 
@@ -2236,9 +2236,9 @@ Purpose: Query daily statistics for LPR reads and hits. Provides aggregated coun
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `ExcludedSourceIds` | Guid | LPR units, patrollers, or devices to exclude. | `ExcludedSourceIds@{source-guid}` |
+| `ExcludedSourceIds` | GUID | LPR units, patrollers, or devices to exclude. | `ExcludedSourceIds@{source-guid}` |
 | `HitTypes` | string | Hit types to include in statistics. | `HitTypes@Hotlist@Overtime` |
-| `LprRuleIds` | Guid | LPR rule GUIDs to filter by. | `LprRuleIds@{rule-guid}` |
+| `LprRuleIds` | GUID | LPR rule GUIDs to filter by. | `LprRuleIds@{rule-guid}` |
 | `TimeRange` | string | Time range to query. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results. | `MaximumResultCount=365` |
 
@@ -2275,8 +2275,8 @@ Purpose: Query full-size images associated with LPR reads or hits. Retrieves all
 
 | Name | Type | Description |
 |------|------|-------------|
-| ReadId | Guid | The unique identifier of the Read. |
-| HitId | Guid | The unique identifier of the Hit. |
+| ReadId | GUID | The unique identifier of the Read. |
+| HitId | GUID | The unique identifier of the Hit. |
 | LprImage | byte[] | Image associated with the Read or Hit. |
 | ContextImage | byte[] | Context image associated with the Read or Hit. |
 | OverviewOrTireImage | byte[] | Overview or tire image associated with the Read or Hit. |
@@ -2308,8 +2308,8 @@ Purpose: Query health event history of the system. Tracks system health events i
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Sources` | Guid | Collection of entity GUIDs that are the source of health events. | `Sources@{entity-guid1}@{entity-guid2}` |
-| `ObserverEntities` | Guid | Collection of entity GUIDs that are observers of health events. | `ObserverEntities@{role-guid}` |
+| `Sources` | GUID | Collection of entity GUIDs that are the source of health events. | `Sources@{entity-guid1}@{entity-guid2}` |
+| `ObserverEntities` | GUID | Collection of entity GUIDs that are observers of health events. | `ObserverEntities@{role-guid}` |
 | `HealthEvents` | int | Collection of health event types to filter by. | `HealthEvents@{event-type1}@{event-type2}` |
 | `EventSourceTypes` | int | Collection of event source types to filter by. | `EventSourceTypes@Application@Role@Unit` |
 | `Severities` | int | Collection of severity levels to filter by. | `Severities@Error@Warning` |
@@ -2371,8 +2371,8 @@ Purpose: Query health statistics and availability metrics for system entities. R
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Sources` | Guid | Collection of entity GUIDs to query statistics for. | `Sources@{entity-guid1}@{entity-guid2}` |
-| `ObserverEntities` | Guid | Collection of entity GUIDs that are observers. | `ObserverEntities@{role-guid}` |
+| `Sources` | GUID | Collection of entity GUIDs to query statistics for. | `Sources@{entity-guid1}@{entity-guid2}` |
+| `ObserverEntities` | GUID | Collection of entity GUIDs that are observers. | `ObserverEntities@{role-guid}` |
 | `TimeRange` | string | Time range for statistics calculation. | `TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 
@@ -2419,7 +2419,7 @@ Purpose: Query hardware inventory for units, controllers, expanders, locksets, a
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Entities` | Guid | Collection of entity GUIDs (units or roles) to query. | `Entities@{entity-guid1}@{entity-guid2}` |
+| `Entities` | GUID | Collection of entity GUIDs (units or roles) to query. | `Entities@{entity-guid1}@{entity-guid2}` |
 | `SourceTypes` | int | Collection of hardware unit types to query. | `SourceTypes@AccessControl@Video` |
 | `QueryControllers` | bool | If true, include access control controllers in results. | `QueryControllers=true` |
 | `QueryExpanders` | bool | If true, include expander modules in results. | `QueryExpanders=true` |
@@ -2538,18 +2538,18 @@ Purpose: Query alarm events including triggers, acknowledgments, and investigati
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Alarms` | Guid | Collection of alarm entity GUIDs to query. | `Alarms@{alarm-guid1}@{alarm-guid2}` |
+| `Alarms` | GUID | Collection of alarm entity GUIDs to query. | `Alarms@{alarm-guid1}@{alarm-guid2}` |
 | `InstanceId` | int | Specific alarm instance ID to query. | `InstanceId=12345` |
 | `TriggeredTimeRange` | string | Time range when alarms were triggered. Use `TriggeredTimeRange.SetTimeRange(start,end)` in UTC. | `TriggeredTimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `AcknowlegedTimeRange` | string | Time range when alarms were acknowledged. Use `AcknowlegedTimeRange.SetTimeRange(start,end)` in UTC. | `AcknowlegedTimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `InvestigatedTimeRange` | string | Time range when alarms were investigated. Use `InvestigatedTimeRange.SetTimeRange(start,end)` in UTC. | `InvestigatedTimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
-| `AckBy` | Guid | Collection of user GUIDs who acknowledged the alarms. | `AckBy@{user-guid1}@{user-guid2}` |
-| `InvestigatedBy` | Guid | Collection of user GUIDs who investigated the alarms. | `InvestigatedBy@{user-guid1}@{user-guid2}` |
+| `AckBy` | GUID | Collection of user GUIDs who acknowledged the alarms. | `AckBy@{user-guid1}@{user-guid2}` |
+| `InvestigatedBy` | GUID | Collection of user GUIDs who investigated the alarms. | `InvestigatedBy@{user-guid1}@{user-guid2}` |
 | `States` | string | Collection of alarm states to filter by. Values: `None`, `Active`, `Acked`, `SourceConditionInvestigating`, `AknowledgeRequired`. | `States@Active@Acked` |
-| `TriggerEntities` | Guid | Collection of entity GUIDs that triggered the alarms. | `TriggerEntities@{entity-guid1}@{entity-guid2}` |
+| `TriggerEntities` | GUID | Collection of entity GUIDs that triggered the alarms. | `TriggerEntities@{entity-guid1}@{entity-guid2}` |
 | `TriggerEvents` | string | One or more alarm trigger event types. Use brace syntax with `EventType` names or numeric values. | `TriggerEvents={ManualAction,AlarmAcknowledged}` |
 | `CustomFields` | string | Filter by alarm custom field values. Use `CustomFields@CustomField(customFieldGuid,value)`. | `CustomFields@CustomField({custom-field-guid},MatchMe)` |
-| `User` | Guid | GUID of user (recipient) for the alarm. | `User={user-guid}` |
+| `User` | GUID | GUID of user (recipient) for the alarm. | `User={user-guid}` |
 | `DynamicContext` | String | Dynamic context string to search for. | `DynamicContext=camera` |
 | `DynamicContextSearchMode` | string | How to search dynamic context. Values: Exact, StartsWith, Contains, EndsWith. | `DynamicContextSearchMode=Contains` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
@@ -2642,8 +2642,8 @@ Purpose: Query incident records created in Security Center. Incidents can be cre
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Guids` | Guid | Specific incident GUIDs to retrieve. | `Guids@{incident-guid}` |
-| `ReferenceGuids` | Guid | Reference entity GUIDs to filter by. | `ReferenceGuids@{entity-guid}` |
+| `Guids` | GUID | Specific incident GUIDs to retrieve. | `Guids@{incident-guid}` |
+| `ReferenceGuids` | GUID | Reference entity GUIDs to filter by. | `ReferenceGuids@{entity-guid}` |
 | `EventType` | int | Event type that triggered the incident. | `EventType=10` |
 | `AlarmInstance` | int | Alarm instance ID to filter by. | `AlarmInstance=42` |
 | `CreationTimeRange` | string | Incident creation time range filter. | `CreationTimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z)` |
@@ -2657,12 +2657,12 @@ Purpose: Query incident records created in Security Center. Incidents can be cre
 
 | Name | Type | Description |
 |------|------|-------------|
-| Guid | Guid | The unique identifier of the incident. |
-| IncidentTemplate | Guid | The unique identifier of the IncidentTemplate. Generally, this is Guid.Empty when there is no template applied. |
+| GUID | GUID | The unique identifier of the incident. |
+| IncidentTemplate | GUID | The unique identifier of the IncidentTemplate. Generally, this is Guid.Empty when there is no template applied. |
 | Data | string | An XML string that represents the incident. It contains the information regarding the FormattedText, the language, the source guid, etc. |
 | Note | string | The description field of the incident. |
-| CreatedBy | Guid | The unique identifier of the user that created the incident. |
-| ModifiedBy | Guid | The unique identifier of the user that modified the incident. When an incident is created, this field is generally the same as the user that created the incident. |
+| CreatedBy | GUID | The unique identifier of the user that created the incident. |
+| ModifiedBy | GUID | The unique identifier of the user that modified the incident. When an incident is created, this field is generally the same as the user that created the incident. |
 | GuidReference | string | An XML string that represents the entities that are attached as reference to this incident. |
 | CreationTimestamp | Timestamp | The timestamp (UTC) creation of the incident. This is the time saved when the user clicks on the Create Button. |
 | ModificationTimestamp | Timestamp | The timestamp (UTC) of the modification of the incident. |
@@ -2727,20 +2727,20 @@ The response includes these fields:
 
 | Name | Type | Description |
 |------|------|-------------|
-| `Guid` | Guid | Visitor GUID. |
+| `Guid` | GUID | Visitor GUID. |
 | `FirstName` | string | Visitor first name. |
 | `LastName` | string | Visitor last name. |
 | `Email` | string | Visitor email address. |
 | `CustomFields` | object | Visitor custom-field values. |
 | `ActivationDate` | string | Activation time in UTC. |
 | `ExpirationDate` | string | Expiration time in UTC. |
-| `Picture` | Guid | Picture resource GUID. |
-| `Thumbnail` | Guid | Thumbnail resource GUID. |
+| `Picture` | GUID | Picture resource GUID. |
+| `Thumbnail` | GUID | Thumbnail resource GUID. |
 | `CheckinDate` | string | Check-in time in UTC. |
 | `CheckoutDate` | string | Check-out time in UTC. |
 | `Description` | string | Visitor description. |
-| `Escort` | Guid | Primary escort GUID. |
-| `Escort2` | Guid | Secondary escort GUID. |
+| `Escort` | GUID | Primary escort GUID. |
+| `Escort2` | GUID | Secondary escort GUID. |
 | `MandatoryEscort` | bool | Whether an escort is mandatory. |
 | `VisitDate` | string | Visit date, if set. |
 | `MobilePhoneNumber` | string | Visitor mobile phone number. |
@@ -2766,12 +2766,12 @@ Purpose: Query visitor access events. This report tracks visitor check-in, check
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Visitor` | Guid | GUID of the visitor to query. If not specified, queries all visitors. | `Visitor={visitor-guid}` |
+| `Visitor` | GUID | GUID of the visitor to query. If not specified, queries all visitors. | `Visitor={visitor-guid}` |
 | `Events` | int | Collection of event types to filter by. Events are pre-filled with visitor events. Use `Events*@` to clear defaults and specify new events (asterisk directly followed by @). | `Events@259@260` or `Events*@259@260` |
 | `CustomEvents` | int | Collection of custom event IDs to filter by. | `CustomEvents@1001@1002` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
-| `ExcludedExpansionEntities` | Guid | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
-| `IncludedExpansionEntities` | Guid | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
+| `ExcludedExpansionEntities` | GUID | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
+| `IncludedExpansionEntities` | GUID | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
 | `OfflinePeriodTypes` | string | Not supported in Web SDK `q=` syntax for this report. | Not supported |
 | `AccessDecisionAuthorities` | string | Not supported in Web SDK `q=` syntax for this report. | Not supported |
 | `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
@@ -2828,12 +2828,12 @@ Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical fil
 
 | Filter | Type | Required | Description | Example |
 |--------|------|----------|-------------|---------|
-| `{EntityCollection}` | Guid | **YES** | Collection of entity GUIDs to query. Use `IntrusionAreas` for area activity or `IntrusionUnits` for unit activity. **This filter is REQUIRED - you cannot query without specifying at least one entity GUID.** | `IntrusionAreas@{guid1}@{guid2}` or `IntrusionUnits@{unit-guid}` |
+| `{EntityCollection}` | GUID | **YES** | Collection of entity GUIDs to query. Use `IntrusionAreas` for area activity or `IntrusionUnits` for unit activity. **This filter is REQUIRED - you cannot query without specifying at least one entity GUID.** | `IntrusionAreas@{guid1}@{guid2}` or `IntrusionUnits@{unit-guid}` |
 | `TimeRange` | string | No | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default intrusion events. Use `Events*@` to clear defaults and specify new events. | `Events@IntrusionDetected@Tamper` |
 | `CustomEvents` | int | No | Collection of custom event IDs to filter by. | `CustomEvents@1001@1002` |
-| `ExcludedExpansionEntities` | Guid | No | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
-| `IncludedExpansionEntities` | Guid | No | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
+| `ExcludedExpansionEntities` | GUID | No | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
+| `IncludedExpansionEntities` | GUID | No | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
 | `OfflinePeriodTypes` | string | No | Not supported in Web SDK `q=` syntax for this report. | Not supported |
 | `SortOrder` | string | No | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `MaximumResultCount` | int | No | Maximum number of results to return. | `MaximumResultCount=100` |
@@ -2849,15 +2849,15 @@ IMPORTANT REQUIREMENTS:
 |------|------|-------------|
 | `Timestamp` | Timestamp | The UTC timestamp for the event |
 | `EventType` | int | The event type that was fired |
-| `IntrusionUnitId` | Guid | The GUID for the intrusion unit involved in the event |
-| `IntrusionAreaId` | Guid | The GUID for the intrusion area involved in the event |
-| `DeviceId` | Guid | The GUID for the device involved in the event |
-| `SourceGuid` | Guid | The GUID for the source entity for the event |
+| `IntrusionUnitId` | GUID | The GUID for the intrusion unit involved in the event |
+| `IntrusionAreaId` | GUID | The GUID for the intrusion area involved in the event |
+| `DeviceId` | GUID | The GUID for the device involved in the event |
+| `SourceGuid` | GUID | The GUID for the source entity for the event |
 | `OccurrencePeriod` | int | The offline period classification. See [OfflinePeriodType enumeration](web-sdk-reference#offlineperiodtype-enumeration). |
 | `TimeZoneId` | string | The string representing the source time zone |
-| `UserId` | Guid | The GUID for the user involved in the event |
-| `CardholderId` | Guid | The GUID for the cardholder involved in the event |
-| `InitiatorId` | Guid | The GUID for the entity that caused the event |
+| `UserId` | GUID | The GUID for the user involved in the event |
+| `CardholderId` | GUID | The GUID for the cardholder involved in the event |
+| `InitiatorId` | GUID | The GUID for the entity that caused the event |
 
 ### IntrusionAreaActivity
 
@@ -2935,8 +2935,8 @@ Use Case: Use this report to programmatically execute saved tasks (scheduled rep
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `TaskGuid` | Guid | The GUID of the saved task to execute (required). | `TaskGuid={task-guid}` |
-| `UserGuid` | Guid | The GUID of the user executing the task (required). Used for privilege checking. | `UserGuid={user-guid}` |
+| `TaskGuid` | GUID | The GUID of the saved task to execute (required). | `TaskGuid={task-guid}` |
+| `UserGuid` | GUID | The GUID of the user executing the task (required). Used for privilege checking. | `UserGuid={user-guid}` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=1000` |
 
 > [!NOTE]
@@ -2980,12 +2980,12 @@ Use Case: Use this report for building custom dashboards, retrieving specific ev
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
-| `CustomReportId` | Guid | Identifies the custom report type. Useful for distinguishing different custom report configurations. | `CustomReportId={report-guid}` |
-| `QueryEntities` | Guid | Collection of entity GUIDs to include in the query. Entities are automatically expanded based on their type. | `QueryEntities@{entity-guid-1}@{entity-guid-2}` |
+| `CustomReportId` | GUID | Identifies the custom report type. Useful for distinguishing different custom report configurations. | `CustomReportId={report-guid}` |
+| `QueryEntities` | GUID | Collection of entity GUIDs to include in the query. Entities are automatically expanded based on their type. | `QueryEntities@{entity-guid-1}@{entity-guid-2}` |
 | `EventTypes` | int | Collection of standard event types to filter by (does not include custom events). | `EventTypes@CardholderAccessGranted@DoorForceOpen` |
 | `CustomEvents` | int | Collection of custom event IDs to filter by. Use the positive IDs exposed by the API. | `CustomEvents@1001@1002` |
 | `FilterData` | string | Custom filter data string for extended filtering logic. Format depends on the custom report configuration. | `FilterData=custom-filter-expression` |
-| `ExcludedExpansionEntities` | Guid | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
+| `ExcludedExpansionEntities` | GUID | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=1000` |
 
