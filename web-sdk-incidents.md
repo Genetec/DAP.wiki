@@ -75,10 +75,10 @@ Key properties:
 - `FormattedText` (string) - Rich text formatted content
 - `Source` (GUID) - Source entity GUID
 - `Timestamp` (DateTime) - When incident occurred (defaults to 0001-01-01T00:00:00)
-- `References` (Collection<GUID>) - Related entity GUIDs
+- `References` (list of GUIDs) - Related entity GUIDs
 - `Template` (GUID) - Incident template GUID
-- `Event` (EventType) - Trigger event type (enum name or numeric value)
-- `EventEntities` (Collection<GUID>) - Entities involved in the event
+- `Event` - Trigger event type, as an event type name or its numeric value
+- `EventEntities` (list of GUIDs) - Entities involved in the event
 - `AlarmInstance` (int) - Linked alarm instance ID
 - `Location` (GeoCoordinate) - Geographic location
 
@@ -128,12 +128,12 @@ PUT /incident?q=Title=Access Denied Event,Event=10,Source={door-guid},EventEntit
 ```
 
 Parameters:
-- `Event` - EventType value (numeric or enum name, e.g., `10` or `None`)
+- `Event` - The event type, as a name or its numeric value, for example `None` or `10`
 - `EventEntities` - Collection of entities involved in the event
 - `Source` - Entity that raised the event
 
 > [!NOTE]
-> `Event` accepts valid EventType enum names and numeric values. For common EventType values, see [Monitoring events and alarms](web-sdk-events-and-alarms#eventtype-reference).
+> `Event` accepts an event type name or its numeric value. For the values you can send, see [EventType enumeration](web-sdk-reference#eventtype-enumeration).
 
 ## Reading incidents
 
@@ -276,9 +276,9 @@ The table below separates writable properties from server-managed metadata.
 | `Source` | GUID | Read/Write | 00000000-0000-0000-0000-000000000000 | Source entity GUID |
 | `Template` | GUID | Read/Write | 00000000-0000-0000-0000-000000000000 | Incident template GUID |
 | `Timestamp` | DateTime | Read/Write | 0001-01-01T00:00:00 | When incident occurred |
-| `Event` | EventType | Read/Write | "None" | Trigger event type (enum name or numeric value on input) |
-| `EventEntities` | Collection<GUID> | Read/Write | [] (empty array) | Entities involved in event |
-| `References` | Collection<GUID> | Read/Write | [] (empty array) | Related entities |
+| `Event` | Event type | Read/Write | "None" | Trigger event type. Accepts a name or a numeric value on input. See [EventType enumeration](web-sdk-reference#eventtype-enumeration). |
+| `EventEntities` | List of GUIDs | Read/Write | [] (empty array) | Entities involved in event |
+| `References` | List of GUIDs | Read/Write | [] (empty array) | Related entities |
 | `AlarmInstance` | Integer | Read/Write | -1 | Linked alarm instance ID |
 | `Location` | GeoCoordinate | Read/Write | null | Geographic coordinates |
 | `CreatedBy` | GUID | Read-only | Authenticated user | User who created incident |
@@ -993,7 +993,7 @@ Missing query parameter:
 }
 ```
 
-Invalid Event value (unrecognized enum name):
+Invalid Event value (unrecognized event type name):
 ```json
 {
   "Rsp": {

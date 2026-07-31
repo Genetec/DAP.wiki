@@ -901,7 +901,7 @@ GET /entity?q=entity={camera-guid},IsPtz
 You can also check whether a specific PTZ command is supported:
 
 ```http
-GET /entity?q=entity={camera-guid},PtzCapabilities.IsSupportedCommand({ptz-command-type})
+GET /entity?q=entity={camera-guid},PtzCapabilities.IsSupportedCommand({command-type})
 ```
 
 Read the preset, pattern, and tour ranges exposed by the camera:
@@ -928,7 +928,7 @@ GET /entity?q=entity={camera-guid},PtzCapabilities.NumberOfPresets,PtzCapabiliti
 
 For `StartPanTilt`, use signed values in the `-100` to `100` range for horizontal and vertical speeds. For `StartZoom`, `StartFocus`, and `StartIris`, use `parameter1` as the direction code and `parameter2` as the speed.
 
-The public `PtzCommandType` enum also contains advanced and vendor-specific commands such as `SpecificCommand`, `Vcr`, `RunTour`, `RunSequence`, `Sequence`, `Lock`, `OverrideLock`, `GoToNormalizedPosition`, and `GoToImagePosition`.
+A camera can also accept advanced and device-specific commands beyond the families in the preceding table. Availability and the meaning of the two arguments depend on the camera and its PTZ protocol, so confirm support with `PtzCapabilities.IsSupportedCommand({command-type})` before you send one.
 
 #### Presets, patterns, and preset tours
 

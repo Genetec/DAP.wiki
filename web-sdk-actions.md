@@ -1,4 +1,4 @@
-﻿# The /action endpoint
+# The /action endpoint
 
 The `/action` endpoint provides programmatic control over Security Center operations through method calls. Actions allow you to perform real-time operations like unlocking doors, starting recordings, sending notifications, controlling PTZ cameras, and managing intrusion areas.
 
@@ -79,7 +79,7 @@ POST /action?q=SetMaintenanceModeOnEntity({{door-guid1},{door-guid2}},true,true,
 Enables or disables maintenance mode on one or more entities, with optional duration and reason.
 
 Parameters:
-- `entities` (IEnumerable<Guid>): List of entity GUIDs. Use `{guid}` for one entity, or `{{guid1},{guid2}}` for multiple entities.
+- `entities` (list of GUIDs): List of entity GUIDs. Use `{guid}` for one entity, or `{{guid1},{guid2}}` for multiple entities.
 - `maintenanceEnabled` (bool): `true` to enable maintenance mode, `false` to disable maintenance mode.
 - `isInfinite` (bool): `true` for indefinite maintenance, `false` to use the specified duration.
 - `duration` (TimeSpan): Maintenance duration (format: hours:minutes:seconds). Ignored when `isInfinite` is `true`.
@@ -116,7 +116,7 @@ Temporarily unlocks (`true`) or locks (`false`) a door for a duration that start
 Parameters:
 - `door` (Guid): The door entity GUID.
 - `isUnlocking` (bool): `true` to unlock the door during the override, `false` to lock the door.
-- `relativeTimeUnit` (SdkRelativeTimeUnit enum): The duration unit. Use `Hour`, `Minute`, or `Day`.
+- `relativeTimeUnit` (string): The duration unit. Use `Hour`, `Minute`, or `Day`.
 - `relativeTimeValue` (int): The number of `relativeTimeUnit` units to apply.
 
 Override floor locking schedule:
@@ -144,7 +144,7 @@ Parameters:
 - `floor` (Guid): The floor entity GUID.
 - `isUnlocking` (bool): `true` to unlock the floor during the override, `false` to lock the floor.
 - `isAllFloors` (bool): `true` to apply the override to all floors on the elevator, `false` to apply it only to the specified floor.
-- `relativeTimeUnit` (SdkRelativeTimeUnit enum): The duration unit. Use `Hour`, `Minute`, or `Day`.
+- `relativeTimeUnit` (string): The duration unit. Use `Hour`, `Minute`, or `Day`.
 - `relativeTimeValue` (int): The number of `relativeTimeUnit` units to apply.
 
 Monitoring action results: To monitor door state changes and access events in real time after you execute door actions, see [Monitoring events and alarms](web-sdk-events-and-alarms).
@@ -212,8 +212,8 @@ Shunts (`true`) or unshunts (`false`) input devices across one or more access po
 
 Parameters:
 - `shunt` (bool): `true` to shunt the inputs, `false` to unshunt them.
-- `accessPointGroupIds` (IEnumerable<Guid>): List of access point group entity GUIDs. Use `{guid}` for one group, or `{{guid1},{guid2}}` for multiple groups.
-- `accessPointTypeFilter` (AccessPointType enum, optional): Filter to shunt only a specific input type. Possible values: `None` (default, all types), `CardReader`, `Rex`, `DoorSensor`.
+- `accessPointGroupIds` (list of GUIDs): List of access point group entity GUIDs. Use `{guid}` for one group, or `{{guid1},{guid2}}` for multiple groups.
+- `accessPointTypeFilter` (string, optional): Filter to shunt only a specific input type. Possible values: `None` (default, all types), `CardReader`, `Rex`, `DoorSensor`.
 
 ## Video actions
 
@@ -381,7 +381,7 @@ POST /action?q=SendPtzCommand({camera-guid},StopPanTilt,0,0)
 
 Parameters:
 - `camera` (Guid): The PTZ camera entity GUID.
-- `commandType` (PtzCommandType enum): The PTZ command to execute. Possible values: `StartPanTilt`, `StopPanTilt`, `StartZoom`, `StopZoom`, `StartFocus`, `StopFocus`, `StartIris`, `StopIris`, `GoToPreset`, `SetPreset`, `ClearPreset`, `Home`, `StartPattern`, `StopPattern`, `RunPattern`, `ClearPattern`, `StartPresetTour`, `StopPresetTour` (case-insensitive).
+- `commandType` (string): The PTZ command to run. Possible values: `StartPanTilt`, `StopPanTilt`, `StartZoom`, `StopZoom`, `StartFocus`, `StopFocus`, `StartIris`, `StopIris`, `GoToPreset`, `SetPreset`, `ClearPreset`, `Home`, `StartPattern`, `StopPattern`, `RunPattern`, `ClearPattern`, `StartPresetTour`, `StopPresetTour` (case-insensitive).
 - `parameter1` (int): Command-specific parameter - for `StartPanTilt`: horizontal speed (`-100` to `100`), for `StartZoom`: direction (`0` = zoom in, `1` = zoom out), for `StartFocus`: direction (`0` = near, `1` = far), for `StartIris`: direction (`0` = open, `1` = close), for preset/pattern commands: preset or pattern number
 - `parameter2` (int): Command-specific parameter - for `StartPanTilt`: vertical speed (`-100` to `100`), for `StartZoom`/`StartFocus`/`StartIris`: speed (`1` to `100`), for most other commands: `0` or unused
 
@@ -398,7 +398,7 @@ POST /action?q=AddVideoProtection({{camera1},{camera2},{camera3}},2025-01-15T08:
 Protects video footage from automatic deletion. Parameters: camera GUID(s), start time (UTC), end time (UTC), protection duration (TimeSpan: days.hours:minutes:seconds).
 
 Parameters:
-- `cameraGuids` (IEnumerable<Guid>): List of camera entity GUIDs to protect. Use `{guid}` for one camera, or `{{guid1},{guid2}}` for multiple cameras.
+- `cameraGuids` (list of GUIDs): List of camera entity GUIDs to protect. Use `{guid}` for one camera, or `{{guid1},{guid2}}` for multiple cameras.
 - `startTime` (DateTime): The start time of the video sequence to protect.
 - `endTime` (DateTime): The end time of the video sequence to protect.
 - `duration` (TimeSpan): The duration for which the video should be protected (format: days.hours:minutes:seconds, for example, `365.00:00:00` for 1 year).
@@ -423,7 +423,7 @@ POST /action?q=RemoveVideoProtection({{camera1},{camera2}},2025-01-15T08:00:00Z,
 Removes video protection from the specified time range. Accepts single or multiple camera GUIDs.
 
 Parameters:
-- `cameraGuids` (IEnumerable<Guid>): List of camera entity GUIDs to unprotect. Use `{guid}` for one camera, or `{{guid1},{guid2}}` for multiple cameras.
+- `cameraGuids` (list of GUIDs): List of camera entity GUIDs to unprotect. Use `{guid}` for one camera, or `{{guid1},{guid2}}` for multiple cameras.
 - `startTime` (DateTime): The start time of the video sequence to unprotect (UTC).
 - `endTime` (DateTime): The end time of the video sequence to unprotect (UTC).
 - `duration` (TimeSpan): The protection duration to remove (format: days.hours:minutes:seconds).
@@ -446,10 +446,10 @@ Arms the intrusion area with custom arming configuration.
 Parameters:
 - `area-guid` (Guid): The intrusion area entity GUID
 - `armingData` (ArmingData): Arming configuration object. Use the `ArmingData(...)` constructor with these parameters:.
-  - `scope` (ArmScope enum): `Master` or `Perimeter` - defines the arming scope
-  - `timing` (ArmTiming enum): `Instant`, `DefaultDelay`, or `CustomDelay` - defines when the area will arm
+  - `scope` (string): `Master` or `Perimeter` - defines the arming scope
+  - `timing` (string): `Instant`, `DefaultDelay`, or `CustomDelay` - defines when the area will arm
   - `customDelay` (TimeSpan): Custom delay duration (for example, `00:05:00` for 5 minutes) - only used when timing is `CustomDelay`
-  - `type` (ArmType enum): `Normal`, `Forced`, or `Bypass` - defines the arming type
+  - `type` (string): `Normal`, `Forced`, or `Bypass` - defines the arming type
 
 Examples:
 ```http
@@ -660,8 +660,8 @@ POST /action?q=DisplayEntityInSecurityDesk({{user1},{user2}},{{camera1},{camera2
 Displays multiple entities to multiple users simultaneously.
 
 Parameters:
-- `recipients` (IEnumerable<Guid>): List of user or user group entity GUIDs to send the action to (for multiple values, use `{{guid1},{guid2}}`).
-- `entities` (IEnumerable<Guid>): List of entity GUIDs to be displayed (for multiple values, use `{{guid1},{guid2}}`).
+- `recipients` (list of GUIDs): List of user or user group entity GUIDs to send the action to (for multiple values, use `{{guid1},{guid2}}`).
+- `entities` (list of GUIDs): List of entity GUIDs to be displayed (for multiple values, use `{{guid1},{guid2}}`).
 - `forceDisplay` (bool): `true` to force the display, `false` to avoid forcing it.
 
 ### Tile and monitor management
@@ -738,7 +738,7 @@ POST /action?q=ShowOriginalStreamsForAllTiles({{user1},{user2}})
 Switches multiple users to original streams.
 
 Parameters:
-- `recipients` (IEnumerable<Guid>): List of user or user group entity GUIDs to send the action to (for multiple values, use `{{guid1},{guid2}}`).
+- `recipients` (list of GUIDs): List of user or user group entity GUIDs to send the action to (for multiple values, use `{{guid1},{guid2}}`).
 
 Show protected streams:
 ```http
@@ -756,7 +756,7 @@ POST /action?q=ShowProtectedStreamsForAllTiles({{user1},{user2}})
 Switches multiple users to protected streams.
 
 Parameters:
-- `recipients` (IEnumerable<Guid>): List of user or user group entity GUIDs to send the action to (for multiple values, use `{{guid1},{guid2}}`).
+- `recipients` (list of GUIDs): List of user or user group entity GUIDs to send the action to (for multiple values, use `{{guid1},{guid2}}`).
 
 ### Analog monitor control
 
@@ -851,7 +851,7 @@ Emails a report to the specified user. Third parameter: export type (`Pdf`, `Exc
 Parameters:
 - `recipient` (Guid): The user or user group entity GUID to email the report to.
 - `userTask` (Guid): The report task entity GUID.
-- `exportType` (ReportExportType enum): The export format. Possible values: `Pdf`, `Excel` (case-insensitive).
+- `exportType` (string): The export format. Possible values: `Pdf`, `Excel` (case-insensitive).
 
 Email report to multiple users:
 ```http
@@ -860,9 +860,9 @@ POST /action?q=EmailReport({{user1},{user2}},{task-guid},Pdf)
 Emails a report to multiple users.
 
 Parameters:
-- `recipients` (IEnumerable<Guid>): List of user or user group entity GUIDs to email the report to (for multiple values, use `{{guid1},{guid2}}`).
+- `recipients` (list of GUIDs): List of user or user group entity GUIDs to email the report to (for multiple values, use `{{guid1},{guid2}}`).
 - `userTask` (Guid): The report task entity GUID.
-- `exportType` (ReportExportType enum): The export format. Possible values: `Pdf`, `Excel`.
+- `exportType` (string): The export format. Possible values: `Pdf`, `Excel`.
 
 ## LPR actions
 
@@ -1081,7 +1081,7 @@ POST /action?q=ChangeUnitPasswordBatch({{unit1},{unit2},{unit3}})
 Requests Security Center to generate and apply new passwords for multiple units.
 
 Parameters:
-- `unitsGuids` (IEnumerable<Guid>): List of video unit entity GUIDs to update (for multiple values, use `{{guid1},{guid2},{guid3}}`).
+- `unitsGuids` (list of GUIDs): List of video unit entity GUIDs to update (for multiple values, use `{{guid1},{guid2},{guid3}}`).
 
 ### Unit move actions
 
