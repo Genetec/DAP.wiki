@@ -949,6 +949,16 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | SourceConditionInvestigating | Alarm with source condition is being investigated |
 | AknowledgeRequired | Alarm is waiting to be acknowledged after source condition cleared |
 
+### AvailabilityCalculationStatus enumeration
+
+Availability calculation status. Returned as the `CalculationStatus` column of the `HealthStatistics` report.
+
+| Name | Numeric value |
+|------|---------------|
+| CalculationAvailable | 0 |
+| NotAvailableServerNotRunning | 1 |
+| NotAvailableFilteredEvents | 2 |
+
 ### CardholderState enumeration
 
 | Value | Description |
@@ -980,6 +990,17 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | LicensePlate | License plate recognition |
 | CardRequest | Card request |
 
+### DeviceReaderEncryptionStatus enumeration
+
+Reader encryption status. Returned as the `ReaderEncryptionStatus` column of the `HardwareInventoryReport`, for readers only.
+
+| Name | Numeric value |
+|------|---------------|
+| Unavailable | 0 |
+| No | 1 |
+| Yes | 2 |
+| Unknown | 3 |
+
 ### DeviceType enumeration
 
 | Value | Description |
@@ -1007,6 +1028,258 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | Mobile | Mobile door |
 | Offline | Offline door |
 
+### EventSourceType enumeration
+
+Type of entity or component that raised a health event. Returned as the `EventSourceTypeId` and `EventSourceType` columns of the `HealthEvents` and `HealthStatistics` reports.
+
+| Name | Numeric value |
+|------|---------------|
+| Unknown | 0 |
+| VideoUnit | 1 |
+| AccessControlUnit | 2 |
+| IntrusionDetectionUnit | 3 |
+| LPRUnit | 4 |
+| GenetecServer | 5 |
+| Archiver | 6 |
+| AccessManager | 7 |
+| LPRManager | 8 |
+| Directory | 9 |
+| MediaRouter | 10 |
+| ActiveDirectory | 11 |
+| SecurityCenterFederation | 12 |
+| OmnicastFederation | 13 |
+| ReportManager | 14 |
+| IntrusionManager | 15 |
+| ZoneManager | 17 |
+| SecurityDesk | 18 |
+| Patroller | 19 |
+| HealthMonitor | 20 |
+| AuxiliaryArchiver | 21 |
+| DirectoryFailover | 22 |
+| Camera | 23 |
+| MapManager | 24 |
+| PluginRole | 25 |
+| GenericRole | 26 |
+| IncidentManager | 27 |
+| WebApplication | 28 |
+| MediaGateway | 29 |
+| GlobalCardHolderSynchronisation | 30 |
+| CloudArchiveRole | 31 |
+| AutomationManager | 32 |
+
+### HealthEventType enumeration
+
+Health event type. Returned as the `HealthEventId` column of the `HealthEvents` report.
+
+| Name | Numeric value |
+|------|---------------|
+| ActiveAlarms | 0 |
+| ActiveAlarmsRecovered | 1 |
+| AllArchivingRestarted | 2 |
+| AllArchivingStopped | 3 |
+| ApplicationConnected | 4 |
+| ApplicationDisconnectedByUser | 5 |
+| ApplicationDisconnectedUnexpectedly | 6 |
+| ApplicationStarted | 7 |
+| ApplicationStoppedByUser | 8 |
+| ApplicationStoppedUnexpectedly | 9 |
+| ConnectionFailed | 10 |
+| ConnectionRestored | 11 |
+| DatabaseAutomaticBackupFailed | 12 |
+| DatabaseAutomaticBackupRecovered | 13 |
+| DatabaseFailoverMasterLost | 14 |
+| DatabaseFailoverMasterRecovered | 15 |
+| DatabaseLost | 16 |
+| DatabaseRecovered | 17 |
+| DatabaseRestoreFailure | 18 |
+| DatabaseRestoreSuccess | 19 |
+| DirectoryStarted | 20 |
+| DirectoryStoppedByUser | 21 |
+| DirectoryStoppedUnexpectedly | 22 |
+| HighCPUUsage | 23 |
+| HighCPUUsageRecovered | 24 |
+| HighMemoryUsage | 25 |
+| HighMemoryUsageRecovered | 26 |
+| LiveHealthMonitoringRecovered | 27 |
+| LiveHealthMonitoringStopped | 28 |
+| LowArchiveSpace | 29 |
+| LowArchiveSpaceRecovered | 30 |
+| LowDatabaseSpace | 31 |
+| LowDatabaseSpaceRecovered | 32 |
+| OffloadFailed | 33 |
+| OffloadRecovered | 34 |
+| PatrollerOffline | 35 |
+| PatrollerOnline | 36 |
+| POSDatabaseLost | 37 |
+| POSDatabaseRecovered | 38 |
+| RoleStarted | 39 |
+| RoleStoppedByUser | 40 |
+| RoleStoppedUnexpectedly | 41 |
+| RTPPacketLoss | 42 |
+| RTPPacketLossRecovered | 43 |
+| ServiceStarted | 44 |
+| ServiceStoppedByUser | 45 |
+| ServiceStoppedUnexpectedly | 46 |
+| SynchronizationFailed | 47 |
+| SynchronizationRecovered | 48 |
+| UnauthorizedDisk | 49 |
+| UnauthorizedDiskRecovered | 50 |
+| UnitConnectionFailed | 51 |
+| UnitConnectionStopped | 52 |
+| UnitConnectionRestored | 53 |
+| VideoSignalLoss | 54 |
+| VideoSignalRecovered | 55 |
+| ArchiveBackupFailure | 56 |
+| ArchiveBackupSuccess | 57 |
+| ArchiveDuplicationFailure | 58 |
+| ArchiveDuplicationSuccess | 59 |
+| ArchiveDuplicationPartialFailure | 60 |
+| UnitTricklingFailure | 61 |
+| UnitTricklingPartialFailure | 62 |
+| UnitTricklingSuccess | 63 |
+| ArchiveConsolidationSuccess | 64 |
+| ArchiveConsolidationFailure | 65 |
+| ArchiveConsolidationPartialFailure | 66 |
+| CameraRecordingProblem | 67 |
+| CameraRecordingProblemRecovered | 68 |
+| CameraConnectionEstablished | 69 |
+| CameraConnectionStoppedByUser | 70 |
+| CameraConnectionStoppedUnexpectedly | 71 |
+| UnitTimeDriftRecovered | 72 |
+| UnitTimeDrift | 73 |
+| TransmissionRecovered | 74 |
+| TransmissionLost | 75 |
+| EdgeStorageRecovered | 76 |
+| EdgeStorageFailure | 77 |
+| EdgeStorageRecordingRecovered | 78 |
+| EdgeStorageRecordingFailure | 79 |
+| ArchiveDuplicationRetry | 80 |
+| ArchiveDuplicationCancel | 81 |
+| CertificateValid | 82 |
+| CertificateWarning | 83 |
+| CertificateError | 84 |
+| ValidDriverPack | 85 |
+| InvalidDriverPack | 86 |
+| AgentStarted | 87 |
+| AgentStopped | 88 |
+| AgentStoppedUnexpectedly | 89 |
+| ArchivingNotMonitored | 90 |
+| ApplicationConnectionNotMonitored | 91 |
+| ApplicationNotMonitored | 92 |
+| ConnectionNotMonitored | 93 |
+| UnitConnectionNotMonitored | 94 |
+| DatabaseAutomaticBackupNotMonitored | 95 |
+| DatabaseNotMonitored | 96 |
+| HighCPUUsageNotMonitored | 97 |
+| HighMemoryUsageNotMonitored | 98 |
+| LowDatabaseSpaceNotMonitored | 99 |
+| OffloadNotMonitored | 100 |
+| PatrollerNotMonitored | 101 |
+| POSDatabaseNotMonitored | 102 |
+| RoleNotMonitored | 103 |
+| RTPPacketNotMonitored | 104 |
+| ServiceNotMonitored | 105 |
+| SynchronizationNotMonitored | 106 |
+| VideoSignalNotMonitored | 107 |
+| UnauthorizedDiskNotMonitored | 108 |
+| ActiveAlarmsNotMonitored | 109 |
+| DirectoryNotMonitored | 110 |
+| LowArchiveSpaceNotMonitored | 111 |
+| LiveHealthMonitoringNotMonitored | 112 |
+| DatabaseFailoverMasterNotMonitored | 113 |
+| DatabaseRestoreNotMonitored | 114 |
+| UnitTricklingNotMonitored | 115 |
+| ArchiveBackupNotMonitored | 116 |
+| AgentNotMonitored | 117 |
+| ArchiveConsolidationNotMonitored | 118 |
+| CameraRecordingNotMonitored | 119 |
+| CameraConnectionNotMonitored | 120 |
+| UnitTimeDriftNotMonitored | 121 |
+| TransmissionNotMonitored | 122 |
+| EdgeStorageNotMonitored | 123 |
+| EdgeStorageRecordingNotMonitored | 124 |
+| ArchiverTricklingNotMonitored | 125 |
+| CertificateNotMonitored | 126 |
+| DriverPackNotMonitored | 127 |
+| ScTokenValid | 128 |
+| ScTokenError | 129 |
+| ScTokenNotMonitored | 130 |
+| EntityOnline | 131 |
+| EntityOffline | 132 |
+| EntityNotMonitored | 133 |
+| OptimizedDirectoryStartupSucceeded | 134 |
+| OptimizedDirectoryStartupFailed | 135 |
+| OptimizedDirectoryStartupNotMonitored | 136 |
+| ArchivedEntityCleanupForAlarmsResumed | 137 |
+| ArchivedEntityCleanupForAlarmsPaused | 138 |
+| ArchivedEntityCleanupForIncidentsResumed | 139 |
+| ArchivedEntityCleanupForIncidentsPaused | 140 |
+| ArchivedEntityCleanupForAuditsResumed | 141 |
+| VideoStorageMightRunOutIsInactive | 142 |
+| VideoStorageMightRunOutIsActive | 143 |
+| ArchivedEntityCleanupForAuditsPaused | 144 |
+| AutomationUnderHeavyLoadRecovered | 145 |
+| AutomationUnderHeavyLoad | 146 |
+| ReportManagerTaskQueueHeavyLoadCleared | 148 |
+| ReportManagerTaskQueueHeavyLoad | 149 |
+| DatabaseTransactionsDelayRecovered | 150 |
+| DatabaseTransactionsDelayed | 151 |
+| ConcurentClientConnectionsBellowLimit | 152 |
+| ConcurentClientConnectionsAboveLimit | 153 |
+| ConnectedClientsBellowLimit | 154 |
+| ConnectedClientsNearLimit | 155 |
+| ConnectedClientsAboveLimit | 156 |
+| ActiveIncidentTypesBellowLimit | 157 |
+| ActiveIncidentTypesNearLimit | 158 |
+| ActiveIncidentTypesAboveLimit | 159 |
+| ActiveIncidentsBellowLimit | 160 |
+| ActiveIncidentsNearLimit | 161 |
+| ActiveIncidentsAboveLimit | 162 |
+| RabbitMqConnectionSucceed | 163 |
+| RabbitMqConnectionFailed | 164 |
+| RabbitMqClusterFunctional | 165 |
+| RabbitMqClusterNotFunctional | 166 |
+| WebApiRuning | 167 |
+| WebApiNotRuning | 168 |
+| AllInternalModulesStarted | 169 |
+| InternalModuleStoped | 170 |
+| RabbitMqClusterPartiallyFunctional | 171 |
+| ServerTimeSynchronized | 172 |
+| ServerTimeDrift | 173 |
+| MailTokenValid | 176 |
+| MailTokenError | 177 |
+| MailTokenNotMonitored | 178 |
+
+### HitReason enumeration
+
+Reason recorded with a license plate hit. Returned as the `ReasonType` column of the `LprHit` and `LprHitById` reports.
+
+| Name | Numeric value |
+|------|---------------|
+| None | 0 |
+
+### HitType enumeration
+
+License plate hit type. Returned as the `HitType` column of the `LprHit` and `LprHitById` reports.
+
+| Name | Numeric value |
+|------|---------------|
+| Hotlist | 0 |
+| Overtime | 1 |
+| Permit | 2 |
+| SharedPermit | 3 |
+
+### HitUserAction enumeration
+
+Action an operator took on a license plate hit. Returned as the `UserActionType` column of the `LprHit` and `LprHitById` reports.
+
+| Name | Numeric value |
+|------|---------------|
+| Accepted | 0 |
+| Rejected | 1 |
+| NotEnforced | 2 |
+| Enforced | 3 |
+
 ### InputState enumeration
 
 | Value | Description |
@@ -1018,6 +1291,17 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | TroubleOpen | Open trouble |
 | Unavailable | Input unavailable |
 | TroubleOff | Trouble off |
+
+### OfflinePeriodType enumeration
+
+Offline period classification. Returned as the `OccurrencePeriod` column of access control activity reports and intrusion management reports.
+
+| Name | Numeric value |
+|------|---------------|
+| None | 0 |
+| GracePeriod | 1 |
+| OfflineAlarmPeriod | 2 |
+| Offline | 3 |
 
 ### OutputState enumeration
 
@@ -1047,15 +1331,47 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | OnAboutToStop | About to stop recording |
 | Problem | Not archiving due to archiver problem |
 
+### Severity enumeration
+
+Severity of a health event. Returned as the `SeverityId` column of the `HealthEvents` report.
+
+| Name | Numeric value |
+|------|---------------|
+| Error | 0 |
+| Warning | 1 |
+| Information | 2 |
+
 ### State enumeration
 
-Entity running state. Returned by the `RunningState` property on all entities.
+Entity running state. Returned by the `RunningState` property on all entities, and as the `State` column of the `HardwareInventoryReport`.
 
-| Value | Description |
-|-------|-------------|
-| Running | Entity is running |
-| NotRunning | Entity is not running |
-| Warning | Entity is in warning state |
+| Name | Numeric value | Description |
+|------|---------------|-------------|
+| Running | 0 | Entity is running |
+| NotRunning | 1 | Entity is not running |
+| Warning | 2 | Entity is in warning state |
+
+### UnitUpgradeErrorDetails enumeration
+
+Reason a unit firmware upgrade failed. Returned as the `UpgradeFailureReason` column of the `HardwareInventoryReport`.
+
+| Name | Numeric value |
+|------|---------------|
+| None | 0 |
+| TransferFile | 1 |
+| InstallFile | 2 |
+| ExtractRPM | 3 |
+| WrongFile | 4 |
+| Downgrade | 5 |
+| UpgradePath | 6 |
+| UnknownFailure | 7 |
+| UnableStart | 8 |
+| UnitMovedOrDeleted | 9 |
+| ExtensionNotConnected | 10 |
+| VertXAdminPasswordRequired | 11 |
+| InvalidPassword | 12 |
+| NoDiskSpace | 13 |
+| DeprecatedVersion | 14 |
 
 ### UserStatus enumeration
 

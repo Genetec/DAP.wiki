@@ -1947,9 +1947,9 @@ Purpose: Query a specific license plate hit by its unique identifier.
 | Timestamp | DateTime | The timestamp of the hit. |
 | TimestampUtc | DateTime | The timestamp of the hit (UTC). |
 | TimeZoneId | string | The timezone. |
-| UserActionType | int | The enum of type HitUserAction. |
-| HitType | int | The enum of type HitType. |
-| ReasonType | int | The enum of type HitReason. |
+| UserActionType | int | The operator action taken on the hit. See [HitUserAction enumeration](web-sdk-reference#hituseraction-enumeration). |
+| HitType | int | The hit type. See [HitType enumeration](web-sdk-reference#hittype-enumeration). |
+| ReasonType | int | The hit reason. See [HitReason enumeration](web-sdk-reference#hitreason-enumeration). |
 | ExtraInfo | string | The extra information. |
 | AttributesXml | string | The xml attributes. |
 | Read1Id | Guid | The unique identifier of the Read1. |
@@ -2326,13 +2326,13 @@ Purpose: Query health event history of the system. Tracks system health events i
 
 | Name | Type | Description |
 |--------|------|-------------|
-| `HealthEventId` | int | The health event type ID (enum HealthEventType). |
-| `EventSourceTypeId` | int | The event source type ID (enum EventSourceType). |
+| `HealthEventId` | int | The health event type ID. See [HealthEventType enumeration](web-sdk-reference#healtheventtype-enumeration). |
+| `EventSourceTypeId` | int | The event source type ID. See [EventSourceType enumeration](web-sdk-reference#eventsourcetype-enumeration). |
 | `SourceEntityGuid` | string | The GUID of the source entity. |
 | `EventDescription` | string | The description of the event. |
 | `MachineName` | string | The machine name where the event occurred. |
 | `Timestamp` | string | The timestamp of the event (UTC, ISO 8601 format). |
-| `SeverityId` | int | The severity ID (enum Severity: 0=Information, 1=Warning, 2=Error, 3=Recovery). |
+| `SeverityId` | int | The severity ID: `0` = Error, `1` = Warning, `2` = Information. See [Severity enumeration](web-sdk-reference#severity-enumeration). |
 | `ErrorNumber` | int | The error number. |
 | `Occurence` | int | The occurrence number. |
 | `ObserverEntity` | string | The GUID of the observer entity. |
@@ -2385,9 +2385,9 @@ Purpose: Query health statistics and availability metrics for system entities. R
 |--------|------|-------------|
 | `FailureCount` | int | The total number of failures. |
 | `RTPPacketLoss` | int | The RTP packet loss count. |
-| `CalculationStatus` | int | The calculation status (enum AvailabilityCalculationStatus). |
+| `CalculationStatus` | int | The calculation status. See [AvailabilityCalculationStatus enumeration](web-sdk-reference#availabilitycalculationstatus-enumeration). |
 | `SourceEntityGuid` | string | The GUID of the source entity. |
-| `EventSourceType` | int | The event source type ID (enum EventSourceType). |
+| `EventSourceType` | int | The event source type ID. See [EventSourceType enumeration](web-sdk-reference#eventsourcetype-enumeration). |
 | `UnexpectedDowntime` | string | The unexpected downtime duration (ISO 8601 duration format). |
 | `ExpectedDowntime` | string | The expected downtime duration (ISO 8601 duration format). |
 | `Uptime` | string | The uptime duration (ISO 8601 duration format). |
@@ -2435,7 +2435,7 @@ Purpose: Query hardware inventory for units, controllers, expanders, locksets, a
 | Name | Type | Description |
 |--------|------|-------------|
 | `UnitName` | string | The name/breadcrumb path of the unit. |
-| `UnitType` | int | The unit type ID (enum EntityType). |
+| `UnitType` | int | The unit type ID. See [EntityType enumeration](web-sdk-reference#entitytype-enumeration). |
 | `UnitManufacturer` | string | The manufacturer name. |
 | `ProductType` | string | The product model/type. |
 | `Role` | string | The GUID of the parent role. |
@@ -2447,14 +2447,14 @@ Purpose: Query hardware inventory for units, controllers, expanders, locksets, a
 | `PasswordStrength` | string | The password strength level. |
 | `UpgradeStatus` | string | The firmware upgrade status. |
 | `NextUpgrade` | string | The next scheduled upgrade time. |
-| `UpgradeFailureReason` | int | The upgrade failure reason (enum UnitUpgradeErrorDetails). |
-| `State` | int | The running state (enum State). |
+| `UpgradeFailureReason` | int | The upgrade failure reason. See [UnitUpgradeErrorDetails enumeration](web-sdk-reference#unitupgradeerrordetails-enumeration). |
+| `State` | int | The running state. See [State enumeration](web-sdk-reference#state-enumeration). |
 | `PlatformVersion` | string | The platform version. |
 | `Password` | string | The password (always masked as "****"). |
 | `LastPasswordUpdate` | string | The last password update timestamp. |
 | `Progress` | string | The upgrade progress percentage. |
 | `ReaderType` | string | The reader type (only for readers). |
-| `ReaderEncryptionStatus` | int | The reader encryption status (enum DeviceReaderEncryptionStatus, only for readers). |
+| `ReaderEncryptionStatus` | int | The reader encryption status, for readers only. See [DeviceReaderEncryptionStatus enumeration](web-sdk-reference#devicereaderencryptionstatus-enumeration). |
 | `Related` | string | Related entity name (door name for readers). |
 | `LicenseConsumption` | string | License consumption information. |
 
@@ -2575,7 +2575,7 @@ Main Table (Table 0):
 | ExternalInstanceID | int | External instance ID (for a federated alarm). |
 | InvestigatedBy | string | GUID string of who investigated the alarm, empty GUID if no investigation. |
 | InvestigatedTime | string | Time (UTC) at which the alarm was investigated. ISO 8601 format (null or min value if never investigated). |
-| State | int | State integer from the `AlarmState` enum: `0` = `None`, `1` = `Active`, `2` = `Acked`, `3` = `SourceConditionInvestigating`, `4` = `AknowledgeRequired`. |
+| State | int | The alarm state: `0` = `None`, `1` = `Active`, `2` = `Acked`, `3` = `SourceConditionInvestigating`, `4` = `AknowledgeRequired`. See [AlarmState enumeration](web-sdk-reference#alarmstate-enumeration). |
 | HasSourceCondition | bool | Whether the alarm has a source condition. |
 | Priority | int | Priority integer value of the alarm. |
 | DynamicContext | string | Dynamic Context of the alarm. |
@@ -2853,7 +2853,7 @@ IMPORTANT REQUIREMENTS:
 | `IntrusionAreaId` | Guid | The GUID for the intrusion area involved in the event |
 | `DeviceId` | Guid | The GUID for the device involved in the event |
 | `SourceGuid` | Guid | The GUID for the source entity for the event |
-| `OccurrencePeriod` | int | The OfflinePeriodType enum value |
+| `OccurrencePeriod` | int | The offline period classification. See [OfflinePeriodType enumeration](web-sdk-reference#offlineperiodtype-enumeration). |
 | `TimeZoneId` | string | The string representing the source time zone |
 | `UserId` | Guid | The GUID for the user involved in the event |
 | `CardholderId` | Guid | The GUID for the cardholder involved in the event |
