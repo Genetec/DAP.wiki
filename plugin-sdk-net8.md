@@ -465,7 +465,7 @@ If your plugin must work with both older Security Center versions (pre-5.13) and
 
 **Option 2: Use .NET Framework only**
 - Target .NET Framework 4.8 for maximum compatibility
-- Works on all Security Center versions
+- Build against the oldest Security Center SDK version in your supported range, and test the build with each supported version
 - Does not require Client/ServerModule separation
 
 Modern .NET plugins cannot run on Security Center versions prior to 5.13. There is no single binary that works on both old and new versions.
