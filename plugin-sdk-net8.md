@@ -19,7 +19,7 @@ Building .NET plugins requires:
 
 - **Visual Studio 2022** or later (supports both target frameworks in one solution)
 - **.NET 8 SDK** (or later) installed on the development machine
-- **.NET Framework 4.8 targeting pack** for Client and ClientModule projects
+- **.NET Framework 4.8.1 targeting pack** for Client and ClientModule projects
 - **Security Center SDK 5.13+** with both `GSC_SDK` and `GSC_SDK_CORE` environment variables configured
 
 Visual Studio builds all projects in the solution regardless of target framework. No special configuration is needed to build mixed-framework solutions.
@@ -102,7 +102,7 @@ Projects:
 
 ```text
 MyPlugin/
-├── MyPlugin.ClientModule/           # .NET Framework 4.8
+├── MyPlugin.ClientModule/           # .NET Framework 4.8.1
 │   ├── MyPlugin.ClientModule.csproj
 │   └── MyPluginModule.cs            # Module class
 └── MyPlugin.ServerModule/           # Multi-target
@@ -146,10 +146,10 @@ Projects:
 
 ```text
 MyPlugin/
-├── MyPlugin.ClientModule/           # .NET Framework 4.8
+├── MyPlugin.ClientModule/           # .NET Framework 4.8.1
 │   ├── MyPlugin.ClientModule.csproj
 │   └── MyPluginModule.cs            # Module class
-├── MyPlugin.Client/                 # .NET Framework 4.8
+├── MyPlugin.Client/                 # .NET Framework 4.8.1
 │   ├── MyPlugin.Client.csproj
 │   └── ClientStub.cs                # Stub Plugin class
 └── MyPlugin.ServerModule/           # .NET only
@@ -206,7 +206,7 @@ Options 1 and 2 require code that compiles for both frameworks. Use preprocessor
 Common symbols:
 - `NET` - defined for .NET 5+
 - `NETFRAMEWORK` - defined for .NET Framework
-- `NET481` - defined for .NET Framework 4.8 specifically
+- `NET481` - defined for .NET Framework 4.8.1 specifically
 - `NET8_0` - defined for .NET 8 specifically
 
 ## The ClientStub pattern
@@ -410,7 +410,7 @@ The `GSC_SDK` environment variable points to the .NET Framework SDK assemblies. 
 
 ## Code sharing between frameworks
 
-When using multi-targeting or shared projects, the same source files compile for both .NET Framework 4.8 and .NET. Keep these considerations in mind:
+When using multi-targeting or shared projects, the same source files compile for both .NET Framework 4.8.1 and .NET. Keep these considerations in mind:
 
 API compatibility:
 - Shared code must use APIs available in both frameworks
@@ -481,7 +481,7 @@ To convert an existing .NET Framework plugin to .NET:
    - Option B: Create a shared project and import it into both projects
 
 3. **Create the Client assembly**
-   - Add a new .NET Framework 4.8 class library project
+   - Add a new .NET Framework 4.8.1 class library project
    - Create a stub `ClientStub` class with `[PluginProperty]` attribute
    - Link or import the shared PluginDescriptor
    - If your plugin implements `IPluginDatabaseSupport`, the stub must also implement it
