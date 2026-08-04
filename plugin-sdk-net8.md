@@ -425,7 +425,7 @@ NuGet packages:
   ```
 
 Separate projects approach:
-- ServerModule can use any .NET package without restrictions
+- ServerModule can use packages that support its target framework
 - Client and ClientModule are limited to .NET Framework-compatible packages
 - No shared code restrictions since projects are independent
 
