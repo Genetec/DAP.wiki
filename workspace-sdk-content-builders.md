@@ -216,7 +216,7 @@ When an alarm triggers content building, the `FieldsCollection` contains alarm-s
 | `"AlarmSourceGuid"` | `Guid` | The source entity that triggered the alarm. |
 | `"AlarmPriority"` | `int` | The alarm priority. |
 | `"AlarmTriggerTime"` | `DateTime` | When the alarm was triggered. |
-| `"AlarmState"` | `int` | The alarm state. |
+| `"AlarmState"` | `AlarmState` | The alarm state. |
 | `"AlarmCreationTime"` | `DateTime` | When the alarm event was created. |
 | `"EventType"` | `EventType` | The trigger event data. |
 | `"Latitude"` | `double` | Alarm location latitude, if available. |
