@@ -23,9 +23,6 @@ Use the `Engine` class to connect to Security Center and access entities, events
 The following partial usage outline shows the connection sequence, entity lookup, event subscription, and report query creation. Replace `SERVER-NAME`, `USERNAME`, and `PASSWORD` with values for your Security Center system. Application-specific declarations such as `cameraGuid` and `OnEventReceived` are omitted.
 
 ```csharp
-using Genetec.Sdk;
-using Genetec.Sdk.Entities;
-
 using var engine = new Engine();
 
 // Connect to Security Center
