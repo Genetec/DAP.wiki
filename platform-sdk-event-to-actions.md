@@ -124,6 +124,9 @@ Rules created in Config Tool also appear in `EventToActions`. If the SDK cannot 
 
 `Remove` deletes the rule identified by its `Id`. Retrieve the rule from the same `EventToActions` collection on which you call `Remove`, as shown below. If the rule came from a different collection read, `Remove` can delete the Security Center rule but return `false` because that object was not in the collection instance. `Clear` deletes every rule on the entity:
 
+> [!WARNING]
+> Do not use `Clear()` for integration cleanup. It deletes every event-to-action rule on the source entity, including rules created in Config Tool and rules whose actions the SDK cannot represent. `Clear()` returns no result, and the SDK provides no undo operation. Read `EventToActions` again, identify only rules that your integration owns, and call `Remove()` on those rules.
+
 ```csharp
 public void RemoveRule(Entity source, int ruleId)
 {
