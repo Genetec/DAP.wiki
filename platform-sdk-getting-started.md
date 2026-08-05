@@ -93,7 +93,6 @@ try
     await engine.LogOnAsync(server, username, password);
     // Work with engine...
     engine.LogOff(); // Explicit logoff
-    // Engine instance still usable for reconnection
 }
 finally
 {
@@ -298,6 +297,8 @@ if (engine.IsConnected)
 }
 await engine.LogOnAsync(server, username, password);
 ```
+
+An `Engine` can be reused for another logon after `LogOff`. If you supply the certificate through the `ClientCertificate` property rather than as a certificate file, set the property again before each logon: logging off clears it, and the next logon fails as though no certificate were supplied. Applications that deploy the certificate file do not need to do this.
 
 ### Connection parameters
 
