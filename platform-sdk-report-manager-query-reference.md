@@ -452,7 +452,6 @@ Returns health monitoring events reported by roles, servers, and units.
 |-----------------|------|-------------|
 | `EventSourceTypes` | `List<EventSourceType>` | Event source types to include |
 | `HealthEvents` | `List<HealthEventType>` | Health event types to include |
-| `HealthEventTimeRange` | `TimeRange` | Event time range. Call `SetTimeRange` |
 | `MachineName` | `string` | Machine name filter |
 | `MachineNameSearchMode` | `StringSearchMode` | How `MachineName` is matched |
 | `Severities` | `List<HealthSeverity>` | Severities to include |
@@ -460,6 +459,8 @@ Returns health monitoring events reported by roles, servers, and units.
 | `ObserverEntities` | `Collection<Guid>` | Observer entities, the role, server, or unit that reported the event, to include |
 | `OnlyCurrentlyActiveEvents` | `bool` | Return only events that are currently active |
 | `MaximumResultCount` | `int` | Maximum number of rows |
+
+Bound the query in time with the inherited `TimeRange`. Call `SetTimeRange`.
 
 Result columns, as constants on `HealthEventQuery`, in the order the result table defines them:
 
