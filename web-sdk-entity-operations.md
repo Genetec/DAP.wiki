@@ -44,7 +44,7 @@ GET /entity?q=entity=LogicalId(Cardholder,1),Name
 ```
 
 > [!NOTE]
-> GUIDs are universal. Logical IDs are user-assigned and may be unset, so do not assume every entity can be addressed by logical ID.
+> GUIDs are universal. Logical IDs may be unset, so do not assume every entity can be addressed by logical ID.
 
 -   Retrieves entities by GUID or `LogicalId(...)`.
 -   The `LogicalId` syntax takes two parameters: the entity type and the logical number.

@@ -28,7 +28,7 @@ This query retrieves the entity with the GUID `4eaf92b8-2f3c-4d9b-a6d5-3a5b6eebf
 
 ## Logical ID
 
-A **Logical ID** is an optional integer-based identifier that is unique within the scope of a specific entity type. Logical IDs provide a simpler alternative to GUIDs when working with entities of the same type. Unlike GUIDs, Logical IDs **can be modified** using the **Config Tool application** or the **Web SDK**, allowing administrators to assign more meaningful or structured IDs to entities.
+A **Logical ID** is an optional integer identifier that is unique within a group of related entity types, as listed on the Logical ID page in Config Tool (System task, General settings view). Most access control entity types, including doors and cardholders, share one group, so a door and a cardholder cannot hold the same value, while a camera and a door can. Logical IDs provide a simpler alternative to GUIDs when working with entities of the same type. Unlike GUIDs, Logical IDs **can be modified** using the **Config Tool application** or the **Web SDK**, allowing administrators to assign more meaningful or structured IDs to entities.
 
 -   **Format**:
 
