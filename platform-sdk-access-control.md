@@ -21,7 +21,9 @@ Deny rules at an access point take precedence over grant rules at the same point
 
 ## What if checks without the hardware
 
-`Credential.HasAccess(Door.DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)` return an `AccessResult` evaluating, at a given moment, whether the credential currently grants access at a door side or to an elevator floor. This is the same evaluation the access control runtime performs when a card is presented, so SDK applications can validate rule setup without involving the reader.
+`Credential.HasAccess(Door.DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)` return an `AccessResult` reporting whether the credential's configured access rights grant access at a door side or an elevator floor at a given moment. Use them to validate rule setup, credential status, and schedule coverage without involving the reader.
+
+The result reflects configuration, not the cardholder's current position in the system. Where antipassback is enforced, a result of `Granted` means the configuration allows access, not that the reader will grant it on the next presentation.
 
 ## See also
 
