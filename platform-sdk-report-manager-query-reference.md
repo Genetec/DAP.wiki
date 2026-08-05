@@ -887,7 +887,7 @@ Result columns:
 | Column | Type | Description |
 |--------|------|-------------|
 | Camera | `Guid` | Camera |
-| Timestamp | `DateTime` | Requested timestamp in UTC |
+| Timestamp | `DateTime` | UTC time of the frame that the thumbnail was taken from. It can differ from the time you requested. To match a row to the request that produced it, supply a `context` identifier with the request and read the `Context` column. |
 | Thumbnail | `byte[]` | Thumbnail image bytes |
 | Context | `Guid` | Context supplied with the request |
 | LatestFrame | `DateTime` | Latest available frame time in UTC |
