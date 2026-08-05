@@ -41,7 +41,6 @@ controller.BlockedCameraRequested += OnBlockedCameraRequested;
 | `CameraBlockingUserId` | Guid | The Security Center user identity used for camera-blocking checks. Set to `Guid.Empty` to evaluate against the user who last displayed the camera on the monitor. |
 | `StreamBeginPlay` | event `EventHandler<BeginPlayEventArgs>` | Raised when the analog monitor begins playing a stream. |
 | `BlockedCameraRequested` | event `EventHandler<CameraBlockedEventArgs>` | Raised when a requested camera is blocked for the configured user. |
-| `DisplayAnalogMonitorState()` | void | Debug method that displays the current state of the analog monitor. |
 | `Dispose()` | void | Releases the controller and unsubscribes from the underlying analog monitor channel. |
 
 ## StreamBeginPlay
