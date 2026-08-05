@@ -1,4 +1,4 @@
-## About media file formats
+# About media file formats
 
 Security Center exports archived media as G64x or G64. Convert an exported file to MPEG-4 Part 14 (MP4) or Advanced Systems Format (ASF) when a downstream system needs another media format. The format determines how many cameras and time ranges the output represents, which metadata `MediaFile` returns, and which playback tools can consume the output.
 
@@ -95,7 +95,7 @@ Use `MediaPlayer.OpenFile` followed by `PlayFile` for local G64 and G64x playbac
 
 ## See also
 
-* [About MediaExporter](media-sdk-export-archived-media): Export G64 and G64x files from Security Center recordings.
-* [About G64 converters](media-sdk-g64-converters): Convert G64 and G64x files to MP4 or ASF, or create password-protected G64x output.
-* [About MediaFile](media-sdk-media-file): Inspect the metadata returned for G64, G64x, and MP4 files.
-* [About MediaPlayer](media-sdk-play-video): Play live, archived, G64, or G64x media.
+- [About MediaExporter](media-sdk-export-archived-media): Export G64 and G64x files from Security Center recordings.
+- [About G64 converters](media-sdk-g64-converters): Convert G64 and G64x files to MP4 or ASF, or create password-protected G64x output.
+- [About MediaFile](media-sdk-media-file): Inspect the metadata returned for G64, G64x, and MP4 files.
+- [About MediaPlayer](media-sdk-play-video): Play live, archived, G64, or G64x media.
