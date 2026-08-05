@@ -54,7 +54,7 @@ Layer layer = overlay.CreateLayer(
 |---|---|
 | `Initialize(double drawingSurfaceHeight, double drawingSurfaceWidth)` | Set the logical drawing surface dimensions. Call before creating layers. The dimensions must be numbers greater than zero. |
 | `DrawingSurfaceHeight`, `DrawingSurfaceWidth` | The initialized surface size. These values are `0` until `Initialize` succeeds. |
-| `CreateLayer(Guid layerId, string displayName)` | Create a layer with a stable GUID and display name. The overlay must be initialized first. |
+| `CreateLayer(Guid layerIdentifier, string displayName)` | Create a layer with a stable GUID and display name. The overlay must be initialized first. |
 | `IsReadyForUpdate` | `true` when the overlay recorder is started and can propagate layer updates. |
 | `StateChange` | Raised when overlay update readiness changes. Use `OverlayStatusEventArgs.CanPropagateUpdate` to check the new state. |
 | `Dispose()` | Release the overlay object and recorder resources. This does not remove the overlay stream and does not dispose layers created from the overlay. |
