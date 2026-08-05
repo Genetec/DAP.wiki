@@ -29,14 +29,15 @@ Globally unique identifiers have these characteristics:
 
 #### Logical ID
 
-Logical IDs have these characteristics:
+A logical ID is a short number that identifies an entity to operators, such as for keyboard shortcuts and numeric selection in Security Desk. View and manage every logical ID on the Logical ID page in Config Tool (System task, General settings view), or assign one through the SDK with the entity's `LogicalId` property.
 
-- Integer value from 0 to 9,999,999 (7 digits maximum)
-- Must be manually assigned through Config Tool or the SDK
-- Can be changed after creation
-- Not unique across entity types (a Camera and a Door can both have logical ID 123)
-- Useful for human-readable identification
-- `GetEntity(EntityType, logicalId)` throws `ArgumentOutOfRangeException` if outside valid range
+- Integer value from 1 to 9,999,999 (7 digits maximum). The value 0 cannot be assigned.
+- Unique within a group of related entity types, matching the groups listed on the Logical ID page: cameras and public tasks share one group, monitors share another, and alarms, macros, and sequences each have their own; every other entity type, including doors and cardholders, shares one common group.
+- Assigning a value already held by another entity in the same group is refused. The same value can be reused across groups, so a camera and a door can both hold logical ID 123, but a door and a cardholder cannot.
+- Cameras, public tasks, monitors, alarms, macros, and sequences receive a logical ID automatically when they are created. Entities of the common group, such as doors and cardholders, have none until you assign one.
+- Monitor logical IDs 1 to 64 are reserved by the system and cannot be assigned.
+- Changing or clearing a logical ID returns the previous value to its group's pool, where it can be assigned again, including by automatic assignment.
+- `GetEntity(EntityType, logicalId)` is scoped by type: looking up logical ID 123 as a `Camera` returns nothing when the entity holding it is a `Door`.
 
 ### Entity types and inheritance
 
