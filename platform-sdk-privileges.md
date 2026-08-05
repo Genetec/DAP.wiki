@@ -210,7 +210,7 @@ SdkPrivilege.Root
 
 ## Privilege hierarchy
 
-Privileges are organized in a tree structure. Each privilege has a parent, except for the root privilege (`SdkPrivilege.Root`).
+Privileges are organized as a tree. Walk upward with `ParentId` and stop when `ParentId` is `Guid.Empty`: `SdkPrivilege.Root`, described as "All privileges", is the top of the main tree, and a small number of privileges sit outside it and also report an empty parent.
 
 ### Getting child privileges
 
