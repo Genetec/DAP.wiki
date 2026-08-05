@@ -270,7 +270,7 @@ foreach (DataRow row in results.Data.Rows)
 Most queries with a `TimeRange` use the behavior described above. The following query types behave differently:
 
 - Entity configuration queries, `AlarmActivity`, `Visitor`, and `Incident` ignore `sourceTimeZone`.
-- `AuditTrailsReport` and `ActivityTrailsReport` always use a source time zone. Passing `null` does not select UTC interpretation. An explicitly supplied non-local time zone is applied.
+- `AuditTrailsReport` and `ActivityTrailsReport` ignore `sourceTimeZone`. Both match on the UTC bounds in `TimeRange` regardless of the value you pass. To report on a day in a specific zone, build both boundaries in that zone and convert each to UTC before calling `SetTimeRange`, as shown above.
 - For `LprReadById` and `ParkingSessionById`, the default overload and `TimeZoneInfo.Local` use UTC interpretation. An explicitly supplied non-local time zone is applied.
 
 #### Running an activity query
