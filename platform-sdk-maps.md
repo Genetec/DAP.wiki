@@ -91,7 +91,3 @@ if (toRemove != null)
 ## Coordinates on georeferenced and non-georeferenced maps
 
 `Map.IsGeoReferenced` indicates whether the map's coordinate system represents real geographic positions. On a georeferenced map, `MapObject.Latitude` and `MapObject.Longitude` are real coordinates and are validated when you call `Add` or `Update`. On a non-georeferenced map (a floor plan or schematic), the same properties are pixel-relative numbers within the image and are not validated.
-
-## See also
-
-- [MapSample](https://github.com/Genetec/DAP/tree/main/Samples/Platform%20SDK/MapSample): runnable example in the DAP repository on GitHub.

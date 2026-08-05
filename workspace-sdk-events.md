@@ -220,8 +220,6 @@ public class SampleModule : Module
 | `RegisterEventExtender(EventExtender)` | Register an event extender |
 | `UnregisterEventExtender(EventExtender)` | Unregister an event extender |
 
-> For a complete example, see the [EventExtenderSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/EventExtenderSample) on GitHub.
-
 ## See also
 
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.

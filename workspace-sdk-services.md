@@ -131,8 +131,6 @@ Manages configuration pages in Config Tool.
 | `Register(ConfigPage)` | Register configuration page |
 | `Unregister(ConfigPage)` | Unregister configuration page |
 
-> For a complete example, see the [ConfigPageSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/ConfigPageSample) on GitHub.
-
 ## IShellService
 
 Controls application lifecycle.
@@ -180,8 +178,6 @@ Handles badge printing operations.
 | `BeginPrint(BadgeInformation, PrintQueue, AsyncCallback, object)` | Start async print with a `PrintQueue` |
 | `BeginPrint(BadgeInformation, PrintDialog, AsyncCallback, object)` | Start async print with a `PrintDialog` |
 | `EndPrint(IAsyncResult)` | Complete print operation |
-
-> For a complete example, see the [BadgePrinterSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/BadgePrinterSample) on GitHub.
 
 ## IVaultService
 
@@ -405,8 +401,6 @@ var token = service.AddProcess("Processing...");
 service.UpdateProgress(token, 50.0);
 service.EndProcess(token, BackgroundProcessResult.Success, "Done");
 ```
-
-> For a complete example, see the [BackgroundProcessSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/BackgroundProcessSample) on GitHub.
 
 ## Creating custom services
 

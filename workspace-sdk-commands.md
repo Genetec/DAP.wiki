@@ -201,8 +201,6 @@ private void OnCommandExecuting(object sender, CommandCancelExecutionEventArgs e
 }
 ```
 
-For a complete example, see the [CommandManagerSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/CommandManagerSample) on GitHub.
-
 ## Commands vs SDK
 
 The command system is designed for UI-level operations. For programmatic operations, use the appropriate SDK:

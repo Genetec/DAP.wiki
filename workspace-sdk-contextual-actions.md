@@ -219,8 +219,6 @@ public override bool Execute(ContextualActionContext context)
 }
 ```
 
-> For a complete example, see the [ContextualActionSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/ContextualActionSample) on GitHub.
-
 ## See also
 
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.

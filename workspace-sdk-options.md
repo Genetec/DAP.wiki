@@ -231,8 +231,6 @@ Bind the options page UI to extension properties. The indexer supports two-way b
 
 Set the page's DataContext to the options extension instance.
 
-> For a complete example, see the [OptionsExtensionSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/OptionsExtensionSample) on GitHub.
-
 ## See also
 
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.

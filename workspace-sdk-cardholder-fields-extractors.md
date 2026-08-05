@@ -58,8 +58,6 @@ public class VCardFieldsExtractor : CardholderFieldsExtractor
 
 When an operator clicks the import option and selects "Read vCard...", the extractor opens a file dialog, parses the selected vCard file, and returns the extracted fields to populate the cardholder record.
 
-> For the complete extractor, including the `VCard` and `VCardReader` helper classes used here, see the [CardholderFieldsExtractorSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/CardholderFieldsExtractorSample) on GitHub.
-
 ### CardholderFieldsExtractor required members
 
 | Member | Description |

@@ -568,8 +568,6 @@ public bool SupportsGeoReferencedMap(Workspace workspace, Guid mapId)
 }
 ```
 
-> See the [MapControl sample in ControlsSample](https://github.com/Genetec/DAP/tree/main/Samples/Workspace%20SDK/ControlsSample/MapControl) and [MapSample](https://github.com/Genetec/DAP/tree/main/Samples/Platform%20SDK/MapSample) in the DAP repository on GitHub for related examples.
-
 ## See also
 
 - [About maps](platform-sdk-maps): The `Map` entity, the `MapObject` model, and the shipped concrete map object types.

@@ -497,15 +497,6 @@ To convert an existing .NET Framework plugin to .NET:
    - Add `Client` path pointing to the Client assembly
    - Add `NetCore = True`
 
-## Sample projects
-
-The Genetec DAP repository includes sample plugins demonstrating .NET plugin development:
-
-- [CustomActionSample](https://github.com/Genetec/DAP/tree/main/Samples/Plugin%20SDK/CustomActionSample) - Custom actions with Client stub
-- [CustomReportSample](https://github.com/Genetec/DAP/tree/main/Samples/Plugin%20SDK/CustomReportSample) - Custom reports with ClientModule
-- [PluginDatabaseSample](https://github.com/Genetec/DAP/tree/main/Samples/Plugin%20SDK/PluginDatabaseSample) - Database support with `IPluginDatabaseSupport`
-- [BasicPluginTemplate](https://github.com/Genetec/DAP/tree/main/Samples/Plugin%20SDK/BasicPluginTemplate) - Minimal plugin template
-
 ## See also
 
 - [Deploying plugins](plugin-sdk-deployment): Plugin packaging, registration, and deployment.
