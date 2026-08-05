@@ -34,7 +34,7 @@ For the common case of a single-schedule alarm, two shortcut properties are avai
 - `Alarm.Schedule`: gets or sets the first schedule as a `Schedule` entity.
 - `Alarm.ScheduleGuid`: gets or sets the first schedule's Guid.
 
-Setting either property replaces only the first entry in `SchedulesGuids` and preserves any additional schedules already in the list.
+Setting either property replaces the alarm's current first schedule and keeps its other schedules. Do not use these properties on an alarm that has more than one schedule: `SchedulesGuids` is not ordered by assignment, so reading the property back afterwards can return one of the alarm's other schedules rather than the one you set. Use `AddSchedule` and `RemoveSchedule` for a multi-schedule alarm.
 
 `Alarm.IsScheduleReadOnly` returns `true` when the alarm's schedules cannot be modified, which is the case for alarms imported from a federated external system.
 
