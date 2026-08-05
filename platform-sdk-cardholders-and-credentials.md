@@ -91,7 +91,18 @@ Console.WriteLine($"Status: {credential.Status.State}");
 
 A `CredentialType` is a coarse classification: `None`, `Keypad`, `UndecodedWiegand`, `LicensePlate`, `CardRequest`, or `RandomKeypadRequest`. `None` is the initial state before a format is assigned; most regular card credentials carry `UndecodedWiegand` once formatted, and the `Format` describes the actual card.
 
-`Credential.HasAccess(Door.DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)` return an `AccessResult` evaluating whether the credential currently grants access at a door side or elevator floor at a given moment. They run the same evaluation the access control runtime performs at the reader, so SDK applications can validate rule setup without involving the hardware.
+`Credential.HasAccess(Door.DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)` return an `AccessResult` reporting whether the credential's configured access rights grant access at a door side or elevator floor at a given moment. Use them to validate rule setup, credential status, and schedule coverage without involving the hardware. The result reflects configuration, not the cardholder's current position in the system: where antipassback is enforced, `Granted` means the configuration allows access, not that the reader will grant it on the next presentation.
+
+`AccessResult` reports one of four outcomes:
+
+| Value | Meaning |
+|---|---|
+| `Granted` | The configuration allows access at that moment. |
+| `Denied` | No configured rule grants access at that moment. |
+| `Error` | Something in the configuration actively blocks access, such as a deny rule covering the cardholder or a credential that is not active. |
+| `Inconclusive` | The evaluation could not reach a conclusion. |
+
+Treat `Error` as a denial with a configured cause, not as a failed call.
 
 Use `ChangeCredentialFormat(Guid formatGuid)` to decode an existing undecoded Wiegand credential into a matching configured format; it returns `false` if the credential's data isn't undecoded Wiegand or no matching format is found. Use `SetCredentialFormat(string formatName, byte[] rawData)` only on a credential that doesn't already have a format; it returns `false` if the credential is already formatted.
 
