@@ -69,7 +69,7 @@ if (camera != null)
 }
 ```
 
-To pull the latest server-side state of a map object back into a local instance, call `Map.RefreshMapObject(mapObject)`. The method returns the refreshed object.
+`Map.RefreshMapObject(mapObject)` discards unsaved local changes on a map object and restores the values it last received from Security Center. It updates the instance you pass and returns that same instance. Pass an object you obtained from `Map.MapObjects`; a map object you constructed yourself has nothing to restore. To read the current state of a map, read `Map.MapObjects` again.
 
 ## Removing a map object
 
