@@ -92,7 +92,7 @@ archiver.NbHoursAheadToWarnThatFilesWillBeDeleted = TimeSpan.FromHours(24);
 
 ## Stream encryption certificates
 
-Stream encryption is configured on the role through certificates. `IsEncryptionSupported` reports the capability flag; `EncryptionType` sets the active mode; `Certificates` is the read-only collection of trusted `X509Certificate2` instances. Manage the set with `AddCertificates`, `RemoveCertificates`, and `ClearCertificates` (each has overloads for `params X509Certificate2[]`, `X509Certificate2Collection`, and `IEnumerable<X509Certificate2>`).
+Stream encryption is configured on the role through certificates. `IsEncryptionSupported` reports the capability flag; `EncryptionType` sets the active mode; `Certificates` is the read-only collection of trusted `X509Certificate2` instances. Manage the set with `AddCertificates` and `RemoveCertificates`, each of which takes a `params X509Certificate2[]`, an `X509Certificate2Collection`, or an `IEnumerable<X509Certificate2>`. `ClearCertificates()` takes no arguments and removes every certificate.
 
 Build the certificate however your application loads it, then add it through the role:
 
