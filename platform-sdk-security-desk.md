@@ -246,7 +246,7 @@ engine.ActionManager.ClearTasksOnMonitor(int monitorId);
 
 ## Sending a saved task
 
-A **user task** is a saved workspace configuration that captures a complete snapshot of a task page, including which entities appear in which tiles and what tile layout pattern is used. User tasks are saved by operators and exist as `EntityType.UserTask` entities in Security Center. They are either public (visible to all users with sufficient access level) or private (saved in a specific user's profile).
+A **user task** is a saved workspace configuration that captures a complete snapshot of a task page, including which entities appear in which tiles and what tile layout pattern is used. Operators save them as either public or private. Public tasks are stored as `EntityType.UserTask` entities and are visible to users with sufficient access level. Private tasks are stored in the owning user's profile and are not entities; retrieve them with `UserTaskManager.GetPrivateTasks`. `SendUserTaskToMonitor` accepts the identifier of either kind.
 
 `SendUserTaskToMonitor` sends a saved user task to a monitor. The task opens automatically on the target display without prompting the recipient. Because user tasks include both tile content and tile layout, this is the only way to remotely change the tile pattern on another user's monitor.
 
