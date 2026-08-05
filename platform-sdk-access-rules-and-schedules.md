@@ -41,7 +41,7 @@ Manage the cardholder set on a rule through these methods:
 - `RemoveCardholders(IEnumerable<Guid> cardholderIds)`: remove a batch.
 - `ClearCardholders()`: remove every cardholder from the rule.
 
-Each returns `bool`; `true` indicates the membership list changed.
+Each returns `bool`. `true` means the call was accepted; it does not mean the membership list changed. Adding a cardholder that is already a member returns `true` and leaves the list unchanged. Compare `Cardholders` before and after when your application needs to know whether the membership actually changed.
 
 ```csharp
 AccessRule rule = engine.GetEntity<AccessRule>(ruleGuid);
@@ -147,7 +147,7 @@ rule.AddCardholders(groupOrCardholderGuids);
 door.AddAccessRule(rule.Guid, AccessRuleSide.In);
 ```
 
-For evaluating whether a specific cardholder's credential currently grants access at a door side or floor, use `Credential.HasAccess(Door.DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)`. These methods perform the same evaluation the runtime performs at the reader.
+For evaluating whether a specific cardholder's credential currently grants access at a door side or floor, use `Credential.HasAccess(Door.DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)`. These methods evaluate the configured access rights, credential status, and schedule coverage at the moment you supply, without involving the reader. Where antipassback is enforced, a result of `Granted` means the configuration allows access, not that the reader will grant it on the next presentation.
 
 ## Creating an access rule
 
