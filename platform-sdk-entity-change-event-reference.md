@@ -83,7 +83,7 @@ When you need to identify the changed cardholder or visitor, handle `Engine.Enti
 `SystemConfiguration` declares a `CustomFieldsChanged` event with the same name as the event inherited from `Entity`. The events report different data:
 
 - `systemConfiguration.CustomFieldsChanged` reports changes to custom field definitions. Read `systemConfiguration.CustomFieldService.CustomFields`.
-- `Entity.CustomFieldsChanged` reports custom field value changes on entity types that support custom fields. It does not report custom field definition changes.
+- `Entity.CustomFieldsChanged` reports custom field value changes on entity types that support custom fields, and is also raised when a custom field definition is added for the entity's type.
 
 A variable declared as `SystemConfiguration` uses the definition event. Neither event provides `IsLocalUpdate`.
 
