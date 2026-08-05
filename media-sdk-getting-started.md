@@ -6,7 +6,7 @@ The Media SDK (`Genetec.Sdk.Media.dll`) adds video and audio to a .NET applicati
 
 - The Security Center SDK installed on the development machine and on every machine that runs the application. Reference the assemblies in place from the installed SDK; the application loads them from that installation at runtime. For the reference pattern, see [Referencing SDK assemblies](platform-sdk-referencing-assemblies).
 - Two assembly references, both from `$(GSC_SDK)` with Copy Local disabled (`<Private>False</Private>`): `Genetec.Sdk.dll` (the Platform SDK) and `Genetec.Sdk.Media.dll` (the Media SDK).
-- An application that targets .NET Framework. The Media SDK ships only for .NET Framework and has no .NET 8 build, even though the Platform SDK does. Target .NET Framework and reference the Media SDK through `GSC_SDK` (the .NET Framework SDK path), not `GSC_SDK_CORE` (the .NET 8 path). The DAP Media SDK samples target `net481`.
+- An application that targets .NET Framework. The Media SDK is supported only for .NET Framework applications. Target .NET Framework and reference the Media SDK through `GSC_SDK` (the .NET Framework SDK path), not `GSC_SDK_CORE` (the .NET 8 path). The DAP Media SDK samples target `net481`.
 - An SDK certificate and a Security Center license that includes Media SDK access.
 - The Security Center privileges for the operation you run, such as live video, playback, export, PTZ control, or audio transmission. Media SDK operations run as the logged-on user, so grant that user the privileges each operation needs.
 
