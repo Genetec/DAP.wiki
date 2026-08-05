@@ -151,12 +151,12 @@ ExportEndedResult multiResult = await exporter.ExportAsync(
 | Parameter | Description |
 |---|---|
 | `playbackMode` | `AllAtOnce` plays all selected ranges in a multi-tile layout. `Sequential` plays sequences one after the other. |
-| `outputFileName` | Base name for the exported package. The exporter may produce more than one file using this base name. |
+| `exportName` | Base name for the exported package. The exporter may produce more than one file using this base name. |
 | `includeWatermark` | Includes watermark data in the export when the source video contains watermarking information. It does not create a visible text overlay. |
 | `canReExport` | Controls whether supported viewers allow the exported video to be exported again. |
 | `textOverlay` | Text stored with the exported package and displayed by supported players as an export watermark or text overlay. Whitespace-only values are ignored. |
 
-Pass a base name without an extension for `outputFileName`. For G64x export sets, the exporter appends `.g64x`. If `outputFileName` is null, empty, or whitespace, the exporter uses `SdkExporter`.
+Pass a base name without an extension for `exportName`. For G64x export sets, the exporter appends `.g64x`. If `exportName` is null, empty, or whitespace, the exporter uses `SdkExporter`.
 
 ## Multi-camera export checklist
 
@@ -198,7 +198,7 @@ Archive viewing limitations are applied during export. If the logged-on user can
 
 ## Output files
 
-The destination folder comes from `Initialize`. The `outputFileName` argument passed to `ExportAsync` is a base name, not a full path. Use a name without an extension.
+The destination folder comes from `Initialize`. The `exportName` argument passed to `ExportAsync` is a base name, not a full path. Use a name without an extension.
 
 Existing files are not overwritten. When the chosen output path already exists, the exporter adds a numeric suffix such as `_1`, `_2`, and so on.
 
