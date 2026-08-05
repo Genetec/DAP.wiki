@@ -164,12 +164,6 @@ private async Task<Response> HandleRequestAsync(Request request, RequestManagerC
 
     Logger.TraceInformation($"Request from {context.SourceUsername} received at {context.ReceptionTimestamp}");
 
-    // Reject an unauthorized caller by throwing; the exception propagates to the caller.
-    if (!user.HasPrivilege(MyPrivilege))
-    {
-        throw new UnauthorizedAccessException("Insufficient privileges");
-    }
-
     return await ProcessRequestAsync(request);
 }
 ```
