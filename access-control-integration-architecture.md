@@ -2,12 +2,12 @@
 
 Security Center supports different access control integration models. The correct model depends on which system owns the access control decision, which system owns the access control data, and where the physical hardware connects.
 
-This page explains the two main architectures developers confuse most often:
+This page explains two access control integration architectures:
 
 - A Synergis RIO integration, where third-party hardware connects to a Synergis appliance and Synergis Softwire makes the access control decision.
 - An external physical access control system plugin integration, where Security Center connects to another access control system that keeps its own server, database, controllers, and decision logic.
 
-This page is not a product comparison. It is an architecture reference for developers who need to identify the correct integration model before writing code.
+This page is an architecture reference for developers who need to identify the correct integration model before writing code.
 
 ## Integration models
 
@@ -17,9 +17,6 @@ Use the decision owner as the first architectural boundary. If Synergis makes th
 | --- | --- | --- | --- | --- |
 | Synergis RIO integration | You manufacture or control access control hardware that must behave like native Synergis-connected hardware | Synergis Softwire | Configures the access control model, evaluates access rules, monitors events, and sends commands | Reports hardware events and executes commands |
 | External PACS plugin integration | You integrate an existing physical access control system (PACS) that already has its own server, database, controllers, and logic | External PACS | Mirrors entities, monitors events, and routes operator commands | Owns the access control model, makes decisions, and controls hardware |
-| Platform SDK or Web SDK application | You need to automate, synchronize, report, or operate Security Center entities | Security Center or external system, depending on the entities involved | Exposes Security Center entities, reports, events, and commands through APIs | Supplies or consumes data through the application |
-
-The Platform SDK and Web SDK are not hardware protocols. They let applications work with Security Center. They do not make unsupported controllers, readers, inputs, or outputs native Synergis hardware.
 
 ## Synergis RIO integration architecture
 
@@ -94,6 +91,10 @@ An external PACS plugin integration connects Security Center to another complete
 
 The external PACS keeps its own access control server, database, controllers, readers, inputs, outputs, and decision logic. The Security Center plugin role synchronizes or maps data from that system, receives events, and routes commands back to that system.
 
+A proxy service separates the Security Center plugin role from the vendor-specific API or SDK. The plugin connects to the proxy through an integration-defined contract to synchronize entities, receive events, and send commands. The proxy adapts those operations to the external PACS. It can run near the external PACS server, where the vendor software and dependencies are installed, and isolates COM dependencies, 32-bit or 64-bit process requirements, and other vendor runtime constraints from the plugin role.
+
+The proxy does not change ownership. The external PACS still owns the access control model, makes access decisions, and controls the hardware. The diagrams in this section show an integration that uses a proxy service. When an integration does not require this separation, omit the proxy from the design.
+
 ```mermaid
 flowchart LR
     subgraph SC[Security Center]
@@ -142,8 +143,6 @@ The plugin copies the entities that operators need to monitor: cardholders and t
 The plugin creates Security Center entities. Operators monitor an imported door the same way they monitor any other door, and they find imported cardholders, credentials, and areas in the same tasks, maps, and reports as the rest of the system. The difference is ownership: the plugin role owns these entities, not an Access Manager role. Security Center has no connection to the physical hardware; the external PACS controls the hardware. The state of a door, reader, unit, input, or output reflects what the external PACS last reported. When an operator sends a command to one of these entities, Security Center passes the command to the external PACS, and the external PACS operates the hardware.
 
 The plugin does not copy access rules or schedules. The external PACS decides who can go through which door, so the access rules and schedules stay in the external PACS. Each access event already identifies the cardholder and the door, and that is enough to monitor activity and run reports.
-
-Many PACS integrations use a proxy service. A proxy can isolate vendor SDK dependencies, run near the external PACS server, handle COM or bitness constraints, normalize vendor APIs, and keep the Security Center plugin role independent from vendor-specific runtime requirements.
 
 ## Plugin runtime behavior
 
@@ -201,42 +200,7 @@ sequenceDiagram
 
 The command set depends on the external PACS API and the plugin implementation. Unlock, lock, lockdown, reset, and group commands are not guaranteed by the Plugin SDK. The plugin must explicitly map each operation to a supported external PACS operation.
 
-## SDK responsibilities
-
-Each SDK or protocol has a specific role. Choosing a more advanced SDK does not change the architecture if the decision owner stays the same.
-
-| Capability | Platform SDK or Web SDK | Plugin SDK | Workspace SDK | RIO |
-| --- | --- | --- | --- | --- |
-| Create or update Security Center cardholders and credentials | Supported | Supported through the plugin `Engine` | Not applicable | Not applicable |
-| Monitor Security Center events | Supported | Supported | Supported for client UI extensions | Not applicable |
-| Build a server-side role hosted by Security Center | Not supported | Supported | Not supported | Not applicable |
-| Add custom Security Desk or Config Tool UI | Not supported | Server side only | Supported | Not applicable |
-| Connect third-party hardware to Synergis Softwire | Not supported | Not supported by itself | Not supported | Supported |
-| Make Synergis the access decision owner for third-party hardware | Not supported | Not supported by itself | Not supported | Supported |
-| Mirror an external PACS into Security Center | Limited application pattern | Supported architecture | Optional UI layer | Not the intended model |
-
-The Plugin SDK builds on the Platform SDK. A plugin receives an authenticated `Engine` and can use Platform SDK APIs from inside a Security Center role. This does not make the Platform SDK a hardware protocol.
-
-## Common misconceptions
-
-The same questions appear repeatedly in access control integration requests. Resolve these questions before you choose an SDK or start implementation.
-
-| Question or assumption | Correct interpretation |
-| --- | --- |
-| "Can we replace RIO with the Platform SDK?" | No. The Platform SDK works with Security Center entities and operations. RIO is the hardware protocol that lets third-party panels communicate with a Synergis appliance. |
-| "We have readers that use OSDP or Wiegand. Is that a Security Center SDK integration?" | Not by itself. OSDP and Wiegand describe reader-to-controller wiring. If the reader connects to a supported Synergis hardware path, Synergis owns the access decision. |
-| "We want Security Center to be the command center, but our PACS makes all decisions." | That is an external PACS plugin architecture. Security Center can monitor, synchronize, and send supported commands, but the external PACS remains the decision owner. |
-| "Do we need Synergis Cloud Link?" | For RIO and native Synergis hardware integrations, the Synergis appliance is the integration point. For a pure external PACS plugin bridge, the external PACS remains the hardware integration point. |
-| "Can a plugin expose every controller, reader, input, and output from another PACS?" | Only if the external PACS API exposes that data and the plugin models it. Mirrored objects are not the same as native Synergis hardware. |
-| "Can Security Center lock, unlock, lockdown, or reset external PACS doors?" | Only for commands that the external PACS API supports and that the plugin implements. Security Center routes the command to the external PACS. |
-| "Can Security Center show video for external access events?" | Yes, if the plugin maps events to Security Center context that operators and reports can use. Playback behavior depends on timestamps, entity mapping, and the UI or report workflow. |
-| "Which system owns cardholder and credential data?" | Choose one system of record. Synchronization direction is an architecture decision, not an SDK detail. Avoid bidirectional writes unless you have conflict rules. |
-| "Is a widget or context menu mandatory?" | No. Client UI extensions are optional. They help operators run commands or view status, but they do not define the integration architecture. |
-| "Can RIO integrate an entire PACS server?" | No. RIO integrates hardware into Synergis. It is not intended to mirror another complete access control system. |
-
-## Requirements to define before implementation
-
-Before you request SDK access or start coding, write down the integration boundaries. The answers determine whether you need RIO, a plugin, a Platform SDK or Web SDK application, or a combination.
+## Criteria for selecting an integration architecture
 
 - Which system makes the access decision
 - Which system owns cardholders and credentials
@@ -246,29 +210,10 @@ Before you request SDK access or start coding, write down the integration bounda
 - Which commands operators must run from Security Center
 - Whether commands target Synergis hardware or an external PACS API
 - Whether controller, reader, input, and output status must appear in Security Center
-- Whether the integration needs custom Config Tool or Security Desk UI
 - Whether the external system provides an API, SDK, event stream, or database contract
-
-If the request cannot answer these questions, the request is not ready for SDK selection.
-
-## Architecture examples
-
-These examples show how to classify common requests.
-
-| Request | Recommended architecture | Reason |
-| --- | --- | --- |
-| "We manufacture an access control interface panel and want it to work with Synergis." | RIO | The panel must behave as Synergis-connected hardware, and Softwire must make access decisions. |
-| "We have an existing PACS deployment and want Security Center operators to monitor events and unlock doors." | External PACS plugin | The external PACS already owns the controllers and decision logic. |
-| "We want to create cardholders and credentials from another business application." | Platform SDK or Web SDK application | The application works with Security Center data. It does not integrate hardware. |
-| "We want to add a Security Desk button for a custom access control command." | Workspace SDK plus server-side implementation | The button is client UI. The command still needs a server-side or external-system path. |
-| "We have a reader that speaks OSDP and want to connect it to supported Synergis hardware." | Native Synergis hardware path | Reader wiring does not require a Security Center plugin when Synergis already supports the controller path. |
 
 ## See also
 
 - [Synergis RIO developer guide](synergis-rio-developer-guide): Minimum implementation path for an access control integration using the RIO protocol.
-- [About access control](platform-sdk-access-control): Core Security Center access control concepts exposed by the Platform SDK.
-- [About access control units and interface modules](platform-sdk-access-control-units): Access control unit and interface-module entities in the Platform SDK.
-- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): Cardholder and credential lifecycle in Security Center.
 - [About the Plugin SDK](plugin-sdk-overview): Server-side plugin role architecture.
 - [Plugin SDK entity mappings](plugin-sdk-entity-mappings): Patterns for mapping Security Center entities to external system records.
-- [Workspace SDK dashboard widgets](workspace-sdk-dashboard-widgets): Client-side UI extensions for Security Desk and Config Tool.
