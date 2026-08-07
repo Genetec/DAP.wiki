@@ -342,7 +342,7 @@ systemConfig.RemoveCustomEntityType(customEntityTypeGuid);
 ```
 
 > [!WARNING]
-> If any entities of this type exist, `RemoveCustomEntityType` fails with `SdkException` (`TransactionFailed`). Remove or migrate those entities before removing the type descriptor.
+> Security Center rejects removal while entities of that type still exist. Remove or migrate every entity of the type, then remove the descriptor.
 
 ## Configuring auditable properties
 
