@@ -133,16 +133,14 @@ descriptor.SetAccessPrivileges(
 
 ## Setting supported events
 
-Define which events your custom entity type can generate:
+Add native event types to `SupportedEvents`. Add configured custom event IDs to `SupportedCustomEvents`:
 
 ```csharp
-// Support standard Security Center events
 descriptor.SupportedEvents = new[]
 {
-    EventType.CustomEvent
+    EventType.EntityWarning
 };
 
-// Support custom events by ID
 descriptor.SupportedCustomEvents = new[] { 1001, 1002, 1003 };
 ```
 
