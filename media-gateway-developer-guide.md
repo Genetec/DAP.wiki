@@ -162,6 +162,8 @@ C:\Program Files (x86)\Genetec Security Center 5.X\ConfigurationFiles\
 
 If this file does not exist, create it manually. After making changes to the configuration file, you must **deactivate and reactivate** the Media Gateway role from the Config Tool for the changes to take effect.
 
+The Media Gateway reads this file on the server hosting the role. When the role runs on multiple servers, the values from the role server's file apply to every agent. A `MediaGateway.gconfig` file saved on an individual agent server does not change `MaximumLiveSessionCount` or `MaximumPlaybackSessionCount` for that agent.
+
 ### Configuration file structure
 
 ```xml
@@ -192,7 +194,7 @@ If this file does not exist, create it manually. After making changes to the con
 `MaximumLiveSessionCount` and `MaximumPlaybackSessionCount` are enforced per agent, not at the role level. With N agents the cluster total is N times the configured value. When an agent reaches its limit, it rejects new sessions of the matching type with `RTSP 503 Service Unavailable`. A client that is rejected by one agent may succeed on another, since each agent counts only its own sessions.
 
 > [!NOTE]
-> These limits are keyed only on stream type. An agent counts live sessions against `MaximumLiveSessionCount` and playback sessions against `MaximumPlaybackSessionCount`, and applies each count to every session of that type regardless of which user, application, or client opened it. The Media Gateway does not offer a session limit scoped to a specific user, credential, source address, or consumer, so a single role cannot reserve a distinct share of its capacity for one consumer and a different share for another.
+> These limits are keyed only on stream type. An agent counts live sessions against `MaximumLiveSessionCount` and playback sessions against `MaximumPlaybackSessionCount`, and applies each count to every session of that type regardless of which user, application, or client opened it. Sessions are also counted regardless of connection interface: streaming sessions opened through the gateway's HTTP and WebSocket interfaces, such as those from web-based players, count toward the same live and playback limits as RTSP sessions. The Media Gateway does not offer a session limit scoped to a specific user, credential, source address, or consumer, so a single role cannot reserve a distinct share of its capacity for one consumer and a different share for another.
 
 To give different consumers different limits, assign each consumer its own Media Gateway role (see [Deployment](#deployment)) and set that role's limits in its own `MediaGateway.gconfig`. Each role also carries its own allowed-user list, which controls who may authenticate to it. Two constraints apply. Because the limits are enforced per agent, a role that runs on more than one server enforces the configured value on each server, so keep a consumer's role on a single server when the limit must be an exact number. And because the gateway does not bind a consumer to a particular role, a client that can reach another role's agent can be served there (see [Bypassing load balancing](#bypassing-load-balancing)); restricting which clients can reach each role's endpoints is a network-layer task, not a Media Gateway setting.
 
@@ -491,7 +493,27 @@ Replace `YOUR-WEB-TOKEN` with a token from the Web SDK `GetWebTokenEncoded` endp
 
 Complete the export in the following steps. Replace `<authority>` with the Media Gateway host, `{format}` with an export format, and `{export-id}` with the identifier returned in step 1.
 
-1. Create the export. Send a `POST` to `/media/api/v1/exports/{format}` with a JSON body that describes the camera and time range. The response is `201 Created`. The response body is the export identifier, and the `Location` header points to the export's download URL.
+The rendering work happens in the background after the start request, so the progress stream and the download endpoint run concurrently with it: the data endpoint answers `202 Accepted` until the export succeeds.
+
+```mermaid
+sequenceDiagram
+    participant Client as HTTP client
+    participant Gateway as Media Gateway
+
+    Client->>Gateway: POST /exports/mp4 (camera, time range)
+    Gateway-->>Client: 201 Created (export identifier, Location header)
+    Client->>Gateway: POST /exports/{export-id}/start
+    Gateway-->>Client: 200 OK (rendering starts in the background)
+    Client->>Gateway: GET /exports/{export-id}/progress
+    Client->>Gateway: GET /exports/{export-id}/data
+    Gateway-->>Client: 202 Accepted (still rendering)
+    Gateway-->>Client: Progress event {"Status":0,"Progress":0.5}
+    Gateway-->>Client: Final progress event {"Status":1,"Progress":1.0}
+    Client->>Gateway: GET /exports/{export-id}/data
+    Gateway-->>Client: 200 OK (exported video file)
+```
+
+1. Create the export. Send a `POST` to `/media/api/v1/exports/{format}` with a JSON body that describes the camera and time range.
 
    ```http
    POST https://<authority>/media/api/v1/exports/mp4
@@ -507,6 +529,17 @@ Complete the export in the following steps. Replace `<authority>` with the Media
      "ExcludeAudio": true,
      "AlwaysZip": false
    }
+   ```
+
+   The response is `201 Created`. The body is the export identifier serialized as a JSON string, quotation marks included, so parse it as JSON rather than using the raw text. The `Location` header is the export's download URL.
+
+   ```http
+   HTTP/1.1 201 Created
+   Content-Type: application/json; charset=utf-8
+   Content-Length: 38
+   Location: https://<authority>/media/api/v1/exports/c8ff678b-c25b-403c-83be-37c0765a8d71/data
+
+   "c8ff678b-c25b-403c-83be-37c0765a8d71"
    ```
 
 2. Start the export. Send a `POST` to `/media/api/v1/exports/{export-id}/start`. This request has no body and must include a `Content-Length: 0` header. The response is `200 OK`.
@@ -527,8 +560,28 @@ Complete the export in the following steps. Replace `<authority>` with the Media
    Authorization: Token YOUR-WEB-TOKEN
    ```
 
-   ```json
-   {"Status": 1, "Progress": 1.0}
+   Each event arrives as one multipart part: a boundary line, part headers, a blank line, and the JSON payload. Read the boundary name from the `Content-Type` response header. The stream ends after the terminal event.
+
+   ```http
+   HTTP/1.1 200 OK
+   Content-Type: multipart/x-mixed-replace; boundary=ExportProgress
+   Transfer-Encoding: chunked
+
+   --ExportProgress
+   Content-Type:application/json
+   Content-Length:27
+
+   {"Status":0,"Progress":0.0}
+   --ExportProgress
+   Content-Type:application/json
+   Content-Length:28
+
+   {"Status":0,"Progress":0.55}
+   --ExportProgress
+   Content-Type:application/json
+   Content-Length:27
+
+   {"Status":1,"Progress":1.0}
    ```
 
 4. Download the file. Send a `GET` to `/media/api/v1/exports/{export-id}/data`. While the export is still rendering, the response is `202 Accepted`. When the file is ready, the response is `200 OK` and the body is the exported video, served as an attachment with a `Content-Disposition` filename.
@@ -538,9 +591,27 @@ Complete the export in the following steps. Replace `<authority>` with the Media
    Authorization: Token YOUR-WEB-TOKEN
    ```
 
+   While the export is rendering:
+
+   ```http
+   HTTP/1.1 202 Accepted
+   Content-Length: 0
+   ```
+
+   When the file is ready, the attachment file name is derived from the camera name:
+
+   ```http
+   HTTP/1.1 200 OK
+   Content-Type: video/mp4
+   Content-Length: 37900812
+   Content-Disposition: attachment; filename="Main Entrance - Camera - 01.mp4"
+   ```
+
+   The file does not stay available indefinitely after the export completes; see [Export lifecycle and capacity](#export-lifecycle-and-capacity).
+
 ### Export status values
 
-The `Status` field in a progress event is one of the following values. `Running` and `Success` are the normal progression. The remaining values report why an export did not complete.
+The `Status` field in a progress event is one of the following values. `0` and `1` are the normal progression, and `11` reports a queued export that has not started yet. The other values report why an export did not complete.
 
 | Value | Name | Meaning |
 |-------|------|---------|
@@ -554,9 +625,19 @@ The `Status` field in a progress event is one of the following values. `Running`
 | `7` | `InsufficientPrivilegeError` | The user does not have permission to export the camera, including when the requested camera cannot be accessed. |
 | `8` | `UnknownError` | The export failed for an unspecified reason. |
 | `9` | `Cancelled` | The export was cancelled. |
-| `10` | `TooManyConcurrentRequestsError` | Too many exports are running at the same time. |
-| `11` | `RequestIsThrottled` | The request was throttled. Retry it later. |
+| `10` | `TooManyConcurrentRequestsError` | The export failed because the agent's export queue is full. Retry after other exports finish. |
+| `11` | `RequestIsThrottled` | The export is queued because the agent is already rendering its maximum number of concurrent exports. It starts automatically when a rendering slot frees. |
 | `12` | `LegacyExportWithEncryptionNotSupported` | Encryption was requested for a legacy export configuration that does not support it. |
+
+### Export lifecycle and capacity
+
+An export is served by one agent, and the capacity limits below are enforced per agent, like the session-count limits.
+
+Each agent renders up to 4 exports at the same time by default. A started export beyond that count waits in a queue that holds up to 20 entries by default. A queued export reports status `11` with `Progress: 0` and starts automatically when a rendering slot frees; no client action is needed. If no slot frees within 1 hour, the export ends with status `9`. When the queue itself is full, a started export fails with status `10`. These limits are enforced when the export runs, not when it is created, so the create request still returns `201 Created` and the capacity outcome appears in the progress statuses.
+
+A finished export remains downloadable for 15 minutes by default after it reaches a terminal status. When that time elapses, the export and its file are deleted, and every request for that export identifier returns `404 Not Found`. Download the file within that window; to recover a missed download, create and start a new export. Exports also do not survive a Media Gateway restart.
+
+The export runs with the privileges of the user behind the Web token. A user who holds the **Single user export** privilege on the camera can export alone. A user without it must supply `SecondUser` credentials of a different user who holds the **Export video** privilege on the camera; otherwise the export ends with status `7`.
 
 ### Request body
 
