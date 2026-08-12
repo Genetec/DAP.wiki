@@ -48,9 +48,9 @@ POST /customField/{entityType}/{customFieldName}/{dataType}/{defaultValue}
 ### Parameters
 
 - `entityType` - Entity type (for example, Cardholder, Credential, Door).
-- `customFieldName` - Name of the custom field (spaces are accepted but limit `q=` access; see [Limitations](#limitations-and-important-notes)).
+- `customFieldName` - Name of the custom field. URL-encode the name, for example `Employee%20Badge%20Number`. Encode `/`, `\`, `?`, and `#` twice, for example `%252F`, because the name occupies a URL path segment.
 - `dataType` - Data type (Text, Numeric, Boolean, DateTime, Date, Decimal, Image, Entity).
-- `defaultValue` - Default value applied at creation. Required for `Numeric`, `Boolean`, `DateTime`, `Date`, and `Decimal`. Optional for `Text`, `Image`, and `Entity`; omit with a trailing slash, for example `POST /customField/Cardholder/MyField/Image/`.
+- `defaultValue` - Default value applied at creation. Required for `Numeric`, `Boolean`, `DateTime`, `Date`, and `Decimal`. Optional for `Text`, `Image`, and `Entity`; omit with a trailing slash, for example `POST /customField/Cardholder/MyField/Image/`. A default supplied for an `Entity` field is not applied, and the field is created holding an empty GUID. Set `Entity` values per entity with `PUT /customField/{entityId}/{customFieldName}/{value}`.
 
 ### Examples
 
@@ -87,6 +87,23 @@ A duplicate field name returns:
   }
 }
 ```
+
+### Creating an encrypted custom field
+
+Add `Encrypt` between the field name and the data type:
+
+```http
+POST /customField/{entityType}/{customFieldName}/Encrypt/{dataType}/{defaultValue}
+```
+
+For example:
+
+```http
+POST /customField/Cardholder/NationalId/Encrypt/Text/unset
+```
+
+> [!IMPORTANT]
+> Marking a custom field as encrypted does not change how the Web SDK returns its value. Any account that can read the field receives the stored value in plain text. Restrict access with the entity and custom field privileges described in [Required privileges](#required-privileges).
 
 ## Reading custom field values
 
@@ -152,6 +169,14 @@ Read custom fields and standard properties together:
 GET /entity?q=entity={entity-guid},Name,FirstName,LastName,DepartmentCode,BadgeNumber
 ```
 
+Wrap the name in braces when it contains spaces or punctuation:
+
+```http
+GET /entity?q=entity={entity-guid},{Employee Badge Number}
+```
+
+Braces are also valid around a simple name, so you can apply them to every custom field you read. For the characters that need different handling, see [Field names with spaces or punctuation](#field-names-with-spaces-or-punctuation).
+
 > [!IMPORTANT]
 > If a custom field name matches a standard entity property name on the same entity type, the custom field is returned first in `/entity?q=...`. For example, if an entity has a custom field named `Name`, `GET /entity?q=entity={guid},Name` returns the custom field value, not the built-in `Name` property. Use the `/customField/...` endpoint when you need unambiguous custom-field access.
 
@@ -203,6 +228,25 @@ Each data type accepts a string representation in the path:
 - Decimal: Decimal string (for example, `"99.99"`).
 - Entity: Entity GUID, with or without braces. `LogicalId(...)` is not accepted on the `/customField/...` route.
 
+The value is everything that follows the custom field name in the path, so a value can contain `/`:
+
+```http
+PUT /customField/{entity-guid}/DocumentPath/reports/2025/q1
+```
+
+That request stores `reports/2025/q1`.
+
+Double-encode `?`, `#`, and `\` in a value. Single-encoded, `?` and `#` truncate the value at that character, and `\` is stored as `/`. Each of those cases still returns `Rsp.Status: "Ok"`.
+
+| Character in the value | Encode as |
+|------------------------|-----------|
+| `?` | `%253F` |
+| `#` | `%2523` |
+| `\` | `%255C` |
+
+> [!WARNING]
+> Supply the value in the URL path. A value supplied in a query string or a request body is never applied. Depending on whether your HTTP client follows redirects, the field is either left unchanged or silently set to an empty string, and the request can still return `Rsp.Status: "Ok"`. A trailing slash with no value also stores an empty string.
+
 A successful update returns:
 
 ```json
@@ -237,6 +281,12 @@ Update custom fields and standard properties together:
 
 ```http
 POST /entity?q=entity={entity-guid},FirstName=Jane,DepartmentCode=Marketing,BadgeNumber=99999
+```
+
+Wrap the name in braces when it contains spaces or punctuation:
+
+```http
+POST /entity?q=entity={entity-guid},{Employee Badge Number}=A-1042
 ```
 
 A successful update returns:
@@ -405,11 +455,39 @@ When retrieving entity data, each custom field includes these properties:
 - The dedicated `GET /customField/{entityId}/{customFieldName}` route rejects Image reads.
 - No documented Web SDK path accepts writes to Image values. Populate them through another mechanism.
 
-### Field names with spaces or special characters
+### Field names with spaces or punctuation
 
-Custom fields with spaces in names can be created through the `/customField` endpoints (URL-encode the name in the path, for example `Audit%20Field`), but they cannot be accessed through the `q=` query syntax. Even if you URL-encode the spaces (for example, `/entity?q=entity={guid},Audit%20Field`), the request fails.
+To read or write a custom field whose name contains spaces or punctuation, wrap the name in braces inside `q=`:
 
-Use camelCase or underscore naming for maximum compatibility. Examples: `DepartmentCode`, `Badge_Number`, `EmployeeID`.
+```http
+GET /entity?q=entity={entity-guid},{Employee Badge Number}
+POST /entity?q=entity={entity-guid},{Employee Badge Number}=A-1042
+```
+
+Without the braces, the request fails with `Invalid operation: Employee Badge Number`. Braces resolve any character in the name, including spaces, punctuation, and non-ASCII characters. A comma inside braces is part of the name rather than a filter separator.
+
+On the `/customField/` routes, URL-encode the name and omit the braces:
+
+```http
+GET /customField/{entity-guid}/Employee%20Badge%20Number
+```
+
+Braces on those routes are read as part of the name, and the request fails with `The specified custom field name could not be found.`
+
+A name containing `=` is the one exception: it can be read through `q=` but not written. Write it with `PUT /customField/{entityId}/{customFieldName}/{value}`.
+
+On the `/customField/` routes, encode these four characters twice in a custom field name:
+
+| Character | Encode as |
+|-----------|-----------|
+| `/` | `%252F` |
+| `\` | `%255C` |
+| `?` | `%253F` |
+| `#` | `%2523` |
+
+Every other character, including `%`, needs single encoding. Inside `q=` and `ReturnFields`, single encoding is correct for all four characters above, for example `{Risk%2FScore}`.
+
+Braces apply to the `/entity` query syntax only. To project a custom field in a configuration report, write the name in `ReturnFields` without braces and URL-encode it, for example `ReturnFields@Name@Employee%20Badge%20Number`. A name containing `,` or `@` cannot be projected through `ReturnFields`, because those characters separate the query.
 
 ### Custom field names are case-sensitive
 
@@ -438,4 +516,4 @@ Creating custom fields for `CustomEntity` is not supported.
 ## See also
 
 - [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
-- [Referencing entities](web-sdk-referencing-entities): Entity discovery, search, and parameter formats.
+- [Referencing entities](web-sdk-referencing-entities): Entity discovery, search, parameter formats, and projecting custom fields with `ReturnFields`.

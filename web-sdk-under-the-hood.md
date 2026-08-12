@@ -219,9 +219,9 @@ Other points to keep in mind:
 
 - Custom fields are matched by exact name and entity type.
 - The supported custom-field value types are `Text`, `Numeric`, `Boolean`, `DateTime`, `Decimal`, `Image`, `Entity`, and `Date`.
-- Inside `q=`, member names share the same token grammar as SDK property names. In practice, the safe characters are letters, digits, and underscores. A dot starts nested-member navigation, spaces and hyphens do not fit the member token, and characters such as `@`, `[`, and `{` are already used by the query syntax.
-- If you plan to access a custom field through `q=`, prefer simple names without spaces or punctuation.
-- If you need broader naming or want to avoid ambiguity, use the dedicated `/customField/...` routes.
+- Inside `q=`, an unwrapped member name is limited to letters, digits, underscores, and the dot that starts nested-member navigation. Characters such as `@`, `[`, and `{` carry their own meaning in the query syntax.
+- Wrapping a name in braces lifts that restriction, so `{Employee Badge Number}` resolves as a single member name. A comma inside braces belongs to the name rather than separating two filters.
+- A name containing `=` is the exception: it can be read through `q=` but not written. Use the dedicated `/customField/...` routes to write it.
 
 ### Dot notation for nested properties
 

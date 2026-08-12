@@ -88,7 +88,7 @@ GET /entity?q=entity={guid},BuildingCode
 ```
 
 -   Custom fields must be referenced using their exact configured name.
--   Custom field names containing spaces or special characters are not supported in the `q=` syntax. The `/customField/` endpoints support these names.
+-   Wrap the name in braces when it contains spaces or punctuation, for example `{Employee Badge Number}`.
 
 For comprehensive custom field documentation including creation, deletion, filtering, and data types, see [Working with Custom Fields](web-sdk-custom-fields).
 
@@ -420,7 +420,7 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 ## Limitations
 
 -   Property names are case-insensitive, but custom field names are case-sensitive. Values preserve their original casing.
--   Custom field names with spaces or special characters are not supported.
+-   Custom field names containing spaces or punctuation must be wrapped in braces, for example `{Employee Badge Number}`. A name containing `=` can be read but not written through `q=`.
 -   The endpoint supports `GET` for reading field values and `POST` for applying updates.
 -   Use `GET` when retrieving entity data only.
 -   Use `POST` when modifying one or more fields or multi-value fields.

@@ -272,6 +272,26 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder@Camera,ReturnFields@Nam
 
 Both `Cardholder` and `Camera` entities have `Name` and `Description` properties, so this query will work correctly.
 
+#### Custom field names with spaces or punctuation
+
+Write the name exactly as configured and URL-encode it. A name containing spaces, `-`, `.`, `(`, `)`, `=`, `&`, `'`, `+`, `:`, or non-ASCII characters projects correctly:
+
+```http
+GET /report/CardholderConfiguration?q=PageSize=3,ReturnFields@Name@Employee%20Badge%20Number
+```
+
+That request returns `TooManyResults` on a system holding more cardholders than the page size allows. The status reflects paging and does not affect the projection.
+
+> [!IMPORTANT]
+> Do not wrap a `ReturnFields` name in braces. Unlike the `/entity` query syntax, `ReturnFields` reads braces as part of the name, so `ReturnFields@{Employee Badge Number}` fails with `Could not find property to read from filter: '{Employee Badge Number}'`.
+
+Two characters cannot be used in a projected name, because they separate the query itself:
+
+- `,` separates top-level filters, so a field named `Risk,Level` fails with `Could not find property to read from filter: 'Level'`.
+- `@` separates the entries in `ReturnFields`, so a field named `Site@Code` fails with `Could not find property to read from filter: 'Site'`.
+
+Backslash escaping does not resolve either case. To read a field whose name contains `,` or `@`, use `GET /customField/{entityId}/{customFieldName}` for a known entity instead of projecting it in a report.
+
 ## Choosing the right report endpoint
 
 Use `/report/EntityConfiguration` when you need a general-purpose entity search.
