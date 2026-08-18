@@ -25,6 +25,7 @@
 * [DownloadAllRelatedData and StrictResults](platform-sdk-download-all-related-data-and-strict-results)
 * [Privileges](platform-sdk-privileges)
 * [Partitions](platform-sdk-partitions)
+* [Entity write restrictions](platform-sdk-entity-write-restrictions)
 * [About custom fields](platform-sdk-custom-fields)
 * [About video](platform-sdk-video)
 * [About cameras](platform-sdk-cameras)
