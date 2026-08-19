@@ -34,9 +34,6 @@ Click the **Properties** tab and note these values:
 
 These values determine the URL format and whether you test with HTTP or HTTPS in the next check.
 
-> [!IMPORTANT]
-> **Use SSL connection** should stay **on** in production.
-
 ### Test connectivity from the server
 
 Open a command prompt **on the server hosting the Web-based SDK role** and send the appropriate request based on your SSL setting.
@@ -61,7 +58,7 @@ In the response, look for:
 < HTTP/1.1 401 Unauthorized
 ```
 
-If the server returns any HTTP response code, the role is alive, and the connectivity test has passed. Proceed to the next check.
+If the server returns any HTTP response code, the role is alive and the connectivity test has passed. Proceed to the next check.
 
 If instead the connection times out, is refused, or is reset, the role is not reachable. Go back and verify the earlier checks.
 
@@ -72,11 +69,11 @@ Do not test in a browser. The Web SDK is a REST API, not a web page.
 
 Do not test from a remote machine until the localhost test succeeds.
 
-Do not test report queries, entity operations, or any other API endpoint before confirming that the base URL `/WebSdk/` responds.
+Do not test report queries, entity operations, or any other API endpoint before confirming the base URL `/WebSdk/` responds.
 
 ### Test the server hostname or IP from the server itself
 
-Still on the same server, send the same request again, but replace localhost with the server's actual hostname or IP address.
+Still on the same server, send the same request again but replace localhost with the server's actual hostname or IP address.
 
 #### If SSL is OFF
 
@@ -116,13 +113,6 @@ If this test fails while the localhost test and the hostname-or-IP test succeede
 > Never share passwords, credentials, or Application IDs in plain text over email or in support tickets. If you need to share request output for diagnostic purposes, redact all credentials before sending.
 
 ## Fixing connection refused errors
-
-### Symptoms
-
-- ``An error occurred while sending the request.`` ``Connection refused``
-- ``Unable to connect to the remote server`` ``No connection could be made because the target machine actively refused it``
-
-### Resolution
 
 If you cannot connect to the Web SDK server, verify these points in order:
 
@@ -164,26 +154,6 @@ http://server:4590/WebSdk/
 
 If you changed the base URI in the Web SDK role properties, use the configured value instead of `WebSdk`.
 
-## Fixing local connection was closed errors 
-
-### Symptoms
-
-- ``The underlying connection was closed: An unexpected error occurred on a send.`` 
-- ``The underlying connection was closed: An unexpected error occurred on a receive.``
-- ``The handshake failed due to an unexpected packet format.``
-- Error persists locally
-
-### What is happening
-
-These are network errors. When encountered locally, these errors usually indicate that the URL request is formed with HTTPS, despite the Web SDK role's SSL setting being turned off.
-
-> [!WARNING]
-> When connecting to the server remotely, other network problems could cause these errors, such as a misconfigured firewall. Narrow down the cause by testing locally on the server hosting the Web SDK role.
-
-### Choose a resolution
-
-Turn on SSL in the Web SDK role configuration. Outside of a development server, you can also use HTTP instead of HTTPS.
-
 ## Fixing SSL certificate trust errors
 
 Use this section to diagnose and resolve certificate-trust errors during Web SDK development.
@@ -191,10 +161,9 @@ Use this section to diagnose and resolve certificate-trust errors during Web SDK
 ### Symptoms
 - `SSL certificate problem: self-signed certificate`
 - `SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.`
-- `The underlying connection was closed: Could not establish trust relationship for the SSL/TLS secure channel.`
 - `The remote certificate is invalid according to the validation procedure`
 - `NET::ERR_CERT_AUTHORITY_INVALID`
-- Connection works on the server itself, but fails from your application
+- Connection works on the server itself but fails from your application
 - Connection works only when certificate verification is skipped
 
 ### What is happening
@@ -219,7 +188,7 @@ Then send the same request with certificate verification disabled:
 curl -v -k https://YOUR-SERVER:4590/WebSdk/
 ```
 
-If this returns an HTTP response, the Web SDK is reachable, and certificate trust is the only issue. Continue with the resolution options.
+If this returns an HTTP response, the Web SDK is reachable and certificate trust is the only issue. Continue with the resolution options.
 
 ### Choose a resolution
 
@@ -326,7 +295,7 @@ The first four cases are covered in [Fixing HTTP 401 Unauthorized errors](#fixin
 
 ### Verifying credentials
 
-Problem: The credential content is wrong, or the account type is unsupported.
+Problem: The credential content is wrong or the account type is unsupported.
 
 Solution:
 
