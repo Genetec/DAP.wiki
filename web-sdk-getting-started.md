@@ -587,15 +587,31 @@ Use these resources when you want working requests or a fast way to validate you
 
 ### Postman collection
 
-A Postman collection with example requests is available for the Web SDK endpoints:
+A Postman collection with example requests is available for the Web SDK endpoints.
 
-For complete request examples, see the [Postman collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN) on Postman.
+For complete request examples, see the [Security Center Web SDK collection on Postman](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN).
+
+Before sending a request, configure the collection variables for the Security Center system that hosts the Web SDK role.
+
+| Variable | Description | Example |
+|---|---|---|
+| `scheme` | The connection protocol used by the Web SDK role. Use `http` or `https`. | `https` |
+| `host` | The IP address or hostname of the Security Center server or expansion server that hosts the Web SDK role. | `192.0.2.10` |
+| `port` | The port configured for the Web SDK role. | `4590` |
+| `baseUrl` | The Web SDK URL path. | `webSdk` |
+| `url` | The base URL used by the collection requests. The collection composes this value from `scheme`, `host`, `port`, and `baseUrl`. | `{{scheme}}://{{host}}:{{port}}/{{baseUrl}}` |
+| `accept` | The response format requested by the collection. | `text/json` |
+| `username` | The local Security Center username used to connect to the Web SDK. | `YOUR_USERNAME` |
+| `password` | The password for the Security Center user. | `YOUR_PASSWORD` |
+| `applicationID` | The Application ID from the SDK certificate used for the connection. | `YOUR_APPLICATION_ID` |
+
+> [!NOTE]
+> If the Web SDK role runs on an expansion server, set `host` to the expansion server's IP address or hostname. Use the Security Center server address only when that server hosts the Web SDK role.
 
 The collection includes:
 - Pre-configured authentication
 - Examples for all endpoint categories
 - Request templates you can customize
-- Collection variables for easy configuration
 
 ### Testing tools
 
