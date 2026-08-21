@@ -1,5 +1,7 @@
 # Web SDK enumerations
 
+This page lists the enumerations used throughout the Web SDK, with their numeric values and descriptions.
+
 > [!NOTE]
 > Use these names exactly as shown when constructing requests and parsing responses. Some contain unconventional spellings that must be preserved.
 
