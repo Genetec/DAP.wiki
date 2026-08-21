@@ -1,6 +1,6 @@
 # Web SDK constants
 
-This page provides reference tables for the well-known GUIDs and identifiers used throughout the Web SDK.
+This reference lists the well-known GUIDs and identifiers used throughout the Web SDK, with their values and descriptions.
 
 ## Well-known entity GUIDs
 

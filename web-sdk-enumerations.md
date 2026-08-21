@@ -1,6 +1,6 @@
 # Web SDK enumerations
 
-This page lists the enumerations used throughout the Web SDK, with their numeric values and descriptions.
+The Web SDK uses these enumerations throughout its requests and responses. Each entry lists the numeric value and description of the enumeration.
 
 > [!NOTE]
 > Use these names exactly as shown when constructing requests and parsing responses. Some contain unconventional spellings that must be preserved.
@@ -982,6 +982,26 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 | Permanent | Permanent access rule (default) |
 | Temporary | Temporary access rule |
 
+## AlarmColor enumeration
+
+Display colors for alarms in Security Center. Use these names with `AlarmColor`.
+
+| Name | Numeric value | Description |
+|------|--------------:|-------------|
+| Black | 0 | Black |
+| Gray | 1 | Gray |
+| White | 2 | White |
+| DarkBlue | 3 | Dark blue |
+| Blue | 4 | Blue |
+| Cyan | 5 | Cyan |
+| DarkGreen | 6 | Dark green |
+| Green | 7 | Green |
+| Red | 8 | Red |
+| DarkRed | 9 | Dark red |
+| Orange | 10 | Orange |
+| Yellow | 11 | Yellow |
+| Indigo | 12 | Indigo |
+
 ## AlarmState enumeration
 
 > [!NOTE]
@@ -1356,6 +1376,45 @@ Offline period classification. Returned as the `OccurrencePeriod` column of acce
 | Unknown | State not known |
 | Normal | Normal state |
 | Active | Active state |
+
+## PtzCommandType enumeration
+
+Pan-tilt-zoom command types supported by video cameras in Security Center. Use these names with `SendPtzCommand` and `PtzCapabilities.IsSupportedCommand`.
+
+| Name | Numeric value | Description |
+|------|--------------:|-------------|
+| StartPanTilt | 3 | Start continuous pan/tilt movement |
+| StopPanTilt | 4 | Stop continuous pan/tilt movement |
+| StartZoom | 1 | Start continuous zoom |
+| StopZoom | 2 | Stop continuous zoom |
+| GoToPreset | 5 | Move camera to configured preset |
+| SetPreset | 6 | Save current position as preset |
+| ClearPreset | 7 | Delete configured preset |
+| StartIris | 8 | Open or close camera iris |
+| StopIris | 9 | Stop iris adjustment |
+| StartFocus | 10 | Adjust camera focus |
+| StopFocus | 11 | Stop focus adjustment |
+| SetAuxiliary | 12 | Activate auxiliary output (e.g. wiper, wash) |
+| ClearAuxiliary | 13 | Deactivate auxiliary output |
+| StartPattern | 14 | Record PTZ pattern |
+| StopPattern | 15 | Stop recording PTZ pattern |
+| RunPattern | 16 | Execute recorded PTZ pattern |
+| ClearPattern | 17 | Delete recorded PTZ pattern |
+| Home | 20 | Return camera to home position |
+| StartPresetTour | 75 | Start configured preset tour |
+| StopPresetTour | 76 | Stop active preset tour |
+| Lock | 71 | Lock PTZ control for current user |
+| OverrideLock | 72 | Override existing PTZ lock |
+
+## KeyFrameIntervalMeasure enumeration
+
+Unit of measurement used for key frame (I-frame) intervals on video streams. Use these values with `SetKeyFrameInterval` and `SetKeyFrameIntervalMeasure`.
+
+| Name | Numeric value | Description |
+|------|---------------|-------------|
+| None | 0 | Not specified |
+| Seconds | 1 | Interval measured in seconds |
+| Images | 2 | Interval measured in frames or images |
 
 ## RecordingMode enumeration
 
