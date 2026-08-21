@@ -675,7 +675,7 @@ Purpose: Query video sequences from cameras. Returns time periods when video is 
 
 #### Response format
 
-The response returns a JSON object with a `results` array containing sequence data:
+The `Rsp.Result` array contains video sequence rows:
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -728,7 +728,7 @@ Purpose: Query video bookmark events. Bookmarks are markers placed on video time
 
 #### Response format
 
-The response returns a JSON object with a `results` array containing bookmark event data:
+The `Rsp.Result` array contains bookmark event rows:
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -745,7 +745,7 @@ The response returns a JSON object with a `results` array containing bookmark ev
 
 #### Examples
 
-Example 1: Query all bookmarks for the last 7 days
+Example 1: Query bookmarks for a camera over the last 7 days
 
 ```http
 GET /report/Bookmark?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-06T00:00:00Z,2025-01-13T00:00:00Z)
@@ -760,13 +760,13 @@ GET /report/Bookmark?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T0
 Example 3: Query bookmarks with description filter
 
 ```http
-GET /report/Bookmark?q=DescriptionFilter=suspect,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/Bookmark?q=Cameras@{camera-guid},DescriptionFilter=suspect,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 Example 4: Query with specific event types
 
 ```http
-GET /report/Bookmark?q=Events@42001,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/Bookmark?q=Cameras@{camera-guid},Events@42001,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 ### MotionEvent
@@ -786,7 +786,7 @@ Purpose: Query video motion detection events. Returns motion events detected on 
 
 #### Response format
 
-The response returns a JSON object with a `results` array containing motion event data:
+The `Rsp.Result` array contains motion event rows:
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -803,7 +803,7 @@ The response returns a JSON object with a `results` array containing motion even
 
 #### Examples
 
-Example 1: Query all motion events for the last 24 hours
+Example 1: Query motion events for a camera over the last 24 hours
 
 ```http
 GET /report/MotionEvent?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
@@ -818,13 +818,13 @@ GET /report/MotionEvent?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-1
 Example 3: Query motion events above threshold
 
 ```http
-GET /report/MotionEvent?q=MotionThreshold=50,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/MotionEvent?q=Cameras@{camera-guid},MotionThreshold=50,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 Example 4: Query with result limit and threshold
 
 ```http
-GET /report/MotionEvent?q=MotionThreshold=75,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),MaximumResultCount=100
+GET /report/MotionEvent?q=Cameras@{camera-guid},MotionThreshold=75,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),MaximumResultCount=100
 ```
 
 ### VideoFile
@@ -852,7 +852,7 @@ To find all files that contain video in a specific window (for example, 10:00 to
 
 #### Response format
 
-The response returns a JSON object with a `results` array containing video file data:
+The `Rsp.Result` array contains video file rows:
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -871,7 +871,7 @@ The response returns a JSON object with a `results` array containing video file 
 
 #### Examples
 
-Example 1: Query all video files for the last 24 hours
+Example 1: Query video files for a camera over the last 24 hours
 
 ```http
 GET /report/VideoFile?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
@@ -894,13 +894,13 @@ GET /report/VideoFile?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T
 Example 4: Query protected video files
 
 ```http
-GET /report/VideoFile?q=VideoProtectionStates@Protected,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/VideoFile?q=Cameras@{camera-guid},VideoProtectionStates@Protected,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 Example 5: Query files with infinite protection
 
 ```http
-GET /report/VideoFile?q=IsInfiniteProtection=true,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/VideoFile?q=Cameras@{camera-guid},IsInfiniteProtection=true,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 ### VideoMotion
@@ -926,7 +926,7 @@ The mask type name must include its declaring type: `Mask=MotionMask(...)` witho
 
 #### Response format
 
-The response returns a JSON object with a `results` array containing motion period data:
+The `Rsp.Result` array contains motion period rows:
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -980,7 +980,7 @@ Purpose: Query video file deletion events. Returns events when video files were 
 
 #### Response format
 
-The response returns a JSON object with a `results` array containing file deletion event data (same as VideoEventQuery format):
+The `Rsp.Result` array contains file deletion event rows:
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -1026,7 +1026,7 @@ Purpose: Query video recording start/stop events. Returns events when cameras st
 
 #### Response format
 
-The response returns a JSON object with a `results` array containing recording event data (same as VideoEventQuery format):
+The `Rsp.Result` array contains recording event rows:
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -1042,16 +1042,16 @@ The response returns a JSON object with a `results` array containing recording e
 
 #### Examples
 
-Example 1: Query all recording events
+Example 1: Query recording events for a camera
 
 ```http
-GET /report/RecordingEvent?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/RecordingEvent?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 Example 2: Query recording start events only
 
 ```http
-GET /report/RecordingEvent?q=StartRecordingFilter=true,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/RecordingEvent?q=Cameras@{camera-guid},StartRecordingFilter=true,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 ### CameraEvent
@@ -1072,7 +1072,7 @@ Purpose: Query camera events. Returns various camera-related events such as stat
 
 #### Response format
 
-The response returns a JSON object with a `results` array containing camera event data (same as VideoEventQuery format):
+The `Rsp.Result` array contains camera event rows:
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -1088,16 +1088,16 @@ The response returns a JSON object with a `results` array containing camera even
 
 #### Examples
 
-Example 1: Query all camera events
+Example 1: Query events for a camera
 
 ```http
-GET /report/CameraEvent?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/CameraEvent?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 Example 2: Query with description filter
 
 ```http
-GET /report/CameraEvent?q=DescriptionFilter=offline,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/CameraEvent?q=Cameras@{camera-guid},DescriptionFilter=offline,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 ### CameraConfiguration
@@ -1199,23 +1199,25 @@ GET /report/BlockingVideoEvent?q=Cameras@{camera-guid-1}@{camera-guid-2},TimeRan
 Purpose: Query video thumbnails for cameras. Returns thumbnail images for specified timestamps or time ranges. This is useful for generating thumbnail strips or retrieving thumbnails at specific points in time.
 
 > [!NOTE]
-> This query uses method calls rather than simple filters for specifying search criteria.
+> Every `Thumbnail` query must include at least one `AddTimestamp` or `AddTimestampRange` call. `Cameras@...` alone does not specify a timestamp and does not retrieve thumbnails.
 
-#### Filters
+#### Query settings
 
-| Filter | Type | Description | Example |
+| Setting | Type | Description | Example |
 |--------|------|-------------|---------|
-| `Cameras` | GUID | Collection of camera GUIDs to query. | `Cameras@{guid1}@{guid2}` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-Special Methods:
-- `AddTimestamp(camera, timestamp, width)` - Query thumbnail at specific timestamp
-- `AddTimestamp(camera, timestamp, width, context)` - Query thumbnail at specific timestamp with context
-- `AddTimestampRange(camera, start, end, thumbnailCount, width)` - Query thumbnails in time range
-- `AddTimestampRange(camera, start, end, thumbnailCount, width, context)` - Query thumbnails in time range with context
+#### Timestamp methods
+
+- `AddTimestamp(camera, timestamp, width)`: Query a thumbnail at a specific timestamp.
+- `AddTimestamp(camera, timestamp, width, context)`: Query a thumbnail at a specific timestamp with a context GUID.
+- `AddTimestampRange(camera, start, end, thumbnailCount, width)`: Query thumbnails in a time range.
+- `AddTimestampRange(camera, start, end, thumbnailCount, width, context)`: Query thumbnails in a time range with a context GUID.
 
 #### Response format
+
+The `Rsp.Result` array contains thumbnail rows with these fields:
 
 | Name | Type | Description |
 |--------|------|-------------|
@@ -1227,16 +1229,16 @@ Special Methods:
 
 #### Examples
 
-Example 1: Query thumbnails for a camera
+Example 1: Query one thumbnail at a timestamp
 
 ```http
-GET /report/Thumbnail?q=Cameras@{camera-guid}
+GET /report/Thumbnail?q=AddTimestamp({camera-guid},{timestamp-utc},{width})
 ```
 
-Example 2: Query thumbnails with maximum result limit
+Example 2: Query thumbnails over a time range
 
 ```http
-GET /report/Thumbnail?q=Cameras@{camera-guid},MaximumResultCount=50
+GET /report/Thumbnail?q=AddTimestampRange({camera-guid},{start-utc},{end-utc},{count},{width})
 ```
 
 ### ArchiverStatisticsReport
@@ -1947,9 +1949,9 @@ Purpose: Query a specific license plate hit by its unique identifier.
 | Timestamp | Timestamp | The timestamp of the hit. |
 | TimestampUtc | Timestamp | The timestamp of the hit (UTC). |
 | TimeZoneId | string | The timezone. |
-| UserActionType | int | The operator action taken on the hit. See [HitUserAction enumeration](web-sdk-reference#hituseraction-enumeration). |
-| HitType | int | The hit type. See [HitType enumeration](web-sdk-reference#hittype-enumeration). |
-| ReasonType | int | The hit reason. See [HitReason enumeration](web-sdk-reference#hitreason-enumeration). |
+| UserActionType | int | The operator action taken on the hit. See [HitUserAction enumeration](web-sdk-enumerations#hituseraction-enumeration). |
+| HitType | int | The hit type. See [HitType enumeration](web-sdk-enumerations#hittype-enumeration). |
+| ReasonType | int | The hit reason. See [HitReason enumeration](web-sdk-enumerations#hitreason-enumeration). |
 | ExtraInfo | string | The extra information. |
 | AttributesXml | string | The xml attributes. |
 | Read1Id | GUID | The unique identifier of the Read1. |
@@ -2326,13 +2328,13 @@ Purpose: Query health event history of the system. Tracks system health events i
 
 | Name | Type | Description |
 |--------|------|-------------|
-| `HealthEventId` | int | The health event type ID. See [HealthEventType enumeration](web-sdk-reference#healtheventtype-enumeration). |
-| `EventSourceTypeId` | int | The event source type ID. See [EventSourceType enumeration](web-sdk-reference#eventsourcetype-enumeration). |
+| `HealthEventId` | int | The health event type ID. See [HealthEventType enumeration](web-sdk-enumerations#healtheventtype-enumeration). |
+| `EventSourceTypeId` | int | The event source type ID. See [EventSourceType enumeration](web-sdk-enumerations#eventsourcetype-enumeration). |
 | `SourceEntityGuid` | string | The GUID of the source entity. |
 | `EventDescription` | string | The description of the event. |
 | `MachineName` | string | The machine name where the event occurred. |
 | `Timestamp` | string | The timestamp of the event (UTC, ISO 8601 format). |
-| `SeverityId` | int | The severity ID: `0` = Error, `1` = Warning, `2` = Information. See [Severity enumeration](web-sdk-reference#severity-enumeration). |
+| `SeverityId` | int | The severity ID: `0` = Error, `1` = Warning, `2` = Information. See [Severity enumeration](web-sdk-enumerations#severity-enumeration). |
 | `ErrorNumber` | int | The error number. |
 | `Occurence` | int | The occurrence number. |
 | `ObserverEntity` | string | The GUID of the observer entity. |
@@ -2385,9 +2387,9 @@ Purpose: Query health statistics and availability metrics for system entities. R
 |--------|------|-------------|
 | `FailureCount` | int | The total number of failures. |
 | `RTPPacketLoss` | int | The RTP packet loss count. |
-| `CalculationStatus` | int | The calculation status. See [AvailabilityCalculationStatus enumeration](web-sdk-reference#availabilitycalculationstatus-enumeration). |
+| `CalculationStatus` | int | The calculation status. See [AvailabilityCalculationStatus enumeration](web-sdk-enumerations#availabilitycalculationstatus-enumeration). |
 | `SourceEntityGuid` | string | The GUID of the source entity. |
-| `EventSourceType` | int | The event source type ID. See [EventSourceType enumeration](web-sdk-reference#eventsourcetype-enumeration). |
+| `EventSourceType` | int | The event source type ID. See [EventSourceType enumeration](web-sdk-enumerations#eventsourcetype-enumeration). |
 | `UnexpectedDowntime` | string | The unexpected downtime duration (ISO 8601 duration format). |
 | `ExpectedDowntime` | string | The expected downtime duration (ISO 8601 duration format). |
 | `Uptime` | string | The uptime duration (ISO 8601 duration format). |
@@ -2435,7 +2437,7 @@ Purpose: Query hardware inventory for units, controllers, expanders, locksets, a
 | Name | Type | Description |
 |--------|------|-------------|
 | `UnitName` | string | The name/breadcrumb path of the unit. |
-| `UnitType` | int | The unit type ID. See [EntityType enumeration](web-sdk-reference#entitytype-enumeration). |
+| `UnitType` | int | The unit type ID. See [EntityType enumeration](web-sdk-enumerations#entitytype-enumeration). |
 | `UnitManufacturer` | string | The manufacturer name. |
 | `ProductType` | string | The product model/type. |
 | `Role` | string | The GUID of the parent role. |
@@ -2447,14 +2449,14 @@ Purpose: Query hardware inventory for units, controllers, expanders, locksets, a
 | `PasswordStrength` | string | The password strength level. |
 | `UpgradeStatus` | string | The firmware upgrade status. |
 | `NextUpgrade` | string | The next scheduled upgrade time. |
-| `UpgradeFailureReason` | int | The upgrade failure reason. See [UnitUpgradeErrorDetails enumeration](web-sdk-reference#unitupgradeerrordetails-enumeration). |
-| `State` | int | The running state. See [State enumeration](web-sdk-reference#state-enumeration). |
+| `UpgradeFailureReason` | int | The upgrade failure reason. See [UnitUpgradeErrorDetails enumeration](web-sdk-enumerations#unitupgradeerrordetails-enumeration). |
+| `State` | int | The running state. See [State enumeration](web-sdk-enumerations#state-enumeration). |
 | `PlatformVersion` | string | The platform version. |
 | `Password` | string | The password (always masked as "****"). |
 | `LastPasswordUpdate` | string | The last password update timestamp. |
 | `Progress` | string | The upgrade progress percentage. |
 | `ReaderType` | string | The reader type (only for readers). |
-| `ReaderEncryptionStatus` | int | The reader encryption status, for readers only. See [DeviceReaderEncryptionStatus enumeration](web-sdk-reference#devicereaderencryptionstatus-enumeration). |
+| `ReaderEncryptionStatus` | int | The reader encryption status, for readers only. See [DeviceReaderEncryptionStatus enumeration](web-sdk-enumerations#devicereaderencryptionstatus-enumeration). |
 | `Related` | string | Related entity name (door name for readers). |
 | `LicenseConsumption` | string | License consumption information. |
 
@@ -2556,6 +2558,9 @@ Purpose: Query alarm events including triggers, acknowledgments, and investigati
 | `SortOrder` | string | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `QueryTimeout` | int | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
 
+> [!NOTE]
+> `AcknowlegedTimeRange` and `AknowledgeRequired` are the exact legacy Web SDK identifiers. Use these spellings in Web SDK queries.
+
 #### Response format
 
 Main Table (Table 0):
@@ -2575,7 +2580,7 @@ Main Table (Table 0):
 | ExternalInstanceID | int | External instance ID (for a federated alarm). |
 | InvestigatedBy | string | GUID string of who investigated the alarm, empty GUID if no investigation. |
 | InvestigatedTime | string | Time (UTC) at which the alarm was investigated. ISO 8601 format (null or min value if never investigated). |
-| State | int | The alarm state: `0` = `None`, `1` = `Active`, `2` = `Acked`, `3` = `SourceConditionInvestigating`, `4` = `AknowledgeRequired`. See [AlarmState enumeration](web-sdk-reference#alarmstate-enumeration). |
+| State | int | The alarm state: `0` = `None`, `1` = `Active`, `2` = `Acked`, `3` = `SourceConditionInvestigating`, `4` = `AknowledgeRequired`. See [AlarmState enumeration](web-sdk-enumerations#alarmstate-enumeration). |
 | HasSourceCondition | bool | Whether the alarm has a source condition. |
 | Priority | int | Priority integer value of the alarm. |
 | DynamicContext | string | Dynamic Context of the alarm. |
@@ -2668,7 +2673,7 @@ Purpose: Query incident records created in Security Center. Incidents can be cre
 | ModificationTimestamp | Timestamp | The timestamp (UTC) of the modification of the incident. |
 | AlarmInstance | int | The unique Id of the alarm responsible of the incident. |
 | EventType | int | The EventType responsible of the incident. |
-| IncidentTimestamp | Timestamp | The timestamp (UTC) the incident initially got created. This happens as soon as the Alarm is ackowledged. |
+| IncidentTimestamp | Timestamp | The timestamp (UTC) the incident initially got created. This happens as soon as the alarm is acknowledged. |
 | Category | string | The category of the incident. |
 | AttachedData | string | An XML string that represents the attached video sequence to the incident |
 | Title | string | The title of the incident. |
@@ -2839,9 +2844,8 @@ Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical fil
 | `MaximumResultCount` | int | No | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | No | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
 
-IMPORTANT REQUIREMENTS:
-- **Entity Collection Filter is MANDATORY**: You MUST provide at least one entity GUID (IntrusionAreas or IntrusionUnits). Queries without entity filters will return empty results.
-- **At least one filter is REQUIRED** for all reports to work.
+> [!IMPORTANT]
+> Include at least one entity GUID in every intrusion activity query. Use `IntrusionAreas` with `IntrusionAreaActivity`, and use `IntrusionUnits` with `IntrusionUnitActivity`.
 
 #### Shared response format (11 columns)
 
@@ -2853,7 +2857,7 @@ IMPORTANT REQUIREMENTS:
 | `IntrusionAreaId` | GUID | The GUID for the intrusion area involved in the event |
 | `DeviceId` | GUID | The GUID for the device involved in the event |
 | `SourceGuid` | GUID | The GUID for the source entity for the event |
-| `OccurrencePeriod` | int | The offline period classification. See [OfflinePeriodType enumeration](web-sdk-reference#offlineperiodtype-enumeration). |
+| `OccurrencePeriod` | int | The offline period classification. See [OfflinePeriodType enumeration](web-sdk-enumerations#offlineperiodtype-enumeration). |
 | `TimeZoneId` | string | The string representing the source time zone |
 | `UserId` | GUID | The GUID for the user involved in the event |
 | `CardholderId` | GUID | The GUID for the cardholder involved in the event |
@@ -2884,7 +2888,7 @@ GET /report/IntrusionAreaActivity?q=IntrusionAreas@{area-guid-1}@{area-guid-2},T
 
 Query all intrusion areas with specific events:
 ```http
-GET /report/IntrusionAreaActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),Events*@IntrusionDetected@Tamper,MaximumResultCount=500
+GET /report/IntrusionAreaActivity?q=IntrusionAreas@{system-configuration-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),Events*@IntrusionDetected@Tamper,MaximumResultCount=500
 ```
 
 Query areas within a logical area:
@@ -2911,14 +2915,14 @@ Query specific intrusion units:
 GET /report/IntrusionUnitActivity?q=IntrusionUnits@{unit-guid-1}@{unit-guid-2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),MaximumResultCount=100
 ```
 
-Query all intrusion units with specific events:
+Query selected intrusion units with specific events:
 ```http
-GET /report/IntrusionUnitActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),Events*@UnitLost@BatteryFail,MaximumResultCount=500
+GET /report/IntrusionUnitActivity?q=IntrusionUnits@{unit-guid-1}@{unit-guid-2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),Events*@UnitLost@BatteryFail,MaximumResultCount=500
 ```
 
 Monitor unit health events:
 ```http
-GET /report/IntrusionUnitActivity?q=TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),Events*@AcFail@BatteryFail@CommunicationError,SortOrder=Descending
+GET /report/IntrusionUnitActivity?q=IntrusionUnits@{unit-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),Events*@AcFail@BatteryFail@CommunicationError,SortOrder=Descending
 ```
 
 ## Advanced reports
@@ -3032,5 +3036,3 @@ GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excl
 - [Getting started with Security Center Web SDK](web-sdk-getting-started): Authentication, your first API call, and Web SDK role setup.
 - [Optimizing Web SDK performance](web-sdk-performance-guide): Optimizing Web SDK performance.
 - [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Ready-to-use example requests for Web SDK endpoints.
-
-

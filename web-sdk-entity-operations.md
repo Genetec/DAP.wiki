@@ -265,7 +265,7 @@ POST /entity?q=entity=NewEntity(Role),Name=My Archiver,Type=Archiver,Guid
 ```
 
 -   Role requires the `Type` property to be set in the same request.
--   See [RoleType Enumeration](web-sdk-reference#roletype-enumeration) for all accepted values.
+-   See [RoleType Enumeration](web-sdk-enumerations#roletype-enumeration) for all accepted values.
 
 Creating a CustomEntity:
 

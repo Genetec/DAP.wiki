@@ -371,7 +371,7 @@ Use privilege overrides when partition visibility is not enough and you need dif
 
 Partition access controls whether a user can see entities in a partition. Privilege overrides go further by controlling what specific privileges a user has within that partition. For example, a user might have the "Modify cardholders" privilege globally but have it denied on a specific partition.
 
-See [Privilege GUIDs](web-sdk-reference#privilege-guids) for the `{privilege-guid}` values used by these calls.
+See [Privilege GUIDs](web-sdk-constants#privilege-guids) for the `{privilege-guid}` values used by these calls.
 
 ### Get privilege overrides for a user
 
@@ -577,7 +577,7 @@ Both forms produce the same result. The shorter form is easier to read when all 
 
 ## System partitions
 
-Security Center automatically creates two special partitions (see [Well-Known Entity GUIDs](web-sdk-reference#well-known-entity-guids) for complete list):
+Security Center automatically creates two special partitions (see [Well-Known Entity GUIDs](web-sdk-constants#well-known-entity-guids) for complete list):
 
 ### Root partition
 

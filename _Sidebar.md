@@ -151,6 +151,9 @@
 * [System endpoints](web-sdk-system-endpoints)
 * [Performance guide](web-sdk-performance-guide)
 * [Reference](web-sdk-reference)
+* [Endpoints](web-sdk-endpoints)
+* [Constants](web-sdk-constants)
+* [Enumerations](web-sdk-enumerations)
 * [Under the hood](web-sdk-under-the-hood)
 * [Troubleshooting](web-sdk-troubleshooting)
 

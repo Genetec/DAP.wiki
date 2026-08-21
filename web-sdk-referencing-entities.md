@@ -67,7 +67,7 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Page=1,PageSize=2
 ```
 
 Parameters:
-- **`EntityTypes@Cardholder`**: Specifies the type of entities to retrieve (see [EntityType Enumeration](web-sdk-reference#entitytype-enumeration) for all available types). You can specify multiple types with `@`, such as `EntityTypes@Cardholder@Credential`.
+- **`EntityTypes@Cardholder`**: Specifies the type of entities to retrieve (see [EntityType Enumeration](web-sdk-enumerations#entitytype-enumeration) for all available types). You can specify multiple types with `@`, such as `EntityTypes@Cardholder@Credential`.
 - **`Page=1`** *(optional)*: Specifies the page number to retrieve. Set this explicitly when paginating.
 - **`PageSize=2`** *(optional)*: Specifies the number of results per page. Set a positive `PageSize` when paginating. If you omit `PageSize` or set `PageSize=0`, the Web SDK returns all matching results without pagination. Avoid unpaged queries on large systems because the response can be very large.
 

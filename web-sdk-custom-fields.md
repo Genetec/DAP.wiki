@@ -432,7 +432,7 @@ When retrieving entity data, each custom field includes these properties:
 ### Core properties
 - `Name` (string) - Custom field name
 - `Guid` (GUID) - Unique identifier for the custom field
-- `EntityType` - Entity type this field applies to. See [EntityType enumeration](web-sdk-reference#entitytype-enumeration).
+- `EntityType` - Entity type this field applies to. See [EntityType enumeration](web-sdk-enumerations#entitytype-enumeration).
 - `ValueType` - Data type of the field, such as `Text`, `Numeric`, or `Boolean`
 - `Value` (varies) - Current value for this entity
 - `DefaultValue` (varies) - Default value when not set

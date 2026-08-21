@@ -1042,17 +1042,13 @@ There are two different thumbnail concepts in the Web SDK.
 
 #### Camera thumbnail
 
-The camera entity itself has a `Thumbnail` property.
-
-When you read the full camera entity, that property appears in the serialized response:
+The full serialized camera entity can include a `Thumbnail` member:
 
 ```http
 GET /entity/{camera-guid}
 ```
 
-Camera thumbnails are not supported through the Web SDK.
-
-Do not use the Web SDK to read or update `Camera.Thumbnail`.
+Do not rely on this member to retrieve or update a camera thumbnail.
 
 #### Video thumbnails from archived video
 

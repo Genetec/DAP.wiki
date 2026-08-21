@@ -133,7 +133,7 @@ Parameters:
 - `Source` - Entity that raised the event
 
 > [!NOTE]
-> `Event` accepts an event type name or its numeric value. For the values you can send, see [EventType enumeration](web-sdk-reference#eventtype-enumeration).
+> `Event` accepts an event type name or its numeric value. For the values you can send, see [EventType enumeration](web-sdk-enumerations#eventtype-enumeration).
 
 ## Reading incidents
 
@@ -276,7 +276,7 @@ The table below separates writable properties from server-managed metadata.
 | `Source` | GUID | Read/Write | 00000000-0000-0000-0000-000000000000 | Source entity GUID |
 | `Template` | GUID | Read/Write | 00000000-0000-0000-0000-000000000000 | Incident template GUID |
 | `Timestamp` | Timestamp | Read/Write | 0001-01-01T00:00:00 | When incident occurred |
-| `Event` | Event type | Read/Write | "None" | Trigger event type. Accepts a name or a numeric value on input. See [EventType enumeration](web-sdk-reference#eventtype-enumeration). |
+| `Event` | Event type | Read/Write | "None" | Trigger event type. Accepts a name or a numeric value on input. See [EventType enumeration](web-sdk-enumerations#eventtype-enumeration). |
 | `EventEntities` | List of GUIDs | Read/Write | [] (empty array) | Entities involved in event |
 | `References` | List of GUIDs | Read/Write | [] (empty array) | Related entities |
 | `AlarmInstance` | Integer | Read/Write | -1 | Linked alarm instance ID |
@@ -530,7 +530,7 @@ When no tile recording is attached, `GetTileRecording()` returns an empty object
 
 ## Incident category management
 
-Incident categories must exist in the system before they can be assigned to incidents. Category management is performed through the **SystemConfiguration entity** (see [Well-Known Entity GUIDs](web-sdk-reference#well-known-entity-guids)), not the `/incident` endpoint.
+Incident categories must exist in the system before they can be assigned to incidents. Category management is performed through the **SystemConfiguration entity** (see [Well-Known Entity GUIDs](web-sdk-constants#well-known-entity-guids)), not the `/incident` endpoint.
 
 SystemConfiguration GUID: `00000000-0000-0000-0000-000000000007`
 
@@ -1040,7 +1040,7 @@ Manage categories:
 - Privilege: Modify incident categories
 - Operations: `AddIncidentCategory`, `EditIncidentCategory`, `RemoveIncidentCategory`
 
-For the GUIDs used with `HasPrivilege` and `SetPrivilegeState`, see [incident privilege GUIDs](web-sdk-reference#incidents).
+For the GUIDs used with `HasPrivilege` and `SetPrivilegeState`, see [incident privilege GUIDs](web-sdk-constants#incidents).
 
 ### Checking user privileges
 

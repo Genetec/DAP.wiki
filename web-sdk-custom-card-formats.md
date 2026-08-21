@@ -368,6 +368,6 @@ XML validation error:
 
 ## See also
 
-- [Built-in card format identifiers](web-sdk-reference#built-in-card-format-identifiers): Well-known GUIDs, card format identifiers, and enumerations.
+- [Built-in card format identifiers](web-sdk-constants#built-in-card-format-identifiers): Well-known GUIDs, card format identifiers, and enumerations.
 - [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
 - [Working with custom fields](web-sdk-custom-fields): Custom entity properties.
