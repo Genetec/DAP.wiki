@@ -1,6 +1,6 @@
 # The /customCardFormats endpoint
 
-Custom card formats define how credential cards are read and decoded by card readers in Security Center. This guide covers retrieving, creating, updating, deleting, and exporting custom card format definitions.
+Custom card formats define how credential cards are read and decoded by card readers in Security Center. This guide covers retrieving, creating, updating, and deleting custom card format definitions.
 
 > [!IMPORTANT]
 > All `/customCardFormats` routes require the **General settings** privilege in the Access control task.
@@ -21,7 +21,7 @@ Common use cases include:
 
 ## Retrieving custom card formats
 
-Use these endpoints when you need to inspect existing format definitions before reusing, exporting, or updating them.
+Use these endpoints when you need to inspect existing format definitions before reusing or updating them.
 
 ### Retrieve all formats
 
@@ -143,7 +143,7 @@ Content-Type: text/plain
 
 The request body is the XML string containing the card format definition.
 
-The XML must use a `CardFormat` document root. The most reliable way to build a valid request body is to export an existing custom card format, edit its values, and reuse that `CardFormat` XML.
+The XML must use a `CardFormat` document root. To build a valid request body, retrieve an existing custom card format, use its definition as a template, and serialize the resulting definition as `CardFormat` XML on the client.
 
 Send the request body as UTF-8 or plain ASCII text. A UTF-16 encoded body can fail with `There is an error in XML document (1, 1)`.
 
@@ -222,7 +222,7 @@ Content-Type: text/plain
 ```
 
 > [!IMPORTANT]
-> The reliable update path is: export an existing format, edit the exported XML, then send that full document back to an `updateBy...` route. A shorter create-style XML body can be rejected with `The format name '{name}' already exists` even when the route target is the existing format.
+> The reliable update path is: retrieve an existing format, edit its definition, serialize the definition as `CardFormat` XML on the client, and send the full document to an `updateBy...` route. A shorter create-style XML body can be rejected with `The format name '{name}' already exists` even when the route target is the existing format.
 
 A successful update returns:
 
@@ -268,52 +268,6 @@ A successful deletion returns:
 
 > [!IMPORTANT]
 > Deleting a card format converts existing credentials that use it to undecoded Wiegand. The raw bit data is preserved, but the field names and decoded values are lost. In the credential's `Format` object, `Type` becomes `UndecodedWiegand` and `FormatId` changes to the raw-format GUID `00000000-0000-0000-0000-000000000000`. The credential remains active. If you call `GetCredentialFormatId()` afterward, it can still return the deleted custom format GUID.
-
-## Exporting custom card formats
-
-Export card format definitions to XML files for backup or sharing. Exported XML is also the safest starting point for update requests.
-
-> [!IMPORTANT]
-> Export operations write files **on the Web SDK server**, not the client machine. The file path in the request body must be accessible to the Web SDK service account on the server.
-
-A custom card format can be exported by its internal ID, FormatID GUID, or name. The request body is the server-side file path where the XML should be saved.
-
-By internal ID:
-
-```http
-POST /customCardFormats/exportById/{id}
-Content-Type: text/plain
-
-C:\ServerExports\MyCardFormat.xml
-```
-
-By FormatID GUID:
-
-```http
-POST /customCardFormats/exportByFormatId/{formatId}
-Content-Type: text/plain
-
-C:\ServerExports\MyCardFormat.xml
-```
-
-By name:
-
-```http
-POST /customCardFormats/exportByName/{name}
-Content-Type: text/plain
-
-C:\ServerExports\MyCardFormat.xml
-```
-
-A successful export creates the XML file at the requested path on the Web SDK server and returns:
-
-```json
-{
-  "Rsp": {
-    "Status": "Ok"
-  }
-}
-```
 
 ## Identifier types
 

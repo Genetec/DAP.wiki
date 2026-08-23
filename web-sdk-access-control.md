@@ -385,7 +385,7 @@ The guide uses these practical rules:
 - PIN values are numeric text. Quote the PIN value in `KeypadCredentialFormat(...)` when leading zeroes must be preserved.
 - Custom card formats and FASC-N formats depend on exact field names and field representations.
 
-One limitation matters for PIN workflows: the Web SDK enforces the fixed `16`-digit maximum, but not the configured minimum PIN length. If the minimum length matters, get it from the system administrator or handle the creation error returned by the server. When a PIN starts with `0`, use the quoted form `KeypadCredentialFormat(%22{pin}%22)` so the stored PIN keeps that leading zero.
+The Web SDK enforces the fixed `16`-digit maximum and the configured minimum PIN length. A PIN below the configured minimum causes the request to fail with a PIN-length error. When a PIN starts with `0`, use the quoted form `KeypadCredentialFormat(%22{pin}%22)` so the stored PIN keeps that leading zero.
 
 For custom formats, look up the definition first and then build the field map from that definition. For more information, see [Working with Custom Card Formats](web-sdk-custom-card-formats).
 

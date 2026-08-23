@@ -134,9 +134,6 @@ See [Managing custom entity types](web-sdk-custom-entity-types).
 | `/customCardFormats/deleteByName/{name}` | DELETE | Delete card format by name |
 | `/customCardFormats/deleteByFormatId/{formatId}` | DELETE | Delete card format by format ID |
 | `/customCardFormats/deleteById/{id}` | DELETE | Delete card format by ID |
-| `/customCardFormats/exportByName/{name}` | POST | Export card format XML by name |
-| `/customCardFormats/exportByFormatId/{formatId}` | POST | Export card format XML by format ID |
-| `/customCardFormats/exportById/{id}` | POST | Export card format XML by ID |
 
 See [The /customCardFormats endpoint](web-sdk-custom-card-formats).
 
