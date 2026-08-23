@@ -29,7 +29,7 @@ The focus is on the camera workflows that third-party integrations most often ne
 
 The main video entity in the Web SDK is `Camera`.
 
-A camera is also connected to two other important video entities:
+A camera is also connected to two other video entities:
 
 - A `VideoUnit`, which is the unit that hosts the camera.
 - An `ArchiverRole`, which records the camera and provides its default recording configuration.
@@ -132,7 +132,7 @@ Read the main identity and relationship fields:
 GET /entity?q=entity={video-unit-guid},Name,Description,Manufacturer,Model,MacAddress,FirmwareVersion,ArchiverRoleGuid,Cameras,Devices
 ```
 
-The most useful fields are:
+The key fields are:
 
 - `Name` and `Description`, which give the unit's display name and free-form description.
 - `Manufacturer`, `Model`, `MacAddress`, and `FirmwareVersion`, which describe the hardware.
@@ -363,7 +363,7 @@ If you want a narrower response, read only the fields you need:
 GET /entity?q=entity={video-stream-guid},Name,Camera,VideoCompressionAlgorithm,ConstantBitRate,PreferredConnectionType,SupportedConnectionTypes,VideoCompressionCapabilities,VideoCompressions
 ```
 
-The most important parts of that response are:
+The key parts of that response are:
 
 - `VideoCompressionCapabilities`, which gives the supported bitrate range, frame-rate range, and supported resolutions.
 - `VideoCompressions`, which gives the current scheduled stream configuration.
@@ -495,7 +495,7 @@ For the general search patterns behind this, see [Referencing entities](web-sdk-
 
 ### Camera identity and state
 
-The camera properties most useful to Web SDK developers are:
+The camera properties for Web SDK developers are:
 
 | Meaning | Web SDK member | Read | Update |
 |---------|----------------|------|--------|
@@ -1209,7 +1209,7 @@ Read the current blocked state:
 GET /entity?q=entity={camera-guid},IsBlocked
 ```
 
-One practical rule matters here: the block start time cannot be in the future. Use a current or past UTC start time when calling `Block`.
+The block start time cannot be in the future. Use a current or past UTC start time when calling `Block`.
 
 #### Finding blocking history
 
@@ -1221,7 +1221,7 @@ GET /report/BlockingVideoEvent?q=Cameras@{camera-guid},TimeRange.SetTimeRange({s
 
 ### Reports that go with video workflows
 
-These are the video reports most useful alongside camera operations:
+These video reports work alongside camera operations:
 
 | Report | Use it for |
 |--------|------------|
@@ -1412,7 +1412,7 @@ Read the role directly:
 GET /entity?q=entity={media-gateway-role-guid},Name,Type,RunningState,IsOnline,RoleServers,CurrentServer,ListenPort,UseRtsps,NeedsAuthentication,HttpPort,HttpsPort,WebApplicationPath
 ```
 
-The fields most useful to an RTSP integration are:
+The fields for an RTSP integration are:
 
 - `ListenPort` is the RTSP port to use in the stream URL. The default is `654`.
 - `UseRtsps` indicates whether the role serves `rtsps://` over TLS instead of `rtsp://`.

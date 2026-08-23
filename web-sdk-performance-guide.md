@@ -31,7 +31,7 @@ Performance gain: JSON responses are typically 30-40% smaller and parse faster t
 
 ## Field projection
 
-Field projection is the simplest way to reduce payload size when you only need a few properties.
+Field projection reduces payload size when you only need a few properties.
 
 ### Request only what you need
 
@@ -175,7 +175,7 @@ POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),AddMember({ent
 POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),entity={partition-guid},AddMember({entity-guid-2}),entity={partition-guid},AddMember({entity-guid-3})
 ```
 
-Both produce the same result. The first form is shorter because it chains method calls on the same entity without repeating `entity=`. Calls are processed in order, which matters when operations depend on each other.
+Both produce the same result. The first form is shorter because it chains method calls on the same entity without repeating `entity=`. Calls are processed in order, so later calls can depend on earlier ones.
 
 Query strings are subject to length limits. Split very large batched requests into smaller chunks before the URL approaches client or server limits.
 
@@ -200,7 +200,7 @@ When you make your first authenticated request, the Web SDK creates a session th
 | 5 minutes of inactivity | Session expires |
 | Active event subscription | Keeps the session active while the subscription remains open |
 
-### Session behavior in practice
+### Session behavior at runtime
 
 - If a session expires, the next authenticated request creates a new session.
 - Session-scoped settings (for example `/creationpartition`) do not carry over to a new session.

@@ -110,11 +110,11 @@ Two topics affect every Web SDK integration: how credentials are protected in tr
 
 ## Your first API call
 
-Let's walk through making your first Web SDK request to verify your setup.
+This section walks through making your first Web SDK request to verify your setup.
 
 ### Test connectivity
 
-The simplest API call tests if the Web SDK role is online:
+The basic API call tests if the Web SDK role is online:
 
 ```bash
 curl -X GET "https://your-server:4590/WebSdk/" \
@@ -140,7 +140,7 @@ Common errors:
 
 ### Query an entity
 
-Let's retrieve information about a specific cardholder:
+Retrieve information about a specific cardholder:
 
 ```bash
 curl -X GET "https://your-server:4590/WebSdk/entity?q=entity={cardholder-guid},Name,FirstName,LastName,EmailAddress" \
@@ -425,7 +425,7 @@ Security recommendation: Always use HTTPS (TLS) in production environments to pr
 
 ## SDK connection licensing
 
-Your Security Center license specifies the number of concurrent SDK connections allowed. You need to understand how Security Center counts connections to plan license capacity and stay compliant.
+Your Security Center license specifies the number of concurrent SDK connections allowed. Security Center counts each unique combination of credentials, Application ID, and Web SDK instance as one connection. Understand this to plan license capacity and stay compliant.
 
 How connections are counted:
 
@@ -509,7 +509,7 @@ Example:
 
 ## High availability and load balancing
 
-Security Center supports role failover and multiple Web SDK instances for high availability and scalability. However, it is critical to understand that **your integration is responsible for managing connections** in both scenarios.
+Security Center supports role failover and multiple Web SDK instances for high availability and scalability. However, **your integration is responsible for managing connections** in both scenarios.
 
 ### Failover
 
@@ -572,7 +572,7 @@ Use this comparison to separate what Security Center handles for you from what y
 | **Failover** | Directory automatically switches role to secondary server when primary fails | Detect connection failure, discover new active server, reconnect, and re-authenticate |
 | **Load Balancing** | Nothing - each Web SDK role is independent | Choose which role instance to connect to, distribute requests, implement load balancing strategy |
 
-Key takeaway: Security Center provides the infrastructure (failover mechanism, multiple role support), but **your integration is responsible for all connection management and request distribution logic**.
+Security Center provides the infrastructure (failover mechanism, multiple role support), but **your integration is responsible for all connection management and request distribution logic**.
 
 ## Rate limiting
 

@@ -215,7 +215,7 @@ GET /entity?q=entity={guid},Name
 
 That request resolves to the custom field, not to the SDK property.
 
-Other points to keep in mind:
+Other points:
 
 - Custom fields are matched by exact name and entity type.
 - The supported custom-field value types are `Text`, `Numeric`, `Boolean`, `DateTime`, `Decimal`, `Image`, `Entity`, and `Date`.
@@ -315,7 +315,7 @@ Examples keep initializer braces and commas unencoded for readability. Replace p
 
 Not all SDK methods are callable through the Web SDK. A method call can succeed only when every argument can be created from the query string.
 
-The binder works by trying to convert each argument to the target SDK type. In practice, the reliable binding paths are scalar conversions, GUID and entity resolution, collection literals, and constructor expressions for SDK classes.
+The binder works by trying to convert each argument to the target SDK type. The reliable binding paths are scalar conversions, GUID and entity resolution, collection literals, and constructor expressions for SDK classes.
 
 Common binding paths include:
 
@@ -431,7 +431,7 @@ GET /entity?q=entity={map-guid},MapObjects[0].Latitude
 
 For collection properties, the presence of a setter is not the main rule.
 
-What matters first is the collection object returned by the getter:
+The collection object returned by the getter decides the behavior:
 
 - A get-only property can still support collection updates when it returns a mutable collection instance. That is why `UnlockSchedules`, `Credentials`, and `Groups` work with collection operators even though those properties do not have setters.
 - A get-only property remains read-only when the returned type is read-only. `MapObjects`, `Parents`, and `Children` stay read-only for that reason.
@@ -527,11 +527,11 @@ The Web SDK converts query string values to the expected SDK types automatically
 | `Enum` | Enum name or numeric value | `DoorForced.BuzzerBehavior=SuppressReaderBuzzer` |
 | `Image` and `byte[]` | Base64 text | `Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...` |
 
-`DateTime` parsing has one important limit: time-only strings such as `06:43:22` are rejected to avoid ambiguous matches with `TimeSpan`.
+`DateTime` parsing has one limit: time-only strings such as `06:43:22` are rejected to avoid ambiguous matches with `TimeSpan`.
 
 ### Character escaping in values
 
-The most important rule is to escape only the characters that would otherwise change how the query is split.
+Escape only the characters that would otherwise change how the query is split.
 
 Use these rules:
 
@@ -566,7 +566,7 @@ POST /entity?q=entity={door-guid},UnlockSchedules@{guid1}@{guid2}
 POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 ```
 
-The important distinction is position: `@` is structural immediately after a collection name, but inside `Property=value` it is treated as part of the value.
+The distinction is position: `@` is structural immediately after a collection name, but inside `Property=value` it is treated as part of the value.
 
 Use URL encoding for transport-level characters such as spaces, braces, `+`, or non-ASCII characters. Use Base64 for image and byte-array values.
 
@@ -754,7 +754,7 @@ For `/alarm` and `/action`, earlier method calls are not undone if a later metho
 
 For `/incident`, each completed incident is sent before the request moves on to the next one. If a later step fails, any incident that was already sent is not rolled back.
 
-For `/report/{report-type}`, the important status behavior is the response status. Report results can return `Ok`, `Partial`, or `TooManyResults`.
+For `/report/{report-type}`, the response status is the status behavior. Report results can return `Ok`, `Partial`, or `TooManyResults`.
 
 ### Failure responses
 
@@ -901,7 +901,7 @@ POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),AddMember({ent
 POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),entity={partition-guid},AddMember({entity-guid-2}),entity={partition-guid},AddMember({entity-guid-3})
 ```
 
-Both produce the same result. The first form is shorter because all calls target the same entity. Calls are processed in order, which matters when operations depend on each other.
+Both produce the same result. The first form is shorter because all calls target the same entity. Calls are processed in order, so later calls can depend on earlier ones.
 
 ## See also
 
