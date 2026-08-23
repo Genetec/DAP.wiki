@@ -85,7 +85,7 @@ manager.Initialize(engine, cameraGuid);
 
 The `clientSubnet` parameter is a Security Center network GUID used to resolve the PTZ RTSP route. It does not change the camera GUID, camera capabilities, command arguments, or privilege checks.
 
-This matters when the SDK application, Media Router, Archiver, and camera are not all reachable through the same Security Center network. The value should identify the client network from which the SDK application consumes the PTZ stream. It is not a camera selector and it is not the camera entity GUID.
+When the SDK application, Media Router, Archiver, and camera are not all reachable through the same Security Center network, the value should identify the client network from which the SDK application consumes the PTZ stream. It is not a camera selector and it is not the camera entity GUID.
 
 For a single camera, pass the network GUID as the third argument to `Initialize`. The manager uses it to resolve the PTZ route for that camera through the requested client network.
 

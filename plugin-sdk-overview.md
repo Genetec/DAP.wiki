@@ -4,7 +4,7 @@ The Plugin SDK enables you to create advanced, fully embedded integrations that 
 
 ## Understanding roles in Security Center
 
-Before diving into plugin development, it's important to understand the concept of Roles in Security Center, as plugins function as custom roles within the system.
+Understand the concept of Roles in Security Center first, because plugins function as custom roles within the system.
 
 ### What are Roles?
 
@@ -344,13 +344,13 @@ var myPluginTypeGuid = new Guid("{12345678-1234-1234-1234-123456789012}");
 // This is NOT directly accessible from Plugin.PluginGuid - that's the role instance GUID
 ```
 
-### Key Takeaways
+### Plugin GUIDs and role instances
 
 1. **Plugin.PluginGuid is a ROLE instance GUID** - it's different for each instance
 2. **PluginDescriptor.PluginGuid is a PLUGIN TYPE GUID** - same for all instances
 3. **Role entity GUID == Plugin.PluginGuid** - they're the same thing
 4. **Multiple instances of the same plugin** have different Plugin.PluginGuid but same PluginDescriptor.PluginGuid
-5. **Use Plugin.PluginGuid for 99% of operations** - it identifies YOUR specific instance
+5. **Use `Plugin.PluginGuid` to identify your specific instance** - it identifies YOUR specific instance
 
 ### Plugin discovery and loading
 

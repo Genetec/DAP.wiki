@@ -303,7 +303,7 @@ When set to `false` (default):
 
 ### Related entities by entity type
 
-For certain entity types, `DownloadAllRelatedData = true` also loads related entities into the cache. These related entities do not appear in the query result DataTable but are available via `GetEntity()`.
+For certain entity types, `DownloadAllRelatedData = true` also loads related entities into the cache. When `StrictResults` is `true`, these related entities do not appear in the query result DataTable but are available via `GetEntity()`. With the default `StrictResults = false`, their GUIDs can also appear in the result. See [Understanding StrictResults](#understanding-strictresults).
 
 | When You Query | Related Entities Loaded |
 |----------------|------------------------|
@@ -383,7 +383,7 @@ async Task LoadSpecificEntities(Engine engine, IEnumerable<Guid> entityGuids)
 }
 ```
 
-#### Important behaviors when using EntityGuids
+#### Behaviors when using EntityGuids
 
 These rules apply when you load entities by GUID:
 
@@ -405,6 +405,7 @@ For advanced scenarios, use a two-step approach to first get entity GUIDs, then 
 var guidQuery = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
 guidQuery.EntityTypeFilter.Add(EntityType.Camera);
 guidQuery.Name = "Lobby"; // Only cameras whose names contain "Lobby"
+guidQuery.NameSearchMode = StringSearchMode.Contains; // The default matches names that start with the value
 guidQuery.GuidsOnly = true; // Only return GUIDs, do not load into cache
 
 var guidResults = await Task.Factory.FromAsync(guidQuery.BeginQuery, guidQuery.EndQuery, null);
@@ -446,11 +447,11 @@ async Task LoadEntitiesWithPagination(Engine engine, params EntityType[] types)
     QueryCompletedEventArgs args;
     do
     {
-        // Entities from this page are immediately added to the cache,
-        // and the SDK raises EntitiesAdded events.
+        // Entities from this page are added to the cache. EntitiesAdded
+        // is raised for entities that were not already cached.
         args = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
         query.Page++;
-    } while (args.Data.Rows.Count >= query.PageSize);
+    } while (args.Data.Rows.Count > query.PageSize);
 }
 ```
 
@@ -670,7 +671,7 @@ await Task.Factory.FromAsync(cardholderQuery.BeginQuery, cardholderQuery.EndQuer
 
 Use the specialized query type for the entity type when you need filters that `EntityConfigurationQuery` does not provide.
 
-## Important behaviors to understand
+## Behaviors to understand
 
 These behaviors affect notification timing, memory usage, and when the SDK sends requests to the server.
 

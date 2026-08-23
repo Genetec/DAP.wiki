@@ -70,7 +70,7 @@ Each Access Manager maintains its own stream and applies `MaximumResultCount` to
 > - To read every Access Manager from the beginning, leave `StartingAfterIndexes` empty.
 > - To resume specific Access Managers, add one `RawEventIndex` per Access Manager you want.
 
-The simplest correct pattern is to query one Access Manager at a time, clearing `StartingAfterIndexes` and adding the single index for that Access Manager, so each stream is paged with its own cursor:
+The correct pattern is to query one Access Manager at a time, clearing `StartingAfterIndexes` and adding the single index for that Access Manager, so each stream is paged with its own cursor:
 
 ```csharp
 var query = (AccessControlRawEventQuery)engine.ReportManager.CreateReportQuery(ReportType.AccessControlRawEvent);

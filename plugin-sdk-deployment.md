@@ -17,7 +17,7 @@ Security Center supports two registration methods:
 
 ### Plugin vs workspace module
 
-Before diving into registration methods, it's important to understand what you're deploying:
+Understand what you are deploying before choosing a registration method:
 
 Plugin (Server-side):
 - Custom server-side role that performs background tasks, integrations, or logic execution
@@ -130,7 +130,7 @@ AddFoldersToAssemblyProbe = True
 
 Starting with Security Center 5.13, you can register plugins using XML configuration files instead of the Windows Registry. This method offers several advantages:
 
-- **No administrative access required** for registry modification
+- **No registry writes required**
 - **Cross-platform compatibility** - works on Linux systems
 - **File monitoring** - Security Center automatically detects changes
 
@@ -146,7 +146,7 @@ The directory location depends on your Security Center version:
 ### XML file naming
 
 - Each file must end with `.Plugin.xml`
-- The prefix is arbitrary and doesn't affect plugin identity
+- The prefix is the plugin's registration name. Keep it stable across versions
 - Examples: `MyPlugin.Plugin.xml`, `CustomReport.Plugin.xml`
 
 ### XML configuration format
@@ -273,7 +273,7 @@ If you're using Security Center 5.13 or later, you don't need to worry about cho
 
 Recommended approach: Use XML files directly
 - Create XML files in the appropriate directory for your Security Center version
-- No registry access required
+- No registry writes required
 - Better security and maintainability
 
 ### For cross-version compatibility
@@ -285,7 +285,6 @@ Recommended approach: Deploy both methods simultaneously
 
 Benefits:
 - Works on all Security Center versions
-- Registry provides backup if XML files are accidentally deleted
 - No version detection logic needed in deployment scripts
 - Automatic migration handles the transition
 
@@ -434,7 +433,7 @@ No. Security Center continuously monitors the XML folder and automatically detec
 Use absolute paths, or supported path tokens that expand to absolute paths, for `ServerModule`, `ClientModule`, and `Client`. Security Center does not resolve relative paths against the plugin XML file location or the plugin installation folder. Supported tokens are `%CurrentPath%`, `%ExecPath%`, and .NET `Environment.SpecialFolder` names such as `%ProgramFiles%`, `%ProgramFilesX86%`, and `%CommonApplicationData%`. Example: `%ProgramFiles%\Genetec\Plugins\MyPlugin.dll`. Arbitrary Windows environment variables, such as `%TEMP%` or custom variables, are not expanded.
 
 **What happens if a DLL path is invalid?**
-The system silently skips loading that component. Server and client components load independently; if one fails, the other can still succeed.
+An invalid `ServerModule` path stops the plugin role from loading; the role reports the failure in its diagnostics and retries. Server and client components load independently; if one fails, the other can still succeed.
 
 **Can one DLL be used for both server and client?**
 Yes, for .NET Framework plugins. Use the same DLL path for both `ServerModule` and `ClientModule`. For .NET plugins, you must use separate assemblies. See [Building .NET plugins](plugin-sdk-net8) for details.

@@ -18,7 +18,7 @@ When the base `Engine` API offers the same operation, use the base API. For exam
 
 Security Center normally assigns the GUID when an entity is created. The entity-creation extensions let your plugin supply the GUID instead.
 
-This matters for integrations that mirror items from an external system: creating the entity with the GUID your plugin already associates with the external item keeps both systems aligned on a single identifier.
+For integrations that mirror items from an external system, creating the entity with the GUID your plugin already associates with the external item keeps both systems aligned on a single identifier.
 
 When the external system identifies its items with GUIDs, use the external item's GUID as the entity GUID. Your plugin then needs no mapping table: any part of the integration that holds the external record can address the Security Center entity directly, and when the entity must be created again, for example when your plugin re-synchronizes with the external system, it keeps the same identity.
 

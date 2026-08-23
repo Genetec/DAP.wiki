@@ -1170,9 +1170,9 @@ public class SendEmailOnAlarmMacro : UserMacro
 }
 ```
 
-### Remember that macros run server-side
+### Macros run server-side
 
-Always keep in mind that your macro executes on the **Security Center server**. File paths refer to the server's file system, not the client's. Network resources must be accessible from the server.
+Your macro executes on the **Security Center server**. File paths refer to the server's file system, not the client's. Network resources must be accessible from the server.
 
 Incorrect approach - assumes client file system:
 

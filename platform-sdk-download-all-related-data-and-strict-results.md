@@ -102,7 +102,7 @@ LPR-specific entity types (`HotlistRule`, `ParkingRule`, `LprUnit` rules, and si
 `StrictResults` does not change which filters the query applies, and it does not change what the query loads into the local cache. It controls whether the result `DataTable` is guaranteed to contain only the matched entities.
 
 - `StrictResults = true`: The result `DataTable` is guaranteed to contain only the entities that matched the filter.
-- `StrictResults = false` (the default): The result `DataTable` can also include entities related to the matched entities. In practice it contains only the matched entities in this combination as well.
+- `StrictResults = false` (the default): The result `DataTable` can also include entities related to the matched entities. It contains only the matched entities in this combination as well.
 
 Set `StrictResults = true` when your code must rely on every row being an entity that matched the filter. Otherwise the setting makes no observable difference.
 
@@ -142,7 +142,7 @@ foreach (DataRow row in result.Data.Rows)
 
 ## Edge cases
 
-Some query combinations affect how `DownloadAllRelatedData` and `StrictResults` behave in practice. Most code does not need to handle these cases explicitly, but they explain results that are easy to misread.
+Some query combinations affect how `DownloadAllRelatedData` and `StrictResults` behave. Most code does not need to handle these cases explicitly, but they explain results that are easy to misread.
 
 ### Partition queries
 

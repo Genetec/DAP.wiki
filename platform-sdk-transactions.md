@@ -47,7 +47,7 @@ This lock does not coordinate transactions from other `Engine` instances or othe
 
 ## When and why to use transactions
 
-Transactions are most useful when you want better performance, consistent multi-entity changes, or both.
+Use transactions when you want better performance, consistent multi-entity changes, or both.
 
 ### Request batching
 
@@ -246,7 +246,7 @@ Use these distinctions to choose the right transaction pattern for your hosting 
 
 ### QueueUpdate vs ExecuteTransactionAsync
 
-Understanding when to use these different methods is important for plugin development:
+Choose between these methods based on your plugin's threading model:
 
 #### ExecuteTransactionAsync
 - Runs the transaction on the engine thread and manages commit and rollback
