@@ -11,7 +11,7 @@ In Web SDK terms, that question is built from a small set of entities:
 - `Door`, `DoorSide`, `Elevator`, `Floor`, and `Area` represent where access applies.
 - `AccessRule` ties those pieces together.
 
-One concept is especially important: access is granted or denied to people, not to credentials. A credential is only the way the system identifies the person who is requesting access.
+Access is granted or denied to people, not to credentials. A credential is only the way the system identifies the person who is requesting access.
 
 ## Model
 
@@ -62,15 +62,13 @@ classDiagram
     Area --> Elevator : groups
 ```
 
-This diagram is conceptual. It shows how the main access-control entities relate to each other in Web SDK workflows.
+This diagram shows how the main access-control entities relate to each other in Web SDK workflows.
 
 ### Cardholders and visitors
 
 `Cardholder` is the standard person profile used for ongoing access.
 
 `Visitor` represents a person who is managed with the same access-control model, but typically for short-term access. Visitors usually have a shorter lifecycle and are often checked in and checked out explicitly.
-
-In practical terms:
 
 - Cardholders and visitors are the people to whom access is granted or denied.
 - Visitors have a shorter lifecycle and visitor-specific fields such as `Arrival`, `VisitDate`, `Departure`, escort assignment, and checkout state.
@@ -118,7 +116,7 @@ The `Configuration` section later in this guide covers supported credential form
 
 `CardholderGroup` lets you manage access for multiple people at once.
 
-Instead of assigning the same access rule to many individuals one by one, you can add cardholders to a group and assign the rule to the group. This is the normal way to manage access at scale.
+Instead of assigning the same access rule to many individuals one by one, you can add cardholders to a group and assign the rule to the group. This is how you manage access at scale.
 
 In Web SDK workflows, cardholder groups are typically used to:
 
@@ -128,7 +126,7 @@ In Web SDK workflows, cardholder groups are typically used to:
 
 #### Built-in cardholder groups
 
-Security Center includes two built-in cardholder groups that are important in access-control workflows:
+Security Center includes two built-in cardholder groups used in access-control workflows:
 
 | Group | GUID | Meaning |
 |-------|------|---------|
@@ -139,18 +137,18 @@ These groups already exist in the system. You do not create them yourself.
 
 The `Visitors` group is a cardholder group with `IsVisitorGroup=true`.
 
-The `All cardholders` group is especially important because system-wide access behavior is often expressed through rules that target this built-in group.
+System-wide access behavior is often expressed through rules that target the `All cardholders` built-in group.
 
 ### Schedules
 
 `Schedule` defines when access applies.
 
-Schedules are used in two important ways:
+Schedules are used in two ways:
 
 - On `AccessRule`, to define when the rule is active.
 - On `Door` and `Floor`, to define unlock or free-access periods.
 
-This distinction matters:
+The distinction:
 
 - An access rule schedule controls when a person is allowed or denied by that rule.
 - A door or floor unlock schedule controls when the place itself is freely accessible.
@@ -187,7 +185,7 @@ The Web SDK exposes this through `IsDenyingRule`.
 - `IsDenyingRule=false` means the rule grants access while it is active.
 - `IsDenyingRule=true` means the rule denies access while it is active.
 
-That distinction is important because the same access-rule structure can be used either to allow normal access or to block access during a scheduled period.
+The same access-rule structure can be used either to allow normal access or to block access during a scheduled period.
 
 #### Access rules versus direct access
 
@@ -201,14 +199,12 @@ Use an access rule when you want a reusable access decision that combines:
 
 Use direct access when you want to grant a specific person or group access on a specific access point without creating a reusable rule.
 
-In practice:
-
 - Access rules are applied to places such as doors, elevators, and areas.
 - Direct access is applied to specific access points such as a door side or a floor.
-- Access rules are the normal way to manage ongoing access.
+- Access rules manage ongoing access.
 - Direct access is better suited to exceptions, special cases, or tightly targeted grants.
 
-This distinction matters because an access rule carries schedule logic, while a direct access grant does not create that same reusable rule structure.
+An access rule carries schedule logic, while a direct access grant does not create that same reusable rule structure.
 
 #### Built-in access rules
 
@@ -244,7 +240,7 @@ A door has two sides:
 - `DoorSideIn`
 - `DoorSideOut`
 
-This matters because access is directional. A person might be allowed on one side of the door but not the other.
+Access is directional. A person might be allowed on one side of the door but not the other.
 
 In Web SDK requests, you can work with the whole door or with one specific side:
 
@@ -267,27 +263,27 @@ Conceptually:
 - Floors are the destinations that belong to that elevator.
 - Access can be managed at the elevator level or the floor level, and schedules can also be applied at the floor level.
 
-In practical terms, a floor can carry its own access rules and unlock schedules, even though it belongs to an elevator.
+A floor can carry its own access rules and unlock schedules, even though it belongs to an elevator.
 
 ### Areas
 
 `Area` represents a secured space.
 
-Areas are important because they let you model access in terms of spaces instead of only individual doors. An area can group related access-controlled elements and is also used in people-count workflows.
+Areas let you model access in terms of spaces instead of only individual doors. An area can group related access-controlled elements and is also used in people-count workflows.
 
 In Web SDK operations, areas distinguish between:
 
 - Perimeter doors, which define the boundary of the area.
 - Captive doors, which are inside the area but do not define that boundary.
 
-The difference is important:
+The difference:
 
 - A perimeter door is a door you cross to enter or exit the area.
 - A captive door is a door that belongs to the area, but moving through it does not mean entering or leaving that area.
 
-This distinction matters because perimeter doors are used for area entry and exit, while captive doors are internal to the area. In practical terms, perimeter doors are the doors that matter when you model area crossings, direction, people counting, and similar area-based access behavior.
+Perimeter doors are used for area entry and exit, while captive doors are internal to the area. Perimeter doors are the doors you use when you model area crossings, direction, people counting, and similar area-based access behavior.
 
-In the Web SDK, the most useful area members for this are:
+In the Web SDK, the area members for this are:
 
 - `PerimeterDoors`
 - `AllDoors`
@@ -448,7 +444,7 @@ This means:
 
 - These helpers are not part of the normal credential lifecycle.
 - They matter mainly when you are troubleshooting or correcting undecoded/custom Wiegand credentials.
-- Built-in constructor formats such as `WiegandStandardCredentialFormat(...)` are still the normal way to create credentials.
+- Built-in constructor formats such as `WiegandStandardCredentialFormat(...)` are still how you create credentials.
 - When you need a `format-guid`, read it from an existing credential's `Format.FormatId` value or from the custom card format definition you want to target.
 
 #### FASC-N and custom field values
@@ -495,7 +491,7 @@ The main naming and support details are:
 - Config Tool calls the security-clearance value `Security clearance`, but the Web SDK member is `AccessPermissionLevel`.
 - `Bypass antipassback rules` is not exposed through the `q=` member surface for `CardholderGroup`.
 
-The `Working with cardholder groups` examples later in this guide show the normal request shapes for reading, updating, and changing membership.
+The `Working with cardholder groups` examples later in this guide show the request shapes for reading, updating, and changing membership.
 
 ### Schedules
 
@@ -521,7 +517,7 @@ For doors, rule application can also be directional:
 - Apply it to `Out`
 - Apply it to `Both`
 
-The `Creating access rules` and `Applying access to places` examples later in this guide show the main request shapes.
+The `Creating access rules` and `Applying access to places` examples later in this guide show the request shapes.
 
 ### Doors, door templates, and hardware mapping
 
@@ -555,14 +551,14 @@ Two practical distinctions matter here:
 
 For floors, use the floor GUID returned by the parent elevator when you want to read or configure one specific floor.
 
-Floors are not created with `NewEntity(Floor)`. In practice, create or obtain them through elevator configuration, then work with the floor entity by GUID.
+Create or obtain floors through elevator configuration, then work with the floor entity by GUID.
 
 For areas, distinguish clearly between:
 
 - Perimeter doors added with `AddDoor({door-guid})`
 - Captive doors added with `AddCaptiveDoor({door-guid})`
 
-The `Applying access to places` and `Working with floors and unlock schedules` examples later in this guide show the normal request shapes.
+The `Applying access to places` and `Working with floors and unlock schedules` examples later in this guide show the request shapes.
 
 ### Finding entities
 
@@ -947,7 +943,7 @@ Unassign a credential from a cardholder:
 POST /entity?q=entity={credential-guid},CardholderGuid=00000000-0000-0000-0000-000000000000
 ```
 
-The property name changes on purpose. The assign example uses `Cardholder={cardholder-guid}` because it reads naturally as a relationship update. The unassign example uses `CardholderGuid=00000000-0000-0000-0000-000000000000` because clearing the GUID is the clearest way to remove the assignment.
+To assign a credential, use `Cardholder={cardholder-guid}`. To unassign a credential, set `CardholderGuid=00000000-0000-0000-0000-000000000000` to clear the assignment.
 
 Deactivate a credential:
 
@@ -1588,13 +1584,13 @@ For Web SDK integrations, the practical consequence is:
 - Use access rules, areas, and doors to model normal movement
 - Use `/action` when you need to correct runtime state after an exception, operator intervention, or data mismatch
 
-The most important runtime correction actions are:
+The runtime correction actions are:
 
 - `ForgiveAntipassback({cardholder-guid})`
 - `ModifyPeopleCount({area-guid},{cardholder-guid},true|false)`
 - `ResetPeopleCount({area-guid})`
 
-Do not assume `ModifyPeopleCount(...)` always produces an immediate visible `PeopleCount` change. The SDK explicitly states that hardware antipassback can ignore this correction. Also note that `ResetPeopleCount(...)` affects nested areas as well.
+`ModifyPeopleCount(...)` simulates an in or out access for a cardholder. If hardware antipassback is used, the operation does not modify the hardware status and is ignored. `ResetPeopleCount(...)` resets the area's people count and also affects nested areas.
 
 ### Working with live access-control actions
 
