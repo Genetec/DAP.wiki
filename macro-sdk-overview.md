@@ -107,7 +107,7 @@ The macro acts as an advanced sensor, and the event-to-action system reacts to e
 
 ### Scheduled tasks
 
-In Config Tool under **Automation** or **System > Scheduled Tasks**, create a scheduled task to run a macro at a specific date/time or on a recurring schedule (daily, weekly, etc.).
+In Config Tool under **Automation** or **System > Scheduled Tasks**, create a scheduled task to run a macro at a specific date/time or on a recurring schedule (daily, weekly, and so on).
 
 Configure the schedule and select the action "Run a macro," specifying which macro and any context override needed. The macro executes automatically according to that schedule without manual intervention.
 
@@ -230,17 +230,17 @@ Macros run on the server's CPU. If you trigger many macros at once, they all com
 
 ### No user interface
 
-Macros do not have a graphical interface. They run in the background. The only way to interact is via Security Desk controls (start/stop) or by the macro sending messages/events. If you need user interaction (such as prompting the user for input or showing a decision dialog), a macro alone cannot do that directly. For interactive functionality, a Plugin or Custom UI would be needed.
+Macros do not have a graphical interface. They run in the background. The only way to interact is via Security Desk controls (start/stop) or by the macro sending messages/events. If you need user interaction (such as prompting the user for input or showing a decision dialog), a macro alone cannot do that directly. For interactive functionality, a plugin or custom UI would be needed.
 
 ### Maintenance and upgrades
 
-Whenever you upgrade Security Center, verify that your macros still work. Genetec's SDK can change between versions, though minor updates are usually backward compatible. Always review the Security Center Release Notes and SDK documentation for changes that might affect your macro (such as deprecated API calls).
+Whenever you upgrade Security Center, verify that your macros still work. The Security Center SDK can change between versions, though minor updates are usually backward compatible. Always review the Security Center Release Notes and SDK documentation for changes that might affect your macro (such as deprecated API calls).
 
 Maintain source code externally and document what each macro does. This helps if the original author is not available or if an issue arises later. Debugging macros can be difficult once deployed, so thorough testing in a staging environment is recommended.
 
 ### Draft vs active macros
 
-If a macro is left in Draft state, it will not run. This might sound obvious, but it's easy to forget to toggle off draft mode after finishing development. Always double-check the macro's status if it's not executing when triggered.
+If a macro is left in Draft state, it does not run. This might sound obvious, but it's easy to forget to toggle off draft mode after finishing development. Always double-check the macro's status if it's not executing when triggered.
 
 Draft mode is helpful to prevent accidental execution of a macro that's not ready or fully tested.
 

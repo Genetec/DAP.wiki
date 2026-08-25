@@ -172,7 +172,7 @@ public class MyMacro : UserMacro
 
 Initialization order:
 1. Constructor called (nothing initialized yet)
-2. Macro framework sets `Sdk`, `MacroLogger`, `InstanceGuid`, etc.
+2. Macro framework sets `Sdk`, `MacroLogger`, `InstanceGuid`, and so on
 3. Macro framework sets your parameter properties
 4. Framework calls `Execute()` (everything is now initialized)
 
@@ -218,7 +218,7 @@ public class MyMacro : UserMacro
 ```
 
 > [!IMPORTANT]
-> If multiple classes inherit from `UserMacro`, the macro will fail to execute because the runtime cannot determine which class is the entry point.
+> If multiple classes inherit from `UserMacro`, the macro fails to execute because the runtime cannot determine which class is the entry point.
 
 ### Required methods
 
@@ -251,7 +251,7 @@ protected override void CleanUp()
 ```
 
 > [!IMPORTANT]
-> Always clean up in `CleanUp()`, not in `Execute()`. The runtime guarantees `CleanUp()` will be called even if `Execute()` throws an exception.
+> Always clean up in `CleanUp()`, not in `Execute()`. The runtime guarantees `CleanUp()` is called even if `Execute()` throws an exception.
 
 ## MacroParameters attribute
 
@@ -291,7 +291,7 @@ public class MyMacro : UserMacro
 
 Type: `bool` (default: `false`)
 
-When `true`, only one instance of this specific macro can run at a time. If another execution request is made while an instance is already running, the new request will be ignored.
+When `true`, only one instance of this specific macro can run at a time. If another execution request is made while an instance is already running, the new request is ignored.
 
 > [!IMPORTANT]
 > This applies per-macro, not globally. Other macros can still run concurrently.
@@ -373,7 +373,7 @@ Controls whether the macro runs in a 64-bit or 32-bit process.
 Use `Run64Bit = true` when:
 - The macro needs more than 2GB of memory
 - The macro uses 64-bit native libraries
-- The macro performs memory-intensive operations (large datasets, image processing, etc.)
+- The macro performs memory-intensive operations (large datasets, image processing, and so on)
 
 > [!NOTE]
 > Most macros don't need this. Keep the default unless you have specific requirements. The `Run64Bit` parameter availability depends on your Security Center version.
@@ -402,7 +402,7 @@ Type: `bool` (default: `false`)
 When `true`, the macro requests elevated privileges to run with administrative rights.
 
 - Required when the macro needs to perform privileged operations
-- The macro process will run with elevated permissions
+- The macro process runs with elevated permissions
 
 Use when:
 - The macro needs to access protected system resources
@@ -534,7 +534,7 @@ Only these types are supported as macro parameters:
 | `double` | `0.0` | Double-precision floating point |
 
 > [!IMPORTANT]
-> Using any other type will cause the property to be ignored as a parameter. Notably, `uint`, `long`, and `float` are **not** supported.
+> Using any other type causes the property to be ignored as a parameter. Notably, `uint`, `long`, and `float` are **not** supported.
 
 ### Parameter requirements
 
@@ -544,7 +544,7 @@ For a property to be recognized as a macro parameter, it must meet ALL of these 
 2. **Must have a public setter** - `{ get; set; }` with public accessibility
 3. **Must be writable** - Read-only properties are ignored
 4. **Must have a supported type** - One of the types listed above
-5. **Must not conflict with base class property names** - Read-only base class properties like `Sdk`, `MacroLogger`, `InstanceGuid`, `MacroGuid`, etc. will cause compilation errors if redeclared. Additionally, avoid using the property name `PermissionSet`, which is reserved by the base class (though it won't cause compilation errors, it may be ignored during parameter discovery)
+5. **Must not conflict with base class property names** - Read-only base class properties like `Sdk`, `MacroLogger`, `InstanceGuid`, and `MacroGuid` cause compilation errors if redeclared. Additionally, avoid using the property name `PermissionSet`, which is reserved by the base class (though it won't cause compilation errors, it may be ignored during parameter discovery)
 
 ```csharp
 // VALID parameters
@@ -738,7 +738,7 @@ public class MonitoringMacro : UserMacro
 > [!IMPORTANT]
 > - `Exit()` can **only** be called in macros with `KeepRunningAfterExecute = true`
 - Calling it on other macros throws `InvalidOperationException`
-- After calling `Exit()`, `CleanUp()` will be called automatically
+- After calling `Exit()`, `CleanUp()` is called automatically
 - This is the proper way to stop a long-running macro from within (rather than external abort)
 
 ## Macro instance events
@@ -1018,7 +1018,7 @@ How it works:
 1. Add `Debugger.Launch()` at the beginning of your `Execute()` method
 2. Run the macro from Config Tool (manually or via Event-to-Action)
 3. When the dialog appears, select your running Visual Studio instance
-4. Visual Studio will attach and break at the `Debugger.Launch()` call
+4. Visual Studio attaches and breaks at the `Debugger.Launch()` call
 5. Set breakpoints in your code and step through execution
 6. Debug normally using Visual Studio's debugging tools
 
@@ -1331,7 +1331,7 @@ To reference additional .NET Framework assemblies (for example, `System.Drawing.
 5. When prompted, enter the full assembly name: `System.Drawing.dll`
 6. Restart the Macro Agent:
    - **Option A:** Restart the Directory service
-   - **Option B:** Kill `GenetecMacroAgent32.exe` in Task Manager (it will restart automatically)
+   - **Option B:** Kill `GenetecMacroAgent32.exe` in Task Manager (it restarts automatically)
 7. Your macro can now use the assembly
 
 ```csharp
@@ -1498,7 +1498,7 @@ For all macros that should benefit from the performance boost:
 
 1. Inherit from `UserMacroWithSetup`
 2. Set the same **ApplicationDomain** value: `MyMacroGroup`
-3. All these macros will share the same app domain and SDK Engine instance
+3. All these macros share the same app domain and SDK Engine instance
 
 #### Step 4: Auto-start StayAlive macro
 
@@ -1511,7 +1511,7 @@ Create a Scheduled Task to start the StayAlive macro automatically:
 5. Select **Macro**: Your StayAlive macro
 6. Save the scheduled task
 
-Result: When the Directory starts, the StayAlive macro launches and keeps the application domain alive. All macros in `MyMacroGroup` will start faster because the domain is already loaded and warmed up.
+Result: When the Directory starts, the StayAlive macro launches and keeps the application domain alive. All macros in `MyMacroGroup` start faster because the domain is already loaded and warmed up.
 
 > [!IMPORTANT]
 > The StayAlive pattern is an advanced optimization technique. Only use it when you have a clear performance need and understand how to monitor and stop the macro if necessary. Ensure your StayAlive macro has no resource leaks.
@@ -1592,7 +1592,7 @@ Log Levels:
 
 Tips:
 - Use meaningful log messages that help diagnose issues
-- Include relevant context (entity GUIDs, parameter values, etc.)
+- Include relevant context (entity GUIDs, parameter values, and so on)
 - Log at appropriate levels (avoid excessive Debug logging in production)
 - Server Admin logs persist and can be reviewed after macro execution
 
@@ -1610,7 +1610,7 @@ When developing macros, be aware that certain operations may not be available if
 
 > [!WARNING]
 > For security, macros **must not**:
-> - Open inbound network listeners (web servers, TCP sockets, etc.)
+> - Open inbound network listeners (web servers, TCP sockets, and so on)
 > - Access Security Center databases directly (use SDK only)
 > - Execute arbitrary shell commands from untrusted input
 > - Store or transmit sensitive credentials
