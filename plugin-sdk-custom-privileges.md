@@ -12,7 +12,7 @@ Custom privileges can be used to control access to:
 
 ## How custom privileges work
 
-Understanding how privileges flow through the Security Center architecture is essential for proper implementation and deployment.
+Understanding how privileges flow through the Security Center architecture is important for proper implementation and deployment.
 
 ### Privilege loading and validation
 
@@ -28,7 +28,7 @@ After discovering privilege files, the Directory:
 2. Provides these definitions to client applications when they connect
 3. Uses these definitions to validate `IsPrivilegeGranted()` calls
 
-### UI display vs privilege validation
+### UI display versus privilege validation
 
 Client applications use separate sources for displaying privileges in the UI and for validating privilege checks:
 
@@ -259,7 +259,7 @@ With this configuration, administrators cannot grant "Modify custom entities" un
 
 Security Center supports multiple methods for privilege icons. The `image` attribute on a privilege element references either a named image resource or a built-in icon name directly.
 
-**Method 1: Built-in icon name (simplest)**
+**Method 1: Built-in icon name (the simplest option)**
 
 Reference a built-in icon directly in the `image` attribute:
 
@@ -511,12 +511,12 @@ if (Workspace.Sdk.SecurityManager.IsPrivilegeGranted(MyPrivileges.ViewCustomEnti
 
 **In Plugin classes**:
 
-```csharp
-if (Engine.SecurityManager.IsPrivilegeGranted(MyPrivileges.CustomFeature))
-{
-    // User has the privilege
-}
-```
+`Engine.SecurityManager.IsPrivilegeGranted(...)` checks the account
+logged on through the plugin engine. Use this overload only when that
+account is the identity you intend to authorize.
+
+For a request initiated by an operator, use the requesting user's and
+application's identifiers with `IsPrivilegeGrantedAsync(...)`.
 
 #### Managing privilege GUIDs
 
@@ -659,7 +659,7 @@ public class MyModule : Module
 
 `UnregisterPrivileges()` only removes privileges that were registered via `RegisterPrivileges()` or loaded from custom privilege XML files. Built-in Security Center privileges cannot be unregistered. If you attempt to unregister a built-in privilege, the call has no effect.
 
-### Comparison: XML file vs RegisterPrivileges
+### Comparison: XML file versus RegisterPrivileges
 
 | Aspect | XML file | RegisterPrivileges |
 |--------|----------|-------------------|
