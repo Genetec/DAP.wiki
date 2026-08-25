@@ -1,17 +1,17 @@
 # Access control integration architecture
 
-Security Center supports different access control integration models. The correct model depends on which system owns the access control decision, which system owns the access control data, and where the physical hardware connects.
+Security Center supports different integration models for access control. The correct model depends on which system owns the access decision, which system owns the access control data, and where the physical hardware connects.
 
-This page explains two access control integration architectures:
+There are two access control integration architectures to choose from:
 
-- A Synergis RIO integration, where third-party hardware connects to a Synergis appliance and Synergis Softwire makes the access control decision.
-- An external physical access control system plugin integration, where Security Center connects to another access control system that keeps its own server, database, controllers, and decision logic.
+- A Synergis™ RIO (Readers, Inputs, and Outputs) integration, where third-party hardware connects to a Synergis appliance and Synergis Softwire makes the access decision.
+- A plugin integration for an external physical access control system (PACS), where Security Center connects to another access control system that keeps its own server, database, controllers, and decision logic.
 
-This page is an architecture reference for developers who need to identify the correct integration model before writing code.
+Use this reference to identify the correct integration model before writing code.
 
 ## Integration models
 
-Use the decision owner as the first architectural boundary. If Synergis makes the access control decision, the integration belongs in the Synergis hardware path. If another access control system makes the decision, the integration is a bridge to that system.
+Use the decision owner as the first architectural boundary. If Synergis makes the access decision, the integration belongs in the Synergis hardware path. If another access control system makes the access decision, the integration is a bridge to that system.
 
 | Model | Use this model when | Access decision owner | Security Center role | External system role |
 | --- | --- | --- | --- | --- |
@@ -56,9 +56,9 @@ flowchart LR
     PANEL <--> OUTPUTS
 ```
 
-In this architecture, the third-party hardware is not an independent access control system. It is an interface into Synergis. The hardware reports what happens at the edge, such as credential reads, PIN entries, input state changes, and online or offline state. Softwire evaluates access rules, schedules, antipassback, interlocks, first-person-in behavior, and other Synergis access control logic. Softwire then sends commands to the hardware, such as activating an output or providing reader feedback.
+In this architecture, the third-party hardware isn't an independent access control system. It is an interface into Synergis. The hardware reports what happens at the edge, such as credential reads, PIN entries, input state changes, and online or offline state. Softwire evaluates access rules, schedules, antipassback, interlocks, first-person-in behavior, and other Synergis access control logic. Softwire then sends commands to the hardware, such as activating an output or providing reader feedback.
 
-RIO does not require a separate middleware server. The hardware talks directly to the Synergis appliance through the RIO API.
+RIO doesn't require a separate middleware server. The hardware talks directly to the Synergis appliance through the RIO API.
 
 ## RIO runtime behavior
 
@@ -83,7 +83,7 @@ sequenceDiagram
     Softwire->>SC: Publish access event
 ```
 
-The important architectural point is that the decision happens in Softwire. The panel does not decide whether the cardholder has access, except for supported offline behavior when the integration implements it and the system is configured for it.
+The important architectural point is that the access decision happens in Softwire. The panel doesn't decide whether the cardholder has access, except for supported offline behavior when the integration implements it and the system is configured for it.
 
 ## External PACS plugin integration architecture
 
@@ -93,7 +93,7 @@ The external PACS keeps its own access control server, database, controllers, re
 
 A proxy service separates the Security Center plugin role from the vendor-specific API or SDK. The plugin connects to the proxy through an integration-defined contract to synchronize entities, receive events, and send commands. The proxy adapts those operations to the external PACS. It can run near the external PACS server, where the vendor software and dependencies are installed, and isolates COM dependencies, 32-bit or 64-bit process requirements, and other vendor runtime constraints from the plugin role.
 
-The proxy does not change ownership. The external PACS still owns the access control model, makes access decisions, and controls the hardware. The diagrams in this section show an integration that uses a proxy service. When an integration does not require this separation, omit the proxy from the design.
+The proxy doesn't change ownership. The external PACS still owns the access control model, makes the access decision, and controls the hardware. The diagrams in this section show an integration that uses a proxy service. When an integration doesn't require this separation, omit the proxy from the design.
 
 ```mermaid
 flowchart LR
@@ -136,13 +136,15 @@ flowchart LR
     CTRL <--> LOCKS
 ```
 
-The plugin role is not a replacement for Access Manager or Softwire. It does not turn external controllers into Synergis controllers. It gives Security Center a server-side integration point that can synchronize entities, display status, raise events, answer reports, and route operator commands according to what the external PACS API supports.
+The plugin role isn't a replacement for Access Manager or Softwire. It does not turn external controllers into Synergis controllers. It gives Security Center a server-side integration point that can synchronize entities, display status, raise events, answer reports, and route operator commands according to what the external PACS API supports.
 
-The plugin copies the entities that operators need to monitor: cardholders and their pictures, credentials, doors, readers, units, inputs, outputs, and areas, based on what the external PACS API provides.
+The plugin copies the entities that operators need to monitor: cardholders and their pictures, credentials, doors, readers, units, inputs, outputs, and areas.
 
-The plugin creates Security Center entities. Operators monitor an imported door the same way they monitor any other door, and they find imported cardholders, credentials, and areas in the same tasks, maps, and reports as the rest of the system. The difference is ownership: the plugin role owns these entities, not an Access Manager role. Security Center has no connection to the physical hardware; the external PACS controls the hardware. The state of a door, reader, unit, input, or output reflects what the external PACS last reported. When an operator sends a command to one of these entities, Security Center passes the command to the external PACS, and the external PACS operates the hardware.
+The plugin creates Security Center entities. Operators monitor an imported door the same way they monitor any other door, and they find imported cardholders, credentials, and areas in the same tasks, maps, and reports as the rest of the system.
 
-The plugin does not copy access rules or schedules. The external PACS decides who can go through which door, so the access rules and schedules stay in the external PACS. Each access event already identifies the cardholder and the door, and that is enough to monitor activity and run reports.
+The difference is ownership: the plugin role owns these entities, not an Access Manager role. Security Center has no connection to the physical hardware; the external PACS controls the hardware. The state of a door, reader, unit, input, or output reflects what the external PACS last reported. When an operator sends a command to one of these entities, Security Center passes the command to the external PACS, and the external PACS operates the hardware.
+
+The plugin doesn't copy access rules or schedules. The external PACS decides who can go through which door, so the access rules and schedules stay in the external PACS. Each access event already identifies the cardholder and the door, and that is enough to monitor activity and run reports.
 
 ## Plugin runtime behavior
 
@@ -174,9 +176,9 @@ A recoverable event path has three parts:
 
 Recovered events represent past activity. Store them for reports and history, and reserve live event monitoring for current activity.
 
-Event recovery depends on the external PACS API. If the API cannot return events for a past time range or replay missed notifications, events generated during a disconnection are lost. Confirm this capability during API evaluation, before implementation.
+Event recovery depends on the external PACS API. If the API can't return events for a past time range or replay missed notifications, events generated during a disconnection are lost. Confirm this capability during API evaluation, before implementation.
 
-Commands follow the opposite path. Security Center does not directly energize the lock. Security Center asks the plugin to perform an operation, and the plugin asks the external PACS to perform the operation.
+Commands follow the opposite path. Security Center doesn't directly energize the lock. Security Center asks the plugin to perform an operation, and the plugin asks the external PACS to perform the operation.
 
 ```mermaid
 sequenceDiagram
@@ -198,9 +200,11 @@ sequenceDiagram
     Plugin->>SC: Update status or raise event
 ```
 
-The command set depends on the external PACS API and the plugin implementation. Unlock, lock, lockdown, reset, and group commands are not guaranteed by the Plugin SDK. The plugin must explicitly map each operation to a supported external PACS operation.
+The command set depends on the external PACS API and the plugin implementation. The Plugin SDK doesn't guarantee unlock, lock, lockdown, reset, and group commands. The plugin must explicitly map each operation to a supported external PACS operation.
 
 ## Criteria for selecting an integration architecture
+
+Consider the following when choosing an integration model:
 
 - Which system makes the access decision
 - Which system owns cardholders and credentials
