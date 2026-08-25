@@ -1,6 +1,6 @@
 # About plugin lifecycle
 
-Understanding the plugin lifecycle is essential for proper initialization, operation, and cleanup.
+Understanding the plugin lifecycle is important for proper initialization, operation, and cleanup.
 
 ## Lifecycle overview
 
@@ -61,7 +61,7 @@ flowchart TB
 
 The constructor runs early in the lifecycle, so keep the work here minimal and deterministic.
 
-### What's available
+### What is available
 - Engine - null
 - Logger - null
 - PluginGuid - Guid.Empty
@@ -96,7 +96,7 @@ This work is handled by the base `Plugin` class.
 
 First lifecycle method where you can use the Engine.
 
-### What's available
+### What is available
 - Engine - fully initialized
 - Logger - ready to use
 - PluginGuid - your role GUID
@@ -139,7 +139,7 @@ protected override void OnPluginLoaded()
 
 Called after the database layer starts (if supported). The database state can still be connecting.
 
-### What's available
+### What is available
 - Engine - fully initialized
 - Database state - may still be connecting (if using database support)
 

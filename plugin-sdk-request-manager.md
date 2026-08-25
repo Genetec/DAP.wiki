@@ -30,7 +30,7 @@ Key concepts:
 - Multiple handlers for different request types
 - Synchronous, asynchronous, and completion-based handlers
 
-## Use Cases
+## Use cases
 
 Custom tasks:
 - User triggers task in Security Desk
@@ -51,7 +51,7 @@ Diagnostics and testing:
 
 ## Request handler types
 
-### Synchronous Handler
+### Synchronous handler
 
 Simple function that returns response immediately:
 
@@ -79,7 +79,7 @@ When to use:
 - Simple data retrieval
 - Immediate results available
 
-### Asynchronous Handler (Task-based)
+### Asynchronous handler (Task-based)
 
 Async method that can await operations:
 
@@ -186,7 +186,7 @@ private async Task<Response> HandleRequestAsync(
 }
 ```
 
-### Completion-based Handler
+### Completion-based handler
 
 Callback pattern for complex scenarios:
 
@@ -255,7 +255,7 @@ protected override void Dispose(bool disposing)
 > [!IMPORTANT]
 > * Register handlers in `OnPluginLoaded()`
 > * Remove handlers in `Dispose()`
-> * Match handler type when removing (sync vs async)
+> * Match handler type when removing (sync versus async)
 
 ## Request Routing
 
@@ -383,7 +383,7 @@ AddRequestHandler<GetDeviceStateRequest, DeviceStateResponse>(request =>
 });
 ```
 
-## Error Handling
+## Error handling
 
 When a handler throws, the RequestManager captures the exception and delivers it to the caller, where `SendRequest` and `SendRequestAsync` rethrow it as an `SdkException`.
 
@@ -451,7 +451,7 @@ Returns: `null` by default. Override to handle requests.
 |----------|------|-------------|
 | `Response` | `string` | Serialized response payload |
 
-### Implementation Example
+### Implementation example
 
 ```csharp
 [Serializable]

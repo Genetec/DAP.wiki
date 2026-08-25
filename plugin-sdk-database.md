@@ -2,7 +2,7 @@
 
 Plugins can integrate with SQL Server for persistent storage. The database infrastructure is managed by Security Center through a state machine.
 
-## Database Architecture
+## Database architecture
 
 ```mermaid
 flowchart TB
@@ -114,7 +114,7 @@ When `false`:
 - Other connections may access the database during creation
 - Use when single-user mode causes issues with your database setup
 
-## Database Lifecycle
+## Database lifecycle
 
 ### Initialization Sequence
 
@@ -141,7 +141,7 @@ Critical timing:
 
 See [Plugin SDK Lifecycle](plugin-sdk-lifecycle) for lifecycle details.
 
-## DatabaseManager Methods
+## DatabaseManager methods
 
 ### GetSpecificCreationScript()
 
@@ -237,7 +237,7 @@ public override void OnDatabaseStateChanged(DatabaseNotification notification)
 DatabaseNotification properties:
 - `State` - Current database state
 
-## Database Cleanup
+## Database cleanup
 
 Config Tool allows administrators to configure data retention policies for plugins.
 
@@ -323,7 +323,7 @@ private void CleanupEventLog(int retentionDays)
 - Should handle errors gracefully
 - Log progress and results
 
-## Database Upgrades
+## Database upgrades
 
 Support database schema versioning with upgrade scripts.
 
@@ -405,7 +405,7 @@ Upgrades run during database state transitions and can still be in progress when
 - When the stored version is higher than the expected version, the role does not connect to the database, and the role logs report "Database version is higher than current version". This happens when a previous plugin version connects to a database that a newer plugin version already upgraded. Deploy the current plugin version, or restore the database backup that matches the installed version.
 - When an upgrade item fails, the role reports "Database update failed:" with the SQL error, and the database stays at the last committed version.
 
-## Using the Database
+## Using the database
 
 ### Database Access
 

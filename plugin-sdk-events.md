@@ -8,7 +8,7 @@ For the general operational event model, see [Working with Security Center event
 
 Plugins have two ways to declare which events they want to receive:
 
-### SupportedEventSubscription Property
+### SupportedEventSubscription property
 
 Override `SupportedEventSubscription` to declaratively specify event types at the class level:
 
@@ -49,7 +49,7 @@ public class MyPlugin : Plugin
 - Event subscription does not change during plugin lifetime
 - Cleaner separation between declaration and handling
 
-### Engine.SetEventFilter Method
+### Engine.SetEventFilter method
 
 Use `Engine.SetEventFilter()` for dynamic event subscription in `OnPluginLoaded()`:
 
@@ -102,7 +102,7 @@ Engine.RemoveFromEventFilter(EventType.DoorOpenedForTooLong);
 List<EventType> currentFilter = Engine.GetEventFilter();
 ```
 
-### SupportedEventSubscription vs SetEventFilter
+### SupportedEventSubscription versus SetEventFilter
 
 Understanding when to use each approach:
 
@@ -160,7 +160,7 @@ public class MyPlugin : Plugin
 
 After the plugin registers its subscriptions, handle incoming events through the engine callback and dispatch them based on the event type.
 
-### EventReceived Handler
+### EventReceived handler
 
 Subscribe to `Engine.EventReceived` to receive events:
 
@@ -303,7 +303,7 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
     // Process on background thread
     Task.Run(async () =>
     {
-        // Long-running operation (network, database, etc.)
+        // Long-running operation (network, database, and so on)
         await SendToExternalSystemAsync(eventData);
 
         // Queue entity updates back to engine thread

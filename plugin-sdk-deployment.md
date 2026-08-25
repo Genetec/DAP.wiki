@@ -15,7 +15,7 @@ Security Center supports two registration methods:
 1. **Windows Registry** (5.12 and earlier, but also supported in 5.13+ for backward compatibility)
 2. **XML Configuration Files** (5.13+ only)
 
-### Plugin vs workspace module
+### Plugin versus workspace module
 
 Understand what you are deploying before choosing a registration method:
 
@@ -40,7 +40,7 @@ The Windows Registry method is supported in all Security Center versions for bac
 
 Starting with Security Center 5.13, **XML configuration files are the recommended method** for new plugin deployments. See [Method 2: XML Configuration Files](#method-2-xml-configuration-files-security-center-513).
 
-### Registry Locations
+### Registry locations
 
 Plugin information is stored in the Windows Registry under:
 
@@ -56,7 +56,7 @@ HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Genetec\Security Center\Plugins\
 
 Each plugin gets its own subkey under these locations.
 
-### Registry Values
+### Registry values
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
@@ -248,7 +248,7 @@ Configuration Key Clarification:
 
 ## Registry to XML migration (5.13+ automatic behavior)
 
-If you're using Security Center 5.13 or later, you don't need to worry about choosing between registry and XML methods. Here's how the automatic migration works:
+If you're using Security Center 5.13 or later, you don't need to worry about choosing between registry and XML methods. The automatic migration works as follows:
 
 ### Automatic migration process
 
@@ -263,11 +263,11 @@ If you're using Security Center 5.13 or later, you don't need to worry about cho
 ### What this means for you
 
 - **Existing deployments continue working** - your registry entries are automatically migrated
-- **You can use either method** - registry entries will become XML files automatically
+- **You can use either method** - registry entries become XML files automatically
 - **XML files are the source of truth** - once created, they take precedence over registry
 - **Deployment scripts can use both methods** for maximum compatibility
 
-## Deployment Recommendations
+## Deployment recommendations
 
 ### For new projects (5.13+)
 
@@ -307,7 +307,7 @@ Follow these steps to deploy a .NET plugin:
 7. **Restart Genetec Server** to load the new plugin.
 
 > [!WARNING]
-> Never include Genetec SDK assemblies (`Genetec.Sdk.dll`, `Genetec.Sdk.Plugin.dll`, etc.) in your deployment folder. Security Center provides these assemblies at runtime. Including copies causes version conflicts and unpredictable behavior. Ensure your project references use `<Private>False</Private>` to prevent SDK assemblies from being copied to the output folder.
+> Never include Genetec SDK assemblies (`Genetec.Sdk.dll`, `Genetec.Sdk.Plugin.dll`, and so on) in your deployment folder. Security Center provides these assemblies at runtime. Including copies causes version conflicts and unpredictable behavior. Ensure your project references use `<Private>False</Private>` to prevent SDK assemblies from being copied to the output folder.
 
 Example deployment folder structure:
 ```text
@@ -318,7 +318,7 @@ C:\Program Files\Genetec\Plugins\MyPlugin\
 └── [third-party dependencies only]
 ```
 
-## Configuration Options
+## Configuration options
 
 ### AddFoldersToAssemblyProbe
 
@@ -337,7 +337,7 @@ What it does:
 
 If omitted:
 - Dependencies will only be resolved from application base directory and GAC
-- Plugin will fail to load if dependencies can't be found
+- Plugin fails to load if dependencies can't be found
 - Failure is silent - no error messages in the UI
 
 ### NetCore flag (.NET plugins)
@@ -397,7 +397,7 @@ Silent failures:
   - `Genetec.Plugin.Role.Services.PluginLoaderService`
   - `Genetec.Reflection.PluginsProvider`
 
-## Plugin Removal
+## Plugin removal
 
 ### Complete removal process
 
@@ -418,7 +418,7 @@ To completely uninstall a plugin or workspace module:
 For 5.13+ systems:
 - XML files take precedence - plugin will continue loading if only the registry is deleted
 - Deleting XML files also deletes corresponding registry entries automatically
-- If you delete only the XML file while Security Center is offline, but leave the registry entry, the XML file will be recreated on startup
+- If you delete only the XML file while Security Center is offline, but leave the registry entry, the XML file is recreated on startup
 
 For pre-5.13 systems:
 - Only need to delete registry entries and DLLs

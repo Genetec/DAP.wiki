@@ -205,7 +205,7 @@ ModifyEntityState(PluginGuid, new PluginStateEntry("Connection", "Connected"));
 
 ## State types
 
-### Success State (Green)
+### Success state (green)
 
 Indicates normal operation:
 
@@ -219,7 +219,7 @@ Effect on role:
 - Role shows green (Running) if no error/warning states
 - State appears in diagnostics as informational
 
-### Warning State (Yellow)
+### Warning state (yellow)
 
 Indicates degraded operation:
 
@@ -245,7 +245,7 @@ When to use:
 - Partial failures
 - Approaching limits
 
-### Error State (Red)
+### Error state (red)
 
 Indicates critical failure:
 
@@ -296,7 +296,7 @@ Context best practices:
 - Use descriptive, consistent names
 - One context per subsystem
 - Clear context scope
-- Don't use too many contexts (5-10 max)
+- Do not use too many contexts (5-10 max)
 
 ## Clearing state
 
@@ -421,7 +421,7 @@ ModifyPluginState(new PluginStateEntry("Hardware",
 
 Path: System > Roles > [Plugin Role] > Diagnostics
 
-What's displayed:
+What is displayed:
 - Role's aggregated RunningState (green/yellow/red icon)
 - List of all active states by context
 - State messages
@@ -435,7 +435,7 @@ States are NOT:
 
 ## Common patterns
 
-### Connection Monitoring
+### Connection monitoring
 
 ```csharp
 private void MonitorConnection()

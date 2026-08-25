@@ -1,23 +1,23 @@
 # About the Plugin SDK
 
-The Plugin SDK enables you to create advanced, fully embedded integrations that function as custom roles within Security Center.
+The Plugin SDK enables you to create fully embedded integrations that function as custom roles within Security Center.
 
 ## Understanding roles in Security Center
 
-Understand the concept of Roles in Security Center first, because plugins function as custom roles within the system.
+Understand the concept of roles in Security Center first, because plugins function as custom roles within the system.
 
-### What are Roles?
+### What are roles?
 
-In Security Center, Roles are components that perform specific tasks within the system. Each role is associated with one or more servers, which host and execute the role's functions. Roles are essential for various operations such as managing video units, archiving data, or synchronizing users with corporate directories.
+In Security Center, roles are components that perform specific tasks within the system. Each role is associated with one or more servers, which host and execute the role's functions. Roles perform operations such as managing video units, archiving data, or synchronizing users with corporate directories.
 
-### Core features of Roles
+### Core features of roles
 
 - **Role type**: Each role has a defined type that determines its specific functions. For example, a role could be responsible for managing video units and their associated archives.
 - **Role settings**: These settings specify the parameters within which the role operates, such as data retention periods or database configurations.
-- **Server assignment**: Roles can be assigned to one or multiple servers. This allows for load balancing and failover capabilities.
+- **Server assignment**: Roles can be assigned to one or more servers. This enables load balancing and failover.
 - **Failover support**: Roles support failover, meaning they can automatically switch to a secondary server if the primary server fails, ensuring continuous operation of critical system functions.
 
-### Plugins as custom Roles
+### Plugins as custom roles
 
 When you develop a plugin using the Plugin SDK, you're creating a custom role within Security Center. Your plugin inherits many of the core features of roles, including:
 
@@ -26,7 +26,7 @@ When you develop a plugin using the Plugin SDK, you're creating a custom role wi
 - Automatic server assignment and failover support
 - Built-in health monitoring and database support
 
-This architecture allows your plugin to seamlessly integrate with Security Center's existing infrastructure and benefit from its robust server-side capabilities.
+This architecture allows your plugin to integrate with Security Center's existing infrastructure and use its server-side capabilities.
 
 ### Server-side execution
 
@@ -39,7 +39,7 @@ Plugins execute on **Security Center servers**, not on client machines running C
 
 Before building plugins, you should be familiar with:
 
-### Platform SDK Foundation
+### Platform SDK foundation
 Plugins are built **on top of** the Platform SDK. The Plugin SDK provides the hosting infrastructure and lifecycle management, but all entity operations, queries, events, and transactions use the Platform SDK through the `Engine` property.
 
 Essential Platform SDK guides:
@@ -50,14 +50,14 @@ Essential Platform SDK guides:
 **All Platform SDK concepts apply to plugins** - entities, transactions, queries, events, and caching all work the same way through the `Engine` property.
 
 > [!IMPORTANT]
-> Plugin-created entities default to `State.NotRunning` and appear offline (red) in Config Tool until the plugin sets the running state. See [About plugin entity ownership](plugin-sdk-entity-ownership) for the patterns to set and maintain running state.
+> Plugin-created entities default to `State.NotRunning` and appear offline, shown in red, in Config Tool until the plugin sets the running state. See [About plugin entity ownership](plugin-sdk-entity-ownership) for the patterns to set and maintain running state.
 
-### Certificates and Licensing
+### Certificates and licensing
 Plugins require an SDK certificate to authenticate with Security Center. See:
 - **[Plugin SDK Certificates](plugin-sdk-certificates)** - Certificate requirements for plugin roles
 - **[SDK Certificates for Integrations](platform-sdk-certificates)** - General certificate and licensing information
 
-### Development Requirements
+### Development requirements
 - **Security Center SDK** installed
 - **Visual Studio** 2022 or later
 - **.NET Framework 4.8** or **.NET 8** (Security Center 5.13+)
@@ -91,17 +91,17 @@ The plugin host handles:
 - Database initialization (if supported)
 - State reporting to Config Tool
 
-### Plugin Components
+### Plugin components
 
-A plugin consists of three essential parts:
+A plugin consists of three parts:
 
-**1. Plugin Class** - Your implementation inheriting from `Genetec.Sdk.Plugin.Plugin`
+**1. Plugin class** - Your implementation inheriting from `Genetec.Sdk.Plugin.Plugin`
 - Receives a fully-initialized `Engine` instance
 - Implements abstract `OnQueryReceived()` method
 - Implements abstract `Dispose(bool disposing)` method
 - Overrides lifecycle methods (`OnPluginLoaded()`, `OnPluginStart()`)
 
-**2. PluginDescriptor Class** - Metadata and registration information
+**2. PluginDescriptor class** - Metadata and registration information
 - Defines plugin name, description, and unique GUID
 - Specifies default configuration
 - Optional: Defines images for UI representation
@@ -231,15 +231,15 @@ The list structure allows a plugin to accept multiple valid certificates. This s
 - Different deployment environments use different certificates
 - Multiple partners deploy the same plugin with their own certificates
 
-**3. Certificate File** - Authentication and licensing
-- Must be named `{Namespace}.{ClassName}.cert` (e.g., `Genetec.Dap.MyPlugin.cert`)
+**3. Certificate file** - Authentication and licensing
+- Must be named `{Namespace}.{ClassName}.cert` (for example, `Genetec.Dap.MyPlugin.cert`)
 - Placed in a `Certificates` folder next to the plugin DLL
 - Contains ApplicationId that validates against license
 - See [Plugin SDK Certificates](plugin-sdk-certificates) for details
 
 ## Understanding plugin GUIDs and role instances
 
-This is a critical concept: There are TWO different GUIDs to understand:
+This is a critical concept: There are two different GUIDs to understand:
 
 ### PluginDescriptor.PluginGuid - the plugin type ID
 
@@ -308,7 +308,7 @@ flowchart TB
     (Different role instance GUID)"]
 ```
 
-### Practical Usage
+### Practical usage
 
 Use Plugin.PluginGuid (role instance GUID) for:
 - Accessing your role's configuration
@@ -365,7 +365,7 @@ When a plugin role starts:
 7. **Database setup** - If `IPluginDatabaseSupport`, starts the database layer
 8. **Plugin start** - Calls `OnPluginStart()`
 
-Key Points:
+Key points:
 - Engine is pre-authenticated - no `LogOnAsync()` needed
 - Multiple instances of the same plugin can run if `IsSingleInstance = false`
 - Each plugin role instance gets its own Engine and Plugin instance

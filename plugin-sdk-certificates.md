@@ -84,7 +84,7 @@ For example, if you create two instances of `MyPlugin` role:
 
 ## ApplicationId property in PluginDescriptor
 
-In addition to the certificate file, you can specify allowed ApplicationIds directly in your `PluginDescriptor` class using the `ApplicationId` property:
+Along with the certificate file, you can specify allowed ApplicationIds directly in your `PluginDescriptor` class using the `ApplicationId` property:
 
 ```csharp
 public class MyPluginDescriptor : PluginDescriptor

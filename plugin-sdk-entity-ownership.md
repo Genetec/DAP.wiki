@@ -1,6 +1,6 @@
 # About plugin entity ownership
 
-When a plugin creates entities in Security Center using the SDK, those entities are **owned by the plugin** and marked with special properties that distinguish them from entities created by Config Tool or external applications. Understanding plugin entity ownership is crucial for proper plugin development.
+When a plugin creates entities in Security Center using the SDK, those entities are **owned by the plugin** and marked with special properties that distinguish them from entities created by Config Tool or external applications. Understanding plugin entity ownership is important for proper plugin development.
 
 ## What is plugin entity ownership?
 
@@ -24,7 +24,7 @@ What happens automatically:
 
 ## Entity properties related to ownership
 
-### OwnerRole Property
+### OwnerRole property
 
 The `OwnerRole` property returns the GUID of the role that owns the entity. For plugin-created entities, this is the GUID of the plugin's role.
 
@@ -167,7 +167,7 @@ Plugin-owned entities remain in Security Center after the plugin role stops or r
 
 Hierarchical entity types (such as areas, doors, elevators, zones, cameras, and custom entities) created by plugins are automatically added to a **plugin root area**.
 
-Purpose of Plugin Root Area:
+Purpose of the plugin root area:
 - Organizes all hierarchical entities owned by the plugin
 - Automatically created when the first hierarchical entity is created
 - Named after the plugin role
@@ -211,7 +211,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 ```
 
 Attempting Deletion from Another Context:
-If a different plugin or external application tries to delete a plugin-owned synchronized entity, the operation will fail with a `SdkException(SdkError.ReadonlyField)`.
+If a different plugin or external application tries to delete a plugin-owned synchronized entity, the operation fails with a `SdkException(SdkError.ReadonlyField)`.
 
 ## Releasing entity ownership
 

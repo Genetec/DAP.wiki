@@ -47,7 +47,7 @@ An integration can use `EntityMappings` to associate Security Center entities wi
 - Map cardholders to employee IDs in HR systems
 - Connect entities to external database records
 
-## EntityMappings vs custom fields
+## EntityMappings versus custom fields
 
 | Feature | EntityMappings | Custom fields |
 |---------|----------------|---------------|
@@ -111,7 +111,7 @@ Repeated helper calls become increasingly expensive as the number of mappings gr
 The following example adds mappings in bulk:
 
 ```csharp
-private static void AddMappingsInBulk(
+private static void AddEntityMappings(
     Role role,
     IEnumerable<EntityMapping> mappingsToAdd)
 {
