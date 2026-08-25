@@ -18,14 +18,14 @@ The SDK provides two base classes:
 Credential readers appear in both Security Desk and Config Tool. The system presents registered readers when an operator performs credential operations such as adding a credential from a cardholder's page, opening the credential management task, or returning a card. The system manages the full lifecycle:
 
 1. The module registers the credential reader with the workspace during `Load`.
-2. When a credential workflow opens, the system sets the `OperationMode` and filters available readers by calling `SupportsOperationMode()`.
+2. When a credential workflow opens, the system filters available readers by calling `SupportsOperationMode()`. `OperationMode` is mutable context and can be assigned during reader selection or changed later.
 3. The system calls `CreateView()` to obtain the reader's interface and displays it in the credential management dialog.
 4. The system calls `Activate()` to start the reader, which begins listening for hardware events.
 5. When the reader detects a credential, it raises `CredentialRetrieved` (new credential) or `ExistingCredentialRetrieved` (existing credential in the system).
 6. The system reads the credential data from the event arguments.
 7. The system calls `Deactivate()` when the workflow completes, and `Dispose()` to release resources.
 
-For `CardholderCredentialReader`, the system sets `CardholderId` before calling `Activate()` when the workflow operates within a cardholder context. The `CarholderIdChanged` event is raised when the cardholder context changes during the reader's lifetime.
+For `CardholderCredentialReader`, `CardholderId` is always `null` while `Activate()` runs. When the workflow supplies a cardholder, the system assigns `CardholderId` after activation and raises `CarholderIdChanged` each time the value changes, including when it is cleared. Handle `CarholderIdChanged`, or read `CardholderId` at the moment you need it, instead of checking it in `Activate()`.
 
 ## CredentialReader
 
@@ -105,7 +105,7 @@ OnExistingCredentialRetrieved(new ExistingCredentialRetrievedEventArgs(credentia
 
 ### OperationMode
 
-The system sets `OperationMode` on the reader before activation to indicate the current workflow context. The reader uses `SupportsOperationMode()` to declare which modes it supports, and the system only displays readers that support the active mode.
+The system uses `SupportsOperationMode()` to filter readers for the active workflow. `OperationMode` is mutable context and can be assigned during reader selection or changed later. Do not assume it has its final value when `Activate()` runs. Read its current value when handling a scan.
 
 | Value | Workflow | Description |
 |-------|----------|-------------|
@@ -125,12 +125,29 @@ public class MyCardholderReader : CardholderCredentialReader
 {
     // Implement the same abstract members as CredentialReader
 
+    public MyCardholderReader()
+    {
+        CarholderIdChanged += OnCardholderIdChanged;
+    }
+
     public override void Activate()
     {
-        if (CardholderId.HasValue)
+        // CardholderId is always null at this point.
+        // Start listening for credential scans.
+    }
+
+    private void OnCardholderIdChanged(object sender, Guid? cardholderId)
+    {
+        if (cardholderId.HasValue)
         {
-            // Reader is active within a cardholder context
+            // The workflow now operates within a cardholder context.
         }
+    }
+
+    public override void Dispose()
+    {
+        CarholderIdChanged -= OnCardholderIdChanged;
+        // Release hardware resources
     }
 }
 ```
