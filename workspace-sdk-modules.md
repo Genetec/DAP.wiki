@@ -21,11 +21,11 @@ Modules are loaded from plugin installation entries. A deployment file can set t
 
 ### Exception handling
 
-If your module throws an exception during `Load()`, Security Center logs the error and continues loading other modules. Your module will not be added to the workspace, but other modules remain unaffected. The same applies to `Unload()`: exceptions are caught and logged, allowing other modules to unload normally.
+If your module throws an exception during `Load()`, Security Center logs the error and continues loading other modules. Your module is not added to the workspace, but other modules remain unaffected. The same applies to `Unload()`: exceptions are caught and logged, allowing other modules to unload normally.
 
 ### Connection state during Load
 
-The `Load()` method is called before the application connects to the Directory server. Do not assume the client is connected when `Load()` executes. Tasks and pages can work offline by default through the `AllowOfflineExecution` property on `PageDescriptor`.
+The `Load()` method can be called before or after the application connects to the Directory server. Do not assume the client is connected when `Load()` executes. Tasks and pages can work offline by default through the `AllowOfflineExecution` property on `PageDescriptor`.
 
 If your module needs to perform actions after connection is established, subscribe to the `LoggedOn` event:
 
@@ -252,7 +252,7 @@ The static constructor runs before any instance is created, ensuring dependencie
 
 ### Choosing an approach
 
-Use `AddFoldersToAssemblyProbe` for most scenarios. It requires no code and handles simple dependencies automatically. Use `AssemblyResolver` when you need custom loading logic, dependencies in multiple locations, or version-specific behavior.
+Use `AddFoldersToAssemblyProbe` for most scenarios. It requires no code and handles simple dependencies automatically. Use `AssemblyResolver` as a starting point when you need custom loading logic. As written, it resolves assemblies by name from the module's directory; extend it for other locations or selection rules.
 
 For module registration during development and production deployment, see [Deploying plugins and workspace modules](plugin-sdk-deployment).
 
