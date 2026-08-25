@@ -71,7 +71,7 @@ Access monitors through `Workspace.Monitors`:
 
 | Member | Description |
 |--------|-------------|
-| `this[int]` | Get the monitor at the specified zero-based index. The index must be greater than or equal to `0` and less than `Count`. |
+| `this[int]` | Get a monitor by its monitor identifier. This is not a positional index. To select a monitor by position, enumerate `Workspace.Monitors`. Use `ActiveMonitor` or `DefaultMonitor` when those roles fit. |
 | `Count` | Number of monitors |
 | `GetEnumerator()` | Enumerate all monitors |
 
@@ -119,13 +119,22 @@ Workspace.ActiveMonitor.ActivePage = page;
 ```
 
 ```csharp
-// Add page to the second monitor, if one exists
+// Add a separate page to the second monitor, if one exists
 var monitor = Workspace.Monitors.Count > 1
-    ? Workspace.Monitors[1]
-    : Workspace.DefaultMonitor;
+    ? Workspace.Monitors.Skip(1).FirstOrDefault()
+    : null;
 
-monitor.Pages.Add(page);
-monitor.ActivePage = page;
+monitor ??= Workspace.DefaultMonitor;
+
+if (monitor == null)
+    return;
+
+var secondPage = new MyPage();
+secondPage.Initialize(Workspace);
+monitor.Pages.Add(secondPage);
+
+if (monitor.Pages.Contains(secondPage))
+    monitor.ActivePage = secondPage;
 ```
 
 ## Monitor notifications
