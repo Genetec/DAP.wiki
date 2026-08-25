@@ -62,7 +62,7 @@ public override List<ReportField> Fields => new List<ReportField>
 | `Event` | An event type. The framework resolves the event name for display. |
 | `Boolean` | A boolean value. |
 | `Text` | A text string. |
-| `Numeric` | An integer value. |
+| `Numeric` | A double-precision numeric value. |
 | `Decimal` | A number with a decimal place. |
 | `Image` | An image. Use `ImageMaxHeight` and `ImageMaxWidth` to constrain the display size. |
 | `TimeSpan` | A time duration. |
@@ -113,11 +113,11 @@ Create a custom filter by inheriting from `ReportFilter`, which is a WPF `UserCo
     x:Class="MyModule.MyReportFilter"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:Pages="clr-namespace:Genetec.Sdk.Workspace.Pages;assembly=Genetec.Sdk.Workspace"
-    x:Name="ctl">
+    xmlns:Pages="clr-namespace:Genetec.Sdk.Workspace.Pages;assembly=Genetec.Sdk.Workspace">
   <StackPanel Margin="4">
     <TextBlock Text="Priority:" />
-    <ComboBox SelectedIndex="{Binding Path=Priority, ElementName=ctl, Mode=TwoWay}" />
+    <ComboBox ItemsSource="{Binding Priorities}"
+              SelectedValue="{Binding Priority, Mode=TwoWay}" />
   </StackPanel>
 </Pages:ReportFilter>
 ```
@@ -126,6 +126,14 @@ Create a custom filter by inheriting from `ReportFilter`, which is a WPF `UserCo
 public partial class MyReportFilter : ReportFilter
 {
     private int m_priority;
+
+    public MyReportFilter()
+    {
+        InitializeComponent();
+        DataContext = this;
+    }
+
+    public IReadOnlyList<int> Priorities { get; } = new[] { 1, 2, 3, 4, 5 };
 
     public int Priority
     {
@@ -214,7 +222,7 @@ Return `true` if the action was handled, `false` otherwise.
 
 ## Generating reports programmatically
 
-Call `Generate()` on a report page instance to execute the query without user interaction. This is useful when your module opens a report page and wants to run the query immediately with preconfigured filters:
+Call `Generate()` on a report page instance to execute the query without user interaction. `Generate()` runs the query with the current filter state and does not check `IsMandatory` or `IsStateValid`, so set the filter values you need before you call it:
 
 ```csharp
 var page = new MyReport();
@@ -242,7 +250,7 @@ protected override SortDescriptionCollection CustomSortDescriptionCollection
 
 ## Opening reports through IReportService
 
-Use `IReportService` to open a built-in or custom report type and prepopulate its filters. Pass the report type GUID, a display name, and a `FieldsCollection` containing the initial filter values:
+Use `IReportService` to open a built-in report type and prepopulate its filters. Pass the report type GUID, a display name, and a `FieldsCollection` containing the initial filter values:
 
 ```csharp
 var reportService = Workspace.Services.Get<IReportService>();
@@ -251,12 +259,6 @@ var fields = new FieldsCollection();
 fields.Add("EntityId", doorGuid);
 
 ReportPage page = reportService.CreateReport(reportTypeId, "Door Activity", fields);
-```
-
-For custom reports, use the same `PageDescriptor.Type` GUID that identifies the custom report:
-
-```csharp
-ReportPage page = reportService.CreateReport(myCustomReportTypeGuid, "My Report", FieldsCollection.Empty);
 ```
 
 An async overload is also available:
@@ -269,7 +271,7 @@ ReportPage page = await reportService.CreateReportAsync(reportTypeId, "Door Acti
 
 Register the report page by applying the `[Page]` attribute to the report page class and creating a `CreatePageTask<T>` in your module's `Load` method. The descriptor's `Type` GUID must match the report ID declared in the server-side plugin's `SupportedCustomReports` property.
 
-The `[Page]` attribute serves two purposes: it associates the descriptor with the page class, and it makes the report page discoverable by the framework. The framework scans plugin assemblies for classes with `[Page]` attributes to find custom report page types. This scanning is independent of the module's `Load()` method.
+The `[Page]` attribute serves two purposes: it associates the descriptor with the page class, and it makes the report page discoverable by the framework. The client scans deployed Workspace SDK module assemblies for classes with `[Page]` attributes to find custom report page types. This scanning is independent of the module's `Load()` method. The server-side plugin assembly that answers the query is deployed separately, on the Security Center servers that run the plugin.
 
 `CreatePageTask<T>` adds the report task to the Security Desk home page so operators can open it interactively. For details on page descriptors and task categories, see [About pages](workspace-sdk-pages).
 
