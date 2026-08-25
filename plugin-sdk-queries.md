@@ -1,6 +1,6 @@
 # About plugin queries
 
-Plugins respond to queries from clients (Security Desk, Config Tool, Web SDK). Understanding the query flow is essential for proper implementation.
+Plugins respond to queries from clients (Security Desk, Config Tool, Web SDK). Understanding the query flow is important for proper implementation.
 
 ## Query flow architecture
 
@@ -46,7 +46,7 @@ public override List<ReportQueryType> SupportedQueries =>
 > * If `SupportedQueries` is empty or not overridden, the plugin receives no queries
 > * Custom queries require filtering by `CustomReportId`
 
-## Processing Queries
+## Processing queries
 
 The query handler is the entry point for all plugin-side query processing.
 
@@ -86,7 +86,7 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 
 When `OnQueryReceived()` is called, you must:
 
-1. **Don't block** - Return quickly or process asynchronously
+1. **Do not block** - Return quickly or process asynchronously
 2. **Send results** - Use `Engine.ReportManager.SendQueryResult()` for each result batch
 3. **Always complete** - Must call `SendQueryCompleted()` even if no results
 4. **Handle errors gracefully** - Catch exceptions and report errors
@@ -96,10 +96,19 @@ When `OnQueryReceived()` is called, you must:
 ```csharp
 protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 {
+    bool successful = false;
+    ReportError error = ReportError.None;
+
     try
     {
         // Process query...
         ProcessQuery(args.Query);
+        successful = true;
+    }
+    catch
+    {
+        error = ReportError.Unknown;
+        Logger.TraceError("Query processing failed.");
     }
     finally
     {
@@ -108,8 +117,8 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
             args.MessageId, 
             args.QuerySource, 
             PluginGuid, 
-            true, 
-            ReportError.None, 
+            successful, 
+            error, 
             string.Empty);
     }
 }
@@ -121,7 +130,7 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 
 Send results in one or more batches, then explicitly signal completion so the client can stop waiting.
 
-### Result Flow
+### Result flow
 
 ```mermaid
 flowchart TB
@@ -155,7 +164,7 @@ Engine.ReportManager.SendQueryResult(args.MessageId, results);
 
 ### SendQueryCompleted()
 
-Signals that no more results will be sent:
+Signals that no more results are sent:
 
 ```csharp
 Engine.ReportManager.SendQueryCompleted(
@@ -173,7 +182,7 @@ Engine.ReportManager.SendQueryCompleted(
 - `error` - `ReportError` enumeration value
 - `errorDetail` - Optional error details for client
 
-## Custom Queries
+## Custom queries
 
 For `ReportQueryType.Custom`, you must filter by `CustomReportId`:
 
@@ -205,7 +214,7 @@ If the client report defines a custom `ReportFilter`, the query also includes th
 4. Read `CustomQuery.FilterData` if the report defines a custom filter
 5. Only process queries matching your GUIDs
 
-## Query Cancellation
+## Query cancellation
 
 Clients can cancel queries that are taking too long, or the Directory may cancel queries that timeout:
 
@@ -233,7 +242,7 @@ protected override void OnQueryCancelled(ReportQueryCancelledEventArgs args)
 
 ## Async query processing
 
-Don't block the query thread - process asynchronously:
+Do not block the query thread - process asynchronously:
 
 ```csharp
 protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
