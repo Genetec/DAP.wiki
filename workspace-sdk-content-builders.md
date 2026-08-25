@@ -76,7 +76,7 @@ If your builder implements `BuildContent`, it is called during any of these scen
 
 When `BuildContent` is called, the context contains:
 
-- `SourceId`: The GUID of the related entity (e.g., the cardholder, camera, or access point)
+- `SourceId`: The GUID of the related entity (for example, the cardholder, camera, or access point)
 - `Parent`: The primary `ContentGroup` being assembled
 - `Fields`: The `FieldsCollection` from the primary content build. The fields belong to the parent content group, not to the `SourceId` entity. This means `BuildContent` receives the original event, alarm, or entity fields, not fields specific to the sub-entity being built.
 
@@ -236,7 +236,7 @@ int priority = context.Fields.GetValueOrDefault<int>("AlarmPriority");
 
 #### Report row
 
-When a report row (activity task) triggers content building, the `FieldsCollection` is populated from the `DataRow` columns. The available fields depend on the specific report, but typically include the same field names as events (e.g., `"SourceEntityGuid"`, `"EventType"`, `"EventTimestamp"`, `"CameraGuid"`).
+When a report row (activity task) triggers content building, the `FieldsCollection` is populated from the `DataRow` columns. The available fields depend on the specific report, but typically include the same field names as events (for example, `"SourceEntityGuid"`, `"EventType"`, `"EventTimestamp"`, `"CameraGuid"`).
 
 ### Identifying the input type
 
@@ -337,7 +337,7 @@ When a custom entity is dragged to a tile with no custom content builder registe
 
 ### What the content builder changes
 
-The content builder intercepts the entity before the default handler and returns an `EntityContentGroup` with a customized title. The cameras still display as sub-content because `EntityContentGroup` is a built-in type the system already knows how to render. The builder only needs to customize what it cares about (the title) and the rest works automatically.
+The content builder intercepts the entity before the default handler and returns an `EntityContentGroup` with a customized title. Because the first non-null result provides the tile content, the default handler never runs, and the group contains only what your builder adds to it. The camera children that the default handler would have added are absent. To keep them, build the default group first and then customize it, as shown in [Calling Build from inside a content builder](#calling-build-from-inside-a-content-builder).
 
 ### ContentBuilder required members
 
@@ -369,7 +369,19 @@ public sealed record AnalyticsPayload(DateTime DetectionTimestamp, string Label)
 
     public static bool TryDeserialize(string payload, out AnalyticsPayload result)
     {
-        result = JsonSerializer.Deserialize<AnalyticsPayload>(payload);
+        result = null;
+        if (string.IsNullOrWhiteSpace(payload))
+            return false;
+
+        try
+        {
+            result = JsonSerializer.Deserialize<AnalyticsPayload>(payload);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+
         return result != null;
     }
 }
@@ -416,9 +428,11 @@ public class AnalyticsEventExtender : EventExtender
 }
 ```
 
+Register the extender with `IEventService` in the module's `Load` method and unregister it in `Unload`, as described in [Registering event extenders](workspace-sdk-events#registering-event-extenders). Until it is registered, the extender never runs, so the `DetectionTimestamp` and `DetectionLabel` fields are never added and the content builder has nothing to read.
+
 ### Building video content with playback at detection time
 
-The content builder reads the detection timestamp from the fields and returns a `VideoContent` configured for playback at that time.
+The content builder claims the primary content for the event by overriding `BuildContentGroup`, and returns a group containing a `VideoContent` configured for playback at the detection time. Give the builder a priority below the built-in handlers it needs to precede, as described in [Choosing a priority for your builder](#choosing-a-priority-for-your-builder).
 
 ```csharp
 public sealed class AnalyticsPlaybackContentBuilder : ContentBuilder
@@ -427,7 +441,9 @@ public sealed class AnalyticsPlaybackContentBuilder : ContentBuilder
 
     public override Guid UniqueId { get; } = new("A5C2B09B-9BCB-4F01-AACB-119B1E6D6571");
 
-    public override Content BuildContent(ContentBuilderContext context)
+    public override int Priority => 150;
+
+    public override ContentGroup BuildContentGroup(ContentBuilderContext context)
     {
         var timestamp = context.Fields.GetValueOrDefault<DateTime>("DetectionTimestamp");
         if (timestamp == default)
@@ -442,7 +458,11 @@ public sealed class AnalyticsPlaybackContentBuilder : ContentBuilder
         content.VideoMode = VideoMode.Playback;
         content.SetPlaybackTimestamp(timestamp);
         content.SetLooping(timestamp.AddSeconds(-5), timestamp.AddSeconds(10));
-        return content;
+
+        var contentGroup = new ContentGroup();
+        contentGroup.Initialize(Workspace);
+        contentGroup.Contents.Add(content);
+        return contentGroup;
     }
 }
 ```
@@ -520,7 +540,7 @@ When `BuildContent` is called as part of sub-content assembly, the context provi
 
 | Property | Description |
 |----------|-------------|
-| `SourceId` | The GUID of the entity being processed (e.g., the cardholder involved in the access event). |
+| `SourceId` | The GUID of the entity being processed (for example, the cardholder involved in the access event). |
 | `Parent` | The parent `ContentGroup` being assembled. Use this to inspect or modify the parent tile's existing content. |
 
 ## Content class hierarchy
@@ -721,12 +741,12 @@ The system registers built-in content builders at the following priority ranges:
 
 ### Choosing a priority for your builder
 
-| Goal | Recommended range | Rationale |
-|------|-------------------|-----------|
+| Goal | Recommended range | Effect |
+|------|-------------------|--------|
 | Intercept a custom entity type before the default handler | 101-249 | Runs after all built-in entity handlers but before the default custom entity handler at 250. |
 | Replace built-in behavior for a standard entity type | Lower than the built-in range for that entity type | Runs before the built-in builder, claiming the entity first. Refer to the table above for specific ranges. |
 | Inject sub-content only (via `BuildContent`) | Any value | Priority matters less for `BuildContent` because all builders are called, not just the first match. However, the order they are called still follows priority. |
-| Run after all built-in builders | 251 or higher | Handles anything the built-in builders did not claim. |
+| Run after the default custom entity handler | 251 or higher | Runs after the default custom entity handler, so it does not intercept custom entities. A built-in event builder runs above this range, so it is not a guaranteed last position. |
 
 For most custom entity use cases, a priority between 101 and 249 is appropriate. This ensures your builder runs after all built-in entity-specific handlers (which top out at 100) but before the default custom entity handler (at 250) can claim the input.
 
@@ -919,7 +939,7 @@ string xml = content.Serialize(workspace);
 Content restoredContent = Content.Deserialize(workspace, xml);
 ```
 
-Both methods return `null` if the serialization service is not available or if the XML is invalid.
+`Serialize` returns `null` when the serialization service is not available. `Deserialize` returns `null` on the same condition, and also when the XML is well formed but does not describe a known content type, so check that the string you pass it is not empty before you call it.
 
 ## Displaying content on a remote monitor
 
@@ -977,7 +997,7 @@ workspace.Sdk.ActionManager.ClearTile(monitorId, tileId);
 
 | Method | Description |
 |--------|-------------|
-| `GetTile(int monitorId, int tileId)` | Get the content of a tile as an XML string. Returns `String.Empty` if the tile is empty or no response is received. Throws `SdkException` if an error occurs. |
+| `GetTile(int monitorId, int tileId)` | Get the content of a tile as an XML string. Returns `String.Empty` if the tile is empty or no response is received. |
 | `BeginGetTile(int monitorId, int tileId, AsyncCallback callback, object state)` | Begin an asynchronous operation to get tile content. Complete with `EndGetTile`. |
 | `EndGetTile(IAsyncResult asyncResult)` | Complete an asynchronous `GetTile` operation. Returns the tile content as XML. |
 | `ClearTile(int monitorId, int tileId)` | Clear the content of a specific tile. |
@@ -1066,7 +1086,7 @@ TilePattern custom = TilePattern.Create(3, rowSpans, 3, columnSpans);
 | Method | Description |
 |--------|-------------|
 | `TilePattern.Create(uint rows, uint columns)` | Create a uniform grid with the specified rows and columns. Maximum 15 rows and 15 columns. |
-| `TilePattern.Create(uint rows, IList<uint> rowSpans, uint columns, IList<uint> columnSpans)` | Create a layout with custom tile sizes. Each element in `rowSpans` and `columnSpans` defines the size of one tile. Tiles are counted left to right, top to bottom. The sum of all spans must equal rows times columns. Both lists must have the same number of elements. |
+| `TilePattern.Create(uint rows, IList<uint> rowSpans, uint columns, IList<uint> columnSpans)` | Create a layout with custom tile sizes. Each element in `rowSpans` and `columnSpans` defines the size of one tile. Tiles are counted left to right, top to bottom. Each tile covers `rowSpans[i]` by `columnSpans[i]` cells, and those areas must add up to rows times columns. Both lists must have the same number of elements. |
 | `TilePattern.Deserialize(string xml)` | Create a tile pattern from an XML string. |
 
 Assign a tile pattern to a `TilePage` to change the tile layout:
@@ -1081,16 +1101,18 @@ if (tilePage != null)
 
 ## Rendering content with TileViewBuilder and TileView
 
-`TileViewBuilder` is a component that provides custom rendering for tile content. When a tile's content changes, the system evaluates registered `TileViewBuilder` components to find one that supports the content.
+`TileViewBuilder` is a component that provides custom rendering for tile content. When a tile's content changes, the system evaluates every registered `TileViewBuilder` component to determine which ones support the content.
 
 ### How tile view selection works
 
 1. The tile content changes (through a content builder, `TileState.Content`, or `DisplayInTile`)
 2. The system creates a `TilePluginContext` describing the tile state
 3. Registered `TileViewBuilder` components are evaluated via `IsSupported(TilePluginContext)` in priority order
-4. The first builder that returns `true` creates a `TileView` via `CreateView()`
-5. The `TileView.Update(TilePluginContext)` method is called with the current context
-6. The `TileView.View` property provides the WPF `UIElement` displayed in the tile
+4. Every builder that returns `true` creates a `TileView` via `CreateView()`, and each of those views is added to the tile
+5. The `TileView.Update(TilePluginContext)` method is called on each view with the current context
+6. Each `TileView.View` property provides a WPF `UIElement` displayed in the tile
+
+Because every supporting builder contributes a view, keep `IsSupported` narrow so that your view appears only for the content it is meant to render.
 
 ### TilePluginContext
 
