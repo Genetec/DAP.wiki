@@ -6,7 +6,7 @@ A partition in Security Center is an entity that controls which parts of the sys
 
 A partition contains two main elements:
 
-1. **Members** - The entities that belong to the partition (areas, doors, cameras, cardholders, users, etc.)
+1. **Members** - The entities that belong to the partition (areas, doors, cameras, cardholders, users, and other entities)
 2. **Authorized users and groups** - Users who can see and work with those entities based on their privileges
 
 **Why use partitions?**
@@ -78,15 +78,16 @@ Response:
 }
 ```
 
-Notes:
+The creation-partition setting has these characteristics:
+
 - You can set multiple default partitions.
 - Entities created after this call are placed in these partitions.
-- This setting persists only for the duration of the current Web SDK session.
-- To change the set later in the same session, POST `/creationpartition/...` again with the new partition GUIDs. There is no separate clear endpoint; to restore default root-partition placement, POST the root partition GUID `00000000-0000-0000-0000-00000000000b`.
+- The setting persists only for the current Web SDK session.
+- To change the set later in the same session, send another `POST` request to `/creationpartition/...` with the new partition GUIDs. To restore default root-partition placement, send the root partition GUID `00000000-0000-0000-0000-00000000000b`.
 - If you do not set creation partitions, new entities follow the default partition assignment.
-- Applies only to entity types that support partitions; other entity types ignore this setting.
-- When you create a partition while this is set, that new partition is inserted into the partitions you specified.
-- If a listed partition is not accessible to the logged-on user, the call returns `Rsp.Status = "Fail"` with `SdkErrorCode = "UnsufficientPrivilege"` (HTTP 200). See the example below.
+- The setting applies only to entity types that support partitions. Other entity types ignore it.
+- When you create a partition while this setting is active, the new partition is added to the specified partitions.
+- If a listed partition is inaccessible to the logged-on user, the call returns `Rsp.Status = "Fail"` with `SdkErrorCode = "UnsufficientPrivilege"` and HTTP 200. See the example below.
 
 Failure response (partition not accessible):
 ```json
@@ -133,7 +134,8 @@ Response:
 }
 ```
 
-Notes:
+The response has these characteristics:
+
 - Each result item contains a `Guid`.
 - Use pagination for large systems.
 - The GUID `00000000-0000-0000-0000-00000000000b` is the root partition.
@@ -190,10 +192,11 @@ Response:
 }
 ```
 
-Notes:
-- Returns GUIDs of all entities in the partition.
-- Includes all entity types (doors, cameras, cardholders, etc.).
-- Can return child partitions as well.
+The response has these characteristics:
+
+- It returns the GUIDs of all entities in the partition.
+- It includes all entity types, including doors, cameras, and cardholders.
+- It can also return child partitions.
 
 ## Entity partition membership
 
@@ -220,9 +223,10 @@ Response:
 }
 ```
 
-Notes:
+The response has these characteristics:
+
 - An entity can belong to multiple partitions.
-- Returns array of partition GUIDs.
+- It returns an array of partition GUIDs.
 - Entities always belong to at least one partition.
 
 ### Add entity to partition
@@ -240,11 +244,12 @@ Response:
 }
 ```
 
-Notes:
-- First parameter is the partition GUID.
-- Second parameter is the entity GUID to add.
+The request has these requirements:
+
+- The first parameter is the partition GUID.
+- The second parameter is the entity GUID to add.
 - The target entity must support partitions.
-- Requires access to the partition and the Modify partition properties privilege.
+- The caller must have access to the partition and the Modify partition properties privilege.
 
 ### Remove entity from partition
 
@@ -261,10 +266,11 @@ Response:
 }
 ```
 
-Notes:
-- Removes the entity from the specified partition.
+The request has these requirements:
+
+- It removes the entity from the specified partition.
 - The target entity must support partitions.
-- Requires access to the partition and the Modify partition properties privilege.
+- The caller must have access to the partition and the Modify partition properties privilege.
 
 ## Creating partitions
 
@@ -288,9 +294,10 @@ Response:
 }
 ```
 
-Notes:
+The request has these characteristics:
+
 - Use `NewEntity(Partition)` to create a partition.
-- Set `Name` and optionally `Description`.
+- Set `Name` and, optionally, `Description`.
 - Include `Guid` in the projection to get the new partition's GUID.
 - Newly created partitions start with no members.
 
@@ -319,8 +326,9 @@ Response:
 }
 ```
 
-Notes:
-- Returns GUIDs of users and user groups that have effective access to this partition, including access inherited from parent partitions in the hierarchy.
+The response has these characteristics:
+
+- It returns the GUIDs of users and user groups that have effective access to the partition, including access inherited from parent partitions.
 - Partition access does not replace the privileges required for the requested operation.
 
 ### Add user access to partition
@@ -400,10 +408,11 @@ Response:
 }
 ```
 
-Notes:
-- Returns all privilege overrides for the specified user on this partition.
-- Each entry contains a `PrivilegeGuid` and a `State` (`Granted` or `Denied`).
-- Overrides are per-partition and do not inherit to child partitions.
+The response has these characteristics:
+
+- It returns all privilege overrides for the specified user on the partition.
+- Each entry contains a `PrivilegeGuid` and a `State`, either `Granted` or `Denied`.
+- Overrides apply to one partition and do not inherit to child partitions.
 
 ### Check possible states for a privilege
 
@@ -425,9 +434,10 @@ Response:
 }
 ```
 
-Notes:
-- Use this call to confirm that the state you want to set is allowed for that privilege on that partition.
-- Typical responses include `Denied`, `Granted`, or both as a comma-separated string.
+The response has these characteristics:
+
+- Use this call to confirm that the state you want to set is allowed for the privilege on the partition.
+- Responses include `Denied`, `Granted`, or both as a comma-separated string.
 - Privileges of type `Task` cannot be used for partition exceptions.
 
 ### Create or update a privilege override
@@ -445,12 +455,13 @@ Response:
 }
 ```
 
-Notes:
-- `{state}` is `Granted` or `Denied`.
+The request has these requirements:
+
+- `{state}` must be `Granted` or `Denied`.
 - The target user or user group must already have access to the partition.
-- This call sets the selected privilege and its child privileges on that partition.
-- Cannot create overrides for administrators.
-- Updates the existing override if one already exists for this privilege.
+- The call sets the selected privilege and its child privileges on the partition.
+- You cannot create overrides for administrators.
+- The call updates the existing override when one already exists for the privilege.
 
 ### Remove a privilege override
 
@@ -467,9 +478,10 @@ Response:
 }
 ```
 
-Notes:
+The request has these requirements:
+
 - The target user or user group must already have access to the partition.
-- Privileges are organized in a hierarchy. If a parent privilege has an override on this partition, remove the parent override first.
+- Privileges are organized in a hierarchy. If a parent privilege has an override on the partition, remove the parent override first.
 
 ### Set configuration privilege overrides in bulk
 
@@ -486,12 +498,13 @@ Response:
 }
 ```
 
-Notes:
+The request has these characteristics:
+
 - `{read-only}` is `true` or `false`.
 - The target user or user group must already have access to the partition.
-- When `true`: grants all view privileges and denies all modify privileges for the partition.
-- When `false`: grants all configuration privileges for the partition.
-- This is a bulk operation that sets overrides for many privileges at once.
+- When `{read-only}` is `true`, the request grants all view privileges and denies all modify privileges for the partition.
+- When `{read-only}` is `false`, the request grants all configuration privileges for the partition.
+- This bulk operation sets overrides for multiple privileges at once.
 
 ## Complete workflow examples
 

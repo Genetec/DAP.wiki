@@ -18,7 +18,7 @@ The **Entity GUID** is a universally unique identifier assigned to every entity 
 -   **Usage**: Use the GUID when you need to ensure absolute accuracy in referencing an entity, regardless of its type.
 
 
-**Example API Query Using GUID**:
+#### Example API query using a GUID
 
 ```http
 GET /entity/4eaf92b8-2f3c-4d9b-a6d5-3a5b6eebf6a4
@@ -36,10 +36,10 @@ A **Logical ID** is an optional integer identifier that is unique within a group
     LogicalId({entityType},{ID})
     ```
 
-    -   `{entityType}`: The type of the entity (e.g., `Cardholder`, `Credential`, `Area`).
+    -   `{entityType}`: The type of the entity, for example, `Cardholder`, `Credential`, or `Area`.
     -   `{ID}`: The integer-based identifier for that entity type.
 
-**Example API Query Using Logical ID**:
+#### Example API query using a logical ID
 
 ```http
 GET /entity?q=entity=LogicalId(Cardholder,42),Name,FirstName,LastName
@@ -47,7 +47,7 @@ GET /entity?q=entity=LogicalId(Cardholder,42),Name,FirstName,LastName
 
 This query retrieves the cardholder with Logical ID `42`, including the fields `Name`, `FirstName`, and `LastName`.
 
-**Practical workflow**:
+#### Practical workflow
 
 If you already know the entity GUID, the simplest way to discover its logical ID is to read it directly from the entity:
 
@@ -151,11 +151,12 @@ This response shows that there are no additional pages. The status "Ok" indicate
 
 To retrieve all results, iterate through pages until the status changes from `"TooManyResults"` to `"Ok"`.
 
-Important notes:
-- When `Status` is `"TooManyResults"`, the last result is duplicated on the next page
-- Remove the last result when processing pages (except the final page)
-- Maximum recommended PageSize is 1000 for performance
-- Default PageSize is 0 (all matching results) if not specified
+Pagination has these characteristics:
+
+- When `Status` is `"TooManyResults"`, the last result is duplicated on the next page.
+- Remove the last result when processing each page except the final page.
+- The maximum recommended `PageSize` is 1000 for performance.
+- The default `PageSize` is 0, which returns all matching results, when you omit the parameter.
 
 ### Property projection with ReturnFields
 
@@ -247,12 +248,13 @@ Example with CardholderConfiguration:
 GET /report/CardholderConfiguration?q=FirstName=John,PageSize=3,ReturnFields@Name@EmailAddress@MobilePhoneNumber
 ```
 
-Important notes:
-- The `Guid` field is always included in the response automatically
-- Property names are case-insensitive
-- Custom field names must match exactly (case-sensitive)
-- If a requested property doesn't exist on an entity type, an error will be returned
-- When querying multiple entity types, all requested properties must exist on ALL entity types in the results
+The response has these characteristics:
+
+- The `Guid` field is always included automatically.
+- Property names are case-insensitive.
+- Custom field names must match exactly and are case-sensitive.
+- If a requested property does not exist on an entity type, the request returns an error.
+- When you query multiple entity types, every requested property must exist on every entity type in the results.
 
 Mixed entity type queries:
 
@@ -358,7 +360,7 @@ GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Name=John,NameSearchMod
 
 This query retrieves `Cardholder` entities with the name `John` (starting with "John"), descriptions containing "Manager," and custom fields with the GUIDs `12345678-1234-1234-1234-1234567890ab` set to `Active` and `87654321-4321-4321-4321-0987654321ab` set to `Enabled`. By combining filters, you can create highly specific searches to target relevant entities.
 
-### Understanding AND vs OR logic
+### Understanding AND and OR logic
 
 The Web SDK uses different logical operators depending on the context.
 
@@ -683,10 +685,11 @@ Accepted formats:
   GET /report/CredentialConfiguration?q=UniqueIds@KeypadCredentialFormat(1234)
   ```
 
-Important notes:
-- Values are **decimal numbers**, not hexadecimal
-- All parameters must be specified for the format
-- Use ReturnFields to get additional credential details in the response
+The request has these requirements:
+
+- Values are **decimal numbers**, not hexadecimal.
+- Specify all parameters for the format.
+- Use `ReturnFields` to get additional credential details in the response.
 
 **4. MobileCredentialOnly**
 

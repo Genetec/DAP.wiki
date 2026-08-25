@@ -6,11 +6,11 @@ Complete these checks in order before investigating any specific error.
 
 ### Confirm that the Web-based SDK role exists and is activated
 
-Open Config Tool, go to System, then Roles. Look for the Web-based SDK role in the list.
+Open Config Tool, go to the **System** task, and select the **Roles** view. Look for the Web-based SDK role in the list.
 
-If the role does not exist, create it. See [Web SDK role setup](web-sdk-getting-started#web-sdk-role-setup) for instructions.
+If the role does not exist, create it. For instructions, see [Web SDK role setup](web-sdk-getting-started#web-sdk-role-setup).
 
-If the role exists, confirm that it is activated. If the role is deactivated, right-click it and select Maintenance, then Activate.
+If the role exists, confirm that it is activated. If the role is deactivated, right-click the role, select **Maintenance**, and then select **Activate**.
 
 ### Confirm the server assignment and network card binding
 
@@ -36,7 +36,7 @@ These values determine the URL format and whether you test with HTTP or HTTPS in
 
 ### Test connectivity from the server
 
-Open a command prompt **on the server hosting the Web-based SDK role** and send the appropriate request based on your SSL setting.
+Open a terminal on the server hosting the Web-based SDK role, and send the appropriate request based on your SSL setting.
 
 #### If SSL is OFF
 
@@ -116,25 +116,13 @@ If this test fails while the localhost test and the hostname-or-IP test succeede
 
 If you cannot connect to the Web SDK server, verify these points in order:
 
-1. **Verify the Web-based SDK role is running**
-
-   - Open Config Tool, go to System, then Roles
-   - Confirm the Web-based SDK role is active and the server is reachable
-
-2. **Confirm the server address and port**
-
-   - The default port is **4590**
-   - Check both the server address and port configuration
-
-3. **Check firewall and network settings**
-
-   - Ensure ports **4590** and **4591** are open
-   - Confirm no firewall or network rule is blocking access
-
-4. **Test DNS resolution**
-
-   - If using a domain name, confirm it resolves correctly
-   - If needed, connect directly using the server's IP address
+1. Open Config Tool, go to the **System** task, and select the **Roles** view.
+2. Confirm that the Web-based SDK role is active and that its server is reachable.
+3. Check the configured server address and port.
+4. Verify that ports **4590** and **4591** are open in the firewall.
+5. Confirm that no network rule blocks access.
+6. If you use a domain name, verify that it resolves correctly.
+7. If necessary, connect directly by using the server's IP address.
 
 ## Fixing HTTP 404 Not Found errors
 

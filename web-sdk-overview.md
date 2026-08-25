@@ -7,7 +7,7 @@ The Security Center Web SDK is an HTTP-based API that allows applications to int
 The Web SDK is a specialized Security Center role that acts as an HTTP API gateway. It allows applications to interact with Security Center using standard HTTP requests.
 
 Key capabilities:
-- **Entity management**: Create, read, update, and delete Security Center entities (cardholders, credentials, visitors, access rules, etc.)
+- **Entity management**: Create, read, update, and delete Security Center entities (cardholders, credentials, visitors, access rules, and other entities)
 - **Real-time events**: Subscribe to and receive live event streams
 - **Report execution**: Query and filter historical events
 - **Alarm operations**: Trigger and acknowledge alarms
@@ -15,7 +15,7 @@ Key capabilities:
 
 ## Architecture overview
 
-Knowing how the Web SDK works helps you build robust integrations.
+Understanding how the Web SDK works helps you avoid common integration mistakes.
 
 ### Connection flow
 
@@ -47,7 +47,7 @@ How it works:
 4. **Security Center** processes operations and returns results through the Web SDK
 
 > [!IMPORTANT]
-> Your application connects only to the Web SDK role, not directly to the Security Center Directory server. The Web SDK handles all communication with Security Center on your behalf.
+> Your application connects only to the Web SDK role, not directly to the Security Center Directory server. The Web SDK handles all communication with Security Center for your application.
 
 The Web SDK does not support cross-origin requests from browsers. Browser JavaScript cannot call the Web SDK directly. To build a browser-based application, route Web SDK requests through your own backend server acting as a proxy.
 
@@ -63,7 +63,7 @@ When you make your first authenticated request, the Web SDK creates a **session*
 
 #### Session identity
 
-Sessions are tied to the unique combination of **(credentials + Application ID + Web SDK instance)**.
+Sessions are tied to the unique combination of **credentials, Application ID, and Web SDK instance**.
 
 #### Shared sessions
 

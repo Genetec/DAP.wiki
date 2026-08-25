@@ -1,6 +1,6 @@
 # Monitoring events and alarms
 
-The Web SDK provides comprehensive real-time event monitoring capabilities, allowing applications to subscribe to and receive notifications about events and alarms as they occur in Security Center.
+The Web SDK provides real-time event monitoring capabilities, allowing applications to subscribe to and receive notifications about events and alarms as they occur in Security Center.
 
 ## Event subscriptions
 
@@ -92,10 +92,11 @@ Response:
 }
 ```
 
-Notes:
-- Each item represents one event type subscription
-- `Entities` contains all entity GUIDs subscribed for that event type
-- Returns empty result if no active subscriptions
+The response has these characteristics:
+
+- Each item represents one event type subscription.
+- `Entities` contains all entity GUIDs subscribed for that event type.
+- The response is empty when no active subscriptions exist.
 
 > [!NOTE]
 > When subscribing by entity type (for example, `event(Door,AccessGranted)`), the `Entities` list is populated asynchronously while the server resolves matching entities. Subscriptions by specific GUID appear immediately. For type-scoped subscriptions, events are delivered only after the matching entity appears in `/events/subscribed`; events that occur before that resolution are not replayed. Before relying on the stream, poll `/events/subscribed` until the expected entities are listed.
@@ -201,12 +202,13 @@ Connection flow:
    POST /events/closeconnection/{connectionId}
    ```
 
-Important notes:
-- The stream is persistent - it stays open until explicitly closed or the session expires
-- Events are only sent for active subscriptions on the current session
-- The ConnectionId in the response header is used to close the connection
-- The application must support HTTP redirects and persistent connections
-- Session keep-alive is automatic when you have both an active subscription and an open stream (1 minute intervals)
+The stream has these characteristics:
+
+- The stream remains open until you close it or the session expires.
+- The server sends events only for active subscriptions in the current session.
+- Use the `ConnectionId` response header to close the connection.
+- The application must support HTTP redirects and persistent connections.
+- The session remains active automatically when an active subscription and an open stream are present. The server sends keep-alive messages at one-minute intervals.
 
 ### Event stream format
 
@@ -567,7 +569,7 @@ Retrieve all currently active alarms in the system. Two endpoints are available:
 
 #### `/activealarms` endpoint (recommended)
 
-Modern endpoint that returns comprehensive alarm data with additional fields.
+Modern endpoint that returns alarm data with additional fields.
 
 Get active alarms:
 ```http
@@ -627,7 +629,7 @@ Core alarm information:
 - `CreationTime` (timestamp) - When alarm instance was created
 
 State and priority:
-- `State` (byte) - Alarm state (1 = Active, 2 = Acknowledged, etc.)
+- `State` (byte) - Alarm state (1 = Active, 2 = Acknowledged, and other entities)
 - `Priority` (byte) - Alarm priority (1-255, lower = higher priority)
 - `HasSourceCondition` (bool) - Whether alarm has a source condition
 

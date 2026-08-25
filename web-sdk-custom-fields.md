@@ -1,6 +1,6 @@
 # Working with custom fields
 
-Custom fields allow you to extend Security Center entities with additional properties specific to your business needs. This guide covers creating custom fields, reading/writing values, filtering by custom fields, and important limitations.
+Custom fields allow you to extend Security Center entities with additional properties specific to your business needs. This guide covers creating custom fields, reading and writing values, filtering by custom fields, and important limitations.
 
 ## What are custom fields?
 

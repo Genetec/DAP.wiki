@@ -1,13 +1,13 @@
 # Web SDK enumerations
 
-The Web SDK uses these enumerations throughout its requests and responses. Each entry lists the numeric value and description of the enumeration.
+The Web SDK uses these enumerations in requests and responses. Each entry includes the enumeration's numeric value and description.
 
 > [!NOTE]
-> Use these names exactly as shown when constructing requests and parsing responses. Some contain unconventional spellings that must be preserved.
+> Use these names exactly as shown when constructing requests and parsing responses. Some identifiers use unconventional spellings that must be preserved.
 
 ## ActivityType enumeration
 
-System activity and audit trail types in Security Center. Use these names in activity trail reports and queries (`Activities@...`).
+This enumeration lists system activity and audit trail types in Security Center. Use these names in activity trail reports and queries (`Activities@...`).
 
 | ActivityType | Value | Description |
 |--------------|------:|-------------|
@@ -17,7 +17,7 @@ System activity and audit trail types in Security Center. Use these names in act
 | Playback | 3 | Video playback started |
 | PrintSnapshot | 4 | Snapshot printed |
 | SaveSnapshot | 5 | Snapshot saved |
-| PtzCommands | 6 | PTZ command sent |
+| PtzCommands | 6 | Pan-tilt-zoom (PTZ) command sent |
 | VideoExport | 7 | Video export started |
 | EnableVisualTracking | 8 | Visual tracking enabled |
 | DisableVisualTracking | 9 | Visual tracking disabled |
@@ -35,7 +35,7 @@ System activity and audit trail types in Security Center. Use these names in act
 | PlateFiltering | 21 | Plate filtering modified |
 | PlateEditor | 22 | Plate list edited |
 | CardholderCredentialRequested | 23 | Credential requested for cardholder |
-| CardholderCredentialRequestCancelled | 24 | Cardholder credential request cancelled |
+| CardholderCredentialRequestCancelled | 24 | Cardholder credential request canceled |
 | CardholderCredentialRequestCompleted | 25 | Cardholder credential request completed |
 | BadgePrinted | 26 | Badge printed |
 | AnalogMonitorConnected | 27 | Analog monitor connected |
@@ -74,14 +74,14 @@ System activity and audit trail types in Security Center. Use these names in act
 | ForgiveAntipassbackViolation | 60 | Antipassback violation forgiven |
 | DoorManuallyUnlocked | 61 | Door manually unlocked |
 | DoorMaintenanceModeSet | 62 | Door maintenance mode enabled |
-| DoorMaintenanceModeCancelled | 63 | Door maintenance mode cancelled |
+| DoorMaintenanceModeCancelled | 63 | Door maintenance mode canceled |
 | LockingOverrideOfDoorUnlockSchedule | 64 | Locking override of door schedule |
 | UnlockingOverrideOfDoorUnlockingSchedule | 65 | Unlocking override of door schedule |
-| UnlockScheduleOverrideCancelled | 66 | Unlock schedule override cancelled |
+| UnlockScheduleOverrideCancelled | 66 | Unlock schedule override canceled |
 | PrintReadEvidenceReport | 67 | Read evidence report printed |
 | ReconnectVideoUnit | 68 | Video unit reconnected |
 | EditRead | 69 | License plate read edited |
-| LprUnitTriggerRead | 70 | LPR unit read triggered |
+| LprUnitTriggerRead | 70 | License plate recognition (LPR) unit read triggered |
 | UserLogonFailed | 71 | User logon failed |
 | VideoRequestNotSuccessful | 72 | Video request failed |
 | ProtectLprEvent | 73 | LPR event protected |
@@ -90,22 +90,22 @@ System activity and audit trail types in Security Center. Use these names in act
 | ArchiveConsolidationStopped | 76 | Archive consolidation stopped |
 | PrivacyProtectionRemoved | 77 | Privacy protection removed |
 | ImageExported | 78 | Image exported |
-| PivmCardExtractionStarted | 79 | PIVM card extraction started |
+| PivmCardExtractionStarted | 79 | Personal identity verification module (PIVM) card extraction started |
 | PivmCardAuthenticationFailed | 80 | PIVM card authentication failed |
 | PivmCardExtractionCompleted | 81 | PIVM card extraction completed |
-| PivmCardExtractionCancelled | 82 | PIVM card extraction cancelled |
+| PivmCardExtractionCancelled | 82 | PIVM card extraction canceled |
 | MobileCredentialBatchEnrollmentStarted | 83 | Mobile credential batch enrollment started |
 | MobileCredentialInvitationResent | 84 | Mobile credential invitation resent |
-| MobileCredentialInvitationCanceled | 85 | Mobile credential invitation cancelled |
+| MobileCredentialInvitationCanceled | 85 | Mobile credential invitation canceled |
 | PivmCardBiometricsValidationFailed | 86 | PIVM biometrics validation failed |
 | PivmCardBiometricsValidationSucceeded | 87 | PIVM biometrics validation succeeded |
-| AlprAnalysisReportGenerated | 88 | ALPR analysis report generated |
+| AlprAnalysisReportGenerated | 88 | Automatic license plate recognition (ALPR) analysis report generated |
 | ElevatorSystemExportStarted | 89 | Elevator system export started |
 | TemporaryCardAssigned | 90 | Temporary card assigned |
 | TemporaryCardReturned | 91 | Temporary card returned |
 | LockingOverrideOfFloorAccessSchedule | 92 | Locking override of floor access schedule |
 | UnlockingOverrideOfFloorAccessSchedule | 93 | Unlocking override of floor access schedule |
-| OverrideOfFloorAccessScheduleCancelled | 94 | Floor access schedule override cancelled |
+| OverrideOfFloorAccessScheduleCancelled | 94 | Floor access schedule override canceled |
 | EvacuationStartedActionSent | 95 | Evacuation started action sent |
 | EvacuationStoppedActionSent | 96 | Evacuation stopped action sent |
 | MobileCredentialStatusRefreshed | 97 | Mobile credential status refreshed |
@@ -113,7 +113,7 @@ System activity and audit trail types in Security Center. Use these names in act
 
 ## CameraFeatureCapabilities enumeration
 
-Camera feature capabilities supported by video units in Security Center. Use these names with `SetFeatureSupported`.
+This enumeration lists the camera feature capabilities supported by video units in Security Center. Use these values with `SetFeatureSupported`.
 
 | Capability | Value | Description |
 |------------|------:|-------------|
@@ -121,7 +121,7 @@ Camera feature capabilities supported by video units in Security Center. Use the
 | Backup | 1 | Archive backup |
 | Restore | 2 | Archive restore |
 | EdgeTrickling | 3 | Edge trickling |
-| Thumbnails | 4 | Video thumbnails generation |
+| Thumbnails | 4 | Video thumbnail generation |
 | Bookmarks | 5 | Video bookmarks |
 | MotionSearch | 6 | Motion search |
 | DegradeVideo | 7 | Video stream degradation |
@@ -160,7 +160,7 @@ Camera feature capabilities supported by video units in Security Center. Use the
 | Overlay | 40 | Metadata and text overlay |
 | Encrypted | 41 | Encrypted video stream |
 | PtzConnectionShareable | 42 | Shareable PTZ connection |
-| DeniedRetrieveCloudArchives | 43 | Denied retrieving cloud archives |
+| DeniedRetrieveCloudArchives | 43 | Cloud archive retrieval denied |
 | CameraConfigurationReport | 44 | Camera configuration report |
 | CameraEventReport | 45 | Camera event report |
 | Location | 46 | Geographic location |
@@ -221,7 +221,7 @@ Playback capabilities supported by cameras in Security Center. Use these names w
 
 ## EntityType enumeration
 
-Complete list of all entity types available in Security Center. Use these values in queries, filters, and entity creation operations.
+This enumeration lists all entity types available in Security Center. Use these values in queries, filters, and entity creation operations.
 
 | EntityType | Value | Create | Delete | Description |
 |------------|-------|--------|--------|-------------|
@@ -238,7 +238,7 @@ Complete list of all entity types available in Security Center. Use these values
 | Device | 10 | No | Yes | Device entity |
 | Door | 11 | Yes | Yes | Door entity |
 | Elevator | 12 | Yes | Yes | Elevator entity |
-| Role | 13 | Yes | No | Role entity (units, servers, plugins) |
+| Role | 13 | Yes | No | Role entity for units, servers, and plugins |
 | OutputBehavior | 14 | No | No | Output behavior entity |
 | Partition | 15 | Yes | Yes | Partition entity |
 | SystemConfiguration | 16 | No | No | System configuration entity |
@@ -250,7 +250,7 @@ Complete list of all entity types available in Security Center. Use these values
 | Zone | 23 | Yes | Yes | Zone entity |
 | Macro | 24 | Yes | Yes | Macro entity |
 | CashRegister | 25 | Yes | Yes | Cash register entity |
-| ReportTemplate | 26 | No | No | Legacy report template entity (obsolete) |
+| ReportTemplate | 26 | No | No | Legacy report template entity, now obsolete |
 | LprUnit | 27 | Yes | Yes | License plate recognition unit entity |
 | Patroller | 28 | Yes | Yes | Patroller entity |
 | Permit | 29 | Yes | Yes | Permit entity |
@@ -264,8 +264,8 @@ Complete list of all entity types available in Security Center. Use these values
 | Server | 37 | No | No | Server entity |
 | Asset | 38 | Yes | Yes | Asset entity |
 | VideoUnit | 39 | No | No | Video unit entity |
-| File | 40 | No | No | File entity (audio, picture, etc.) |
-| Monitor | 41 | No | No | Monitor entity (Security Desk) |
+| File | 40 | No | No | File entity for audio, pictures, and other file types |
+| Monitor | 41 | No | No | Monitor entity in Security Desk |
 | ThreatLevel | 43 | Yes | Yes | Threat level entity |
 | Stream | 44 | No | No | Stream entity |
 | Network | 45 | No | No | Network entity |
@@ -279,8 +279,8 @@ Complete list of all entity types available in Security Center. Use these values
 | AnalogMonitor | 53 | Yes | No | Analog monitor entity |
 | AnalogMonitorGroup | 54 | Yes | Yes | Analog monitor group entity |
 | Map | 55 | No | No | Map entity |
-| ParkingZone | 56 | Yes | Yes | Parking zone entity (AutoVu) |
-| ParkingRule | 57 | Yes | Yes | Parking rule entity (AutoVu) |
+| ParkingZone | 56 | Yes | Yes | Parking zone entity in the AutoVu solution |
+| ParkingRule | 57 | Yes | Yes | Parking rule entity for the AutoVu solution |
 | CustomEntity | 58 | Yes | Yes | Custom entity defined by plugin |
 | TileLayout | 59 | Yes | Yes | Tile layout entity |
 | DoorTemplate | 60 | Yes | Yes | Door template entity |
@@ -291,9 +291,9 @@ Complete list of all entity types available in Security Center. Use these values
 
 ## EventType enumeration
 
-System event types in Security Center. Use these IDs when subscribing to events or filtering event streams. To raise a custom event, use the custom event ID with `/events/RaiseCustomEvent` (see [Monitoring events and alarms](web-sdk-events-and-alarms#custom-events)).
+This enumeration lists system event types in Security Center. Use these IDs when subscribing to events or filtering event streams. To raise a custom event, use the custom event ID with `/events/RaiseCustomEvent` (see [Monitoring events and alarms](web-sdk-events-and-alarms#custom-events)).
 
-The `Can Raise` column indicates whether the event type can be raised through the Web SDK `/events/RaiseEvent` endpoint. Use a source entity whose `SupportedEvents` includes the event type. For details, see [Raise a system event](web-sdk-events-and-alarms#raise-a-system-event).
+The `Can raise` column shows whether you can raise the event type through the Web SDK `/events/RaiseEvent` endpoint. Use a source entity whose `SupportedEvents` property includes the event type. For details, see [Raise a system event](web-sdk-events-and-alarms#raise-a-system-event).
 
 | Event name | ID | Can raise | Description |
 |------------|---:|:---------:|-------------|
@@ -308,7 +308,7 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | CameraMotionOff | 9 | Yes | Camera motion stopped |
 | CardholderAccessGranted | 10 | Yes | Cardholder access granted |
 | CardholderAccessRefused | 11 | Yes | Cardholder access refused |
-| CardholderWalkthrough | 12 | No | Cardholder Walkthrough |
+| CardholderWalkthrough | 12 | No | Cardholder walkthrough |
 | CardholderInactive | 13 | No | Cardholder inactive |
 | CardholderAntipassback | 14 | No | Cardholder antipassback violation |
 | CustomEvent | 15 | Yes | Custom event |
@@ -318,8 +318,8 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | UnitBatFail | 19 | No | Unit battery failure |
 | UserLoggedOn | 20 | No | User logged on |
 | UserLoggedOff | 21 | No | User logged off |
-| DoorRexOn | 22 | Yes | Door REX activated |
-| DoorRexOff | 23 | Yes | Door REX deactivated |
+| DoorRexOn | 22 | Yes | Request-to-exit (REX) sensor activated |
+| DoorRexOff | 23 | Yes | Request-to-exit (REX) sensor deactivated |
 | DoorOpenedForTooLong | 24 | No | Door opened for too long |
 | DoorPullStationActivated | 25 | No | Door pull station activated |
 | DoorPullStationNormal | 26 | No | Door pull station normal |
@@ -339,8 +339,8 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | AccessInactiveCredential | 40 | Yes | Access with inactive credential |
 | AccessInactivePerson | 41 | Yes | Access by inactive person |
 | DoorTamper | 42 | No | Door tampered |
-| InputTroubleShort | 43 | No | Input trouble (short circuit) |
-| InputTroubleOpen | 44 | No | Input trouble (open circuit) |
+| InputTroubleShort | 43 | No | Input trouble caused by a short circuit |
+| InputTroubleOpen | 44 | No | Input trouble caused by an open circuit |
 | AreaFirstManIn | 45 | No | Area first person in |
 | AreaLastManOut | 46 | No | Area last person out |
 | AreaAntipassbackDetected | 47 | No | Area antipassback detected |
@@ -374,12 +374,12 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | AreaMusteringStarted | 76 | Yes | Area mustering started |
 | AreaMusteringEnded | 77 | Yes | Area mustering ended |
 | AreaCardholderAdded | 80 | No | Cardholder added to area |
-| AlarmAcknowledgedAlternate | 81 | No | Alarm acknowledged (alternate) |
+| AlarmAcknowledgedAlternate | 81 | No | Alternate alarm acknowledgment |
 | AlarmConditionCleared | 82 | No | Alarm condition cleared |
 | AlarmContextChanged | 83 | No | Alarm context changed |
 | LprRead | 256 | No | License plate read |
 | LprHit | 257 | No | License plate hit |
-| ProcessMlpiResultsResultEvent | 258 | No | MLPI results processed |
+| ProcessMlpiResultsResultEvent | 258 | No | Machine learning plate interpretation (MLPI) results processed |
 | LprOffloadSucceeded | 259 | No | LPR offload succeeded |
 | LprOffloadFailed | 260 | No | LPR offload failed |
 | LprNoMatch | 261 | No | License plate no match |
@@ -397,18 +397,18 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | IntrusionAreaInputBypassDeactivated | 522 | No | Intrusion area input bypass deactivated |
 | IntrusionAreaForcedArming | 523 | No | Intrusion area forced arming |
 | IntrusionAreaCanceledAlarm | 524 | No | Intrusion area alarm canceled |
-| IntrusionAreaMasterArmRequest | 525 | No | Intrusion area master arm request event |
-| IntrusionAreaPerimeterArmRequest | 526 | No | Intrusion area perimeter arm request event |
-| IntrusionAreaDisarmRequest | 527 | No | Intrusion area disarm request event |
-| IntrusionAreaArmingPostponedRequest | 528 | No | Intrusion area arming postponed request event |
-| IntrusionAreaCanceledAlarmRequest | 529 | No | Intrusion area canceled alarm request event |
+| IntrusionAreaMasterArmRequest | 525 | No | Intrusion area master arm request |
+| IntrusionAreaPerimeterArmRequest | 526 | No | Intrusion area perimeter arm request |
+| IntrusionAreaDisarmRequest | 527 | No | Intrusion area disarm request |
+| IntrusionAreaArmingPostponedRequest | 528 | No | Intrusion area arming postponed request |
+| IntrusionAreaCanceledAlarmRequest | 529 | No | Intrusion area canceled alarm request |
 | IntrusionAreaAlarmSilenced | 530 | No | Intrusion area alarm silenced |
 | ZoneArmed | 768 | No | Zone armed |
 | ZoneDisarmed | 769 | No | Zone disarmed |
 | ZoneMaintenanceOn | 770 | No | Zone maintenance on |
 | ZoneMaintenanceOff | 771 | No | Zone maintenance off |
 | ZoneWarningUnitOffline | 772 | No | Zone warning unit offline |
-| ZoneWarningUnitOnline | 773 | No | The master unit controlling the zone is offline event |
+| ZoneWarningUnitOnline | 773 | No | Master unit controlling the zone is offline |
 | DoorMaintenanceOff | 848 | No | Door maintenance off |
 | DoorMaintenanceOn | 849 | No | Door maintenance on |
 | DoorScheduledLock | 850 | No | Door scheduled lock |
@@ -432,10 +432,10 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | EmergencyDoorUnlockPostponed | 874 | No | Emergency door unlock postponed |
 | EmergencyDoorUnlocked | 875 | No | Emergency door unlocked |
 | EmergencyDoorUnlockedOperatorUnlock | 876 | No | Emergency door unlocked by operator |
-| EmergencyDoorUnlockedReleaseDelayTimeExpired | 877 | No | Emergency door unlocked (release delay expired) |
-| EmergencyDoorUnlockedExtensionGuardLockingExpired | 878 | No | Emergency door unlocked (extension guard locking expired) |
-| EmergencyDoorUnlockedMaximumLockingTimeExpired | 879 | No | Emergency door unlocked (max locking time expired) |
-| EmergencyDoorUnlockedHostConnectionTimeout | 880 | No | Emergency door unlocked (host connection timeout) |
+| EmergencyDoorUnlockedReleaseDelayTimeExpired | 877 | No | Emergency door unlocked after the release delay expired |
+| EmergencyDoorUnlockedExtensionGuardLockingExpired | 878 | No | Emergency door unlocked after extension guard locking expired |
+| EmergencyDoorUnlockedMaximumLockingTimeExpired | 879 | No | Emergency door unlocked after the maximum locking time expired |
+| EmergencyDoorUnlockedHostConnectionTimeout | 880 | No | Emergency door unlocked after the host connection timed out |
 | EmergencyDoorReset | 881 | No | Emergency door reset |
 | EmergencyDoorResetRemoteOperator | 882 | No | Emergency door reset by remote operator |
 | EmergencyDoorResetPhysicalButton | 883 | No | Emergency door reset by physical button |
@@ -445,12 +445,12 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | EmergencyDoorTestStarted | 887 | No | Emergency door test started |
 | EmergencyDoorTestSucceeded | 888 | No | Emergency door test succeeded |
 | EmergencyDoorTestFailed | 889 | No | Emergency door test failed |
-| EmergencyDoorTestFailedAborted | 891 | No | Emergency door test failed (aborted) |
-| EmergencyDoorTestFailedReaderShunted | 892 | No | Emergency door test failed (reader shunted) |
-| EmergencyDoorTestFailedDoorNotSecured | 893 | No | Emergency door test failed (door not secured) |
-| EmergencyDoorTestFailedError | 894 | No | Emergency door test failed (error) |
-| EmergencyDoorTestFailedUnlockFailed | 895 | No | Emergency door test failed (unlock failed) |
-| EmergencyDoorTestFailedRelockFailed | 896 | No | Emergency door test failed (relock failed) |
+| EmergencyDoorTestFailedAborted | 891 | No | Emergency door test aborted |
+| EmergencyDoorTestFailedReaderShunted | 892 | No | Emergency door test failed because the reader is shunted |
+| EmergencyDoorTestFailedDoorNotSecured | 893 | No | Emergency door test failed because the door is not secured |
+| EmergencyDoorTestFailedError | 894 | No | Emergency door test failed because of an error |
+| EmergencyDoorTestFailedUnlockFailed | 895 | No | Emergency door test failed because the door did not unlock |
+| EmergencyDoorTestFailedRelockFailed | 896 | No | Emergency door test failed because the door did not relock |
 | VideoAnalyticsAudioAlarm | 1024 | Yes | Video analytics audio alarm |
 | VideoAnalyticsLicensePlateInSight | 1025 | Yes | Video analytics license plate in sight |
 | VideoAnalyticsLicensePlateOutofSight | 1026 | Yes | Video analytics license plate out of sight |
@@ -459,15 +459,15 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | VideoAnalyticsObjectCrossedLine | 1029 | Yes | Video analytics object crossed line |
 | VideoAnalyticsObjectEntered | 1030 | Yes | Video analytics object entered |
 | VideoAnalyticsObjectExited | 1031 | Yes | Video analytics object exited |
-| VideoAnalyticsObjectFall | 1032 | Yes | Video analytics object fall |
+| VideoAnalyticsObjectFall | 1032 | Yes | Video analytics object fell |
 | VideoAnalyticsObjectFollowingRoute | 1033 | Yes | Video analytics object following route |
 | VideoAnalyticsObjectInField | 1034 | Yes | Video analytics object in field |
 | VideoAnalyticsObjectLeft | 1035 | Yes | Video analytics object left |
 | VideoAnalyticsObjectLoitering | 1036 | Yes | Video analytics object loitering |
 | VideoAnalyticsObjectMerged | 1037 | Yes | Video analytics object merged |
 | VideoAnalyticsObjectRemoved | 1038 | Yes | Video analytics object removed |
-| VideoAnalyticsObjectRun | 1039 | Yes | Video analytics object run |
-| VideoAnalyticsObjectSlide | 1040 | Yes | Video analytics object slide |
+| VideoAnalyticsObjectRun | 1039 | Yes | Video analytics object ran |
+| VideoAnalyticsObjectSlide | 1040 | Yes | Video analytics object slid |
 | VideoAnalyticsObjectSplit | 1041 | Yes | Video analytics object split |
 | VideoAnalyticsObjectStopped | 1042 | Yes | Video analytics object stopped |
 | VideoAnalyticsTailgating | 1043 | Yes | Video analytics tailgating |
@@ -494,13 +494,13 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | FloorAccess | 1104 | Yes | Floor access |
 | AccessPointAccessGrantConfirmationRequested | 1105 | Yes | Access point access grant confirmation requested |
 | IdentityValidationSucceeded | 1106 | No | Identity validation succeeded |
-| IdentityValidationSucceededBiometric | 1107 | Yes | Identity validation succeeded (biometric) |
-| IdentityValidationSucceededManual | 1108 | Yes | Identity validation succeeded (manual) |
+| IdentityValidationSucceededBiometric | 1107 | Yes | Identity validation succeeded through biometric matching |
+| IdentityValidationSucceededManual | 1108 | Yes | Identity validation succeeded through operator confirmation |
 | IdentityValidationFailed | 1109 | No | Identity validation failed |
-| IdentityValidationFailedBiometricMismatch | 1110 | Yes | Identity validation failed (biometric mismatch) |
-| IdentityValidationFailedBiometricMissing | 1111 | Yes | Identity validation failed (biometric missing) |
-| IdentityValidationFailedManual | 1112 | Yes | Identity validation failed (manual) |
-| IdentityValidationFailedTimeout | 1113 | Yes | Identity validation failed (timeout) |
+| IdentityValidationFailedBiometricMismatch | 1110 | Yes | Identity validation failed because of a biometric mismatch |
+| IdentityValidationFailedBiometricMissing | 1111 | Yes | Identity validation failed because the biometric profile is missing |
+| IdentityValidationFailedManual | 1112 | Yes | Identity validation failed after operator confirmation |
+| IdentityValidationFailedTimeout | 1113 | Yes | Identity validation failed because the request timed out |
 | AssetMoved | 1280 | No | Asset moved |
 | AssetLowBattery | 1281 | No | Asset low battery |
 | AssetOffline | 1282 | No | Asset offline |
@@ -539,15 +539,15 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | CameraArchiveTransferSequenceImported | 1399 | No | Camera archive transfer sequence imported |
 | CameraStartLiveStreaming | 1400 | No | Camera start live streaming |
 | CameraStopLiveStreaming | 1401 | No | Camera stop live streaming |
-| CameraFilesDeletedBeforeUploadBecauseDiskFull | 1402 | No | Camera files deleted before upload (disk full) |
-| CameraFilesDeletedBeforeUploadBecauseRetention | 1403 | No | Camera files deleted before upload (retention) |
-| CameraOldBwcRecordingUploaded | 1404 | No | SCU uploaded old recordings to BwcManager |
+| CameraFilesDeletedBeforeUploadBecauseDiskFull | 1402 | No | Camera files deleted before upload because the disk is full |
+| CameraFilesDeletedBeforeUploadBecauseRetention | 1403 | No | Camera files deleted before upload because of retention |
+| CameraOldBwcRecordingUploaded | 1404 | No | Security Center unit uploaded old recordings to BwcManager |
 | PtzActivated | 1536 | No | PTZ activated |
 | PtzStopped | 1537 | No | PTZ stopped |
 | PtzZoomByUserStarted | 1538 | No | PTZ zoom by user started |
 | PtzZoomByUserStopped | 1539 | No | PTZ zoom by user stopped |
 | PtzLocked | 1540 | No | PTZ locked |
-| HealthMonitoringEvent | 1792 | No | Health monitoring event |
+| HealthMonitoringEvent | 1792 | No | Health monitoring event type |
 | HealthMonitoringEventActiveAlarms | 1793 | No | Health monitoring active alarms |
 | HealthMonitoringEventActiveAlarmsRecovered | 1794 | No | Health monitoring active alarms recovered |
 | HealthMonitoringEventAgentStarted | 1795 | No | Health monitoring agent started |
@@ -555,419 +555,419 @@ The `Can Raise` column indicates whether the event type can be raised through th
 | HealthMonitoringEventAgentStoppedUnexpectedly | 1797 | No | Health monitoring agent stopped unexpectedly |
 | HealthMonitoringEventAllArchivingRestarted | 1798 | No | Health monitoring all archiving restarted |
 | HealthMonitoringEventAllArchivingStopped | 1799 | No | Health monitoring all archiving stopped |
-| HealthMonitoringEventApplicationConnected | 1800 | No | Health monitoring application connected |
+| HealthMonitoringEventApplicationConnected | 1800 | No | Application connection established |
 | HealthMonitoringEventVideoSignalLoss | 1801 | No | Health monitoring video signal loss |
-| HealthMonitoringEventApplicationDisconnectedByUser | 1802 | No | Health monitoring application disconnected by user |
-| HealthMonitoringEventApplicationDisconnectedUnexpectedly | 1803 | No | Health monitoring application disconnected unexpectedly |
-| HealthMonitoringEventUnVideoSignalRecovered | 1804 | No | Health monitoring event VideoSignalRecovered |
-| HealthMonitoringEventApplicationStarted | 1805 | No | Health monitoring event ApplicationStarted |
-| HealthMonitoringEventApplicationStoppedByUser | 1806 | No | Health monitoring event ApplicationStoppedByUser |
-| HealthMonitoringEventApplicationStoppedUnexpectedly | 1807 | No | Health monitoring event ApplicationStoppedUnexpectedly |
-| HealthMonitoringEventArchiveBackupFailure | 1808 | No | Health monitoring event ArchiveBackupFailure |
-| HealthMonitoringEventArchiveBackupSuccess | 1809 | No | Health monitoring event ArchiveBackupSuccess |
-| HealthMonitoringEventArchiveConsolidationFailure | 1810 | No | Health monitoring event ArchiveConsolidationFailure |
-| HealthMonitoringEvenArchiveConsolidationPartialFailuret | 1811 | No | Health monitoring event ArchiveConsolidationPartialFailure |
-| HealthMonitoringEventArchiveConsolidationSuccess | 1812 | No | Health monitoring event ArchiveConsolidationSuccess |
-| HealthMonitoringEventArchiverTricklingFailure | 1813 | No | Health monitoring event ArchiverTricklingFailure |
-| HealthMonitoringEventArchiverTricklingPartialFailure | 1814 | No | Health monitoring event ArchiverTricklingPartialFailure |
-| HealthMonitoringEventArchiverTricklingSuccess | 1815 | No | Health monitoring event ArchiverTricklingSuccess |
-| HealthMonitoringEventCameraConnectionEstablished | 1816 | No | Health monitoring event CameraConnectionEstablished |
-| HealthMonitoringEventCameraConnectionStoppedByUser | 1817 | No | Health monitoring event CameraConnectionStoppedByUser |
-| HealthMonitoringEventCameraConnectionStoppedUnexpectedly | 1818 | No | Health monitoring event CameraConnectionStoppedUnexpectedly |
-| HealthMonitoringEventCameraRecordingProblem | 1819 | No | Health monitoring event CameraRecordingProblem |
-| HealthMonitoringEventCameraRecordingProblemRecovered | 1820 | No | Health monitoring event CameraRecordingProblemRecovered |
-| HealthMonitoringEventUnitTimeDrift | 1821 | No | Health monitoring event UnitTimeDrift |
-| HealthMonitoringEventUnitTimeDriftRecovered | 1822 | No | Health monitoring event UnitTimeDriftRecovered |
-| HealthMonitoringEventConnectionFailed | 1823 | No | Health monitoring event ConnectionFailed |
-| HealthMonitoringEventConnectionRestored | 1824 | No | Health monitoring event ConnectionRestored |
-| HealthMonitoringEventDatabaseAutomaticBackupFailed | 1825 | No | Health monitoring event DatabaseAutomaticBackupFailed |
-| HealthMonitoringEventDatabaseAutomaticBackupRecovered | 1826 | No | Health monitoring event DatabaseAutomaticBackupRecovered |
-| HealthMonitoringEventDatabaseFailoverMasterLost | 1827 | No | Health monitoring event DatabaseFailoverMasterLost |
-| HealthMonitoringEventDatabaseFailoverMasterRecovered | 1828 | No | Health monitoring event DatabaseFailoverMasterRecovered |
-| HealthMonitoringEventDatabaseLost | 1829 | No | Health monitoring event DatabaseLost |
-| HealthMonitoringEventDatabaseRecovered | 1830 | No | Health monitoring event DatabaseRecovered |
-| HealthMonitoringEventDatabaseRestoreFailure | 1831 | No | Health monitoring event DatabaseRestoreFailure |
-| HealthMonitoringEventDatabaseRestoreSuccess | 1832 | No | Health monitoring event DatabaseRestoreSuccess |
-| HealthMonitoringEventDirectoryStarted | 1833 | No | Health monitoring event DirectoryStarted |
-| HealthMonitoringEventDirectoryStoppedByUser | 1834 | No | Health monitoring event DirectoryStoppedByUser |
-| HealthMonitoringEventDirectoryStoppedUnexpectedly | 1835 | No | Health monitoring event DirectoryStoppedUnexpectedly |
-| HealthMonitoringEventHighCPUUsage | 1836 | No | Health monitoring event HighCPUUsage |
-| HealthMonitoringEventHighCPUUsageRecovered | 1837 | No | Health monitoring event HighCPUUsageRecovered |
-| HealthMonitoringEventHighMemoryUsage | 1838 | No | Health monitoring event HighMemoryUsage |
-| HealthMonitoringEventHighMemoryUsageRecovered | 1839 | No | Health monitoring event HighMemoryUsageRecovered |
-| HealthMonitoringEventLiveHealthMonitoringRecovered | 1840 | No | Health monitoring event LiveHealthMonitoringRecovered |
-| HealthMonitoringEventLiveHealthMonitoringStopped | 1841 | No | Health monitoring event LiveHealthMonitoringStopped |
-| HealthMonitoringEventLowArchiveSpace | 1842 | No | Health monitoring event LowArchiveSpace |
-| HealthMonitoringEventLowArchiveSpaceRecovered | 1843 | No | Health monitoring event LowArchiveSpaceRecovered |
-| HealthMonitoringEventLowDatabaseSpace | 1844 | No | Health monitoring event LowDatabaseSpace |
-| HealthMonitoringEventLowDatabaseSpaceRecovered | 1845 | No | Health monitoring event LowDatabaseSpaceRecovered |
-| HealthMonitoringEventOffloadFailed | 1846 | No | Health monitoring event OffloadFailed |
-| HealthMonitoringEventSynchronizationRecovered | 1847 | No | Health monitoring event SynchronizationRecovered |
-| HealthMonitoringEventOffloadRecovered | 1848 | No | Health monitoring event OffloadRecovered |
-| HealthMonitoringEventPatrollerOffline | 1849 | No | Health monitoring event PatrollerOffline |
-| HealthMonitoringEventPatrollerOnline | 1850 | No | Health monitoring event PatrollerOnline |
-| HealthMonitoringEventPOSDatabaseLost | 1851 | No | Health monitoring event POSDatabaseLost |
-| HealthMonitoringEventPOSDatabaseRecovered | 1852 | No | Health monitoring event POSDatabaseRecovered |
-| HealthMonitoringEventRoleStarted | 1853 | No | Health monitoring event RoleStarted |
-| HealthMonitoringEventRoleStoppedByUser | 1854 | No | Health monitoring event RoleStoppedByUser |
-| HealthMonitoringEventRoleStoppedUnexpectedly | 1855 | No | Health monitoring event RoleStoppedUnexpectedly |
-| HealthMonitoringEventRTPPacketLoss | 1856 | No | Health monitoring event RTPPacketLoss |
-| HealthMonitoringEventRTPPacketLossRecovered | 1857 | No | Health monitoring event RTPPacketLossRecovered |
-| HealthMonitoringEventServiceStarted | 1858 | No | Health monitoring event ServiceStarted |
-| HealthMonitoringEventServiceStoppedByUser | 1859 | No | Health monitoring event ServiceStoppedByUser |
-| HealthMonitoringEventServiceStoppedUnexpectedly | 1860 | No | Health monitoring event ServiceStoppedUnexpectedly |
-| HealthMonitoringEventSynchronizationFailed | 1861 | No | Health monitoring event SynchronizationFailed |
-| HealthMonitoringEventTransmissionLost | 1862 | No | Health monitoring event TransmissionLost |
-| HealthMonitoringEventTransmissionRecovered | 1863 | No | Health monitoring event TransmissionRecovered |
-| HealthMonitoringEventUnauthorizedDisk | 1864 | No | Health monitoring event UnauthorizedDisk |
-| HealthMonitoringEventUnauthorizedDiskRecovered | 1865 | No | Health monitoring event UnauthorizedDiskRecovered |
-| HealthMonitoringEventUnitConnectionFailed | 1866 | No | Health monitoring event UnitConnectionFailed |
-| HealthMonitoringEventUnitConnectionRestored | 1867 | No | Health monitoring event UnitConnectionRestored |
-| HealthMonitoringEventUnitConnectionStopped | 1868 | No | Health monitoring event UnitConnectionStopped |
-| HealthMonitoringEventUnitTricklingFailure | 1869 | No | Health monitoring event UnitTricklingFailure |
-| HealthMonitoringEventUnitTricklingPartialFailure | 1870 | No | Health monitoring event UnitTricklingPartialFailure |
-| HealthMonitoringEventUnitTricklingSuccess | 1871 | No | Health monitoring event UnitTricklingSuccess |
-| HealthMonitoringEventEdgeStorageRecovered | 1872 | No | Health monitoring event EdgeStorageRecovered |
-| HealthMonitoringEventEdgeStorageFailure | 1873 | No | Health monitoring event EdgeStorageFailure |
-| HealthMonitoringEventEdgeStorageRecordingRecovered | 1874 | No | Health monitoring event EdgeStorageRecordingRecovered |
-| HealthMonitoringEventEdgeStorageRecordingFailure | 1875 | No | Health monitoring event EdgeStorageRecordingFailure |
-| HealthMonitoringEventArchiverTricklingRetry | 1876 | No | Health monitoring event ArchiverTricklingRetry |
-| HealthMonitoringEventArchiverTricklingCancel | 1877 | No | Health monitoring event ArchiverTricklingCancel |
-| HealthMonitoringEventCertificateValid | 1878 | No | Health monitoring event CertificateValid |
-| HealthMonitoringEventCertificateWarning | 1879 | No | Health monitoring event CertificateWarning |
-| HealthMonitoringEventCertificateError | 1880 | No | Health monitoring event CertificateError |
-| HealthMonitoringEventValidDriverPack | 1881 | No | Health monitoring event ValidDriverPack |
-| HealthMonitoringEventInvalidDriverPack | 1882 | No | Health monitoring event InvalidDriverPack |
-| HealthMonitoringEventArchivingNotMonitored | 1883 | No | Health monitoring Event ArchivingNotMonitored |
-| HealthMonitoringEventApplicationConnectionNotMonitored | 1884 | No | Health monitoring Event ApplicationConnectionNotMonitored |
-| HealthMonitoringEventApplicationNotMonitored | 1885 | No | Health monitoring Event ApplicationNotMonitored |
-| HealthMonitoringEventConnectionNotMonitored | 1886 | No | Health monitoring Event ConnectionNotMonitored |
-| HealthMonitoringEventUnitConnectionNotMonitored | 1887 | No | Health monitoring event UnitConnectionNotMonitored |
-| HealthMonitoringEventDatabaseAutomaticBackupNotMonitored | 1888 | No | Health monitoring Event DatabaseAutomaticBackupNotMonitored |
-| HealthMonitoringEventDatabaseNotMonitored | 1889 | No | Health monitoring event DatabaseNotMonitored |
-| HealthMonitoringEventHighCPUUsageNotMonitored | 1890 | No | Health monitoring Event HighCPUUsageNotMonitored |
-| HealthMonitoringEventHighMemoryUsageNotMonitored | 1891 | No | Health monitoring Event HighMemoryUsageNotMonitored |
-| HealthMonitoringEventLowDatabaseSpaceNotMonitored | 1892 | No | Health monitoring Event LowDatabaseSpaceNotMonitored |
-| HealthMonitoringEventOffloadNotMonitored | 1893 | No | Health monitoring Event OffloadNotMonitored |
-| HealthMonitoringEventPatrollerNotMonitored | 1894 | No | Health monitoring Event PatrollerNotMonitored |
-| HealthMonitoringEventPOSDatabaseNotMonitored | 1895 | No | Health monitoring Event POSDatabaseNotMonitored |
-| HealthMonitoringEventRoleNotMonitored | 1896 | No | Health monitoring Event RoleNotMonitored |
-| HealthMonitoringEventRTPPacketNotMonitored | 1897 | No | Health monitoring Event RTPPacketNotMonitored |
-| HealthMonitoringEventServiceNotMonitored | 1898 | No | Health monitoring Event ServiceNotMonitored |
-| HealthMonitoringEventSynchronizationNotMonitored | 1899 | No | Health monitoring Event SynchronizationNotMonitored |
-| HealthMonitoringEventVideoSignalNotMonitored | 1900 | No | Health monitoring Event VideoSignalNotMonitored |
-| HealthMonitoringEventUnauthorizedDiskNotMonitored | 1901 | No | Health monitoring Event UnauthorizedDiskNotMonitored |
-| HealthMonitoringEventActiveAlarmsNotMonitored | 1902 | No | Health monitoring Event ActiveAlarmsNotMonitored |
-| HealthMonitoringEventDirectoryNotMonitored | 1903 | No | Health monitoring Event DirectoryNotMonitored |
-| HealthMonitoringEventLowArchiveSpaceNotMonitored | 1904 | No | Health monitoring Event LowArchiveSpaceNotMonitored |
-| HealthMonitoringEventLiveHealthMonitoringNotMonitored | 1905 | No | Health monitoring Event LiveHealthMonitoringNotMonitored |
-| HealthMonitoringEventDatabaseFailoverMasterNotMonitored | 1906 | No | Health monitoring Event DatabaseFailoverNotMonitored |
-| HealthMonitoringEventDatabaseRestoreNotMonitored | 1907 | No | Health monitoring Event DatabaseRestoreNotMonitored |
-| HealthMonitoringEventUnitTricklingNotMonitored | 1908 | No | Health monitoring Event UnitTricklingNotMonitored |
-| HealthMonitoringEventArchiveBackupNotMonitored | 1909 | No | Health monitoring Event ArchiveBackupNotMonitored |
-| HealthMonitoringEventAgentNotMonitored | 1910 | No | Health monitoring Event AgentNotMonitored |
-| HealthMonitoringEventArchiveConsolidationNotMonitored | 1911 | No | Health monitoring Event ArchiveConsolidationNotMonitored |
-| HealthMonitoringEventCameraRecordingNotMonitored | 1912 | No | Health monitoring Event CameraRecordingNotMonitored |
-| HealthMonitoringEventCameraConnectionNotMonitored | 1913 | No | Health monitoring Event CameraConnectionNotMonitored |
-| HealthMonitoringEventUnitTimeDriftNotMonitored | 1914 | No | Health monitoring Event UnitTimeDriftNotMonitored |
-| HealthMonitoringEventTransmissionNotMonitored | 1915 | No | Health monitoring Event TransmissionNotMonitored |
-| HealthMonitoringEventEdgeStorageNotMonitored | 1916 | No | Health monitoring Event EdgeStorageNotMonitored |
-| HealthMonitoringEventEdgeStorageRecordingNotMonitored | 1917 | No | Health monitoring Event EdgeStorageRecordingNotMonitored |
-| HealthMonitoringEventArchiverTricklingNotMonitored | 1918 | No | Health monitoring Event ArchiverTricklingNotMonitored |
-| HealthMonitoringEventCertificateNotMonitored | 1919 | No | Health monitoring Event CertificateNotMonitored |
-| HealthMonitoringEventDriverPackNotMonitored | 1920 | No | Health monitoring Event DriverPacksNotMonitored |
-| HealthMonitoringEventScTokenValid | 1921 | No | Health monitoring event SC Token Valid |
-| HealthMonitoringEventScTokenError | 1922 | No | Health monitoring event SC Token Error |
-| HealthMonitoringEventScTokenNotMonitored | 1923 | No | Health monitoring event SC Token Not Monitored |
-| HealthMonitoringEventEntityOnline | 1924 | No | Health monitoring event Entity online |
-| HealthMonitoringEventEntityOffline | 1925 | No | Health monitoring event Entity offline |
-| HealthMonitoringEventEntityNotMonitored | 1926 | No | Health monitoring event Entity Not Monitored |
-| HealthMonitoringEventOptimizedDirectoryStartupSucceeded | 1927 | No | Health monitoring event Optimized Directory Startup Succeeded |
-| HealthMonitoringEventOptimizedDirectoryStartupFailed | 1928 | No | Health monitoring event Optimized Directory Startup Failed |
-| HealthMonitoringEventOptimizedDirectoryStartupNotMonitored | 1929 | No | Health monitoring event Optimized Directory Startup Not Monitored |
-| HealthMonitoringArchivedEntityCleanupForAlarmsResumedEvent | 1930 | No | Retention grace period started successfully health event type |
-| HealthMonitoringEventArchivedEntityCleanupForAlarmsPaused | 1931 | No | Retention grace period failed to start health event type |
-| HealthMonitoringArchivedEntityCleanupForIncidentsResumedEvent | 1932 | No | Retention grace period not monitored health event type |
-| HealthMonitoringEventArchivedEntityCleanupForIncidentsPaused | 1933 | No | Retention grace period not monitored health event type |
-| HealthMonitoringArchivedEntityCleanupForAuditsResumedEvent | 1934 | No | Retention grace period not monitored health event type |
-| HealthMonitoringEventVideoStorageMightRunOutIsInactive | 1935 | No | Warning that files might get deleted because of storage is cleared |
-| HealthMonitoringEventVideoStorageMightRunOutIsActive | 1936 | No | Warning that files might get deleted because of storage is active |
-| HealthMonitoringEventArchivedEntityCleanupForAuditsPaused | 1937 | No | Retention grace period not monitored health event type |
-| HealthMonitoringEventCloudStorageDeactivatedDueToLicenseChangeRecovered | 1938 | No | Warning that files might get deleted because of storage is cleared |
-| HealthMonitoringEventCloudStorageDeactivatedDueToLicenseChange | 1939 | No | Warning that files might get deleted because of storage is active |
-| AreaAntipassbackDisabledMixedMode | 2048 | No | Antipassback disabled: Not supported when unit is in mixed mode |
-| AreaAntipassbackDisabledUnitOffline | 2049 | No | Antipassback disabled: Unit is offline |
-| AreaPeopleCountDisabledUnitOffline | 2050 | No | People counting disabled: Unit is offline |
-| AreaAntipassbackDisabledPerimeterOnElevator | 2051 | No | Antipassback disabled: Elevator on area perimeter |
+| HealthMonitoringEventApplicationDisconnectedByUser | 1802 | No | Application disconnected by user |
+| HealthMonitoringEventApplicationDisconnectedUnexpectedly | 1803 | No | Application disconnected unexpectedly |
+| HealthMonitoringEventUnVideoSignalRecovered | 1804 | No | Video signal recovered |
+| HealthMonitoringEventApplicationStarted | 1805 | No | Application started |
+| HealthMonitoringEventApplicationStoppedByUser | 1806 | No | Application stopped by user |
+| HealthMonitoringEventApplicationStoppedUnexpectedly | 1807 | No | Application stopped unexpectedly |
+| HealthMonitoringEventArchiveBackupFailure | 1808 | No | Archive backup failed |
+| HealthMonitoringEventArchiveBackupSuccess | 1809 | No | Archive backup succeeded |
+| HealthMonitoringEventArchiveConsolidationFailure | 1810 | No | Archive consolidation failed |
+| HealthMonitoringEvenArchiveConsolidationPartialFailuret | 1811 | No | Archive consolidation partially failed |
+| HealthMonitoringEventArchiveConsolidationSuccess | 1812 | No | Archive consolidation succeeded |
+| HealthMonitoringEventArchiverTricklingFailure | 1813 | No | Archiver trickling failed |
+| HealthMonitoringEventArchiverTricklingPartialFailure | 1814 | No | Archiver trickling partially failed |
+| HealthMonitoringEventArchiverTricklingSuccess | 1815 | No | Archiver trickling succeeded |
+| HealthMonitoringEventCameraConnectionEstablished | 1816 | No | Camera connection established |
+| HealthMonitoringEventCameraConnectionStoppedByUser | 1817 | No | Camera connection stopped by user |
+| HealthMonitoringEventCameraConnectionStoppedUnexpectedly | 1818 | No | Camera connection stopped unexpectedly |
+| HealthMonitoringEventCameraRecordingProblem | 1819 | No | Camera recording problem |
+| HealthMonitoringEventCameraRecordingProblemRecovered | 1820 | No | Camera recording problem recovered |
+| HealthMonitoringEventUnitTimeDrift | 1821 | No | Unit time drift detected |
+| HealthMonitoringEventUnitTimeDriftRecovered | 1822 | No | Unit time drift recovered |
+| HealthMonitoringEventConnectionFailed | 1823 | No | Connection failed |
+| HealthMonitoringEventConnectionRestored | 1824 | No | Connection restored |
+| HealthMonitoringEventDatabaseAutomaticBackupFailed | 1825 | No | Automatic database backup failed |
+| HealthMonitoringEventDatabaseAutomaticBackupRecovered | 1826 | No | Automatic database backup recovered |
+| HealthMonitoringEventDatabaseFailoverMasterLost | 1827 | No | Database failover master lost |
+| HealthMonitoringEventDatabaseFailoverMasterRecovered | 1828 | No | Database failover master recovered |
+| HealthMonitoringEventDatabaseLost | 1829 | No | Database connection lost |
+| HealthMonitoringEventDatabaseRecovered | 1830 | No | Database connection recovered |
+| HealthMonitoringEventDatabaseRestoreFailure | 1831 | No | Database restore failed |
+| HealthMonitoringEventDatabaseRestoreSuccess | 1832 | No | Database restore succeeded |
+| HealthMonitoringEventDirectoryStarted | 1833 | No | Directory started |
+| HealthMonitoringEventDirectoryStoppedByUser | 1834 | No | Directory stopped by user |
+| HealthMonitoringEventDirectoryStoppedUnexpectedly | 1835 | No | Directory stopped unexpectedly |
+| HealthMonitoringEventHighCPUUsage | 1836 | No | High CPU usage |
+| HealthMonitoringEventHighCPUUsageRecovered | 1837 | No | High CPU usage recovered |
+| HealthMonitoringEventHighMemoryUsage | 1838 | No | High memory usage |
+| HealthMonitoringEventHighMemoryUsageRecovered | 1839 | No | High memory usage recovered |
+| HealthMonitoringEventLiveHealthMonitoringRecovered | 1840 | No | Live health monitoring recovered |
+| HealthMonitoringEventLiveHealthMonitoringStopped | 1841 | No | Live health monitoring stopped |
+| HealthMonitoringEventLowArchiveSpace | 1842 | No | Low archive space |
+| HealthMonitoringEventLowArchiveSpaceRecovered | 1843 | No | Low archive space recovered |
+| HealthMonitoringEventLowDatabaseSpace | 1844 | No | Low database space |
+| HealthMonitoringEventLowDatabaseSpaceRecovered | 1845 | No | Low database space recovered |
+| HealthMonitoringEventOffloadFailed | 1846 | No | Offload failed |
+| HealthMonitoringEventSynchronizationRecovered | 1847 | No | Synchronization recovered |
+| HealthMonitoringEventOffloadRecovered | 1848 | No | Offload recovered |
+| HealthMonitoringEventPatrollerOffline | 1849 | No | Patroller offline |
+| HealthMonitoringEventPatrollerOnline | 1850 | No | Patroller online |
+| HealthMonitoringEventPOSDatabaseLost | 1851 | No | Point-of-sale database lost |
+| HealthMonitoringEventPOSDatabaseRecovered | 1852 | No | Point-of-sale database recovered |
+| HealthMonitoringEventRoleStarted | 1853 | No | Role started |
+| HealthMonitoringEventRoleStoppedByUser | 1854 | No | Role stopped by user |
+| HealthMonitoringEventRoleStoppedUnexpectedly | 1855 | No | Role stopped unexpectedly |
+| HealthMonitoringEventRTPPacketLoss | 1856 | No | RTP packet loss |
+| HealthMonitoringEventRTPPacketLossRecovered | 1857 | No | RTP packet loss recovered |
+| HealthMonitoringEventServiceStarted | 1858 | No | Service started |
+| HealthMonitoringEventServiceStoppedByUser | 1859 | No | Service stopped by user |
+| HealthMonitoringEventServiceStoppedUnexpectedly | 1860 | No | Service stopped unexpectedly |
+| HealthMonitoringEventSynchronizationFailed | 1861 | No | Synchronization failed |
+| HealthMonitoringEventTransmissionLost | 1862 | No | Transmission lost |
+| HealthMonitoringEventTransmissionRecovered | 1863 | No | Transmission recovered |
+| HealthMonitoringEventUnauthorizedDisk | 1864 | No | Unauthorized disk |
+| HealthMonitoringEventUnauthorizedDiskRecovered | 1865 | No | Unauthorized disk recovered |
+| HealthMonitoringEventUnitConnectionFailed | 1866 | No | Unit connection failed |
+| HealthMonitoringEventUnitConnectionRestored | 1867 | No | Unit connection restored |
+| HealthMonitoringEventUnitConnectionStopped | 1868 | No | Unit connection stopped |
+| HealthMonitoringEventUnitTricklingFailure | 1869 | No | Unit trickling failed |
+| HealthMonitoringEventUnitTricklingPartialFailure | 1870 | No | Unit trickling partially failed |
+| HealthMonitoringEventUnitTricklingSuccess | 1871 | No | Unit trickling succeeded |
+| HealthMonitoringEventEdgeStorageRecovered | 1872 | No | Edge storage recovered |
+| HealthMonitoringEventEdgeStorageFailure | 1873 | No | Edge storage failed |
+| HealthMonitoringEventEdgeStorageRecordingRecovered | 1874 | No | Edge storage recording recovered |
+| HealthMonitoringEventEdgeStorageRecordingFailure | 1875 | No | Edge storage recording failed |
+| HealthMonitoringEventArchiverTricklingRetry | 1876 | No | Archiver trickling retry |
+| HealthMonitoringEventArchiverTricklingCancel | 1877 | No | Archiver trickling canceled |
+| HealthMonitoringEventCertificateValid | 1878 | No | Certificate valid |
+| HealthMonitoringEventCertificateWarning | 1879 | No | Certificate warning |
+| HealthMonitoringEventCertificateError | 1880 | No | Certificate error |
+| HealthMonitoringEventValidDriverPack | 1881 | No | Valid driver pack |
+| HealthMonitoringEventInvalidDriverPack | 1882 | No | Invalid driver pack |
+| HealthMonitoringEventArchivingNotMonitored | 1883 | No | Archiving not monitored |
+| HealthMonitoringEventApplicationConnectionNotMonitored | 1884 | No | Application connection not monitored |
+| HealthMonitoringEventApplicationNotMonitored | 1885 | No | Application not monitored |
+| HealthMonitoringEventConnectionNotMonitored | 1886 | No | Connection not monitored |
+| HealthMonitoringEventUnitConnectionNotMonitored | 1887 | No | Unit connection not monitored |
+| HealthMonitoringEventDatabaseAutomaticBackupNotMonitored | 1888 | No | Automatic database backup not monitored |
+| HealthMonitoringEventDatabaseNotMonitored | 1889 | No | Database not monitored |
+| HealthMonitoringEventHighCPUUsageNotMonitored | 1890 | No | High CPU usage not monitored |
+| HealthMonitoringEventHighMemoryUsageNotMonitored | 1891 | No | High memory usage not monitored |
+| HealthMonitoringEventLowDatabaseSpaceNotMonitored | 1892 | No | Low database space not monitored |
+| HealthMonitoringEventOffloadNotMonitored | 1893 | No | Offload not monitored |
+| HealthMonitoringEventPatrollerNotMonitored | 1894 | No | Patroller not monitored |
+| HealthMonitoringEventPOSDatabaseNotMonitored | 1895 | No | Point-of-sale database not monitored |
+| HealthMonitoringEventRoleNotMonitored | 1896 | No | Role not monitored |
+| HealthMonitoringEventRTPPacketNotMonitored | 1897 | No | RTP packet loss not monitored |
+| HealthMonitoringEventServiceNotMonitored | 1898 | No | Service not monitored |
+| HealthMonitoringEventSynchronizationNotMonitored | 1899 | No | Synchronization not monitored |
+| HealthMonitoringEventVideoSignalNotMonitored | 1900 | No | Video signal not monitored |
+| HealthMonitoringEventUnauthorizedDiskNotMonitored | 1901 | No | Unauthorized disk not monitored |
+| HealthMonitoringEventActiveAlarmsNotMonitored | 1902 | No | Active alarms not monitored |
+| HealthMonitoringEventDirectoryNotMonitored | 1903 | No | Directory not monitored |
+| HealthMonitoringEventLowArchiveSpaceNotMonitored | 1904 | No | Low archive space not monitored |
+| HealthMonitoringEventLiveHealthMonitoringNotMonitored | 1905 | No | Live health monitoring not monitored |
+| HealthMonitoringEventDatabaseFailoverMasterNotMonitored | 1906 | No | Database failover master not monitored |
+| HealthMonitoringEventDatabaseRestoreNotMonitored | 1907 | No | Database restore not monitored |
+| HealthMonitoringEventUnitTricklingNotMonitored | 1908 | No | Unit trickling not monitored |
+| HealthMonitoringEventArchiveBackupNotMonitored | 1909 | No | Archive backup not monitored |
+| HealthMonitoringEventAgentNotMonitored | 1910 | No | Agent not monitored |
+| HealthMonitoringEventArchiveConsolidationNotMonitored | 1911 | No | Archive consolidation not monitored |
+| HealthMonitoringEventCameraRecordingNotMonitored | 1912 | No | Camera recording not monitored |
+| HealthMonitoringEventCameraConnectionNotMonitored | 1913 | No | Camera connection not monitored |
+| HealthMonitoringEventUnitTimeDriftNotMonitored | 1914 | No | Unit time drift not monitored |
+| HealthMonitoringEventTransmissionNotMonitored | 1915 | No | Transmission not monitored |
+| HealthMonitoringEventEdgeStorageNotMonitored | 1916 | No | Edge storage not monitored |
+| HealthMonitoringEventEdgeStorageRecordingNotMonitored | 1917 | No | Edge storage recording not monitored |
+| HealthMonitoringEventArchiverTricklingNotMonitored | 1918 | No | Archiver trickling not monitored |
+| HealthMonitoringEventCertificateNotMonitored | 1919 | No | Certificate not monitored |
+| HealthMonitoringEventDriverPackNotMonitored | 1920 | No | Driver pack not monitored |
+| HealthMonitoringEventScTokenValid | 1921 | No | Valid Security Center token health event |
+| HealthMonitoringEventScTokenError | 1922 | No | Security Center token error health event |
+| HealthMonitoringEventScTokenNotMonitored | 1923 | No | Security Center token not monitored health event |
+| HealthMonitoringEventEntityOnline | 1924 | No | Entity online health event |
+| HealthMonitoringEventEntityOffline | 1925 | No | Entity offline health event |
+| HealthMonitoringEventEntityNotMonitored | 1926 | No | Entity not monitored health event |
+| HealthMonitoringEventOptimizedDirectoryStartupSucceeded | 1927 | No | Optimized Directory startup succeeded |
+| HealthMonitoringEventOptimizedDirectoryStartupFailed | 1928 | No | Optimized Directory startup failed |
+| HealthMonitoringEventOptimizedDirectoryStartupNotMonitored | 1929 | No | Optimized Directory startup not monitored |
+| HealthMonitoringArchivedEntityCleanupForAlarmsResumedEvent | 1930 | No | Retention grace period started successfully |
+| HealthMonitoringEventArchivedEntityCleanupForAlarmsPaused | 1931 | No | Retention grace period failed to start |
+| HealthMonitoringArchivedEntityCleanupForIncidentsResumedEvent | 1932 | No | Retention grace period monitoring resumed |
+| HealthMonitoringEventArchivedEntityCleanupForIncidentsPaused | 1933 | No | Retention grace period monitoring paused |
+| HealthMonitoringArchivedEntityCleanupForAuditsResumedEvent | 1934 | No | Retention grace period monitoring resumed |
+| HealthMonitoringEventVideoStorageMightRunOutIsInactive | 1935 | No | Video storage might run out while inactive |
+| HealthMonitoringEventVideoStorageMightRunOutIsActive | 1936 | No | Video storage might run out while active |
+| HealthMonitoringEventArchivedEntityCleanupForAuditsPaused | 1937 | No | Retention grace period monitoring paused |
+| HealthMonitoringEventCloudStorageDeactivatedDueToLicenseChangeRecovered | 1938 | No | Cloud storage deactivated because of a license change, recovery |
+| HealthMonitoringEventCloudStorageDeactivatedDueToLicenseChange | 1939 | No | Cloud storage deactivated because of a license change |
+| AreaAntipassbackDisabledMixedMode | 2048 | No | Antipassback is disabled because the unit is in mixed mode |
+| AreaAntipassbackDisabledUnitOffline | 2049 | No | Antipassback is disabled because the unit is offline |
+| AreaPeopleCountDisabledUnitOffline | 2050 | No | People counting is disabled because the unit is offline |
+| AreaAntipassbackDisabledPerimeterOnElevator | 2051 | No | Antipassback is disabled because an elevator is on the area perimeter |
 | AreaSasOverrideOn | 2052 | No | Interlock override on |
 | AreaSasOverrideOff | 2053 | No | Interlock override off |
 | AreaSasLockdownOn | 2054 | No | Interlock lockdown on |
 | AreaSasLockdownOff | 2055 | No | Interlock lockdown off |
 | AreaSasMultipleUnitWarning | 2056 | No | Multiple units are configured for the interlock |
 | AreaSasUnsupportedWarning | 2057 | No | Interlock is not supported by the unit |
-| AreaSasMaintenanceModeWarning | 2058 | No | A door of an interlock is in maintenance mode |
-| AreaSasFreeAccessWarning | 2059 | Yes | A door of an interlock has an unlock schedule configured |
-| AreaSasAntipassbackWarning | 2060 | No | An interlock cannot be in hard antipassback mode |
-| AreaSasFloorWarning | 2061 | No | An interlock cannot have perimeter floors |
-| AreaAntipassbackDisabledInvalidSettings | 2062 | No | Antipassback disabled: Invalid settings |
-| AreaSasOnePerimeterDoorWarning | 2063 | No | An interlock cannot have only one perimeter door |
-| AreaSasDoorWithNoSensorWarning | 2064 | No | An interlock cannot have a perimeter door with no sensor configured |
-| AreaLast | 2303 | No | Area Last |
-| ElevatorWarningUnitOffline | 2304 | No | Elevator warning : unit is offline |
-| ElevatorSecuredOnSchedule | 2305 | No | Elevatur scheduled for secured access |
+| AreaSasMaintenanceModeWarning | 2058 | No | A door in the interlock is in maintenance mode |
+| AreaSasFreeAccessWarning | 2059 | Yes | A door in the interlock has an unlock schedule |
+| AreaSasAntipassbackWarning | 2060 | No | Hard antipassback mode is unavailable for the interlock |
+| AreaSasFloorWarning | 2061 | No | The interlock does not support perimeter floors |
+| AreaAntipassbackDisabledInvalidSettings | 2062 | No | Antipassback is disabled because the settings are invalid |
+| AreaSasOnePerimeterDoorWarning | 2063 | No | The interlock requires more than one perimeter door |
+| AreaSasDoorWithNoSensorWarning | 2064 | No | Each perimeter door in the interlock requires a configured sensor |
+| AreaLast | 2303 | No | Last area event |
+| ElevatorWarningUnitOffline | 2304 | No | Elevator warning: unit offline |
+| ElevatorSecuredOnSchedule | 2305 | No | Elevator scheduled for secured access |
 | ElevatorFreeAccessOnSchedule | 2306 | No | Elevator scheduled for free access |
-| AlarmInvestigating | 2384 | No | Event when an Alarm is being investigated |
-| AlarmForciblyAcked | 2385 | No | Event when an Alarm is acknowledged forcibly |
-| ThreatLevelActivated | 2416 | No | Event when a threat level is activated on an area |
-| ThreatLevelDeactivated | 2417 | No | Event when a threat level is deactivated on an area |
-| CardholderNoEntryDetected | 2432 | No | Cardholder no entry detected event |
-| DoorNoEntryDetected | 2448 | No | Door no entry detected event |
-| CardholderNoEntryDetectedAccessGrantedNoEntry | 2449 | No | Event Cardholder with no entry detected has access granted No entry |
-| CardholderEntryDetected | 2464 | No | Cardholder entry detected event |
-| CardholderEntryAssumed | 2465 | No | Cardholder entry assumed event |
-| VisitorAstray | 2466 | Yes | VisitorAstray event |
-| MissingTailEscort | 2467 | Yes | Missing tail escort event |
-| DoorEntryDetected | 2480 | Yes | Door entry detected event |
-| DoorEntryDetectedAccessGrantedNoEntry | 2481 | No | Door entry detected with access granted no entry event |
-| DoorEntryGrantedDespiteAPBViolation | 2482 | No | Door entry granted despite APB violation |
-| DoorEntryAssumed | 2496 | No | Door entry assumed event |
-| OfflineSynchronizationStarted | 2512 | No | Offline unit synchronization started event |
-| OfflineSynchronizationFailure | 2513 | No | Offline unit synchronization failed event |
-| OfflineSynchronizationSuccess | 2514 | No | Offline unit synchronization succeeded event |
-| UnitFirmwareUpgradeStarted | 2515 | No | Unit firmware upgrade started event |
-| UnitFirmwareUpgradeSuccess | 2516 | No | Unit firmware upgrade success event |
-| UnitFirmwareUpgradeFailure | 2517 | No | Unit firmware upgrade failure event |
-| UnitFirmwareUpgradeScheduled | 2518 | No | Unit firmware upgrade scheduled event |
-| UnitFirmwareUpgradeCancelled | 2519 | No | Unit firmware upgrade cancelled event |
-| InterfaceFirmwareUpgradeStarted | 2520 | No | Interface module firmware upgrade started event |
-| InterfaceFirmwareUpgradeSuccess | 2521 | No | Interface module firmware upgrade success event |
-| InterfaceFirmwareUpgradeFailure | 2522 | No | Interface module firmware upgrade failure event |
-| InterfaceFirmwareUpgradeScheduled | 2523 | No | Interface module firmware upgrade scheduled event |
-| InterfaceFirmwareUpgradeCancelled | 2524 | No | Interface module firmware upgrade cancelled event |
-| InterfaceFirmwareUpgradeTransferred | 2525 | No | Interface module firmware upgrade transferred event |
+| AlarmInvestigating | 2384 | No | Alarm investigated |
+| AlarmForciblyAcked | 2385 | No | Alarm forcibly acknowledged |
+| ThreatLevelActivated | 2416 | No | Threat level activated on an area |
+| ThreatLevelDeactivated | 2417 | No | Threat level deactivated on an area |
+| CardholderNoEntryDetected | 2432 | No | No cardholder entry detected |
+| DoorNoEntryDetected | 2448 | No | No door entry detected |
+| CardholderNoEntryDetectedAccessGrantedNoEntry | 2449 | No | Cardholder access granted, but no entry detected |
+| CardholderEntryDetected | 2464 | No | Cardholder entry detected |
+| CardholderEntryAssumed | 2465 | No | Cardholder entry assumed |
+| VisitorAstray | 2466 | Yes | Visitor is astray |
+| MissingTailEscort | 2467 | Yes | Tail escort missing |
+| DoorEntryDetected | 2480 | Yes | Door entry detected |
+| DoorEntryDetectedAccessGrantedNoEntry | 2481 | No | Door entry detected after access was granted, but no entry occurred |
+| DoorEntryGrantedDespiteAPBViolation | 2482 | No | Door entry granted despite an antipassback violation |
+| DoorEntryAssumed | 2496 | No | Door entry assumed |
+| OfflineSynchronizationStarted | 2512 | No | Offline unit synchronization started |
+| OfflineSynchronizationFailure | 2513 | No | Offline unit synchronization failed |
+| OfflineSynchronizationSuccess | 2514 | No | Offline unit synchronization succeeded |
+| UnitFirmwareUpgradeStarted | 2515 | No | Unit firmware upgrade started |
+| UnitFirmwareUpgradeSuccess | 2516 | No | Unit firmware upgrade succeeded |
+| UnitFirmwareUpgradeFailure | 2517 | No | Unit firmware upgrade failed |
+| UnitFirmwareUpgradeScheduled | 2518 | No | Unit firmware upgrade scheduled |
+| UnitFirmwareUpgradeCancelled | 2519 | No | Unit firmware upgrade canceled |
+| InterfaceFirmwareUpgradeStarted | 2520 | No | Interface module firmware upgrade started |
+| InterfaceFirmwareUpgradeSuccess | 2521 | No | Interface module firmware upgrade succeeded |
+| InterfaceFirmwareUpgradeFailure | 2522 | No | Interface module firmware upgrade failed |
+| InterfaceFirmwareUpgradeScheduled | 2523 | No | Interface module firmware upgrade scheduled |
+| InterfaceFirmwareUpgradeCancelled | 2524 | No | Interface module firmware upgrade canceled |
+| InterfaceFirmwareUpgradeTransferred | 2525 | No | Interface module firmware upgrade transferred |
 | DeniedByAutomationEngine | 2527 | Yes | Access denied by Synergis Softwire Automation Engine |
-| GrantConfirmationTimeout | 2528 | No | Access denied with valid card but timeout events |
-| PassageCountExceeded | 2529 | No | Access denied because of passage count exceeded |
+| GrantConfirmationTimeout | 2528 | No | Access denied because grant confirmation timed out |
+| PassageCountExceeded | 2529 | No | Access denied because the passage count was exceeded |
 | SinglePersonCheckFailed | 2530 | No | Single person check failed |
 | SinglePersonCheckFailedNoPresenceDetected | 2531 | Yes | Single person check failed because no presence was detected |
 | SinglePersonCheckFailedTooManyPeople | 2532 | Yes | Single person check failed because too many people were detected |
-| AccessInvalidPin | 2544 | Yes | Access denied Invalid PIN Event |
-| AccessValidCardInvalidPin | 2545 | Yes | Access denied with valid card but invalid PIN Event |
-| AccessDeniedByAccessRule | 2546 | Yes | Access denied by access rule event |
-| AccessInsufficientPrivileges | 2547 | Yes | Access denied insufficient privileges event |
-| AccessAntipassbackViolation | 2548 | Yes | Acess denied antipassback violation event |
-| AccessOutOfSchedule | 2549 | Yes | Access denied with out of schedule event |
-| AccessNoAccessRuleAssigned | 2550 | Yes | Access denied with no access rule assigned event |
-| AccessAbsentSupervisor | 2551 | Yes | Access denied because no supervisor was defined and the first in rule is enabled |
-| AccessEscortRequired | 2552 | Yes | Access denied with escort required event |
-| AccessSecondCardholderRequired | 2553 | Yes | Access denied with second cardholder required event |
-| AccessEscortNotSupported | 2554 | Yes | Access denied because the escort is not supported by the unit |
-| CompanionVisitorDenied | 2555 | No | Access denied because a companion visitor was denied access |
-| Interlock | 2556 | No | Access denied because interlock event |
-| AccessCardAndPINTimeout | 2557 | Yes | Access denied because access card and pin timed out |
-| AccessValidCardInactivePIN | 2558 | Yes | Access denied with valid card but inactive pin event |
-| AccessDeniedByMaxOccupancy | 2559 | Yes | Access denied because max occupancy reached |
-| IntrusionUnitInputTrouble | 2560 | No | The intrusion detection unit input trouble |
-| IntrusionUnitInputBypassActivated | 2561 | No | The intrusion detection unit input bypass activated |
-| IntrusionUnitInputBypassDeactivated | 2562 | No | The intrusion detection unit input bypass deactivated |
-| IntrusionUnitTamper | 2563 | No | The intrusion detection unit tamper |
-| InputStateActive | 2816 | No | Event when an Input state changed to active |
-| InputStateNormal | 2817 | No | Event when an Input state changed to normal |
-| InputStateTrouble | 2818 | No | Event when an Input state changed to trouble |
-| InputAlarmActive | 2819 | No | Event when an Input arming state changed to active |
-| InputAlarmRestored | 2820 | No | Event when an Input arming state changed to armed |
-| InputBypassed | 2821 | No | Event when an Input arming state changed to bypass |
-| InputBypassRestored | 2822 | No | Event when an Input arming state restored from bypass |
-| InputShunted | 2823 | No | Event when an Input is shunted |
-| InputUnshunted | 2824 | No | Event when an Input is unshunted |
-| ArchiverDiskFull | 3072 | No | Event that indicates the Archiver Disk is full |
-| ArchiverFileProtectionSuccess | 3073 | Yes | Event that indicates the file protection for multiple cameras has been applied successfully |
-| ArchiverFileProtectionFailure | 3074 | Yes | Event that indicates the file protection for multiple cameras has failed to be applied |
-| ArchiverCanWrite | 3075 | No | Event that indicates that the archiver is ready to write |
-| ArchiverDatabaseLost | 3076 | No | Event that indicates that the archiver database connection was lost |
-| ArchiverDatabaseRecovered | 3077 | No | Event that indicates that the archiver database connection was recovered |
-| ArchiverDiskChanged | 3078 | No | Event that indicates that the archiver disk has changed |
-| ArchiverDiskLoad | 3079 | No | Event that indicates that the archiver database disk is busy |
-| ArchiverInvalidCustomEncryption | 3080 | No | Event that indicates that the archiver custom encryption is invalid |
-| ArchiverNoWrite | 3081 | No | Event that indicates that the archiver cannnot write |
-| ArchiverNoWriteOnSpecifiedDisk | 3082 | No | Event that indicates that the archiver is now writing on a specified Disk |
-| ArchiverArchivingStopped | 3083 | No | Event that indicates that the archiver has stopped archiving |
-| ArchiverBackupStarted | 3084 | No | Event that indicates that the archiver backup has started |
-| ArchiverBackupSucceeded | 3085 | No | Event that indicates that the archiver Backup has succeeded |
-| ArchiverBackupFailed | 3087 | No | Event that indicates that the archiver Backup has failed |
-| ArchiverProtectionThresholdExceeded | 3088 | No | Event that indicates that the archiver protection has exceeded the threshold |
-| ArchiverVrmConnectionAttempt | 3089 | No | Event that indicates a vrm connection attempt to the archiver vrm |
-| ArchiverVrmConnectionFailure | 3090 | No | Event that indicates a vrm connection to the archiver vrm has failed |
-| ArchiverPathTooLong | 3091 | No | Event that indicates a archiver path is too long |
-| ArchiverDatabaseFlooding | 3092 | Yes | Event that indicates the Archiver floods the database |
-| ArchiverLostConnectionWithCloudStorage | 3093 | No | A device stopped live streaming |
-| ArchiverReconnectedToCloudStorage | 3094 | No | A device stopped live streaming |
-| ArchiverFilesWillBeDeletedDiskFull | 3095 | No | Event that indicates that files will be deleted because Archiver disk will be full before retention starts |
-| ParkingSessionStartedByVehicleEntered | 3328 | No | Event when session created due to a new vehicle entering the parking zone |
-| ParkingSessionStartedByUnknownVehicleExited | 3329 | No | Event when session created due to an unknown vehicle exiting |
-| ParkingSessionConvenienceTimeStarted | 3330 | No | Event when session convenience time begins |
-| ParkingSessionValidatingPaidTimeByConvenienceTimeExpired | 3331 | No | Event when paid time validation begins after convenience time expired |
-| ParkingSessionValidatingPaidTimeByPaidTimeExpired | 3332 | No | Event when paid time validation begins after paid time expired |
-| ParkingsessionPaidTimeStartedByPaidTimeValid | 3333 | No | Event when paid time begins after paid time originally valid |
-| ParkingSessionPaidTimeStartedByValidationError | 3334 | No | Event when paid time begins after paid time invalid |
-| ParkingSessionGracePeriodStartedByConvenienceTimeExpired | 3335 | No | Event when grace period begins due to convenience time expiring |
-| ParkingSessionGracePeriodStartedByPaidTimeInvalid | 3336 | No | Event when grace period started due to paid time becoming invalid |
-| ParkingSessionViolationDetectedByConvenienceTimeExpired | 3337 | No | Event when violation detected because of convenience time expiring |
-| ParkingSessionViolationDetectedByGracePeriodExpired | 3338 | No | Event for violation detected from when grace period expired |
-| ParkingSessionViolationDetectedByPaidTimeInvalid | 3340 | No | Event for violation detected due to paid time expiring |
-| ParkingSessionViolationEnforced | 3341 | No | Event for when a violation is enforced in the parking zone |
-| ParkingSessionCompletedByInventoryReset | 3342 | No | Event for when the parking session completes due to an inventory reset |
-| ParkingSessionCompletedByMaxSessionTimeExceeded | 3343 | No | Event for when the parking session completes due to the maximum session time for the session being reached |
-| ParkingSessionCompletedByVehicledExited | 3344 | No | Event for when the parking session completes due to the vehicle being associated with the session leaving the parking zone |
-| ParkingSessionCompletedByVehicleReentered | 3345 | No | Event for when the parking session completes due to the vehicle being detected as re-entering when not corresponding exit was detected |
-| ParkingSessionCompletedByUnknownVehicleExited | 3346 | No | Event for when the parking session completes due to an unknown vehicle exiting the parking zone (a vehicle that has no corresponding entrance read) |
-| ParkingZoneInventoryReset | 3347 | No | Event for when an inventory reset occurs on the parking zone |
-| ParkingZoneCapacityThresholdReached | 3348 | No | Event for when the configured capacity threshold of a parking zone is reached |
-| ParkingSessionStarted | 3349 | No | Event for when a parking session has started |
-| ParkingSessionGracePeriodStarted | 3350 | No | Event for when a parking grace session perdiod has started |
-| ParkingSessionValidatingPaidTime | 3351 | No | Event for when the parking session is validating the paid time |
-| ParkingSessionPaidTimeStarted | 3352 | No | Event for when parking session paid time has started |
-| ParkingSessionViolationDetected | 3353 | No | Event for when a violation is detected in the parking session |
-| ParkingSessionCompleted | 3354 | No | Event for when a parking session is completed |
-| DoorWarningInterfaceBatteryFail | 3355 | No | Event for when a door warning occur when a battery fail |
-| DoorWarninInterfaceAcFail | 3356 | No | Event for when a door warning occur when the AC fail |
-| DoorWarningInterfaceTamperRestored | 3357 | No | Event for when a warning for door tampering is restored |
-| DoorWarningInterfaceBatteryFailRestored | 3358 | No | Event for when a warning for a battery fail is restored |
-| DoorWarningInterfaceAcFailRestored | 3359 | No | Event for when a warning for a AC fail is restored |
-| ParkingSessionNoZoneRuleAssigned | 3360 | No | Event for when it is impossible to assigned a parking zone for the plate number for a parking session |
-| ParkingSessioReadEdited | 3361 | No | Event for when a parking session state transition due to an edited read |
-| ParkingSessionRuleDeleted | 3362 | No | Event for when a parking session state transitions due to the deletion of the parking rule |
-| ParkingSessionSharedPermitMatch | 3363 | No | Event for when a a vehicle sharing a permit id enters a parking zone and at the same time the other vehicle with the same permit id is also parked |
-| ParkingSessionCompletedByRuleDeleted | 3364 | No | Event for when the parking session completes due to rule deleted |
-| ParkingSessionCompletedManually | 3365 | No | Event raised when the parking session is completed Manually |
-| AudioAnalyticsCustom | 3584 | Yes | Audio Analytics Custom event |
-| DoorScheduledUnlockIgnored | 3617 | Yes | Event for ignoring a door scheduled unlock |
-| DoorWarningInterfaceTamper | 3618 | No | Event for a tempering warning of a door interface |
-| CardholderCredentialRequested | 3619 | No | Event for a when a cardholder request a credential |
-| CardholderCredentialRequestComplete | 3620 | No | Event for a when a cardholder request for credential complete |
-| CardholderCredentialRequestCancelled | 3621 | No | Event for a when a cardholder request for credential is cancelled |
+| AccessInvalidPin | 2544 | Yes | Access denied because of an invalid PIN |
+| AccessValidCardInvalidPin | 2545 | Yes | Access denied because a valid card has an invalid PIN |
+| AccessDeniedByAccessRule | 2546 | Yes | Access denied by an access rule |
+| AccessInsufficientPrivileges | 2547 | Yes | Access denied because of insufficient privileges |
+| AccessAntipassbackViolation | 2548 | Yes | Access denied because of an antipassback violation |
+| AccessOutOfSchedule | 2549 | Yes | Access denied outside the schedule |
+| AccessNoAccessRuleAssigned | 2550 | Yes | Access denied because no access rule is assigned |
+| AccessAbsentSupervisor | 2551 | Yes | Access denied because no supervisor is defined while the first-in rule is enabled |
+| AccessEscortRequired | 2552 | Yes | Access denied because an escort is required |
+| AccessSecondCardholderRequired | 2553 | Yes | Access denied because a second cardholder is required |
+| AccessEscortNotSupported | 2554 | Yes | Access denied because the unit does not support the escort |
+| CompanionVisitorDenied | 2555 | No | Access denied because the companion visitor is denied access |
+| Interlock | 2556 | No | Access denied because of an interlock |
+| AccessCardAndPINTimeout | 2557 | Yes | Access denied because the card and PIN request timed out |
+| AccessValidCardInactivePIN | 2558 | Yes | Access denied because a valid card has an inactive PIN |
+| AccessDeniedByMaxOccupancy | 2559 | Yes | Access denied because the maximum occupancy was reached |
+| IntrusionUnitInputTrouble | 2560 | No | Intrusion unit input has a trouble condition |
+| IntrusionUnitInputBypassActivated | 2561 | No | Intrusion unit input bypass activated |
+| IntrusionUnitInputBypassDeactivated | 2562 | No | Intrusion unit input bypass deactivated |
+| IntrusionUnitTamper | 2563 | No | Intrusion unit detects tampering |
+| InputStateActive | 2816 | No | Input state changed to active |
+| InputStateNormal | 2817 | No | Input state changed to normal |
+| InputStateTrouble | 2818 | No | Input state changed to trouble |
+| InputAlarmActive | 2819 | No | Input arming state changed to active |
+| InputAlarmRestored | 2820 | No | Input arming state changed to armed |
+| InputBypassed | 2821 | No | Input arming state changed to bypassed |
+| InputBypassRestored | 2822 | No | Input arming state restored from bypass |
+| InputShunted | 2823 | No | Input shunted |
+| InputUnshunted | 2824 | No | Input unshunted |
+| ArchiverDiskFull | 3072 | No | Archiver disk is full |
+| ArchiverFileProtectionSuccess | 3073 | Yes | File protection applied successfully to multiple cameras |
+| ArchiverFileProtectionFailure | 3074 | Yes | File protection failed to apply to multiple cameras |
+| ArchiverCanWrite | 3075 | No | Archiver ready to write |
+| ArchiverDatabaseLost | 3076 | No | Archiver database connection lost |
+| ArchiverDatabaseRecovered | 3077 | No | Archiver database connection recovered |
+| ArchiverDiskChanged | 3078 | No | Archiver disk changed |
+| ArchiverDiskLoad | 3079 | No | Archiver database disk busy |
+| ArchiverInvalidCustomEncryption | 3080 | No | Archiver custom encryption is invalid |
+| ArchiverNoWrite | 3081 | No | Archiver cannot write |
+| ArchiverNoWriteOnSpecifiedDisk | 3082 | No | Archiver writing on a specified disk |
+| ArchiverArchivingStopped | 3083 | No | Archiver stopped archiving |
+| ArchiverBackupStarted | 3084 | No | Archiver backup started |
+| ArchiverBackupSucceeded | 3085 | No | Archiver backup succeeded |
+| ArchiverBackupFailed | 3087 | No | Archiver backup failed |
+| ArchiverProtectionThresholdExceeded | 3088 | No | Archiver protection exceeded the threshold |
+| ArchiverVrmConnectionAttempt | 3089 | No | Attempt to connect the video recording manager to the Archiver |
+| ArchiverVrmConnectionFailure | 3090 | No | VRM connection to the Archiver failed |
+| ArchiverPathTooLong | 3091 | No | Archiver path is too long |
+| ArchiverDatabaseFlooding | 3092 | Yes | Archiver is flooding the database |
+| ArchiverLostConnectionWithCloudStorage | 3093 | No | Archiver lost its connection to cloud storage |
+| ArchiverReconnectedToCloudStorage | 3094 | No | Archiver reconnected to cloud storage |
+| ArchiverFilesWillBeDeletedDiskFull | 3095 | No | Files will be deleted because the Archiver disk will be full before retention starts |
+| ParkingSessionStartedByVehicleEntered | 3328 | No | Vehicle enters the parking zone and starts a parking session |
+| ParkingSessionStartedByUnknownVehicleExited | 3329 | No | Unknown vehicle exits and starts a parking session |
+| ParkingSessionConvenienceTimeStarted | 3330 | No | Parking session convenience period starts |
+| ParkingSessionValidatingPaidTimeByConvenienceTimeExpired | 3331 | No | Paid-time validation starts after the convenience period expires |
+| ParkingSessionValidatingPaidTimeByPaidTimeExpired | 3332 | No | Paid-time validation starts after paid time expires |
+| ParkingsessionPaidTimeStartedByPaidTimeValid | 3333 | No | Paid time starts after the original paid time is valid |
+| ParkingSessionPaidTimeStartedByValidationError | 3334 | No | Paid time starts after a paid-time validation error |
+| ParkingSessionGracePeriodStartedByConvenienceTimeExpired | 3335 | No | Grace period starts because the convenience period expires |
+| ParkingSessionGracePeriodStartedByPaidTimeInvalid | 3336 | No | Grace period starts because paid time is invalid |
+| ParkingSessionViolationDetectedByConvenienceTimeExpired | 3337 | No | Violation detected because the convenience period expires |
+| ParkingSessionViolationDetectedByGracePeriodExpired | 3338 | No | Violation detected because the grace period expires |
+| ParkingSessionViolationDetectedByPaidTimeInvalid | 3340 | No | Violation detected because paid time is invalid |
+| ParkingSessionViolationEnforced | 3341 | No | Violation enforced in the parking zone |
+| ParkingSessionCompletedByInventoryReset | 3342 | No | Parking session completes because of an inventory reset |
+| ParkingSessionCompletedByMaxSessionTimeExceeded | 3343 | No | Parking session reaches its maximum duration |
+| ParkingSessionCompletedByVehicledExited | 3344 | No | Vehicle associated with a parking session leaves the parking zone |
+| ParkingSessionCompletedByVehicleReentered | 3345 | No | Vehicle re-enters while no corresponding exit is detected |
+| ParkingSessionCompletedByUnknownVehicleExited | 3346 | No | Unknown vehicle exits the parking zone without a corresponding entrance read, completing the parking session |
+| ParkingZoneInventoryReset | 3347 | No | Parking zone inventory resets |
+| ParkingZoneCapacityThresholdReached | 3348 | No | Parking zone reaches its configured capacity threshold |
+| ParkingSessionStarted | 3349 | No | Parking session starts |
+| ParkingSessionGracePeriodStarted | 3350 | No | Parking session grace period starts |
+| ParkingSessionValidatingPaidTime | 3351 | No | Parking session validates paid time |
+| ParkingSessionPaidTimeStarted | 3352 | No | Paid time starts for a parking session |
+| ParkingSessionViolationDetected | 3353 | No | Violation detected during a parking session |
+| ParkingSessionCompleted | 3354 | No | Parking session completes |
+| DoorWarningInterfaceBatteryFail | 3355 | No | Door interface reports a battery failure |
+| DoorWarninInterfaceAcFail | 3356 | No | Door interface reports an AC failure |
+| DoorWarningInterfaceTamperRestored | 3357 | No | Door interface tampering warning restored |
+| DoorWarningInterfaceBatteryFailRestored | 3358 | No | Door interface battery failure warning restored |
+| DoorWarningInterfaceAcFailRestored | 3359 | No | Door interface AC failure warning restored |
+| ParkingSessionNoZoneRuleAssigned | 3360 | No | Parking zone cannot be assigned to the license plate during the parking session |
+| ParkingSessioReadEdited | 3361 | No | Parking session state changes because a read is edited |
+| ParkingSessionRuleDeleted | 3362 | No | Parking session state changes because its parking rule is deleted |
+| ParkingSessionSharedPermitMatch | 3363 | No | Vehicle with a shared permit ID enters a parking zone while another vehicle with the same permit ID is parked |
+| ParkingSessionCompletedByRuleDeleted | 3364 | No | Parking session completes because its parking rule is deleted |
+| ParkingSessionCompletedManually | 3365 | No | Parking session completed manually |
+| AudioAnalyticsCustom | 3584 | Yes | Audio analytics custom event |
+| DoorScheduledUnlockIgnored | 3617 | Yes | Scheduled door unlock ignored |
+| DoorWarningInterfaceTamper | 3618 | No | Tampering warning from a door interface |
+| CardholderCredentialRequested | 3619 | No | Cardholder requests a credential |
+| CardholderCredentialRequestComplete | 3620 | No | Cardholder credential request completed |
+| CardholderCredentialRequestCancelled | 3621 | No | Cardholder credential request canceled |
 | CardholderAccessPointAccessGrantConfirmationRequested | 3622 | Yes | Cardholder identity validation requested |
 | CardholderIdentityValidationSucceeded | 3623 | No | Cardholder identity validation succeeded |
-| CardholderIdentityValidationSucceededBiometric | 3624 | Yes | Cardholder identity validation succeeded: Biometric match |
-| CardholderIdentityValidationSucceededManual | 3625 | Yes | Cardholder identity validation succeeded: Operator confirmation |
+| CardholderIdentityValidationSucceededBiometric | 3624 | Yes | Cardholder identity validation succeeded through biometric matching |
+| CardholderIdentityValidationSucceededManual | 3625 | Yes | Cardholder identity validation succeeded through operator confirmation |
 | CardholderIdentityValidationFailed | 3626 | No | Cardholder identity validation failed |
-| CardholderIdentityValidationFailedBiometricMismatch | 3627 | Yes | Cardholder identity validation failed: Biometric mismatch |
-| CardholderIdentityValidationFailedBiometricMissing | 3628 | Yes | Cardholder identity validation failed: Biometric profile missing |
-| CardholderIdentityValidationFailedManual | 3629 | Yes | Cardholder identity validation failed: Operator confirmation |
-| CardholderIdentityValidationFailedTimeout | 3630 | Yes | Cardholder identity validation failed: Timeout |
+| CardholderIdentityValidationFailedBiometricMismatch | 3627 | Yes | Cardholder identity validation failed because of a biometric mismatch |
+| CardholderIdentityValidationFailedBiometricMissing | 3628 | Yes | Cardholder identity validation failed because the biometric profile is missing |
+| CardholderIdentityValidationFailedManual | 3629 | Yes | Cardholder identity validation failed after operator confirmation |
+| CardholderIdentityValidationFailedTimeout | 3630 | Yes | Cardholder identity validation failed because the request timed out |
 | CardholderSinglePersonCheckFailed | 3631 | No | Cardholder single person check failed |
 | CardholderSinglePersonCheckFailedNoPresenceDetected | 3632 | Yes | Cardholder single person check failed because no presence was detected |
 | CardholderSinglePersonCheckFailedTooManyPeople | 3633 | Yes | Cardholder single person check failed because too many people were detected |
-| CredentialHasExpired | 3664 | Yes | Event for a when a credential has expired |
-| CredentialIsExpiring | 3665 | Yes | Event for a when a credential is expiring |
-| LprUpdateInstalled | 3666 | No | Event for a when a Lpr update is installed |
-| LprUpdateUninstalled | 3667 | No | Event for a when a Lpr update is uninstalled |
-| LprUpdatePublished | 3668 | No | Event for a when a Lpr update is published |
-| LprUpdateError | 3669 | No | Event for a when a Lpr update has an error |
-| LprUpdateInstalling | 3670 | No | Event for a when a Lpr update is installing |
-| LprUpdateUninstalling | 3671 | No | Event for a when a Lpr update is uninstalling |
-| LprUpdatePackage | 3672 | No | Event for a when a Lpr Update a package |
-| ExternalSystemAlarmTriggered | 3712 | Yes | Event for an alarm triggered from an external system |
-| ExternalSystemSynchronizationStarted | 3713 | Yes | Event for a system synchronisation that has started from an external system |
-| ExternalSystemSynchronizationCompleted | 3714 | Yes | Event for a system synchronisation that has completed from an external system |
-| ExternalSystemSynchronizationError | 3715 | Yes | Event for a system synchronisation has an error from an external system |
-| ExternalSystemSynchronizationpartiallyCompleted | 3716 | Yes | Event for a system synchronisation that has partially completed from an external system |
-| AutoActionExecute | 3717 | No | Event an auto action |
-| EntityWarning | 3718 | No | Event entity warning |
-| UserModifiedincident | 3719 | No | Event for when a user modified an incident |
-| UserLoginFailed | 3720 | Yes | Event when a user failed to login |
-| unitInvalidConfig | 3721 | No | Event when a unit has an invalid config |
-| UnitTemperatureAlarm | 3722 | No | Event when a unit trigger a temperature alarm |
-| ServerLost | 3723 | No | Event when the server is lost |
-| CameraRtpPacketLostRecovery | 3724 | Yes | Event when a camera rtp lost packet was recovered |
-| InvalidatePatrollerMlpiReadsResultEvent | 3725 | No | Event when a patroller MLPI read result was evaluated |
-| CardholderCredentialExpired | 3744 | Yes | Event is a Cardholder Access Refused. The cardholder credential is expired |
-| CardholderCredentialInactive | 3745 | Yes | Event is a Cardholder Access Refused. The cardholder credential is inactive |
-| CardholderCredentiallost | 3746 | Yes | Event is a Cardholder Access Refused. The cardholder credential is lost |
-| CardholderCredentialStolen | 3747 | Yes | Event is a Cardholder Access Refused. The cardholder credential is stolen |
-| CommunicationsInviteSent | 10240 | No | Event is a contact is getting called |
-| CommunicationsCallRinging | 10242 | No | Event for a call ringing |
-| CommunicationsCallDeclined | 10243 | No | Event for a call declined |
-| CommunicationsCallAnswered | 10244 | No | Event for a call answered |
-| CommunicationsCallRejected | 10245 | No | Event for a call rejected |
-| CommunicationsCallTimeout | 10246 | No | Event for a call timed out |
-| CommunicationsCallEnded | 10247 | No | Event for a call ended |
-| CommunicationsCallStarted | 10248 | No | Event for a call started |
-| CommunicationsContactRegistered | 10305 | No | Event for a contact registering |
-| CommunicationsContactUnregistered | 10306 | No | Event for a contact unregistering |
-| CommunicationsTrunkRegistered | 10369 | No | Event for a trunk registering |
-| CommunicationsTrunkUnregistered | 10370 | No | Event for a trunk unregistering |
-| FusionRecordUpdatedEvent | 10497 | Yes | Event called when an event is triggered by a fusion record |
-| RecordFusionAutomationRuleHitEvent | 10498 | Yes | Event called when a automation rule triggers |
+| CredentialHasExpired | 3664 | Yes | Credential expired |
+| CredentialIsExpiring | 3665 | Yes | Credential expiring |
+| LprUpdateInstalled | 3666 | No | LPR update installed |
+| LprUpdateUninstalled | 3667 | No | LPR update uninstalled |
+| LprUpdatePublished | 3668 | No | LPR update published |
+| LprUpdateError | 3669 | No | LPR update encountered an error |
+| LprUpdateInstalling | 3670 | No | LPR update is installing |
+| LprUpdateUninstalling | 3671 | No | LPR update is uninstalling |
+| LprUpdatePackage | 3672 | No | LPR update package created |
+| ExternalSystemAlarmTriggered | 3712 | Yes | External system triggers an alarm |
+| ExternalSystemSynchronizationStarted | 3713 | Yes | Synchronization with an external system started |
+| ExternalSystemSynchronizationCompleted | 3714 | Yes | Synchronization with an external system completed |
+| ExternalSystemSynchronizationError | 3715 | Yes | Synchronization with an external system encountered an error |
+| ExternalSystemSynchronizationpartiallyCompleted | 3716 | Yes | Synchronization with an external system partially completed |
+| AutoActionExecute | 3717 | No | Auto action event |
+| EntityWarning | 3718 | No | Entity has a warning |
+| UserModifiedincident | 3719 | No | User modifies an incident |
+| UserLoginFailed | 3720 | Yes | User failed to log on |
+| unitInvalidConfig | 3721 | No | Unit has an invalid configuration |
+| UnitTemperatureAlarm | 3722 | No | Unit triggers a temperature alarm |
+| ServerLost | 3723 | No | Server connection lost |
+| CameraRtpPacketLostRecovery | 3724 | Yes | Lost camera RTP packet recovered |
+| InvalidatePatrollerMlpiReadsResultEvent | 3725 | No | Patroller MLPI read result evaluated |
+| CardholderCredentialExpired | 3744 | Yes | Access refused because a cardholder's credential expired |
+| CardholderCredentialInactive | 3745 | Yes | Access refused because a cardholder's credential is inactive |
+| CardholderCredentiallost | 3746 | Yes | Access refused because a cardholder's credential is lost |
+| CardholderCredentialStolen | 3747 | Yes | Access refused because a cardholder's credential is stolen |
+| CommunicationsInviteSent | 10240 | No | Contact invited to a call |
+| CommunicationsCallRinging | 10242 | No | Call ringing |
+| CommunicationsCallDeclined | 10243 | No | Call declined |
+| CommunicationsCallAnswered | 10244 | No | Call answered |
+| CommunicationsCallRejected | 10245 | No | Call rejected |
+| CommunicationsCallTimeout | 10246 | No | Call timed out |
+| CommunicationsCallEnded | 10247 | No | Call ended |
+| CommunicationsCallStarted | 10248 | No | Call started |
+| CommunicationsContactRegistered | 10305 | No | Contact registered |
+| CommunicationsContactUnregistered | 10306 | No | Contact unregistered |
+| CommunicationsTrunkRegistered | 10369 | No | Trunk registered |
+| CommunicationsTrunkUnregistered | 10370 | No | Trunk unregistered |
+| FusionRecordUpdatedEvent | 10497 | Yes | Fusion record updated |
+| RecordFusionAutomationRuleHitEvent | 10498 | Yes | Record Fusion automation rule triggered |
 | AutomationTriggered | 10561 | No | Automation triggered |
 | AutomationResponseStarted | 10562 | No | Automation response started |
 | AutomationResponseAborted | 10563 | No | Automation response aborted |
 | AutomationResponseCompleted | 10564 | No | Automation response completed |
-| CameraAbnormalMotion | 10752 | Yes | Event signals an abnormal motion event |
-| CameraNominalMotion | 10753 | No | Event signals nominal motion event, as opposed to abnormal motion event |
-| SecretKeyEvent | 12288 | No | Events coming from the secret manager |
-| SSOAuthEvent | 12289 | No | SSOAuthEvent to troubleshootSSO authentication |
-| UnitReplacementEvent | 12290 | No | Event sent after a successful unit replacement |
-| EventFilterConfigurationRecursiveUpdateEvent | 12304 | No | Recursive Event Filter application update |
-| Battery | 12350 | No | Battery in lock |
-| BatteryLow | 12351 | No | Battery in lock is low |
-| BatteryReplaced | 12352 | No | Battery in lock was replaced successfully |
-| LockUnsecured | 12353 | No | Lock has failed to re-lock and is in a jammed mode |
+| CameraAbnormalMotion | 10752 | Yes | Abnormal camera motion detected |
+| CameraNominalMotion | 10753 | No | Nominal camera motion detected |
+| SecretKeyEvent | 12288 | No | Events generated by the secret manager |
+| SSOAuthEvent | 12289 | No | Single sign-on (SSO) authentication troubleshooting event |
+| UnitReplacementEvent | 12290 | No | Unit replacement succeeded |
+| EventFilterConfigurationRecursiveUpdateEvent | 12304 | No | Recursive update of an event filter application |
+| Battery | 12350 | No | Battery in the lock |
+| BatteryLow | 12351 | No | Lock battery low |
+| BatteryReplaced | 12352 | No | Lock battery replacement succeeded |
+| LockUnsecured | 12353 | No | The lock failed to relock and is jammed |
 | LocksetMessage | 12354 | No | Lockset system message |
-| DeviceRestarted | 12355 | No | The lock electronics has restarted but is still operational |
-| ConfigurationUpdated | 12356 | No | Some configuration of the lock firmware has been performed. I |
-| InternalError | 12357 | No | Lock has detected an internal error |
-| Undefined | 12358 | No | Info missing |
-| ProprietaryOfLockManufacturer | 12359 | No | Can be used for lock manufacturer spe-cific codes |
-| Blocklist | 12360 | No | Blocklist in the lockset |
-| BlocklistFull | 12361 | No | Blocklist of credentials in the lockset |
-| BlocklistedCredentialDetected | 12362 | No | Lock has detected a blacklisted credential |
-| BlocklistedCredential | 12363 | No | Not possible to add more entries to the lock |
-| ExpiredValidity | 12364 | No | Denied access due to expired validity |
-| OutsideSpecifiedSchedule | 12365 | No | The current time did not match the specified DTSchedule |
-| DefaultUnlockTime | 12366 | No | Granted access with default unlock time |
-| ExtendedUnlockTime | 12367 | No | Granted access with extended unlock time |
-| ToggleFunctionLocking | 12368 | No | Granted access with toggle function locking |
-| ToggleFunctionUnlocking | 12369 | No | Granted access with toggle function unlocking |
-| FailedToUnlock | 12370 | No | Lock has failed to unlock door at some point |
-| OfflineDoorUnsupported | 12371 | No | Unsupported event from the lockset |
+| DeviceRestarted | 12355 | No | The lock electronics restarted, and the lock remains operational |
+| ConfigurationUpdated | 12356 | No | Lock firmware configuration updated |
+| InternalError | 12357 | No | Lock detected an internal error |
+| Undefined | 12358 | No | Information unavailable |
+| ProprietaryOfLockManufacturer | 12359 | No | Codes specific to a lock manufacturer |
+| Blocklist | 12360 | No | Lockset blocklist |
+| BlocklistFull | 12361 | No | Lockset blocklist full |
+| BlocklistedCredentialDetected | 12362 | No | Lock detected a blocklisted credential |
+| BlocklistedCredential | 12363 | No | The lockset has reached its entry limit |
+| ExpiredValidity | 12364 | No | Access denied because validity expired |
+| OutsideSpecifiedSchedule | 12365 | No | Access denied outside the specified schedule |
+| DefaultUnlockTime | 12366 | No | Access granted with the default unlock time |
+| ExtendedUnlockTime | 12367 | No | Access granted with the extended unlock time |
+| ToggleFunctionLocking | 12368 | No | Access granted with toggle function locking |
+| ToggleFunctionUnlocking | 12369 | No | Access granted with toggle function unlocking |
+| FailedToUnlock | 12370 | No | The lock failed to unlock the door |
+| OfflineDoorUnsupported | 12371 | No | Unsupported lockset event |
 | RequestFileTransferConnection | 12372 | No | Request for the federating system to create a file transfer connection |
 
 ## RoleType enumeration
 
-Values for the `Type` property when creating a Role entity. Set `Type` in the same request as `NewEntity(Role)`: a role cannot be created without a type, and the type cannot be changed after the role is created.
+Use these values for the `Type` property when creating a Role entity. Set `Type` in the same request as `NewEntity(Role)`. A role requires a type at creation, and you cannot change the type afterward.
 
 | RoleType | Value | Description |
 |----------|------:|-------------|
 | None | 0 | Not specified |
 | ActiveDirectory | 1 | Active Directory integration |
-| Omnicast | 2 | Omnicast federation (4.x) |
+| Omnicast | 2 | Federation with an Omnicast system, version 4.x |
 | SecurityCenter | 3 | Security Center federation |
 | MediaRouter | 4 | Media Router |
 | Archiver | 5 | Archiver |
-| WebSdk | 6 | Web SDK |
+| WebSdk | 6 | Web SDK role |
 | Plugin | 7 | Plugin |
-| LicensePlateManagement | 8 | License Plate Management (AutoVu) |
+| LicensePlateManagement | 8 | License Plate Management role for the AutoVu solution |
 | IntrusionDetection | 9 | Intrusion Detection |
 | AccessManager | 10 | Access Manager |
 | ZoneManagement | 12 | Zone Manager |
-| TaskAutomation | 13 | Task Automation (Scheduled Tasks) |
+| TaskAutomation | 13 | Task Automation role for scheduled tasks |
 | Audit | 14 | Audit Trail |
 | HealthMonitoring | 15 | Health Monitor |
 | AuxiliaryArchiver | 16 | Auxiliary Archiver |
 | DirectoryFailover | 17 | Directory Failover |
 | SharingManager | 18 | Sharing Manager |
-| MediaProxy | 19 | Media Proxy (cloud streaming) |
-| PortalCoordinator | 20 | Stratocast Coordinator |
+| MediaProxy | 19 | Media Proxy role for cloud streaming |
+| PortalCoordinator | 20 | Stratocast Coordinator role |
 | RtspMediaRouter | 22 | RTSP Media Router |
-| IncidentManager | 23 | Incident Manager (Mission Control) |
+| IncidentManager | 23 | Incident Manager role for Mission Control |
 | PrivacyProtector | 24 | Privacy Protector |
 | UnitAssistant | 25 | Unit Assistant |
 | RecordFusionService | 26 | Record Fusion Service |
 | RecordFusionCachingService | 27 | Record Fusion Caching Service |
 | MobileCredentialManager | 28 | Mobile Credential Manager |
 | CloudArchiveRole | 29 | Cloud Archive |
-| BwcManager | 30 | Body-Worn Camera Manager |
+| BwcManager | 30 | Body-Worn Camera Manager role |
 | WebAppServer | 31 | Web App Server |
 | ReverseTunnelClient | 32 | Reverse Tunnel Client |
 | MapManagement | 33 | Map Manager |
@@ -979,7 +979,7 @@ Values for the `Type` property when creating a Role entity. Set `Type` in the sa
 
 | Value | Description |
 |-------|-------------|
-| Permanent | Permanent access rule (default) |
+| Permanent | Permanent access rule, which is the default |
 | Temporary | Temporary access rule |
 
 ## AlarmColor enumeration
@@ -1017,7 +1017,7 @@ Display colors for alarms in Security Center. Use these names with `AlarmColor`.
 
 ## AvailabilityCalculationStatus enumeration
 
-Availability calculation status. Returned as the `CalculationStatus` column of the `HealthStatistics` report.
+This enumeration identifies an availability calculation status. The `HealthStatistics` report returns it in the `CalculationStatus` column.
 
 | Name | Numeric value |
 |------|---------------|
@@ -1032,8 +1032,8 @@ Availability calculation status. Returned as the `CalculationStatus` column of t
 | Active | Cardholder is active |
 | Inactive | Cardholder is inactive |
 | Expired | Cardholder is expired |
-| Lost | Cardholder is lost (obsolete) |
-| Stolen | Cardholder is stolen (obsolete) |
+| Lost | Cardholder is lost. This value is obsolete. |
+| Stolen | Cardholder is stolen. This value is obsolete. |
 
 ## CredentialState enumeration
 
@@ -1058,7 +1058,7 @@ Availability calculation status. Returned as the `CalculationStatus` column of t
 
 ## DeviceReaderEncryptionStatus enumeration
 
-Reader encryption status. Returned as the `ReaderEncryptionStatus` column of the `HardwareInventoryReport`, for readers only.
+Reader encryption status. The `HardwareInventoryReport` returns it in the `ReaderEncryptionStatus` column for readers only.
 
 | Name | Numeric value |
 |------|---------------|
@@ -1096,7 +1096,7 @@ Reader encryption status. Returned as the `ReaderEncryptionStatus` column of the
 
 ## EventSourceType enumeration
 
-Type of entity or component that raised a health event. Returned as the `EventSourceTypeId` and `EventSourceType` columns of the `HealthEvents` and `HealthStatistics` reports.
+This enumeration identifies the entity or component that raises a health event. The `HealthEvents` and `HealthStatistics` reports return it in the `EventSourceTypeId` and `EventSourceType` columns.
 
 | Name | Numeric value |
 |------|---------------|
@@ -1135,7 +1135,7 @@ Type of entity or component that raised a health event. Returned as the `EventSo
 
 ## HealthEventType enumeration
 
-Health event type. Returned as the `HealthEventId` column of the `HealthEvents` report.
+This enumeration identifies a health event type. The `HealthEvents` report returns it in the `HealthEventId` column.
 
 | Name | Numeric value |
 |------|---------------|
@@ -1318,7 +1318,7 @@ Health event type. Returned as the `HealthEventId` column of the `HealthEvents` 
 
 ## HitReason enumeration
 
-Reason recorded with a license plate hit. Returned as the `ReasonType` column of the `LprHit` and `LprHitById` reports.
+Reason recorded for a license plate hit. The `LprHit` and `LprHitById` reports return it in the `ReasonType` column.
 
 | Name | Numeric value |
 |------|---------------|
@@ -1326,7 +1326,7 @@ Reason recorded with a license plate hit. Returned as the `ReasonType` column of
 
 ## HitType enumeration
 
-License plate hit type. Returned as the `HitType` column of the `LprHit` and `LprHitById` reports.
+License plate hit type. The `LprHit` and `LprHitById` reports return it in the `HitType` column.
 
 | Name | Numeric value |
 |------|---------------|
@@ -1337,7 +1337,7 @@ License plate hit type. Returned as the `HitType` column of the `LprHit` and `Lp
 
 ## HitUserAction enumeration
 
-Action an operator took on a license plate hit. Returned as the `UserActionType` column of the `LprHit` and `LprHitById` reports.
+Operator action on a license plate hit. The `LprHit` and `LprHitById` reports return it in the `UserActionType` column.
 
 | Name | Numeric value |
 |------|---------------|
@@ -1350,7 +1350,7 @@ Action an operator took on a license plate hit. Returned as the `UserActionType`
 
 | Value | Description |
 |-------|-------------|
-| Unknown | State not known |
+| Unknown | Unknown state |
 | Normal | Normal state |
 | Active | Active state |
 | TroubleShort | Short trouble |
@@ -1360,7 +1360,7 @@ Action an operator took on a license plate hit. Returned as the `UserActionType`
 
 ## OfflinePeriodType enumeration
 
-Offline period classification. Returned as the `OccurrencePeriod` column of access control activity reports and intrusion management reports.
+Offline period classification. The access control activity reports and intrusion management reports return it in the `OccurrencePeriod` column.
 
 | Name | Numeric value |
 |------|---------------|
@@ -1373,18 +1373,18 @@ Offline period classification. Returned as the `OccurrencePeriod` column of acce
 
 | Value | Description |
 |-------|-------------|
-| Unknown | State not known |
+| Unknown | Unknown state |
 | Normal | Normal state |
 | Active | Active state |
 
 ## PtzCommandType enumeration
 
-Pan-tilt-zoom command types supported by video cameras in Security Center. Use these names with `SendPtzCommand` and `PtzCapabilities.IsSupportedCommand`.
+Pan-tilt-zoom (PTZ) command types supported by video cameras in Security Center. Use these names with `SendPtzCommand` and `PtzCapabilities.IsSupportedCommand`.
 
 | Name | Numeric value | Description |
 |------|--------------:|-------------|
-| StartPanTilt | 3 | Start continuous pan/tilt movement |
-| StopPanTilt | 4 | Stop continuous pan/tilt movement |
+| StartPanTilt | 3 | Start continuous pan and tilt movement |
+| StopPanTilt | 4 | Stop continuous pan and tilt movement |
 | StartZoom | 1 | Start continuous zoom |
 | StopZoom | 2 | Stop continuous zoom |
 | GoToPreset | 5 | Move camera to configured preset |
@@ -1394,7 +1394,7 @@ Pan-tilt-zoom command types supported by video cameras in Security Center. Use t
 | StopIris | 9 | Stop iris adjustment |
 | StartFocus | 10 | Adjust camera focus |
 | StopFocus | 11 | Stop focus adjustment |
-| SetAuxiliary | 12 | Activate auxiliary output (e.g. wiper, wash) |
+| SetAuxiliary | 12 | Activate an auxiliary output, such as a wiper or washer |
 | ClearAuxiliary | 13 | Deactivate auxiliary output |
 | StartPattern | 14 | Record PTZ pattern |
 | StopPattern | 15 | Stop recording PTZ pattern |
@@ -1408,7 +1408,7 @@ Pan-tilt-zoom command types supported by video cameras in Security Center. Use t
 
 ## KeyFrameIntervalMeasure enumeration
 
-Unit of measurement used for key frame (I-frame) intervals on video streams. Use these values with `SetKeyFrameInterval` and `SetKeyFrameIntervalMeasure`.
+Unit of measure for key frame (I-frame) intervals on video streams. Use these values with `SetKeyFrameInterval` and `SetKeyFrameIntervalMeasure`.
 
 | Name | Numeric value | Description |
 |------|---------------|-------------|
@@ -1438,7 +1438,7 @@ Unit of measurement used for key frame (I-frame) intervals on video streams. Use
 
 ## Severity enumeration
 
-Severity of a health event. Returned as the `SeverityId` column of the `HealthEvents` report.
+This enumeration identifies the severity of a health event. The `HealthEvents` report returns it in the `SeverityId` column.
 
 | Name | Numeric value |
 |------|---------------|
@@ -1458,7 +1458,7 @@ Entity running state. Returned by the `RunningState` property on all entities, a
 
 ## UnitUpgradeErrorDetails enumeration
 
-Reason a unit firmware upgrade failed. Returned as the `UpgradeFailureReason` column of the `HardwareInventoryReport`.
+This enumeration identifies why a unit firmware upgrade failed. The `HardwareInventoryReport` returns it in the `UpgradeFailureReason` column.
 
 | Name | Numeric value |
 |------|---------------|

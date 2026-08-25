@@ -2,13 +2,13 @@
 
 The Security Center Web SDK provides reporting capabilities for querying historical activity data, events, and analytics. Reports allow you to retrieve audit trails, activity logs, and time-based data with filtering and time range support.
 
-## Reports vs entity searches
+## Reports and entity searches
 
 Understanding the distinction between reports and entity searches is critical:
 
 ### Activity reports (this guide)
 
-Purpose: Query historical events, activities, and time-based data
+Use activity reports to query historical events, activities, and time-based data.
 
 Examples:
 - "Show me all door access events in the last hour"
@@ -31,7 +31,7 @@ Report Types:
 
 ### Entity configuration searches (see referencing entities)
 
-Purpose: Find entities for CRUD operations
+Use entity configuration reports to find entities for create, read, update, and delete operations.
 
 Examples:
 - "Find all cardholders named John"
@@ -62,8 +62,8 @@ GET /report/{reportType}?q={filters}
 ```
 
 Components:
-- `{reportType}` - The type of activity report (for example, `CardholderActivity`, `DoorActivity`)
-- `{filters}` - Comma-separated filter expressions
+- `{reportType}`: The type of activity report, for example, `CardholderActivity` or `DoorActivity`.
+- `{filters}`: Comma-separated filter expressions.
 
 Response statuses:
 - `Ok`: the query parsed, ran, and returned the full result within `MaximumResultCount`.
@@ -79,7 +79,7 @@ The `/report/{reportType}` endpoint enforces the same Security Center report pri
 
 If the user can log on but lacks the required report privilege, the request fails with `Rsp.Status: "Fail"` and `Message: "Query unsuccessful: InsufficientPrivileges"`.
 
-The following source-backed mappings apply to report types documented on this page:
+The report types on this page require the following privileges:
 
 | Report type | Required privilege |
 |-------------|--------------------|
@@ -288,7 +288,7 @@ Shared characteristics: All reports share video event structure with 10-column r
 | `Bookmark` | Query video bookmarks | Includes `DescriptionFilter` for text search |
 | `MotionEvent` | Query motion detection events | Motion-specific event filtering |
 | `FileDeletionEvent` | Query file deletion events | File deletion event types |
-| `RecordingEvent` | Query recording start/stop events | Recording state change events |
+| `RecordingEvent` | Query recording start and stop events | Recording state change events |
 | `CameraEvent` | Query camera state change events | Camera state transition events |
 | `BlockingVideoEvent` | Query video blocking events | Privacy blocking events |
 
@@ -347,7 +347,7 @@ Shared characteristics: Video-related queries with camera and time range filteri
 | `ParkingZoneOccupancy` | Query parking zone occupancy | Real-time and historical occupancy |
 | `ParkingZoneActivity` | Query parking zone activity | Entries, exits, violations |
 | `Inventory` | Query LPR inventory records | Permit management |
-| `LpmLoginRecorderPerPatroller` | Query patroller login/logout history | Login session tracking |
+| `LpmLoginRecorderPerPatroller` | Query patroller logon and logoff history | Logon session tracking |
 | `LpmReadsHitsStatsPerDay` | Query daily LPR statistics | Aggregated read/hit counts per day |
 | `LpmImage` | Query full-size LPR images | All image types and thumbnails |
 
@@ -457,15 +457,15 @@ The response includes these columns:
 | Timestamp | Timestamp | The time (UTC) at which the event occurred. |
 | EventType | int | The event type integer value of the access control event. |
 | UnitGuid | GUID | The unique identifier of the access control unit involved in the event. |
-| DeviceGuid | GUID | The unique identifier of the Device (Reader, InputDevice, etc.) involved in the event. |
-| APGuid | GUID | The unique identifier of the access point (DoorSide, etc.) involved in the event. |
+| DeviceGuid | GUID | The unique identifier of the Device (Reader, InputDevice, and other entities) involved in the event. |
+| APGuid | GUID | The unique identifier of the access point (DoorSide, and other entities) involved in the event. |
 | SourceGuid | GUID | The GUID of the source entity (DoorSide, Door, Area). |
 | CredentialGuid | GUID | The unique identifier of the primary Credential involved in the event. |
 | CardholderGuid | GUID | The unique identifier of the Cardholder involved in the event. |
 | Credential2Guid | GUID | The unique identifier of the second Credential involved in the event. |
 | TimeZone | string | The standard name of the Timezone in which the event occurred. |
 | OccurrencePeriod | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
-| AccessPointGroupGuid | GUID | The unique identifier of the access point group (Door, Area, etc.) involved in the event. |
+| AccessPointGroupGuid | GUID | The unique identifier of the access point group (Door, Area, and other entities) involved in the event. |
 | CustomEventMessage | string | The message stored in the custom event description. |
 
 ### Custom events in access control reports
@@ -501,7 +501,7 @@ The report result uses a negative `EventType` value for custom events. For examp
 | `DoorActivity` | `Doors` | Query door access events | If Area GUID is used, all doors in area are queried. If SystemConfiguration GUID is used, all doors in system are queried. |
 | `AreaActivity` | `Areas` | Query area entry/exit events | If SystemConfiguration GUID is used, all areas in system are queried. |
 | `ElevatorActivity` | `Elevators` | Query elevator access events | If Area GUID is used, all elevators in area are queried. If SystemConfiguration GUID is used, all elevators in system are queried. |
-| `AccessControlUnitActivity` | `Units` | Query access control unit events | Track unit-level events (online, offline, etc.). |
+| `AccessControlUnitActivity` | `Units` | Query access control unit events | Track unit-level events (online, offline, and other entities). |
 | `IntrusionAreaActivity` | `IntrusionAreas` | Query intrusion area events | Track intrusion detection events. |
 | `IntrusionUnitActivity` | `IntrusionUnits` | Query intrusion unit events | Track intrusion unit status and events. |
 
@@ -553,7 +553,7 @@ Use `Units@{unit-guid}` to focus the report on one access control unit.
 
 ## ZoneActivity report
 
-Purpose: Query zone activity events including zone violations, arming/disarming, and zone status changes.
+Use `ZoneActivity` to query zone violations, arming and disarming events, and zone status changes.
 
 > [!NOTE]
 > ZoneActivity has a unique 19-column response format that extends the standard Access Control format with additional zone-specific fields (EventId, TimeStampUtc, TimeStampLocal, TimeZoneId, ZoneId, OfflinePeriod).
@@ -562,9 +562,10 @@ Purpose: Query zone activity events including zone violations, arming/disarming,
 
 All standard Access Control filters apply (see above), using the `Zones` collection filter.
 
-Special Notes:
-- If Area GUID is used, all zones attached to the area will be queried
-- If SystemConfiguration GUID is used, all zones in the system will be queried
+The query has these characteristics:
+
+- If you provide an area GUID, the report queries all zones attached to the area.
+- If you provide the system configuration GUID, the report queries all zones in the system.
 
 ### Response format
 
@@ -573,15 +574,15 @@ Special Notes:
 | Timestamp | Timestamp | The time (UTC) at which the event occurred. |
 | EventType | int | The event type integer value of the access control event. |
 | UnitGuid | GUID | The unique identifier of the access control unit involved in the event. |
-| DeviceGuid | GUID | The unique identifier of the Device (Reader, InputDevice, etc.) involved in the event. |
-| APGuid | GUID | The unique identifier of the access point (DoorSide, etc.) involved in the event. |
+| DeviceGuid | GUID | The unique identifier of the Device (Reader, InputDevice, and other entities) involved in the event. |
+| APGuid | GUID | The unique identifier of the access point (DoorSide, and other entities) involved in the event. |
 | SourceGuid | GUID | The GUID of the source entity (DoorSide, Door, Area). |
 | CredentialGuid | GUID | The unique identifier of the primary Credential involved in the event. |
 | CardholderGuid | GUID | The unique identifier of the Cardholder involved in the event. |
 | Credential2Guid | GUID | The unique identifier of the second Credential involved in the event. |
 | TimeZone | string | The standard name of the Timezone in which the event occurred. |
 | OccurrencePeriod | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
-| AccessPointGroupGuid | GUID | The unique identifier of the access point group (Door, Area, etc.) involved in the event. |
+| AccessPointGroupGuid | GUID | The unique identifier of the access point group (Door, Area, and other entities) involved in the event. |
 | CustomEventMessage | string | The message stored in the custom event description. |
 | EventId | int | The unique database table identifier of the event occurrence. |
 | TimeStampUtc | Timestamp | The timestamp (UTC) at which the event occurred. |
@@ -596,9 +597,9 @@ Special Notes:
 GET /report/ZoneActivity?q=Zones@{zone-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)
 ```
 
-### TimeAttendanceActivity
+## TimeAttendanceActivity
 
-Purpose: Calculate time spent in areas for time & attendance tracking. Reports if a cardholder was in a desired area during a specific time.
+Use `TimeAttendanceActivity` to calculate the time that cardholders spend in areas during a specified period.
 
 > [!IMPORTANT]
 > Both `Areas` and `Cardholders` filters are required for this report type.
@@ -659,7 +660,7 @@ GET /report/TimeAttendanceActivity?q=Areas@{area-guid},Cardholders@{cardholder-g
 
 ### VideoSequence
 
-Purpose: Query video sequences from cameras. Returns time periods when video is available, including start and end times for each sequence.
+Use `VideoSequence` to query the periods when video is available for cameras.
 
 > [!NOTE]
 > Sequence query results are not influenced by the security level of the user, meaning it will include results when the camera was blocked. To query blocking video events, see BlockingVideoEvent.
@@ -713,7 +714,7 @@ GET /report/VideoSequence?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01
 
 ### Bookmark
 
-Purpose: Query video bookmark events. Bookmarks are markers placed on video timelines to identify important moments.
+Use `Bookmark` to query bookmarks that identify points of interest on video timelines.
 
 #### Filters
 
@@ -771,7 +772,7 @@ GET /report/Bookmark?q=Cameras@{camera-guid},Events@42001,TimeRange.SetTimeRange
 
 ### MotionEvent
 
-Purpose: Query video motion detection events. Returns motion events detected on camera video streams.
+Use `VideoMotion` to query motion events detected on camera video streams.
 
 #### Filters
 
@@ -829,7 +830,7 @@ GET /report/MotionEvent?q=Cameras@{camera-guid},MotionThreshold=75,TimeRange.Set
 
 ### VideoFile
 
-Purpose: Query video archive files. Returns information about physical video files stored on archivers, including file paths, sizes, and protection status.
+Use `VideoFile` to query video files stored on archivers, including file paths, sizes, and protection status.
 
 Time range behavior: The `TimeRange` filter matches video files whose recording period overlaps with the specified range. A file is included if it spans over the lower bound of `TimeRange` or starts and ends within the range.
 
@@ -905,7 +906,7 @@ GET /report/VideoFile?q=Cameras@{camera-guid},IsInfiniteProtection=true,TimeRang
 
 ### VideoMotion
 
-Purpose: Query video motion periods. Returns time ranges when motion was detected in camera video, different from MotionEvent which returns individual motion events.
+Use `VideoMotion` to query periods when motion was detected in camera video. This report differs from `MotionEvent`, which returns individual motion events.
 
 Motion is evaluated inside the mask: a frame counts as motion when the number of motion blocks inside the mask exceeds `MotionThreshold`, and a motion period starts when that holds for `ConsecutivesFrames` consecutive frames. `Mask` is required; the query fails on the server without it.
 
@@ -964,7 +965,7 @@ GET /report/VideoMotion?q=Cameras@{camera-guid},Mask=MotionQuery%2BMotionMask(2,
 
 ### FileDeletionEvent
 
-Purpose: Query video file deletion events. Returns events when video files were deleted from archive storage.
+Use `VideoFileDeletion` to query events when video files were deleted from archive storage.
 
 #### Filters
 
@@ -1010,7 +1011,7 @@ GET /report/FileDeletionEvent?q=FileFilter=camera01,TimeRange.SetTimeRange(2025-
 
 ### RecordingEvent
 
-Purpose: Query video recording start/stop events. Returns events when cameras started or stopped recording.
+Use `RecordingEvent` to query events when cameras start or stop recording.
 
 #### Filters
 
@@ -1056,7 +1057,7 @@ GET /report/RecordingEvent?q=Cameras@{camera-guid},StartRecordingFilter=true,Tim
 
 ### CameraEvent
 
-Purpose: Query camera events. Returns various camera-related events such as state changes, configuration changes, and camera-specific notifications.
+Use `CameraEvent` to query camera events, including state changes, configuration changes, and camera-specific notifications.
 
 #### Filters
 
@@ -1102,7 +1103,7 @@ GET /report/CameraEvent?q=Cameras@{camera-guid},DescriptionFilter=offline,TimeRa
 
 ### CameraConfiguration
 
-Purpose: Query camera configuration information including manufacturer, model, stream settings, recording parameters, network settings, and retention policies.
+Use `CameraConfiguration` to query camera configuration, including the manufacturer, model, stream settings, recording parameters, network settings, and retention policies.
 
 #### Filters
 
@@ -1153,7 +1154,7 @@ GET /report/CameraConfiguration?q=Cameras@{camera-guid}
 
 ### BlockingVideoEvent
 
-Purpose: Query blocking video events. These events occur when a camera is blocked or unblocked due to security level restrictions. The XMLData column contains the security level of the user who blocked the camera (UserLevel) and at which level the camera was blocked (BlockLevel).
+Use `BlockingVideoEvent` to query events when a camera is blocked or unblocked because of security level restrictions. The `XMLData` column contains the security level of the user who blocked the camera, `UserLevel`, and the level at which the camera was blocked, `BlockLevel`.
 
 #### Filters
 
@@ -1196,7 +1197,7 @@ GET /report/BlockingVideoEvent?q=Cameras@{camera-guid-1}@{camera-guid-2},TimeRan
 
 ### Thumbnail
 
-Purpose: Query video thumbnails for cameras. Returns thumbnail images for specified timestamps or time ranges. This is useful for generating thumbnail strips or retrieving thumbnails at specific points in time.
+Use `VideoThumbnail` to query thumbnail images for specified camera timestamps or time ranges. Use this report to generate thumbnail strips or retrieve thumbnails at specific points in time.
 
 > [!NOTE]
 > Every `Thumbnail` query must include at least one `AddTimestamp` or `AddTimestampRange` call. `Cameras@...` alone does not specify a timestamp and does not retrieve thumbnails.
@@ -1243,7 +1244,7 @@ GET /report/Thumbnail?q=AddTimestampRange({camera-guid},{start-utc},{end-utc},{c
 
 ### ArchiverStatisticsReport
 
-Purpose: Query archiver statistics including camera counts, disk space usage, network traffic, and cloud archive information. Querying statistics will return refreshed data.
+Use `ArchiverStatistics` to query archiver statistics, including camera counts, disk space usage, network traffic, and cloud archive information. The query returns refreshed data.
 
 #### Filters
 
@@ -1293,7 +1294,7 @@ GET /report/ArchiverStatisticsReport?q=Archivers@{archiver-role-guid-1}@{archive
 
 ### ArchiverEvent
 
-Purpose: Query archiver events such as archiver state changes, disk space warnings, and other archiver-related events.
+Use `ArchiverEvent` to query archiver events, including state changes and disk space warnings.
 
 #### Filters
 
@@ -1329,7 +1330,7 @@ GET /report/ArchiverEvent?q=Archivers@{archiver-role-guid},TimeRange.SetTimeRang
 
 ### CameraIntegrity
 
-Purpose: Query camera integrity checks. This query returns events from the Camera Integrity Monitor Analysis Module when camera integrity changes are detected (such as tampering, obstruction, or scene changes).
+Use `CameraIntegrity` to query events from the Camera Integrity Monitor Analysis Module when the system detects changes such as tampering, obstruction, or scene changes.
 
 > [!NOTE]
 > This query will not return any results unless the Camera Integrity Monitor Analysis Module is enabled and one or more cameras are being monitored.
@@ -1369,7 +1370,7 @@ GET /report/CameraIntegrity?q=Cameras@{camera-guid}
 
 ### ArchiveTransferReport
 
-Purpose: Query archive transfer groups and their current state. Returns information about transfer groups including their type, status, and timing information.
+Use `ArchiveTransferGroup` to query transfer groups and their current state, including their type, status, and timing information.
 
 #### Filters
 
@@ -1413,7 +1414,7 @@ GET /report/ArchiveTransferReport?q=OnlyActiveTransfers=true
 
 ### TransferHistoryReport
 
-Purpose: Query archive transfer attempt history. Returns historical records of transfer group attempts including their trigger reason, type, result, and retry information.
+Use `ArchiveTransferAttempt` to query transfer group attempt history, including the trigger reason, type, result, and retry information.
 
 #### Filters
 
@@ -1459,7 +1460,7 @@ GET /report/TransferHistoryReport?q=TransferGroupsToQuery@{guid},ResultsCount=10
 
 ### TransferHistoryDetailsReport
 
-Purpose: Query detailed information about specific archive transfer attempts. Returns collection-level details for transfer attempts including transfer results, error codes, and data transferred.
+Use `ArchiveTransferAttemptDetail` to query collection-level details for specific archive transfer attempts, including transfer results, error codes, and transferred data.
 
 #### Filters
 
@@ -1497,7 +1498,7 @@ GET /report/TransferHistoryDetailsReport?q=TransferAttemptIds@{row-id1}@{row-id2
 
 ### AuditTrailsReport
 
-Purpose: Query audit trails on entities. Returns a history of all modifications made to entities including who made the change, when it was made, what was changed, and the old/new values.
+Use the audit trail report to query entity modifications, including who made each change, when the change occurred, what changed, and the old and new values.
 
 > [!NOTE]
 > This query does not support custom field filtering.
@@ -1525,7 +1526,7 @@ Purpose: Query audit trails on entities. Returns a history of all modifications 
 | `Guid` | string | The GUID string of the entity being audited. |
 | `ModificationTimeStamp` | string | The modification time stamp in UTC. ISO 8601 format. |
 | `ModifiedBy` | string | The GUID string of the entity that modified the audited entity. |
-| `SourceApplicationGuid` | string | The GUID string of the application entity (Config Tool, Security Desk, SDK, etc.). |
+| `SourceApplicationGuid` | string | The GUID string of the application entity (Config Tool, Security Desk, SDK, and other entities). |
 | `Name` | string | The name of the audited entity. |
 | `ModifiedByAsString` | string | The name of the entity that modified the audited entity. |
 | `SourceApplicationAsString` | string | The name of the application that did the modification. |
@@ -1558,7 +1559,7 @@ GET /report/AuditTrailsReport?q=EntityTypes@{type1}@{type2},TimeRange.SetTimeRan
 
 ### ActivityTrailsReport
 
-Purpose: Query activity trails to track user and system activities across the system. Returns information about who (initiator) did what (activity) to which entity (impacted), when, and from where.
+Use `ActivityTrailsReport` to query user and system activities, including the initiator, activity, impacted entity, time, and source.
 
 #### Filters
 
@@ -1626,7 +1627,7 @@ These reports cover reads, hits, patroller activity, parking activity, and relat
 
 ### LprRead
 
-Purpose: Query license plate reads captured by LPR units or patrollers.
+Use `LprRead` to query license plate reads captured by LPR units or patrollers.
 
 #### Filters
 
@@ -1688,7 +1689,7 @@ GET /report/LprRead?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:
 
 ### LprHit
 
-Purpose: Query license plate hits (reads that matched hotlist rules). Returns comprehensive hit information including full details for up to two associated reads plus hit metadata.
+Use `LprHit` to query license plate hits, which are reads that match hotlist rules. The report includes details for up to two associated reads and hit metadata.
 
 #### Filters
 
@@ -1796,7 +1797,7 @@ GET /report/LprHit?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:5
 
 ### PatrollerPositions
 
-Purpose: Query GPS position history for patrollers. Tracks patroller movements over time.
+Use `LpmGpsPosition` to query GPS position history for patrollers and track their movements over time.
 
 #### Filters
 
@@ -1829,7 +1830,7 @@ GET /report/PatrollerPositions?q=TimeRange.SetTimeRange(2025-01-15T12:00:00Z,202
 
 ### LpmDailyUsage
 
-Purpose: Query daily usage statistics for patrollers. Provides operational metrics including operating time, stop time, and application usage patterns.
+Use `LpmDailyUsage` to query daily patroller usage statistics, including operating time, stop time, and application usage patterns.
 
 #### Filters
 
@@ -1863,7 +1864,7 @@ GET /report/LpmDailyUsage?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-
 
 ### LprReadById
 
-Purpose: Query a specific license plate read by its unique identifier.
+Use `LprReadById` to query a specific license plate read by its unique identifier.
 
 #### Filters
 
@@ -1926,7 +1927,7 @@ GET /report/LprReadById?q=ReadId={read-guid},UnitSource={lpr-unit-guid},TimeRang
 
 ### LprHitById
 
-Purpose: Query a specific license plate hit by its unique identifier.
+Use `LprHitById` to query a specific license plate hit by its unique identifier.
 
 #### Filters
 
@@ -2035,7 +2036,7 @@ GET /report/LprHitById?q=HitId={hit-guid},UnitSource={lpr-unit-guid},TimeRange.S
 
 ### ParkingSession
 
-Purpose: Query parking session information including entry/exit times, durations, violations, and payment status.
+Use `ParkingSession` to query parking session information, including entry and exit times, durations, violations, and payment status.
 
 #### Filters
 
@@ -2088,7 +2089,7 @@ GET /report/ParkingSession?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01
 
 ### ParkingSessionById
 
-Purpose: Query a specific parking session by its unique identifier.
+Use `ParkingSessionById` to query a specific parking session by its unique identifier.
 
 #### Filters
 
@@ -2136,7 +2137,7 @@ GET /report/ParkingSessionById?q=ParkingSession={session-guid},TimeRange.SetTime
 
 ### ParkingZoneOccupancy
 
-Purpose: Query real-time and historical occupancy information for parking zones.
+Use `ParkingZoneOccupancy` to query real-time and historical occupancy information for parking zones.
 
 #### Filters
 
@@ -2158,7 +2159,7 @@ GET /report/ParkingZoneOccupancy?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2
 
 ### ParkingZoneActivity
 
-Purpose: Query activity events within parking zones including entries, exits, and violations.
+Use `ParkingZoneActivity` to query activity events within parking zones, including entries, exits, and violations.
 
 #### Filters
 
@@ -2181,7 +2182,7 @@ GET /report/ParkingZoneActivity?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,20
 
 ### Inventory
 
-Purpose: Query LPR inventory records for permit management and vehicle tracking.
+Use `LprInventory` to query LPR inventory records for permit management and vehicle tracking.
 
 #### Filters
 
@@ -2204,7 +2205,7 @@ GET /report/Inventory?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T2
 
 ### LpmLoginRecorderPerPatroller
 
-Purpose: Query patroller login/logout history. Tracks when patrollers log in and out of the LPM system for audit and operational reporting.
+Use `LpmLoginRecorderPerPatroller` to query patroller logon and logoff history in the LPM system.
 
 #### Filters
 
@@ -2232,7 +2233,7 @@ GET /report/LpmLoginRecorderPerPatroller?q=TimeRange.SetTimeRange(2025-01-01T00:
 
 ### LpmReadsHitsStatsPerDay
 
-Purpose: Query daily statistics for LPR reads and hits. Provides aggregated counts of reads, hits, enforced hits, rejected hits per day for analysis and reporting.
+Use `LpmReadsHitsStatsPerDay` to query daily LPR statistics, including aggregated counts of reads, hits, enforced hits, and rejected hits.
 
 #### Filters
 
@@ -2263,7 +2264,7 @@ GET /report/LpmReadsHitsStatsPerDay?q=TimeRange.SetTimeRange(2025-01-01T00:00:00
 
 ### LpmImage
 
-Purpose: Query full-size images associated with LPR reads or hits. Retrieves all image types including LPR images, context images, overview/tire images, and their thumbnails.
+Use `LprImage` to query full-size images associated with LPR reads or hits, including LPR, context, overview, tire, and thumbnail images.
 
 #### Filters
 
@@ -2304,7 +2305,7 @@ Use these reports to investigate health events, availability metrics, and hardwa
 
 ### HealthEvents
 
-Purpose: Query health event history of the system. Tracks system health events including errors, warnings, and recovery notifications across all system components.
+Use `HealthEvents` to query system health events, including errors, warnings, and recovery notifications across system components.
 
 #### Filters
 
@@ -2367,7 +2368,7 @@ GET /report/HealthEvents?q=Sources@{entity-guid},TimeRange.SetTimeRange(2025-01-
 
 ### HealthStatistics
 
-Purpose: Query health statistics and availability metrics for system entities. Returns uptime, downtime, MTTR, MTBF, and availability percentages.
+Use `HealthStatistics` to query health statistics and availability metrics for system entities, including uptime, downtime, MTTR, MTBF, and availability percentages.
 
 #### Filters
 
@@ -2415,7 +2416,7 @@ GET /report/HealthStatistics?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-
 
 ### HardwareInventoryReport
 
-Purpose: Query hardware inventory for units, controllers, expanders, locksets, and readers in the system. Returns detailed hardware information including firmware versions, IP addresses, upgrade status, and encryption status.
+Use `HardwareInventoryReport` to query hardware inventory for units, controllers, expanders, locksets, and readers, including firmware versions, IP addresses, upgrade status, and encryption status.
 
 #### Filters
 
@@ -2492,7 +2493,7 @@ These reports help you identify inactive credentials and inactive cardholders ov
 
 ### UnusedCredentials
 
-Purpose: Find credentials that have not been used during a specified time period. Useful for compliance auditing and identifying inactive credentials.
+Use `UnusedCredentials` to find credentials that have not been used during a specified period for compliance auditing and inactive-credential reviews.
 
 #### Filters
 
@@ -2511,7 +2512,7 @@ GET /report/UnusedCredentials?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025
 
 ### UnusedCardholders
 
-Purpose: Find cardholders that have had no activity during a specified time period. Useful for compliance auditing and identifying inactive accounts.
+Use `InactiveCardholders` to find cardholders with no activity during a specified period for compliance auditing and inactive-account reviews.
 
 #### Filters
 
@@ -2534,7 +2535,7 @@ Use these reports when you need alarm history, acknowledgments, or investigation
 
 ### AlarmActivity
 
-Purpose: Query alarm events including triggers, acknowledgments, and investigations. In standard Web SDK JSON responses, this report returns the main alarm rows shown below. Dynamic alarm content can affect fields such as `DynamicContext`, but the related attached-entity, URL, and forward details are not returned as separate tables in the standard response. The JSON response keeps only the main alarm row and `DynamicContext`; it omits dynamic attached entities, dynamic URLs, forwards, and forward recipients. For richer live-state details for active alarms, use `/activealarms`, or use `/alarm?q=GetActiveAlarms()` only for legacy integrations.
+Use `AlarmActivity` to query alarm events, including triggers, acknowledgments, and investigations. In standard Web SDK JSON responses, this report returns the main alarm rows shown below. Dynamic alarm content can affect fields such as `DynamicContext`, but the related attached-entity, URL, and forward details are not returned as separate tables in the standard response. The JSON response keeps only the main alarm row and `DynamicContext`; it omits dynamic attached entities, dynamic URLs, forwards, and forward recipients. For richer live-state details for active alarms, use `/activealarms`, or use `/alarm?q=GetActiveAlarms()` only for legacy integrations.
 
 #### Filters
 
@@ -2638,7 +2639,7 @@ Use this report to search incident history instead of reading incidents one by o
 
 ### Incident
 
-Purpose: Query incident records created in Security Center. Incidents can be created from alarms, manually by operators, or from other sources. Returns comprehensive incident information including description, timestamps, references, and attached data.
+Use `Incident` to query incident records created in Security Center. Incidents can originate from alarms, operators, or other sources. The report returns incident information including descriptions, timestamps, references, and attached data.
 
 > [!NOTE]
 > This query does not support custom field filtering.
@@ -2664,7 +2665,7 @@ Purpose: Query incident records created in Security Center. Incidents can be cre
 |------|------|-------------|
 | GUID | GUID | The unique identifier of the incident. |
 | IncidentTemplate | GUID | The unique identifier of the IncidentTemplate. Generally, this is Guid.Empty when there is no template applied. |
-| Data | string | An XML string that represents the incident. It contains the information regarding the FormattedText, the language, the source guid, etc. |
+| Data | string | An XML string that represents the incident. It contains the information regarding the FormattedText, the language, the source guid, and other entities |
 | Note | string | The description field of the incident. |
 | CreatedBy | GUID | The unique identifier of the user that created the incident. |
 | ModifiedBy | GUID | The unique identifier of the user that modified the incident. When an incident is created, this field is generally the same as the user that created the incident. |
@@ -2706,7 +2707,7 @@ These reports cover both visitor records and visitor activity.
 
 ### Visitor
 
-Purpose: Query visitor entity records, including activation, check-in, check-out, escort, and current visitor state information.
+Use `Visitor` to query visitor records, including activation, check-in, check-out, escort, and current visitor state information.
 
 #### Filters
 
@@ -2765,7 +2766,7 @@ GET /report/Visitor?q=FirstName=David,FirstNameSearchMode=Is,MaximumResultCount=
 
 ### VisitorActivity
 
-Purpose: Query visitor access events. This report tracks visitor check-in, check-out, and access activity.
+Use `VisitorActivity` to query visitor check-in, check-out, and access activity.
 
 #### Filters
 
@@ -2793,15 +2794,15 @@ The response includes these columns:
 | Timestamp | string | The time (UTC) at which the event occurred. ISO 8601 format. |
 | EventType | int | The EventType integer value of the access control event. |
 | UnitGuid | string | The unique identifier (GUID string) of the access control unit involved in the event. |
-| DeviceGuid | string | The unique identifier (GUID string) of the Device (Reader, InputDevice, etc.) involved in the event. |
-| APGuid | string | The unique identifier (GUID string) of the access point (DoorSide, etc.) involved in the event. |
+| DeviceGuid | string | The unique identifier (GUID string) of the Device (Reader, InputDevice, and other entities) involved in the event. |
+| APGuid | string | The unique identifier (GUID string) of the access point (DoorSide, and other entities) involved in the event. |
 | SourceGuid | string | The GUID string of the source entity (DoorSide, Door, Area). |
 | CredentialGuid | string | The unique identifier (GUID string) of the primary Credential involved in the event. |
 | CardholderGuid | string | The unique identifier (GUID string) of the Cardholder (visitor) involved in the event. |
 | Credential2Guid | string | The unique identifier (GUID string) of the second Credential involved in the event. |
 | TimeZone | string | The standard name of the Timezone in which the event occurred. |
 | OccurrencePeriod | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
-| AccessPointGroupGuid | string | The unique identifier (GUID string) of the access point group (Door, Area, etc.) involved in the event. |
+| AccessPointGroupGuid | string | The unique identifier (GUID string) of the access point group (Door, Area, and other entities) involved in the event. |
 | CustomEventMessage | string | The message stored in the custom event description. |
 
 #### Example requests
@@ -2865,7 +2866,7 @@ Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical fil
 
 ### IntrusionAreaActivity
 
-Purpose: Query intrusion detection area activity events including area armed/disarmed, zone violations, and intrusion alarms.
+Use `IntrusionAreaActivity` to query intrusion detection area activity, including area arming and disarming, zone violations, and intrusion alarms.
 
 #### Filters
 
@@ -2898,7 +2899,7 @@ GET /report/IntrusionAreaActivity?q=IntrusionAreas@{logical-area-guid},TimeRange
 
 ### IntrusionUnitActivity
 
-Purpose: Query intrusion unit activity events including unit status changes such as AC fail, battery fail, unit lost, communication errors, and tamper events.
+Use `IntrusionUnitActivity` to query intrusion unit activity, including status changes such as AC failure, battery failure, unit loss, communication errors, and tamper events.
 
 #### Filters
 
@@ -2931,9 +2932,7 @@ Use these reports when you need saved-task execution or custom report behavior t
 
 ### ExecuteSavedTask
 
-Purpose: Execute a saved task report configuration and retrieve its results. This report runs a pre-configured query (saved task) and returns the results as if running that task manually.
-
-Use Case: Use this report to programmatically execute saved tasks (scheduled reports) that were created in Security Center Config Tool, allowing automated retrieval of complex pre-configured report data without manually specifying all filter parameters.
+Use `ExecuteSavedTask` to execute a saved task report configuration and retrieve its results. The report runs the preconfigured query and returns the results that the task produces when run manually. Use this report to execute saved tasks created in Config Tool without specifying every filter parameter.
 
 #### Filters
 
@@ -2972,13 +2971,11 @@ Execute with result limit:
 GET /report/ExecuteSavedTask?q=TaskGuid={saved-task-guid},UserGuid={user-guid},MaximumResultCount=500
 ```
 
-For example, if the saved task is configured to run a CardholderActivity report, the response will contain the same columns as CardholderActivity (Timestamp, EventType, CardholderGuid, etc.). If it's an LPR report, you'll get LPR-specific columns.
+For example, if the saved task is configured to run a CardholderActivity report, the response will contain the same columns as CardholderActivity (Timestamp, EventType, CardholderGuid, and other entities). If it's an LPR report, you'll get LPR-specific columns.
 
 ### Custom
 
-Purpose: Execute custom report queries with flexible event filtering and entity targeting. This report provides a generic query interface for custom events and entity-based filtering with extensible properties.
-
-Use Case: Use this report for building custom dashboards, retrieving specific event combinations, filtering by custom events (user-defined events), and creating specialized queries that don't fit standard report types.
+Use `Custom` to execute report queries with event filters and entity targeting. Use this report for custom dashboards, specific event combinations, custom events, and queries that do not fit the standard report types.
 
 #### Filters
 
@@ -2993,12 +2990,13 @@ Use Case: Use this report for building custom dashboards, retrieving specific ev
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=1000` |
 
-Important Notes:
-- `CustomEvents` accepts positive integer IDs (for example, `1001`)
-- `EventTypes` and `CustomEvents` are separate filters - use both if you need to combine standard and custom events
-- `QueryEntities` can include Federation role GUIDs to propagate queries to Security Center Federation
-- The response schema depends on the underlying custom report configuration
-- If FilterData is used, its format and behavior depend on the custom report configuration
+The custom report has these characteristics:
+
+- `CustomEvents` accepts positive integer IDs, for example, `1001`.
+- `EventTypes` and `CustomEvents` are separate filters. Use both to combine standard and custom events.
+- `QueryEntities` can include Federation role GUIDs to propagate queries to Security Center Federation.
+- The response schema depends on the custom report configuration.
+- When you use `FilterData`, its format and behavior depend on the custom report configuration.
 
 #### Response format (dynamic schema)
 

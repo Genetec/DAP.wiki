@@ -70,7 +70,7 @@ These routes do not use the generic member-access pattern from `q=`:
 
 The controller first splits `q=` on top-level commas. Commas inside method calls, constructor calls, and collection literals stay inside the same filter, so values such as `SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z)` and `{guid-1,guid-2}` are not broken apart.
 
-Each filter is then passed to the reflection layer, which classifies it as a property read, property assignment, collection operation, or method call and resolves it against the current route target.
+The Web SDK interprets each filter as a property read, property assignment, collection operation, or method call, and resolves it against the current route target.
 
 At a high level, each `q=` route:
 
@@ -128,11 +128,11 @@ QueryCompletedEventArgs args = await Task.Factory.FromAsync(query.BeginQuery, qu
 
 ### Discovering supported members
 
-To discover what a `q=` route can access:
+To determine which members a `q=` route supports:
 
 1. Identify the route target.
-2. Look up the corresponding public SDK type.
-3. Use the member names and signatures from that type when building the query.
+2. Identify the corresponding SDK type.
+3. Use the type's member names and signatures when building the query.
 
 ## Understanding the SDK entity model
 
@@ -201,7 +201,7 @@ GET /entity?q=entity={cardholder-guid},FirstName,LastName,BuildingCode,Departmen
 POST /entity?q=entity={cardholder-guid},BuildingCode=B-101,Department=Engineering
 ```
 
-When the current object is an entity, the reflection layer checks for a matching custom field on that entity type before it checks SDK properties.
+When the current object is an entity, the Web SDK checks for a matching custom field before it checks the entity's properties.
 
 > [!IMPORTANT]
 > If a custom field name matches an SDK property name on the same entity type, the custom field wins for both reads and writes.
@@ -235,7 +235,7 @@ GET /entity?q=entity={cardholder-guid},Status.ActivationDate,Status.ExpirationDa
 GET /entity?q=entity={door-guid},DoorForced.IsActive,DoorHeld.TriggerTime
 ```
 
-The reflector resolves each segment from left to right. On a write, if an intermediate object is `null` and its type can be created with a default constructor, the Web SDK creates that object, assigns it back to the parent property, and then continues down the path.
+The Web SDK resolves each path segment from left to right. On a write, if an intermediate object is `null` and its type supports default construction, the Web SDK creates the object, assigns it to the parent property, and continues down the path.
 
 If the intermediate type cannot be created or cannot be assigned back to the parent property, the write fails.
 
@@ -315,7 +315,7 @@ Examples keep initializer braces and commas unencoded for readability. Replace p
 
 Not all SDK methods are callable through the Web SDK. A method call can succeed only when every argument can be created from the query string.
 
-The binder works by trying to convert each argument to the target SDK type. The reliable binding paths are scalar conversions, GUID and entity resolution, collection literals, and constructor expressions for SDK classes.
+The Web SDK converts each argument to the required parameter type. Supported conversions include scalar values, GUID and entity references, collection literals, and constructor expressions for SDK classes.
 
 Common binding paths include:
 
@@ -336,9 +336,9 @@ Important constraints:
 
 | Limitation | Reason |
 |------|--------|
-| Most interface parameters | The binder does not know which concrete type to instantiate |
-| Abstract class parameters | The binder cannot instantiate an abstract type |
-| Types without a simple scalar form or accessible constructor path | The binder has no direct way to create the value from the query |
+| Most interface parameters | The Web SDK cannot determine which concrete type to instantiate |
+| Abstract class parameters | The Web SDK cannot instantiate an abstract type |
+| Types without a simple scalar form or accessible constructor path | The Web SDK cannot create the value directly from the query |
 
 Treat interface-typed or abstract parameters as unsupported unless you already have a tested request shape for that exact method.
 
@@ -397,7 +397,7 @@ The supported operations depend on the declared collection shape:
 | Declared collection shape | `@item` | `-item` | `-[0]` | `*` | `[0]` | Notes |
 |---------------------------|---------|---------|--------|-----|-------|-------|
 | `EntityCollection` and its subclasses | Yes | Yes | Yes | Yes | Yes | Mutable indexed `Guid` collections. Representative members: `Door.UnlockSchedules`, `Cardholder.Credentials`, `Cardholder.Groups`. |
-| `IList<T>`, `List<T>`, `Collection<T>`, `ObservableCollection<T>` | Yes | Yes | Yes | Yes | Yes | Mutable indexed collections. Collection operators (`@`, `-`, `*`) only work when the getter returns a live reference to the backing collection (e.g., `AccessRule.Members : ObservableCollection<Guid>`). When the getter returns a copy, use `=` with list literal syntax instead (see below). |
+| `IList<T>`, `List<T>`, `Collection<T>`, `ObservableCollection<T>` | Yes | Yes | Yes | Yes | Yes | Mutable indexed collections. Collection operators (`@`, `-`, `*`) only work when the getter returns a live reference to the backing collection (for example, `AccessRule.Members : ObservableCollection<Guid>`). When the getter returns a copy, use `=` with list literal syntax instead (see below). |
 | `ICollection<T>` | Yes | Yes | No | Yes | No | Mutable but not numerically indexed. Common on query objects such as `ParkingZones`, `SourceIds`, and `CustomFields`. |
 | `ReadOnlyCollection<T>` | No | No | No | No | Yes | Read-only but indexed. Representative member: `Map.MapObjects : ReadOnlyCollection<MapObject>`. |
 | `IReadOnlyCollection<T>` | No | No | No | No | No | Read-only and not numerically indexed. Representative members: `Cardholder.Parents`, `CardholderGroup.Children`. |

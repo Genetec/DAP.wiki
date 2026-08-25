@@ -140,9 +140,9 @@ The key fields are:
 - `Cameras`, which lists the cameras hosted by the unit.
 - `Devices`, which lists the unit's child devices such as hosted camera devices, input points, output relays, and speakers.
 
-#### Video unit network and login settings
+#### Video unit network and logon settings
 
-Read the network and login-related fields:
+Read the network and logon-related fields:
 
 ```http
 GET /entity?q=entity={video-unit-guid},Dhcp,IPAddress,SubnetMask,Gateway,CommandPort,SecureCommandPort,Hostname,UseDefaultLogon,Username,SecureConnection
@@ -159,7 +159,7 @@ These fields map to the Config Tool properties tab:
 
 Some unit fields, such as `Hostname`, can be null or omitted in `q=` results when the unit does not have a value configured.
 
-Changing network or login settings can interrupt connectivity to the unit. This guide uses read examples for those fields and only shows safe update examples elsewhere.
+Changing network or logon settings can interrupt connectivity to the unit. This guide uses read examples for those fields and only shows safe update examples elsewhere.
 
 The Web SDK also exposes `SecureConnection`, but this guide does not treat it as a direct one-to-one mapping for the Config Tool labels shown on every unit.
 
@@ -473,7 +473,7 @@ POST /entity?q=entity={camera-guid},SetStreamUsage(LowQuality,{video-stream-guid
 POST /entity?q=entity={camera-guid},SetStreamUsage(Archiving,{video-stream-guid})
 ```
 
-This is different from changing bitrate, frame rate, or resolution on the stream itself. `SetStreamUsage` chooses which stream the camera should use for a usage such as `Live`, `Archiving`, or `LowQuality`.
+This is different from changing bitrate, frame rate, or resolution on the stream itself. `SetStreamUsage` selects the stream that the camera uses for a usage such as `Live`, `Archiving`, or `LowQuality`.
 
 Here, `LowQuality` and `Archiving` are `StreamingType` values. Replace them with the usage you want to change. `video-stream-guid` must be one of the stream GUIDs returned by the camera's `Streams` collection.
 

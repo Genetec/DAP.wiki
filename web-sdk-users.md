@@ -30,7 +30,7 @@ GET /entity?q=entity={user-guid},Name,FirstName,LastName,Description,EmailAddres
 
 | Property | Type | Access | Description |
 |----------|------|--------|-------------|
-| `Name` | string | Read/Write | The user's login name. |
+| `Name` | string | Read/Write | The user's username. |
 | `FirstName` | string | Read/Write | The user's first name. |
 | `LastName` | string | Read/Write | The user's last name. |
 | `Description` | string | Read/Write | Optional description for the user account. |

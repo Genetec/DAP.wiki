@@ -9,11 +9,11 @@ The `/entity` endpoint supports retrieving, updating, creating, deleting, and ex
 
 ## Supported operations
 
--   Retrieving specific fields (e.g., `Name`, `Description`, `BuildingCode`)
--   Updating field values (e.g., `Name=Front Lobby`, `IsEnabled=true`)
--   Modifying multi-value fields (e.g., `UnlockSchedules@{guid}`)
--   Executing methods (e.g., `SetBuzzerState(true)`)
--   Creating new entities (e.g., `NewEntity(Credential)`)
+-   Retrieving specific fields (for example, `Name`, `Description`, `BuildingCode`)
+-   Updating field values (for example, `Name=Front Lobby`, `IsEnabled=true`)
+-   Modifying multi-value fields (for example, `UnlockSchedules@{guid}`)
+-   Executing methods (for example, `SetBuzzerState(true)`)
+-   Creating new entities (for example, `NewEntity(Credential)`)
 -   Deleting entities using `DELETE /entity/{guid}`)
 -   Combining multiple operations (create, read, update) across multiple entities in a single `POST` request
 
@@ -90,7 +90,7 @@ GET /entity?q=entity={guid},BuildingCode
 -   Custom fields must be referenced using their exact configured name.
 -   Wrap the name in braces when it contains spaces or punctuation, for example `{Employee Badge Number}`.
 
-For comprehensive custom field documentation including creation, deletion, filtering, and data types, see [Working with Custom Fields](web-sdk-custom-fields).
+For custom field documentation including creation, deletion, filtering, and data types, see [Working with Custom Fields](web-sdk-custom-fields).
 
 ## Update operations
 
@@ -112,7 +112,7 @@ Multi-value fields use special syntax because the same request can add, remove, 
 
 ### What are multi-value fields?
 
-Multi-value fields are lists, collections, one-to-many relations, etc. They can contain any data type and represent fields that can hold multiple values rather than a single value.
+Multi-value fields are lists, collections, one-to-many relations, and other entities They can contain any data type and represent fields that can hold multiple values rather than a single value.
 
 Examples of multi-value fields:
 
@@ -399,7 +399,7 @@ POST /entity?q=entity={guid},Note=Formula: \(a+b\)*c
 
 ### URL encoding for special characters
 
-Non-ASCII characters should be percent-encoded using their UTF-8 byte sequence:
+Percent-encode non-ASCII characters using their UTF-8 byte sequence:
 
 ```http
 POST /entity?q=entity={guid},Description=Temperature: 25%C2%B0C
@@ -542,14 +542,14 @@ These endpoints provide **read-only** convenience access.
 ### GET /entity/{id}
 
 -   Returns ALL properties (base + type-specific) of a single entity.
--   Base properties: Name, Description, LogicalId, Guid, EntityType, CreatedOn, etc.
--   Type-specific properties: FirstName, LastName (Cardholder), IsLocked (Door), etc.
+-   Base properties: Name, Description, LogicalId, Guid, EntityType, CreatedOn, and other entities
+-   Type-specific properties: FirstName, LastName (Cardholder), IsLocked (Door), and other entities
 -   Supports both GUID and `LogicalId` format: `LogicalId(EntityType,ID)`.
 -   Returns the full entity payload; if you only need a few fields, prefer `GET /entity?q=entity={id},Field1,Field2` to reduce response size.
 
 ### GET /entity/basic/{id}
 
--   Returns only basic properties (Name, Description, LogicalId, Guid, EntityType, CreatedOn, etc.).
+-   Returns only basic properties (Name, Description, LogicalId, Guid, EntityType, CreatedOn, and other entities).
 -   No type-specific properties included.
 
 ### GET /entity/exists/{id}

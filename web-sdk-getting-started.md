@@ -42,7 +42,7 @@ Web SDK access requires both an authorized user account and a registered SDK cer
   - **Development systems**: Use development certificate
   - **Demo/Production systems**: Use production certificate (request via [DAP program](https://www.genetec.com/partners/sdk-dap))
 
-Certificate mismatch: Using a development certificate on a production system (or vice versa) will always result in HTTP 403 Forbidden errors.
+Certificate mismatch: Using a development certificate on a production system, or a production certificate on a development system, always results in HTTP 403 Forbidden errors.
 
 ### Step-by-step authentication
 
@@ -102,7 +102,7 @@ Two topics affect every Web SDK integration: how credentials are protected in tr
 
 #### Session security
 
-- Sessions are tied to the `(credentials + Application ID + Web SDK instance)` combination
+- Sessions are tied to the `credentials, Application ID, and Web SDK instance` combination
 - Multiple applications using the same credentials and connecting to the **same Web SDK instance** will share the same session
 - Shared sessions mean shared state and shared settings (like `/creationpartition`)
 - Use separate user accounts or different Application IDs when session isolation is needed on the same instance
@@ -219,7 +219,7 @@ Status values:
 | Status | Description |
 |--------|-------------|
 | `Ok` | Request completed successfully |
-| `Partial` | Request partially succeeded (e.g., in a federated system, one server did not respond) |
+| `Partial` | Request partially succeeded (for example, in a federated system, one server did not respond) |
 | `Fail` | Request failed. Check the `Result` object for details |
 | `TooManyResults` | Query exceeded the result limit. For entity configuration queries, use pagination to retrieve remaining results. For activity reports, refine your search criteria (narrower time range, more specific filters) or increase `MaximumResultCount` |
 
@@ -267,7 +267,7 @@ The Web SDK uses HTTP status codes primarily for transport-level errors. Busines
 | `301 Moved Permanently` | `GET /events` redirects to the streaming endpoint. The `Location` header uses `http://{server}:{streaming-port}/{base-uri}/streaming/events/sessionid={session-id}`. |
 | `401 Unauthorized` | Missing Authorization header or unsupported authentication scheme |
 | `403 Forbidden` | Invalid credentials, malformed `username;applicationId:password` content, user lacks required privileges, certificate type mismatch, or license connection limit exceeded |
-| `404 Not Found` | Resource not found (e.g., task with unknown type or name) |
+| `404 Not Found` | Resource not found (for example, task with unknown type or name) |
 | `411 Length Required` | A body-less POST or PUT request that omitted `Content-Length: 0` or an empty body |
 | `414 URI Too Long` | Query string exceeds maximum URL length |
 | `500 Internal Server Error` | Catastrophic server error (check Web SDK role logs) |
@@ -530,7 +530,7 @@ Your integration must implement:
 - Connection retry logic to detect when the primary server is unavailable
 - Discovery mechanism to identify which server is currently hosting the active role
 - Automatic reconnection to the new active server
-- Session re-establishment (re-authentication, re-subscribe to events, etc.)
+- Session re-establishment (re-authentication, re-subscribe to events, and other entities)
 
 ### Load balancing
 

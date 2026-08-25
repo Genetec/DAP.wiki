@@ -401,7 +401,7 @@ Parameters:
 - `cameraGuids` (list of GUIDs): List of camera entity GUIDs to protect. Use `{guid}` for one camera, or `{{guid1},{guid2}}` for multiple cameras.
 - `startTime` (timestamp): The start time of the video sequence to protect.
 - `endTime` (timestamp): The end time of the video sequence to protect.
-- `duration` (duration): The duration for which the video should be protected (format: days.hours:minutes:seconds, for example, `365.00:00:00` for 1 year).
+- `duration` (duration): The duration for which to protect the video, in days.hours:minutes:seconds format, for example, `365.00:00:00` for 1 year.
 
 > [!IMPORTANT]
 > `AddVideoProtection` and `RemoveVideoProtection` validate the time window and duration before the call runs. The following inputs are rejected:
@@ -638,7 +638,7 @@ Displays an entity (camera, door, and so on) in the user's Security Desk. Third 
 
 Parameters:
 - `recipient` (GUID): The user or user group entity GUID to send the action to.
-- `entity` (GUID): The entity GUID to be displayed (camera, door, etc.).
+- `entity` (GUID): The entity GUID to be displayed (camera, door, and other entities).
 - `forceDisplay` (bool): `true` to force the display, `false` to avoid forcing it.
 
 Display with audio:
@@ -684,7 +684,7 @@ Displays custom XML content in tile 5 on monitor 1. Fourth parameter: `true` to 
 
 Parameters:
 - `monitorId` (int): The monitor's logical ID.
-- `tileId` (int): The tile number in which the content should be displayed.
+- `tileId` (int): The tile number in which to display the content.
 - `xmlContent` (string): The content to be displayed in XML format.
 - `forceDisplay` (bool): `true` to force the display, `false` to avoid forcing it.
 

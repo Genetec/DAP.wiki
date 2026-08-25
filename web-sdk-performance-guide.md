@@ -271,7 +271,7 @@ Use `DownloadAllRelatedData=true` when you want the report to load the full data
 GET /report/CardholderConfiguration?q=DownloadAllRelatedData=true,Page=1,PageSize=1000
 ```
 
-This applies to the entities returned by the report. Related entities linked to those results can also be loaded, depending on the entity type, but you should not assume they are loaded with the same level of detail. If you need data from a related entity, query that entity directly.
+This applies to the entities returned by the report. Related entities linked to those results can also be loaded, depending on the entity type, but the level of detail can differ. If you need data from a related entity, query that entity directly.
 
 If you need the returned GUIDs to match the filter exactly, also use `StrictResults=true`.
 

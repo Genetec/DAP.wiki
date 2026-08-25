@@ -286,7 +286,7 @@ The table below separates writable properties from server-managed metadata.
 | `LastModifiedBy` | GUID | Read-only | Authenticated user | User who last modified |
 | `LastModificationTime` | Timestamp | Read-only | Current time | Last modification timestamp |
 
-### Read-only vs writable properties
+### Read-only and writable properties
 
 **Read-only properties** (automatically managed):
 - `Guid` - Assigned at creation
@@ -368,7 +368,7 @@ PUT /incident?q=Title=Access Violation,Event=11,Source={door-guid},EventEntities
 Fields explained:
 - `Event` - EventType value (name or numeric)
 - `Source` - Entity that raised the event
-- `EventEntities` - All entities involved (cardholder, credential, door, etc.)
+- `EventEntities` - All entities involved (cardholder, credential, door, and other entities)
 - `References` - Primary entities for incident context
 - `Timestamp` - Exact time event occurred
 
@@ -424,8 +424,8 @@ GeoCoordinate(latitude,longitude)
 ```
 
 Parameters:
-- `latitude` - Decimal degrees (e.g., 45.5017 for Montreal)
-- `longitude` - Decimal degrees (e.g., -73.5673 for Montreal)
+- `latitude` - Decimal degrees (for example, 45.5017 for Montreal)
+- `longitude` - Decimal degrees (for example, -73.5673 for Montreal)
 
 ### Reading location
 
