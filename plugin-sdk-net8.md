@@ -6,9 +6,9 @@ This guide covers how to build plugins targeting .NET 8 or later for Security Ce
 
 | Security Center | Supported plugin frameworks |
 |-----------------|----------------------------|
-| 5.12 and earlier | .NET Framework 4.8 only |
-| 5.13 | .NET Framework 4.8, .NET 8 |
-| 5.14.1 and later | .NET Framework 4.8, .NET 8, .NET 10 |
+| 5.12 and earlier | .NET Framework 4.8.1 only |
+| 5.13 | .NET Framework 4.8.1, .NET 8 |
+| 5.14.1 and later | .NET Framework 4.8.1, .NET 8, .NET 10 |
 
 > [!NOTE]
 > Security Center 5.12.2 introduced .NET 8 support for Platform SDK applications, but .NET support for role plugins was added in Security Center 5.13.
@@ -34,7 +34,7 @@ Server (runs the plugin):
 - The .NET runtime is included with Security Center 5.13+
 
 Client machines (Config Tool, Security Desk):
-- .NET Framework 4.8 (included with Windows)
+- .NET Framework 4.8.1
 - No .NET runtime required
 - Client and ClientModule assemblies run in the existing .NET Framework environment
 
@@ -83,10 +83,10 @@ Registration:
 </PluginInstallation>
 ```
 
-Note that `Client` and `ClientModule` point to the same DLL.
+`Client` and `ClientModule` point to the same DLL.
 
 When to use:
-- You want the simplest project structure
+- You want the fewest projects
 - Plugin and Module code is mostly framework-agnostic
 - You are comfortable using `#if` directives for framework-specific code
 
@@ -182,7 +182,7 @@ Limitation: More projects to maintain. Client and ServerModule must share the Pl
 
 | Option | Structure | Trade-off |
 |--------|-----------|-----------|
-| One project | Multi-target project with Plugin + Module classes | Simplest, all code compiles for both frameworks |
+| One project | Multi-target project with Plugin + Module classes | Fewest projects, all code compiles for both frameworks |
 | Two projects | ClientModule + multi-target ServerModule | Separate ClientModule, plugin code compiles for both |
 | Three projects | ClientModule + Client stub + ServerModule | Most projects, ServerModule is pure .NET |
 
@@ -429,7 +429,7 @@ Separate projects approach:
 - Client and ClientModule are limited to .NET Framework-compatible packages
 - No shared code restrictions since projects are independent
 
-## Client assembly vs ClientModule
+## Client assembly versus ClientModule
 
 These are two distinct concepts:
 
@@ -441,18 +441,18 @@ These are two distinct concepts:
 **Client assembly**
 - Allows Config Tool to list your .NET plugin when adding a new plugin role
 - Contains a minimal stub Plugin class
-- Must target .NET Framework 4.8
+- Must target .NET Framework
 - Referenced by the `Client` configuration key
 
 **ClientModule**
 - Provides configuration pages and UI in Config Tool or Security Desk
 - Contains a class inheriting from `Genetec.Sdk.Workspace.Modules.Module`
-- Must target .NET Framework 4.8
+- Must target .NET Framework
 - Referenced by the `ClientModule` configuration key
 - Optional - only needed if your plugin has client-side UI
 
 > [!NOTE]
-> Config Tool and Security Desk run on .NET Framework 4.8, so workspace modules must target .NET Framework 4.8 to be loaded by these applications.
+> Config Tool and Security Desk run on .NET Framework, so workspace modules must target .NET Framework to be loaded by these applications.
 
 ## Supporting multiple Security Center versions
 
@@ -464,11 +464,11 @@ If your plugin must work with both older Security Center versions (pre-5.13) and
 - Distribute the appropriate version based on the target environment
 
 **Option 2: Use .NET Framework only**
-- Target .NET Framework 4.8 for maximum compatibility
+- Target .NET Framework for maximum compatibility
 - Build against the oldest Security Center SDK version in your supported range, and test the build with each supported version
 - Does not require Client/ServerModule separation
 
-Modern .NET plugins cannot run on Security Center versions prior to 5.13. There is no single binary that works on both old and new versions.
+Modern .NET plugins cannot run on Security Center versions before 5.13. There is no single binary that works on both old and new versions.
 
 ## Migrating from .NET Framework to .NET
 
@@ -481,7 +481,7 @@ To convert an existing .NET Framework plugin to .NET:
    - Option B: Create a shared project and import it into both projects
 
 3. **Create the Client assembly**
-   - Add a new .NET Framework 4.8.1 class library project
+   - Add a new .NET Framework class library project
    - Create a stub `ClientStub` class with `[PluginProperty]` attribute
    - Link or import the shared PluginDescriptor
    - If your plugin implements `IPluginDatabaseSupport`, the stub must also implement it
