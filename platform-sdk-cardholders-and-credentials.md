@@ -24,6 +24,37 @@ A few non-obvious behaviors:
 - `cardholder.IsMemberOf(CardholderGroup)` checks group membership (including transitively through nested groups).
 - `cardholder.CanSetPicture()` reports whether the picture can be assigned; it depends on entity restrictions.
 
+The `Visitor` entity derives from `Cardholder`. A cardholder configuration query can therefore return visitor entities. Use the inherited `Cardholder` members for shared data. Retrieve the entity as `Visitor` when you need visitor-specific members such as `Arrival`, `CheckinDate`, `VisitDate`, `Departure`, `Escort`, or `Checkout`.
+
+## Filtering visitors from cardholder queries
+
+Use `CardholderConfigurationQuery.VisitorsOnly` to control which records a cardholder configuration query returns.
+
+| `VisitorsOnly` | Returned records |
+| --- | --- |
+| `false` | Cardholders only, excluding visitors |
+| `true` | Visitors only |
+| `null` | Cardholders and visitors |
+
+After the engine is connected, set `VisitorsOnly` before you execute the query:
+
+```csharp
+CardholderConfigurationQuery query =
+    (CardholderConfigurationQuery)engine.ReportManager
+        .CreateReportQuery(ReportType.CardholderConfiguration);
+
+query.VisitorsOnly = false;
+
+QueryCompletedEventArgs result = await Task.Factory.FromAsync(
+    query.BeginQuery,
+    query.EndQuery,
+    null);
+
+int resultCount = result.Data.Rows.Count;
+```
+
+Use `VisitorQuery` when you need active or archived visitor records, visitor-specific fields, or visitor lifecycle operations.
+
 ## Cardholder lifecycle: the Status object
 
 `Cardholder.Status` returns a `CardholderAccessStatus`. The status is itself a small API for managing the cardholder's activation and expiration:
@@ -68,7 +99,7 @@ Properties:
 - `AccessPermissionLevel` (read-only) and `InheritAccessPermissionLevel` (read-only). Mutate through `SetAccessPermissionLevel(int level)` and `SetInheritAccessPermissionLevel(bool inherits)`.
 - `EmailAddress` (read+write): an address used for group notifications.
 - `IsVisitorGroup` (read+write): when `true`, the group is treated as a visitor group; visitor records are created as children of this group.
-- `AccessRules` (read-only): every rule that currently grants access to members of this group.
+- `AccessRules` (read-only): rules related to members of this group, including grant and deny rules. Inspect `IsDenyingRule` before interpreting a returned rule as a grant.
 - `Parents`, `Children` (read-only): nested-group navigation.
 
 For partition assignment:
