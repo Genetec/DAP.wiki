@@ -300,11 +300,10 @@ When `isSingleton` is true, executing the task activates the existing page inste
 
 When executed, `CreatePageTask<T>`:
 
-1. Checks `HasPrivilege()` on the descriptor and connection status if `AllowOfflineExecution` is false
-2. For singleton pages, searches all monitors for an existing instance of type `T`
-3. If no existing page is found, creates a new instance using the parameterless constructor and calls `Initialize(Workspace)`
-4. Adds the page to the active monitor's page collection
-5. Sets the page as the active page on the monitor
+1. For singleton pages, searches all monitors for an existing instance of type `T`
+2. If no existing page is found, creates a new instance using the parameterless constructor and calls `Initialize(Workspace)`
+3. Adds the page to the active monitor's page collection
+4. Sets the page as the active page on the monitor
 
 ## Page collections
 
