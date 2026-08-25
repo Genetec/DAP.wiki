@@ -210,7 +210,7 @@ The command system is designed for UI-level operations. For programmatic operati
 | Unlock door | UI button/shortcut triggers `UnlockDoor` | Platform SDK: `Engine.ActionManager.UnlockDoor(doorGuid)` |
 | Acknowledge alarm | UI button triggers `AckAlarm` on selection | Platform SDK: `Engine.AlarmManager.AcknowledgeAlarm(...)` |
 | Start recording | UI button triggers `ToggleRecording` | Platform SDK: `Engine.ActionManager.StartRecording(...)` |
-| PTZ control | Keyboard/joystick triggers `PtzPanLeft`, etc. | Media SDK: initialize `PtzCoordinatesManager`, then call `ControlPtz(PtzCommandType, int, int)` |
+| PTZ control | Keyboard/joystick triggers `PtzPanLeft`, and so on | Media SDK: initialize `PtzCoordinatesManager`, then call `ControlPtz(PtzCommandType, int, int)` |
 
 Use commands for: Intercepting user actions and triggering UI operations (display entity, select tile).
 

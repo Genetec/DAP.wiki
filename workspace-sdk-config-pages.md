@@ -59,7 +59,7 @@ Configuration pages use the Model-View-ViewModel (MVVM) pattern. The `ConfigPage
 
 The pattern works as follows:
 
-- **Model**: The entity being configured (role, custom entity, etc.) and its serialized configuration data
+- **Model**: The entity being configured (role, custom entity, and so on) and its serialized configuration data
 - **ViewModel**: The `ConfigPage` class exposes properties that the view binds to
 - **View**: A WPF `UserControl` assigned to the `View` property, bound to the `ConfigPage` via `DataContext`
 

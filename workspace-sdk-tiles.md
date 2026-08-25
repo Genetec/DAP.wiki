@@ -5,7 +5,7 @@ Tile extensions add custom functionality to Security Desk's tile-based monitorin
 Use a tile extension when you need to react to the currently selected tile by adding side-panel controls, in-tile visuals, or bottom configuration tabs that depend on the tile's current content.
 
 > [!NOTE]
-> For controlling what content appears INSIDE a tile when an entity, alarm, or event populates it, see [About content builders](workspace-sdk-content-builders). For widgets on dashboard pages rather than tile-based monitoring pages, see [About dashboard widgets](workspace-sdk-dashboard-widgets).
+> For controlling what content appears inside a tile when an entity, alarm, or event populates it, see [About content builders](workspace-sdk-content-builders). For widgets on dashboard pages rather than tile-based monitoring pages, see [About dashboard widgets](workspace-sdk-dashboard-widgets).
 
 ## How tile extensions work
 
@@ -373,7 +373,7 @@ A `ContentGroup` contains one or more `Content` objects. When a content group ha
 |----------|------|-------------|
 | `EntityId` | Guid | The camera's entity identifier |
 | `VideoMode` | VideoMode | Live or Playback mode |
-| `State` | VideoState | Current video state (Playing, Paused, etc.) |
+| `State` | VideoState | Current video state (Playing, Paused, and so on) |
 | `VideoTime` | DateTime | Current playback timestamp |
 | `CurrentTime` | DateTime | Timeline position |
 
