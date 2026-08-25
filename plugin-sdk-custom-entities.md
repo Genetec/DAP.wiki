@@ -150,7 +150,7 @@ Custom entities can have hierarchical relationships with other entities.
 
 ### Supported child types
 
-The following entity types can be children of a custom entity:
+A custom entity accepts a child only if its type descriptor declares the child's type in `HierarchicalChildTypes`, or in `HierarchicalChildCustomTypes` for a custom entity child. The following entity types are eligible to be declared:
 
 - Area, Camera, Door, Elevator, Zone, IntrusionArea, Sequence, AnalogMonitor, ParkingZone, TilePlugin, TileLayout, CashRegister
 - Cardholder, Credential
@@ -225,7 +225,7 @@ locker.State = "<state><locked>true</locked></state>";
 
 ## Managing hierarchical relationships
 
-Add and remove parent-child relationships:
+Add and remove parent-child relationships. When a plugin owns the custom entity, only that plugin can change its parents and children:
 
 ```csharp
 var locker = (CustomEntity)engine.GetEntity(lockerGuid);
@@ -442,7 +442,7 @@ The assembly containing the resource manager must be installed and loaded on the
 
 ### Localized audit property names
 
-Audit trail entries can also be localized by using `NameKey` on `CustomEntityAuditableProperty` instead of `Name`. The key is resolved using the same resource manager.
+Set `NameKey` on `CustomEntityAuditableProperty` to localize an audit property name, and keep `Name` as its neutral fallback. The key is resolved using the same resource manager.
 
 > [!NOTE]
 > If the resource assembly is not available on the client, the localized value is not resolved. The audit trail uses `Name` when provided; otherwise it displays the unknown label.
