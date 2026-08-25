@@ -23,9 +23,9 @@ Key concepts:
 - Manual server selection supported
 - Server rejection allows plugins to control where they run
 
-## Server Assignment
+## Server assignment
 
-### Adding Servers
+### Adding servers
 
 Servers are assigned to plugin roles in Config Tool:
 
@@ -37,7 +37,7 @@ Administrators can:
 - Enable/disable automatic failover
 - Manually select running server
 
-### Server Priority
+### Server priority
 
 Servers have priority levels (1 = highest):
 
@@ -233,8 +233,7 @@ Returns:
 - `null` - If no certificate is available
 
 Usage notes:
-- Returns a cloned certificate to prevent disposal of the original
-- Use for validating server identity or establishing secure connections
+- Used for validating server identity or establishing secure connections
 - The certificate belongs to the Security Center server hosting the plugin
 
 ### GetAvailableNetworkCards()
@@ -309,7 +308,7 @@ Usage notes:
 - The server must be in the role's server list
 - Use with `GetAvailableNetworkCards()` to present valid options
 
-## Server Rejection
+## Server rejection
 
 Plugins can reject servers that don't meet requirements:
 
@@ -439,7 +438,7 @@ private bool ValidateServerRequirements()
 ```text
 Plugin running on Server A
     ↓
-Server A fails or priority changes
+Priority changes or the role is moved
     ↓
 1. Dispose() called on Server A
     ↓
@@ -455,6 +454,8 @@ Server A fails or priority changes
     ↓
 Plugin running on Server B
 ```
+
+When Server A fails abruptly, no further code runs there: `Dispose()` is not called, and the sequence starts at step 3 on Server B. Any work in flight on Server A is abandoned wherever it stopped.
 
 > [!IMPORTANT]
 > - Complete lifecycle executes on each server
@@ -485,6 +486,8 @@ public class MyPlugin : Plugin, IPluginDatabaseSupport
 }
 ```
 
+`Dispose` runs only when the priority changes or the role is moved. When the server fails, `Dispose` does not run and everything since the last save is lost. Save state when it changes, as the configuration example below does, and treat the save in `Dispose` as a final write, not the only one.
+
 Use configuration:
 ```csharp
 protected override void OnPluginLoaded()
@@ -508,26 +511,6 @@ private void OnStateChanged()
 A plugin role runs on a single server at a time. `SetForceExecutionByPriority(false)` only stops the role from switching back to a higher-priority server when one recovers; it does not run the plugin on additional servers.
 
 If your plugin must process work concurrently on more than one server, use a workload distribution design outside the single-role failover model.
-
-### Geographic Distribution
-
-```csharp
-protected override void OnPluginLoaded()
-{
-    Guid currentServer = GetCurrentServer();
-    var server = Engine.GetEntity<Server>(currentServer);
-    
-    // Configure based on server name (use a naming convention that encodes location)
-    if (server.Name.Contains("Europe"))
-    {
-        ConfigureForEuropeRegion();
-    }
-    else if (server.Name.Contains("Asia"))
-    {
-        ConfigureForAsiaRegion();
-    }
-}
-```
 
 ## See also
 
