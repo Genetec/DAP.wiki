@@ -199,7 +199,7 @@ engine.LogOn(server, username, password);
 ```
 
 These methods:
-- Block the calling thread for the entire connection duration (potentially several seconds)
+- Block the calling thread for the entire connection duration (potentially multiple seconds)
 - Do not return `ConnectionStateCode` values
 - Require subscribing to events to determine success or failure
 - Provide explicit `port` parameter overloads
@@ -863,7 +863,7 @@ The retry mechanism applies to initial connection only. After a successful conne
 
 ### Automatic reconnection on connection loss
 
-When a connection to Security Center is lost after being established, the SDK automatically attempts to reconnect. Check the `AutoReconnect` property in the `LoggedOff` event to determine if reconnection will occur:
+When a connection to Security Center is lost after being established, the SDK automatically attempts to reconnect. Check the `AutoReconnect` property in the `LoggedOff` event to determine whether reconnection occurs:
 
 ```csharp
 engine.LoginManager.LoggedOff += (sender, e) => 
@@ -950,7 +950,7 @@ else if (result != ConnectionStateCode.Success)
 }
 ```
 
-Handle known results with specific guidance. For unhandled results, report the result code without assuming that retrying will help.
+Handle known results with specific guidance. For unhandled results, report the result code without assuming that retrying helps.
 
 ### Understanding directory failover and load balancing
 
@@ -979,7 +979,7 @@ Security Center systems can include failover Directory servers configured in the
 
 The failover directory list is obtained from the Directory Manager DURING the initial successful connection. The SDK keeps this list for use if connection is lost later.
 
-There are two connection scenarios to plan for.
+Plan for two connection scenarios.
 
 ##### First connection succeeds
 
@@ -990,9 +990,8 @@ There are two connection scenarios to plan for.
 
 ##### First connection fails (primary Directory unavailable)
 
-- The SDK has no failover directory list yet.
+- The SDK has no failover directory list in memory. If an earlier connection on this Windows user account cached a list on disk, the SDK tries those failover directories; otherwise, no automatic failover occurs.
 - `LogOnAsync` returns a connection failure (for example, `Timeout` or `Failed`).
-- No automatic failover occurs.
 - The application must handle the initial connection failure.
 - The SDK retries the same primary directory address up to `ConnectionRetry` times.
 
