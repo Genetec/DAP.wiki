@@ -1,13 +1,13 @@
 # Genetec Web Player developer guide
 
-The **Genetec Web Player (GWP)** is a JavaScript/TypeScript library designed to embed live and playback video streams from Genetec Security Center™ into custom web applications. It offers advanced video streaming capabilities using WebSockets and Media Source Extensions, providing an easy-to-use API while abstracting the complexities of managing streams, codecs, and security.
+The **Genetec Web Player (GWP)** is a JavaScript/TypeScript library designed to embed live and playback video streams from Genetec Security Center into custom web applications. It offers advanced video streaming capabilities using WebSockets and Media Source Extensions, providing an API that abstracts the complexities of managing streams, codecs, and security.
 
 This guide shows how to integrate GWP into your application, including setup, authentication, player lifecycle, PTZ control, timeline management, and diagnostics.
 
 Additional documentation:
 
 - [GWP API reference](gwp-api-reference): Complete technical API reference with all interfaces, methods, properties, events, and enumerations.
-- [Sample application](gwp-sample-application): Comprehensive working example demonstrating all GWP features, useful for testing and debugging.
+- [Sample application](gwp-sample-application): A working example demonstrating all GWP features, useful for testing and debugging.
 
 ## Architecture
 
@@ -56,7 +56,7 @@ Before you build a GWP application, confirm the following:
 To use the Genetec Web Player, users must have the appropriate Security Center privileges configured.
 
 > [!IMPORTANT]
-> A local user account with the necessary privileges listed below will work. The user must also have access rights to the partition where the camera is located.
+> A local user account with the necessary privileges listed below works. The user must also have access rights to the partition where the camera is located.
 
 ### Required privileges
 
@@ -77,7 +77,7 @@ These requirements apply before a GWP application can retrieve a token for a cam
 The user must have at least one of these privileges on the requested camera:
 
 - **View live video:** Required to view live video streams from cameras (when using `playLive()`).
-- **View playback:** Required to view recorded/playback video from cameras (when using `seek()` or playback features).
+- **View playback:** Required to view recorded and playback video from cameras (when using `seek()` or playback features).
 
 ### Optional privileges (feature-specific)
 
@@ -229,7 +229,7 @@ The Genetec Web Player connects to a specific Media Gateway **agent**. You must 
 
 If you have multiple Media Gateway agents, you are responsible for implementing load balancing logic in your application. The GWP does not automatically load balance between agents.
 
-One simple approach is to alternate between agents in a round-robin sequence.
+One approach is to alternate between agents in a round-robin sequence.
 
 When you implement more advanced load balancing, consider these factors:
 
@@ -339,7 +339,7 @@ After you instantiate the player, either start it or dispose of it.
 
 #### Start the player
 
-The `start()` method initializes the connection with a Media Gateway for a specific camera (but doesn't play anything until you call `playLive()` or `seek()`).
+The `start()` method initializes the connection with a Media Gateway for a specific camera, but does not play anything until you call `playLive()` or `seek()`.
 
 ```javascript
 await webPlayer.start(cameraGuid, mediaGatewayEndpoint, getTokenFct);
@@ -403,20 +403,20 @@ When playback is complete, stop the player or dispose of it.
 
 #### Stop the player
 
-Calling `stop()` on a started player will stop and clear any stream currently being displayed.
+Calling `stop()` on a started player stops and clears any stream currently being displayed.
 
 ```javascript
 webPlayer.stop();
 ```
 
 After stopping:
-- No video is displayed (black background).
+- No video is displayed; the background is black.
 - You can call `start()` again with a different camera or Media Gateway.
 - Reusing a player is generally better for performance and avoids changing the web page layout.
 
 #### Dispose the player
 
-Disposing will free all resources and remove everything from the HTML `div` element.
+Disposing frees all resources and removes everything from the HTML `div` element.
 
 ```javascript
 webPlayer.dispose();
@@ -575,9 +575,9 @@ try {
 
 ### Understand automatic reconnection
 
-Once the player is successfully started, if any streaming problem occurs later, the player will **automatically attempt to reconnect** and recover to its previous state (for example, playing live video).
+Once the player is successfully started, if any streaming problem occurs later, the player **automatically attempts to reconnect** and recover to its previous state (for example, playing live video).
 
-The `onStreamStatusChanged` event will fire with the value `ConnectingToMediaGateway` (status code -1) once a connection timeout occurs:
+The `onStreamStatusChanged` event fires with the value `ConnectingToMediaGateway` (status code -1) once a connection timeout occurs:
 
 ```javascript
 webPlayer.onStreamStatusChanged.register((status) => {
@@ -792,13 +792,13 @@ webPlayer.timelineProvider.setTimelineRange(now, future);
 Timeline content can change in real-time:
 
 - Sequences may get shorter, longer, or disappear
-- Archivers going offline/online affects sequence availability
+- Archivers going offline or online affects sequence availability
 - Retention policies may delete old archives
 - Multiple sources (camera, auxiliary archivers) create overlapping sequences
 
 #### Understand the near-live gap
 
-There's typically a small gap (a few seconds) between the last recorded sequence and "live" time. This is the time it takes for live frames to be written to the archiver and become available for playback. This gap is called the "near-live" period.
+A small gap (a few seconds) typically exists between the last recorded sequence and "live" time. This is the time it takes for live frames to be written to the archiver and become available for playback. This gap is called the "near-live" period.
 
 ### Digital zoom
 
@@ -844,7 +844,7 @@ The optional preview canvas shows an overview of the full image with the zoomed 
 ```javascript
 const preview = zoom.Preview;
 
-// Enable/disable the preview
+// Enable or disable the preview
 preview.Enabled = true;
 
 // Access the preview canvas for customization
@@ -965,7 +965,7 @@ The preview shows the full fisheye image with the dewarped region highlighted. B
 ```javascript
 const preview = dewarper.Preview;
 
-// Enable/disable preview
+// Enable or disable preview
 preview.Enabled = true;
 
 // Access and customize the preview canvas
@@ -1002,7 +1002,7 @@ On the preview canvas:
 - **Click and drag:** Continuously updates center position. The dewarped view follows the cursor.
 
 On the main dewarped video canvas:
-- **Mouse wheel:** Zoom in/out (same behavior as preview).
+- **Mouse wheel:** Zoom in or out (same behavior as preview).
 - **Click and drag:** Simulates `gotoPanTilt()`. Horizontal movement sets pan degrees, vertical movement sets tilt degrees.
 
 #### Override dewarping interactions
@@ -1047,7 +1047,7 @@ if (imageData) {
 
 Different snapshot sources include different elements:
 
-| Source | Includes Watermark | Includes Zoom/Dewarping |
+| Source | Includes Watermark | Includes zoom and dewarping |
 |--------|-------------------|-------------------------|
 | `webPlayer.getSnapshot()` | Yes | No |
 | `digitalZoomControl.snapshot()` | No | Yes (zoomed view only) |
@@ -1078,7 +1078,7 @@ if (snapshot) {
 
 ### Privacy protection
 
-Toggle privacy protection on the video stream to mask sensitive content. When enabled, video will be obscured based on Security Center privacy settings.
+Toggle privacy protection on the video stream to mask sensitive content. When enabled, video is obscured based on Security Center privacy settings.
 
 ```javascript
 // Toggle privacy protection on/off
@@ -1157,7 +1157,7 @@ webPlayer.onAudioStateChanged.register((event) => {
 ```
 
 > [!IMPORTANT]
-> Modern browsers prevent audio from playing automatically without user interaction. If you try to enable audio on page load or without a user action, the browser will likely block it.
+> Modern browsers prevent audio from playing automatically without user interaction. If you try to enable audio on page load or without a user action, the browser likely blocks it.
 
 Enable audio only from a user action:
 
@@ -1195,7 +1195,7 @@ If you attempt to enable audio without user interaction:
 - Future audio enable attempts may also be blocked
 - Users may need to manually adjust browser permissions to restore audio
 
-There's no direct event for autoplay blocking. If audio doesn't play after enabling it, assume the browser blocked it and prompt the user to click an audio button.
+No direct event exists for autoplay blocking. If audio doesn't play after enabling it, assume the browser blocked it and prompt the user to click an audio button.
 
 ### Stream usage and resolution selection
 
@@ -1292,7 +1292,7 @@ gwp.disableLogs();
 
 #### Filter GWP logs
 
-All GWP logs are prefixed with the 🐹 emoji for easy filtering in the browser console.
+All GWP logs are prefixed with the 🐹 emoji for filtering in the browser console.
 
 Use your browser console filters to show informational and verbose log messages. Warnings and errors can still appear after you call `gwp.disableLogs()`.
 
@@ -1304,7 +1304,7 @@ Use your browser console filters to show informational and verbose log messages.
 By default, each player creates its own WebSocket connection to the Media Gateway. If you need to display many players simultaneously, you can multiplex them over a single WebSocket connection for better performance and resource efficiency.
 
 > [!NOTE]
-> This is an advanced feature. A communication failure of the shared socket will impact all players using it.
+> This is an advanced feature. A communication failure of the shared socket affects all players using it.
 
 #### Creating a Media Gateway service
 
@@ -1401,7 +1401,7 @@ Considerations:
 ## Limitations
 
 1. **Audio:** Only AAC audio codec is supported. For playback, "audio recording" must be enabled in the camera configuration (disabled by default in Security Center).
-2. **Reverse playback:** Smooth reverse playback is only supported for MJPEG streams. Other codecs will play keyframes only during reverse playback (recommended minimum speed: -6x).
+2. **Reverse playback:** Smooth reverse playback is only supported for MJPEG streams. Other codecs play keyframes only during reverse playback (recommended minimum speed: -6x).
 3. **Browser codec support:** Some codecs may require transcoding on the Media Gateway server. Currently, most browsers support H.264 and MJPEG decoding natively.
 4. **Dewarping availability:** Dewarping is available only when Media Gateway provides dewarper configuration for the camera and `webPlayer.dewarperControl` is non-null.
 5. **Dewarping performance:** Dewarping is performed in the browser and can be resource-intensive. Test performance with the browsers and camera configurations that your application supports.
@@ -1484,7 +1484,7 @@ Use one of these fixes:
     Export the self-signed certificate from the Media Gateway, install it in the operating system's trusted root certificate store, and restart the browser after installation. This is more permanent than a browser exception but still not recommended for production.
 
 > [!IMPORTANT]
-> Self-signed certificates should only be used in development/testing environments. Production environments should always use certificates from trusted Certificate Authorities.
+> Self-signed certificates should only be used in development and testing environments. Production environments should always use certificates from trusted Certificate Authorities.
 
 ### Fix token authorization errors
 
@@ -1678,7 +1678,7 @@ The browser is using a stale `gwp.js` file or a `gwp.js` file loaded from a diff
 
 5. **After a Security Center upgrade, account for browser-cached files.**
    - If Security Center was upgraded, the `gwp.js` file changes automatically
-   - Users with cached versions will have mismatches
+   - Users with cached versions have mismatches
    - Consider cache-busting strategies:
 
      ```html
@@ -1688,7 +1688,7 @@ The browser is using a stale `gwp.js` file or a `gwp.js` file loaded from a diff
 To prevent source mismatches:
 
 - Always reference `gwp.js` from the Media Gateway server.
-- Don't download and host `gwp.js` separately.
+- Do not download and host `gwp.js` separately.
 - Document the GWP library version and Security Center version your application is tested with.
 - Test thoroughly after Security Center upgrades.
 
@@ -1714,7 +1714,7 @@ gwp.enableLogs(true);
 
 1. Open Developer Tools (F12)
 2. Go to the **Network** tab
-3. Filter for WebSocket connections (WS/WSS)
+3. Filter for WebSocket connections (WS and WSS)
 4. Check for failed requests or CORS errors
 5. Verify token retrieval requests succeed
 

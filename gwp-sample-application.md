@@ -1,6 +1,6 @@
 # Genetec Web Player sample application
 
-This comprehensive sample application demonstrates the features of the Genetec Web Player (GWP). The sample serves three purposes:
+This sample application demonstrates the features of the Genetec Web Player (GWP). The sample serves three purposes:
 
 1. Demonstration: shows GWP capabilities in action.
 2. Testing tool: verify camera functionality and features.
@@ -37,7 +37,7 @@ The application uses a three-panel layout:
 ```
 
 - Left panel (350px): connection settings and control interfaces.
-- Center panel (flexible width): video player, timeline visualization, and advanced features.
+- Center panel (adjustable width): video player, timeline visualization, and advanced features.
 - Right panel (300px): real-time status displays and event log.
 
 The layout is responsive and adapts to mobile devices.

@@ -14,7 +14,7 @@ For full type definitions, IDE autocomplete, and IntelliSense support, download 
 https://<MediaGatewayAddress>/media/v2/files/gwp.d.ts
 ```
 
-For TypeScript/JavaScript projects:
+For TypeScript and JavaScript projects:
 ```javascript
 // Reference the type definitions from your Media Gateway
 /// <reference path="https://<MediaGatewayAddress>/media/v2/files/gwp.d.ts" />
@@ -68,7 +68,7 @@ buildPlayer(container: HTMLDivElement): IWebPlayer
 ```
 
 Parameters:
-- `container` - Empty HTML div element where the player will be embedded
+- `container` - Empty HTML div element where the player is embedded
 
 Returns: `IWebPlayer` instance
 
@@ -351,7 +351,7 @@ Notes:
 
 #### togglePrivacy()
 
-Toggles privacy protection on/off.
+Toggles privacy protection on or off.
 
 Signature:
 ```typescript
@@ -677,7 +677,7 @@ Parameters:
 Notes:
 - Range cannot exceed 72 hours
 - Recommended maximum: 24 hours
-- If end time is in future, periodic live updates will be received
+- If end time is in future, you receive periodic live updates
 
 ### Events
 

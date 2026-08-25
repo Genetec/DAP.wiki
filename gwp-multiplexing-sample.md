@@ -17,7 +17,7 @@ Multiplexing lets multiple GWP players share a single WebSocket connection to th
 
 ## Sample features
 
-- Flexible grid layouts: 2x2 (4 cameras), 3x3 (9 cameras), or 4x4 (16 cameras).
+- Grid layouts: 2x2 (4 cameras), 3x3 (9 cameras), or 4x4 (16 cameras).
 - All cameras share a single WebSocket via `buildMediaGatewayService()`.
 - Each player can be controlled independently.
 - Add or remove cameras by GUID at runtime.
@@ -30,7 +30,7 @@ The sample is built around four steps: create the shared service, build players,
 
 ### Create the shared service
 
-Create one Media Gateway service that every player will share:
+Create one Media Gateway service that every player shares:
 
 ```javascript
 const mediaGatewayService = await gwp.buildMediaGatewayService(
@@ -66,7 +66,7 @@ player2.pause();
 player3.seek(timestamp);
 ```
 
-## Multiplexed vs. individual connections
+## Multiplexed and individual connections
 
 | Feature | Multiplexed | Individual connections |
 |---------|-------------|------------------------|
