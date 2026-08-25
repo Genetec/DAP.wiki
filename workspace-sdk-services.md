@@ -10,7 +10,7 @@ Use a workspace service when your extension needs to call client functionality t
 2. The service exposes client functionality such as dialogs, maps, task execution, configuration display, or report creation.
 3. If you create a custom service, your module instantiates it, calls `Initialize(Workspace)`, and registers it with `Workspace.Services.Register(service)` or `Workspace.Services.Register(service, uniqueId)`.
 4. Other extensions retrieve that same custom service through the shared service collection instead of creating duplicate logic.
-5. When the module unloads, it unregisters any custom services it added by calling `Workspace.Services.Unregister(service)`.
+5. When the module unloads, it unregisters custom services it registered by type by calling `Workspace.Services.Unregister(service)`. A service registered with a unique identifier stays registered for the lifetime of the workspace.
 
 ## IService
 
@@ -72,9 +72,9 @@ Executes tasks programmatically.
 
 | Method | Description |
 |--------|-------------|
-| `Execute(Guid)` | Execute task by ID, returns success |
-| `Execute(Guid, out Page)` | Execute and return opened page |
-| `ExecuteAsync(Guid, CancellationToken)` | Async execution |
+| `Execute(Guid)` | Executes a task by ID. For a page task, returns `true` when a page is created. For a direct action task, the Boolean reflects whether the task hides the home page after execution, not whether the action succeeded. |
+| `Execute(Guid, out Page)` | Executes a task and returns the created `Page` when one is available. The Boolean follows the same task-type rules as `Execute(Guid)`. |
+| `ExecuteAsync(Guid, CancellationToken)` | Executes a task asynchronously and returns the created `Page` for a page task. Returns `null` when the task does not create a page. |
 
 Execute a task directly through the service:
 
@@ -187,7 +187,7 @@ Accesses the Security Desk vault for stored files.
 |--------|-------------|
 | `VaultPath` | Vault folder path |
 | `VaultFolder` | Vault DirectoryInfo |
-| `GetVaultItemsAsync(CancellationToken)` | Get all vault items |
+| `GetVaultItemsAsync(CancellationToken)` | Get folders, snapshot files with `.png`, `.jpg`, `.bmp`, or `.gif` extensions, and video files with `.g64`, `.gek`, `.asf`, `.g64x`, `.asx`, or `.mp4` extensions from the current Security Desk client's vault folder. |
 | `GetVaultVideoItemsAsync(CancellationToken)` | Get video items |
 | `GetVaultSnapshopItemsAsync(CancellationToken)` | Get snapshot items |
 | `GetVaultFolderItemsAsync(CancellationToken)` | Get folder items |
