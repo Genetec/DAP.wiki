@@ -1,6 +1,6 @@
 # About privileges
 
-Privileges control what actions users can perform in Security Center. Every operation, from viewing cameras to modifying cardholders, requires the user to have the appropriate privilege granted.
+Privileges control what actions users can perform in Security Center. Every operation, from viewing cameras to modifying cardholders, requires the user to have the required privilege granted.
 
 The SDK provides methods to check privileges, query privilege definitions, and modify privilege assignments on users and user groups.
 
@@ -249,7 +249,7 @@ Privileges and partitions work together to control access:
 - **Partition access** determines which entities a user can see.
 - **Privileges** determine what operations a user can perform.
 
-For entity-specific privilege checks, the user must have both partition access and the appropriate privilege.
+For entity-specific privilege checks, the user must have both partition access and the required privilege.
 
 ### Partition exceptions
 

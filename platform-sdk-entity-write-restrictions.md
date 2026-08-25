@@ -46,7 +46,7 @@ On a credential created from an external source, these members are read-only:
 
 ### Determining the origin of an entity
 
-Several entity types expose a member that reports whether Active Directory (cardholder, credential, cardholder group) or a federated system (alarm, camera) supplied the entity. Read it before the write.
+Some entity types expose a member that reports whether Active Directory (cardholder, credential, cardholder group) or a federated system (alarm, camera) supplied the entity. Read it before the write.
 
 | Entity type | Member | Indicates an external source when |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Understanding entity loading, cache behavior, and query options
 
-The Platform SDK has several ways to find and read Security Center entities. These APIs look similar, but they do different work. Use this page to choose between `EntityConfigurationQuery`, `Engine.GetEntity`, `Engine.GetEntities`, `GuidsOnly`, `EntityGuids`, `EntityTypeFilter`, `DownloadAllRelatedData`, and `StrictResults`.
+The Platform SDK has multiple ways to find and read Security Center entities. These APIs look similar, but they do different work. Use this page to choose between `EntityConfigurationQuery`, `Engine.GetEntity`, `Engine.GetEntities`, `GuidsOnly`, `EntityGuids`, `EntityTypeFilter`, `DownloadAllRelatedData`, and `StrictResults`.
 
 Query result rows, locally available entity data, and `Entity` objects are distinct concepts. Keep them separate when you design a loading pattern.
 

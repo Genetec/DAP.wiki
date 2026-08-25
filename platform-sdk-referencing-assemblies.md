@@ -47,7 +47,7 @@ Setting Copy Local to `False` prevents MSBuild from copying the referenced SDK a
 
 External applications must **not include or redistribute the `Genetec.Sdk.*.dll` files** in their output or deployment folders. Instead, the **Security Center SDK must be properly installed on every target machine using the official installer**, or your application can use the SDK assemblies already included with the Security Center installation if Security Center is present.
 
-On a machine where Security Center is already installed, there is no need to also install the separate SDK package just to run an integration. Your application can resolve and load the SDK assemblies directly from the Security Center installation folder if needed.
+On a machine where Security Center is already installed, you do not need to also install the separate SDK package just to run an integration. Your application can resolve and load the SDK assemblies directly from the Security Center installation folder if needed.
 
 The SDK installer places all required SDK assemblies and dependencies under:  
 `C:\Program Files (x86)\Genetec Security Center 5.XX SDK` (where `XX` is the version).
@@ -64,7 +64,7 @@ The SDK and Security Center installers write version keys under these registry p
 
 Under each `{version}` key, read `Installation Path` to locate the SDK folder. If that value is not present, read `InstallDir` to locate the Security Center installation folder. Check both registry paths because some installations write the version keys only under `WOW6432Node`.
 
-Because the SDK assemblies are not copied into your application's output directory, the .NET runtime will not find them by default. To ensure the assemblies are located and loaded properly at runtime, your application must implement a **custom assembly resolver**.
+Because the SDK assemblies are not copied into your application's output directory, the .NET runtime does not find them by default. To ensure the assemblies are located and loaded properly at runtime, your application must implement a **custom assembly resolver**.
 
 Your assembly resolver should use the environment variables and registry keys set by the SDK installer (or by the Security Center installer) to determine the correct SDK path at runtime. The sample resolvers first use the framework-specific environment variable when it points to an existing directory. If that directory is unavailable, they inspect both registry locations in descending version order and use the newest installation that contains a compatible SDK folder.
 

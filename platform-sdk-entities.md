@@ -78,7 +78,7 @@ The GUID is a 128-bit unique identifier that **guarantees uniqueness across all 
 
 **Key characteristics of GUIDs**:
 
-- **Globally unique**: No two entities will ever have the same GUID, even across different Security Center installations
+- **Globally unique**: No two entities ever have the same GUID, even across different Security Center installations
 - **Persistent**: The GUID never changes for the lifetime of the entity
 - **Cross-system safe**: You can safely reference entities by GUID across different Security Center systems
 
@@ -614,11 +614,11 @@ Camera camera = engine.GetEntity<Camera>(cameraGuid);
 if (camera != null)
 {
     Console.WriteLine($"Camera: {camera.Name}");
-}
 
-if (camera.LogicalId.HasValue)
-{
-    Camera sameCamera = engine.GetEntity<Camera>(EntityType.Camera, camera.LogicalId.Value);
+    if (camera.LogicalId.HasValue)
+    {
+        Camera sameCamera = engine.GetEntity<Camera>(EntityType.Camera, camera.LogicalId.Value);
+    }
 }
 ```
 

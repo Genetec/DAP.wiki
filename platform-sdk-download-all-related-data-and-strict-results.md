@@ -1,6 +1,6 @@
 # Understanding DownloadAllRelatedData and StrictResults
 
-`DownloadAllRelatedData` and `StrictResults` are properties on `EntityConfigurationQuery` and on the query types that inherit from it. They control two different things and are easy to confuse.
+`DownloadAllRelatedData` and `StrictResults` are properties on `EntityConfigurationQuery` and on the query types that inherit from it. They control two different things and are often confused.
 
 `DownloadAllRelatedData` controls how much data the query loads for each matched entity. `StrictResults` controls whether the result `DataTable` is guaranteed to contain only the matched entities.
 
@@ -46,7 +46,7 @@ With `DownloadAllRelatedData = true`, the query loads everything available in th
 
 Because membership and dependency rows reference other entities, those related entities are also loaded into the local cache. For example, a `Cardholder` query also loads the cardholder's assigned credentials. A `Camera` query also loads the camera's video streams and archived streams.
 
-Use `DownloadAllRelatedData = true` when the default result is not enough and your code reads relationship data, exports a comprehensive entity view, or needs to follow many references without issuing additional queries.
+Use `DownloadAllRelatedData = true` when the default result is not enough and your code reads relationship data, exports a complete entity view, or needs to follow many references without issuing additional queries.
 
 The tradeoff is performance: the query takes longer and returns more data.
 
@@ -56,7 +56,7 @@ Under `DownloadAllRelatedData = true`, every matched entity loads the following 
 
 - Hierarchical parents and children (the entity hierarchy that `Entity.HierarchicalChildren` and `HierarchicalParents` expose)
 - Parent partition
-- Owning role (relevant for federated entities and entities owned by a role)
+- Owning role (used for federated entities and entities owned by a role)
 - Parent map and the entity's map-layer placement (when the entity is placed on a map)
 - Event-filter-configuration relationship (when one is configured)
 

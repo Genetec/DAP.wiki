@@ -53,10 +53,10 @@ To request only events recorded after a known point, add a `RawEventIndex` to `S
 
 Use position, not a timestamp, as your cursor:
 
-- Position is unique and strictly increasing, so a "greater than position" cursor never skips or repeats an event, even when several events share the same insertion millisecond.
+- Position is unique and strictly increasing, so a "greater than position" cursor never skips or repeats an event, even when multiple events share the same insertion millisecond.
 - Position follows insertion order, so it captures late-arriving offline events that an event-time cursor would miss.
 
-`MaximumResultCount` (1–50000) caps how many rows a single call returns. When a call returns `MaximumResultCount` rows, more may be available: advance `lastPosition` and query again until a call returns fewer rows.
+`MaximumResultCount` (1-50000) caps how many rows a single call returns. When a call returns `MaximumResultCount` rows, more may be available: advance `lastPosition` and query again until a call returns fewer rows.
 
 ## Querying multiple Access Managers
 

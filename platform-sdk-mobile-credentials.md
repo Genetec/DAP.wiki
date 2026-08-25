@@ -175,7 +175,7 @@ var mobileUser = await client.CreateUser(
 
 ### Create and send the invitation
 
-The simple `CreateInvitation` overload only creates the invitation record. Call `SendInvitation` with the invitation id to deliver the email:
+The `CreateInvitation` overload only creates the invitation record. Call `SendInvitation` with the invitation id to deliver the email:
 
 ```csharp
 var invitation = await client.CreateInvitation(mobileUser.Id, cancellationToken);

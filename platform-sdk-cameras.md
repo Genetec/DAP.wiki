@@ -1,6 +1,6 @@
 # About cameras
 
-A `Camera` is the SDK's logical channel for video. It represents one feed produced by a piece of video hardware. Each camera lives on a parent `VideoUnit` (the device: IP camera, encoder, or video server) and is recorded by an `ArchiverRole` or `AuxiliaryArchiverRole`. Operators view the camera's live and playback streams in Security Desk; SDK applications configure the camera, manage its recording behavior, work with its archives, and observe its status.
+A `Camera` is the SDK's logical channel for video. It represents one feed produced by a piece of video hardware. Each camera is hosted on a parent `VideoUnit` (the device: IP camera, encoder, or video server) and is recorded by an `ArchiverRole` or `AuxiliaryArchiverRole`. Operators view the camera's live and playback streams in Security Desk; SDK applications configure the camera, manage its recording behavior, work with its archives, and observe its status.
 
 A unit can host one or many cameras; a camera always has exactly one parent video unit. `VideoUnit` identification (`Manufacturer`, `Model`, `SerialNumber`, `MacAddress`, `FirmwareVersion`, `HardwareVersion`) is read-only. The writable members are the network and credentials side, plus `TimeZone` and `GeographicalLocation`.
 
@@ -15,7 +15,7 @@ A unit can host one or many cameras; a camera always has exactly one parent vide
 
 ## Updating network settings atomically
 
-For network changes, prefer `VideoUnit.UpdateNetworkSettings(IPAddress, IPAddress, IPAddress)` over setting properties one at a time. The single call validates the IP, subnet mask, and gateway together. Writing the address properties one at a time also validates, but each write is checked against the values still stored for the other two, so a valid target combination that changes more than one value can be rejected or only partially applied. `IsNetworkSettingsCombinationValid(...)` lets the integration check before committing, an invalid combination is rejected rather than applied. A successful call also turns off DHCP and switches the unit to a static configuration, and requires the connected user to have write access to the unit.
+For network changes, prefer `VideoUnit.UpdateNetworkSettings(IPAddress, IPAddress, IPAddress)` over setting properties one at a time. The single call validates the IP, subnet mask, and gateway together. Writing the address properties one at a time also validates, but each write is checked against the values still stored for the other two, so a valid target combination that changes more than one value can be rejected or only partially applied. `IsNetworkSettingsCombinationValid(...)` enables the integration to check before committing, an invalid combination is rejected rather than applied. A successful call also turns off DHCP and switches the unit to a static configuration, and requires the connected user to have write access to the unit.
 
 ## Recording inheritance and scheduled modes
 
@@ -53,7 +53,7 @@ When the integration only holds a Guid (no `Camera` instance), `Engine.ActionMan
 
 ## Stream usage and per-stream configuration
 
-A camera typically exposes several `VideoStream` entities. Each stream can be assigned a usage (`Live`, `Remote`, `HighQuality`, `LowQuality`, or `Archiving`), and applications retrieve a stream by that usage instead of guessing. `Camera.SetStreamUsage(StreamingType streamType, Guid videoStreamId)` assigns the selected usage to the video stream identified by `videoStreamId`. Enumerate the camera's streams with `Camera.Streams`, a read-only collection of stream Guids, and read their current assignments with `Camera.StreamUsages`, where each entry exposes its `Usage` and `Stream`. Pass the chosen stream's Guid as the second argument to `SetStreamUsage`.
+A camera typically exposes multiple `VideoStream` entities. Each stream can be assigned a usage (`Live`, `Remote`, `HighQuality`, `LowQuality`, or `Archiving`), and applications retrieve a stream by that usage instead of guessing. `Camera.SetStreamUsage(StreamingType streamType, Guid videoStreamId)` assigns the selected usage to the video stream identified by `videoStreamId`. Enumerate the camera's streams with `Camera.Streams`, a read-only collection of stream Guids, and read their current assignments with `Camera.StreamUsages`, where each entry exposes its `Usage` and `Stream`. Pass the chosen stream's Guid as the second argument to `SetStreamUsage`.
 
 ```csharp
 foreach (VideoStreamUsage usage in camera.StreamUsages)

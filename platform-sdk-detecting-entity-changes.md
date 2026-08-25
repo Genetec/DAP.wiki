@@ -64,7 +64,7 @@ Choose how to load and register entities based on what your application monitors
 
 - To monitor known entities, use `EntityGuids` in a non-`GuidsOnly` query. Alternatively, call `Engine.GetEntity`. Then read the properties and relationships that your application uses before subscribing to instance events.
 - To receive notifications when entities of a type are added, add that type to `EntityTypeFilter`. The registration covers the complete entity type, even when other filters restrict the query results.
-- To monitor a relationship, load the relationship before subscribing to its event. Set `DownloadAllRelatedData` to `true`, or read the relevant relationship property.
+- To monitor a relationship, load the relationship before subscribing to its event. Set `DownloadAllRelatedData` to `true`, or read the relationship property.
 
 > [!IMPORTANT]
 > A `GuidsOnly` query returns entity identifiers without loading entity properties or relationships. `GuidsOnly` does not register an entity type by itself. If the query also contains an `EntityTypeFilter`, that filter still registers its entity types. Do not rely on a `GuidsOnly` query alone for entity-instance events or for invalidation and removal notifications about the returned entities.

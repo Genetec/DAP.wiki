@@ -766,7 +766,7 @@ Filters:
 
 Report type: `RecordingEvent`
 
-A newly created `RecordingEventQuery` has an empty `Events` collection. Add the recording `EventType` values to return. The relevant member names use the ArchivingStarted and ArchivingStopped prefixes, for example, `ArchivingStartedAutomatically`. If `Events` remains empty, the query returns no results.
+A newly created `RecordingEventQuery` has an empty `Events` collection. Add the recording `EventType` values to return. The member names use the ArchivingStarted and ArchivingStopped prefixes, for example, `ArchivingStartedAutomatically`. If `Events` remains empty, the query returns no results.
 
 Filters:
 

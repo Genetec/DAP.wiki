@@ -10,7 +10,7 @@ The end-to-end workflow to add a new access control unit (a Synergis Cloud Link,
 
 ## Procedure
 
-1. Subscribe to the three enrollment events on `IAccessControlUnitManager` *before* sending the request. The progress event lets the integration drive a UI; the success/fail events are how the integration learns the terminal outcome.
+1. Subscribe to the three enrollment events on `IAccessControlUnitManager` *before* sending the request. The progress event enables the integration to drive a UI; the success/fail events report the terminal outcome.
 
    ```csharp
    engine.AccessControlUnitManager.UnitEnrollmentUpdated +=
@@ -41,7 +41,7 @@ The end-to-end workflow to add a new access control unit (a Synergis Cloud Link,
 
 ## HID VertX with secure mode
 
-For HID VertX units running newer firmware, secure mode must be enabled, or FTP, Telnet, and SSH must be enabled on the controller's web page, before enrollment will succeed. Use the `AddAccessControlUnitInfo` constructor that takes `secureMode` and `translatedHostIp`:
+For HID VertX units running newer firmware, secure mode must be enabled, or FTP, Telnet, and SSH must be enabled on the controller's web page, before enrollment succeeds. Use the `AddAccessControlUnitInfo` constructor that takes `secureMode` and `translatedHostIp`:
 
 ```csharp
 var unitInfo = new AddAccessControlUnitInfo(

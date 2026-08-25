@@ -2,7 +2,7 @@
 
 An **SDK certificate** is a file with the `.cert` extension issued by Genetec. It is required for any SDK-based integration to connect to a Security Center Directory. The certificate ensures that only authorized and properly licensed integrations can establish a connection.
 
-SDK certificates are tied to a unique **part number**, which must also be included in the Security Center license. Without the correct license part number, the Directory will refuse the connection even if valid user credentials are supplied.
+SDK certificates are tied to a unique **part number**, which must also be included in the Security Center license. Without the correct license part number, the Directory refuses the connection even if valid user credentials are supplied.
 
 > [!NOTE]
 > Plugin roles and Workspace components have specific certificate requirements. See [Plugin SDK certificates](plugin-sdk-certificates) and [Workspace SDK certificates](workspace-sdk-certificates).
@@ -52,7 +52,7 @@ The ApplicationId is **not sensitive**, because it is encrypted and can only be 
 
 The **part number** associated with your SDK certificate must be added to the Security Center license. This part number enables your specific integration to connect to the Directory.
 
-The part number also defines the maximum number of **simultaneous concurrent connections** allowed for your integration. If your application attempts to open more connections than the license allows, the connection will be denied.
+The part number also defines the maximum number of **simultaneous concurrent connections** allowed for your integration. If your application attempts to open more connections than the license allows, the connection is denied.
 
 ## Key properties of SDK certificates
 
@@ -75,7 +75,7 @@ KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv
 
 ## Common errors
 
-When the SDK client starts, it validates the certificate at runtime. If the certificate is missing, invalid, or not properly licensed, the SDK connection will fail. Below are common error messages and their meanings:
+When the SDK client starts, it validates the certificate at runtime. If the certificate is missing, invalid, or not properly licensed, the SDK connection fails. Below are common error messages and their meanings:
 
 - `CertificateRegistrationError: The client certificate could not be located on disk`. The `.cert` file is missing or not placed in the `Certificates` folder with the correct name.
 - `CertificateRegistrationError: The client certificate located on disk is invalid`. The `.cert` file is present but corrupted or not in the expected XML format.
@@ -99,7 +99,7 @@ You can monitor the number of SDK connections allowed by the license and the cur
 In **Security Desk** or **Config Tool**:
 
 - Navigate to **About > Certificates**
-- You will see a list of integrations
+- You see a list of integrations
 - Look for your integration name and check the maximum number of allowed connections
 
 Licensed connections are typically shown as *Unlimited* or a specific number, depending on the license configuration.
@@ -118,6 +118,6 @@ This allows you to verify which SDK integrations are currently connected and con
 ## Obtaining a certificate
 
 To obtain an SDK certificate, you must be enrolled in the **Genetec Development Acceleration Program (DAP)**.
-As part of the DAP process, you will specify your company and integration details. Genetec will issue a `.cert` file and indicate which part number must be included in the customer's Security Center license.
+As part of the DAP process, you specify your company and integration details. Genetec issues a `.cert` file and indicates which part number must be included in the customer's Security Center license.
 
 For more information, see [Genetec Development Acceleration Program (DAP) on the Genetec website](https://www.genetec.com/partners/sdk-dap).

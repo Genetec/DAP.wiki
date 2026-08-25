@@ -499,7 +499,7 @@ Warning | Error | Fatal
 
 ## `DiagnosticServer`
 
-The `DiagnosticServer` provides a web-based Diagnostic Console that lets you subscribe to logs and execute annotated debug methods while an application is running. It can display the same trace messages as `.gconfig` targets, but it is an independent destination and is not required for basic logging.
+The `DiagnosticServer` provides a web-based Diagnostic Console that enables you to subscribe to logs and execute annotated debug methods while an application is running. It can display the same trace messages as `.gconfig` targets, but it is an independent destination and is not required for basic logging.
 
 ### How `DiagnosticServer` relates to basic logging
 

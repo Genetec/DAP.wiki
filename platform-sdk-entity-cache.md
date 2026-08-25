@@ -138,7 +138,7 @@ Console.WriteLine(camera1.Guid == camera2.Guid); // True, same entity GUID
 When the Engine loses connection to the server:
 
 - The cache is cleared, and all entity objects are disposed and removed
-- `GetEntity` will return `null` for previously cached entities
+- `GetEntity` returns `null` for previously cached entities
 - Existing entity references continue to exist but point to disposed objects
 - These disposed entity objects have `IsDisposed = true`
 - A disposed entity reference is no longer usable; check `IsDisposed` before reading its data, and after reconnecting, reload and get fresh instances from the cache
@@ -246,7 +246,7 @@ Each `Engine` maintains its own entity cache. The `Engine`-level lifecycle event
 
 `EntitiesRemoved` is not raised merely because disconnection clears the cache. On disconnection, the Engine disposes the cached entity objects without reporting each entity through this event.
 
-All three events identify entities by globally unique identifier (GUID) and entity type. They do not require a corresponding `Entity` object, but the relevant entity data or entity type must be registered with the Engine.
+All three events identify entities by globally unique identifier (GUID) and entity type. They do not require a corresponding `Entity` object, but the entity data or entity type must be registered with the Engine.
 
 A cached entity object can also raise `FieldsChanged`, `CustomFieldsChanged`, or an applicable type-specific event. The SDK refreshes the cached object before raising the event. `FieldsChanged` is not a universal notification: relationship changes, custom field changes, and supported runtime-state changes can use other events.
 
@@ -287,7 +287,7 @@ async Task LoadCamerasWithRelatedData()
 
 #### What `DownloadAllRelatedData` does
 
-When set to `true`, the query downloads comprehensive entity data:
+When set to `true`, the query downloads complete entity data:
 
 - All entity properties: Both common and type-specific properties are loaded immediately.
 - Membership information: Which groups the entity belongs to and which entities it contains.
@@ -303,7 +303,7 @@ When set to `false` (default):
 
 ### Related entities by entity type
 
-For certain entity types, `DownloadAllRelatedData = true` also loads related entities into the cache. When `StrictResults` is `true`, these related entities do not appear in the query result DataTable but are available via `GetEntity()`. With the default `StrictResults = false`, their GUIDs can also appear in the result. See [Understanding StrictResults](#understanding-strictresults).
+For some entity types, `DownloadAllRelatedData = true` also loads related entities into the cache. When `StrictResults` is `true`, these related entities do not appear in the query result DataTable but are available via `GetEntity()`. With the default `StrictResults = false`, their GUIDs can also appear in the result. See [Understanding StrictResults](#understanding-strictresults).
 
 | When You Query | Related Entities Loaded |
 |----------------|------------------------|
@@ -323,7 +323,7 @@ In addition to the type-specific relationships above, every queried entity also 
 
 - Hierarchical parents and children (the entity hierarchy)
 - Parent partition
-- Owning role (relevant for federated and role-owned entities)
+- Owning role (used for federated and role-owned entities)
 - Parent map and map-layer (when the entity is placed on a map)
 - Event-filter-configuration entity (when one is configured)
 
@@ -332,8 +332,8 @@ Other entity types not listed in the table above (such as Unit, Alarm, Area, Zon
 #### When to use `DownloadAllRelatedData = true`
 - When you need type-specific properties for multiple entities
 - When you need membership information (group members or parent groups)
-- When you need related entities (credentials, devices, streams, etc.)
-- When building a comprehensive view of entity relationships
+- When you need related entities (credentials, devices, streams, and so on)
+- When building a complete view of entity relationships
 
 #### When to keep it `false`
 - When you only need basic entity information (Name, GUID, Description)
@@ -678,7 +678,7 @@ These behaviors affect notification timing, memory usage, and when the SDK sends
 ### Memory management
 
 - Memory usage is the primary constraint for the cache
-- There is no way to selectively remove entities from the cache
+- You cannot selectively remove entities from the cache
 - The only way to clear the cache is to disconnect `Engine`
 - Be thoughtful about which entity types you load
 
