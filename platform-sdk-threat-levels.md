@@ -26,7 +26,7 @@ Security Center stores at most one active threat level per target. `Activate(are
 
 The deactivation methods reset the target. They do not verify that the `ThreatLevel` instance used to call the method is the threat level currently active on that target.
 
-All four methods require a connected SDK engine. A disconnected call throws `SdkException` with `SdkError.NotConnected`. For an area-scoped call, a `Guid` that does not resolve to an `Area` causes `SdkException` with `SdkError.UnableToRetrieveEntity`. The logged-on user must have the privilege represented by `SdkPrivilege.SetThreatLevel`.
+All four methods require a connected SDK engine. A disconnected call throws `SdkException` with `SdkError.NotConnected`. For an area-scoped call, a `Guid` that does not resolve to an `Area` causes `SdkException` with `SdkError.UnableToRetrieveEntity`. The logged-on user must have `SdkPrivilege.SetThreatLevel` for area-scoped activation and deactivation. System-wide activation and deactivation require `SdkPrivilege.SetSystemwideThreatLevel`.
 
 These methods return `void` and do not report whether the configured actions completed successfully.
 
