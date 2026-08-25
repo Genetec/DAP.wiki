@@ -84,8 +84,8 @@ Validation performed by `Initialize`:
 
 | Format | When to use it | Constraints |
 |---|---|---|
-| `MediaExportFileFormat.G64X` | Default. Multi-camera, multi-range, password-protectable, re-exportable. | Each range can be up to 4 days. |
-| `MediaExportFileFormat.G64` | Legacy format. | One camera, one time range. The range can be up to 1 day. |
+| `MediaExportFileFormat.G64X` | Default. Multi-camera, multi-range, password-protectable, re-exportable. | Each range can be up to four days. |
+| `MediaExportFileFormat.G64` | Legacy format. | One camera, one time range. The range can be up to one day. |
 
 Set the format with `SetExportFileFormat(MediaExportFileFormat)` after `Initialize`. Default is `G64X`. Use `G64` only when a downstream system specifically requires it.
 
@@ -168,7 +168,7 @@ Before starting a multi-camera export:
 4. Use UTC ranges.
 5. Validate that each camera has at least one range.
 6. Merge or reject overlapping ranges for the same camera.
-7. Keep each range at 4 days or less.
+7. Keep each range at four days or less.
 8. Use empty archive sources unless the user selected a specific Archiver or Auxiliary Archiver.
 9. Pass Archiver role GUIDs or Auxiliary Archiver role GUIDs when filtering by archive source.
 10. Use `PlaybackMode.AllAtOnce` for multi-tile playback, or `PlaybackMode.Sequential` for one sequence after another.
@@ -189,8 +189,8 @@ Before starting a multi-camera export:
 | An archive source GUID does not resolve to a role | Throws an argument exception. |
 | A range has an end time equal to or earlier than its start time | Throws an argument exception. |
 | Ranges overlap for the same camera | Throws an argument exception. |
-| A G64 range is longer than 1 day | Throws `ArgumentOutOfRangeException`. |
-| A G64x range is longer than 4 days | Throws `ArgumentOutOfRangeException`. |
+| A G64 range is longer than one day | Throws `ArgumentOutOfRangeException`. |
+| A G64x range is longer than four days | Throws `ArgumentOutOfRangeException`. |
 | G64 is used with more than one camera or more than one range | Throws `InvalidOperationException`. |
 | The output path cannot be written during export | Returns `ErrorNoWriteAccess`, `NotEnoughSpace`, `NoPathAvailable`, `ErrorFileAllocation`, or another file-related result. |
 
