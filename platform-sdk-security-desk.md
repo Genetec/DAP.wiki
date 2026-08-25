@@ -2,7 +2,7 @@
 
 The Security Center SDK provides methods to interact with Security Desk, including displaying content in the Monitoring task, reading tile content, opening tasks, and sending messages or sounds to operators.
 
-All methods described in this article require the target Security Desk to be connected. If the target is offline, actions are not queued and are silently lost. The calling user must have the appropriate privileges for each action.
+All methods described in this article require the target Security Desk to be connected. If the target is offline, actions are not queued and are silently lost. The calling user must have the required privileges for each action.
 
 ## Application entity
 
@@ -28,7 +28,7 @@ These two properties serve different purposes and have different values. `Logica
 
 The Monitor entity name follows the pattern "APPLICATION-NAME - LETTER", where APPLICATION-NAME is the parent Application entity's `Name` and the letter corresponds to the screen index (A for the first screen, B for the second, and so on). For example, "WS01 - SecurityDesk - A" and "WS01 - SecurityDesk - B".
 
-Monitor entities are not visible in the Security Center user interface. Retrieve the `LogicalId` programmatically through the SDK using the `Monitor.LogicalId` property.
+Monitor entities do not appear in the standard entity tree. Retrieve the `LogicalId` programmatically through the SDK using the `Monitor.LogicalId` property.
 
 Monitor entities persist in the directory across Security Desk restarts. When Security Desk reconnects, it reuses the same Monitor entities and their logical IDs.
 
@@ -95,7 +95,7 @@ engine.ActionManager.DisplayEntityInSecurityDesk(IEnumerable<Guid> recipients, I
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `recipient` / `recipients` | `Guid` / `IEnumerable<Guid>` | The GUID of a user or user group to receive the content. |
-| `entity` / `entities` | `Guid` / `IEnumerable<Guid>` | The GUID of the entity to display (camera, door, area, etc.). |
+| `entity` / `entities` | `Guid` / `IEnumerable<Guid>` | The GUID of the entity to display (camera, door, area, and so on). |
 | `forceDisplay` | `bool` | Controls what happens when the active page has no available tiles. See the following section. |
 | `enableAudio` | `bool` | When `true`, audio is enabled automatically for cameras that support it. |
 
@@ -173,7 +173,7 @@ In a pattern with spanning tiles:
 
 Tile 4 spans two columns. The maximum number of tiles in a pattern is 16.
 
-There is no `ActionManager` method to query the current tile pattern or tile count on a remote monitor. To discover the available tiles, use `GetTile` to read individual tile positions.
+No `ActionManager` method queries the current tile pattern or tile count on a remote monitor. To discover the available tiles, use `GetTile` to read individual tile positions.
 
 ## Content XML format
 
@@ -226,9 +226,9 @@ engine.ActionManager.DisplayInTile(monitorId, 1, xml, forceDisplay: true);
 string xml = engine.ActionManager.GetTile(monitorId, tileId);
 ```
 
-`GetTile` reads from the active page on the target monitor. If the active page is not a tile-based page (for example, if the operator is viewing a report or configuration page), the call fails with an `SdkException`.
+`GetTile` reads from the active page on the target monitor.
 
-Returns `String.Empty` if the tile is empty or no response is received within 30 seconds. Throws `SdkException` if the tile does not exist or the active page has no tile layout.
+Returns `String.Empty` if the tile is empty, if the active page is not a tile-based page (for example, a report or configuration page), or if no response is received within 30 seconds. The call fails if the tile does not exist or the active page has no tile layout.
 
 ## Clearing tiles
 
@@ -246,7 +246,7 @@ engine.ActionManager.ClearTasksOnMonitor(int monitorId);
 
 ## Sending a saved task
 
-A **user task** is a saved workspace configuration that captures a complete snapshot of a task page, including which entities appear in which tiles and what tile layout pattern is used. Operators save them as either public or private. Public tasks are stored as `EntityType.UserTask` entities and are visible to users with sufficient access level. Private tasks are stored in the owning user's profile and are not entities; retrieve them with `UserTaskManager.GetPrivateTasks`. `SendUserTaskToMonitor` accepts the identifier of either kind.
+A **user task** is a saved workspace configuration that captures a complete snapshot of a task page, including which entities appear in which tiles and what tile layout pattern is used. Operators save them as either public or private. Public tasks are stored as `EntityType.UserTask` entities and are visible to users with sufficient access level. Private tasks are stored in the owning user's profile and are not entities; retrieve them with `UserTaskManager.GetPrivateTasks`. `SendUserTaskToMonitor` accepts only the GUID of a public `UserTask` entity.
 
 `SendUserTaskToMonitor` sends a saved user task to a monitor. The task opens automatically on the target display without prompting the recipient. Because user tasks include both tile content and tile layout, this is the only way to remotely change the tile pattern on another user's monitor.
 
@@ -270,6 +270,8 @@ IEnumerable<IUserTask> publicTasks = engine.UserTaskManager.GetPublicTasks();
 // Private tasks for a specific user
 IEnumerable<IUserTask> privateTasks = engine.UserTaskManager.GetPrivateTasks(userGuid);
 ```
+
+Use `GetPublicTasks()` when you need a task to send to a monitor. Private tasks are not valid inputs to `SendUserTaskToMonitor`.
 
 ```csharp
 IUserTask task = engine.UserTaskManager.GetPublicTasks().FirstOrDefault(t => t.Name == "Lobby Cameras");
