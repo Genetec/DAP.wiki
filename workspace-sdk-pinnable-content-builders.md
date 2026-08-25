@@ -11,11 +11,10 @@ Use pinnable content builders when you need to display persistent, supplementary
 ## How pinnable content builders work
 
 1. The module registers a `PinnableContentBuilder` with the workspace during `Load`.
-2. Code calls `CreateContent()` on the builder to obtain a `FrameworkElement`.
-3. The workspace places the returned content in a floating popup in the monitor window.
-4. The operator can pin the popup to dock it as a side panel in the monitor window.
-5. Unpinning or closing the popup removes it from the display.
-6. When the operator signs out, the popup hides automatically.
+2. When Security Desk restores a saved workspace layout that includes the builder's `UniqueId` as pinned content, it calls `CreateContent()` and places the returned `FrameworkElement` in a floating popup in the monitor window.
+3. The operator can pin the popup to dock it as a side panel in the monitor window.
+4. Unpinning or closing the popup removes it from the display.
+5. When the operator logs off, the popup hides automatically.
 
 ## PinnableContentBuilder
 
