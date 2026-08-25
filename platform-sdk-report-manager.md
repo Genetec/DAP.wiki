@@ -359,7 +359,7 @@ foreach (DataRow row in activityResults.Data.Rows)
 
 When `EntityGuids` is the only filter, the query loads the specified entities directly. Set `GuidsOnly = true` when you need only the identifiers. With `DownloadAllRelatedData = true`, set `StrictResults = true` when the result table must contain only the specified entity GUIDs.
 
-For very large GUID sets, consider batching into multiple queries to reduce client-side memory usage.
+For large GUID sets, consider batching into multiple queries to reduce client-side memory usage.
 
 ##### Batching large GUID sets
 
@@ -458,13 +458,10 @@ query.MaximumResultCount = 100;
 
 QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
 
-if (results.Success)
+foreach (DataRow row in results.Data.Rows)
 {
-    foreach (DataRow row in results.Data.Rows)
-    {
-        var entityGuid = row.Field<Guid>(nameof(Guid));
-        Entity entity = engine.GetEntity(entityGuid);
-    }
+    var entityGuid = row.Field<Guid>(nameof(Guid));
+    Entity entity = engine.GetEntity(entityGuid);
 }
 ```
 
