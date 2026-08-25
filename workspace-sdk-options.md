@@ -204,7 +204,7 @@ protected override void Save()
 }
 ```
 
-The framework calls `Load` when the options dialog opens and `Save` when the user confirms changes.
+The framework loads settings during Workspace initialization, reloads them when the operator cancels changes, and saves page values before extension values when the operator applies valid changes.
 
 ## Restoring defaults
 
@@ -220,16 +220,18 @@ protected override void RestoreToDefault()
 
 ## Data binding
 
-Bind the options page UI to extension properties. The indexer supports two-way binding when properties are registered:
+Bind the view to the `OptionPage`. Keep edited values on the page until the operator applies the changes.
+
+When a value changes, update the page value, raise its property-change notification, and call `OnModified()`. Implement `Load()` to copy values from the extension to the page, `Validate()` to validate the page values, and `Save()` to copy the validated values back to the extension.
 
 ```xml
-<CheckBox IsChecked="{Binding [EnableFeature], Mode=TwoWay}"
+<CheckBox IsChecked="{Binding EnableFeature, Mode=TwoWay}"
           Content="Enable feature" />
-<Slider Value="{Binding [RefreshInterval], Mode=TwoWay}"
+<Slider Value="{Binding RefreshInterval, Mode=TwoWay}"
         Minimum="10" Maximum="120" />
 ```
 
-Set the page's DataContext to the options extension instance.
+Set the view's `DataContext` to the page.
 
 ## See also
 
