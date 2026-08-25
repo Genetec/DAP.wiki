@@ -21,7 +21,7 @@ Example: If your certificate allows 10 concurrent instances:
 - User A opens a second monitor with the same widget: 3 instances consumed (7 remaining).
 - When User A closes the widget, the instance is released and becomes available again.
 
-When the instance limit is reached, any additional attempt to open the component will fail. The component will not load, and the user will see an error indicating the instance count has been exceeded.
+When the instance limit is reached, any additional attempt to open the component fails. The component does not load, and the user sees an error indicating the instance count has been exceeded.
 
 > [!IMPORTANT]
 > Unlike Platform SDK applications where one `Engine.LogOn()` call consumes one connection, Workspace components consume instances **per opened component, per user**. A single user can consume multiple instances by opening the same component in multiple monitors or opening multiple certificate-requiring components.
@@ -77,7 +77,7 @@ When a workspace component has a missing or invalid certificate, the behavior di
 - **Component is silently excluded** - The workspace does not crash or throw an exception. Components with certificate issues are simply not loaded.
 - **Custom pages** - When a user attempts to open a custom page with a missing or invalid certificate, a warning dialog appears indicating the page cannot be loaded.
 - **Other components** - Tile builders, dashboard widgets, and other components with certificate issues do not appear in the workspace at all. There is no visible indication to end users.
-- **Diagnostic logging** - Certificate validation failures are logged to the application diagnostics, which can help during development and troubleshooting.
+- **No component-specific log entry** - A component excluded for a certificate problem produces no diagnostic entry of its own. During development, check the certificate filename, its location, and the licensed ApplicationId directly.
 - **Graceful degradation** - The rest of the workspace continues to function normally. Only the affected components are unavailable.
 
 This behavior allows partial functionality when some components have valid certificates and others do not.
@@ -104,8 +104,9 @@ Types that require a certificate:
 | `TileViewBuilder` | |
 | `TilePropertiesBuilder` | |
 | `DashboardWidgetBuilder` | |
-| `TimelineProvider` | |
-| `EventExtender` | |
+| `TimelineProviderBuilder` | |
+| `ContentBuilder` | |
+| `LogonProvider` | Checked after the client logs on |
 | `BadgePrinter` | |
 | `CardholderFieldsExtractor` | |
 | `CredentialEncoder` | |
@@ -119,12 +120,11 @@ Types that do not require a certificate:
 | Type |
 |------|
 | `ConfigPage` |
-| `ContentBuilder` |
 | `ContextualAction` |
 | `ContextualActionGroup` |
 | `CustomActionBuilder` |
+| `EventExtender` |
 | `IService` |
-| `LogonProvider` |
 | `MapImporter` |
 | `MapLayerBuilder` |
 | `MapObjectProvider` |
