@@ -81,9 +81,9 @@ elevator.RemoveAccessRule(rule.Guid);
 
 After attaching, the rule's `RelatedAccessPoints` collection reports the new access points. `Door.FetchAccessRulesForSide(AccessRuleSide)` returns the rules currently attached to a specific door side.
 
-### Backref from a cardholder
+### Access rules related to a cardholder
 
-`Cardholder.AccessRules` lists every rule that grants this cardholder access, directly or through group membership. This is the inverse of `AccessRule.Cardholders`:
+`Cardholder.AccessRules` lists every access rule that applies to this cardholder: rules that list the cardholder directly, rules inherited through cardholder group membership, and the system rules that apply to all cardholders. The collection contains both grant and deny rules, so check `IsDenyingRule` before treating a returned rule as a grant. This is the reverse lookup of `AccessRule.Cardholders`:
 
 ```csharp
 Cardholder cardholder = engine.GetEntity<Cardholder>(cardholderGuid);
@@ -91,11 +91,11 @@ Cardholder cardholder = engine.GetEntity<Cardholder>(cardholderGuid);
 foreach (Guid ruleGuid in cardholder.AccessRules)
 {
     AccessRule rule = engine.GetEntity<AccessRule>(ruleGuid);
-    Console.WriteLine($"  {rule.Name}");
+    Console.WriteLine($"  {rule.Name} (denying: {rule.IsDenyingRule})");
 }
 ```
 
-`CardholderGroup.AccessRules` is the equivalent backref on a group.
+`CardholderGroup.AccessRules` is the equivalent collection for a cardholder group.
 
 ## Schedules
 
@@ -112,7 +112,7 @@ Console.WriteLine($"Schedule '{schedule.Name}' active right now: {open}");
 
 - `Coverage` (read+write `Coverage`): the schedule's coverage definition. The `Coverage` object carries the day-of-week, time-of-day, and date-range information.
 - `SupportTwilightCoverage` (read-only `bool`): `true` when the schedule supports sunset and sunrise rules. Do not assign a twilight schedule to an access rule.
-- `AccessRules` (read-only `IReadOnlyCollection<Guid>`): every access rule that currently honors this schedule. This is the backref from access rules.
+- `AccessRules` (read-only `IReadOnlyCollection<Guid>`): every access rule that currently honors this schedule. This is the reverse lookup of `AccessRule.Schedule`.
 
 ### Methods
 
@@ -203,7 +203,7 @@ The end-to-end workflow to grant a set of cardholders access to a door side on a
    AccessResult result = credential.HasAccess(door.DoorSideIn, DateTime.UtcNow);
    ```
 
-To attach a rule to an elevator instead, use `Elevator.AddAccessRule(Guid)`. The rule applies to the cabin reader and the floors configured on the elevator; there is no side parameter.
+To attach a rule to an elevator instead, use `Elevator.AddAccessRule(Guid)`. The rule applies to the cabin reader and the floors configured on the elevator; no side parameter exists.
 
 To bulk-update an existing rule's membership, use `AddCardholders(IEnumerable<Guid>)` or `RemoveCardholders(IEnumerable<Guid>)`. To clear membership entirely, call `ClearCardholders()`.
 
