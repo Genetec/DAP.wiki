@@ -9,7 +9,7 @@ Access control uses four related entity types: `Door`, `Area`, `Elevator`, and `
 
 ## Doors
 
-A `Door` is a barrier with two sides (`DoorSideIn`, `DoorSideOut`). Each side has its own readers, its own access rules, and its own state in the system. The door's runtime state is exposed by `IsLocked` and `IsOpen`, and a rich set of configuration members controls timings, locking behavior, and schedule overrides.
+A `Door` is a barrier with two sides (`DoorSideIn`, `DoorSideOut`). Each side has its own readers, its own access rules, and its own state in the system. The door's runtime state is exposed by `IsLocked` and `IsOpen`, and a set of configuration members controls timings, locking behavior, and schedule overrides.
 
 ```csharp
 Door door = engine.GetEntity<Door>(doorGuid);
@@ -85,13 +85,13 @@ The `DoorLockDevice` (read+write `Guid`) names the device that physically locks 
 
 ### Operator commands
 
-- `Door.SetIsLockedAndRaiseEvent(bool isLocked)`: sets the locked state and raises the corresponding event so the rest of the system reacts as if the door physically transitioned.
-- `Door.SetIsOpenAndRaiseEvent(bool isOpen)`: sets the open state and raises the corresponding event.
+- `Door.SetIsLockedAndRaiseEvent(bool isLocked)`: publishes the lock or unlock state and corresponding event for a door owned by the SDK application. It does not operate the physical door.
+- `Door.SetIsOpenAndRaiseEvent(bool isOpen)`: publishes the open or close state and corresponding event for a door owned by the SDK application. It does not operate the physical door.
 - `Door.SetBuzzerState(bool active)`: drive the door's buzzer.
 - `Door.SetMaintenanceMode(bool active)`: toggle maintenance mode on the door.
 - `Door.AddEntityToAreaCaptiveDoor(Guid areaGuid)`: adds the door as a captive door of the given area.
 
-For higher-level door operations through `Engine.ActionManager`, the action manager exposes `Open(Guid door)`, `UnlockDoor(Guid door)`, and `OverrideLockingScheduleOnDoor(Guid door, ...)` plus the per-door buzzer and maintenance toggles. Both paths are supported; the entity-level methods on `Door` operate on the entity directly while the `ActionManager` methods operate on a Guid.
+For a door managed by Security Center, call `engine.ActionManager.Open(doorGuid)` or `engine.ActionManager.UnlockDoor(doorGuid)` to request the operation. Use these methods only to publish state and events for a door owned by the SDK application.
 
 ## Areas
 
@@ -110,7 +110,7 @@ Console.WriteLine($"People in area: {area.PeopleCount.Count}");
 
 Read-only collections describe what the area contains:
 
-An area exposes its members through read-only collections (`AllDoors`, `PerimeterDoors`, `Cameras`, `CameraSequences`, `Elevators`, plus several less-common entity types) and mutates them through paired `Add*`/`Remove*` methods (`AddDoor`/`RemoveDoor`, `AddElevator`/`RemoveElevator`, `AddCamera`/`RemoveCamera`, etc.). For perimeter behavior, `SwitchPerimeterDoorSides(Guid door)` flips a door's in/out side assignment and `UnlockAllPerimeterDoors()` unlocks every perimeter door at once. `AccessControlSupport` toggles whether access control enforcement is enabled for the area.
+An area exposes its members through read-only collections (`AllDoors`, `PerimeterDoors`, `Cameras`, `CameraSequences`, `Elevators`, plus other less-common entity types) and mutates them through paired `Add*`/`Remove*` methods (`AddDoor`/`RemoveDoor`, `AddElevator`/`RemoveElevator`, `AddCamera`/`RemoveCamera`, and so on). For perimeter behavior, `SwitchPerimeterDoorSides(Guid door)` flips a door's in/out side assignment and `UnlockAllPerimeterDoors()` unlocks every perimeter door at once. `AccessControlSupport` toggles whether access control enforcement is enabled for the area.
 
 ### Antipassback enforcement
 
@@ -180,7 +180,7 @@ For floor-specific schedule overrides, `Engine.ActionManager.OverrideLockingSche
 
 ## Access points
 
-An `AccessPoint` is a per-side, per-device handle. It is the SDK's representation of one logical reader, REX button, door sensor, door lock, buzzer, or other I/O point on a specific side of a door, area, or elevator. Doors create and manage access points indirectly through `Door.AddConnection(...)`; the `AccessPoint` entity exposes the resulting handle and lets integrations attach further behavior.
+An `AccessPoint` is a per-side, per-device handle. It is the SDK's representation of one logical reader, REX button, door sensor, door lock, buzzer, or other I/O point on a specific side of a door, area, or elevator. Doors create and manage access points indirectly through `Door.AddConnection(...)`; the `AccessPoint` entity exposes the resulting handle and enables integrations to attach further behavior.
 
 ```csharp
 AccessPoint ap = engine.GetEntity<AccessPoint>(accessPointGuid);
@@ -189,7 +189,7 @@ Console.WriteLine($"{ap.AccessPointType} on {ap.AccessPointSide} side");
 Console.WriteLine($"Door: {ap.Door}, Device: {ap.Device}");
 ```
 
-An access point's identity is its `AccessPointType` (the role it plays: `CardReader`, `Rex`, `DoorSensor`, `DoorLock`, `Buzzer`, etc.) and its `AccessPointSide` (which side of the door, area, or elevator it serves). `AccessPointGroup` reports the parent (door, area, elevator), `Door` reports the door when applicable, and `Device` reports the underlying physical device. `SetDevice(Guid)`/`RemoveDevice()` wire or unwire the device.
+An access point's identity is its `AccessPointType` (the role it plays: `CardReader`, `Rex`, `DoorSensor`, `DoorLock`, `Buzzer`, and so on) and its `AccessPointSide` (which side of the door, area, or elevator it serves). `AccessPointGroup` reports the parent (door, area, elevator), `Door` reports the door when applicable, and `Device` reports the underlying physical device. `SetDevice(Guid)`/`RemoveDevice()` wire or unwire the device.
 
 `AddCardholder(Guid)`/`RemoveCardholder(Guid)` and the matching group methods bind a cardholder or group directly to an access point, bypassing the access-rule mechanism. This is rarely the right approach for most integrations; prefer access rules.
 
