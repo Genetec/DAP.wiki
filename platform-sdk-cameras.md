@@ -7,11 +7,34 @@ A unit can host one or many cameras; a camera always has exactly one parent vide
 ## Common tasks
 
 - [Enrolling a video unit](platform-sdk-enrolling-a-video-unit): add a new unit to a running archiver.
+- Read or update camera coordinates: see [Geographical location](#geographical-location).
 - Configure recording: see "Recording inheritance and scheduled modes" below.
 - Trigger a manual recording: see "Manual recording" below.
 - Protect a window of recorded video: see "Video protection" below.
 - Add a bookmark on a camera's timeline: see "Bookmarks" below.
 - Observe a unit going offline: see "Status and health" below.
+
+## Geographical location
+
+Use `Camera.GeographicalLocation` to read the latitude and longitude values configured for a camera. The property returns a `GeographicalLocation` object whose `Latitude` and `Longitude` properties use `double` values.
+
+```csharp
+GeographicalLocation location = camera.GeographicalLocation;
+double latitude = location.Latitude;
+double longitude = location.Longitude;
+```
+
+For a local camera, the logged-on user must have view access to the associated `VideoUnit`, which `Camera.Unit` identifies. Reading `Camera.GeographicalLocation` fails if the user cannot retrieve that video unit.
+
+For a federated camera, the property returns coordinates synchronized from the remote Security Center system. The SDK application can read these coordinates even if it cannot retrieve the camera's video unit.
+
+To update the coordinates of a local camera, assign a new `GeographicalLocation` object:
+
+```csharp
+camera.GeographicalLocation = new GeographicalLocation(latitude: 45.5017, longitude: -73.5673);
+```
+
+The logged-on user must have write access to both the camera and its associated video unit. Federated cameras provide read-only access to `Camera.GeographicalLocation`.
 
 ## Updating network settings atomically
 
