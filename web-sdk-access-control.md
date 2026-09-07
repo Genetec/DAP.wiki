@@ -430,7 +430,7 @@ For CSN 32-bit credentials, use the constructor form when you have the numeric v
 
 #### Advanced credential format helpers
 
-Three additional format helpers exist, but they are only useful in advanced undecoded/custom Wiegand scenarios:
+Two additional format helpers exist, but they are only useful in advanced undecoded/custom Wiegand scenarios:
 
 - `GetCredentialFormatId()`
 - `ChangeCredentialFormat({format-guid})`
@@ -458,7 +458,7 @@ FASC-N 75-bit fields:
 | `Agency Code` | `0` to `16383` |
 | `System Code` | `0` to `16383` |
 | `Credential Number` | `0` to `1048575` |
-| `Exp Data` | `0` to `33554431` |
+| `Exp Date` | `0` to `33554431` |
 
 FASC-N 200-bit fields:
 
@@ -484,7 +484,7 @@ Cardholder-group configuration is mostly about:
 - Contact fields such as `EmailAddress`
 - Visitor availability through `IsVisitorGroup`
 - Security clearance through `AccessPermissionLevel` and `InheritAccessPermissionLevel`
-- Membership through `Children`, `Members`, and group membership methods
+- Membership through `Children` and group membership methods
 
 The main naming and support details are:
 
@@ -551,7 +551,7 @@ Two practical distinctions matter here:
 
 For floors, use the floor GUID returned by the parent elevator when you want to read or configure one specific floor.
 
-Create or obtain floors through elevator configuration, then work with the floor entity by GUID.
+Create floors in Config Tool.
 
 For areas, distinguish clearly between:
 
@@ -1235,13 +1235,15 @@ GET /entity?q=entity={door-guid},PreferredUnit,PreferredInterface,DoorLockDevice
 Read the side-specific reader, request-to-exit device, and entry sensor:
 
 ```http
-GET /entity?q=entity={door-guid},DoorSideIn.Reader,DoorSideIn.Rex,DoorSideIn.EntrySensor,DoorSideOut.Reader,DoorSideOut.Rex,DoorSideOut.EntrySensor
+GET /entity?q=entity={door-guid},DoorSideIn.Reader,DoorSideIn.Rex,DoorSideIn.EntrySensor
+GET /entity?q=entity={door-guid},DoorSideOut.Reader,DoorSideOut.Rex,DoorSideOut.EntrySensor
 ```
 
 Read the mapped door lock and door sensor connections:
 
 ```http
-GET /entity?q=entity={door-guid},GetConnections(DoorLock),GetConnections(DoorSensor)
+GET /entity?q=entity={door-guid},GetConnections(DoorLock)
+GET /entity?q=entity={door-guid},GetConnections(DoorSensor)
 ```
 
 In `GetConnections({access-point-type})`, the argument is an `AccessPointType` such as `DoorLock`, `DoorSensor`, `Rex`, `PullStation`, `Buzzer`, or `LockSensor`.
@@ -1313,12 +1315,6 @@ Use this form when you know the underlying hardware device GUID but not the mapp
 
 #### Applying access to places
 
-Apply an access rule to a door:
-
-```http
-POST /entity?q=entity={door-guid},AddAccessRule({access-rule-guid})
-```
-
 Apply an access rule to both sides of a door explicitly:
 
 ```http
@@ -1343,10 +1339,10 @@ Read the access rules assigned to the `In` side of a door:
 GET /entity?q=entity={door-guid},FetchAccessRulesForSide(In)
 ```
 
-Apply an access rule to an area:
+Apply an access rule to both sides of an area:
 
 ```http
-POST /entity?q=entity={area-guid},AddAccessRule({access-rule-guid})
+POST /entity?q=entity={area-guid},AddAccessRule({access-rule-guid},Both)
 ```
 
 Apply an access rule to an elevator:
@@ -1355,10 +1351,10 @@ Apply an access rule to an elevator:
 POST /entity?q=entity={elevator-guid},AddAccessRule({access-rule-guid})
 ```
 
-Remove an access rule from a door:
+Remove an access rule from both sides of a door:
 
 ```http
-POST /entity?q=entity={door-guid},RemoveAccessRule({access-rule-guid})
+POST /entity?q=entity={door-guid},RemoveAccessRule({access-rule-guid},Both)
 ```
 
 Remove an access rule from the `In` side of a door only:
@@ -1373,10 +1369,10 @@ Remove an access rule from the `Out` side of a door only:
 POST /entity?q=entity={door-guid},RemoveAccessRule({access-rule-guid},Out)
 ```
 
-Remove an access rule from an area:
+Remove an access rule from both sides of an area:
 
 ```http
-POST /entity?q=entity={area-guid},RemoveAccessRule({access-rule-guid})
+POST /entity?q=entity={area-guid},RemoveAccessRule({access-rule-guid},Both)
 ```
 
 Remove an access rule from an elevator:
@@ -1514,7 +1510,7 @@ After a visitor checks out:
 - The active visitor no longer resolves through `/entity`.
 - The visitor no longer appears in active `/report/Visitor` results.
 - The visitor becomes searchable in archived `/report/Visitor` results.
-- Credentials assigned to the visitor are unassigned but remain active. The credential's `CardholderGuid` is set to the empty GUID and the credential's `State` stays `Active`. If you need to deactivate or delete the credential after checkout, do it in a separate request.
+- Credentials assigned to the visitor are unassigned but remain active. The credential's `CardholderGuid` is set to the empty GUID and the credential's `Status.State` stays `Active`. If you need to deactivate or delete the credential after checkout, do it in a separate request.
 
 Archived visitors are searched through `/report/Visitor`, not through `/entity`.
 
@@ -1548,7 +1544,7 @@ Check out an active visitor, find the archived record, and reconcile the credent
 3. Read the formerly assigned credential:
 
    ```http
-   GET /entity?q=entity={credential-guid},CardholderGuid,State
+   GET /entity?q=entity={credential-guid},CardholderGuid,Status.State
    ```
 
    `CardholderGuid` is now the empty GUID and `State` is `Active`.
@@ -1556,7 +1552,7 @@ Check out an active visitor, find the archived record, and reconcile the credent
 4. Deactivate the credential if your workflow requires it:
 
    ```http
-   POST /entity?q=entity={credential-guid},State=Inactive
+   POST /entity?q=entity={credential-guid},Status.Deactivate()
    ```
 
 ### Live actions versus configuration

@@ -1,6 +1,6 @@
 # Web SDK enumerations
 
-The Web SDK uses these enumerations in requests and responses. Each entry includes the enumeration's numeric value and description.
+The Web SDK uses these enumerations in requests and responses.
 
 > [!NOTE]
 > Use these names exactly as shown when constructing requests and parsing responses. Some identifiers use unconventional spellings that must be preserved.
@@ -12,8 +12,8 @@ This enumeration lists system activity and audit trail types in Security Center.
 | ActivityType | Value | Description |
 |--------------|------:|-------------|
 | None | 0 | Not specified |
-| EntityConnection | 1 | Entity connected |
-| EntityDisconnection | 2 | Entity disconnected |
+| EntityConnection | 1 | Live streaming started |
+| EntityDisconnection | 2 | Live streaming stopped |
 | Playback | 3 | Video playback started |
 | PrintSnapshot | 4 | Snapshot printed |
 | SaveSnapshot | 5 | Snapshot saved |
@@ -110,6 +110,31 @@ This enumeration lists system activity and audit trail types in Security Center.
 | EvacuationStoppedActionSent | 96 | Evacuation stopped action sent |
 | MobileCredentialStatusRefreshed | 97 | Mobile credential status refreshed |
 | MobileCredentialRevoked | 98 | Mobile credential revoked |
+
+## ApplicationType enumeration
+
+This enumeration identifies the Security Center application associated with an activity trail entry. Use these names in activity trail report queries (`Applications@...`).
+
+| ApplicationType | Value | Description |
+|-----------------|------:|-------------|
+| None | 0 | No application type |
+| ConfigTool | 1 | Config Tool application |
+| AccessManager | 2 | Access Manager application |
+| AccessDatastore | 3 | Access datastore application |
+| Sdk | 4 | SDK application |
+| SecurityDesk | 5 | Security Desk application |
+| IntegrationService | 6 | Integration service application |
+| MobileServer | 7 | Security Center Mobile server application |
+| MobileServerSlave | 8 | Security Center Mobile slave server application |
+| WebClient | 9 | Security Center Mobile Web Client |
+| MobileClient | 10 | Security Center Mobile client |
+| Federation | 11 | Monitoring Federation |
+| RoamingFederation | 12 | Roaming Federation |
+| AccessDatastoreMacroManager | 13 | Macro application |
+| GcsRemote | 14 | GCS role controller |
+| SaasOperation | 15 | SaaS operation application |
+| SaasConfiguration | 16 | SaaS configuration application |
+| WebConfiguration | 17 | Web configuration application |
 
 ## CameraFeatureCapabilities enumeration
 
@@ -268,7 +293,7 @@ This enumeration lists all entity types available in Security Center. Use these 
 | Monitor | 41 | No | No | Monitor entity in Security Desk |
 | ThreatLevel | 43 | Yes | Yes | Threat level entity |
 | Stream | 44 | No | No | Stream entity |
-| Network | 45 | No | No | Network entity |
+| Network | 45 | Yes | No | Network entity |
 | Agent | 46 | No | No | Agent entity |
 | Route | 47 | No | No | Route entity |
 | Badge | 48 | No | No | Badge template entity |
@@ -276,7 +301,7 @@ This enumeration lists all entity types available in Security Center. Use these 
 | TilePlugin | 50 | Yes | Yes | Tile plugin entity |
 | LprMlpiRule | 51 | No | No | LPR parking facility rule entity |
 | ScheduledTask | 52 | Yes | Yes | Scheduled task entity |
-| AnalogMonitor | 53 | Yes | No | Analog monitor entity |
+| AnalogMonitor | 53 | Yes | Yes, when `RunningState` is `NotRunning` | Analog monitor entity |
 | AnalogMonitorGroup | 54 | Yes | Yes | Analog monitor group entity |
 | Map | 55 | No | No | Map entity |
 | ParkingZone | 56 | Yes | Yes | Parking zone entity in the AutoVu solution |
@@ -293,7 +318,7 @@ This enumeration lists all entity types available in Security Center. Use these 
 
 This enumeration lists system event types in Security Center. Use these IDs when subscribing to events or filtering event streams. To raise a custom event, use the custom event ID with `/events/RaiseCustomEvent` (see [Monitoring events and alarms](web-sdk-events-and-alarms#custom-events)).
 
-The `Can raise` column shows whether you can raise the event type through the Web SDK `/events/RaiseEvent` endpoint. Use a source entity whose `SupportedEvents` property includes the event type. For details, see [Raise a system event](web-sdk-events-and-alarms#raise-a-system-event).
+The `Can raise` column shows whether you can raise the event type through the Web SDK `/events/RaiseEvent` endpoint. Check the source entity’s `SupportedEvents` property to identify the events it generates. For details, see [Raise a system event](web-sdk-events-and-alarms#raise-a-system-event).
 
 | Event name | ID | Can raise | Description |
 |------------|---:|:---------:|-------------|
@@ -308,7 +333,6 @@ The `Can raise` column shows whether you can raise the event type through the We
 | CameraMotionOff | 9 | Yes | Camera motion stopped |
 | CardholderAccessGranted | 10 | Yes | Cardholder access granted |
 | CardholderAccessRefused | 11 | Yes | Cardholder access refused |
-| CardholderWalkthrough | 12 | No | Cardholder walkthrough |
 | CardholderInactive | 13 | No | Cardholder inactive |
 | CardholderAntipassback | 14 | No | Cardholder antipassback violation |
 | CustomEvent | 15 | Yes | Custom event |
@@ -408,7 +432,7 @@ The `Can raise` column shows whether you can raise the event type through the We
 | ZoneMaintenanceOn | 770 | No | Zone maintenance on |
 | ZoneMaintenanceOff | 771 | No | Zone maintenance off |
 | ZoneWarningUnitOffline | 772 | No | Zone warning unit offline |
-| ZoneWarningUnitOnline | 773 | No | Master unit controlling the zone is offline |
+| ZoneWarningUnitOnline | 773 | No | Master unit controlling the zone is online |
 | DoorMaintenanceOff | 848 | No | Door maintenance off |
 | DoorMaintenanceOn | 849 | No | Door maintenance on |
 | DoorScheduledLock | 850 | No | Door scheduled lock |
@@ -746,8 +770,6 @@ The `Can raise` column shows whether you can raise the event type through the We
 | InterfaceFirmwareUpgradeCancelled | 2524 | No | Interface module firmware upgrade canceled |
 | InterfaceFirmwareUpgradeTransferred | 2525 | No | Interface module firmware upgrade transferred |
 | DeniedByAutomationEngine | 2527 | Yes | Access denied by Synergis Softwire Automation Engine |
-| GrantConfirmationTimeout | 2528 | No | Access denied because grant confirmation timed out |
-| PassageCountExceeded | 2529 | No | Access denied because the passage count was exceeded |
 | SinglePersonCheckFailed | 2530 | No | Single person check failed |
 | SinglePersonCheckFailedNoPresenceDetected | 2531 | Yes | Single person check failed because no presence was detected |
 | SinglePersonCheckFailedTooManyPeople | 2532 | Yes | Single person check failed because too many people were detected |
@@ -860,13 +882,6 @@ The `Can raise` column shows whether you can raise the event type through the We
 | CardholderSinglePersonCheckFailedTooManyPeople | 3633 | Yes | Cardholder single person check failed because too many people were detected |
 | CredentialHasExpired | 3664 | Yes | Credential expired |
 | CredentialIsExpiring | 3665 | Yes | Credential expiring |
-| LprUpdateInstalled | 3666 | No | LPR update installed |
-| LprUpdateUninstalled | 3667 | No | LPR update uninstalled |
-| LprUpdatePublished | 3668 | No | LPR update published |
-| LprUpdateError | 3669 | No | LPR update encountered an error |
-| LprUpdateInstalling | 3670 | No | LPR update is installing |
-| LprUpdateUninstalling | 3671 | No | LPR update is uninstalling |
-| LprUpdatePackage | 3672 | No | LPR update package created |
 | ExternalSystemAlarmTriggered | 3712 | Yes | External system triggers an alarm |
 | ExternalSystemSynchronizationStarted | 3713 | Yes | Synchronization with an external system started |
 | ExternalSystemSynchronizationCompleted | 3714 | Yes | Synchronization with an external system completed |
@@ -935,7 +950,7 @@ The `Can raise` column shows whether you can raise the event type through the We
 
 ## RoleType enumeration
 
-Use these values for the `Type` property when creating a Role entity. Set `Type` in the same request as `NewEntity(Role)`. A role requires a type at creation, and you cannot change the type afterward.
+This enumeration lists values for the `Type` property of a Role entity. You cannot use `None`, `UnitAssistant`, `WebAppServer`, or `ReverseTunnelClient` when creating a role. Set `Type` in the same request as `NewEntity(Role)`. A role requires a type at creation, and you cannot change the type afterward.
 
 | RoleType | Value | Description |
 |----------|------:|-------------|
@@ -974,6 +989,31 @@ Use these values for the `Type` property when creating a Role entity. Set `Type`
 | MobileServer | 34 | Mobile Server |
 | ReverseTunnelServer | 35 | Reverse Tunnel Server |
 | AutomationManager | 36 | Automation Manager |
+
+## AccessPointType enumeration
+
+Access point input types used to filter which inputs are affected by an access point group operation. Use these names with `ShuntAccessPointGroupInputs`.
+
+| Value | Description |
+|-------|-------------|
+| None | No access point type filter |
+| CardReader | Card reader input |
+| Rex | Request to exit (REX) input |
+| DoorSensor | Door position sensor input |
+| AreaDirection | Area direction input |
+| PullStation | Manual pull station input |
+| DoorLock | Door lock input |
+| Zone | Zone input |
+| Floor | Floor input |
+| Buzzer | Buzzer input |
+| FloorInput | Floor input device |
+| FloorOutput | Floor output device |
+| EntrySensor | Entry sensor input |
+| PlateReader | License plate reader input |
+| IntrusionAreaArming | Intrusion area arming input |
+| IntrusionAreaDirection | Intrusion area direction input |
+| LockSensor | Lock sensor input |
+| OperatorConfirmation | Operator confirmation input |
 
 ## AccessRuleType enumeration
 
@@ -1400,6 +1440,7 @@ Pan-tilt-zoom (PTZ) command types supported by video cameras in Security Center.
 | StopPattern | 15 | Stop recording PTZ pattern |
 | RunPattern | 16 | Execute recorded PTZ pattern |
 | ClearPattern | 17 | Delete recorded PTZ pattern |
+| Flip | 18 | Send the camera's PTZ flip command |
 | Home | 20 | Return camera to home position |
 | StartPresetTour | 75 | Start configured preset tour |
 | StopPresetTour | 76 | Stop active preset tour |

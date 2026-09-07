@@ -25,7 +25,7 @@ Key characteristics:
 Execute multiple actions in a single request by separating methods with commas:
 
 ```http
-POST /action?q=UnlockDoor({door-guid}),StartRecording({camera-guid},00:05:00)
+POST /action?q=UnlockDoor({door-guid}),StartRecording({camera-guid},00:05:00,false)
 ```
 
 Response with multiple results:
@@ -76,7 +76,7 @@ Set maintenance mode on entities:
 ```http
 POST /action?q=SetMaintenanceModeOnEntity({{door-guid1},{door-guid2}},true,true,00:00:00,Scheduled maintenance)
 ```
-Enables or disables maintenance mode on one or more entities, with optional duration and reason.
+Enables or disables maintenance mode on one or more entities. Supply all five arguments. When `isInfinite` is `true`, Security Center ignores `duration`, but the request must still include a duration value and a reason string.
 
 Parameters:
 - `entities` (list of GUIDs): List of entity GUIDs. Use `{guid}` for one entity, or `{{guid1},{guid2}}` for multiple entities.
@@ -225,12 +225,12 @@ Start recording:
 ```http
 POST /action?q=StartRecording({camera-guid},00:10:00,false)
 ```
-Starts manual recording on the camera for the specified duration (duration format: hours:minutes:seconds). Third parameter: `true` to lock the recording (prevents automatic deletion), `false` for normal recording.
+Starts recording on the camera for the specified duration (duration format: hours:minutes:seconds). The third parameter selects an external or user-initiated manual recording request.
 
 Parameters:
 - `camera` (GUID): The camera entity GUID to start recording on.
 - `recordingLength` (duration): The desired recording duration (format: hours:minutes:seconds, for example, 00:10:00 for 10 minutes).
-- `locked` (bool): `true` to lock the recording (prevents automatic deletion and uses the `OnLocked` recording state), `false` for normal recording (uses the `On` state).
+- `locked` (bool): Set to `true` to start an external recording request. External recording takes priority over manual and motion recording, and operators cannot stop it through ordinary manual recording controls before its requested duration ends. Set to `false` to start a user-initiated manual recording request.
 
 Start recording on a specific archiver:
 ```http
@@ -375,7 +375,7 @@ POST /action?q=SendPtzCommand({camera-guid},Home,0,0)
 # Focus far
 POST /action?q=SendPtzCommand({camera-guid},StartFocus,1,50)
 
-# Stop all movement
+# Stop pan and tilt movement
 POST /action?q=SendPtzCommand({camera-guid},StopPanTilt,0,0)
 ```
 
@@ -561,19 +561,19 @@ Arm all area zones:
 ```http
 POST /action?q=ArmAreaZones({area-guid})
 ```
-Arms all zones within the specified intrusion area.
+Arms all zones within the specified area.
 
 Parameters:
-- `areaId` (GUID): The intrusion area entity GUID whose zones will be armed.
+- `areaId` (GUID): The `Area` entity GUID whose zones to arm.
 
 Disarm all area zones:
 ```http
 POST /action?q=DisarmAreaZones({area-guid})
 ```
-Disarms all zones within the specified intrusion area.
+Disarms all zones within the specified area.
 
 Parameters:
-- `areaId` (GUID): The intrusion area entity GUID whose zones will be disarmed.
+- `areaId` (GUID): The `Area` entity GUID whose zones to disarm.
 
 ## Security Desk actions
 
@@ -877,7 +877,7 @@ POST /action?q=ProtectHit({hit-guid},{source-guid},2025-01-15T10:30:00Z)
 Protects an LPR hit from automatic deletion forever.
 
 Parameters:
-- `hitId` (GUID): The LPR hit entity GUID.
+- `hitId` (GUID): The LPR hit record GUID.
 - `sourceId` (GUID): The source entity GUID (for example, LPR unit ID, patroller ID).
 - `hitTimestampUtc` (timestamp): The hit timestamp in UTC.
 
@@ -888,7 +888,7 @@ POST /action?q=ProtectHit({hit-guid},{source-guid},2025-01-15T10:30:00Z,365)
 Protects an LPR hit for the specified number of days (365 days in this example).
 
 Parameters:
-- `hitId` (GUID): The LPR hit entity GUID.
+- `hitId` (GUID): The LPR hit record GUID.
 - `sourceId` (GUID): The source entity GUID (for example, LPR unit ID, patroller ID).
 - `hitTimestampUtc` (timestamp): The hit timestamp in UTC.
 - `days` (ushort): Number of days to protect (for example, 365 for one year).
@@ -900,7 +900,7 @@ POST /action?q=ProtectHit({hit-guid},{source-guid},2025-01-15T10:30:00Z,30,6,1)
 Protects an LPR hit for 1 year, 6 months, and 30 days.
 
 Parameters:
-- `hitId` (GUID): The LPR hit entity GUID.
+- `hitId` (GUID): The LPR hit record GUID.
 - `sourceId` (GUID): The source entity GUID (for example, LPR unit ID, patroller ID).
 - `hitTimestampUtc` (timestamp): The hit timestamp in UTC.
 - `days` (ushort): Number of days to protect (for example, 30).
@@ -914,7 +914,7 @@ POST /action?q=UnprotectHit({hit-guid},{source-guid},2025-01-15T10:30:00Z)
 Removes protection from an LPR hit, allowing automatic deletion.
 
 Parameters:
-- `hitId` (GUID): The LPR hit entity GUID.
+- `hitId` (GUID): The LPR hit record GUID.
 - `sourceId` (GUID): The source entity GUID (for example, LPR unit ID, patroller ID).
 - `hitTimestampUtc` (timestamp): The hit timestamp in UTC.
 
@@ -925,7 +925,7 @@ POST /action?q=ProtectRead({read-guid},{source-guid},2025-01-15T10:30:00Z)
 Protects an LPR read from automatic deletion forever.
 
 Parameters:
-- `readId` (GUID): The LPR read entity GUID.
+- `readId` (GUID): The LPR read record GUID.
 - `sourceId` (GUID): The source entity GUID (for example, LPR unit ID, patroller ID).
 - `readTimestampUtc` (timestamp): The read timestamp in UTC.
 
@@ -936,7 +936,7 @@ POST /action?q=ProtectRead({read-guid},{source-guid},2025-01-15T10:30:00Z,365)
 Protects an LPR read for the specified number of days.
 
 Parameters:
-- `readId` (GUID): The LPR read entity GUID.
+- `readId` (GUID): The LPR read record GUID.
 - `sourceId` (GUID): The source entity GUID (for example, LPR unit ID, patroller ID).
 - `readTimestampUtc` (timestamp): The read timestamp in UTC.
 - `days` (ushort): Number of days to protect.
@@ -948,7 +948,7 @@ POST /action?q=ProtectRead({read-guid},{source-guid},2025-01-15T10:30:00Z,30,6,1
 Protects an LPR read for 1 year, 6 months, and 30 days.
 
 Parameters:
-- `readId` (GUID): The LPR read entity GUID.
+- `readId` (GUID): The LPR read record GUID.
 - `sourceId` (GUID): The source entity GUID (for example, LPR unit ID, patroller ID).
 - `readTimestampUtc` (timestamp): The read timestamp in UTC.
 - `days` (ushort): Number of days to protect (for example, 30).
@@ -962,7 +962,7 @@ POST /action?q=UnprotectRead({read-guid},{source-guid},2025-01-15T10:30:00Z)
 Removes protection from an LPR read.
 
 Parameters:
-- `readId` (GUID): The LPR read entity GUID.
+- `readId` (GUID): The LPR read record GUID.
 - `sourceId` (GUID): The source entity GUID (for example, LPR unit ID, patroller ID).
 - `readTimestampUtc` (timestamp): The read timestamp in UTC.
 
@@ -1011,13 +1011,13 @@ Parameters:
 
 Trigger violation enforcement:
 ```http
-POST /action?q=TriggerEnforceViolationAction({parking-zone-guid},{session-id1}@{session-id2})
+POST /action?q=TriggerEnforceViolationAction({parking-zone-guid},{{session-id1},{session-id2}})
 ```
-Triggers violation enforcement actions for the specified parking sessions. Use `@` to separate multiple session IDs.
+Triggers violation enforcement actions for the specified parking sessions.
 
 Parameters:
 - `parkingZoneId` (GUID): The parking zone entity GUID.
-- `sessionIds` (List<Guid>): List of parking session IDs in violation (use `@` separator for multiple sessions, for example, `{id1}@{id2}`). All sessions must be part of the same parking zone.
+- `sessionIds` (List<Guid>): Parking session IDs in violation, formatted as `{{id1},{id2}}`. All sessions must belong to the same parking zone.
 
 > [!NOTE]
 > `sessionIds` must contain at least one session ID.

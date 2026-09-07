@@ -207,7 +207,7 @@ POST /entity?q=entity={macro-guid},Execute()
 This starts the macro and returns the execution ID in the response. Use this execution ID to stop the specific instance.
 
 #### Notes
-- The same macro can have multiple instances running at the same time.
+- The same macro can have multiple instances running at the same time unless it is configured for single-instance execution.
 - Each instance gets a unique execution ID.
 
 ## Stopping macros

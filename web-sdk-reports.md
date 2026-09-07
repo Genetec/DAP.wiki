@@ -387,7 +387,7 @@ Shared characteristics: Both reports share the same 11-column response format wi
 
 ## Report-specific filters
 
-This section documents filters and response formats for all report types. Reports are grouped by similarity to avoid repetition.
+This section documents report filters and response formats. Reports are grouped by similarity to avoid repetition.
 
 ### Querying activity by entity
 
@@ -772,7 +772,7 @@ GET /report/Bookmark?q=Cameras@{camera-guid},Events@42001,TimeRange.SetTimeRange
 
 ### MotionEvent
 
-Use `VideoMotion` to query motion events detected on camera video streams.
+Use `MotionEvent` to query motion events detected on camera video streams.
 
 #### Filters
 
@@ -847,7 +847,7 @@ To find all files that contain video in a specific window (for example, 10:00 to
 | `SecondStartTime` | Timestamp | Upper limit to the archive file start time. Use with TimeRange to query files intersecting a specific range. Format: UTC datetime. | `SecondStartTime=2025-01-12T11:00:00Z` |
 | `IsInfiniteProtection` | Boolean | Filter to query files with infinite protection status. | `IsInfiniteProtection=true` |
 | `ProtectionEndDate` | Timestamp | Filter by protection end date. Format: UTC datetime. | `ProtectionEndDate=2025-12-31T23:59:59Z` |
-| `VideoProtectionStates` | string | Collection of video protection states to filter by. | `VideoProtectionStates@Protected@Locked` |
+| `VideoProtectionStates` | string | Collection of video protection states to filter by. | `VideoProtectionStates@Protected@ProtectedByAlarm` |
 | `MaximumResultCount` | int | Maximum number of results to return. Defaults to no limit. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
@@ -864,7 +864,7 @@ The `Rsp.Result` array contains video file rows:
 | `FilePath` | string | The file path on the hard disk (server-side path). |
 | `FileSize` | number | The file size in bytes. |
 | `MetadataPath` | string | The file path of the metadata file. |
-| `ProtectionStatus` | int | The video protection state integer value (0=None, 1=Protected, 2=Locked). |
+| `ProtectionStatus` | int | The video protection flags: `0=None`, `1=Unprotected`, `2=ProtectionEnding`, `4=Protected`, and `8=ProtectedByAlarm`. |
 | `InfiniteProtection` | bool | True if the protection is infinite, otherwise false. |
 | `Drive` | string | The hard drive location (C:\, D:\, etc). |
 | `Error` | int | The error code integer value (0 if no error). |
@@ -965,7 +965,7 @@ GET /report/VideoMotion?q=Cameras@{camera-guid},Mask=MotionQuery%2BMotionMask(2,
 
 ### FileDeletionEvent
 
-Use `VideoFileDeletion` to query events when video files were deleted from archive storage.
+Use `FileDeletionEvent` to query events when video files were deleted from archive storage.
 
 #### Filters
 
@@ -1197,7 +1197,7 @@ GET /report/BlockingVideoEvent?q=Cameras@{camera-guid-1}@{camera-guid-2},TimeRan
 
 ### Thumbnail
 
-Use `VideoThumbnail` to query thumbnail images for specified camera timestamps or time ranges. Use this report to generate thumbnail strips or retrieve thumbnails at specific points in time.
+Use `Thumbnail` to query thumbnail images for specified camera timestamps or time ranges. Use this report to generate thumbnail strips or retrieve thumbnails at specific points in time.
 
 > [!NOTE]
 > Every `Thumbnail` query must include at least one `AddTimestamp` or `AddTimestampRange` call. `Cameras@...` alone does not specify a timestamp and does not retrieve thumbnails.

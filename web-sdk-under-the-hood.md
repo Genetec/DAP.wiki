@@ -398,13 +398,23 @@ The supported operations depend on the declared collection shape:
 |---------------------------|---------|---------|--------|-----|-------|-------|
 | `EntityCollection` and its subclasses | Yes | Yes | Yes | Yes | Yes | Mutable indexed `Guid` collections. Representative members: `Door.UnlockSchedules`, `Cardholder.Credentials`, `Cardholder.Groups`. |
 | `IList<T>`, `List<T>`, `Collection<T>`, `ObservableCollection<T>` | Yes | Yes | Yes | Yes | Yes | Mutable indexed collections. Collection operators (`@`, `-`, `*`) only work when the getter returns a live reference to the backing collection (for example, `AccessRule.Members : ObservableCollection<Guid>`). When the getter returns a copy, use `=` with list literal syntax instead (see below). |
-| `ICollection<T>` | Yes | Yes | No | Yes | No | Mutable but not numerically indexed. Common on query objects such as `ParkingZones`, `SourceIds`, and `CustomFields`. |
+| `ICollection<T>` | Yes | Yes | No | No | No | Mutable but not numerically indexed, and it declares no `Clear()` method. Common on query objects such as `ParkingZones`, `SourceIds`, and `CustomFields`. |
 | `ReadOnlyCollection<T>` | No | No | No | No | Yes | Read-only but indexed. Representative member: `Map.MapObjects : ReadOnlyCollection<MapObject>`. |
 | `IReadOnlyCollection<T>` | No | No | No | No | No | Read-only and not numerically indexed. Representative members: `Cardholder.Parents`, `CardholderGroup.Children`. |
 | `IEnumerable<T>` | No | No | No | No | No | Enumeration surface only. Representative members: `User.PrivateTasks`, `User.PublicTasks`. |
 | Other concrete collection classes | Depends | Depends | Depends | Depends | Depends | A concrete class does not get special treatment just because it is concrete. `BehaviorCollection`, for example, is not a general mutable indexed collection. |
 
 These rules assume the supplied value can be converted to the collection item type. GUID collections are usually straightforward. Object collections may require constructor syntax or dedicated entity methods instead of a raw scalar value.
+
+A method parameter typed as a supported collection or dictionary shape is supplied as a single literal. For example, a method taking `List<Guid>` accepts `{guid-1,guid-2}` as one argument. See [Type system and conversions](#type-system-and-conversions) for the supported shapes.
+
+A dictionary-typed property or method parameter uses nested `{key,value}` groups, one per entry:
+
+```http
+POST /entity?q=entity={camera-guid},CloudStreamingUrls={{Key1,Value1},{Key2,Value2}}
+```
+
+The `{key:value}` form is not valid for a dictionary literal and fails to parse. Use the nested `{key,value}` groups instead.
 
 ### Index access
 
@@ -526,6 +536,15 @@ The Web SDK converts query string values to the expected SDK types automatically
 | `TimeSpan` | hh:mm:ss or days.hh:mm:ss | `Duration=01:30:00` or `Duration=2.00:00:00` |
 | `Enum` | Enum name or numeric value | `DoorForced.BuzzerBehavior=SuppressReaderBuzzer` |
 | `Image` and `byte[]` | Base64 text | `Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...` |
+| `Color` | Four `;`-separated ARGB bytes | `Color=255;0;0;255` |
+| `IPAddress` | IP address text | `Address=192.168.1.10` |
+| `PhysicalAddress` | MAC address text | `Mac=00-1A-2B-3C-4D-5E` |
+| `XElement` | XML text | `Data=<root/>` |
+| `TimeZoneInfo` | Serialized time zone | `TimeZone=...` |
+| `IPartitionSupport` | Entity GUID of a partition-supporting entity | `Partition={guid}` |
+| Entity-typed parameter | Entity GUID or `LogicalId(...)` | `Owner={guid}` |
+
+A method parameter that is typed as `IEngine` or `Engine` is supplied automatically from the active session. You do not need to pass a value for it.
 
 `DateTime` parsing has one limit: time-only strings such as `06:43:22` are rejected to avoid ambiguous matches with `TimeSpan`.
 

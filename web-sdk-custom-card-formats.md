@@ -113,18 +113,31 @@ Core properties:
 - `Description` (string) - Format description
 - `FormatString` (string) - Optional format string representation
 
-Format fields:
-- `FieldMask` (int array) - Bit positions for this field
-- `Mask` (string) - Human-readable mask (for example, "5-10")
-- `Name` (string) - Field name
-- `Order` (int) - Display order
-- `Fixed` (boolean) - Whether field has a fixed value
-- `Representation` (string) - Data representation (Decimal, Hexadecimal, and other entities)
-- `MaxValue` (string) - Maximum value for this field
-- `MaxValueIfItFits` (int) - Maximum numeric value
-- `AcceptsRange` (boolean) - Whether field accepts value ranges
-- `MinRange`, `MaxRange` - Range values if applicable
-- `FixedValue`, `FieldFixedValue` - Fixed value if applicable
+Properties returned for all format fields:
+
+- `Name` (string): Field name
+- `Order` (int): Display order
+- `Fixed` (boolean): Whether the field has a fixed value
+- `Representation` (string): Data representation
+- `MaxValue` (string): Maximum field value
+- `MaxValueIfItFits` (64-bit integer): Maximum numeric value when it fits in a signed 64-bit integer. For larger values, use `MaxValue`.
+- `AcceptsRange` (boolean): Whether the field accepts value ranges
+- `MinRange`, `MaxRange`: Range values
+- `FixedValue`, `FieldFixedValue`: Fixed value
+
+Properties returned for Wiegand fields:
+
+- `FieldMask` (int array): Bit positions for the field
+- `Mask` (string): Human-readable mask, such as `5-10`
+
+Properties returned for sized ABA fields:
+
+- `FieldLength` (int): Number of digits in the field
+
+Properties returned for delimited ABA fields and ABA delimiters:
+
+- `FieldDelimiter` (string): Field delimiter
+- `MaxLength` (int): Maximum number of digits. An ABA delimiter returns `0`.
 
 Parity checks:
 - `Mask` (string) - Bit range for parity calculation
@@ -277,7 +290,7 @@ Custom card formats support three types of identifiers:
 2. **FormatID (GUID)** - Unique GUID identifier for the format
 3. **Name (string)** - Human-readable format name
 
-Use FormatID for programmatic access as it remains stable across systems. Use Name for user-friendly lookups.
+Security Center generates a new `FormatID` when the creation XML does not include a `<FormatID>` element. To use the same identifier on another system, retrieve the assigned `FormatID`, then include it in the XML when you create the format on the other system. Use `Name` to find a format by its display name.
 
 ## Error responses
 

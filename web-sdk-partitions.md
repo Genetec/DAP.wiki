@@ -249,7 +249,7 @@ The request has these requirements:
 - The first parameter is the partition GUID.
 - The second parameter is the entity GUID to add.
 - The target entity must support partitions.
-- The caller must have access to the partition and the Modify partition properties privilege.
+- The caller must have access to the partition and target entity. The Manage partition memberships privilege allows membership changes without the Modify partition properties privilege.
 
 ### Remove entity from partition
 
@@ -270,7 +270,7 @@ The request has these requirements:
 
 - It removes the entity from the specified partition.
 - The target entity must support partitions.
-- The caller must have access to the partition and the Modify partition properties privilege.
+- The caller must have access to the partition and target entity. The Manage partition memberships privilege allows membership changes without the Modify partition properties privilege.
 
 ## Creating partitions
 

@@ -567,9 +567,9 @@ In this form, the second argument is a GUID list. Use it when the same alarm ins
 
 Retrieve all currently active alarms in the system. Two endpoints are available:
 
-#### `/activealarms` endpoint (recommended)
+#### `/activealarms` endpoint
 
-Modern endpoint that returns alarm data with additional fields.
+Use `/activealarms` when you need geographic coordinates or forwarding information.
 
 Get active alarms:
 ```http
@@ -629,7 +629,7 @@ Core alarm information:
 - `CreationTime` (timestamp) - When alarm instance was created
 
 State and priority:
-- `State` (byte) - Alarm state (1 = Active, 2 = Acknowledged, and other entities)
+- `State` (byte) - Alarm state: 0 = None, 1 = Active, 2 = Acknowledged, 3 = Source condition under investigation, or 4 = Acknowledgement required.
 - `Priority` (byte) - Alarm priority (1-255, lower = higher priority)
 - `HasSourceCondition` (bool) - Whether alarm has a source condition
 
@@ -666,9 +666,9 @@ Other fields:
 - `ExternalInstanceID` (int) - External system instance ID
 - `OfflinePeriod` (int) - Offline period type
 
-#### `GetActiveAlarms()` method (legacy)
+#### `GetActiveAlarms()` method
 
-Legacy endpoint for backward compatibility. It does not return the same underlying data as `/activealarms`, so some values can differ in addition to the missing fields.
+It does not return the same underlying data as `/activealarms`, so some values can differ in addition to the missing fields.
 
 Get active alarms:
 ```http
@@ -711,7 +711,7 @@ Differences from `/activealarms`:
 - Uses `AckedBy` instead of `AckBy`
 - Missing fields: TriggerEventSubType, Latitude, Longitude, all *String fields, ForwardInformation
 
-Use `/activealarms` for new integrations. `GetActiveAlarms()` is legacy and is not just a trimmed projection of `/activealarms`; some values can differ because the two endpoints expose different underlying data tables.
+`GetActiveAlarms()` is not just a trimmed projection of `/activealarms`; some values can differ because the two endpoints expose different underlying data tables.
 
 ### Editing alarm context
 
@@ -954,7 +954,7 @@ Example response:
 
 ## Custom events
 
-Custom events are user-defined events that can be created, managed, and raised through the Web SDK. Unlike system events, custom events can be renamed and deleted.
+Custom events are user-defined events that you can create, retrieve, delete, and raise through the Web SDK.
 
 ### Create a custom event
 

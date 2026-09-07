@@ -39,7 +39,7 @@ GET /entity?q=entity={user-guid},Name,FirstName,LastName,Description,EmailAddres
 | `ExpirationMode` | `UserExpirationMode` | Read/Write | How the account expires. Values: `DontExpire`, `Expiring`, `WhenNotUsed`. |
 | `ExpirationDate` | Timestamp | Read/Write | The date the account expires. Set when `ExpirationMode` is `Expiring`. |
 | `ExpirationDuration` | int | Read/Write | Days of inactivity before the account expires. Set when `ExpirationMode` is `WhenNotUsed`. |
-| `ExpirationIsInherited` | bool | Read | Whether the expiration settings are inherited from the user group. |
+| `ExpirationIsInherited` | bool | Read/Write | Whether the expiration settings are inherited from the user group. |
 | `NeedChangePassword` | bool | Read/Write | Whether the user is prompted to change their password on next logon. |
 | `PasswordExpiration` | int | Read/Write | Number of days before the password expires. Supported range: `0` to `999`. `0` means the password does not expire. |
 | `PasswordLastModified` | Timestamp | Read | The last time the password was changed. |
@@ -52,7 +52,7 @@ GET /entity?q=entity={user-guid},Name,FirstName,LastName,Description,EmailAddres
 | `ActiveDirectoryDomainName` | string | Read | Returns the same domain value exposed by `Domain`. |
 | `ExternalUniqueId` | string | Read | An external identity system identifier. Set it once with `SetExternalUniqueId()`. |
 | `ExternalSystemUserStatus` | `UserStatus` | Read | The user's status as reported by the external identity system. |
-| `IsAdministrator` | bool | Read | Whether this is the system administrator account. |
+| `IsAdministrator` | bool | Read | Whether the user is the built-in system administrator or belongs to the built-in Administrators group. |
 | `IsSystemAdministratorUser` | bool | Read | Whether this is the built-in system administrator user. |
 | `UserGroups` | GUID[] | Read | The GUIDs of the user's direct parent groups. |
 | `PtzPriorities` | array | Read | PTZ camera priority entries assigned to this user. Each entry contains a camera GUID and a priority number. |
@@ -214,7 +214,7 @@ GET /entity?q=entity={group-guid},Name,Description,EmailAddress,ExternalUniqueId
 | `ExpirationMode` | `UserExpirationMode` | Read/Write | How group membership expires. Values: `DontExpire`, `Expiring`, `WhenNotUsed`. |
 | `ExpirationDate` | Timestamp | Read/Write | The date group membership expires. Set when `ExpirationMode` is `Expiring`. |
 | `ExpirationDuration` | int | Read/Write | Days of inactivity before membership expires. Set when `ExpirationMode` is `WhenNotUsed`. |
-| `ExpirationIsInherited` | bool | Read | Whether expiration is inherited from a parent group. |
+| `ExpirationIsInherited` | bool | Read/Write | Whether expiration is inherited from a parent group. |
 | `SecurityLevel` | int | Read/Write | The group's security level. Applies to all members who inherit it. |
 | `IsSecurityLevelInherited` | bool | Read/Write | Whether the security level is inherited from a parent group. |
 | `ArchiveViewingLimitation` | Duration | Read/Write | Archive viewing limit applied to group members. |
@@ -445,13 +445,13 @@ If you change privileges on the same user identity that is currently authenticat
 
 You cannot change privileges on the built-in administrator user or the built-in Administrators group. `SetPrivilegeState(...)` fails for those built-in accounts.
 
-### Checking whether a user has a privilege
+### Checking whether a privilege exists and is licensed
 
 ```http
 GET /entity?q=entity={user-guid},HasPrivilege({privilege-guid})
 ```
 
-Returns `{"HasPrivilege": true}` or `{"HasPrivilege": false}`. This does not report the user's direct granted or denied state from `Privileges`. Use `Privileges` to read the direct state defined on the user or group.
+`HasPrivilege(...)` returns `true` if the privilege exists and its required license is available. It does not check whether the user or group is granted the privilege. Use `Privileges` to read the direct granted or denied state assigned to the user or group.
 
 ### Checking whether a user can see an entity
 

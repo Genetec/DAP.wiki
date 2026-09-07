@@ -364,9 +364,11 @@ HttpClient client = HttpClient.newBuilder().sslContext(sslContext).build();
 Node.js:
 
 ```javascript
-const https = require("https");
-const agent = new https.Agent({ rejectUnauthorized: false });
-fetch("https://YOUR-SERVER:4590/WebSdk/", { agent });
+const https = require("node:https");
+
+https.get("https://YOUR-SERVER:4590/WebSdk/", { rejectUnauthorized: false }, (response) => {
+    response.resume();
+}).on("error", console.error);
 ```
 
 > [!NOTE]
@@ -384,7 +386,7 @@ Replace the default self-signed certificate on the Security Center server with o
 
 ###### Common certificate error messages
 
-If your application or HTTP library returns one of these errors, the cause is the untrusted certificate. The fix is on the requesting side, not on the server.
+These errors indicate that the client could not validate the server certificate. Check certificate trust, validity dates, hostname matching, and the certificate chain. Depending on the cause, correct the request hostname, update the client trust configuration, or replace the server certificate.
 
 - `SSL certificate problem: self-signed certificate`
 - `SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.`

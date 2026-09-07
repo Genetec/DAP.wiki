@@ -1,6 +1,6 @@
 # Managing custom entity types
 
-Custom entity types are user-defined entity types registered in Security Center. Each custom entity type defines its own name, icons, privileges, supported events, auditable properties, capabilities, and hierarchy rules. The Web SDK provides endpoints to list, retrieve, and delete custom entity type descriptors. Creating or modifying custom entity type descriptors is not available through the Web SDK.
+Custom entity type descriptors describe entity types registered in Security Center by products, plugins, or custom integrations. Each custom entity type defines its own name, icons, privileges, supported events, auditable properties, capabilities, and hierarchy rules. The Web SDK provides endpoints to list, retrieve, and delete custom entity type descriptors. Creating or modifying custom entity type descriptors is not available through the Web SDK.
 
 ## Listing all custom entity types
 
@@ -68,7 +68,7 @@ GET /customEntityType/all
   - `MaintenanceMode`: Entities of this type can be put into maintenance mode.
   - `HasRunningState`: Entities of this type expose a running state.
 - `Version`: The version of the custom entity type descriptor, with `Major`, `Minor`, `Build`, `Revision`, `MajorRevision`, and `MinorRevision` fields. `Build`, `Revision`, `MajorRevision`, and `MinorRevision` can be `-1` for types versioned only at the `Major.Minor` level.
-- `Icon`, `LargeIcon`, `SmallIcon`: Icon URIs (typically `file:///` paths on the server), or `null` if no icons are defined. These are server-local references, not fetchable client-side URLs.
+- `LargeIcon`, `SmallIcon`: URIs for the large and small icons, or `null` when an icon is not defined. A `file:///` URI identifies a file on the Security Center server.
 - `ResourceManagerTypeName`: The assembly-qualified name of the resource manager for localized strings, or `null` if not localized.
 - `ViewPrivilege`, `AddPrivilege`, `DeletePrivilege`, `ModifyPrivilege`: Privilege descriptors that control access to entities of this type. Each contains the privilege `Id` and whether it is a global or entity-level privilege.
 - `SupportedEvents`: List of event type names that entities of this type can raise.

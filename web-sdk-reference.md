@@ -4,7 +4,7 @@ This page is the entry point to the Web SDK reference tables. The reference is s
 
 ## Endpoints
 
-[HTTP endpoint reference](web-sdk-endpoints): the complete catalog of Web SDK route families, HTTP methods, and links to the feature guides that cover each route in depth.
+[HTTP endpoint reference](web-sdk-endpoints): Web SDK route families, HTTP methods, and links to related feature guides.
 
 ## Constants
 
@@ -12,7 +12,7 @@ This page is the entry point to the Web SDK reference tables. The reference is s
 
 ## Enumerations
 
-[Enumeration reference](web-sdk-enumerations): the full dictionary of Web SDK enumerations, including `EntityType`, `EventType`, `ActivityType`, `HealthEventType`, `RoleType`, and the domain-specific enums.
+[Enumeration reference](web-sdk-enumerations): Web SDK enumeration names and values, including `EntityType`, `EventType`, `ActivityType`, `HealthEventType`, `RoleType`, and domain-specific enumerations.
 
 ## See also
 

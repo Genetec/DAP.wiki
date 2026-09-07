@@ -27,8 +27,8 @@ If the network card is bound to a specific interface, the Web SDK only listens o
 
 Click the **Properties** tab and note these values:
 
-- **Port** (default: 4590)
-- **Streaming port** (default: 4591)
+- **API port** (default: 4590)
+- **Streaming port** (default: 4591), required only for clients that use event streaming
 - **Base URI** (default: WebSdk)
 - **Use SSL connection** (on or off)
 
@@ -87,7 +87,7 @@ curl -v http://YOUR-SERVER:4590/WebSdk/
 curl -v -k https://YOUR-SERVER:4590/WebSdk/
 ```
 
-If the localhost test succeeded but this check fails, the issue is the network card binding in the Resources tab. The role is running but is not listening on the expected network interface. Go back and verify the Network card setting.
+If the localhost test succeeds but the hostname or IP test fails, check the network-card binding, DNS, address-family selection, host firewall rules, TLS hostname validation, and proxy settings.
 
 This step also validates that the hostname resolves correctly on the server itself.
 
@@ -107,7 +107,7 @@ curl -v http://YOUR-SERVER:4590/WebSdk/
 curl -v -k https://YOUR-SERVER:4590/WebSdk/
 ```
 
-If this test fails while the localhost test and the hostname-or-IP test succeeded, the problem is a firewall, network rule, or DNS resolution issue between the two machines. This is not a Web SDK issue. Check the firewall rules, routing, and DNS configuration between the two machines.
+If the remote test fails while the local tests succeed, focus first on firewall rules, routing, DNS, proxy settings, interface binding, and the server certificate.
 
 > [!WARNING]
 > Never share passwords, credentials, or Application IDs in plain text over email or in support tickets. If you need to share request output for diagnostic purposes, redact all credentials before sending.
@@ -119,7 +119,7 @@ If you cannot connect to the Web SDK server, verify these points in order:
 1. Open Config Tool, go to the **System** task, and select the **Roles** view.
 2. Confirm that the Web-based SDK role is active and that its server is reachable.
 3. Check the configured server address and port.
-4. Verify that ports **4590** and **4591** are open in the firewall.
+4. Verify that the configured API port is open for Web SDK HTTP API requests. Verify the configured streaming port only if the client uses event streaming.
 5. Confirm that no network rule blocks access.
 6. If you use a domain name, verify that it resolves correctly.
 7. If necessary, connect directly by using the server's IP address.
@@ -156,7 +156,7 @@ Use this section to diagnose and resolve certificate-trust errors during Web SDK
 
 ### What is happening
 
-The Web SDK is presenting the Security Center server's self-signed certificate. The machine making the request does not trust that certificate and refuses the connection. The server is working correctly. The fix is on the requesting side.
+The Web SDK presents the certificate configured for the Security Center server. Certificate validation can fail when the client does not trust the certificate, the certificate chain is incomplete, the certificate is expired, revocation checks fail, the certificate's key usage is incompatible, or the hostname does not match. Check the client trust settings and the server certificate configuration to determine the correction.
 
 ### Confirm that the failure is a certificate trust issue
 
@@ -170,13 +170,13 @@ If the output contains `SSL certificate problem`, `SEC_E_UNTRUSTED_ROOT`, or `ce
 
 If the request fails with a TLS handshake or protocol error instead, first verify that the Web-based SDK role is configured for HTTPS. Certificate trust guidance applies only after the TLS connection starts successfully.
 
-Then send the same request with certificate verification disabled:
+If the request with certificate verification enabled fails with a certificate validation error, repeat it with `-k` as a temporary diagnostic:
 
 ```bash
 curl -v -k https://YOUR-SERVER:4590/WebSdk/
 ```
 
-If this returns an HTTP response, the Web SDK is reachable and certificate trust is the only issue. Continue with the resolution options.
+If the second request reaches the Web SDK and returns an HTTP response, certificate validation is blocking the first request. Check whether the client trusts the certificate, the certificate chain is complete and valid, revocation checks pass, the key usage is compatible, and the hostname matches.
 
 ### Choose a resolution
 

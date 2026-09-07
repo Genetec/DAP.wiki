@@ -68,10 +68,7 @@ Requesting only the fields you need can greatly reduce response size.
 
 ### When to use full entity retrieval
 
-Use `/entity/{guid}` only when:
-- You need all properties
-- Exploring entity structure during development
-- Creating complete backups
+Use `/entity/{guid}` when you need a broad representation of one entity, such as when exploring its properties during development.
 
 ## Batch operations
 

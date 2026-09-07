@@ -1151,7 +1151,7 @@ GET /report/UserGroupReport?q=Email={value},EmailSearchMode={mode}
 ```http
 GET /report/UserGroupReport?q=GroupRecursive=true
 ```
-- If true, includes members of nested subgroups.
+- If `true`, includes nested groups of the groups specified in `UserGroupIds`.
 
 **5. SecurityLevelLowerBound / UpperBound**
 ```http

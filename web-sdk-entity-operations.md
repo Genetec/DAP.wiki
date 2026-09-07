@@ -176,7 +176,7 @@ POST /entity?q=entity={door},UnlockSchedules.Add({scheduleId1}).Add({scheduleId2
 Therefore:
 
 -   For single operations: Choose either syntax based on preference
--   For multiple values: Must use symbolic syntax (`@{id1}@{id2}@{id3}`)
+-   For multiple values, use symbolic syntax or separate method calls with commas, such as `UnlockSchedules.Add({id1}),UnlockSchedules.Add({id2})`.
 
 ### Modify multi-value fields
 
@@ -261,11 +261,12 @@ POST /entity?q=entity=NewEntity(AccessRule,Temporary),Name=Temporary Rule,Guid
 Creating a Role:
 
 ```http
-POST /entity?q=entity=NewEntity(Role),Name=My Archiver,Type=Archiver,Guid
+POST /entity?q=entity=NewEntity(Role),Name=My Archiver,Type=Archiver,AddServer({server-guid}),Guid
 ```
 
--   Role requires the `Type` property to be set in the same request.
--   See [RoleType Enumeration](web-sdk-enumerations#roletype-enumeration) for all accepted values.
+* Set the `Type` property and call `AddServer` in the role creation request.
+* The [`RoleType` enumeration](web-sdk-enumerations#roletype-enumeration) lists available enumeration values. It is not a list of role types that the Web SDK can create.
+* Role creation also depends on the Security Center version, installed features, licenses, and role-specific requirements.
 
 Creating a CustomEntity:
 
@@ -364,11 +365,9 @@ DELETE /entity/{entityGuid}
 
 ## Character escaping
 
-Certain characters must be backslash-escaped when used in property values or method arguments to prevent interference with query parsing.
+Escape a character only when its position would otherwise make it part of the query syntax.
 
 ### Characters requiring escaping
-
-Three character classes require backslash escaping in property values and method arguments.
 
 #### Commas
 
@@ -381,20 +380,24 @@ POST /entity?q=entity={guid},MethodName(param1,value with\, comma)
 
 #### Collection operators
 
-The collection operators (`@`, `-`, `*`) must be backslashed when used in values:
+Immediately after a collection property name, `@`, `-`, and `*` represent collection operations. In a string assignment after `=`, these characters are part of the value and do not require backslash escaping:
 
 ```http
-POST /entity?q=entity={guid},Emails@user\@example.com@admin\@example.com
-POST /entity?q=entity={guid},Description=Price is 10\@50% off
+POST /entity?q=entity={guid},Description=Price is 10@50% off
 ```
 
 #### Parentheses
 
-Opening and closing parentheses must be backslashed in values:
+When a value contains a matching pair of parentheses, use them without backslashes:
 
 ```http
-POST /entity?q=entity={guid},Description=Check this smiley :\)
-POST /entity?q=entity={guid},Note=Formula: \(a+b\)*c
+POST /entity?q=entity={guid},Description=(a%2Bb)*c
+```
+
+If the value contains a single parenthesis and another operation follows, add a backslash before the parenthesis. This ensures that the comma starts the next operation:
+
+```http
+POST /entity?q=entity={guid},Description=alpha\),Name
 ```
 
 ### URL encoding for special characters
@@ -519,7 +522,7 @@ Invalid Operation:
 }
 ```
 
-Transaction Failed:
+Invalid property:
 
 ```json
 {

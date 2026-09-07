@@ -382,7 +382,7 @@ Common EventType values:
 - AlarmTriggered (2)
 - AlarmAcknowledged (3)
 
-For the complete list, see the event reference table in the events and alarms article.
+For event type names and numeric values, see [EventType enumeration](web-sdk-enumerations#eventtype-enumeration).
 
 ### Complete alarm-to-incident workflow
 
