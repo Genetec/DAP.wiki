@@ -796,7 +796,7 @@ Use `/entity` when you want to work through the camera entity itself.
 Start recording:
 
 ```http
-POST /action?q=StartRecording({camera-guid},{length})
+POST /action?q=StartRecording({camera-guid},{length},false)
 ```
 
 Start recording and lock it:

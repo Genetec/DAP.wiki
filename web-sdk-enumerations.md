@@ -29,8 +29,6 @@ This enumeration lists system activity and audit trail types in Security Center.
 | PrintReport | 15 | Report printed |
 | ExportReport | 16 | Report exported |
 | PrintHitEvidenceReport | 17 | Hit evidence report printed |
-| HotlistFiltering | 18 | Hotlist filtering modified |
-| HotlistEditor | 19 | Hotlist edited |
 | ApplicationUpdate | 20 | Application updated |
 | PlateFiltering | 21 | Plate filtering modified |
 | PlateEditor | 22 | Plate list edited |
@@ -421,11 +419,6 @@ The `Can raise` column shows whether you can raise the event type through the We
 | IntrusionAreaInputBypassDeactivated | 522 | No | Intrusion area input bypass deactivated |
 | IntrusionAreaForcedArming | 523 | No | Intrusion area forced arming |
 | IntrusionAreaCanceledAlarm | 524 | No | Intrusion area alarm canceled |
-| IntrusionAreaMasterArmRequest | 525 | No | Intrusion area master arm request |
-| IntrusionAreaPerimeterArmRequest | 526 | No | Intrusion area perimeter arm request |
-| IntrusionAreaDisarmRequest | 527 | No | Intrusion area disarm request |
-| IntrusionAreaArmingPostponedRequest | 528 | No | Intrusion area arming postponed request |
-| IntrusionAreaCanceledAlarmRequest | 529 | No | Intrusion area canceled alarm request |
 | IntrusionAreaAlarmSilenced | 530 | No | Intrusion area alarm silenced |
 | ZoneArmed | 768 | No | Zone armed |
 | ZoneDisarmed | 769 | No | Zone disarmed |
@@ -571,7 +564,6 @@ The `Can raise` column shows whether you can raise the event type through the We
 | PtzZoomByUserStarted | 1538 | No | PTZ zoom by user started |
 | PtzZoomByUserStopped | 1539 | No | PTZ zoom by user stopped |
 | PtzLocked | 1540 | No | PTZ locked |
-| HealthMonitoringEvent | 1792 | No | Health monitoring event type |
 | HealthMonitoringEventActiveAlarms | 1793 | No | Health monitoring active alarms |
 | HealthMonitoringEventActiveAlarmsRecovered | 1794 | No | Health monitoring active alarms recovered |
 | HealthMonitoringEventAgentStarted | 1795 | No | Health monitoring agent started |
@@ -900,7 +892,6 @@ The `Can raise` column shows whether you can raise the event type through the We
 | CardholderCredentialInactive | 3745 | Yes | Access refused because a cardholder's credential is inactive |
 | CardholderCredentiallost | 3746 | Yes | Access refused because a cardholder's credential is lost |
 | CardholderCredentialStolen | 3747 | Yes | Access refused because a cardholder's credential is stolen |
-| CommunicationsInviteSent | 10240 | No | Contact invited to a call |
 | CommunicationsCallRinging | 10242 | No | Call ringing |
 | CommunicationsCallDeclined | 10243 | No | Call declined |
 | CommunicationsCallAnswered | 10244 | No | Call answered |

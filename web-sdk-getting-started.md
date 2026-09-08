@@ -266,7 +266,7 @@ The Web SDK uses HTTP status codes primarily for transport-level errors. Busines
 | `200 OK` | All successful requests and most business logic failures. Check `Rsp.Status` for actual result |
 | `301 Moved Permanently` | `GET /events` redirects to the streaming endpoint. The `Location` header uses `http://{server}:{streaming-port}/{base-uri}/streaming/events/sessionid={session-id}`. |
 | `401 Unauthorized` | Missing Authorization header or unsupported authentication scheme |
-| `403 Forbidden` | Invalid credentials, malformed `username;applicationId:password` content, user lacks required privileges, certificate type mismatch, or license connection limit exceeded |
+| `403 Forbidden` | Invalid credentials, malformed `username;applicationId:password` content, user lacks the Log on using the SDK privilege, certificate type mismatch, or license connection limit exceeded |
 | `404 Not Found` | Resource not found (for example, task with unknown type or name) |
 | `411 Length Required` | A body-less POST or PUT request that omitted `Content-Length: 0` or an empty body |
 | `414 URI Too Long` | Query string exceeds maximum URL length |
@@ -376,7 +376,7 @@ https.get("https://YOUR-SERVER:4590/WebSdk/", { rejectUnauthorized: false }, (re
 
 ###### Option 2: Install the Security Center certificate in a trusted store
 
-Export the certificate from the Security Center server and install it in the trusted certificate store on every machine that connects to the Web SDK. Once installed, applications on that machine treat the certificate as trusted and connect without errors.
+Export the certificate from the Security Center server and configure each client application to trust it. Use the certificate store or certificate bundle used by that application.
 
 Installing the certificate on the Security Center server does not make other machines trust it. You must install it on each connecting device, or distribute it through a device management tool.
 
@@ -532,7 +532,7 @@ Your integration must implement:
 - Connection retry logic to detect when the primary server is unavailable
 - Discovery mechanism to identify which server is currently hosting the active role
 - Automatic reconnection to the new active server
-- Session re-establishment (re-authentication, re-subscribe to events, and other entities)
+- Session re-establishment: authenticate again and subscribe to events again.
 
 ### Load balancing
 

@@ -458,19 +458,12 @@ Acknowledgement Types:
 - `Ack` - Standard acknowledgement
 - `Nack` - Alternative acknowledgement
 
-Acknowledge multiple instances of the same alarm:
-```http
-GET /alarm?q=AcknowledgeAlarm({instance-id-1,instance-id-2},{ack-type})
-```
-
-Use this form when you already have multiple instance IDs for the same alarm and want to acknowledge them in one request.
-
-Acknowledge multiple alarms in one request:
+Acknowledge multiple alarm instances in one request:
 ```http
 GET /alarm?q=AcknowledgeAlarm({{instance-id-1,alarm-guid-1},{instance-id-2,alarm-guid-2}},{ack-type})
 ```
 
-In this form, each inner pair is one `{instance-id,alarm-guid}` entry. Use it when the instances belong to different alarm entities.
+Each pair contains an instance ID and its alarm GUID. For instances of the same alarm, repeat that alarm GUID in each pair.
 
 #### ForceAcknowledgeAlarm
 
@@ -1122,7 +1115,7 @@ The returned activity row exposes the custom event ID as a negative `EventType` 
 
 ## Limitations
 
-- Custom event subscriptions: Subscribing to specific custom events only is not supported.
+- Custom event subscriptions: You can filter by source entity, but not by custom-event ID.
 - Event timestamps: Custom timestamps cannot be specified when raising events.
 - Alarm filtering: Individual alarm monitoring is not supported. All alarms are sent when monitoring is enabled.
 - Custom event uniqueness: Custom event IDs must be unique across the system. Duplicate names are allowed.

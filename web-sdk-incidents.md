@@ -28,7 +28,7 @@ Important limitations:
 
 | HTTP Method | Purpose | When to Use |
 |------------|---------|-------------|
-| `PUT` | Create or update incidents | Creating new incidents or modifying existing ones |
+| `PUT` | Create or update incidents, or retrieve attachments | Creating incidents, modifying properties, or calling `GetAttachedData(...)` or `GetTileRecording()` |
 | `GET` | Read incidents | Retrieving incident data |
 
 > [!NOTE]
@@ -213,6 +213,8 @@ Query multiple incidents in one request:
 ```http
 GET /incident?q=GetIncident({guid1}),Title,Category,GetIncident({guid2}),Title,Category,GetIncident({guid3}),Title,Category
 ```
+
+This request updates the modification metadata of the last selected incident only. To read incidents without changing them, use `GET /incident/{incident-guid}` for each incident.
 
 Response:
 ```json
@@ -465,6 +467,8 @@ Integration with maps:
 ## Incident attachments
 
 The endpoint exposes read methods for incident attached data and tile recording metadata. Attachment setters are not available through `/incident?q=...`.
+
+`GetAttachedData(...)` and `GetTileRecording()` require the Modify reported incidents privilege.
 
 ### Attached data
 
@@ -809,6 +813,8 @@ Query multiple incidents with different fields:
 ```http
 GET /incident?q=GetIncident({guid1}),Title,Category,CreationTime,GetIncident({guid2}),Title,Notes,GetIncident({guid3}),AlarmInstance,Source
 ```
+
+This request updates `LastModificationTime` and `LastModifiedBy` for the last incident in the query, even though it only retrieves data. To retrieve each incident without changing these fields, send a separate `GET /incident/{incident-guid}` request.
 
 Response:
 ```json

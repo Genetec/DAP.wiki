@@ -168,7 +168,7 @@ POST /entity?q=entity={user-guid},SetExternalUniqueId({external-id})
 
 ### PTZ priorities
 
-PTZ priorities determine which user takes control of a PTZ camera when multiple users try to operate it simultaneously. A user with a higher priority number takes precedence. Each entry contains the GUID of a camera and the user's priority for that camera. PTZ priorities can be set on both users and user groups.
+PTZ priorities determine which user takes control of a PTZ camera when multiple users try to operate it simultaneously. A user with a lower priority number takes precedence. Each entry contains the GUID of a camera and the user's priority for that camera. PTZ priorities can be set on both users and user groups.
 
 To read the current PTZ priorities:
 
