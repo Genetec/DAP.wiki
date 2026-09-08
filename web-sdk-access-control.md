@@ -976,7 +976,7 @@ POST /entity?q=entity=NewEntity(CardholderGroup),Name={name},Guid
 Read the main group properties:
 
 ```http
-GET /entity?q=entity={cardholder-group-guid},EmailAddress,IsVisitorGroup,AccessPermissionLevel,InheritAccessPermissionLevel,Children,Members,Parents,AccessRules
+GET /entity?q=entity={cardholder-group-guid},EmailAddress,IsVisitorGroup,AccessPermissionLevel,InheritAccessPermissionLevel,Children,Parents,AccessRules
 ```
 
 Read the built-in `All cardholders` group:
@@ -1186,7 +1186,7 @@ POST /entity?q=entity={door-guid},DoorHeld.TriggerTime={seconds}
 > [!NOTE]
 > Door timing constraints:
 > - `StandardGrantTimeInSeconds` and `ExtendedGrantTimeInSeconds`: 1 to 1000. Standard must be less than or equal to extended.
-> - `StandardEntryTimeInSeconds` and `ExtendedEntryTimeInSeconds`: 1 to 1000. Extended requires an entry sensor.
+> - `StandardEntryTimeInSeconds` and `ExtendedEntryTimeInSeconds`: 1 to 1000. Both require a configured entry sensor.
 > - `RelockDelayInSeconds`: 0 to 86439.
 > - `DoorHeld.TriggerTime`: 0 to 3699.
 

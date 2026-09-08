@@ -178,7 +178,7 @@ Query strings are subject to length limits. Split very large batched requests in
 
 ## Session management
 
-Understanding and optimizing session management is critical for Web SDK performance. For detailed session architecture and authentication, see [Getting started with Security Center Web SDK](web-sdk-getting-started#sessions-explained).
+Understanding and optimizing session management is critical for Web SDK performance. For detailed session architecture and authentication, see [Sessions explained](web-sdk-overview#sessions-explained).
 
 ### How sessions work
 
@@ -195,7 +195,7 @@ When you make your first authenticated request, the Web SDK creates a session th
 | First authenticated request | Session is created |
 | Any API call | Resets the inactivity timer |
 | 5 minutes of inactivity | Session expires |
-| Active event subscription | Keeps the session active while the subscription remains open |
+| Event subscription with an active streaming connection | Keeps the session active |
 
 ### Session behavior at runtime
 

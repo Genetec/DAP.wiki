@@ -51,7 +51,7 @@ How it works:
 
 The Web SDK does not support cross-origin requests from browsers. Browser JavaScript cannot call the Web SDK directly. To build a browser-based application, route Web SDK requests through your own backend server acting as a proxy.
 
-If SSL is enabled on the Web SDK role, the server presents a self-signed certificate by default. The first HTTPS request will fail until you explicitly trust that certificate or disable verification for testing. See [TLS certificate](web-sdk-getting-started#tls-certificate) for your options.
+If SSL is enabled on the Web SDK role, the server presents a self-signed certificate by default. If your client does not trust the certificate, the HTTPS request fails. See [TLS certificate](web-sdk-getting-started#tls-certificate) for your options.
 
 ### Sessions explained
 

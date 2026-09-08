@@ -81,7 +81,7 @@ GET /customEntityType/all
   - `SourceProperty`: The source of the audit data in the entity (for example, `Xml`).
 - `HierarchicalChildTypes`: List of built-in entity types that are allowed as children in the entity hierarchy.
 - `HierarchicalChildCustomTypes`: List of custom entity type GUIDs that are allowed as children.
-- `DefaultMapLayerId`: The default map layer for entities of this type.
+- `DefaultMapLayerId`: The GUID of the default map layer for entities of this type, or `00000000-0000-0000-0000-000000000000` if no default map layer is specified.
 
 ## Retrieving a specific custom entity type
 

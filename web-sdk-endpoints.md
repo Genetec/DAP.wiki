@@ -9,8 +9,11 @@ The Web SDK exposes a fixed set of HTTP endpoints organized by functional area. 
 | `/entity/exists/{id}` | GET | Check if entity exists |
 | `/entity/{id}` | GET | Get complete entity data |
 | `/entity/basic/{id}` | GET | Get basic entity properties only |
-| `/entity?q={query}` | GET/POST | Read, create, update and execute actions |
+| `/entity?q={query}` | GET | Read entity properties and call entity methods |
+| `/entity?q={query}` | POST | Read, create, or update entities and call entity methods |
 | `/entity/{id}` | DELETE | Delete entity |
+
+Calling an entity method through GET can change entity state.
 
 See [The /entity endpoint](web-sdk-entity-operations).
 
@@ -103,7 +106,7 @@ See [Working with custom fields](web-sdk-custom-fields).
 |----------|--------|---------|
 | `/` | GET | Test service online status |
 | `/GetWebTokenEncoded` | GET | Get encoded web token |
-| `/GetWebTokenDecoded` | GET | Get decoded web token |
+| `/GetWebTokenDecoded` | GET | Get the web token's decoded payload |
 | `/creationpartition/{partitionIds}` | POST | Set default creation partitions |
 | `/ignoreremoteexception/{state}` | POST | Configure exception handling |
 

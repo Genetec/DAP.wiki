@@ -254,7 +254,7 @@ Use `UserReport` and `UserGroupReport` to find users and groups. Both reports su
 List all users:
 
 ```http
-GET /report/UserReport?q=PageSize=100,ReturnFields@Name
+GET /report/UserReport?q=ReturnFields@Name
 ```
 
 Filter by account status:
@@ -293,7 +293,7 @@ GET /report/UserReport?q=SecurityLevelLowerBound=1,SecurityLevelUpperBound=10,Pa
 List all user groups:
 
 ```http
-GET /report/UserGroupReport?q=PageSize=100,ReturnFields@Name
+GET /report/UserGroupReport?q=ReturnFields@Name
 ```
 
 Search user groups by name:
