@@ -6,16 +6,18 @@ The `/incident` endpoint provides programmatic control over Security Center inci
 
 The incident endpoint provides operations for creating, reading, and updating incidents.
 
-Key characteristics:
-- Create new incidents with field initialization
-- Read existing incident data
-- Update existing incident properties
-- Support for batch incident creation
+You can:
+
+- Create incidents and set their initial properties
+- Read incident data
+- Update incident properties
+- Create incidents in batches
 - Link incidents to alarms, events, and entities
 - Read attached data and tile recording metadata
-- Geographic location support
-- Category management via SystemConfiguration entity
-- Uses `q=` parameter for create, update, and projected read operations
+- Set geographic locations for incidents
+- Manage categories through the `SystemConfiguration` entity
+
+Use the `q=` parameter to create incidents, update properties, or read selected fields.
 
 To search and list incidents, use the `Incident` report described in [The /report endpoint](web-sdk-reports#incident-management-reports).
 
@@ -483,7 +485,7 @@ PUT /incident?q=GetIncident({incident-guid}),GetAttachedData(investigation)
 This call must use `PUT`. `GET` and `POST` do not work for this method.
 
 > [!IMPORTANT]
-> `GetAttachedData(...)` and `GetTileRecording()` are not side-effect-free reads. These `PUT /incident?q=GetIncident(...),...` calls update the incident's modification metadata, including `LastModificationTime`.
+> Calling `GetAttachedData(...)` or `GetTileRecording()` with `PUT /incident?q=GetIncident(...),...` updates the incident's modification metadata, including `LastModificationTime`.
 
 Response:
 ```json
@@ -708,7 +710,7 @@ Use the same `SystemConfiguration` GUID:
 GET /entity?q=entity=00000000-0000-0000-0000-000000000007,GetRetentionPeriods()
 ```
 
-`GetRetentionPeriods()` returns all retention families managed by Security Center, including:
+`GetRetentionPeriods()` returns retention settings managed by Security Center, including:
 
 - `ArchivedAlarmRetention`
 - `AuditTrailRetention`
@@ -735,7 +737,7 @@ POST /entity?q=entity=00000000-0000-0000-0000-000000000007,SetRetentionPeriods(I
 
 Use `true` to keep incidents indefinitely, or `false` to use the numeric retention period.
 
-`SetRetentionPeriods` returns the full retention settings object after the change. The field `EnableAudiTrailLogging` is the actual name returned by the server; the missing `t` in "Audit" is a known historical quirk in the product, not a documentation typo.
+`SetRetentionPeriods` returns the full retention settings object after the change. The response uses the property name `EnableAudiTrailLogging`, with no `t` after `Audi`.
 
 ```json
 {
@@ -864,7 +866,7 @@ Response:
 
 ## Error handling
 
-These response shapes show the most common success and failure patterns returned by `/incident`.
+These examples show successful and failed responses from `/incident`.
 
 ### Successful operation
 

@@ -1,6 +1,6 @@
 # Monitoring events and alarms
 
-The Web SDK provides real-time event monitoring capabilities, allowing applications to subscribe to and receive notifications about events and alarms as they occur in Security Center.
+Use the Web SDK to subscribe to events and receive real-time event and alarm notifications from Security Center.
 
 ## Event subscriptions
 
@@ -227,7 +227,7 @@ The `ConnectionId` header contains the unique identifier for this connection, wh
 
 Event format:
 
-Events are delivered as JSON within multipart boundaries, wrapped in the standard `Rsp` envelope:
+Events are delivered as JSON within multipart boundaries. Each response contains an `Rsp` object:
 
 ```http
 --GENETECBOUNDARY
@@ -812,68 +812,68 @@ Standard alarm workflow:
 
 1. Trigger the alarm and capture `alarminstanceid` from the response.
 
-  ```http
-  GET /alarm?q=TriggerAlarm({alarm-guid})
-  ```
+    ```http
+    GET /alarm?q=TriggerAlarm({alarm-guid})
+    ```
 
-  Example response:
+    Example response:
 
-  ```json
-  {
-    "Rsp": {
-      "Status": "Ok",
-      "Result": {
-        "alarminstanceid": 42
+    ```json
+    {
+      "Rsp": {
+        "Status": "Ok",
+        "Result": {
+          "alarminstanceid": 42
+        }
       }
     }
-  }
-  ```
+    ```
 
-  If `alarminstanceid` is `-1`, stop and resolve the trigger failure before you continue.
+    If `alarminstanceid` is `-1`, stop and resolve the trigger failure before you continue.
 
 2. Forward the alarm to another recipient.
 
-  ```http
-  GET /alarm?q=ForwardAlarm(42,{security-group-guid})
-  ```
+    ```http
+    GET /alarm?q=ForwardAlarm(42,{security-group-guid})
+    ```
 
 3. Mark the alarm as under investigation.
 
-  ```http
-  GET /alarm?q=InvestigateAlarm(42,{alarm-guid})
-  ```
+    ```http
+    GET /alarm?q=InvestigateAlarm(42,{alarm-guid})
+    ```
 
 4. Acknowledge the alarm when it is resolved.
 
-  ```http
-  GET /alarm?q=AcknowledgeAlarm(42,{alarm-guid},Ack)
-  ```
+    ```http
+    GET /alarm?q=AcknowledgeAlarm(42,{alarm-guid},Ack)
+    ```
 
 Workflow with acknowledgement conditions:
 
 1. Trigger the alarm with an acknowledgement condition.
 
-  ```http
-  GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},1,true)
-  ```
+    ```http
+    GET /alarm?q=TriggerAlarm({alarm-guid},{source-guid},1,true)
+    ```
 
 2. Try to acknowledge the instance.
 
-  ```http
-  GET /alarm?q=AcknowledgeAlarm({instance-id},{alarm-guid},Ack)
-  ```
+    ```http
+    GET /alarm?q=AcknowledgeAlarm({instance-id},{alarm-guid},Ack)
+    ```
 
 3. If the alarm remains active and still shows a source condition, clear that source condition.
 
-  ```http
-  GET /alarm?q=ClearSourceCondition({source-guid},1)
-  ```
+    ```http
+    GET /alarm?q=ClearSourceCondition({source-guid},1)
+    ```
 
 4. Acknowledge the instance again.
 
-  ```http
-  GET /alarm?q=AcknowledgeAlarm({instance-id},{alarm-guid},Ack)
-  ```
+    ```http
+    GET /alarm?q=AcknowledgeAlarm({instance-id},{alarm-guid},Ack)
+    ```
 
 ## Raising system events
 
@@ -1052,7 +1052,7 @@ POST /events/RaiseCustomEvent/{customEventId}/{entityId}/{message}
 
 With hidden payload:
 
-To attach hidden metadata that is not visible to operators in the Monitoring task, send a multipart form request with a `payload` form part:
+To attach additional data to a custom event, include a field named `payload` in the multipart request body:
 
 ```http
 POST /events/RaiseCustomEvent/{customEventId}/{entityId}/{message}
@@ -1067,8 +1067,6 @@ Content-Type: application/json
 ```
 
 The `filename` attribute is optional. The form part must be named `payload`; include a part `Content-Type`, such as `application/json`, when sending raw multipart content.
-
-Use the `payload` form part for machine-readable metadata that should travel with the event but should not appear in the visible Monitoring message.
 
 Parameters:
 - `{customEventId}` - Custom event ID
@@ -1091,7 +1089,9 @@ Response:
 
 ### Report custom events raised on access control entities
 
-When a Web SDK client raises a custom event on an entity managed by an Access Manager, Security Center records the event in the native access control activity reports. Query the report that matches the entity type that received the event:
+An Access Manager role records custom events raised on supported access control entities that it manages. By default, the role excludes events raised on source entities owned by a plugin. This restriction concerns the source entity, not the owner of the custom event definition.
+
+To retrieve a recorded event, use the activity report that matches the source entity type:
 
 | Source entity | Web SDK report | Entity filter |
 |---------------|----------------|---------------|
@@ -1100,18 +1100,21 @@ When a Web SDK client raises a custom event on an entity managed by an Access Ma
 | Credential | `CredentialActivity` | `Credentials@{credential-guid}` |
 | Door | `DoorActivity` | `Doors@{door-guid}` |
 
-Use the positive custom event ID in the `CustomEvents` report filter:
+To query only specific custom events, clear the default standard and custom event filters with `Events*` and `CustomEvents*`, and then add the required positive IDs.
+
+This request template retrieves custom event `12345` for a door. Replace `{door-guid}` with the source door's GUID and adjust the UTC time range to include the event.
 
 ```http
-GET /report/DoorActivity?q=Doors@{door-guid},CustomEvents@12345,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),MaximumResultCount=100
+GET /report/DoorActivity?q=Doors@{door-guid},Events*,CustomEvents*,CustomEvents@12345,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),MaximumResultCount=100
 ```
 
 The returned activity row exposes the custom event ID as a negative `EventType` value. For example, custom event ID `12345` appears as `-12345`. The visible message that you passed to `RaiseCustomEvent` is returned in `CustomEventMessage`.
 
 `AccessControlRawEvent` can confirm that the Access Manager recorded the event in its raw stream, but it does not return `CustomEventMessage`. Use the native activity reports when you need the event message or the entity-specific report columns.
 
-> [!IMPORTANT]
-> Access Manager records custom events only for entities it manages. For areas, use an access-control area that participates in the access control topology. Do not use `ActivityTrailsReport` to retrieve these event rows because activity trails report administrative activity, not access control event activity.
+For area events, use an access control area that participates in the access control topology. Use the activity reports listed above to retrieve recorded custom events.
+
+A camera associated with a door-side access point or an area remains the source of any custom event raised on that camera. These associations do not cause the Access Manager role to record camera-sourced custom events. To create a door activity record, pass the door's GUID as `{entityId}` when calling `RaiseCustomEvent`.
 
 ## Limitations
 

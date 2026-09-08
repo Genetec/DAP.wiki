@@ -5,8 +5,8 @@ This guide explains the main video concepts exposed by the Web SDK and shows how
 It is organized in three layers:
 
 - The **model**, which explains the main video entities and how they relate.
-- The **configuration** surface, which explains how to read and change settings on video units, cameras, and streams.
-- The **operations** surface, which explains the live workflows built on top of those entities.
+- The **configuration** section, which explains how to read and change settings on video units, cameras, and streams.
+- The **operations** section, which explains the live workflows built on top of those entities.
 
 The focus is on the camera workflows that third-party integrations most often need:
 
@@ -83,7 +83,7 @@ flowchart LR
 
 Most day-to-day video integrations work directly with `Camera`.
 
-`VideoUnit` and `ArchiverRole` matter because they explain where the camera lives and where its recording is handled:
+Use these properties to identify the camera's video unit and archiver roles:
 
 - `Unit` on the camera identifies the video unit that hosts it.
 - `RoleGuid` on the camera identifies its owning archiver role.
@@ -116,7 +116,7 @@ GET /report/EntityConfiguration?q=EntityTypes@VideoUnit,Page=1,PageSize=10,Retur
 
 ## Configuration
 
-The configuration surface covers the unit, stream, and camera settings you are most likely to read or update through the Web SDK.
+This section covers the unit, stream, and camera settings you are most likely to read or update through the Web SDK.
 
 ### Video units and peripherals
 
@@ -211,9 +211,9 @@ GET /entity?q=entity={video-unit-guid},TimeZone,GeographicalLocation,LinkedMaps
 
 `LinkedMaps` lists the maps that already reference the unit.
 
-#### Updating safe video unit fields
+#### Updating the video unit description
 
-This guide uses `Description` as a safe example of a simple unit update:
+Set the video unit's `Description`:
 
 ```http
 POST /entity?q=entity={video-unit-guid},Description={description}
@@ -343,7 +343,7 @@ This is the part of the Web SDK you use when you need to read or update settings
 - Supported resolutions and supported rate ranges
 - Preferred stream connection type
 
-A camera can expose multiple streams. `Streams` gives you the stream GUIDs, and `StreamUsages` tells you what each stream is used for, such as `Live`, `Archiving`, `Remote`, `LowQuality`, or `HighQuality`.
+A camera can expose multiple streams. `Streams` gives you the stream GUIDs, and `StreamUsages` identifies what each stream is used for, such as `Live`, `Archiving`, `Remote`, `LowQuality`, or `HighQuality`.
 
 Start from the camera:
 
@@ -540,7 +540,7 @@ GET /entity?q=entity={camera-guid},RecordingConfiguration.UseCustomRecordingSett
 
 These values map to the Recording tab:
 
-- `UseCustomRecordingSettings` tells you whether the camera uses inherited or custom recording settings.
+- `UseCustomRecordingSettings` indicates whether the camera uses inherited or custom recording settings.
 - `AutomaticCleanup` and `RetentionPeriod` map to automatic cleanup and retention.
 - `AudioRecording` and `RedundantArchiving` map to the corresponding recording options.
 - `PreEventRecordingTime` and `PostEventRecordingTime` map to the pre-event and post-event durations.
@@ -563,7 +563,7 @@ GET /entity?q=entity={camera-guid},RecordingConfiguration.Recording.MetadataReco
 
 Those nested values let you answer two additional Recording-tab questions:
 
-- `MetadataRecording` tells you whether metadata recording is enabled.
+- `MetadataRecording` indicates whether metadata recording is enabled.
 - `ScheduledArchivingModes` gives the configured archiving mode and schedule entries in the nested recording object.
 
 `RecordingState` and the configured modes answer different questions. `RecordingState` is the camera's current runtime recording state. `ScheduledRecordingModes` and `RecordingConfiguration.Recording.ScheduledArchivingModes` describe the configured recording modes, with each mode paired to a schedule GUID. To understand which configured mode should apply at a specific time, resolve the schedule GUID and check that schedule for the time you are investigating. Then read `RecordingState` to confirm the camera's current state.
@@ -608,7 +608,7 @@ Read the camera's motion-detection support and current configurations:
 GET /entity?q=entity={camera-guid},MotionDetectionCapabilities,MotionDetectionConfigurations
 ```
 
-`MotionDetectionCapabilities` tells you which motion-detection features the camera supports, such as software detection, hardware detection, multiple zones, irregular zones, or motion search.
+`MotionDetectionCapabilities` identifies which motion-detection features the camera supports, such as software detection, hardware detection, multiple zones, irregular zones, or motion search.
 
 `MotionDetectionConfigurations` returns the configured motion-detection entries on the camera. Each configuration can include:
 
@@ -649,7 +649,7 @@ GET /entity?q=entity={camera-guid},IsPtz,PtzProtocol,PtzAddress,PtzIdleDelay,Ptz
 
 These values map to the Hardware tab:
 
-- `IsPtz` tells you whether PTZ is enabled.
+- `IsPtz` indicates whether PTZ is enabled.
 - `PtzProtocol` and `PtzAddress` map to the PTZ protocol and address.
 - `PtzIdleDelay` and `PtzLockDelay` expose PTZ timing values.
 - `LockState` shows the current PTZ lock state.
@@ -700,7 +700,7 @@ Set the camera so it has no PTZ idle action:
 POST /entity?q=entity={camera-guid},PtzIdleCommand=None,PtzIdleActionNumber=0,PtzIdleCommand,PtzIdleActionNumber
 ```
 
-`PtzIdleCommand` is the action the camera performs after it has been idle long enough. The useful command families are:
+`PtzIdleCommand` is the action the camera performs after it has been idle long enough. The commands include:
 
 - `None`
 - `Preset`
@@ -910,11 +910,11 @@ Read the preset, pattern, and tour ranges exposed by the camera:
 GET /entity?q=entity={camera-guid},PtzCapabilities.NumberOfPresets,PtzCapabilities.NumberOfPatterns,PtzCapabilities.NumberOfPresetTours,PtzCapabilities.PresetBase,PtzCapabilities.PatternBase,PtzCapabilities.PresetTourBase
 ```
 
-#### PTZ command families and arguments
+#### PTZ commands and arguments
 
-`SendPtzCommand({camera-guid},{command-type},{parameter1},{parameter2})` does not use one generic argument model. The two numeric arguments depend on the PTZ command family.
+In `SendPtzCommand({camera-guid},{command-type},{parameter1},{parameter2})`, the meanings of `parameter1` and `parameter2` depend on the command specified by `command-type`.
 
-| Family | Common commands | `parameter1` | `parameter2` |
+| Command group | Common commands | `parameter1` | `parameter2` |
 |--------|------------------|--------------|--------------|
 | Pan and tilt | `StartPanTilt`, `StopPanTilt` | Horizontal speed for `StartPanTilt` | Vertical speed for `StartPanTilt` |
 | Zoom | `StartZoom`, `StopZoom` | Direction for `StartZoom` (`0` = zoom in, `1` = zoom out) | Speed for `StartZoom` (`1` to `100`) |
@@ -928,7 +928,7 @@ GET /entity?q=entity={camera-guid},PtzCapabilities.NumberOfPresets,PtzCapabiliti
 
 For `StartPanTilt`, use signed values in the `-100` to `100` range for horizontal and vertical speeds. For `StartZoom`, `StartFocus`, and `StartIris`, use `parameter1` as the direction code and `parameter2` as the speed.
 
-A camera can also accept advanced and device-specific commands beyond the families in the preceding table. Availability and the meaning of the two arguments depend on the camera and its PTZ protocol, so confirm support with `PtzCapabilities.IsSupportedCommand({command-type})` before you send one.
+A camera can also accept advanced and device-specific commands beyond the commands in the preceding table. Availability and the meaning of the two arguments depend on the camera and its PTZ protocol, so confirm support with `PtzCapabilities.IsSupportedCommand({command-type})` before you send one.
 
 #### Presets, patterns, and preset tours
 
@@ -1152,7 +1152,7 @@ Add protection to an archived range. The `end-utc` time cannot be in the future:
 POST /entity?q=entity={camera-guid},AddVideoProtection({start-utc},{end-utc},{duration})
 ```
 
-Remove protection from an archived range. As a security measure, the video remains protected for 24 hours before protection is dropped:
+Remove protection from an archived range. The video remains protected for 24 hours before protection ends:
 
 ```http
 POST /entity?q=entity={camera-guid},RemoveVideoProtection({start-utc},{end-utc})

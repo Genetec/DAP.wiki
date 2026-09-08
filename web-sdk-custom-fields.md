@@ -220,7 +220,7 @@ PUT /customField/{entity-guid}/LastTrainingDate/2025-01-15T10:30:00
 
 Each data type accepts a string representation in the path:
 
-- Text: Any string value.
+- Text: String value of up to 500 characters.
 - Numeric: Integer string (for example, `"12345"`).
 - Boolean: `"true"` or `"false"` (case-insensitive).
 - DateTime: ISO 8601 string, or `"DateTime.Now"`, or `"DateTime.UtcNow"`.
@@ -345,8 +345,6 @@ The expression takes two arguments:
 > You must use the custom field's GUID, not its name. Custom field GUIDs can be obtained by querying an entity with the custom field set (see example below).
 
 ### Examples
-
-Use these examples to adapt the pattern in this section to your scenario.
 
 Filter cardholders by a single custom field:
 

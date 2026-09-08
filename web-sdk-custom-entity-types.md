@@ -116,7 +116,7 @@ POST /entity?q=entity=NewEntity(CustomEntity,{custom-entity-type-id}),Name=MyEnt
 }
 ```
 
-To delete a custom entity instance, use the standard entity deletion endpoint:
+To delete a custom entity instance, send this request:
 
 ```http
 DELETE /entity/{entity-guid}

@@ -46,7 +46,7 @@ Certificate mismatch: Using a development certificate on a production system, or
 
 ### Step-by-step authentication
 
-1. Obtain your credentials:
+1. Obtain your username, password, and Application ID. The values below are examples:
 
     - Username: `apiuser`
     - Password: `mypassword`
@@ -80,7 +80,7 @@ curl -X GET "https://server:4590/WebSdk/" \
 ```
 
 > [!IMPORTANT]
-> For `POST` or `PUT` requests without a request body, send `Content-Length: 0` or an explicit empty body. Otherwise, some request builders produce a request shape that triggers HTTP 411 `Length Required`.
+> For `POST` or `PUT` requests without a request body, send `Content-Length: 0` or an explicit empty body. Otherwise, some request builders send requests that trigger HTTP 411 `Length Required`.
 
 Example:
 
@@ -273,7 +273,7 @@ The Web SDK uses HTTP status codes primarily for transport-level errors. Busines
 | `500 Internal Server Error` | Catastrophic server error (check Web SDK role logs) |
 
 > [!IMPORTANT]
-> The Web SDK intentionally returns HTTP 200 for most operations, even failures. This design ensures callers still receive a parseable response body with error details. Always check `Rsp.Status` in the response body to determine success or failure.
+> The Web SDK returns HTTP 200 for most operations, even failures. Always check `Rsp.Status` in the response body to determine success or failure.
 
 ## Web SDK role setup
 
@@ -528,11 +528,12 @@ Role failover is a backup operating mode managed by the Security Center Director
 
 #### Implementation requirements
 
-Your integration must implement:
-- Connection retry logic to detect when the primary server is unavailable
-- Discovery mechanism to identify which server is currently hosting the active role
-- Automatic reconnection to the new active server
-- Session re-establishment: authenticate again and subscribe to events again.
+Your integration must:
+
+- Detect when the primary server is unavailable and retry the connection.
+- Identify which server hosts the active role.
+- Reconnect automatically to the new active server.
+- Authenticate again and subscribe to events again.
 
 ### Load balancing
 

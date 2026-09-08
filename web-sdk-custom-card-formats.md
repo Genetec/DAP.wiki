@@ -9,10 +9,10 @@ Custom card formats define how credential cards are read and decoded by card rea
 
 Custom card formats specify the structure and encoding of access control credentials (physical cards, fobs, or tags). They define:
 
-- **Card bit length** - Total number of bits in the card data
-- **Format fields** - Individual data fields within the card (facility code, card number, and other entities)
-- **Parity checks** - Error detection mechanisms
-- **Card type** - Technology type (Wiegand, and other entities)
+- **Card bit length**: Total number of bits in the card data
+- **Format fields**: Data fields such as facility code and card number
+- **Parity checks**: Error detection mechanisms
+- **Card type**: Technology type, such as Wiegand
 
 Common use cases include:
 - Supporting proprietary card formats from different manufacturers
