@@ -93,9 +93,11 @@ GET /customEntityType/{custom-entity-type-id}
 
 Replace `{custom-entity-type-id}` with the GUID of the custom entity type descriptor. `Rsp.Result` contains the same descriptor fields as a single entry from the listing endpoint.
 
+If the type does not exist, the response contains `Rsp.Status: "Ok"` but omits `Rsp.Result`.
+
 ## Creating a custom entity
 
-Create an instance of a custom entity type using the standard entity creation syntax. The second argument to `NewEntity` is the custom entity type GUID.
+Create a custom entity with `NewEntity(CustomEntity,{custom-entity-type-id})`. Replace `{custom-entity-type-id}` with the `Id` of the intended type returned by `GET /customEntityType/all`.
 
 ```http
 POST /entity?q=entity=NewEntity(CustomEntity,{custom-entity-type-id}),Name=MyEntity,Guid

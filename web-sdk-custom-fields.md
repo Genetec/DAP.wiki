@@ -20,7 +20,7 @@ Custom fields support these data types:
 
 | Data type | Description | Example value | Notes |
 |-----------|-------------|---------------|-------|
-| `Text` | String value | "Engineering" | Defaults to empty string if omitted. |
+| `Text` | String value | "Engineering" | Maximum 500 characters. Defaults to empty string if omitted. |
 | `Numeric` | Integer value | 12345 | Signed 32-bit integer. |
 | `Boolean` | True/false value | true | None. |
 | `DateTime` | Date and time | "2025-01-15T10:30:00+08:00" | ISO 8601 format, supports timezone. |

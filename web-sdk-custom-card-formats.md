@@ -158,7 +158,22 @@ The request body is the XML string containing the card format definition.
 
 The XML must use a `CardFormat` document root. To build a valid request body, retrieve an existing custom card format, use its definition as a template, and serialize the resulting definition as `CardFormat` XML on the client.
 
+When constructing Wiegand XML from a retrieved format, use these mappings:
+
+| JSON property | XML |
+|---|---|
+| `Length` | `<FormatLength>` |
+| `Type` | `<FormatType>` |
+| `FormatString` | `<CodeFormatString>` |
+| Field `Representation` | `<ValueRepresentation>` |
+| Field `FieldFixedValue` | `<Value>` |
+| Field `Order`, `Fixed` | Attributes on `<WiegandField>` |
+| Parity `Priority`, `ParityType` | `Priority` and `Type` attributes on `<ParityCheck>` |
+| Parity `ParityPosition` | `<ParityBit>` |
+
 Send the request body as UTF-8 or plain ASCII text. A UTF-16 encoded body can fail with `There is an error in XML document (1, 1)`.
+
+Set `<ValueRepresentation>` to `Decimal`, `Hexadecimal`, `PackedBCD`, or `UTF8`.
 
 Minimal XML body:
 ```xml
@@ -194,6 +209,38 @@ Minimal XML body:
 ```
 
 Do not send a `CustomCardFormat` root. Use `CardFormat` as shown above.
+
+To add even parity at bit 0 over bits 2-25, replace `<ParityChecks />` with:
+
+```xml
+<ParityChecks>
+  <ParityCheck Priority="1" Type="Even">
+    <Mask>2-25</Mask>
+    <ParityBit>0</ParityBit>
+  </ParityCheck>
+</ParityChecks>
+```
+
+Bit positions start at 0. The mask identifies the bits used to calculate parity; `ParityBit` identifies the parity bit.
+
+For an ABA format with an eight-digit card number, send this body to `POST /customCardFormats/add` with `Content-Type: text/plain`:
+
+```xml
+<CardFormat Version="1.0.0">
+  <Name>MyABAFormat</Name>
+  <FormatLength>32</FormatLength>
+  <FormatType>ABA</FormatType>
+  <FormatFields>
+    <SizedABAField Order="1" Fixed="false">
+      <Name>CardNumber</Name>
+      <ValueRepresentation>Decimal</ValueRepresentation>
+      <FieldLength>8</FieldLength>
+    </SizedABAField>
+  </FormatFields>
+</CardFormat>
+```
+
+`FormatLength` specifies bits; `FieldLength` specifies digits.
 
 > [!NOTE]
 > Format names must be unique within the system.
@@ -235,7 +282,7 @@ Content-Type: text/plain
 ```
 
 > [!IMPORTANT]
-> The reliable update path is: retrieve an existing format, edit its definition, serialize the definition as `CardFormat` XML on the client, and send the full document to an `updateBy...` route. A shorter create-style XML body can be rejected with `The format name '{name}' already exists` even when the route target is the existing format.
+> Include the existing `FormatID` from the GET response as `<FormatID>` in the update XML. The identifier in the request URL does not replace this element. Omitting it while keeping the existing format name causes a duplicate-name error.
 
 A successful update returns:
 
