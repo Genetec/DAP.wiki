@@ -4,7 +4,7 @@ The Security Center Web SDK provides reporting capabilities for querying histori
 
 ## Reports and entity searches
 
-Understanding the distinction between reports and entity searches is critical:
+Use activity reports to retrieve historical data and entity configuration searches to find entities.
 
 ### Activity reports (this guide)
 
@@ -22,7 +22,7 @@ Characteristics:
 - Historical/audit information
 - Activity trails and logs
 
-Report Types:
+Report types:
 - `CardholderActivity`
 - `DoorActivity`
 - `AreaActivity`
@@ -40,7 +40,7 @@ Examples:
 - "Find cameras in a specific area"
 - "List all access rules for a cardholder"
 
-Report Types:
+Report types:
 - `EntityConfiguration` - Search for any entity type
 - `CardholderConfiguration` - Search for cardholders with specific criteria
 - `CredentialConfiguration` - Search for credentials
@@ -262,7 +262,7 @@ Reports are organized by functional similarity. Reports in the same group share 
 
 Shared characteristics: All reports in this group except `ZoneActivity` share the same base filters and 13-column response format. `ZoneActivity` is documented separately because it returns additional zone-specific columns.
 
-| Report Type | Purpose | Primary entity filter |
+| Report type | Purpose | Primary entity filter |
 |-------------|---------|-----------------------|
 | `CardholderActivity` | Cardholder access events and activities | `Cardholders` |
 | `CredentialActivity` | Credential usage events | `Credentials` |
@@ -275,7 +275,7 @@ Shared characteristics: All reports in this group except `ZoneActivity` share th
 
 ### Time attendance reports
 
-| Report Type | Purpose | Key Features |
+| Report type | Purpose | Key features |
 |-------------|---------|--------------|
 | `TimeAttendanceActivity` | Calculate time spent in areas by cardholders | Separate attendance schema, uses `Areas` and `Cardholders` |
 
@@ -283,7 +283,7 @@ Shared characteristics: All reports in this group except `ZoneActivity` share th
 
 Shared characteristics: All reports share video event structure with 10-column response format including camera, timestamp, and event details.
 
-| Report Type | Purpose | Key Differences |
+| Report type | Purpose | Key differences |
 |-------------|---------|-----------------|
 | `Bookmark` | Query video bookmarks | Includes `DescriptionFilter` for text search |
 | `MotionEvent` | Query motion detection events | Motion-specific event filtering |
@@ -296,7 +296,7 @@ Shared characteristics: All reports share video event structure with 10-column r
 
 Shared characteristics: Video-related queries with camera and time range filtering.
 
-| Report Type | Purpose | Unique Features |
+| Report type | Purpose | Unique features |
 |-------------|---------|-----------------|
 | `VideoSequence` | Query recorded video sequences | Sequence-based with motion filtering |
 | `VideoMotion` | Query video motion data | Motion detection details |
@@ -306,7 +306,7 @@ Shared characteristics: Video-related queries with camera and time range filteri
 
 ### Archive management reports
 
-| Report Type | Purpose | Key Features |
+| Report type | Purpose | Key features |
 |-------------|---------|--------------|
 | `ArchiverStatisticsReport` | Query archiver performance statistics | Performance metrics and statistics |
 | `ArchiveTransferReport` | Query archive transfer group states | Transfer group status |
@@ -316,7 +316,7 @@ Shared characteristics: Video-related queries with camera and time range filteri
 
 ### Health and system monitoring reports
 
-| Report Type | Purpose | Key Features |
+| Report type | Purpose | Key features |
 |-------------|---------|--------------|
 | `HealthEvents` | Query system health event history | Health event tracking |
 | `HealthStatistics` | Query health statistics and availability metrics | MTTR, MTBF, uptime metrics |
@@ -324,7 +324,7 @@ Shared characteristics: Video-related queries with camera and time range filteri
 
 ### Audit and compliance reports
 
-| Report Type | Purpose | Key Features |
+| Report type | Purpose | Key features |
 |-------------|---------|--------------|
 | `AuditTrailsReport` | Entity modification history and audit trails | Entity change tracking |
 | `ActivityTrailsReport` | User and system activity tracking | Activity correlation |
@@ -334,7 +334,7 @@ Shared characteristics: Video-related queries with camera and time range filteri
 
 ### License plate recognition (LPR) reports
 
-| Report Type | Purpose | Key Features |
+| Report type | Purpose | Key features |
 |-------------|---------|--------------|
 | `LprRead` | Query license plate reads | 37 columns including plate, location, images |
 | `LprReadById` | Query specific read by ID | Single read retrieval |
@@ -356,31 +356,31 @@ Shared characteristics: Video-related queries with camera and time range filteri
 
 Shared characteristics: Both reports share the same 11-column response format with intrusion-specific filters for areas and units.
 
-| Report Type | Purpose | Entity Collection Filter |
+| Report type | Purpose | Entity collection filter |
 |-------------|---------|--------------------------|
 | `IntrusionAreaActivity` | Intrusion area events (armed, disarmed, violations) | `IntrusionAreas` |
 | `IntrusionUnitActivity` | Intrusion unit status events (AC fail, battery, tamper) | `IntrusionUnits` |
 ### Alarm management reports
 
-| Report Type | Purpose | Key Features |
+| Report type | Purpose | Key features |
 |-------------|---------|--------------|
 | `AlarmActivity` | Query alarm activity and acknowledgments | 17 columns, multiple related tables |
 
 ### Incident management reports
 
-| Report Type | Purpose | Key Features |
+| Report type | Purpose | Key features |
 |-------------|---------|--------------|
 | `Incident` | Query incident records | 15 columns including templates, references, attachments |
 
 ### Visitor management reports
 
-| Report Type | Purpose | Key Features |
+| Report type | Purpose | Key features |
 |-------------|---------|--------------|
 | `Visitor` | Query visitor entity records | 18 columns including check-in/check-out status |
 
 ### Advanced access control reports
 
-| Report Type | Purpose | Key Features |
+| Report type | Purpose | Key features |
 |-------------|---------|--------------|
 | `ExecuteSavedTask` | Execute saved task report configurations | Dynamic schema, pre-configured queries, privilege-based execution |
 | `Custom` | Execute custom queries with flexible event filtering | Custom events, entity expansion, extensible properties |
@@ -494,14 +494,14 @@ The report result uses a negative `EventType` value for custom events. For examp
 
 ### Access control report types
 
-| Report Type | Entity Collection Filter | Description | Special Notes |
+| Report type | Entity collection filter | Description | Special Notes |
 |-------------|-------------------------|-------------|---------------|
 | `CardholderActivity` | `Cardholders` | Query cardholder access events | If CardholderGroup GUID is used, all cardholders in the group are queried. |
 | `CredentialActivity` | `Credentials` | Query credential usage events | Track when specific credentials were used. |
 | `DoorActivity` | `Doors` | Query door access events | If Area GUID is used, all doors in area are queried. If SystemConfiguration GUID is used, all doors in system are queried. |
 | `AreaActivity` | `Areas` | Query area entry/exit events | If SystemConfiguration GUID is used, all areas in system are queried. |
 | `ElevatorActivity` | `Elevators` | Query elevator access events | If Area GUID is used, all elevators in area are queried. If SystemConfiguration GUID is used, all elevators in system are queried. |
-| `AccessControlUnitActivity` | `Units` | Query access control unit events | Track unit-level events (online, offline, and other entities). |
+| `AccessControlUnitActivity` | `Units` | Query access control unit events | Track unit events, such as going online or offline. |
 | `IntrusionAreaActivity` | `IntrusionAreas` | Query intrusion area events | Track intrusion detection events. |
 | `IntrusionUnitActivity` | `IntrusionUnits` | Query intrusion unit events | Track intrusion unit status and events. |
 
@@ -571,25 +571,25 @@ The query has these characteristics:
 
 | Name | Type | Description |
 |------|------|-------------|
-| Timestamp | Timestamp | The time (UTC) at which the event occurred. |
-| EventType | int | The event type integer value of the access control event. |
-| UnitGuid | GUID | The unique identifier of the access control unit involved in the event. |
-| DeviceGuid | GUID | The unique identifier of the Device (Reader, InputDevice, and other entities) involved in the event. |
-| APGuid | GUID | The unique identifier of the access point (DoorSide, and other entities) involved in the event. |
-| SourceGuid | GUID | The GUID of the source entity (DoorSide, Door, Area). |
-| CredentialGuid | GUID | The unique identifier of the primary Credential involved in the event. |
-| CardholderGuid | GUID | The unique identifier of the Cardholder involved in the event. |
-| Credential2Guid | GUID | The unique identifier of the second Credential involved in the event. |
-| TimeZone | string | The standard name of the Timezone in which the event occurred. |
-| OccurrencePeriod | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
-| AccessPointGroupGuid | GUID | The unique identifier of the access point group (Door, Area, and other entities) involved in the event. |
-| CustomEventMessage | string | The message stored in the custom event description. |
-| EventId | int | The unique database table identifier of the event occurrence. |
-| TimeStampUtc | Timestamp | The timestamp (UTC) at which the event occurred. |
-| TimeStampLocal | Timestamp | The timestamp (local) at which the event occurred. |
-| TimeZoneId | string | The standard name of the Timezone in which the event occurred. |
-| ZoneId | GUID | The unique identifier of the Zone entity involved in the event. |
-| OfflinePeriod | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
+| `Timestamp` | Timestamp | The time (UTC) at which the event occurred. |
+| `EventType` | int | The event type integer value of the access control event. |
+| `UnitGuid` | GUID | The unique identifier of the access control unit involved in the event. |
+| `DeviceGuid` | GUID | The unique identifier of the Device (Reader, InputDevice, and other entities) involved in the event. |
+| `APGuid` | GUID | The unique identifier of the access point (DoorSide, and other entities) involved in the event. |
+| `SourceGuid` | GUID | The GUID of the source entity (DoorSide, Door, Area). |
+| `CredentialGuid` | GUID | The unique identifier of the primary Credential involved in the event. |
+| `CardholderGuid` | GUID | The unique identifier of the Cardholder involved in the event. |
+| `Credential2Guid` | GUID | The unique identifier of the second Credential involved in the event. |
+| `TimeZone` | string | The standard name of the Timezone in which the event occurred. |
+| `OccurrencePeriod` | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
+| `AccessPointGroupGuid` | GUID | The unique identifier of the access point group (Door, Area, and other entities) involved in the event. |
+| `CustomEventMessage` | string | The message stored in the custom event description. |
+| `EventId` | int | The unique database table identifier of the event occurrence. |
+| `TimeStampUtc` | Timestamp | The timestamp (UTC) at which the event occurred. |
+| `TimeStampLocal` | Timestamp | The timestamp (local) at which the event occurred. |
+| `TimeZoneId` | string | The standard name of the Timezone in which the event occurred. |
+| `ZoneId` | GUID | The unique identifier of the Zone entity involved in the event. |
+| `OfflinePeriod` | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
 
 ### Example request
 
@@ -604,7 +604,7 @@ Use `TimeAttendanceActivity` to calculate the time that cardholders spend in are
 > [!IMPORTANT]
 > Both `Areas` and `Cardholders` filters are required for this report type.
 
-#### Available filters
+### Available filters
 
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
@@ -616,22 +616,22 @@ Use `TimeAttendanceActivity` to calculate the time that cardholders spend in are
 | `QueryTimeout` | int | Query timeout in milliseconds. Default is 60000 (1 minute). | `QueryTimeout=30000` |
 | `CustomFields` | string | Custom field filters to apply to the query. | `CustomFields@CustomField({custom-field-guid},value)` |
 
-#### Response format
+### Response format
 
 The response includes these columns:
 
 | Name | Type | Description |
 |------|------|-------------|
-| Date | string | The date (local time) for the attendance record. ISO 8601 format. |
-| CardholderGuid | string | The unique identifier (GUID string) of the cardholder. |
-| AreaGuid | string | The unique identifier (GUID string) of the area. |
-| TotalMinutes | int | Total time in minutes spent in the area (exclusive). |
-| FirstTimeIn | string | Timestamp of the first entry into the area. ISO 8601 format. |
-| LastExitTime | string | Timestamp of the last exit from the area. ISO 8601 format. |
-| TotalMinutesInclusive | int | Total time in minutes spent in the area (inclusive of entry/exit times). |
-| TimeZoneId | string | The timezone identifier for the area. |
+| `Date` | string | The date (local time) for the attendance record. ISO 8601 format. |
+| `CardholderGuid` | string | The unique identifier (GUID string) of the cardholder. |
+| `AreaGuid` | string | The unique identifier (GUID string) of the area. |
+| `TotalMinutes` | int | Total time in minutes spent in the area (exclusive). |
+| `FirstTimeIn` | string | Timestamp of the first entry into the area. ISO 8601 format. |
+| `LastExitTime` | string | Timestamp of the last exit from the area. ISO 8601 format. |
+| `TotalMinutesInclusive` | int | Total time in minutes spent in the area (inclusive of entry/exit times). |
+| `TimeZoneId` | string | The timezone identifier for the area. |
 
-#### Filter examples
+### Filter examples
 
 Basic time attendance query:
 ```http
@@ -694,19 +694,13 @@ The `Rsp.Result` array contains video sequence rows:
 
 #### Examples
 
-Example 1: Query all video sequences for the last 24 hours
+Query video sequences for a camera during a specified period:
 
 ```http
 GET /report/VideoSequence?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-Example 2: Query sequences for specific camera
-
-```http
-GET /report/VideoSequence?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
-```
-
-Example 3: Query with result limit
+Limit the number of returned video sequences:
 
 ```http
 GET /report/VideoSequence?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),MaximumResultCount=100
@@ -746,25 +740,25 @@ The `Rsp.Result` array contains bookmark event rows:
 
 #### Examples
 
-Example 1: Query bookmarks for a camera over the last 7 days
+Query bookmarks for a camera over a seven-day period:
 
 ```http
 GET /report/Bookmark?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-06T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-Example 2: Query bookmarks for specific camera
+Query bookmarks for specific camera
 
 ```http
 GET /report/Bookmark?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-Example 3: Query bookmarks with description filter
+Query bookmarks with description filter
 
 ```http
 GET /report/Bookmark?q=Cameras@{camera-guid},DescriptionFilter=suspect,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-Example 4: Query with specific event types
+Query with specific event types
 
 ```http
 GET /report/Bookmark?q=Cameras@{camera-guid},Events@42001,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
@@ -804,25 +798,19 @@ The `Rsp.Result` array contains motion event rows:
 
 #### Examples
 
-Example 1: Query motion events for a camera over the last 24 hours
+Query motion events for a camera during a specified period:
 
 ```http
 GET /report/MotionEvent?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-Example 2: Query motion events for specific camera
-
-```http
-GET /report/MotionEvent?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
-```
-
-Example 3: Query motion events above threshold
+Query motion events with a motion threshold:
 
 ```http
 GET /report/MotionEvent?q=Cameras@{camera-guid},MotionThreshold=50,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-Example 4: Query with result limit and threshold
+Query motion events with a result limit and a motion threshold:
 
 ```http
 GET /report/MotionEvent?q=Cameras@{camera-guid},MotionThreshold=75,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z),MaximumResultCount=100
@@ -872,19 +860,13 @@ The `Rsp.Result` array contains video file rows:
 
 #### Examples
 
-Example 1: Query video files for a camera over the last 24 hours
+Query video files for a camera during a specified period:
 
 ```http
 GET /report/VideoFile?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-Example 2: Query video files for specific camera
-
-```http
-GET /report/VideoFile?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
-```
-
-Example 3: Query files intersecting a specific time range (10:00 to 11:00)
+Query files intersecting a specific time range (10:00 to 11:00)
 
 Set the `TimeRange` upper bound to the maximum timestamp value so no file is excluded by its end time, and use `SecondStartTime` as the effective end of the search window:
 
@@ -892,13 +874,13 @@ Set the `TimeRange` upper bound to the maximum timestamp value so no file is exc
 GET /report/VideoFile?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T10:00:00Z,9999-12-31T23:59:59Z),SecondStartTime=2025-01-12T11:00:00Z
 ```
 
-Example 4: Query protected video files
+Query protected video files
 
 ```http
 GET /report/VideoFile?q=Cameras@{camera-guid},VideoProtectionStates@Protected,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-Example 5: Query files with infinite protection
+Query files with infinite protection
 
 ```http
 GET /report/VideoFile?q=Cameras@{camera-guid},IsInfiniteProtection=true,TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-13T00:00:00Z)
@@ -1117,26 +1099,26 @@ Use `CameraConfiguration` to query camera configuration, including the manufactu
 
 | Name | Type | Description |
 |------|------|-------------|
-| GUID | GUID | The unique identifier of the camera. |
-| Manufacturer | string | The manufacturer of the camera. |
-| Model | string | The model of the camera. |
-| StreamUsage | string | The available stream usage of the camera. |
-| Schedule | string | The video quality schedule name of the camera. |
-| VideoFormat | string | The video format. |
-| Resolution | string | The resolution. |
-| RecordingMode | string | The recording mode. |
-| NetworkSetting | string | The network setting connection type. |
-| MulticastAddress | string | The Multicast address. |
-| Port | string | The Port. |
-| Trickling | string | The Trickling (Yes or No). |
-| BitRate | int | The BitRate. |
-| ImageQuality | int | The Image Quality. |
-| KeyFrameInterval | int | The Key Frame Interval. |
-| KeyFrameIntervalUnits | int | The Key Frame Interval unit. Values: 0=seconds, 1=images. |
-| FrameRate | int | The Frame Rate. |
-| UnitFirmwareVersion | string | The Unit Firmware Version. |
-| UnitIpAddress | string | The Unit Ip Address. |
-| RetentionPeriod | int | Retention period currently applied to the camera. |
+| `GUID` | GUID | The unique identifier of the camera. |
+| `Manufacturer` | string | The manufacturer of the camera. |
+| `Model` | string | The model of the camera. |
+| `StreamUsage` | string | The available stream usage of the camera. |
+| `Schedule` | string | The video quality schedule name of the camera. |
+| `VideoFormat` | string | The video format. |
+| `Resolution` | string | The resolution. |
+| `RecordingMode` | string | The recording mode. |
+| `NetworkSetting` | string | The network setting connection type. |
+| `MulticastAddress` | string | The Multicast address. |
+| `Port` | string | The Port. |
+| `Trickling` | string | The Trickling (Yes or No). |
+| `BitRate` | int | The BitRate. |
+| `ImageQuality` | int | The Image Quality. |
+| `KeyFrameInterval` | int | The Key Frame Interval. |
+| `KeyFrameIntervalUnits` | int | The Key Frame Interval unit. Values: 0=seconds, 1=images. |
+| `FrameRate` | int | The Frame Rate. |
+| `UnitFirmwareVersion` | string | The Unit Firmware Version. |
+| `UnitIpAddress` | string | The Unit Ip Address. |
+| `RetentionPeriod` | int | Retention period currently applied to the camera. |
 
 #### Examples
 
@@ -1224,7 +1206,7 @@ The `Rsp.Result` array contains thumbnail rows with these fields:
 |--------|------|-------------|
 | `Camera` | string | The unique identifier (GUID string) of the camera. |
 | `Timestamp` | string | The timestamp of the thumbnail. ISO 8601 format. |
-| `Thumbnail` | string | Base64 encoded thumbnail image data. Use a MemoryStream to convert to an image. |
+| `Thumbnail` | string | Base64-encoded thumbnail image data. |
 | `Context` | string | The GUID string of the context. Generally returns empty GUID. |
 | `LatestFrame` | string | The timestamp of the last frame when available, otherwise minimum timestamp value. ISO 8601 format. |
 
@@ -1311,7 +1293,7 @@ Use `ArchiverEvent` to query archiver events, including state changes and disk s
 | Name | Type | Description |
 |--------|------|-------------|
 | `ArchiveSourceGuid` | string | The unique identifier (GUID string) of the source archiver. |
-| `EventTime` | string | The time when event triggered. ISO 8601 format in UTC. |
+| `EventTime` | string | The time when the event occurred. ISO 8601 format in UTC. |
 | `EventType` | int | The event type integer value. |
 
 #### Examples
@@ -1440,7 +1422,7 @@ Use `ArchiveTransferAttempt` to query transfer group attempt history, including 
 | `triggerReason` | int | The trigger reason integer value of the transfer group attempt. |
 | `transferType` | int | The transfer type integer value of the transfer group. |
 | `transferResult` | int | The transfer result integer value of the transfer group attempt. |
-| `PartialFailure` | bool | Whether the transfer group attempt is partial fail. |
+| `PartialFailure` | bool | Whether the transfer group attempt partially failed. |
 | `RetryCount` | int | The number of retry attempts for the transfer group attempt. |
 | `RowId` | int | The row id of the transfer group attempt in database. |
 
@@ -1643,43 +1625,43 @@ Use `LprRead` to query license plate reads captured by LPR units or patrollers.
 
 | Name | Type | Description |
 |------|------|-------------|
-| ReadId | GUID | Unique identifier for the license plate read |
-| UserId | GUID | User who performed the read (for manual reads) |
-| UnitId | GUID | LPR unit that captured the read |
-| PatrollerId | GUID | Patroller associated with the read |
-| LotId | GUID | Parking lot where the read occurred |
-| PermitCategoryId | GUID | Permit category associated with the read |
-| LprCameraDeviceId | GUID | LPR camera device that captured the plate |
-| Timestamp | Timestamp | Local timestamp when the read occurred |
-| TimestampUtc | Timestamp | UTC timestamp when the read occurred |
-| TimeZoneId | string | Time zone identifier for the read location |
-| Plate | string | License plate number captured |
-| PlateState | string | State/province of the license plate |
-| MapType | int | Map coordinate system type |
-| X | double | X coordinate on the map |
-| Y | double | Y coordinate on the map |
-| Street | string | Street name where the read occurred |
-| CivicNumber | int | Civic/street number where the read occurred |
-| UnitHeading | double | Heading direction of the LPR unit (degrees) |
-| UnitSpeed | double | Speed of the LPR unit when read was captured |
-| IsManualRead | bool | Indicates if the read was manually entered |
-| IsHit | bool | Indicates if the read matched a hotlist rule |
-| LprImage | byte[] | Full-size LPR image data |
-| LprThumbnailImage | byte[] | Thumbnail version of the LPR image |
-| ContextImage | byte[] | Full-size context image showing vehicle and surroundings |
-| ContextThumbnailImage | byte[] | Thumbnail version of the context image |
-| OverviewOrTireImage | byte[] | Full-size overview or tire image |
-| OverviewOrTireThumbnailImage | byte[] | Thumbnail version of the overview or tire image |
-| Watermark | byte[] | Digital watermark data for image authentication |
-| IsProtected | bool | Indicates if the read is protected from deletion |
-| ZoneId | GUID | Parking zone where the read occurred |
-| TimestampImported | Timestamp | Local timestamp when the read was imported to the system |
-| TimestampImportedUtc | Timestamp | UTC timestamp when the read was imported to the system |
-| AttributesXml | string | XML-formatted custom attributes for the read |
-| ProtectionExpirationUtc | Timestamp | UTC timestamp when protection expires |
-| InventoryIndex | short | Index for inventory tracking |
-| AdditionalMediaContent | byte[] | Full-size additional media content |
-| AdditionalMediaThumbnailContent | byte[] | Thumbnail version of additional media content |
+| `ReadId` | GUID | Unique identifier for the license plate read |
+| `UserId` | GUID | User who performed the read (for manual reads) |
+| `UnitId` | GUID | LPR unit that captured the read |
+| `PatrollerId` | GUID | Patroller associated with the read |
+| `LotId` | GUID | Parking lot where the read occurred |
+| `PermitCategoryId` | GUID | Permit category associated with the read |
+| `LprCameraDeviceId` | GUID | LPR camera device that captured the plate |
+| `Timestamp` | Timestamp | Local timestamp when the read occurred |
+| `TimestampUtc` | Timestamp | UTC timestamp when the read occurred |
+| `TimeZoneId` | string | Time zone identifier for the read location |
+| `Plate` | string | License plate number captured |
+| `PlateState` | string | State/province of the license plate |
+| `MapType` | int | Map coordinate system type |
+| `X` | double | X coordinate on the map |
+| `Y` | double | Y coordinate on the map |
+| `Street` | string | Street name where the read occurred |
+| `CivicNumber` | int | Civic/street number where the read occurred |
+| `UnitHeading` | double | Heading direction of the LPR unit (degrees) |
+| `UnitSpeed` | double | Speed of the LPR unit when read was captured |
+| `IsManualRead` | bool | Indicates if the read was manually entered |
+| `IsHit` | bool | Indicates if the read matched a hotlist rule |
+| `LprImage` | byte[] | Full-size LPR image data |
+| `LprThumbnailImage` | byte[] | Thumbnail version of the LPR image |
+| `ContextImage` | byte[] | Full-size context image showing vehicle and surroundings |
+| `ContextThumbnailImage` | byte[] | Thumbnail version of the context image |
+| `OverviewOrTireImage` | byte[] | Full-size overview or tire image |
+| `OverviewOrTireThumbnailImage` | byte[] | Thumbnail version of the overview or tire image |
+| `Watermark` | byte[] | Digital watermark data for image authentication |
+| `IsProtected` | bool | Indicates if the read is protected from deletion |
+| `ZoneId` | GUID | Parking zone where the read occurred |
+| `TimestampImported` | Timestamp | Local timestamp when the read was imported to the system |
+| `TimestampImportedUtc` | Timestamp | UTC timestamp when the read was imported to the system |
+| `AttributesXml` | string | XML-formatted custom attributes for the read |
+| `ProtectionExpirationUtc` | Timestamp | UTC timestamp when protection expires |
+| `InventoryIndex` | short | Index for inventory tracking |
+| `AdditionalMediaContent` | byte[] | Full-size additional media content |
+| `AdditionalMediaThumbnailContent` | byte[] | Thumbnail version of additional media content |
 
 #### HTTP request example
 
@@ -1706,88 +1688,88 @@ Use `LprHit` to query license plate hits, which are reads that match hotlist rul
 
 | Name | Type | Description |
 |------|------|-------------|
-| HitId | GUID | Unique identifier for the hit |
-| LprRuleId | GUID | LPR rule (hotlist) that triggered the hit |
-| HitType | int | Type of hit. Values: 0=Hotlist, 1=Overtime, 2=Permit, 3=SharedPermit. |
-| ReasonType | int | Reason code for the hit |
-| UserActionType | int | User action taken on the hit |
-| Timestamp | Timestamp | Local timestamp when the hit occurred |
-| TimestampUtc | Timestamp | UTC timestamp when the hit occurred |
-| Read1Id | GUID | GUID of the first associated read |
-| Read2Id | GUID | GUID of the second associated read (for overtime hits) |
-| TimeZoneId | string | Time zone identifier for the hit |
-| Read1ReadId | GUID | Unique identifier for the first read |
-| Read1UserId | GUID | User who performed the first read |
-| Read1UnitId | GUID | LPR unit that captured the first read |
-| Read1PatrollerId | GUID | Patroller associated with the first read |
-| Read1LotId | GUID | Parking lot where the first read occurred |
-| Read1PermitCategoryId | GUID | Permit category for the first read |
-| Read1LprCameraDeviceId | GUID | LPR camera device for the first read |
-| Read1Timestamp | Timestamp | Local timestamp of the first read |
-| Read1TimestampUtc | Timestamp | UTC timestamp of the first read |
-| Read1TimeZoneId | string | Time zone identifier for the first read |
-| Read1Plate | string | License plate number from the first read |
-| Read1PlateState | string | State/province from the first read |
-| Read1MapType | int | Map coordinate system type for the first read |
-| Read1X | double | X coordinate for the first read |
-| Read1Y | double | Y coordinate for the first read |
-| Read1Street | string | Street name for the first read |
-| Read1CivicNumber | int | Civic number for the first read |
-| Read1UnitHeading | double | Unit heading for the first read (degrees) |
-| Read1UnitSpeed | double | Unit speed for the first read |
-| Read1IsManualRead | bool | Indicates if the first read was manual |
-| Read1IsHit | bool | Indicates if the first read matched a rule |
-| Read1LprImage | byte[] | LPR image from the first read |
-| Read1LprThumbnailImage | byte[] | LPR thumbnail from the first read |
-| Read1ContextImage | byte[] | Context image from the first read |
-| Read1ContextThumbnailImage | byte[] | Context thumbnail from the first read |
-| Read1OverviewOrTireImage | byte[] | Overview/tire image from the first read |
-| Read1OverviewOrTireThumbnailImage | byte[] | Overview/tire thumbnail from the first read |
-| Read1Watermark | byte[] | Watermark from the first read |
-| Read1IsProtected | bool | Protection status of the first read |
-| Read1ZoneId | GUID | Zone where the first read occurred |
-| Read1TimestampImported | Timestamp | Local import timestamp for the first read |
-| Read1TimestampImportedUtc | Timestamp | UTC import timestamp for the first read |
-| Read1AttributesXml | string | Custom attributes for the first read |
-| Read1ProtectionExpirationUtc | Timestamp | Protection expiration for the first read |
-| Read1InventoryIndex | short | Inventory index for the first read |
-| Read1AdditionalMediaContent | byte[] | Additional media from the first read |
-| Read2ReadId | GUID | Unique identifier for the second read |
-| Read2UserId | GUID | User who performed the second read |
-| Read2UnitId | GUID | LPR unit that captured the second read |
-| Read2PatrollerId | GUID | Patroller associated with the second read |
-| Read2LotId | GUID | Parking lot where the second read occurred |
-| Read2PermitCategoryId | GUID | Permit category for the second read |
-| Read2LprCameraDeviceId | GUID | LPR camera device for the second read |
-| Read2Timestamp | Timestamp | Local timestamp of the second read |
-| Read2TimestampUtc | Timestamp | UTC timestamp of the second read |
-| Read2TimeZoneId | string | Time zone identifier for the second read |
-| Read2Plate | string | License plate number from the second read |
-| Read2PlateState | string | State/province from the second read |
-| Read2MapType | int | Map coordinate system type for the second read |
-| Read2X | double | X coordinate for the second read |
-| Read2Y | double | Y coordinate for the second read |
-| Read2Street | string | Street name for the second read |
-| Read2CivicNumber | int | Civic number for the second read |
-| Read2UnitHeading | double | Unit heading for the second read (degrees) |
-| Read2UnitSpeed | double | Unit speed for the second read |
-| Read2IsManualRead | bool | Indicates if the second read was manual |
-| Read2IsHit | bool | Indicates if the second read matched a rule |
-| Read2LprImage | byte[] | LPR image from the second read |
-| Read2LprThumbnailImage | byte[] | LPR thumbnail from the second read |
-| Read2ContextImage | byte[] | Context image from the second read |
-| Read2ContextThumbnailImage | byte[] | Context thumbnail from the second read |
-| Read2OverviewOrTireImage | byte[] | Overview/tire image from the second read |
-| Read2OverviewOrTireThumbnailImage | byte[] | Overview/tire thumbnail from the second read |
-| Read2Watermark | byte[] | Watermark from the second read |
-| Read2IsProtected | bool | Protection status of the second read |
-| Read2ZoneId | GUID | Zone where the second read occurred |
-| Read2TimestampImported | Timestamp | Local import timestamp for the second read |
-| Read2TimestampImportedUtc | Timestamp | UTC import timestamp for the second read |
-| Read2AttributesXml | string | Custom attributes for the second read |
-| Read2ProtectionExpirationUtc | Timestamp | Protection expiration for the second read |
-| Read2InventoryIndex | short | Inventory index for the second read |
-| Read2AdditionalMediaContent | byte[] | Additional media from the second read |
+| `HitId` | GUID | Unique identifier for the hit |
+| `LprRuleId` | GUID | LPR rule (hotlist) that triggered the hit |
+| `HitType` | int | Type of hit. Values: 0=Hotlist, 1=Overtime, 2=Permit, 3=SharedPermit. |
+| `ReasonType` | int | Reason code for the hit |
+| `UserActionType` | int | User action taken on the hit |
+| `Timestamp` | Timestamp | Local timestamp when the hit occurred |
+| `TimestampUtc` | Timestamp | UTC timestamp when the hit occurred |
+| `Read1Id` | GUID | GUID of the first associated read |
+| `Read2Id` | GUID | GUID of the second associated read (for overtime hits) |
+| `TimeZoneId` | string | Time zone identifier for the hit |
+| `Read1ReadId` | GUID | Unique identifier for the first read |
+| `Read1UserId` | GUID | User who performed the first read |
+| `Read1UnitId` | GUID | LPR unit that captured the first read |
+| `Read1PatrollerId` | GUID | Patroller associated with the first read |
+| `Read1LotId` | GUID | Parking lot where the first read occurred |
+| `Read1PermitCategoryId` | GUID | Permit category for the first read |
+| `Read1LprCameraDeviceId` | GUID | LPR camera device for the first read |
+| `Read1Timestamp` | Timestamp | Local timestamp of the first read |
+| `Read1TimestampUtc` | Timestamp | UTC timestamp of the first read |
+| `Read1TimeZoneId` | string | Time zone identifier for the first read |
+| `Read1Plate` | string | License plate number from the first read |
+| `Read1PlateState` | string | State/province from the first read |
+| `Read1MapType` | int | Map coordinate system type for the first read |
+| `Read1X` | double | X coordinate for the first read |
+| `Read1Y` | double | Y coordinate for the first read |
+| `Read1Street` | string | Street name for the first read |
+| `Read1CivicNumber` | int | Civic number for the first read |
+| `Read1UnitHeading` | double | Unit heading for the first read (degrees) |
+| `Read1UnitSpeed` | double | Unit speed for the first read |
+| `Read1IsManualRead` | bool | Indicates if the first read was manual |
+| `Read1IsHit` | bool | Indicates if the first read matched a rule |
+| `Read1LprImage` | byte[] | LPR image from the first read |
+| `Read1LprThumbnailImage` | byte[] | LPR thumbnail from the first read |
+| `Read1ContextImage` | byte[] | Context image from the first read |
+| `Read1ContextThumbnailImage` | byte[] | Context thumbnail from the first read |
+| `Read1OverviewOrTireImage` | byte[] | Overview/tire image from the first read |
+| `Read1OverviewOrTireThumbnailImage` | byte[] | Overview/tire thumbnail from the first read |
+| `Read1Watermark` | byte[] | Watermark from the first read |
+| `Read1IsProtected` | bool | Protection status of the first read |
+| `Read1ZoneId` | GUID | Zone where the first read occurred |
+| `Read1TimestampImported` | Timestamp | Local import timestamp for the first read |
+| `Read1TimestampImportedUtc` | Timestamp | UTC import timestamp for the first read |
+| `Read1AttributesXml` | string | Custom attributes for the first read |
+| `Read1ProtectionExpirationUtc` | Timestamp | Protection expiration for the first read |
+| `Read1InventoryIndex` | short | Inventory index for the first read |
+| `Read1AdditionalMediaContent` | byte[] | Additional media from the first read |
+| `Read2ReadId` | GUID | Unique identifier for the second read |
+| `Read2UserId` | GUID | User who performed the second read |
+| `Read2UnitId` | GUID | LPR unit that captured the second read |
+| `Read2PatrollerId` | GUID | Patroller associated with the second read |
+| `Read2LotId` | GUID | Parking lot where the second read occurred |
+| `Read2PermitCategoryId` | GUID | Permit category for the second read |
+| `Read2LprCameraDeviceId` | GUID | LPR camera device for the second read |
+| `Read2Timestamp` | Timestamp | Local timestamp of the second read |
+| `Read2TimestampUtc` | Timestamp | UTC timestamp of the second read |
+| `Read2TimeZoneId` | string | Time zone identifier for the second read |
+| `Read2Plate` | string | License plate number from the second read |
+| `Read2PlateState` | string | State/province from the second read |
+| `Read2MapType` | int | Map coordinate system type for the second read |
+| `Read2X` | double | X coordinate for the second read |
+| `Read2Y` | double | Y coordinate for the second read |
+| `Read2Street` | string | Street name for the second read |
+| `Read2CivicNumber` | int | Civic number for the second read |
+| `Read2UnitHeading` | double | Unit heading for the second read (degrees) |
+| `Read2UnitSpeed` | double | Unit speed for the second read |
+| `Read2IsManualRead` | bool | Indicates if the second read was manual |
+| `Read2IsHit` | bool | Indicates if the second read matched a rule |
+| `Read2LprImage` | byte[] | LPR image from the second read |
+| `Read2LprThumbnailImage` | byte[] | LPR thumbnail from the second read |
+| `Read2ContextImage` | byte[] | Context image from the second read |
+| `Read2ContextThumbnailImage` | byte[] | Context thumbnail from the second read |
+| `Read2OverviewOrTireImage` | byte[] | Overview/tire image from the second read |
+| `Read2OverviewOrTireThumbnailImage` | byte[] | Overview/tire thumbnail from the second read |
+| `Read2Watermark` | byte[] | Watermark from the second read |
+| `Read2IsProtected` | bool | Protection status of the second read |
+| `Read2ZoneId` | GUID | Zone where the second read occurred |
+| `Read2TimestampImported` | Timestamp | Local import timestamp for the second read |
+| `Read2TimestampImportedUtc` | Timestamp | UTC import timestamp for the second read |
+| `Read2AttributesXml` | string | Custom attributes for the second read |
+| `Read2ProtectionExpirationUtc` | Timestamp | Protection expiration for the second read |
+| `Read2InventoryIndex` | short | Inventory index for the second read |
+| `Read2AdditionalMediaContent` | byte[] | Additional media from the second read |
 
 #### HTTP request example
 
@@ -1811,16 +1793,16 @@ Use `LpmGpsPosition` to query GPS position history for patrollers and track thei
 
 | Name | Type | Description |
 |------|------|-------------|
-| PatrollerPositionId | GUID | The unique identifier of the Patroller position. |
-| PatrollerId | GUID | The unique identifier of the Patroller. |
-| Timestamp | Timestamp | The timestamp. |
-| TimestampUtc | Timestamp | The timestamp (UTC). |
-| TimeZoneId | string | The timezone. |
-| MapType | int | The map type. |
-| X | int | The x position. |
-| Y | int | The y position. |
-| Heading | string | The heading. |
-| Speed | string | The speed. |
+| `PatrollerPositionId` | GUID | The unique identifier of the Patroller position. |
+| `PatrollerId` | GUID | The unique identifier of the Patroller. |
+| `Timestamp` | Timestamp | The timestamp. |
+| `TimestampUtc` | Timestamp | The timestamp (UTC). |
+| `TimeZoneId` | string | The timezone. |
+| `MapType` | int | The map type. |
+| `X` | int | The x position. |
+| `Y` | int | The y position. |
+| `Heading` | string | The heading. |
+| `Speed` | string | The speed. |
 
 #### HTTP request example
 
@@ -1844,17 +1826,17 @@ Use `LpmDailyUsage` to query daily patroller usage statistics, including operati
 
 | Name | Type | Description |
 |------|------|-------------|
-| Timestamp | Timestamp | Day of the Patroller shift. |
-| MaxShutdownTime | double | Single longest number of minutes in a day that the Patroller application is closed. |
-| MaxShutdownTimePercent | double | Percentage of Longest shutdown over the total number of minutes in a day. |
-| MaxStopTime | double | Single longest number of minutes in a day that the vehicle is stationary. |
-| MaxStopTimePercent | double | Percentage of longest stop time over operating time. |
-| OperatingTime | double | Total number of minutes in a day that the Patroller application is open. |
-| TotalShutdownTime | double | Single longest number of minutes in a day that the Patroller application is closed. |
-| TotalShutdownTimePercent | double | Percentage of Longest shutdown over the total number of minutes in a day. |
-| TotalStopTime | double | Total number of minutes in operating time when the vehicle is stationary. |
-| TotalStopTimePercent | double | Percentage of total stop time over operating time. |
-| Instances | int | Total number of times the Patroller application is opened during the day. |
+| `Timestamp` | Timestamp | Day of the Patroller shift. |
+| `MaxShutdownTime` | double | Single longest number of minutes in a day that the Patroller application is closed. |
+| `MaxShutdownTimePercent` | double | Percentage of Longest shutdown over the total number of minutes in a day. |
+| `MaxStopTime` | double | Single longest number of minutes in a day that the vehicle is stationary. |
+| `MaxStopTimePercent` | double | Percentage of longest stop time over operating time. |
+| `OperatingTime` | double | Total number of minutes in a day that the Patroller application is open. |
+| `TotalShutdownTime` | double | Single longest number of minutes in a day that the Patroller application is closed. |
+| `TotalShutdownTimePercent` | double | Percentage of Longest shutdown over the total number of minutes in a day. |
+| `TotalStopTime` | double | Total number of minutes in operating time when the vehicle is stationary. |
+| `TotalStopTimePercent` | double | Percentage of total stop time over operating time. |
+| `Instances` | int | Total number of times the Patroller application is opened during the day. |
 
 #### HTTP request example
 
@@ -1882,42 +1864,42 @@ Use `LprReadById` to query a specific license plate read by its unique identifie
 
 | Name | Type | Description |
 |------|------|-------------|
-| ReadId | GUID | The unique identifier of the read. |
-| UserId | GUID | The unique identifier of the User. |
-| UnitId | GUID | The unique identifier of the LprUnit. |
-| PatrollerId | GUID | The unique identifier of the Patroller. |
-| LotId | GUID | The unique identifier of the Lot. This can be Guid.Empty |
-| PermitCategoryId | GUID | The unique identifier of the permit category. This can be Guid.Empty |
-| LprCameraDeviceId | GUID | The unique identifier of the LprCamera. |
-| Timestamp | Timestamp | The Timestamp. |
-| TimestampUtc | Timestamp | The Timestamp (UTC). |
-| TimeZoneId | string | The timezone. |
-| Plate | string | The plate number. |
-| PlateState | string | The plate state. |
-| MapType | int | The map type. |
-| X | double | The X coordinate. |
-| Y | double | The Y Coordinate. |
-| Street | string | The street name. |
-| CivicNumber | int | The civic number. |
-| UnitHeading | double | The heading of the unit. |
-| UnitSpeed | double | The speed of the unit. |
-| IsManualRead | bool | Boolean indicating whether the read is manual or automatic. |
-| IsHit | bool | The hit, true or false. |
-| LprImage | byte[] | The Lpr image. |
-| LprThumbnailImage | byte[] | The Lpr thumbnail image. |
-| ContextImage | byte[] | The context image. |
-| ContextThumbnailImage | byte[] | The context thumbnail image. |
-| OverviewOrTireImage | byte[] | The overview or tire image. |
-| OverviewOrTireThumbnailImage | byte[] | The overview or tire thumbnail image. |
-| Watermark | byte[] | The watermark. |
-| IsProtected | bool | The protected information. True if it is protected, otherwise false. |
-| ZoneId | GUID | The unique identifier of the shared permit rule. |
-| HasValidWatermark | bool | True if it has a valid watermark, otherwise false. |
-| TimestampImported | Timestamp | The timestamp imported. |
-| TimestampImportedUtc | Timestamp | The timestamp imported (UTC). |
-| AttributesXml | string | The xml attributes. |
-| AdditionalMediaContent | byte[] | The additional media content. |
-| AdditionalMediaThumbnailContent | byte[] | The additional media thumbnail content. |
+| `ReadId` | GUID | The unique identifier of the read. |
+| `UserId` | GUID | The unique identifier of the User. |
+| `UnitId` | GUID | The unique identifier of the LprUnit. |
+| `PatrollerId` | GUID | The unique identifier of the Patroller. |
+| `LotId` | GUID | The unique identifier of the Lot. This can be Guid.Empty |
+| `PermitCategoryId` | GUID | The unique identifier of the permit category. This can be Guid.Empty |
+| `LprCameraDeviceId` | GUID | The unique identifier of the LprCamera. |
+| `Timestamp` | Timestamp | The Timestamp. |
+| `TimestampUtc` | Timestamp | The Timestamp (UTC). |
+| `TimeZoneId` | string | The timezone. |
+| `Plate` | string | The plate number. |
+| `PlateState` | string | The plate state. |
+| `MapType` | int | The map type. |
+| `X` | double | The X coordinate. |
+| `Y` | double | The Y Coordinate. |
+| `Street` | string | The street name. |
+| `CivicNumber` | int | The civic number. |
+| `UnitHeading` | double | The heading of the unit. |
+| `UnitSpeed` | double | The speed of the unit. |
+| `IsManualRead` | bool | Boolean indicating whether the read is manual or automatic. |
+| `IsHit` | bool | The hit, true or false. |
+| `LprImage` | byte[] | The Lpr image. |
+| `LprThumbnailImage` | byte[] | The Lpr thumbnail image. |
+| `ContextImage` | byte[] | The context image. |
+| `ContextThumbnailImage` | byte[] | The context thumbnail image. |
+| `OverviewOrTireImage` | byte[] | The overview or tire image. |
+| `OverviewOrTireThumbnailImage` | byte[] | The overview or tire thumbnail image. |
+| `Watermark` | byte[] | The watermark. |
+| `IsProtected` | bool | The protected information. True if it is protected, otherwise false. |
+| `ZoneId` | GUID | The unique identifier of the shared permit rule. |
+| `HasValidWatermark` | bool | True if it has a valid watermark, otherwise false. |
+| `TimestampImported` | Timestamp | The timestamp imported. |
+| `TimestampImportedUtc` | Timestamp | The timestamp imported (UTC). |
+| `AttributesXml` | string | The xml attributes. |
+| `AdditionalMediaContent` | byte[] | The additional media content. |
+| `AdditionalMediaThumbnailContent` | byte[] | The additional media thumbnail content. |
 
 #### HTTP request example
 
@@ -1945,88 +1927,88 @@ Use `LprHitById` to query a specific license plate hit by its unique identifier.
 
 | Name | Type | Description |
 |------|------|-------------|
-| HitId | GUID | The unique identifier of the Hit. |
-| LprRuleId | GUID | The unique identifier of the SharedPermitRule entity. |
-| Timestamp | Timestamp | The timestamp of the hit. |
-| TimestampUtc | Timestamp | The timestamp of the hit (UTC). |
-| TimeZoneId | string | The timezone. |
-| UserActionType | int | The operator action taken on the hit. See [HitUserAction enumeration](web-sdk-enumerations#hituseraction-enumeration). |
-| HitType | int | The hit type. See [HitType enumeration](web-sdk-enumerations#hittype-enumeration). |
-| ReasonType | int | The hit reason. See [HitReason enumeration](web-sdk-enumerations#hitreason-enumeration). |
-| ExtraInfo | string | The extra information. |
-| AttributesXml | string | The xml attributes. |
-| Read1Id | GUID | The unique identifier of the Read1. |
-| Read1UserId | GUID | The unique identifier of the user id. This can return Guid.Empty. |
-| Read1UnitId | GUID | The unique identifier of the LprUnit entity. |
-| Read1PatrollerId | GUID | The unique identifier of the Patroller. |
-| Read1LotId | GUID | The unique identifier of the LotId. |
-| Read1PermitCategoryId | GUID | The unique identifier of the Permit category id. |
-| Read1LprCameraDeviceId | GUID | The unique identifier of the Device entity. |
-| Read1Timestamp | Timestamp | The read timestamp. |
-| Read1TimestampUtc | Timestamp | The read timestamp (UTC). |
-| Read1TimeZoneId | string | The timezone. |
-| Read1Plate | string | The license plate. |
-| Read1PlateState | string | The license plate state. |
-| Read1MapType | int | The map type. |
-| Read1X | double | The read x coordinates. |
-| Read1Y | double | The read y coordinates. |
-| Read1Street | string | The street. |
-| Read1CivicNumber | int | The civic number. |
-| Read1UnitHeading | double | The heading coordinates. |
-| Read1UnitSpeed | double | The unit speed. |
-| Read1IsManualRead | bool | Boolean indicating whether the read is manual or automatic. |
-| Read1LprImage | Byte[] | The Lpr image. |
-| Read1LprThumbnailImage | Byte[] | The Lpr thumbnail image. |
-| Read1ContextImage | Byte[] | The context image. |
-| Read1ContextThumbnailImage | Byte[] | The context thumbnail image. |
-| Read1OverviewOrTireImage | Byte[] | The overview or tire image. |
-| Read1OverviewOrTireThumbnailImage | Byte[] | The overview of thumbnail image. |
-| Read1Watermark | Byte[] | The read watermark. |
-| Read2Id | GUID | The unique identifier of the Read2. |
-| Read2UserId | GUID | The unique identifier of the user id. This can return Guid.Empty. |
-| Read2UnitId | GUID | The unique identifier of the LprUnit entity. |
-| Read2PatrollerId | GUID | The unique identifier of the Patroller. |
-| Read2LotId | GUID | The unique identifier of the LotId. |
-| Read2PermitCategoryId | GUID | The unique identifier of the Permit category id. |
-| Read2LprCameraDeviceId | GUID | The unique identifier of the Device entity. |
-| Read2Timestamp | Timestamp | The read timestamp. |
-| Read2TimestampUtc | Timestamp | The read timestamp (UTC). |
-| Read2TimeZoneId | String | The timezone. |
-| Read2Plate | String | The license plate. |
-| Read2PlateState | String | The license plate state. |
-| Read2MapType | Int32 | The map type. |
-| Read2X | double | The read x coordinates. |
-| Read2Y | double | The read y coordinates. |
-| Read2Street | string | The street. |
-| Read2CivicNumber | int | The civic number. |
-| Read2UnitHeading | double | The heading coordinates. |
-| Read2UnitSpeed | double | The unit speed. |
-| Read2IsManualRead | bool | Boolean indicating whether the read is manual or automatic. |
-| Read2LprImage | Byte[] | The Lpr image. |
-| Read2LprThumbnailImage | Byte[] | The Lpr thumbnail image. |
-| Read2ContextImage | Byte[] | The context image. |
-| Read2ContextThumbnailImage | Byte[] | The context thumbnail image. |
-| Read2OverviewOrTireImage | Byte[] | The overview or tire image. |
-| Read1OverviewOrTireThumbnailImage | Byte[] | The overview of thumbnail image. |
-| Read2Watermark | Byte[] | The read watermark. |
-| Watermark | Byte[] | The watermark. |
-| IsProtected | bool | The isProtected. true if it is protected, otherwise false. |
-| RejectReason | string | The reject reason. |
-| Read1ZoneId | GUID | The unique identifier of the SharedPermitRule entity. |
-| Read2ZoneId | GUID | The unique identifier of the SharedPermitRule entity. |
-| TimestampImported | Timestamp | The timestamp imported. |
-| TimestampImportedUtc | Timestamp | The timestamp imported (Utc). |
-| Read1TimestampImported | Timestamp | The read1 timestamp imported. |
-| Read1TimestampImportedUtc | Timestamp | The read1 timestamp imported (Utc). |
-| Read2TimestampImported | Timestamp | The read2 timestamp imported. |
-| Read2TimestampImportedUtc | Timestamp | The read2 timestamp imported (Utc). |
-| Read1AttributesXml | string | The read1 attributes xml. |
-| Read2AttributesXml | string | The read2 attributes xml. |
-| ProtectionExpirationUtc | Timestamp | The protection expiration (UTC). |
-| Read1AdditionalMediaContent | Byte[] | The additional media content. |
-| Read1AdditionalMediaThumbnailContent | Byte[] | The additional media thumbnail content. |
-| Read2AdditionalMediaContent | Byte[] | The additional media content. |
-| Read2AdditionalMediaThumbnailContent | Byte[] | The additional media thumbnail content. |
+| `HitId` | GUID | The unique identifier of the Hit. |
+| `LprRuleId` | GUID | The unique identifier of the SharedPermitRule entity. |
+| `Timestamp` | Timestamp | The timestamp of the hit. |
+| `TimestampUtc` | Timestamp | The timestamp of the hit (UTC). |
+| `TimeZoneId` | string | The timezone. |
+| `UserActionType` | int | The operator action taken on the hit. See [HitUserAction enumeration](web-sdk-enumerations#hituseraction-enumeration). |
+| `HitType` | int | The hit type. See [HitType enumeration](web-sdk-enumerations#hittype-enumeration). |
+| `ReasonType` | int | The hit reason. See [HitReason enumeration](web-sdk-enumerations#hitreason-enumeration). |
+| `ExtraInfo` | string | The extra information. |
+| `AttributesXml` | string | The xml attributes. |
+| `Read1Id` | GUID | The unique identifier of the Read1. |
+| `Read1UserId` | GUID | The unique identifier of the user id. This can return Guid.Empty. |
+| `Read1UnitId` | GUID | The unique identifier of the LprUnit entity. |
+| `Read1PatrollerId` | GUID | The unique identifier of the Patroller. |
+| `Read1LotId` | GUID | The unique identifier of the LotId. |
+| `Read1PermitCategoryId` | GUID | The unique identifier of the Permit category id. |
+| `Read1LprCameraDeviceId` | GUID | The unique identifier of the Device entity. |
+| `Read1Timestamp` | Timestamp | The read timestamp. |
+| `Read1TimestampUtc` | Timestamp | The read timestamp (UTC). |
+| `Read1TimeZoneId` | string | The timezone. |
+| `Read1Plate` | string | The license plate. |
+| `Read1PlateState` | string | The license plate state. |
+| `Read1MapType` | int | The map type. |
+| `Read1X` | double | The read x coordinates. |
+| `Read1Y` | double | The read y coordinates. |
+| `Read1Street` | string | The street. |
+| `Read1CivicNumber` | int | The civic number. |
+| `Read1UnitHeading` | double | The heading coordinates. |
+| `Read1UnitSpeed` | double | The unit speed. |
+| `Read1IsManualRead` | bool | Boolean indicating whether the read is manual or automatic. |
+| `Read1LprImage` | Byte[] | The Lpr image. |
+| `Read1LprThumbnailImage` | Byte[] | The Lpr thumbnail image. |
+| `Read1ContextImage` | Byte[] | The context image. |
+| `Read1ContextThumbnailImage` | Byte[] | The context thumbnail image. |
+| `Read1OverviewOrTireImage` | Byte[] | The overview or tire image. |
+| `Read1OverviewOrTireThumbnailImage` | Byte[] | The overview of thumbnail image. |
+| `Read1Watermark` | Byte[] | The read watermark. |
+| `Read2Id` | GUID | The unique identifier of the Read2. |
+| `Read2UserId` | GUID | The unique identifier of the user id. This can return Guid.Empty. |
+| `Read2UnitId` | GUID | The unique identifier of the LprUnit entity. |
+| `Read2PatrollerId` | GUID | The unique identifier of the Patroller. |
+| `Read2LotId` | GUID | The unique identifier of the LotId. |
+| `Read2PermitCategoryId` | GUID | The unique identifier of the Permit category id. |
+| `Read2LprCameraDeviceId` | GUID | The unique identifier of the Device entity. |
+| `Read2Timestamp` | Timestamp | The read timestamp. |
+| `Read2TimestampUtc` | Timestamp | The read timestamp (UTC). |
+| `Read2TimeZoneId` | String | The timezone. |
+| `Read2Plate` | String | The license plate. |
+| `Read2PlateState` | String | The license plate state. |
+| `Read2MapType` | Int32 | The map type. |
+| `Read2X` | double | The read x coordinates. |
+| `Read2Y` | double | The read y coordinates. |
+| `Read2Street` | string | The street. |
+| `Read2CivicNumber` | int | The civic number. |
+| `Read2UnitHeading` | double | The heading coordinates. |
+| `Read2UnitSpeed` | double | The unit speed. |
+| `Read2IsManualRead` | bool | Boolean indicating whether the read is manual or automatic. |
+| `Read2LprImage` | Byte[] | The Lpr image. |
+| `Read2LprThumbnailImage` | Byte[] | The Lpr thumbnail image. |
+| `Read2ContextImage` | Byte[] | The context image. |
+| `Read2ContextThumbnailImage` | Byte[] | The context thumbnail image. |
+| `Read2OverviewOrTireImage` | Byte[] | The overview or tire image. |
+| `Read1OverviewOrTireThumbnailImage` | Byte[] | The overview of thumbnail image. |
+| `Read2Watermark` | Byte[] | The read watermark. |
+| `Watermark` | Byte[] | The watermark. |
+| `IsProtected` | bool | The isProtected. true if it is protected, otherwise false. |
+| `RejectReason` | string | The reject reason. |
+| `Read1ZoneId` | GUID | The unique identifier of the SharedPermitRule entity. |
+| `Read2ZoneId` | GUID | The unique identifier of the SharedPermitRule entity. |
+| `TimestampImported` | Timestamp | The timestamp imported. |
+| `TimestampImportedUtc` | Timestamp | The timestamp imported (Utc). |
+| `Read1TimestampImported` | Timestamp | The read1 timestamp imported. |
+| `Read1TimestampImportedUtc` | Timestamp | The read1 timestamp imported (Utc). |
+| `Read2TimestampImported` | Timestamp | The read2 timestamp imported. |
+| `Read2TimestampImportedUtc` | Timestamp | The read2 timestamp imported (Utc). |
+| `Read1AttributesXml` | string | The read1 attributes xml. |
+| `Read2AttributesXml` | string | The read2 attributes xml. |
+| `ProtectionExpirationUtc` | Timestamp | The protection expiration (UTC). |
+| `Read1AdditionalMediaContent` | Byte[] | The additional media content. |
+| `Read1AdditionalMediaThumbnailContent` | Byte[] | The additional media thumbnail content. |
+| `Read2AdditionalMediaContent` | Byte[] | The additional media content. |
+| `Read2AdditionalMediaThumbnailContent` | Byte[] | The additional media thumbnail content. |
 
 #### HTTP request example
 
@@ -2053,33 +2035,33 @@ Use `ParkingSession` to query parking session information, including entry and e
 
 | Name | Type | Description |
 |------|------|-------------|
-| ParkingZoneId | GUID | Unique identifier of the parking zone |
-| ParkingZoneRuleId | GUID | Parking zone rule that governs this session |
-| ParkingSessionId | GUID | Unique identifier for the parking session |
-| EntryPlateNumber | string | License plate number captured at entry |
-| EntryContextImage | byte[] | Context image captured at session entry |
-| EntryLPRImage | byte[] | LPR image captured at session entry |
-| ExitPlateNumber | string | License plate number captured at exit |
-| StartTimestamp | Timestamp | Timestamp when the parking session started |
-| ViolationTimestamp | Timestamp | Timestamp when a violation was detected |
-| CompletedTimestamp | Timestamp | Timestamp when the session was completed |
-| TotalDuration | Duration | Total duration of the parking session |
-| SessionState | int | Current state of the parking session. Values: 0=Completed, 1=Enforced, 2=Violation, 3=Valid. |
-| StateReason | int | Reason code for the current session state |
-| ConvenienceTimeDuration | Duration | Duration of convenience time applied |
-| ConvenienceTimeTimestamp | Timestamp | Timestamp when convenience time was applied |
-| EnforcedDuration | Duration | Duration the session was under enforcement |
-| EnforcedTimestamp | Timestamp | Timestamp when enforcement began |
-| ExitContextImage | byte[] | Context image captured at session exit |
-| ExitLPRImage | byte[] | LPR image captured at session exit |
-| GracePeriodDuration | Duration | Duration of grace period applied |
-| GracePeriodTimestamp | Timestamp | Timestamp when grace period was applied |
-| PaidDuration | Duration | Duration of time that was paid for |
-| PaidTimestamp | Timestamp | Timestamp when payment was made |
-| ViolationDuration | Duration | Duration the vehicle was in violation |
-| ParkingEntryReadId | GUID | Read ID associated with the parking entry |
-| ParkingExitReadId | GUID | Read ID associated with the parking exit |
-| PermitId | GUID | Permit ID if session is associated with a permit |
+| `ParkingZoneId` | GUID | Unique identifier of the parking zone |
+| `ParkingZoneRuleId` | GUID | Parking zone rule that governs this session |
+| `ParkingSessionId` | GUID | Unique identifier for the parking session |
+| `EntryPlateNumber` | string | License plate number captured at entry |
+| `EntryContextImage` | byte[] | Context image captured at session entry |
+| `EntryLPRImage` | byte[] | LPR image captured at session entry |
+| `ExitPlateNumber` | string | License plate number captured at exit |
+| `StartTimestamp` | Timestamp | Timestamp when the parking session started |
+| `ViolationTimestamp` | Timestamp | Timestamp when a violation was detected |
+| `CompletedTimestamp` | Timestamp | Timestamp when the session was completed |
+| `TotalDuration` | Duration | Total duration of the parking session |
+| `SessionState` | int | Current state of the parking session. Values: 0=Completed, 1=Enforced, 2=Violation, 3=Valid. |
+| `StateReason` | int | Reason code for the current session state |
+| `ConvenienceTimeDuration` | Duration | Duration of convenience time applied |
+| `ConvenienceTimeTimestamp` | Timestamp | Timestamp when convenience time was applied |
+| `EnforcedDuration` | Duration | Duration the session was under enforcement |
+| `EnforcedTimestamp` | Timestamp | Timestamp when enforcement began |
+| `ExitContextImage` | byte[] | Context image captured at session exit |
+| `ExitLPRImage` | byte[] | LPR image captured at session exit |
+| `GracePeriodDuration` | Duration | Duration of grace period applied |
+| `GracePeriodTimestamp` | Timestamp | Timestamp when grace period was applied |
+| `PaidDuration` | Duration | Duration of time that was paid for |
+| `PaidTimestamp` | Timestamp | Timestamp when payment was made |
+| `ViolationDuration` | Duration | Duration the vehicle was in violation |
+| `ParkingEntryReadId` | GUID | Read ID associated with the parking entry |
+| `ParkingExitReadId` | GUID | Read ID associated with the parking exit |
+| `PermitId` | GUID | Permit ID if session is associated with a permit |
 
 #### HTTP request example
 
@@ -2102,32 +2084,32 @@ Use `ParkingSessionById` to query a specific parking session by its unique ident
 
 | Name | Type | Description |
 |------|------|-------------|
-| ParkingZoneId | GUID | The unique identifier of the Parking Zone. |
-| ParkingRuleId | GUID | The unique identifier of the Parking Rule. |
-| ParkingSessionId | GUID | The unique identifier of the Parking Session. |
-| EntryPlateNumber | string | The entry plate number. |
-| EntryContextImage | byte[] | The entry context image. |
-| EntryLPRImage | byte[] | The entry LPR image. |
-| ExitPlateNumber | string | The exit plate number. |
-| StartTimestamp | Timestamp | The start timestamp. |
-| ViolationTimestamp | Timestamp | The violation timestamp. |
-| CompletedTimestamp | Timestamp | The completed timestamp. |
-| TotalDuration | Duration | The total duration timespan. |
-| SessionState | int | The session state. |
-| StateReason | int | The state reason. |
-| ConvenienceTimeDuration | Duration | The convenience time duration. |
-| ConvenienceTimeTimestamp | Timestamp | The convenience time timestamp. |
-| EnforcedDuration | Duration | The enforced duration timespan. |
-| EnforcedTimestamp | Timestamp | The enforced timestamp. |
-| ExitContextImage | byte[] | The exit context image. |
-| ExitLPRImage | byte[] | The exit lpr image. |
-| GracePeriodDuration | Duration | The grace period duration. |
-| GracePeriodTimestamp | Timestamp | The grace period timestamp. |
-| PaidDuration | Duration | The paid duration timespan. |
-| PaidTimestamp | Timestamp | The paid timestamp. |
-| ViolationDuration | Duration | The violation duration timespan. |
-| ParkingEntryReadIdColumnName | GUID | The entry read ID. |
-| ParkingExitReadIdColumnName | GUID | The exit read ID. |
+| `ParkingZoneId` | GUID | The unique identifier of the Parking Zone. |
+| `ParkingRuleId` | GUID | The unique identifier of the Parking Rule. |
+| `ParkingSessionId` | GUID | The unique identifier of the Parking Session. |
+| `EntryPlateNumber` | string | The entry plate number. |
+| `EntryContextImage` | byte[] | The entry context image. |
+| `EntryLPRImage` | byte[] | The entry LPR image. |
+| `ExitPlateNumber` | string | The exit plate number. |
+| `StartTimestamp` | Timestamp | The start timestamp. |
+| `ViolationTimestamp` | Timestamp | The violation timestamp. |
+| `CompletedTimestamp` | Timestamp | The completed timestamp. |
+| `TotalDuration` | Duration | The total duration timespan. |
+| `SessionState` | int | The session state. |
+| `StateReason` | int | The state reason. |
+| `ConvenienceTimeDuration` | Duration | The convenience time duration. |
+| `ConvenienceTimeTimestamp` | Timestamp | The convenience time timestamp. |
+| `EnforcedDuration` | Duration | The enforced duration timespan. |
+| `EnforcedTimestamp` | Timestamp | The enforced timestamp. |
+| `ExitContextImage` | byte[] | The exit context image. |
+| `ExitLPRImage` | byte[] | The exit lpr image. |
+| `GracePeriodDuration` | Duration | The grace period duration. |
+| `GracePeriodTimestamp` | Timestamp | The grace period timestamp. |
+| `PaidDuration` | Duration | The paid duration timespan. |
+| `PaidTimestamp` | Timestamp | The paid timestamp. |
+| `ViolationDuration` | Duration | The violation duration timespan. |
+| `ParkingEntryReadIdColumnName` | GUID | The entry read ID. |
+| `ParkingExitReadIdColumnName` | GUID | The exit read ID. |
 
 #### HTTP request example
 
@@ -2220,10 +2202,10 @@ Use `LpmLoginRecorderPerPatroller` to query patroller logon and logoff history i
 
 | Name | Type | Description |
 |------|------|-------------|
-| Date | Timestamp | Day of the Patroller shift. |
-| UserId | GUID | The unique identifier of the Patroller. |
-| LoginTimestamp | Timestamp | Log on timestamp. |
-| LogoutTimestamp | Timestamp | Log off timestamp. |
+| `Date` | Timestamp | Day of the Patroller shift. |
+| `UserId` | GUID | The unique identifier of the Patroller. |
+| `LoginTimestamp` | Timestamp | Log on timestamp. |
+| `LogoutTimestamp` | Timestamp | Log off timestamp. |
 
 #### HTTP request example
 
@@ -2249,12 +2231,12 @@ Use `LpmReadsHitsStatsPerDay` to query daily LPR statistics, including aggregate
 
 | Name | Type | Description |
 |------|------|-------------|
-| Date | Timestamp | Day of the Patroller shift. |
-| NbHits | int | The number of hits. |
-| NbHitsEnforced | int | The number of enforced hits. |
-| NbHitsNotEnforced | int | The number of hits that were not enforced. |
-| NbHitsRejected | int | The number of hits that were rejected. |
-| NbReads | int | The number of license plate reads. |
+| `Date` | Timestamp | Day of the Patroller shift. |
+| `NbHits` | int | The number of hits. |
+| `NbHitsEnforced` | int | The number of enforced hits. |
+| `NbHitsNotEnforced` | int | The number of hits that were not enforced. |
+| `NbHitsRejected` | int | The number of hits that were rejected. |
+| `NbReads` | int | The number of license plate reads. |
 
 #### HTTP request example
 
@@ -2278,16 +2260,16 @@ Use `LprImage` to query full-size images associated with LPR reads or hits, incl
 
 | Name | Type | Description |
 |------|------|-------------|
-| ReadId | GUID | The unique identifier of the Read. |
-| HitId | GUID | The unique identifier of the Hit. |
-| LprImage | byte[] | Image associated with the Read or Hit. |
-| ContextImage | byte[] | Context image associated with the Read or Hit. |
-| OverviewOrTireImage | byte[] | Overview or tire image associated with the Read or Hit. |
-| LprThumbnailImage | byte[] | Thumbnail of the image associated with the Read or Hit. |
-| ContextThumbnailImage | byte[] | Thumbnail of the context image associated with the Read or Hit. |
-| OverviewOrTireImageThumbnailImage | byte[] | Thumbnail of the overview or tire image associated with the Read or Hit. |
-| AdditionalMediaContent | byte[] | Additional media content associated with the Read or Hit. |
-| AdditionalMediaThumbnailContent | byte[] | Thumbnail additional media content associated with the Read or Hit. |
+| `ReadId` | GUID | The unique identifier of the Read. |
+| `HitId` | GUID | The unique identifier of the Hit. |
+| `LprImage` | byte[] | Image associated with the Read or Hit. |
+| `ContextImage` | byte[] | Context image associated with the Read or Hit. |
+| `OverviewOrTireImage` | byte[] | Overview or tire image associated with the Read or Hit. |
+| `LprThumbnailImage` | byte[] | Thumbnail of the image associated with the Read or Hit. |
+| `ContextThumbnailImage` | byte[] | Thumbnail of the context image associated with the Read or Hit. |
+| `OverviewOrTireImageThumbnailImage` | byte[] | Thumbnail of the overview or tire image associated with the Read or Hit. |
+| `AdditionalMediaContent` | byte[] | Additional media content associated with the Read or Hit. |
+| `AdditionalMediaThumbnailContent` | byte[] | Thumbnail of the additional media content associated with the read or hit. |
 
 #### HTTP request example
 
@@ -2431,7 +2413,7 @@ Use `HardwareInventoryReport` to query hardware inventory for units, controllers
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 
 > [!NOTE]
-> If no SourceTypes are specified, all available unit types will be queried. The QueryControllers, QueryExpanders, QueryLocksets, and QueryReaders flags only apply to AccessControl unit types.
+> If you omit `SourceTypes`, the query includes all available unit types. The `QueryControllers`, `QueryExpanders`, `QueryLocksets`, and `QueryReaders` flags apply only to `AccessControl` unit types.
 
 #### Response format
 
@@ -2568,27 +2550,27 @@ Main Table (Table 0):
 
 | Name | Type | Description |
 |------|------|-------------|
-| InstanceID | int | The unique identifier of this alarm instance. |
-| Alarm | string | The alarm entity GUID string. |
-| TriggerEntity | string | Source entity GUID string that generated the alarm (for example, a user). |
-| TriggerEvent | int | Source event integer value of the origin of the trigger (for example, manual action). |
-| TriggerTime | string | Time (UTC) at which the alarm was triggered in Security Center. ISO 8601 format. |
-| AckedTime | string | Time (UTC) at which the alarm was acked. ISO 8601 format (null or min value if not acked). |
-| AckedBy | string | GUID string of who acked the alarm, empty GUID if not acked. |
-| CreationTime | string | Time at which the alarm was created. ISO 8601 format. TriggerTime != CreationTime when alarm was created in third party system. |
-| OfflinePeriod | int | The integer value of OfflinePeriodType during which the event took place. |
-| AckReason | int | The integer value of AckReason of the alarm. |
-| ExternalInstanceID | int | External instance ID (for a federated alarm). |
-| InvestigatedBy | string | GUID string of who investigated the alarm, empty GUID if no investigation. |
-| InvestigatedTime | string | Time (UTC) at which the alarm was investigated. ISO 8601 format (null or min value if never investigated). |
-| State | int | The alarm state: `0` = `None`, `1` = `Active`, `2` = `Acked`, `3` = `SourceConditionInvestigating`, `4` = `AknowledgeRequired`. See [AlarmState enumeration](web-sdk-enumerations#alarmstate-enumeration). |
-| HasSourceCondition | bool | Whether the alarm has a source condition. |
-| Priority | int | Priority integer value of the alarm. |
-| DynamicContext | string | Dynamic Context of the alarm. |
+| `InstanceID` | int | The unique identifier of this alarm instance. |
+| `Alarm` | string | The alarm entity GUID string. |
+| `TriggerEntity` | string | Source entity GUID string that generated the alarm (for example, a user). |
+| `TriggerEvent` | int | Source event integer value of the origin of the trigger (for example, manual action). |
+| `TriggerTime` | string | Time (UTC) at which the alarm was triggered in Security Center. ISO 8601 format. |
+| `AckedTime` | string | Time in UTC when the alarm was acknowledged. ISO 8601 format. Null or the minimum value if not acknowledged. |
+| `AckedBy` | string | GUID string identifying who acknowledged the alarm. Empty GUID if not acknowledged. |
+| `CreationTime` | string | Time at which the alarm was created. ISO 8601 format. TriggerTime != CreationTime when alarm was created in third party system. |
+| `OfflinePeriod` | int | The integer value of OfflinePeriodType during which the event took place. |
+| `AckReason` | int | The integer value of AckReason of the alarm. |
+| `ExternalInstanceID` | int | External instance ID (for a federated alarm). |
+| `InvestigatedBy` | string | GUID string of who investigated the alarm, empty GUID if no investigation. |
+| `InvestigatedTime` | string | Time (UTC) at which the alarm was investigated. ISO 8601 format (null or min value if never investigated). |
+| `State` | int | The alarm state: `0` = `None`, `1` = `Active`, `2` = `Acked`, `3` = `SourceConditionInvestigating`, `4` = `AknowledgeRequired`. See [AlarmState enumeration](web-sdk-enumerations#alarmstate-enumeration). |
+| `HasSourceCondition` | bool | Whether the alarm has a source condition. |
+| `Priority` | int | Priority integer value of the alarm. |
+| `DynamicContext` | string | Dynamic Context of the alarm. |
 
 #### Example requests
 
-Query all recent alarms:
+Query alarms triggered during a specified period:
 ```http
 GET /report/AlarmActivity?q=TriggeredTimeRange.SetTimeRange(2025-11-01T00:00:00Z,2025-11-13T23:59:59Z),MaximumResultCount=100
 ```
@@ -2663,27 +2645,27 @@ Use `Incident` to query incident records created in Security Center. Incidents c
 
 | Name | Type | Description |
 |------|------|-------------|
-| GUID | GUID | The unique identifier of the incident. |
-| IncidentTemplate | GUID | The unique identifier of the IncidentTemplate. Generally, this is Guid.Empty when there is no template applied. |
-| Data | string | An XML string that represents the incident. It contains the information regarding the FormattedText, the language, the source guid, and other entities |
-| Note | string | The description field of the incident. |
-| CreatedBy | GUID | The unique identifier of the user that created the incident. |
-| ModifiedBy | GUID | The unique identifier of the user that modified the incident. When an incident is created, this field is generally the same as the user that created the incident. |
-| GuidReference | string | An XML string that represents the entities that are attached as reference to this incident. |
-| CreationTimestamp | Timestamp | The timestamp (UTC) creation of the incident. This is the time saved when the user clicks on the Create Button. |
-| ModificationTimestamp | Timestamp | The timestamp (UTC) of the modification of the incident. |
-| AlarmInstance | int | The unique Id of the alarm responsible of the incident. |
-| EventType | int | The EventType responsible of the incident. |
-| IncidentTimestamp | Timestamp | The timestamp (UTC) the incident initially got created. This happens as soon as the alarm is acknowledged. |
-| Category | string | The category of the incident. |
-| AttachedData | string | An XML string that represents the attached video sequence to the incident |
-| Title | string | The title of the incident. |
-| Latitude | double | Latitude coordinate of the incident location. `0.0` when not set. |
-| Longitude | double | Longitude coordinate of the incident location. `0.0` when not set. |
+| `GUID` | GUID | The unique identifier of the incident. |
+| `IncidentTemplate` | GUID | The unique identifier of the IncidentTemplate. Generally, this is Guid.Empty when there is no template applied. |
+| `Data` | string | An XML string that represents the incident. It contains the information regarding the FormattedText, the language, the source guid, and other entities |
+| `Note` | string | The description field of the incident. |
+| `CreatedBy` | GUID | The unique identifier of the user that created the incident. |
+| `ModifiedBy` | GUID | The unique identifier of the user that modified the incident. When an incident is created, this field is generally the same as the user that created the incident. |
+| `GuidReference` | string | An XML string that represents the entities that are attached as reference to this incident. |
+| `CreationTimestamp` | Timestamp | The timestamp (UTC) creation of the incident. This is the time saved when the user clicks on the Create Button. |
+| `ModificationTimestamp` | Timestamp | The timestamp (UTC) of the modification of the incident. |
+| `AlarmInstance` | int | The unique Id of the alarm responsible of the incident. |
+| `EventType` | int | The EventType responsible of the incident. |
+| `IncidentTimestamp` | Timestamp | The timestamp (UTC) the incident initially got created. This happens as soon as the alarm is acknowledged. |
+| `Category` | string | The category of the incident. |
+| `AttachedData` | string | An XML string that represents the attached video sequence to the incident |
+| `Title` | string | The title of the incident. |
+| `Latitude` | double | Latitude coordinate of the incident location. `0.0` when not set. |
+| `Longitude` | double | Longitude coordinate of the incident location. `0.0` when not set. |
 
 #### HTTP request examples
 
-Example 1: Query recent incidents
+Example 1: Query incidents during a specified period
 
 ```http
 GET /report/Incident?q=TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-31T23:59:59Z),MaximumResultCount=100
@@ -2791,19 +2773,19 @@ The response includes these columns:
 
 | Name | Type | Description |
 |------|------|-------------|
-| Timestamp | string | The time (UTC) at which the event occurred. ISO 8601 format. |
-| EventType | int | The EventType integer value of the access control event. |
-| UnitGuid | string | The unique identifier (GUID string) of the access control unit involved in the event. |
-| DeviceGuid | string | The unique identifier (GUID string) of the Device (Reader, InputDevice, and other entities) involved in the event. |
-| APGuid | string | The unique identifier (GUID string) of the access point (DoorSide, and other entities) involved in the event. |
-| SourceGuid | string | The GUID string of the source entity (DoorSide, Door, Area). |
-| CredentialGuid | string | The unique identifier (GUID string) of the primary Credential involved in the event. |
-| CardholderGuid | string | The unique identifier (GUID string) of the Cardholder (visitor) involved in the event. |
-| Credential2Guid | string | The unique identifier (GUID string) of the second Credential involved in the event. |
-| TimeZone | string | The standard name of the Timezone in which the event occurred. |
-| OccurrencePeriod | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
-| AccessPointGroupGuid | string | The unique identifier (GUID string) of the access point group (Door, Area, and other entities) involved in the event. |
-| CustomEventMessage | string | The message stored in the custom event description. |
+| `Timestamp` | string | The time (UTC) at which the event occurred. ISO 8601 format. |
+| `EventType` | int | The EventType integer value of the access control event. |
+| `UnitGuid` | string | The unique identifier (GUID string) of the access control unit involved in the event. |
+| `DeviceGuid` | string | The unique identifier (GUID string) of the Device (Reader, InputDevice, and other entities) involved in the event. |
+| `APGuid` | string | The unique identifier (GUID string) of the access point (DoorSide, and other entities) involved in the event. |
+| `SourceGuid` | string | The GUID string of the source entity (DoorSide, Door, Area). |
+| `CredentialGuid` | string | The unique identifier (GUID string) of the primary Credential involved in the event. |
+| `CardholderGuid` | string | The unique identifier (GUID string) of the Cardholder (visitor) involved in the event. |
+| `Credential2Guid` | string | The unique identifier (GUID string) of the second Credential involved in the event. |
+| `TimeZone` | string | The standard name of the Timezone in which the event occurred. |
+| `OccurrencePeriod` | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
+| `AccessPointGroupGuid` | string | The unique identifier (GUID string) of the access point group (Door, Area, and other entities) involved in the event. |
+| `CustomEventMessage` | string | The message stored in the custom event description. |
 
 #### Example requests
 
@@ -2853,7 +2835,7 @@ Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical fil
 | Name | Type | Description |
 |------|------|-------------|
 | `Timestamp` | Timestamp | The UTC timestamp for the event |
-| `EventType` | int | The event type that was fired |
+| `EventType` | int | The type of event that was raised |
 | `IntrusionUnitId` | GUID | The GUID for the intrusion unit involved in the event |
 | `IntrusionAreaId` | GUID | The GUID for the intrusion area involved in the event |
 | `DeviceId` | GUID | The GUID for the device involved in the event |
@@ -2872,9 +2854,10 @@ Use `IntrusionAreaActivity` to query intrusion detection area activity, includin
 
 Uses the shared intrusion filters listed above with `IntrusionAreas` as the entity collection filter.
 
-Entity Expansion:
-- If an Area entity GUID is provided, all intrusion areas attached to that area will be queried
-- If the SystemConfiguration entity GUID is provided, all intrusion areas in the system will be queried
+The entities queried depend on the GUID you specify:
+
+- An `Area` entity GUID queries all intrusion areas attached to that area.
+- The `SystemConfiguration` entity GUID queries all intrusion areas in the system.
 
 #### Response format
 
@@ -2971,7 +2954,7 @@ Execute with result limit:
 GET /report/ExecuteSavedTask?q=TaskGuid={saved-task-guid},UserGuid={user-guid},MaximumResultCount=500
 ```
 
-For example, if the saved task is configured to run a CardholderActivity report, the response will contain the same columns as CardholderActivity (Timestamp, EventType, CardholderGuid, and other entities). If it's an LPR report, you'll get LPR-specific columns.
+For example, a saved task configured to run a `CardholderActivity` report returns columns such as `Timestamp`, `EventType`, and `CardholderGuid`. A saved task configured to run an LPR report returns that report’s columns.
 
 ### Custom
 
@@ -3000,12 +2983,9 @@ The custom report has these characteristics:
 
 #### Response format (dynamic schema)
 
-The response format is determined by the custom report configuration and may vary based on the entities and events being queried.
+Each custom report defines its response columns and their data types.
 
-Common characteristics:
-- Schema is dynamic and based on the query configuration
-- Empty results may not return column definitions
-- Column types depend on the entities and events in the query
+Empty results may not return column definitions.
 
 #### Example requests
 

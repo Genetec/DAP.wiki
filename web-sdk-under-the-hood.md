@@ -1,6 +1,6 @@
 # Understanding Web SDK internals
 
-For developers who want to understand how `q=` requests are interpreted, which SDK operations they can reach, and where the syntax has practical limits.
+This guide explains how the Web SDK interprets `q=` requests, which SDK operations these requests support, and the limits of the query syntax.
 
 ## How the Web SDK works
 
@@ -82,7 +82,7 @@ At a high level, each `q=` route:
 The route-specific differences matter:
 
 - `/entity` requires the query to select an entity before other filters are applied.
-- `/alarm` forwards each filter sequentially to `AlarmManager` and reshapes some method results under fixed keys.
+- `/alarm` forwards each filter sequentially to `AlarmManager` and returns some method results under fixed keys.
 - `/action` forwards each filter sequentially to `ActionManager` and returns the non-null method results.
 - `/report` creates the selected report query object, applies the filters, then executes the query once.
 - `/incident` supports the `NewIncident` keyword and `GetIncident(...)` in addition to member access on the current incident.
@@ -262,7 +262,7 @@ POST /entity?q=entity={door-guid},DoorSideIn.AddCamera({camera-guid})
 
 ### Method matching
 
-When multiple overloads exist, choose a call shape that makes the intended overload unambiguous:
+When a method has multiple overloads, supply arguments that unambiguously identify the intended overload:
 
 - Method names are matched case-insensitively.
 - Arguments are bound positionally.
@@ -330,7 +330,7 @@ Common binding paths include:
 
 For collection-valued method parameters, pass the entire list as one argument. `SetParkingZoneRules({guid-1},{guid-2})` is a two-argument call, not a single `List<Guid>` argument.
 
-The reliable parameter shapes are primitives, enums, `Guid`, `DateTime`, `TimeSpan`, entity references, collection literals, and SDK classes that you can construct directly in the query.
+You can supply primitives, enums, `Guid`, `DateTime`, `TimeSpan`, entity references, collection literals, and SDK classes that you can construct directly in the query.
 
 Important constraints:
 
@@ -340,7 +340,7 @@ Important constraints:
 | Abstract class parameters | The Web SDK cannot instantiate an abstract type |
 | Types without a simple scalar form or accessible constructor path | The Web SDK cannot create the value directly from the query |
 
-Treat interface-typed or abstract parameters as unsupported unless you already have a tested request shape for that exact method.
+Treat interface-typed or abstract parameters as unsupported unless you already have a tested request for that exact method.
 
 When the target SDK member expects an entity value, use a GUID or `LogicalId(...)` expression.
 
@@ -392,21 +392,21 @@ These operators are not universal. Each one depends on a specific collection cap
 - `*` requires a `Clear()` method.
 - `[0]` requires an integer indexer.
 
-The supported operations depend on the declared collection shape:
+The supported operations depend on the declared collection type:
 
-| Declared collection shape | `@item` | `-item` | `-[0]` | `*` | `[0]` | Notes |
+| Declared collection type | `@item` | `-item` | `-[0]` | `*` | `[0]` | Notes |
 |---------------------------|---------|---------|--------|-----|-------|-------|
 | `EntityCollection` and its subclasses | Yes | Yes | Yes | Yes | Yes | Mutable indexed `Guid` collections. Representative members: `Door.UnlockSchedules`, `Cardholder.Credentials`, `Cardholder.Groups`. |
 | `IList<T>`, `List<T>`, `Collection<T>`, `ObservableCollection<T>` | Yes | Yes | Yes | Yes | Yes | Mutable indexed collections. Collection operators (`@`, `-`, `*`) only work when the getter returns a live reference to the backing collection (for example, `AccessRule.Members : ObservableCollection<Guid>`). When the getter returns a copy, use `=` with list literal syntax instead (see below). |
 | `ICollection<T>` | Yes | Yes | No | No | No | Mutable but not numerically indexed, and it declares no `Clear()` method. Common on query objects such as `ParkingZones`, `SourceIds`, and `CustomFields`. |
 | `ReadOnlyCollection<T>` | No | No | No | No | Yes | Read-only but indexed. Representative member: `Map.MapObjects : ReadOnlyCollection<MapObject>`. |
 | `IReadOnlyCollection<T>` | No | No | No | No | No | Read-only and not numerically indexed. Representative members: `Cardholder.Parents`, `CardholderGroup.Children`. |
-| `IEnumerable<T>` | No | No | No | No | No | Enumeration surface only. Representative members: `User.PrivateTasks`, `User.PublicTasks`. |
+| `IEnumerable<T>` | No | No | No | No | No | Supports enumeration only. Representative members: `User.PrivateTasks`, `User.PublicTasks`. |
 | Other concrete collection classes | Depends | Depends | Depends | Depends | Depends | A concrete class does not get special treatment just because it is concrete. `BehaviorCollection`, for example, is not a general mutable indexed collection. |
 
 These rules assume the supplied value can be converted to the collection item type. GUID collections are usually straightforward. Object collections may require constructor syntax or dedicated entity methods instead of a raw scalar value.
 
-A method parameter typed as a supported collection or dictionary shape is supplied as a single literal. For example, a method taking `List<Guid>` accepts `{guid-1,guid-2}` as one argument. See [Type system and conversions](#type-system-and-conversions) for the supported shapes.
+A method parameter typed as a supported collection or dictionary type is supplied as a single literal. For example, a method taking `List<Guid>` accepts `{guid-1,guid-2}` as one argument. See [Type system and conversions](#type-system-and-conversions) for the supported types.
 
 A dictionary-typed property or method parameter uses nested `{key,value}` groups, one per entry:
 
@@ -445,7 +445,7 @@ The collection object returned by the getter decides the behavior:
 
 - A get-only property can still support collection updates when it returns a mutable collection instance. That is why `UnlockSchedules`, `Credentials`, and `Groups` work with collection operators even though those properties do not have setters.
 - A get-only property remains read-only when the returned type is read-only. `MapObjects`, `Parents`, and `Children` stay read-only for that reason.
-- A settable property does not become indexable or fully mutable just because it has a setter. The collection shape still decides which operators are valid.
+- A settable property does not become indexable or fully mutable just because it has a setter. The collection type still determines which operators are valid.
 - When a settable collection property returns a copy from its getter, collection operators (`@`, `-`, `*`) mutate the copy and the changes are lost. Use the `=` operator with list literal syntax to replace the entire collection through the setter:
 
 ```http
@@ -560,9 +560,9 @@ Use these rules:
 - URL-encode transport-sensitive characters such as spaces, `+`, braces, and non-ASCII text when you build raw URLs manually.
 
 > [!WARNING]
-> A leading `-` in a non-string property value is a known limitation. In some `q=` request shapes, the Web SDK does not treat it as a negative sign.
+> A leading `-` in a non-string property value is a known limitation. In some `q=` requests, the Web SDK does not treat it as a negative sign.
 >
-> For example, `Latitude=-45.5` can fail instead of setting a negative latitude. Do not assume `Property=-value` is safe for direct non-string property assignments unless you have tested that exact request shape on your target version.
+> For example, `Latitude=-45.5` can fail instead of setting a negative latitude. Do not assume `Property=-value` is safe for direct non-string property assignments unless you have tested that exact request on your target version.
 
 The HTTP layer URL-decodes query parameters before the Web SDK parses them. To include a literal comma in a value, encode a backslash before the comma. For example, `Incident%5C%2C%20text` is decoded to `Incident\\, text`, which stores `Incident, text`.
 
@@ -646,7 +646,7 @@ The multipart part name must match the token from the query string, including th
 
 ## Response serialization formats
 
-The Web SDK recognizes four named `Accept` values and uses two serializer families.
+The Web SDK recognizes four `Accept` media types for modern and legacy JSON and XML response formats.
 
 | Accept header | Strategy | Content type returned | Notes |
 |---------------|----------|-----------------------|-------|
@@ -717,12 +717,12 @@ Modern XML is produced from the same `Rsp` payload and is wrapped in a `WebSdk` 
 
 ### Legacy response formats
 
-The legacy serializers do not use the same wrapper shape as the modern ones.
+Legacy response formats differ from modern response formats in field names and XML structure.
 
 - Legacy JSON uses lowercase names such as `rsp`, `status`, and `result`.
 - Legacy XML uses an `rsp` root element with the status stored as an attribute, for example `<rsp status="Ok">...</rsp>`.
 
-Use the legacy formats only when you need compatibility with an older client that already depends on that shape.
+Use the legacy formats only when you need compatibility with an older client that requires them.
 
 ### Checking success and failure
 
@@ -755,7 +755,7 @@ Use `POST` for property assignments, collection updates, and entity creation.
 
 `GET /entity?q=...` can still execute methods, but it cannot assign properties, modify collections, or create entities.
 
-A single `/entity` request is one SDK transaction, even when it touches multiple `entity=` segments or creates a new entity and then initializes it.
+A single `/entity` request is one SDK transaction, even when it contains multiple `entity=` segments or creates a new entity and then initializes it.
 
 ```http
 POST /entity?q=entity={guid},Name=NewName,Description=NewDesc
@@ -773,7 +773,7 @@ For `/alarm` and `/action`, earlier method calls are not undone if a later metho
 
 For `/incident`, each completed incident is sent before the request moves on to the next one. If a later step fails, any incident that was already sent is not rolled back.
 
-For `/report/{report-type}`, the response status is the status behavior. Report results can return `Ok`, `Partial`, or `TooManyResults`.
+For `/report/{report-type}`, report results can return `Ok`, `Partial`, or `TooManyResults`.
 
 ### Failure responses
 
@@ -794,7 +794,7 @@ A failed `/alarm`, `/action`, or `/incident` request also returns `Rsp.Status = 
 
 ## Discovering entity capabilities
 
-The safest way to discover what an entity supports is to start from the live entity, then match the names you see to the SDK surface.
+To discover what an entity supports, read the entity and look up its members in the SDK class reference.
 
 ### Starting from the entity
 
@@ -841,7 +841,7 @@ Some patterns come up often when you move between the SDK and `q=`:
 
 ## Example request patterns
 
-These patterns use valid public members from the SDK surface. They still depend on your privileges, your entity configuration, and the objects that exist in your directory.
+These examples use SDK members. Whether the requests succeed depends on your privileges, your entity configuration, and the objects that exist in your directory.
 
 ### Creating and configuring a cardholder
 
@@ -897,7 +897,7 @@ Read a single indexed value:
 GET /entity?q=entity={door-guid},UnlockSchedules[0]
 ```
 
-For `UnlockSchedules`, the indexed value is a schedule GUID, not a fully hydrated `Schedule` entity.
+For `UnlockSchedules`, the indexed value is a schedule GUID, not a `Schedule` entity.
 
 ### Batching multiple entities in one request
 
@@ -908,9 +908,9 @@ POST /entity?q=entity={door-guid-1},AccessPermissionLevel=3,entity={door-guid-2}
 GET /entity?q=entity={camera-guid-1},IsOnline,RecordingState,entity={camera-guid-2},IsOnline,RecordingState,entity={camera-guid-3},IsOnline,RecordingState
 ```
 
-### Chaining multiple calls on the same entity
+### Calling multiple methods on the same entity
 
-When multiple operations target the same entity, you can chain them without repeating `entity=`. These two forms are equivalent:
+You can include multiple `AddMember(...)` calls in a single request, separated by commas, without repeating `entity=` when all calls target the same entity. These two forms are equivalent:
 
 ```http
 POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),AddMember({entity-guid-2}),AddMember({entity-guid-3})

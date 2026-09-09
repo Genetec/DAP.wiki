@@ -1,6 +1,6 @@
 # About the Security Center Web SDK
 
-The Security Center Web SDK is an HTTP-based API that allows applications to interact with Security Center over HTTP. It provides an interface for managing entities, monitoring events, and executing operations within your Security Center system.
+The Security Center Web SDK is an HTTP API for managing entities, monitoring events, and executing operations in Security Center.
 
 ## What is the Web SDK?
 
@@ -59,7 +59,7 @@ When you make your first authenticated request, the Web SDK creates a **session*
 
 - **Maintains your connection** to Security Center
 - **Tracks subscriptions** to real-time events
-- **Persists your context** like creation partition settings
+- **Stores session settings**, such as creation partitions
 
 #### Session identity
 
@@ -103,7 +103,7 @@ Result: Two separate sessions
 | First request | Session created, connection established to Security Center |
 | Subsequent requests | Session reused, cached data returned when available |
 | 5 minutes of inactivity | Session expires and is cleaned up |
-| Keep-alive request `GET /` | Canonical request to reset the 5-minute inactivity timer |
+| Keep-alive request `GET /` | Resets the 5-minute inactivity timer |
 | Any other authenticated request | Also resets the 5-minute inactivity timer |
 | Event subscription with open stream | Automatic keep-alive every 1 minute (session never expires) |
 

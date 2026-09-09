@@ -111,7 +111,6 @@ POST /entity?q=entity={macro-guid},SetSourceCode({url-encoded-source-code})
 
 #### Notes
 - Pass the URL-encoded source directly. Do not wrap it in `%22...%22`.
-- The source code must be URL-encoded.
 - The macro is compiled when the source code is set, unless the macro is in draft mode. Draft macros store the source without compiling; compilation occurs when the macro is published.
 - If compilation fails, the call returns an error and the previously stored source remains in place.
 - Only administrators can set macro source code.
@@ -251,7 +250,7 @@ POST /entity?q=entity={macro-guid},AbortInstance({execution-id})
 
 ## Monitoring running macros
 
-Use the active-macro endpoints to see which macros are currently running and which execution IDs they were assigned. When you need execution IDs for stop or correlation flows, prefer `/activemacrosdetails`.
+Use the active-macro endpoints to see which macros are currently running and which execution IDs they were assigned. Use `/activemacrosdetails` to retrieve execution IDs for stopping or tracking specific macro instances.
 
 ### List running macro GUIDs
 

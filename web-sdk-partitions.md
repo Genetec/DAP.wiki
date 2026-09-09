@@ -46,14 +46,14 @@ Recommended approach:
 If your integration creates entities in partition-isolated environments, use one of these patterns:
 
 1. **Set once and keep the session alive**
-  - Call `/creationpartition` when your application starts or when it establishes the session it will reuse for create operations.
-  - Send the keep-alive request `GET /` to the base URL before the inactivity timeout if you need that session to remain active.
-  - This avoids repeating the partition call before every create request.
+    - Call `/creationpartition` when your application starts or when it establishes the session it will reuse for create operations.
+    - Send the keep-alive request `GET /` to the base URL before the inactivity timeout if you need that session to remain active.
+    - This avoids repeating the partition call before every create request.
 
 2. **Set it immediately before each create workflow**
-  - Call `/creationpartition` directly before the create request.
-  - This is the safest choice when you cannot guarantee that the previous session is still active.
-  - It adds one extra request to each create workflow.
+    - Call `/creationpartition` directly before the create request.
+    - This is the safest choice when you cannot guarantee that the previous session is still active.
+    - It adds one extra request to each create workflow.
 
 ## Setting default creation partitions
 
@@ -572,9 +572,7 @@ POST /entity?q=entity={building-c-partition-guid},AddUserAccess({user-guid})
 
 ## Assigning entities in bulk
 
-When you need to add many entities to the same partition, you can chain method calls in one request.
-
-Add multiple entities to a partition in a single request by chaining method calls on the same entity:
+To add multiple entities to the same partition, include multiple `AddMember(...)` calls in a single request, separated by commas:
 
 ```http
 POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),AddMember({entity-guid-2}),AddMember({entity-guid-3})

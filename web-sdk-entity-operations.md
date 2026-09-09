@@ -14,7 +14,7 @@ The `/entity` endpoint supports retrieving, updating, creating, deleting, and ex
 -   Modifying multi-value fields (for example, `UnlockSchedules@{guid}`)
 -   Executing methods (for example, `SetBuzzerState(true)`)
 -   Creating new entities (for example, `NewEntity(Credential)`)
--   Deleting entities using `DELETE /entity/{guid}`)
+-   Deleting entities using `DELETE /entity/{guid}`
 -   Combining multiple operations (create, read, update) across multiple entities in a single `POST` request
 
 ## HTTP method usage
@@ -51,7 +51,7 @@ GET /entity?q=entity=LogicalId(Cardholder,1),Name
 
 ### Field projection syntax
 
-A projection defines which fields to return in the response. You must specify them explicitly otherwise, no data will be returned.
+A projection defines which fields to return in the response. Specify the fields explicitly; otherwise, the response contains no data.
 
 ```http
 GET /entity?q=entity={entityGuid},EntityType,ModifiedOn,CustomField1
@@ -112,7 +112,7 @@ Multi-value fields use special syntax because the same request can add, remove, 
 
 ### What are multi-value fields?
 
-Multi-value fields are lists, collections, one-to-many relations, and other entities They can contain any data type and represent fields that can hold multiple values rather than a single value.
+Multi-value fields hold multiple values, such as a list of schedule GUIDs, a collection of strings or numbers, or references to related entities.
 
 Examples of multi-value fields:
 
@@ -192,19 +192,19 @@ Remove:
 POST /entity?q=entity={doorGuid},UnlockSchedules-{scheduleGuid}
 ```
 
-Clear All:
+Clear all:
 
 ```http
 POST /entity?q=entity={doorGuid},UnlockSchedules*
 ```
 
-Add Multiple:
+Add multiple:
 
 ```http
 POST /entity?q=entity={doorGuid},UnlockSchedules@{scheduleGuid1}@{scheduleGuid2}
 ```
 
-Remove Multiple:
+Remove multiple:
 
 ```http
 POST /entity?q=entity={doorGuid},UnlockSchedules-{scheduleGuid1}-{scheduleGuid2}
@@ -433,14 +433,14 @@ POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...
 
 ## Response formats
 
-Web SDK responses use a consistent envelope shape with a `Status` value and a `Result` payload. The shape varies between successful operations and error responses.
+Web SDK responses contain `Status` and `Result` fields. The contents of `Result` depend on the operation and whether it succeeds or fails.
 
 > [!NOTE]
 > These examples assume `Accept: text/json`. If you request a different media type, the Web SDK can return a different response format such as XML.
 
 ### Successful operations
 
-Single Entity Query:
+Single entity query:
 
 ```json
 {
@@ -455,7 +455,7 @@ Single Entity Query:
 }
 ```
 
-Multiple Entity Query:
+Multiple entity query:
 
 ```json
 {
@@ -469,7 +469,7 @@ Multiple Entity Query:
 }
 ```
 
-Entity Creation:
+Entity creation:
 
 ```json
 {
@@ -482,7 +482,7 @@ Entity Creation:
 }
 ```
 
-Update or Method Call (No Return Value):
+Update or method call (no return value):
 
 ```json
 {
@@ -494,7 +494,7 @@ Update or Method Call (No Return Value):
 
 ### Error responses
 
-Entity Not Found:
+Entity not found:
 
 ```json
 {
@@ -508,7 +508,7 @@ Entity Not Found:
 }
 ```
 
-Invalid Operation:
+Invalid operation:
 
 ```json
 {
@@ -545,14 +545,14 @@ These endpoints provide **read-only** convenience access.
 ### GET /entity/{id}
 
 -   Returns ALL properties (base + type-specific) of a single entity.
--   Base properties: Name, Description, LogicalId, Guid, EntityType, CreatedOn, and other entities
--   Type-specific properties: FirstName, LastName (Cardholder), IsLocked (Door), and other entities
+-   Base properties include `Name`, `Description`, `LogicalId`, `Guid`, `EntityType`, and `CreatedOn`.
+-   Type-specific properties include `FirstName` and `LastName` for cardholders, and `IsLocked` for doors.
 -   Supports both GUID and `LogicalId` format: `LogicalId(EntityType,ID)`.
 -   Returns the full entity payload; if you only need a few fields, prefer `GET /entity?q=entity={id},Field1,Field2` to reduce response size.
 
 ### GET /entity/basic/{id}
 
--   Returns only basic properties (Name, Description, LogicalId, Guid, EntityType, CreatedOn, and other entities).
+-   Returns only basic properties, such as `Name`, `Description`, `LogicalId`, `Guid`, `EntityType`, and `CreatedOn`.
 -   No type-specific properties included.
 
 ### GET /entity/exists/{id}

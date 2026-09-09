@@ -28,7 +28,7 @@ Execute multiple actions in a single request by separating methods with commas:
 POST /action?q=UnlockDoor({door-guid}),StartRecording({camera-guid},00:05:00,false)
 ```
 
-Response with multiple results:
+Example response:
 ```json
 {
   "Rsp": {
@@ -429,7 +429,7 @@ Parameters:
 - `duration` (duration): The protection duration to remove (format: days.hours:minutes:seconds).
 
 > [!NOTE]
-> Protection is not removed immediately. As a security measure, the video remains protected for 24 hours before protection is dropped. After that, the video is deleted according to the archiver role's automatic cleanup schedule.
+> Protection is not removed immediately. The video remains protected for 24 hours before protection ends. After that, the video is deleted according to the archiver role's automatic cleanup schedule.
 
 ## Intrusion actions
 
@@ -445,7 +445,7 @@ Arms the intrusion area with custom arming configuration.
 
 Parameters:
 - `area-guid` (GUID): The intrusion area entity GUID
-- `armingData` (ArmingData): Arming configuration object. Use the `ArmingData(...)` constructor with these parameters:.
+- `armingData` (ArmingData): Arming configuration object. Use the `ArmingData(...)` constructor with these parameters:
   - `scope` (string): `Master` or `Perimeter` - defines the arming scope
   - `timing` (string): `Instant`, `DefaultDelay`, or `CustomDelay` - defines when the area will arm
   - `customDelay` (duration): Custom delay duration (for example, `00:05:00` for 5 minutes) - only used when timing is `CustomDelay`
@@ -591,9 +591,6 @@ Parameters:
 - `recipient` (GUID): The user or user group entity GUID receiving the message.
 - `message` (string): The message text to display.
 - `timeout` (int): The timeout in seconds (0 means no timeout, message stays until user closes it).
-
-> [!NOTE]
-> `timeout` is in seconds. Pass `0` to keep the message until the user closes it.
 
 Send email:
 ```http
@@ -824,7 +821,7 @@ Executes a custom action on one or more recipient entities.
 
 Parameters:
 - `descriptorGuid` (GUID): The custom action type descriptor GUID.
-- `recipients` (List<Guid>): List of entity GUIDs on which the custom action should be executed. Use `{{guid1},{guid2}}` for multiple recipients. Must contain at least one recipient.
+- `recipients` (list of GUIDs): List of entity GUIDs on which the custom action should be executed. Use `{{guid1},{guid2}}` for multiple recipients. Must contain at least one recipient.
 - `payload` (string): The action payload (cannot be empty, URL encode if it contains spaces).
 
 ### Custom alarm acknowledgement
@@ -1017,7 +1014,7 @@ Triggers violation enforcement actions for the specified parking sessions.
 
 Parameters:
 - `parkingZoneId` (GUID): The parking zone entity GUID.
-- `sessionIds` (List<Guid>): Parking session IDs in violation, formatted as `{{id1},{id2}}`. All sessions must belong to the same parking zone.
+- `sessionIds` (list of GUIDs): Parking session IDs in violation, formatted as `{{id1},{id2}}`. All sessions must belong to the same parking zone.
 
 > [!NOTE]
 > `sessionIds` must contain at least one session ID.
@@ -1088,7 +1085,7 @@ Parameters:
 These actions move a unit from one role owner to another. They are the Web SDK equivalent of the Config Tool move-unit workflows.
 
 > [!IMPORTANT]
-> Move-unit actions are limited to administrators. The destination role must also match the unit family: Access Manager for access control units, Intrusion Manager for intrusion units, LPR Manager for LPR and patroller units, and Archiver for video units.
+> Move-unit actions are limited to administrators. Use the destination role that manages the unit: Access Manager for access control units, Intrusion Manager for intrusion units, LPR Manager for LPR and patroller units, and Archiver for video units.
 
 Move an access control unit:
 ```http

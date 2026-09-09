@@ -1,6 +1,6 @@
 # Referencing entities
 
-Entities in Security Center are the foundational components that represent physical devices, users, credentials, or abstract concepts like alarms and schedules. The Web SDK provides two primary methods to reference an entity: by its **Entity GUID** or its **Logical ID**.
+Entities in Security Center represent physical devices, users, credentials, and concepts such as alarms and schedules. The two main ways to reference an entity through the Web SDK are by its **Entity GUID** or **Logical ID**.
 
 > [!NOTE]
 > Once you have an entity GUID or logical ID, see [The /entity endpoint](web-sdk-entity-operations) for retrieving fields, updating values, executing methods, or creating and deleting entities.
@@ -18,7 +18,7 @@ The **Entity GUID** is a universally unique identifier assigned to every entity 
 -   **Usage**: Use the GUID when you need to ensure absolute accuracy in referencing an entity, regardless of its type.
 
 
-#### Example API query using a GUID
+### Example API query using a GUID
 
 ```http
 GET /entity/4eaf92b8-2f3c-4d9b-a6d5-3a5b6eebf6a4
@@ -39,7 +39,7 @@ A **Logical ID** is an optional integer identifier that is unique within a group
     -   `{entityType}`: The type of the entity, for example, `Cardholder`, `Credential`, or `Area`.
     -   `{ID}`: The integer-based identifier for that entity type.
 
-#### Example API query using a logical ID
+### Example API query using a logical ID
 
 ```http
 GET /entity?q=entity=LogicalId(Cardholder,42),Name,FirstName,LastName
@@ -47,7 +47,7 @@ GET /entity?q=entity=LogicalId(Cardholder,42),Name,FirstName,LastName
 
 This query retrieves the cardholder with Logical ID `42`, including the fields `Name`, `FirstName`, and `LastName`.
 
-#### Practical workflow
+### Practical workflow
 
 If you already know the entity GUID, the simplest way to discover its logical ID is to read it directly from the entity:
 
@@ -73,7 +73,7 @@ Parameters:
 
 ### Pagination behavior
 
-- **Page Size + 1 Rule**: If additional pages exist, the response will include one extra result (`PageSize + 1`). The last result in the current page will also appear as the first result of the next page, ensuring continuity.
+- **Page Size + 1 Rule**: If additional pages exist, the response will include one extra result (`PageSize + 1`). The last result on the current page also appears as the first result on the next page.
 - **Status field**:
   - `"TooManyResults"`: Indicates that more pages are available.
   - `"Ok"`: Indicates that the current page is the last page.
@@ -81,7 +81,7 @@ Parameters:
 
 ### Example request
 
-To retrieve GUIDs for `Cardholder` entities, querying the first page with a page size of `2`:
+This example uses `PageSize=2` to keep the sample responses short. Retrieve the first page of cardholder GUIDs:
 ```http
 GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Page=1,PageSize=2
 ```
@@ -129,7 +129,7 @@ Response:
 }
 ```
 
-This query retrieves the second page of results. The first result (`33333333-3333-3333-3333-333333333333`) matches the last extra result from the previous page, ensuring continuity.
+This query retrieves the second page of results. The first result (`33333333-3333-3333-3333-333333333333`) matches the extra result from the previous page.
 
 #### Case 3: Last page
 
@@ -316,7 +316,7 @@ Two practical rules are worth remembering:
 
 ## How to search for entities
 
-The `/report/EntityConfiguration` endpoint supports advanced querying capabilities, allowing you to search for entities using various filters. When multiple filters are specified in a single query, they are combined using a logical **AND**, meaning all conditions must be met for an entity to match.
+Use `/report/EntityConfiguration` to search for entities by name, description, or custom field values. When multiple filters are specified in a single query, they are combined using a logical **AND**, meaning all conditions must be met for an entity to match.
 
 ### Supported filters
 
@@ -358,7 +358,7 @@ You can combine multiple filters in a single query to narrow down the results. A
 GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Name=John,NameSearchMode=StartsWith,Description=Manager,DescriptionSearchMode=Contains,CustomFields@CustomField(12345678-1234-1234-1234-1234567890ab,Active)@CustomField(87654321-4321-4321-4321-0987654321ab,Enabled)
 ```
 
-This query retrieves `Cardholder` entities with the name `John` (starting with "John"), descriptions containing "Manager," and custom fields with the GUIDs `12345678-1234-1234-1234-1234567890ab` set to `Active` and `87654321-4321-4321-4321-0987654321ab` set to `Enabled`. By combining filters, you can create highly specific searches to target relevant entities.
+This query retrieves `Cardholder` entities with the name `John` (starting with "John"), descriptions containing "Manager," and custom fields with the GUIDs `12345678-1234-1234-1234-1234567890ab` set to `Active` and `87654321-4321-4321-4321-0987654321ab` set to `Enabled`.
 
 ### Understanding AND and OR logic
 
@@ -420,10 +420,10 @@ You can combine both types of logic in a single query:
 GET /report/EntityConfiguration?q=EntityTypes@Cardholder@Visitor,Name=John,CustomFields@CustomField(guid1,IT)
 ```
 
-This returns entities that are:
-- (Cardholder OR Visitor) **AND**
-- Name starts with "John" **AND**
-- CustomField with guid1 equals "IT"
+This query returns cardholders or visitors that meet both conditions:
+
+- Their name starts with `John`.
+- The custom field identified by `guid1` equals `IT`.
 
 > [!IMPORTANT]
 > There is no way to create OR logic between different filter types. You cannot express "Name=John OR Description=Manager" in a single query.
@@ -579,8 +579,8 @@ GET /report/CardholderConfiguration?q=ExpirationTimeRange.SetTimeRange(2025-01-0
 GET /report/CardholderConfiguration?q=VisitorsOnly=true
 ```
 
-- If true, returns visitors only.
-- If false, returns cardholders only.
+- If `true`, returns visitors only.
+- If `false`, returns cardholders only.
 - If omitted, returns cardholders only.
 
 **11. FirstNameOrder / LastNameOrder**
@@ -651,36 +651,36 @@ Filters credentials by formatted or encoded identifier. Use this to search for c
 
 Accepted formats:
 
-- **WiegandStandardCredentialFormat({facility},{cardId})** - Standard 26-bit Wiegand
+- `WiegandStandardCredentialFormat({facility},{cardId})`: Standard 26-bit Wiegand
   ```http
   GET /report/CredentialConfiguration?q=UniqueIds@WiegandStandardCredentialFormat(100,12345)
   ```
   Searches for credential with facility code 100 and card number 12345.
 
-- **WiegandH10306CredentialFormat({facility},{cardId})** - HID H10306 format
+- `WiegandH10306CredentialFormat({facility},{cardId})`: HID H10306 format
   ```http
   GET /report/CredentialConfiguration?q=UniqueIds@WiegandH10306CredentialFormat(255,65535)
   ```
 
-- **WiegandCorporate1000CredentialFormat({companyId},{cardId})** - Corporate 1000 35-bit
+- `WiegandCorporate1000CredentialFormat({companyId},{cardId})`: Corporate 1000 35-bit
   ```http
   GET /report/CredentialConfiguration?q=UniqueIds@WiegandCorporate1000CredentialFormat(4095,524287)
   ```
 
-- **WiegandH10302CredentialFormat({cardId})** - HID H10302 (card number only)
+- `WiegandH10302CredentialFormat({cardId})`: HID H10302 (card number only)
   ```http
   GET /report/CredentialConfiguration?q=UniqueIds@WiegandH10302CredentialFormat(12345)
   ```
 
-- **WiegandH10304CredentialFormat({facility},{cardId})** - HID H10304 37-bit
-- **Wiegand48BitCorporate1000CredentialFormat({companyId},{cardId})** - 48-bit Corporate 1000
-- **WiegandCsn32CredentialFormat({cardId})** - 32-bit CSN
-- **LicensePlateCredentialFormat({plate})** - License plate number
+- `WiegandH10304CredentialFormat({facility},{cardId})`: HID H10304 37-bit
+- `Wiegand48BitCorporate1000CredentialFormat({companyId},{cardId})`: 48-bit Corporate 1000
+- `WiegandCsn32CredentialFormat({cardId})`: 32-bit CSN
+- `LicensePlateCredentialFormat({plate})`: License plate number
   ```http
   GET /report/CredentialConfiguration?q=UniqueIds@LicensePlateCredentialFormat(ABC123)
   ```
 
-- **KeypadCredentialFormat({credentialCode})** - PIN/keypad code
+- `KeypadCredentialFormat({credentialCode})`: PIN/keypad code
   ```http
   GET /report/CredentialConfiguration?q=UniqueIds@KeypadCredentialFormat(1234)
   ```
@@ -795,7 +795,6 @@ GET /report/CustomEntityConfiguration?q=Owner={owner-guid},Page=1,PageSize=10
 ```
 
 - Filters by the owner GUID of the custom entity.
-- Use this when ownership matters in your custom-entity deployment.
 
 `CustomEntityConfiguration` also supports the same paging and projection patterns as the other configuration queries:
 
@@ -1120,43 +1119,52 @@ GET /report/UserGroupReport?q={filters}
 ```http
 GET /report/UserGroupReport?q=Status@Activated@Deactivated
 ```
- - Filters user groups based on their current status.
- - Accepted values:
-	 - `Activated`: The group is enabled and available for use.
-	 - `Deactivated`: The group is inactive and not assignable.
+
+- Filters user groups based on their current status.
+- Accepted values:
+  - `Activated`: The group is enabled and available for use.
+  - `Deactivated`: The group is inactive and not assignable.
 
 **2. UserGroupIds**
+
 ```http
 GET /report/UserGroupReport?q=UserGroupIds@{group1}@{group2}
 ```
+
 - Filters by group GUIDs.
 - Accepts multiple IDs separated by `@`.
 
 **3. Email**
+
 ```http
 GET /report/UserGroupReport?q=Email={value},EmailSearchMode={mode}
 ```
+
 - Filters groups by associated email.
 - `EmailSearchMode` values:
-	-  `StartsWith` (default)
-	-  `Contains`
-	-  `EndsWith`
-	-  `Is`
-	-  `DoesNotStartWith`
-	-  `DoesNotContain`
-	-  `DoesNotEndWith`
-	-  `IsNot`
+  - `StartsWith` (default)
+  - `Contains`
+  - `EndsWith`
+  - `Is`
+  - `DoesNotStartWith`
+  - `DoesNotContain`
+  - `DoesNotEndWith`
+  - `IsNot`
 
 **4. GroupRecursive**
+
 ```http
 GET /report/UserGroupReport?q=GroupRecursive=true
 ```
+
 - If `true`, includes nested groups of the groups specified in `UserGroupIds`.
 
 **5. SecurityLevelLowerBound / UpperBound**
+
 ```http
 GET /report/UserGroupReport?q=SecurityLevelLowerBound=2,SecurityLevelLowerBoundOperator=Greaterequal,SecurityLevelUpperBound=4,SecurityLevelUpperBoundOperator=Lower
 ```
+
 - Filters by minimum and maximum security level.
 - `SecurityLevelLowerBoundOperator` and `SecurityLevelUpperBoundOperator` accepted values:
   - `Equal`
@@ -1281,7 +1289,7 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 - Format: The full Security Center time zone value, such as `Singapore Standard Time;480;(UTC+08:00) Kuala Lumpur, Singapore;Malay Peninsula Standard Time;Malay Peninsula Daylight Time;;`.
 - Escape every comma in the value as `\,` before URL encoding so the comma is not treated as a filter separator in `q=`.
 - IANA identifiers such as `America/New_York`, Windows time zone IDs such as `Singapore Standard Time`, and display names such as `(UTC+08:00) Kuala Lumpur, Singapore` are not valid `TimeZone` update values.
-- Reading the `TimeZone` property returns only the time zone ID in XML responses and a time zone object in JSON responses. Neither response shape is a valid update value.
+- Reading the `TimeZone` property returns only the time zone ID in XML responses and a time zone object in JSON responses. Neither returned value is valid for updating `TimeZone`.
 
 ### Image
 

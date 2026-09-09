@@ -67,7 +67,7 @@ An invalid item name, or a name with the wrong casing, returns HTTP 400 with an 
 
 ## Web tokens
 
-Retrieve the current user's web token as a signed JWT. The token carries Genetec-specific claims that identify the user, their administrator status, and the issuing Security Center system. Other Genetec components that accept `genetec://WebToken`-audience JWTs use this token to authorize requests on the user's behalf. The encoded endpoint returns the token string; the decoded endpoint returns the token's claims as a JSON object, which is useful for inspecting what the token carries.
+Retrieve the current user's web token as a signed JSON Web Token (JWT). The token carries Genetec-specific claims that identify the user, their administrator status, and the issuing Security Center system. Other Genetec components that accept `genetec://WebToken`-audience JWTs use this token to authorize requests on the user's behalf. The encoded endpoint returns the token string; the decoded endpoint returns the token's claims as a JSON object, which is useful for inspecting what the token carries.
 
 ### Getting an encoded token
 
@@ -145,7 +145,7 @@ Check whether the Web SDK service is online.
 GET /
 ```
 
-Returns HTTP 200 when the service is running. This is a lightweight health check you can use to confirm the Web SDK is reachable before issuing other requests.
+Returns HTTP 200 when the service is running. Use this request to confirm that the Web SDK is reachable before sending other requests.
 
 ## Exception handling
 

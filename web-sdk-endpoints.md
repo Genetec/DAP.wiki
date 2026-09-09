@@ -36,7 +36,7 @@ See [Monitoring events and alarms](web-sdk-events-and-alarms).
 
 | Endpoint | Method | Purpose |
 |----------|--------|---------|
-| `/alarm?q={query}` | GET | Trigger alarms, acknowledge, check status |
+| `/alarm?q={query}` | GET | Trigger and acknowledge alarms, and check their status |
 | `/activealarms` | GET | Get list of active alarms |
 
 See [Monitoring events and alarms](web-sdk-events-and-alarms).
@@ -73,8 +73,8 @@ See [The /action endpoint](web-sdk-actions).
 
 | Endpoint | Method | Purpose |
 |----------|--------|---------|
-| `/activemacros` | GET | Get running macros list |
-| `/activemacrosdetails` | GET | Get detailed running macros info |
+| `/activemacros` | GET | List running macros |
+| `/activemacrosdetails` | GET | Get details about running macros |
 
 See [Working with macros](web-sdk-macros).
 

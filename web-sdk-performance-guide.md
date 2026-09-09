@@ -35,7 +35,7 @@ Field projection reduces payload size when you only need a few properties.
 
 ### Request only what you need
 
-Retrieving all entity properties wastes bandwidth and processing time. Use field projection to specify exactly which properties you need.
+When you need only some entity properties, use field projection to request those properties.
 
 ### Comparison
 
@@ -172,7 +172,7 @@ POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),AddMember({ent
 POST /entity?q=entity={partition-guid},AddMember({entity-guid-1}),entity={partition-guid},AddMember({entity-guid-2}),entity={partition-guid},AddMember({entity-guid-3})
 ```
 
-Both produce the same result. The first form is shorter because it chains method calls on the same entity without repeating `entity=`. Calls are processed in order, so later calls can depend on earlier ones.
+Both produce the same result. The first form is shorter because it includes multiple method calls separated by commas without repeating `entity=`. Calls are processed in order, so later calls can depend on earlier ones.
 
 Query strings are subject to length limits. Split very large batched requests into smaller chunks before the URL approaches client or server limits.
 
@@ -212,7 +212,7 @@ To prevent session expiration during idle periods, send the keep-alive request t
 GET /
 ```
 
-This resets the inactivity timer without adding meaningful load. Any other authenticated request also resets the timer, but `GET /` is the canonical keep-alive request.
+`GET /` resets the inactivity timer. Any other authenticated request also resets the timer.
 
 If your application uses event subscriptions, the open connection already keeps the session active. No additional keep-alive is needed while a subscription is open.
 
@@ -345,7 +345,7 @@ GET /report/{reportType}?q=Page={page},PageSize={pageSize}
 The Web SDK uses a `PageSize + 1` pattern to indicate more results:
 
 More pages available:
-```json
+```text
 {
   "Rsp": {
     "Status": "TooManyResults",
@@ -357,7 +357,7 @@ More pages available:
 ```
 
 Last page:
-```json
+```text
 {
   "Rsp": {
     "Status": "Ok",

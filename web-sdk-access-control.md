@@ -116,7 +116,7 @@ The `Configuration` section later in this guide covers supported credential form
 
 `CardholderGroup` lets you manage access for multiple people at once.
 
-Instead of assigning the same access rule to many individuals one by one, you can add cardholders to a group and assign the rule to the group. This is how you manage access at scale.
+Instead of assigning the same access rule to many individuals one by one, you can add cardholders to a group and assign the rule to the group.
 
 In Web SDK workflows, cardholder groups are typically used to:
 
@@ -184,8 +184,6 @@ The Web SDK exposes this through `IsDenyingRule`.
 
 - `IsDenyingRule=false` means the rule grants access while it is active.
 - `IsDenyingRule=true` means the rule denies access while it is active.
-
-The same access-rule structure can be used either to allow normal access or to block access during a scheduled period.
 
 #### Access rules versus direct access
 
@@ -314,7 +312,7 @@ Use `/entity` when you are configuring access control:
 - Assign credentials, groups, rules, schedules, doors, floors, and areas
 - Read the current configuration state
 
-The sections below focus on what each entity exposes and how to think about reading or changing it. The later configuration examples show the concrete request shapes.
+The sections below describe each entity’s settings. The configuration examples show how to read and update them.
 
 ### Cardholders and visitors
 
@@ -344,7 +342,7 @@ Cardholders and visitors also support picture management:
 
 Use `CanSetPicture()` when you need to know whether the current person entity accepts a picture update. For the actual image-upload mechanics, see [Working with entity properties](web-sdk-entity-operations#images-and-byte-arrays).
 
-The `Creating people` examples later in this guide show the main read and update shapes for both cardholders and visitors.
+The `Creating people` examples later in this guide show requests for reading and updating cardholders and visitors.
 
 Read a cardholder picture:
 
@@ -358,7 +356,7 @@ Update a cardholder picture with multipart form data:
 POST /entity?q=entity={cardholder-guid},Picture=$photo
 ```
 
-Use the same shape for visitors:
+To update a visitor picture:
 
 ```http
 POST /entity?q=entity={visitor-guid},Picture=$photo
@@ -475,7 +473,7 @@ FASC-N 200-bit fields:
 | `POA` | `0` to `9` |
 | `LRC` | Hexadecimal `0` to `0x10` |
 
-The `Creating and assigning credentials` examples later in this guide show the concrete request shapes for the supported credential families.
+The `Creating and assigning credentials` examples later in this guide show requests for the supported credential formats.
 
 ### Cardholder groups
 
@@ -489,9 +487,9 @@ Cardholder-group configuration is mostly about:
 The main naming and support details are:
 
 - Config Tool calls the security-clearance value `Security clearance`, but the Web SDK member is `AccessPermissionLevel`.
-- `Bypass antipassback rules` is not exposed through the `q=` member surface for `CardholderGroup`.
+- You cannot configure `Bypass antipassback rules` through `q=` requests for `CardholderGroup`.
 
-The `Working with cardholder groups` examples later in this guide show the request shapes for reading, updating, and changing membership.
+The `Working with cardholder groups` examples later in this guide show requests for reading and updating groups and changing their membership.
 
 ### Schedules
 
@@ -517,7 +515,7 @@ For doors, rule application can also be directional:
 - Apply it to `Out`
 - Apply it to `Both`
 
-The `Creating access rules` and `Applying access to places` examples later in this guide show the request shapes.
+The `Creating access rules` and `Applying access to places` examples later in this guide show the requests.
 
 ### Doors, door templates, and hardware mapping
 
@@ -534,7 +532,7 @@ Two practical distinctions matter:
 - Side-specific access rules are still access rules, while direct door-side access is a different targeted grant model.
 - Nested side hardware is easy to read, but you manage the mapping through the door's connection methods rather than a path such as `DoorSideIn.Reader.Device={device-guid}`.
 
-The `Working with doors` and `Working with door templates and hardware mapping` examples later in this guide show the request shapes for these settings.
+The `Working with doors` and `Working with door templates and hardware mapping` examples later in this guide show requests for these settings.
 
 ### Elevators, floors, and areas
 
@@ -558,7 +556,7 @@ For areas, distinguish clearly between:
 - Perimeter doors added with `AddDoor({door-guid})`
 - Captive doors added with `AddCaptiveDoor({door-guid})`
 
-The `Applying access to places` and `Working with floors and unlock schedules` examples later in this guide show the request shapes.
+The `Applying access to places` and `Working with floors and unlock schedules` examples later in this guide show the requests.
 
 ### Finding entities
 
@@ -585,7 +583,7 @@ A few practical search rules are worth keeping in mind:
 
 ### Configuration examples
 
-The examples in this section show common Web SDK request shapes for access-control tasks.
+The examples in this section show Web SDK requests for access-control tasks.
 
 #### Searching
 
@@ -666,7 +664,7 @@ Update the basic contact properties:
 POST /entity?q=entity={cardholder-guid},FirstName={first-name},LastName={last-name},EmailAddress={email},MobilePhoneNumber={mobile-phone}
 ```
 
-Update the boolean access-control properties:
+Update the access-control properties:
 
 ```http
 POST /entity?q=entity={cardholder-guid},UseExtendedGrantTime=true,CanEscort=true,AntipassbackExemption=true,OfflineToggleFunction=true,OfflineRevalidationPeriod=14
@@ -942,8 +940,6 @@ Unassign a credential from a cardholder:
 ```http
 POST /entity?q=entity={credential-guid},CardholderGuid=00000000-0000-0000-0000-000000000000
 ```
-
-To assign a credential, use `Cardholder={cardholder-guid}`. To unassign a credential, set `CardholderGuid=00000000-0000-0000-0000-000000000000` to clear the assignment.
 
 Deactivate a credential:
 
@@ -1284,7 +1280,7 @@ Add a mapped connection:
 POST /entity?q=entity={door-guid},AddConnection({device-guid},{access-point-type})
 ```
 
-Here, `device-guid` is the hardware device you want to connect, and `access-point-type` is the connection role that device should play on the door, such as `DoorLock`, `DoorSensor`, `Rex`, `PullStation`, `Buzzer`, or `LockSensor`.
+`device-guid` identifies the hardware device to connect. `access-point-type` specifies the type of access point, such as `DoorLock`, `DoorSensor`, `Rex`, `PullStation`, `Buzzer`, or `LockSensor`.
 
 Update a mapped connection:
 
@@ -1471,7 +1467,7 @@ Add an unlock schedule to a floor:
 POST /entity?q=entity={floor-guid},UnlockSchedules@{schedule-guid}
 ```
 
-Search a floor by name when you already know the floor name:
+Find a floor by name:
 
 ```http
 GET /report/EntityConfiguration?q=EntityTypes@AccessPoint,Name={floor-name},NameSearchMode=Is,PageSize=10,ReturnFields@Name@EntityType@EntitySubType
@@ -1678,7 +1674,7 @@ Other operational access-control actions that are often relevant in integrations
 - `ModifyPeopleCount({area-guid},{cardholder-guid},true|false)`
 - `ResetPeopleCount({area-guid})`
 
-In the schedule-override action shapes, `unlock=true` requests the free-access variant of the override and `unlock=false` requests the controlled-access variant. `start-time` and `end-time` are the UTC bounds of the override. Use `all-floors=true` for the elevator-wide floor-override variant. These are runtime schedule overrides, not direct replacements for `UnlockDoor(...)` or `Open(...)`. Successful override calls do not necessarily surface as immediate changes to door `IsLocked` or to the persisted `UnlockSchedules` / `UnlockExceptionSchedules` collections. In `ModifyPeopleCount({area-guid},{cardholder-guid},true|false)`, `true` simulates an in access and `false` simulates an out access.
+In these schedule-override actions, `unlock=true` requests free access and `unlock=false` requests controlled access. `start-time` and `end-time` are the UTC bounds of the override. Use `all-floors=true` to apply the override to all floors of the elevator. These are runtime schedule overrides, not direct replacements for `UnlockDoor(...)` or `Open(...)`. Successful override calls do not necessarily cause immediate changes to door `IsLocked` or to the persisted `UnlockSchedules` / `UnlockExceptionSchedules` collections. In `ModifyPeopleCount({area-guid},{cardholder-guid},true|false)`, `true` simulates an in access and `false` simulates an out access.
 
 ## See also
 

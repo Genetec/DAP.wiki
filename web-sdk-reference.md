@@ -4,7 +4,7 @@ This page is the entry point to the Web SDK reference tables. The reference is s
 
 ## Endpoints
 
-[HTTP endpoint reference](web-sdk-endpoints): Web SDK route families, HTTP methods, and links to related feature guides.
+[HTTP endpoint reference](web-sdk-endpoints): Web SDK endpoints, HTTP methods, and links to related feature guides.
 
 ## Constants
 
