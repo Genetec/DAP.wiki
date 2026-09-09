@@ -21,7 +21,7 @@ Verify these settings:
 - The role is assigned to the correct server.
 - The **Network card** is set to **Any**, unless you have a specific reason to bind it to a particular network interface.
 
-If the network card is bound to a specific interface, the Web SDK only listens on that interface's IP address. This means localhost does not work if the loopback adapter is not on the selected interface. Leave it set to "Any" unless your network architecture requires otherwise.
+If the network card is bound to a specific interface, the Web SDK only listens on that interface's IP address. This means localhost does not work if the loopback adapter is not on the selected interface. Leave **Network card** set to **Any** unless your network architecture requires otherwise.
 
 ### Confirm the port and SSL settings
 
@@ -38,13 +38,13 @@ These values determine the URL format and whether you test with HTTP or HTTPS in
 
 Open a terminal on the server hosting the Web-based SDK role, and send the appropriate request based on your SSL setting.
 
-#### If SSL is OFF
+#### If SSL is off
 
 ```bash
 curl -v http://localhost:4590/WebSdk/
 ```
 
-#### If SSL is ON
+#### If SSL is on
 
 ```bash
 curl -v -k https://localhost:4590/WebSdk/
@@ -58,7 +58,7 @@ In the response, look for:
 < HTTP/1.1 401 Unauthorized
 ```
 
-If the server returns any HTTP response code, the role is alive and the connectivity test has passed. Proceed to the next check.
+If the server returns any HTTP response code, the role is reachable and the connectivity test has passed. Proceed to the next check.
 
 If instead the connection times out, is refused, or is reset, the role is not reachable. Go back and verify the earlier checks.
 
@@ -75,13 +75,13 @@ Do not test report queries, entity operations, or any other API endpoint before 
 
 Still on the same server, send the same request again but replace localhost with the server's actual hostname or IP address.
 
-#### If SSL is OFF
+#### If SSL is off
 
 ```bash
 curl -v http://YOUR-SERVER:4590/WebSdk/
 ```
 
-#### If SSL is ON
+#### If SSL is on
 
 ```bash
 curl -v -k https://YOUR-SERVER:4590/WebSdk/
@@ -95,13 +95,13 @@ This step also validates that the hostname resolves correctly on the server itse
 
 Only after the localhost test and the hostname-or-IP test succeed, send the same request from the machine that will be connecting to the Web SDK.
 
-#### If SSL is OFF
+#### If SSL is off
 
 ```bash
 curl -v http://YOUR-SERVER:4590/WebSdk/
 ```
 
-#### If SSL is ON
+#### If SSL is on
 
 ```bash
 curl -v -k https://YOUR-SERVER:4590/WebSdk/
@@ -188,12 +188,12 @@ For more information, see [Getting started with Security Center Web SDK](web-sdk
 
 ## Fixing HTTP 401 Unauthorized errors
 
-A 401 error means the server did not receive an acceptable Authorization header. This occurs when the header is missing or when the authentication scheme is not recognized.
+A 401 error means the server did not receive an acceptable `Authorization` header. This occurs when the header is missing or when the authentication scheme is not recognized.
 
-Problem: Missing or unrecognized Authorization header
+Problem: Missing or unrecognized `Authorization` header
 
-- Authorization header is not included in the request
-- Authorization header does not start with "Basic "
+- `Authorization` header is not included in the request
+- `Authorization` header does not start with "Basic "
 
 If the header starts with `Basic `, use the response code to narrow the credential problem:
 
@@ -206,9 +206,9 @@ If the header starts with `Basic `, use the response code to narrow the credenti
 
 Solution:
 
-1. Include the Authorization header in every request
-2. Ensure the header starts with "Basic " followed by the encoded credentials
-3. Check the Authorization header format:
+1. Include the `Authorization` header in every request.
+2. Begin the header value with `Basic` followed by a space and the encoded credentials.
+3. Check the `Authorization` header format:
 
    ```http
    Authorization: Basic BASE64-ENCODED-CREDENTIALS
@@ -224,7 +224,7 @@ Example:
 - Application ID: `KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv`
 - Password: `mypassword`
 - Combined: `apiuser;KxsD11z743Hf5Gq9mv3+5ekxzemlCiUXkTFY5ba1NOGcLCmGstt2n0zYE9NsNimv:mypassword`
-- Base64 encode the combined string and use it in the Authorization header
+- Base64 encode the combined string and use it in the `Authorization` header
 
 ## Fixing HTTP 403 Forbidden errors
 
@@ -254,7 +254,7 @@ Exception:
 
 The `FailureCode` value names which check the Directory ran and rejected. Match the value to the corresponding row to find the fix.
 
-| FailureCode | Meaning | Action |
+| `FailureCode` | Meaning | Action |
 | --- | --- | --- |
 | `InvalidCredential` | The username does not exist on this Directory, or the password does not match. | See [Verifying credentials](#verifying-credentials). |
 | `InsufficientPrivileges` | The account authenticated, but does not have the `Log on using the SDK` privilege. | See [Checking user privileges](#checking-user-privileges). |
@@ -273,7 +273,7 @@ The `FailureCode` value names which check the Directory ran and rejected. Match 
 
 Some responses are emitted by the Web SDK Basic authentication layer before the Directory is consulted, and produce no Event Viewer entry from `Genetec.Sdk.Web.Authorization.WebSdkSession`. The cases are:
 
-- HTTP 401, when the Authorization header is missing or does not start with `Basic`.
+- HTTP 401, when the `Authorization` header is missing or does not start with `Basic`.
 - HTTP 400, when the decoded credential string has no `:` separator between the user portion and the password.
 - HTTP 500, when the content after `Basic` is not valid Base64.
 - HTTP 403, when the decoded credential string contains a password separator (`:`) but no `;` between the username and the Application ID.
@@ -287,10 +287,10 @@ Problem: The credential content is wrong or the account type is unsupported.
 
 Solution:
 
-1. Verify the username and password are correct
-2. Ensure the account is a **Security Center local user** (Active Directory users cannot authenticate)
-3. Confirm the Application ID matches your SDK certificate
-4. If you build the Authorization header yourself, confirm the decoded value uses the `username;applicationId:password` format
+1. Verify the username and password are correct.
+2. Ensure the account is a **Security Center local user** (Active Directory users cannot authenticate).
+3. Confirm the Application ID matches your SDK certificate.
+4. If you build the `Authorization` header yourself, confirm the decoded value uses the `username;applicationId:password` format.
 
 Web SDK logon requirements:
 
@@ -305,34 +305,34 @@ Problem: The account does not have the **Log on using the SDK** privilege.
 
 Solution:
 
-1. Open Config Tool and edit the user account
-2. Grant **Log on using the SDK** privilege
-3. Save the changes
-4. Restart the Web-based SDK role
-5. Retry the request after the role is active
+1. Open Config Tool and edit the user account.
+2. Grant the **Log on using the SDK** privilege.
+3. Save the changes.
+4. Restart the Web-based SDK role.
+5. Retry the request after the role is active.
 
 #### How to restart the Web-based SDK role
 
 > [!IMPORTANT]
 > Restarting the Web-based SDK role disconnects active Web SDK sessions and event streams. In production, coordinate the restart with any applications that depend on live Web SDK connections.
 
-1. In Config Tool, go to System, then Roles
-2. Right-click the Web-based SDK role
-3. Select Maintenance, then **Deactivate**
-4. Wait a few seconds
-5. Right-click the role again
-6. Select Maintenance, then **Activate**
+1. In Config Tool, go to **System**, then **Roles**.
+2. Right-click the Web-based SDK role.
+3. Select **Maintenance**, then **Deactivate**.
+4. Wait a few seconds.
+5. Right-click the role again.
+6. Select **Maintenance**, then **Activate**.
 
 ### Confirming the certificate type matches the system
 
 Problem: The SDK certificate does not match the system environment.
 
-- Development certificates work only with development systems
-- Production certificates are required for demo and production systems
+- Development certificates work only with development systems.
+- Production certificates are required for demo and production systems.
 
 Solution: Verify that your certificate type matches your environment.
 
-| System Type | Required Certificate         | Common Mistake                |
+| System type | Required certificate         | Common mistake                |
 | ----------- | ---------------------------- | ----------------------------- |
 | Development | Development certificate only | Using production certificate  |
 | Demo        | Production certificate only  | Using development certificate |
