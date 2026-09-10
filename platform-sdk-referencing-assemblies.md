@@ -6,14 +6,16 @@ Security Center SDK projects reference SDK assemblies from the installed SDK at 
 
 At compile time, reference each documented SDK assembly that provides types used by your integration. The main Platform SDK assembly is `Genetec.Sdk.dll`. The same pattern applies to the other SDK assemblies, such as `Genetec.Sdk.Media.dll` for the Media SDK. These assemblies are installed as part of the **Security Center SDK**, and the installer automatically creates two environment variables:
 
-- `GSC_SDK`: points to the SDK installation directory for .NET Framework
-- `GSC_SDK_CORE`: points to the SDK installation directory for .NET 8
+- `GSC_SDK`: Points to the SDK installation directory for .NET Framework
+- `GSC_SDK_CORE`: Points to the SDK installation directory for modern .NET
 
-Instead of hardcoding the paths, use these environment variables in your `.csproj` file. This ensures your project remains portable and does not break if a different version of the SDK is installed or if the SDK is installed in a different directory.
+Use these environment variables in your `.csproj` file to reference the installed SDK without hardcoding its location. Verify compatibility when changing SDK versions.
 
 For example:
 
 ### .NET Framework
+
+Reference the .NET Framework build of the Platform SDK:
 
 ```xml
 <ItemGroup>
@@ -24,7 +26,9 @@ For example:
 </ItemGroup>
 ```
 
-### .NET 8
+### Modern .NET
+
+Reference the modern .NET build of the Platform SDK:
 
 ```xml
 <ItemGroup>
@@ -37,7 +41,7 @@ For example:
 
 The `<Private>False</Private>` setting sets the **Copy Local** reference property to `False` in Visual Studio.
 
-The .NET 8 SDK assemblies are built for `net8.0-windows`, so reference them from a `net8.0-windows` project; a plain `net8.0` project cannot use them.
+Use a Windows-specific application target, such as `net8.0-windows` or `net10.0-windows`. A `net10.0-windows` application can reference SDK assemblies built for `net8.0-windows`; the application and SDK assembly targets do not need to match exactly.
 
 ## Disable Copy Local
 
@@ -55,7 +59,7 @@ The SDK installer places all required SDK assemblies and dependencies under:
 The SDK installer also sets these environment variables:
 
 - `GSC_SDK` for .NET Framework
-- `GSC_SDK_CORE` for .NET 8, pointing to the `net8.0-windows` subfolder
+- `GSC_SDK_CORE` for modern .NET, pointing to the SDK's Windows-specific target-framework subfolder
 
 The SDK and Security Center installers write version keys under these registry paths:
 
@@ -68,14 +72,16 @@ Because the SDK assemblies are not copied into your application's output directo
 
 Your assembly resolver should use the environment variables and registry keys set by the SDK installer (or by the Security Center installer) to determine the correct SDK path at runtime. The sample resolvers first use the framework-specific environment variable when it points to an existing directory. If that directory is unavailable, they inspect both registry locations in descending version order and use the newest installation that contains a compatible SDK folder.
 
-Genetec provides sample implementations of these resolvers for both supported frameworks:
+Use the sample resolver for your application's target framework:
 
 - [.NET Framework sample resolver](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetFramework.cs): Uses `AppDomain.CurrentDomain.AssemblyResolve`
-- [.NET 8 sample resolver](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetCoreApp.cs): Uses `AssemblyLoadContext.Default.Resolving`
+- [Modern .NET sample resolver](https://github.com/Genetec/DAP/blob/main/Samples/Shared/SdkResolverNetCoreApp.cs): Uses `AssemblyLoadContext.Default.Resolving`
 
 The .NET Framework sample resolver sets `Environment.CurrentDirectory` to the resolved SDK folder. After initialization, use `AppContext.BaseDirectory` when constructing paths relative to the application directory.
 
-For .NET 8 applications, use the .NET 8 sample resolver as the starting point. It does more than load the SDK assemblies by name: it reads the `.deps.json` files beside the SDK assemblies, resolves dependency assemblies from the SDK folder first, and then checks the NuGet package cache when needed. Deploy your application's non-SDK dependencies with your application; only the Genetec SDK assemblies should remain `CopyLocal=False`.
+For modern .NET applications, use the modern .NET sample resolver as the starting point. It does more than load the SDK assemblies by name: it reads the `.deps.json` files beside the SDK assemblies, resolves dependency assemblies from the SDK folder first, and then checks the NuGet package cache when needed.
+
+Declare non-SDK package dependencies in your application project and deploy them with the application. Keep `CopyLocal=False` for Genetec SDK assemblies. Resolve assembly-version conflict warnings before deployment; an application can compile successfully while a dependency conflict prevents logon.
 
 Initialize the resolver from startup code that does not reference SDK types, before constructing or invoking any type that does. This ensures that the resolver is registered before the runtime attempts to load an SDK assembly.
 

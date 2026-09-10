@@ -63,6 +63,8 @@ public class SampleModule : Module
 
 ### Class requirements
 
+The module project must target .NET Framework. See [Shared process architecture](workspace-sdk-overview#shared-process-architecture) for the host requirements.
+
 Your module class must meet these requirements:
 
 - **Public class**: The module class must be declared `public`.

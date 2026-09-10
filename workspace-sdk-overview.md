@@ -42,6 +42,8 @@ The `Workspace` class is the central access point. Your module receives a `Works
 
 ## Shared process architecture
 
+Security Desk and Config Tool run on .NET Framework. Workspace modules loaded by these applications must target .NET Framework. A standalone service can target modern .NET while its accompanying Workspace module retains its .NET Framework target.
+
 All workspace modules loaded by Security Desk or Config Tool run within the same Windows process and share the same .NET AppDomain. This has several implications:
 
 Shared Engine instance: All modules share the same Platform SDK `Engine` instance, accessible through `Workspace.Sdk`. This means:

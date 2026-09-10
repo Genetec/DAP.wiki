@@ -7,6 +7,7 @@
 * [SDK certificates](platform-sdk-certificates)
 * [Referencing SDK assemblies](platform-sdk-referencing-assemblies)
 * [SDK compatibility](platform-sdk-compatibility)
+* [Migrating to modern .NET](platform-sdk-migrating-to-modern-dotnet)
 * [Entities](platform-sdk-entities)
 * [Entity cache](platform-sdk-entity-cache)
 * [Entity loading, cache, and query options](platform-sdk-entity-loading-cache-and-query-behavior)
@@ -69,7 +70,7 @@
 * [Custom entity types](plugin-sdk-custom-entities)
 * [Resolving non-SDK assemblies](plugin-sdk-assembly-resolution)
 * [Deploying plugins](plugin-sdk-deployment)
-* [.NET 8 support](plugin-sdk-net8)
+* [Modern .NET support](plugin-sdk-net8)
 
 ## Workspace SDK
 

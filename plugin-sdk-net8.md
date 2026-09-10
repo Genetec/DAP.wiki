@@ -1,71 +1,96 @@
-# Building .NET plugins
+# Building modern .NET plugins
 
-This guide covers how to build plugins targeting .NET 8 or later for Security Center 5.13 and later.
+Build a server-side role plugin for the Security Center version where it will run. Use the [Security Center 5.14 and later](#security-center-514-and-later) instructions for new integrations on those versions. Use the [Security Center 5.13](#security-center-513) instructions when your integration must also support 5.13.
 
-## Version compatibility
+## Server-side role plugin compatibility
 
-| Security Center | Supported plugin frameworks |
-|-----------------|----------------------------|
-| 5.12 and earlier | .NET Framework 4.8.1 only |
-| 5.13 | .NET Framework 4.8.1, .NET 8 |
-| 5.14.1 and later | .NET Framework 4.8.1, .NET 8, .NET 10 |
+This table applies to server-side role plugins. Workspace modules loaded by Security Desk or Config Tool must target .NET Framework.
+
+| Security Center | Supported server-side plugin frameworks |
+|-----------------|-----------------------------------------|
+| 5.12 and earlier | .NET Framework |
+| 5.13 | .NET Framework, .NET 8 |
+| 5.14.0 | .NET Framework, .NET 8 |
+| 5.14.1 and later | .NET Framework, .NET 8, .NET 10 |
 
 > [!NOTE]
 > Security Center 5.12.2 introduced .NET 8 support for Platform SDK applications, but .NET support for role plugins was added in Security Center 5.13.
 
 ## Development environment
 
-Building .NET plugins requires:
+Prepare the tools for your project targets:
 
-- **Visual Studio 2022** or later (supports both target frameworks in one solution)
-- **.NET 8 SDK** (or later) installed on the development machine
-- **.NET Framework 4.8.1 targeting pack** for Client and ClientModule projects
-- **Security Center SDK 5.13+** with both `GSC_SDK` and `GSC_SDK_CORE` environment variables configured
-
-Visual Studio builds all projects in the solution regardless of target framework. No special configuration is needed to build mixed-framework solutions.
+- Use Visual Studio 2022 version 17.8 or later for projects targeting .NET 8. For projects targeting .NET 10, use Visual Studio 2026 or later.
+- Check `<TargetFramework>` or `<TargetFrameworks>` in your ServerModule's project file. For `net8.0-windows`, install the .NET 8 SDK or a later SDK that supports that target. For `net10.0-windows`, install the .NET 10 SDK or a later SDK that supports that target. Run `dotnet --list-sdks` to see which SDKs are installed.
+- For projects targeting .NET Framework, install the targeting pack that matches each project's target.
+- Install the Security Center SDK. Use `GSC_SDK_CORE` for modern .NET SDK references and `GSC_SDK` for .NET Framework SDK references.
 
 ## Runtime requirements
 
-Modern .NET plugins have different runtime requirements for server and client machines:
+Target a framework supported by the Security Center version where your ServerModule will run. The Security Center installer includes the required .NET runtime.
 
-Server (runs the plugin):
-- Security Center 5.13 or later
-- .NET 8 runtime (or later) installed
-- The .NET runtime is included with Security Center 5.13+
-
-Client machines (Config Tool, Security Desk):
-- .NET Framework 4.8.1
-- No .NET runtime required
-- Client and ClientModule assemblies run in the existing .NET Framework environment
+Workspace modules loaded by Config Tool or Security Desk must target .NET Framework.
 
 ## Plugin components
 
-A plugin has two components:
+The ServerModule contains the plugin's business logic. A ClientModule adds custom configuration pages, tasks, or tiles to Config Tool or Security Desk. Create a ClientModule only when your integration provides this user interface.
 
-| Component | Runs in | SDK | .NET support | Purpose |
-|-----------|---------|-----|--------------|---------|
-| **ServerModule** | Genetec Server (GenetecPlugin.exe) | Plugin SDK | .NET and .NET Framework | Plugin role logic (inherits from `Plugin`) |
-| **ClientModule** | Config Tool (ConfigTool.exe), Security Desk (SecurityDesk.exe) | Workspace SDK | .NET Framework only | Configuration pages, tasks, tiles (inherits from `Module`) |
+Config Tool retrieves the available plugin list from the server selected in the role creation wizard. Register the server components on that server. Register the ClientModule on each workstation that needs its user interface.
 
-**ServerModule** contains your plugin's business logic and runs as a role on the server.
+## Security Center 5.14 and later
 
-**ClientModule** provides UI in Config Tool and Security Desk using the Workspace SDK. Not all plugins need a ClientModule. Only plugins with custom configuration pages or workspace extensions require one.
+Use a modern .NET ServerModule for the role and a separate .NET Framework ClientModule when you provide custom user interface components.
 
-For .NET plugins, Config Tool cannot load the ServerModule directly (it's built for .NET, but Config Tool runs on .NET Framework). When you add a plugin role in Config Tool, it loads each registered plugin assembly to find classes with the `[PluginProperty]` attribute. If your ServerModule targets .NET, Config Tool cannot load it and your plugin will not appear in the list. A **Client stub** solves this by providing a .NET Framework assembly that Config Tool can load. The stub contains no logic and exists only for discovery.
+### Project setup
 
-## Choosing a project structure
+Use these projects for the server logic and optional user interface:
 
-Three project structures are available for .NET plugins. If your plugin has no ClientModule, reduce the project count by one.
+| Project | Target | Purpose |
+|---------|--------|---------|
+| ServerModule | Modern .NET | Plugin logic executed in `GenetecPlugin.exe` |
+| ClientModule, optional | .NET Framework | User interface loaded by Config Tool or Security Desk |
 
-## Option 1: One project (multi-target)
+To configure the projects:
 
-A single project contains both the Module class (Workspace SDK) and the Plugin class (Plugin SDK). Multi-targeting produces two outputs from the same codebase.
+1. Create a ServerModule class library with a Windows-specific target from the compatibility table, such as `net8.0-windows`.
+2. Add your `Plugin` implementation and its `PluginDescriptor` to the ServerModule.
+3. Add SDK references from `$(GSC_SDK_CORE)`, using `<Private>False</Private>` for Genetec assemblies. See [SDK references by project type](#sdk-references-by-project-type) for the project XML.
+4. If your integration provides custom user interface components, create a separate ClientModule project targeting .NET Framework. Reference the Workspace SDK from `$(GSC_SDK)`.
 
+### Registration and deployment
+
+Deploy the ServerModule and its non-SDK dependencies on the server hosting the role. Register its assembly path as `ServerModule`, with `NetCore=True` and `Enabled=True`.
+
+Deploy the ClientModule and its non-SDK dependencies on the workstations that need the user interface. Register its assembly path as `ClientModule` on those workstations.
+
+For complete registration files, certificate placement, and the custom-privilege deployment exception, see [Deploying plugins on Security Center 5.14 and later](plugin-sdk-deployment#security-center-514-and-later).
+
+## Security Center 5.13
+
+Modern .NET plugins also require a .NET Framework Client assembly for discovery. Deploy and register it on the server alongside the ServerModule. Config Tool requests the plugin list from that server.
+
+The Client assembly and ClientModule serve different purposes:
+
+| Component | Deployment location | Purpose |
+|-----------|---------------------|---------|
+| Client | Server hosting the role | Describes the plugin for discovery and role creation |
+| ClientModule, optional | Workstations using the custom user interface | Adds Workspace SDK components to Config Tool or Security Desk |
+
+### Choosing a project structure
+
+Choose one of the three structures below. If your plugin has no ClientModule, omit the separate ClientModule project in options 2 and 3. Option 1 still uses one project.
+
+The registration examples include server and user interface components for a machine that uses both. For separate server and workstation deployments, put `ServerModule`, `Client`, and `NetCore` in the server registration and `ClientModule` in the workstation registration. Include `Enabled=True` in each registration.
+
+### Option 1: One project (multi-target)
+
+A single project contains both the Workspace SDK `Module` class and the Plugin SDK `Plugin` class. Multi-targeting produces two outputs from the same codebase:
 ```xml
 <TargetFrameworks>net481;net8.0-windows</TargetFrameworks>
 ```
 
 Outputs:
+
 - `net481\MyPlugin.dll`: register as `Client` and `ClientModule`.
 - `net8.0-windows\MyPlugin.dll`: register as `ServerModule`.
 
@@ -86,20 +111,21 @@ Registration:
 `Client` and `ClientModule` point to the same DLL.
 
 When to use:
+
 - You want the fewest projects
 - Plugin and Module code is mostly framework-agnostic
 - You are comfortable using `#if` directives for framework-specific code
 
-Limitation: All code must compile for both frameworks.
+Use conditional compilation to exclude framework-specific code from the other target.
 
-## Option 2: Two projects (ServerModule multi-targets)
+### Option 2: Two projects (ServerModule multi-targets)
 
 The ClientModule is in a separate project. The ServerModule multi-targets, and its net481 output serves as the Client.
 
 Projects:
-- **ClientModule** (net481) - Module class (Workspace SDK)
-- **ServerModule** (multi-target) - Plugin class
 
+- `ClientModule`: Targets `net481` and contains the Workspace SDK `Module` class.
+- `ServerModule`: Targets both frameworks and contains the `Plugin` class.
 ```text
 MyPlugin/
 ├── MyPlugin.ClientModule/           # .NET Framework 4.8.1
@@ -111,6 +137,7 @@ MyPlugin/
 ```
 
 Outputs:
+
 - `ClientModule\net481\MyPlugin.ClientModule.dll`: register as `ClientModule`.
 - `ServerModule\net481\MyPlugin.ServerModule.dll`: register as `Client`.
 - `ServerModule\net8.0-windows\MyPlugin.ServerModule.dll`: register as `ServerModule`.
@@ -130,20 +157,21 @@ Registration:
 ```
 
 When to use:
+
 - ClientModule is complex enough to warrant a separate project
 - Plugin code can compile for both frameworks
 
 Limitation: Plugin code must compile for both frameworks.
 
-## Option 3: Three projects (no multi-target)
+### Option 3: Three projects (no multi-target)
 
-Each component is a separate project. The Client is a stub with empty implementations, and the ServerModule targets only .NET.
+Each component is a separate project. The Client is a stub with empty implementations, and the ServerModule targets modern .NET.
 
 Projects:
-- **ClientModule** (net481) - Module class (Workspace SDK)
-- **Client** (net481) - Stub Plugin class
-- **ServerModule** (net8.0-windows) - Full Plugin implementation
 
+- `ClientModule`: Targets `net481` and contains the Workspace SDK `Module` class.
+- `Client`: Targets `net481` and contains the stub `Plugin` class.
+- `ServerModule`: Targets `net8.0-windows` and contains the plugin logic.
 ```text
 MyPlugin/
 ├── MyPlugin.ClientModule/           # .NET Framework 4.8.1
@@ -172,47 +200,26 @@ Registration:
 ```
 
 When to use:
+
 - Plugin needs .NET-only APIs without conditional compilation
-- You prefer clean code without `#if` directives
+- You want to avoid `#if` directives
 - ServerModule has significant .NET-specific logic
 
-Limitation: More projects to maintain. Client and ServerModule must share the PluginDescriptor via linked files or a shared project (which produces no output and does not count as an additional project).
+Client and ServerModule must share the `PluginDescriptor` through linked files or a shared project.
 
-## Compare project structures
+### Comparing project structures
 
-| Option | Structure | Trade-off |
-|--------|-----------|-----------|
-| One project | Multi-target project with Plugin + Module classes | Fewest projects, all code compiles for both frameworks |
-| Two projects | ClientModule + multi-target ServerModule | Separate ClientModule, plugin code compiles for both |
-| Three projects | ClientModule + Client stub + ServerModule | Most projects, ServerModule is pure .NET |
+| Option | Structure | Requirement |
+|--------|-----------|-------------|
+| One project | Multi-target project containing Plugin and Module classes | Shared code must compile for both targets |
+| Two projects | ClientModule and multi-target ServerModule | Plugin code must compile for both targets |
+| Three projects | ClientModule, Client, and ServerModule | Client and ServerModule share the descriptor |
 
-> [!NOTE]
-> Options 1 and 2 use multi-targeting, so plugin code must compile for both .NET Framework and .NET. Use `#if NET` or `#if NETFRAMEWORK` directives for framework-specific code. Option 3 allows the ServerModule to target only .NET with no conditional compilation.
+For multi-targeted projects, use `#if NET` and `#if NETFRAMEWORK` to separate framework-specific code. Shared code and package references must compile for each target.
 
-## Conditional compilation
+### The ClientStub pattern
 
-Options 1 and 2 require code that compiles for both frameworks. Use preprocessor directives for framework-specific code:
-
-```csharp
-#if NET
-    // .NET: Use built-in System.Text.Json
-    var json = JsonSerializer.Serialize(data);
-#else
-    // .NET Framework: Use Newtonsoft.Json
-    var json = JsonConvert.SerializeObject(data);
-#endif
-```
-
-Common symbols:
-- `NET` - defined for .NET 5+
-- `NETFRAMEWORK` - defined for .NET Framework
-- `NET481` - defined for .NET Framework 4.8.1 specifically
-- `NET8_0` - defined for .NET 8 specifically
-
-## The ClientStub pattern
-
-The Client assembly contains a stub class that exists only so Config Tool can read the `[PluginProperty]` attribute:
-
+The Client assembly contains a class derived from `Plugin`, with a `[PluginProperty]` attribute that identifies its descriptor. The server reads this assembly to provide the plugin list requested by Config Tool:
 ```csharp
 [PluginProperty(typeof(SamplePluginDescriptor))]
 public class ClientStub : Plugin
@@ -229,10 +236,9 @@ public class ClientStub : Plugin
 }
 ```
 
-The `Plugin` base class has abstract methods that must be implemented. The stub provides empty implementations because the stub is only used for discovery and configuration in Config Tool.
+The `Plugin` base class has abstract methods that must be implemented. The stub provides empty implementations because the ServerModule executes the plugin logic.
 
-**If your plugin supports database storage**, the stub must also implement `IPluginDatabaseSupport`:
-
+If your plugin supports database storage, the stub must also implement `IPluginDatabaseSupport`:
 ```csharp
 [PluginProperty(typeof(SamplePluginDescriptor))]
 public class ClientStub : Plugin, IPluginDatabaseSupport
@@ -245,7 +251,6 @@ public class ClientStub : Plugin, IPluginDatabaseSupport
 ```
 
 The `IPluginDatabaseSupport` interface requires a `DatabaseManager` property. For the Client stub, provide a minimal `DatabaseManager` implementation:
-
 ```csharp
 public class ClientStubDatabaseManager : DatabaseManager
 {
@@ -256,110 +261,31 @@ public class ClientStubDatabaseManager : DatabaseManager
 }
 ```
 
-Config Tool loads the Client assembly and checks for `IPluginDatabaseSupport` to determine whether to display database configuration options. The stub's `DatabaseManager` is never used at runtime. The actual database logic runs in the ServerModule.
+The server detects database support from the Client class and includes that capability in the information returned to Config Tool. Config Tool uses it to display database configuration options. Implement database operations in the ServerModule.
 
 The stub:
+
 - Inherits from `Plugin`
 - Has the `[PluginProperty(typeof(YourPluginDescriptor))]` attribute
 - Implements abstract methods from `Plugin` with empty bodies
 - Implements `IPluginDatabaseSupport` if the server plugin uses database storage
 - Contains no business logic
 
-## Sharing the PluginDescriptor
+### Sharing the PluginDescriptor
 
-The `PluginDescriptor` class must be identical in both Client and ServerModule. There are two ways to share it:
+Use the same `PluginDescriptor` source in Client and ServerModule so the plugin identity and capabilities match. Include the descriptor file through a linked file or a shared project.
 
-- **Linked files** - include a source file from another project without copying it
-- **Shared projects** - a special project type that contains source files compiled into each referencing project
+To link an existing descriptor file in Visual Studio:
 
-Both approaches compile source files directly into each consuming project. No separate DLL is produced.
+1. In the Client project, select **Add** > **Existing Item**.
+2. Select the descriptor file from the ServerModule project.
+3. Open the menu beside **Add** and select **Add as Link**.
 
-### Linked files (Add as Link)
+Alternatively, add the descriptor to a Shared Project and reference it from both projects. A shared project compiles its source into each referencing project rather than producing a separate assembly.
 
-A linked file is a reference to a source file that lives in another location. The file stays in its original project folder, but MSBuild compiles it as part of any project that links to it.
+### Client assembly references
 
-How it works:
-
-The `<Compile Include="...">` element tells MSBuild to compile a file. The `Link` attribute controls how the file appears in Solution Explorer. When you build, MSBuild reads the file from its original location and compiles it into the current project.
-
-```xml
-<ItemGroup>
-  <Compile Include="..\MyPlugin.ServerModule\MyPluginDescriptor.cs" Link="MyPluginDescriptor.cs" />
-</ItemGroup>
-```
-
-In Visual Studio: right-click project > **Add** > **Existing Item** > select file > click dropdown on **Add** > **Add as Link**.
-
-Visual Studio displays linked files with a shortcut arrow icon in Solution Explorer.
-
-When to use linked files:
-
-- Sharing one or two files between projects
-- Quick setup with minimal project changes
-- File already exists in another project
-
-Considerations:
-
-- The original file must exist at build time or the build fails
-- Editing the file in either project modifies the same source
-- Files are not physically copied, so they do not appear in the project folder on disk
-- Harder to discover when browsing the file system outside Visual Studio
-
-### Shared projects
-
-A shared project is a special Visual Studio project type that contains only source files. It produces no DLL. Instead, all files in the shared project are compiled directly into each project that references it.
-
-How it works:
-
-A shared project consists of two files:
-- `.shproj` - the project file that Visual Studio loads
-- `.projitems` - lists the source files to share
-
-When a project imports the `.projitems` file, MSBuild includes all listed source files during compilation. Each consuming project compiles its own copy of the code.
-
-Creating a shared project:
-
-1. In Visual Studio, add a new project using the **Shared Project** template
-2. Name it `MyPlugin.Shared`
-3. Add your `PluginDescriptor` class and any shared types
-
-Referencing a shared project:
-
-In both `MyPlugin.Client.csproj` and `MyPlugin.ServerModule.csproj`, add:
-
-```xml
-<Import Project="..\MyPlugin.Shared\MyPlugin.Shared.projitems" Label="Shared" />
-```
-
-In Visual Studio: right-click **References** (or **Dependencies**) > **Add Shared Project Reference** > select the shared project.
-
-When to use shared projects:
-
-- Sharing multiple files between projects
-- Files need conditional compilation based on target framework
-- Clear organization in Solution Explorer
-
-Considerations:
-
-- Each consuming project compiles the shared code independently
-- You can use `#if` directives for framework-specific code since files compile in each project's context
-- Shared projects appear as a separate node in Solution Explorer
-- Changes to shared files affect all projects that reference them
-
-### Choosing an approach
-
-| Scenario | Recommendation |
-|----------|---------------|
-| One or two shared files | Linked files |
-| Many shared files | Shared project |
-| Need `#if` directives for framework differences | Shared project |
-| Quick setup for existing file | Linked files |
-
-## SDK references by project type
-
-Each project type requires different SDK references:
-
-Client assembly (stub only):
+Reference the .NET Framework SDK assemblies in the Client project:
 ```xml
 <ItemGroup>
   <Reference Include="Genetec.Sdk">
@@ -372,6 +298,12 @@ Client assembly (stub only):
   </Reference>
 </ItemGroup>
 ```
+
+For deployment steps and registration locations, see [Deploying plugins on Security Center 5.13](plugin-sdk-deployment#security-center-513).
+
+## SDK references by project type
+
+Use `GSC_SDK_CORE` for modern .NET targets and `GSC_SDK` for .NET Framework targets, including the ClientModule and the 5.13 Client assembly. In multi-targeted projects, condition the references on the target framework. Keep `<Private>False</Private>` for Genetec SDK assemblies; Security Center supplies them at runtime.
 
 ServerModule (.NET):
 ```xml
@@ -406,99 +338,44 @@ ClientModule (Workspace SDK):
 </ItemGroup>
 ```
 
-The `GSC_SDK` environment variable points to the .NET Framework SDK assemblies. The `GSC_SDK_CORE` environment variable points to the .NET SDK assemblies (available in Security Center 5.13+).
+## Migrating from .NET Framework to .NET
 
-## Code sharing between frameworks
+Choose the migration procedure for the Security Center versions your plugin supports. Keep Workspace SDK code in a .NET Framework project.
 
-When using multi-targeting or shared projects, the same source files compile for both .NET Framework 4.8.1 and .NET. Keep these considerations in mind:
+### Migrating for Security Center 5.14 and later
 
-API compatibility:
-- Shared code must use APIs available in both frameworks
-- Use `#if NET8_0_OR_GREATER` directives for framework-specific code
-- The compiler will catch incompatible API usage at build time
+To migrate the role logic while retaining any client user interface:
 
-NuGet packages:
-- Packages must support both target frameworks (check the package's supported frameworks)
-- Use conditional package references if a package only supports one framework:
-  ```xml
-  <PackageReference Include="SomePackage" Version="1.0.0" Condition="'$(TargetFramework)' == 'net8.0-windows'" />
-  ```
+1. Create or retarget the ServerModule project to a supported modern .NET Windows target.
+2. Move server-side plugin logic and its descriptor into that project.
+3. Update its SDK references to use `$(GSC_SDK_CORE)` and resolve build errors and dependency conflicts.
+4. Keep custom user interface code in a ClientModule project targeting .NET Framework.
+5. Update the server registration to point `ServerModule` to the modern .NET output and set `NetCore=True`.
+6. Deploy the server and workstation components using the 5.14+ deployment instructions, then verify discovery, role creation, and startup.
 
-Separate projects approach:
-- ServerModule can use packages that support its target framework
-- Client and ClientModule are limited to .NET Framework-compatible packages
-- No shared code restrictions since projects are independent
+When moving an existing 5.13 integration to deployments that require 5.14 or later, remove the `Client` discovery key from the registration. Remove a dedicated Client stub project and its deployed assembly if they serve only discovery. Keep any assembly also registered as `ClientModule` or required by another component. Retain the 5.13 project and packaging requirements while you still support that version.
 
-## Client assembly versus ClientModule
+### Migrating for Security Center 5.13
 
-These are two distinct concepts:
+This procedure uses separate Client and ServerModule projects, as described in option 3.
 
-| Assembly | Purpose | Contains | When Needed |
-|----------|---------|----------|-------------|
-| Client | Shows plugin in Config Tool's "Add Plugin" list | Stub Plugin class + PluginDescriptor | Required for all .NET plugins |
-| ClientModule | Config Tool UI | Workspace Module class | Only if plugin has configuration UI |
-
-**Client assembly**
-- Allows Config Tool to list your .NET plugin when adding a new plugin role
-- Contains a minimal stub Plugin class
-- Must target .NET Framework
-- Referenced by the `Client` configuration key
-
-**ClientModule**
-- Provides configuration pages and UI in Config Tool or Security Desk
-- Contains a class inheriting from `Genetec.Sdk.Workspace.Modules.Module`
-- Must target .NET Framework
-- Referenced by the `ClientModule` configuration key
-- Optional - only needed if your plugin has client-side UI
-
-> [!NOTE]
-> Config Tool and Security Desk run on .NET Framework, so workspace modules must target .NET Framework to be loaded by these applications.
+1. Create a modern .NET ServerModule project and move the plugin logic and descriptor into it.
+2. Reference the SDK assemblies from `$(GSC_SDK_CORE)`.
+3. Create a .NET Framework Client project with a stub derived from `Plugin` and decorated with `[PluginProperty]`.
+4. Share the descriptor source between Client and ServerModule using a linked file or shared project.
+5. If the plugin supports database storage, implement `IPluginDatabaseSupport` in the stub as shown above.
+6. Keep the ClientModule targeting .NET Framework if the plugin provides custom user interface components.
+7. Deploy Client and ServerModule on the server. Register their paths as `Client` and `ServerModule`, and set `NetCore=True`.
+8. Deploy and register ClientModule on the workstations that need its user interface.
+9. Verify discovery, role creation, and startup.
 
 ## Supporting multiple Security Center versions
 
-If your plugin must work with both older Security Center versions (pre-5.13) and newer versions:
+Build against the SDK for the earliest Security Center version your plugin supports. Test the plugin with each Security Center version you support. Include the Client discovery assembly in packages for Security Center 5.13.
 
-**Option 1: Ship separate builds**
-- Build a .NET Framework version for older Security Center
-- Build a .NET version for Security Center 5.13+
-- Distribute the appropriate version based on the target environment
-
-**Option 2: Use .NET Framework only**
-- Target .NET Framework for maximum compatibility
-- Build against the oldest Security Center SDK version in your supported range, and test the build with each supported version
-- Does not require Client/ServerModule separation
-
-Modern .NET plugins cannot run on Security Center versions before 5.13. There is no single binary that works on both old and new versions.
-
-## Migrating from .NET Framework to .NET
-
-To convert an existing .NET Framework plugin to .NET:
-
-1. **Choose a project structure** from the three options described earlier (or use multi-targeting)
-
-2. **Share your PluginDescriptor** between Client and ServerModule
-   - Option A: Use "Add as Link" to link the file from one project to the other
-   - Option B: Create a shared project and import it into both projects
-
-3. **Create the Client assembly**
-   - Add a new .NET Framework class library project
-   - Create a stub `ClientStub` class with `[PluginProperty]` attribute
-   - Link or import the shared PluginDescriptor
-   - If your plugin implements `IPluginDatabaseSupport`, the stub must also implement it
-
-4. **Move your plugin logic** to the ServerModule
-   - Create a new .NET class library project
-   - Move your existing plugin code
-   - Update SDK references to use `$(GSC_SDK_CORE)`
-   - Link or import the shared PluginDescriptor
-
-5. **Update registration**
-   - Change `ServerModule` path to the .NET DLL
-   - Add `Client` path pointing to the Client assembly
-   - Add `NetCore = True`
+For Security Center versions before 5.13, use a .NET Framework plugin build. You can maintain separate .NET Framework and modern .NET outputs, or retain a .NET Framework build across your supported versions.
 
 ## See also
 
-- [Deploying plugins](plugin-sdk-deployment): Plugin packaging, registration, and deployment.
-- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture, lifecycle, and components.
-- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal phases.
+- [Plugin SDK overview](plugin-sdk-overview): Plugin architecture and components.
+- [Plugin SDK lifecycle](plugin-sdk-lifecycle): Plugin initialization, startup, and disposal.

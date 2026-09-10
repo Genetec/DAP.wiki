@@ -22,6 +22,25 @@ These require the Security Center SDK to be installed on the server running the 
 
 Internal integrations are plugins (custom Roles) and workspace modules. Plugins are deployed on the Security Center server and hosted by its server-side plugin host; workspace modules are deployed on client workstations and hosted by Security Desk or Config Tool. Either way, the integration uses the SDK assemblies bundled with the installed Security Center version, so you do not need to install a separate SDK. It loads against the runtime SDK provided by its host.
 
+## .NET framework and hosting compatibility
+
+The framework your integration can target depends on where it runs. A standalone application uses its own runtime. A Workspace module uses the runtime of Security Desk or Config Tool.
+
+| Integration component | Runs in | Framework guidance |
+|-----------------------|---------|--------------------|
+| Standalone Platform SDK application or service | Its own process | Use the .NET Framework SDK assemblies for a .NET Framework application. Use the modern SDK assemblies for a Windows-specific .NET application. |
+| Server-side role plugin | Security Center's plugin host | Follow the [server-side role plugin compatibility table](plugin-sdk-net8#server-side-role-plugin-compatibility). |
+| Workspace module | Security Desk or Config Tool | Must target .NET Framework. This includes the `ClientModule` assembly that adds pages, tasks, or other client UI extensions. |
+| Media SDK application | Its own process | Must target .NET Framework. The Media SDK does not support modern .NET. |
+
+The application target and SDK assembly target do not need to match exactly. A `net10.0-windows` application can reference SDK assemblies built for `net8.0-windows`.
+
+A standalone service can therefore target modern .NET while its accompanying Workspace module retains its .NET Framework target.
+
+Framework compatibility and client-server compatibility are separate requirements. Choosing a compatible .NET target does not change which runtime SDK versions the Security Center server accepts.
+
+For project references and package dependencies, see [Referencing SDK assemblies](platform-sdk-referencing-assemblies).
+
 ## Backward compatibility definition and scope
 
 In the context of the Security Center SDK, backward compatibility refers strictly to the ability of a Security Center server to accept client connections from external applications using earlier runtime SDK versions. This feature applies only when an external application connects to Security Center as a client. It is not relevant to plugins or workspace modules. Security Center allows backward compatibility for up to three major SDK runtime versions before the current system version, and backward compatibility is enabled by default. For stronger security, an administrator can restrict or disable it in Server Admin, under the Secure communication section, using the Allow applications starting from version (backward compatibility) list. If the allowed version is set to the server's current version, only clients running the same major version as the server can connect.
