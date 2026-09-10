@@ -1,13 +1,8 @@
 # Genetec Web Player developer guide
 
-The **Genetec Web Player (GWP)** is a JavaScript/TypeScript library designed to embed live and playback video streams from Genetec Security Center into custom web applications. It offers advanced video streaming capabilities using WebSockets and Media Source Extensions, providing an API that abstracts the complexities of managing streams, codecs, and security.
+The Genetec Web Player (GWP) is a JavaScript/TypeScript library for displaying live and recorded Security Center video in web applications. It connects to a Media Gateway over WebSocket and provides controls for playback, audio, and PTZ.
 
 This guide shows how to integrate GWP into your application, including setup, authentication, player lifecycle, PTZ control, timeline management, and diagnostics.
-
-Additional documentation:
-
-- [GWP API reference](gwp-api-reference): Complete technical API reference with all interfaces, methods, properties, events, and enumerations.
-- [Sample application](gwp-sample-application): A working example demonstrating all GWP features, useful for testing and debugging.
 
 ## Architecture
 
@@ -19,9 +14,9 @@ GWP runs in the browser, using WebSockets and Media Source Extensions for stream
 
 ### Server
 
-The Media Gateway role in Security Center streams video and audio and handles transcoding if needed. The web server hosting your application must be able to reach the Media Gateway.
+The Media Gateway role in Security Center streams video and audio and handles transcoding if needed. The browser must be able to reach the Media Gateway. Your application backend also needs access to the Media Gateway when it retrieves tokens on behalf of the browser. A web server that only hosts static application files does not need that connection.
 
-### Authentication
+### Authentication overview
 
 GWP uses Security Center users for token retrieval. The Media Gateway enforces all user privileges.
 
@@ -31,6 +26,23 @@ GWP uses Security Center users for token retrieval. The Media Gateway enforces a
 2. A callback function handles token retrieval.
 3. The Media Gateway delivers video and audio streams directly to the browser.
 
+### Network access
+
+For a direct connection to Media Gateway, allow access from each component that makes requests:
+
+| Connection | Purpose |
+| --- | --- |
+| Browser to application web server | Load the application page and its assets. |
+| Browser to Media Gateway | Load `gwp.js` when served by the gateway and establish the secure WebSocket streaming connection. |
+| Browser to application backend | Request tokens when using backend token retrieval. |
+| Application backend to Media Gateway | Retrieve tokens on behalf of the browser. |
+
+Use the HTTPS port and application path configured for the selected Media Gateway endpoint. GWP preserves an explicit port when constructing the secure WebSocket URL. For example, `https://gateway.example.com:8443/media` produces `wss://gateway.example.com:8443/media/v2/ws`.
+
+Port 443 applies when the HTTPS URL uses its default port. Port 80 is not required for this HTTPS/WSS connection path. Internet exposure is not required; the endpoint must be reachable from the networks where the browser and token-retrieval backend run.
+
+The browser must also be able to reach every backup Media Gateway endpoint your application can select. If your backend retrieves tokens from those agents, it must be able to reach them as well.
+
 ## Features
 
 - **Live and playback video streaming:** Access real-time and recorded video feeds.
@@ -39,14 +51,15 @@ GWP uses Security Center users for token retrieval. The Media Gateway enforces a
 - **Dynamic stream selection:** Adapt resolution and bitrate based on player size.
 - **Digital zoom:** Enhance video regions for detailed views.
 - **Fisheye dewarping:** Correct fisheye distortions for a traditional PTZ-like experience.
-- **Timeline API:** Access bookmarks and motion detection events.
+- **Timeline API:** Access bookmarks and recorded video sequences.
 - **Diagnostics:** Use tools for debugging and monitoring.
 
 ## Prerequisites
 
 Before you build a GWP application, confirm the following:
 
-- **Media Gateway role.** The Media Gateway role is configured in Security Center (see the [Media Gateway Developer Guide](media-gateway-developer-guide)), ports 80 and 443 are open for public access, and the Media Gateway and GWP library versions are compatible.
+- **Media Gateway role.** The Media Gateway role is configured in Security Center, and the Media Gateway and GWP library versions are compatible. See the [Media Gateway developer guide](media-gateway-developer-guide).
+- **Network access.** The browser can reach the configured Media Gateway HTTPS endpoint and establish a secure WebSocket connection. See [Network access](#network-access) for backend and backup endpoint requirements.
 - **Authentication.** You have Security Center user credentials.
 - **Environment.** Users browse with Chrome, Firefox, Edge, or Safari.
 - **Camera GUIDs.** You have the unique identifiers for the cameras you want to stream.
@@ -83,11 +96,14 @@ The user must have at least one of these privileges on the requested camera:
 
 These privileges are only required if your application uses the corresponding features:
 
+- **Audio (talk/listen):** Required to listen to camera audio.
+- **Remove privacy protection:** Required to view unprotected video from a camera with privacy protection configured.
+
 #### PTZ motor privileges (under View live video)
 
 For PTZ camera control functionality, the following table maps GWP PTZ methods to their required Security Center privileges:
 
-| GWP PTZ Method(s) | Required Privilege | Description |
+| GWP PTZ methods | Required privilege | Description |
 |-------------------|-------------------|-------------|
 | `startPanTilt()`, `stopPanTilt()`, `startZoom()`, `stopZoom()`, `stop()`, `goHome()` | **Perform basic operations** | Allows basic PTZ operations (pan, tilt, zoom, and stop movements) |
 | `goToPreset(preset)` | **Use presets** | Allows the user to move the camera to preset positions |
@@ -96,9 +112,9 @@ For PTZ camera control functionality, the following table maps GWP PTZ methods t
 | `startFocus()`, `stopFocus()`, `startIris()`, `stopIris()` | **Change focus and iris settings** | Allows the user to adjust camera focus and iris settings |
 
 > [!NOTE]
-> PTZ privileges are hierarchical. The parent privilege "View live video" must be granted before any PTZ motor privileges can take effect.
+> PTZ privileges are hierarchical. The parent privilege **View live video** must be granted before any PTZ motor privileges can take effect.
 
-Configure privileges in Security Center Config Tool under User Management. Grant users or user groups the necessary privileges and access rights to the partitions containing the cameras they need to access.
+Configure privileges in Security Center Config Tool under **User management**. Grant users or user groups the necessary privileges and access rights to the partitions containing the cameras they need to access.
 
 ## Quick start
 
@@ -121,6 +137,9 @@ This section provides a minimal working example to get you started quickly. For 
 ```
 
 ### Create your application (app.js)
+
+> [!WARNING]
+> This example places Security Center credentials in browser code for local testing only. Anyone who can access the page can inspect those credentials. In production, retrieve tokens through your application backend and keep Security Center credentials out of browser code. See [Authentication](#authentication).
 
 ```javascript
 // Configuration
@@ -178,17 +197,17 @@ startPlayer();
 
 ### Configure CORS (if needed)
 
-If you see CORS errors, first verify that your application calls the GWP endpoints exposed by Media Gateway under the configured application path. If your application calls endpoints that require an explicit origin policy, configure Media Gateway to allow your origin. For diagnostics, see [Fix CORS errors](#fix-cors-errors).
+If you see CORS errors, first verify that your application calls the GWP endpoints exposed by Media Gateway under the configured application path. If your application calls endpoints that require an explicit origin policy, configure Media Gateway to allow your origin. For diagnostics, see [Fix CORS errors](gwp-troubleshooting#fix-cors-errors).
 
 Continue reading for details about authentication, privileges, PTZ control, playback, and advanced features.
 
 ## Installation
 
-Load the GWP library from the same Media Gateway that your application uses for token retrieval and streaming.
+For the initial connection, load the GWP library from the same Media Gateway that your application uses for token retrieval and streaming.
 
 ### Add GWP to your project
 
-The GWP library can be included in two ways:
+Load GWP with an HTML script tag or create the script element from JavaScript. Use one approach per page.
 
 #### Using a script tag
 
@@ -196,10 +215,32 @@ The GWP library can be included in two ways:
 <script src="https://<MediaGatewayAddress>/media/v2/files/gwp.js"></script>
 ```
 
-#### Using a CommonJS module
+#### Loading the script from JavaScript
+
+Use this approach when your application selects the Media Gateway endpoint at runtime. Pass its HTTPS endpoint, including the configured application path, to `loadGwp()`. Wait for the script to load before calling GWP methods. Handle a rejected Promise as a library-loading failure.
 
 ```javascript
-const gwp = require('<MediaGatewayAddress>/media/v2/files/gwp');
+function loadGwp(mediaGatewayEndpoint) {
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = `${mediaGatewayEndpoint.replace(/\/$/, '')}/v2/files/gwp.js`;
+        script.onload = () => resolve();
+        script.onerror = () => {
+            script.remove();
+            reject(new Error('Failed to load gwp.js'));
+        };
+        document.body.appendChild(script);
+    });
+}
+
+async function initializeGwp(mediaGatewayEndpoint) {
+    try {
+        await loadGwp(mediaGatewayEndpoint);
+        console.log('GWP version:', gwp.version());
+    } catch (error) {
+        console.error('GWP library could not be loaded:', error);
+    }
+}
 ```
 
 > [!IMPORTANT]
@@ -213,7 +254,9 @@ Use `gwp.version()` to retrieve the GWP library version when troubleshooting or 
 console.log(gwp.version());
 ```
 
-For compatibility, load `gwp.js` from the same Media Gateway endpoint that your application uses for token retrieval and streaming.
+For the initial connection, load `gwp.js` from the same Media Gateway endpoint that your application uses for token retrieval and streaming.
+
+Switching Media Gateway endpoints during failover does not reload `gwp.js`. Compatibility between different versions is not guaranteed.
 
 ## Media Gateway configuration
 
@@ -223,7 +266,7 @@ GWP connects to a specific Media Gateway agent. Your application must choose the
 
 In Security Center, a **Role** represents a specific task with its configuration, while **Agents** are servers assigned to perform that role's work. When you create a Media Gateway role in Security Center, every agent assigned to this role shares the same configuration.
 
-The Genetec Web Player connects to a specific Media Gateway **agent**. You must provide the public address of this agent in the `start()` method.
+The Genetec Web Player connects to a specific Media Gateway **agent**. In the `start()` method, provide the agent's HTTPS endpoint reachable from the browser.
 
 ### Load balancing (multiple agents)
 
@@ -233,10 +276,10 @@ One approach is to alternate between agents in a round-robin sequence.
 
 When you implement more advanced load balancing, consider these factors:
 
-1. **Current server load:** Distribute connections evenly across all agents.
-2. **Resource sharing:** Streaming the same camera twice from the same agent is more efficient than using two different agents.
-3. **Network topology:** Avoid long-distance redirection; prefer geographically closer agents.
-4. **Agent health:** Monitor agent availability and route away from unhealthy agents.
+- **Current server load:** Distribute connections evenly across all agents.
+- **Resource sharing:** Streaming the same camera twice from the same agent is more efficient than using two different agents.
+- **Network topology:** Avoid long-distance redirection; prefer geographically closer agents.
+- **Agent health:** Monitor agent availability and route away from unhealthy agents.
 
 Example:
 
@@ -312,6 +355,14 @@ The token flow has these effects:
 - The token authorizes and scopes access to video streams.
 - The Media Gateway enforces all user privileges based on the Security Center user account used for token generation.
 
+### Handle token renewal
+
+GWP calls the token callback during startup and again when renewal is required. Keep the callback available throughout the player session and return a valid token for the requested camera using the same user and application identity.
+
+Multiple players can invoke the callback concurrently, including when they share a Media Gateway connection.
+
+If token retrieval fails during renewal, GWP retries. Media Gateway closes the streaming session if the token expires before a replacement is accepted. Handle token retrieval failures in your callback so your application can report authentication or backend connectivity problems.
+
 ## Creating and managing the player
 
 Create an `IWebPlayer`, register event handlers, start playback, and stop or dispose of the player when done.
@@ -348,8 +399,8 @@ await webPlayer.start(cameraGuid, mediaGatewayEndpoint, getTokenFct);
 Parameters:
 
 - `cameraGuid`: The unique identifier of the camera in 8-4-4-4-12 format (for example, `"00000001-0000-babe-0000-080023e940c6"`)
-- `mediaGatewayEndpoint`: The Media Gateway's public address (for example, `"https://hostname.com/media"`)
-- `getTokenFct`: A callback function returning a token (see [Authentication](#authentication))
+- `mediaGatewayEndpoint`: The Media Gateway's HTTPS endpoint reachable from the browser, for example, `"https://hostname.com/media"`
+- `getTokenFct`: A callback function returning a token
 
 This call returns a Promise:
 - The promise succeeds once initialization and connection to Media Gateway are complete.
@@ -416,7 +467,7 @@ After stopping:
 
 #### Dispose the player
 
-Disposing frees all resources and removes everything from the HTML `div` element.
+Disposing releases the player's resources and clears its HTML `div` element. For players started with `startWithService()`, the supplied shared connection remains open.
 
 ```javascript
 webPlayer.dispose();
@@ -433,7 +484,7 @@ The GWP provides error events to help you handle issues such as network problems
 
 ### Listen for errors
 
-The player provides the `onErrorStateRaised` event that fires when an error occurs. Always register an error handler:
+The player provides the `onErrorStateRaised` event, which is raised when an error occurs. Always register an error handler:
 
 ```javascript
 webPlayer.onErrorStateRaised.register((error) => {
@@ -453,15 +504,15 @@ webPlayer.onErrorStateRaised.register((error) => {
 
 The `ErrorStatusEvent` object contains:
 
-- **errorCode** (number): The error code from the `ErrorCode` enum
-- **value** (string): Textual description of the error (not localized)
-- **isFatal** (boolean): Indicates whether the error stops the player
+- `errorCode` (number): The error code from the `ErrorCode` enum
+- `value` (string): Textual description of the error (not localized)
+- `isFatal` (boolean): Indicates whether the error stops the player
 
 ### Error codes
 
 The GWP uses the following error codes (from the `ErrorCode` enum):
 
-| Error Code | Value | Description | Suggested Action |
+| Error code | Value | Description | Suggested action |
 |------------|-------|-------------|------------------|
 | `Unknown` | 0 | Unknown error | Display generic error message and retry |
 | `ConnectionLost` | 2 | Connection lost | Attempt to reconnect or notify user |
@@ -494,6 +545,14 @@ The GWP uses the following error codes (from the `ErrorCode` enum):
 | `TooManyClients` | 10005 | Device reached the maximum number of concurrent live streams | Close another stream or try again later |
 | `WebRtcStreamingDenied` | 10006 | WebRTC streaming is not allowed for this tenant | Check tenant or Media Gateway configuration |
 
+### Coordinate error handling
+
+Catch rejections from `start()` and `startWithService()` directly. Use `onErrorStateRaised` to report failures and `onStreamStatusChanged` to track connection progress.
+
+When `isFatal` is true, GWP has already called `stop()` before raising the error event. Route any restart through your application's recovery controller. When `isFatal` is false, use the error details and connection status to determine the next action; the flag does not guarantee automatic recovery.
+
+A failure can produce multiple notifications, such as an error event and an Error player-state event. Update one error display per player and coordinate retries through a single controller. Correct access or configuration problems before retrying. After an established connection is lost, allow GWP to reconnect when it reports `ConnectingToMediaGateway`. See [Coordinate recovery attempts](#coordinate-recovery-attempts).
+
 ### Handle common errors
 
 ```javascript
@@ -505,8 +564,7 @@ webPlayer.onErrorStateRaised.register((error) => {
 
         case 2: // ConnectionLost
         case 4: // ConnectionFailed
-            displayError('Network connection lost. Attempting to reconnect...');
-            // Optionally implement retry logic
+            displayError('The streaming connection failed or was lost.');
             break;
 
         case 6: // StreamNotFound
@@ -554,6 +612,14 @@ webPlayer.onStreamStatusChanged.register((status) => {
 
 Refer to the `StreamingConnectionStatus` enum in the TypeScript definitions for a complete list of connection status codes.
 
+### Track playback readiness
+
+Register `onFrameRendered` before starting playback. Use it to update playback UI, such as hiding an initial loading indicator after GWP reports a frame time. Completion of `start()` and the `Streaming` connection status do not confirm that a frame has been displayed.
+
+Frame notifications are periodic. Do not use their frequency to measure frame rate or treat a missing notification as proof of disconnection, particularly while playback is paused.
+
+During recovery, monitor connection status together with frame notifications. A frame notification alone does not confirm that fresh video has arrived after reconnection.
+
 ## Connection life cycle and recovery
 
 The player must be connected to the Media Gateway to stream video. Various situations can prevent or interrupt streaming, and the GWP handles connection issues differently depending on whether they are recoverable.
@@ -575,9 +641,9 @@ try {
 
 ### Understand automatic reconnection
 
-Once the player is successfully started, if any streaming problem occurs later, the player **automatically attempts to reconnect** and recover to its previous state (for example, playing live video).
+After a successfully established Media Gateway connection is lost, GWP automatically attempts to reconnect to the same configured endpoint. When reconnection succeeds, it attempts to restore the stream's previous state, such as playing live video. Directory failover does not change the Media Gateway endpoint used by GWP.
 
-The `onStreamStatusChanged` event fires with the value `ConnectingToMediaGateway` (status code -1) once a connection timeout occurs:
+The `onStreamStatusChanged` event is raised with the value `ConnectingToMediaGateway`, status code -1, when GWP detects that the streaming session is lost:
 
 ```javascript
 webPlayer.onStreamStatusChanged.register((status) => {
@@ -588,6 +654,40 @@ webPlayer.onStreamStatusChanged.register((status) => {
     }
 });
 ```
+
+### Restore player settings after recovery
+
+GWP attempts to restore the previous stream state after automatic reconnection. Calling `stop()` and then `start()` creates a new session and requires your application to reapply some settings. The following comparison applies to GWP 1.12.137 using the default Media Gateway playback path.
+
+| Setting | Automatic reconnection | `stop()` followed by `start()` on the same player |
+| --- | --- | --- |
+| Live or playback mode | GWP attempts to restore the previous mode. | Call `playLive()` or `seek()` again. |
+| Playback position | GWP attempts to restore playback from the last rendered frame time, with the previous seek time as a fallback. | Save the desired position before stopping and call `seek()` after startup. |
+| Speed and paused state | GWP includes these settings in the restoration request. | Reapply the desired speed and paused state. |
+| Audio | GWP retains and attempts to restore the requested audio state. Browser playback restrictions still apply. | Reapply the desired audio setting. |
+| Stream selection | GWP recalculates the selection using the Media Gateway configuration returned for the re-established session. An explicit selection is not guaranteed to survive. | Reapply an explicit stream selection if required. |
+| Timeline range | GWP includes the range in the restoration request. | GWP retains and reapplies the range when you reuse the same player instance. |
+| Digital zoom and dewarping view | Existing controls remain in place during automatic reconnection. | Controls are recreated. Obtain the new controls and reapply the desired view if available. |
+
+Live recovery resumes live video. It does not automatically replay video missed during the outage.
+
+A reused player retains its timeline range even when you change cameras. Set a new range if the previous one is no longer appropriate. A newly created player does not inherit that range.
+
+### Recover when a Media Gateway server fails
+
+Your application must select another available Media Gateway agent to resume video when the configured endpoint remains unavailable. Assigning multiple servers to the Media Gateway role does not make GWP automatically switch between their endpoints.
+
+For example, server A hosts the main Directory and the Media Gateway agent used by GWP. Server B hosts the failover Directory. If the entire server A goes down, GWP loses its Media Gateway connection and continues retrying A's endpoint, even after B takes over the Directory role. To resume video through B, B must also run an available Media Gateway agent, and your application must restart the player against B's Media Gateway endpoint. You can also select an available agent on another server. If A hosts the only Media Gateway agent, video cannot resume until a Media Gateway endpoint becomes available.
+
+Implement the endpoint switch in your application:
+
+1. Monitor `onStreamStatusChanged` and allow automatic reconnection for the recovery period defined by your application.
+2. If the endpoint remains unavailable, select another Media Gateway agent that the browser can reach and that can serve the requested camera.
+3. Call `stop()` on the player.
+4. Call `start()` with the camera GUID, the selected agent's endpoint, and a token callback configured to retrieve tokens from that endpoint. Handle a rejected `start()` Promise before retrying or selecting another agent.
+5. After `start()` succeeds, restore the desired live or playback state, including the playback position if needed.
+
+Switching endpoints establishes a new streaming session and interrupts video during recovery.
 
 ### Restart after non-recoverable stream states
 
@@ -600,14 +700,14 @@ Most streaming problems are recoverable. The player automatically goes back to a
 
 Some errors require you to manually restart the player by calling `stop()`, then `start()` again:
 
-| Status | Code | Description | Required Action |
+| Status | Code | Description | Required action |
 |--------|------|-------------|-----------------|
 | `NotEnoughBandwidth` | 19 | Bandwidth limit reached | Stop and restart player when bandwidth is available |
 | `MediaRouterStreamNotFound` | 22 | Media Router couldn't find stream | Verify camera configuration, restart player |
 | `StreamUnreachable` | 25 | No route found for stream | Check network topology, restart player |
 | `UnauthorizedToken` | 31 | Token was denied | Verify user privileges and token, restart player |
 
-Handle non-recoverable errors by stopping the player before retrying:
+This example displays the error and stops the player. Correct token or privilege problems before retrying. Coordinate any restart through the application recovery controller described in the next section.
 
 ```javascript
 webPlayer.onStreamStatusChanged.register((status) => {
@@ -617,18 +717,22 @@ webPlayer.onStreamStatusChanged.register((status) => {
         console.error('Non-recoverable error:', status.value);
 
         // Display error to user
-        displayError(`Cannot stream: ${status.value}. Please try again.`);
+        displayError(`Cannot stream: ${status.value}`);
 
         // Cleanup and prepare for restart
         webPlayer.stop();
 
-        // Optionally: implement retry logic with delay
-        setTimeout(() => {
-            retryPlayerStart();
-        }, 5000);
     }
 });
 ```
+
+### Coordinate recovery attempts
+
+Track startup and recovery operations in your application so only one operation controls each player at a time. Await the existing `start()` Promise before starting another attempt; `isStarted` does not indicate that startup is pending.
+
+After an established connection is lost, allow GWP to reconnect during your application's recovery period. Schedule only one endpoint-switch attempt, cancel it if streaming resumes, and cancel pending application retry timers when the user stops viewing.
+
+Before switching an established player to another endpoint, call `stop()`, then await the new `start()` call. Calling `stop()` or allowing an application timeout to expire does not cancel a pending `start()` call.
 
 ### Handle connection recovery in your application
 
@@ -673,29 +777,29 @@ setTimeout(() => ptz.stopZoom(), 3000); // Stop after 3 seconds
 
 The Timeline API allows you to query and display playback metadata, including recorded video sequences and user bookmarks. The API is designed for graphical timeline representations and focuses on a "range of interest" (the visible portion of the timeline).
 
-This example sets a range and displays bookmarks and motion detection events:
+This example sets a range and displays bookmarks and recorded video sequences:
 
 ```javascript
-// Set a timeline range to view activity during the night shift
-webPlayer.timelineProvider.setTimelineRange(new Date('2023-12-23T22:00:00Z'), new Date('2023-12-24T06:00:00Z'));
-
-// Display bookmarks and motion detection events
+// Display bookmarks and recorded video sequences
 webPlayer.timelineProvider.onTimelineContentUpdated.register(({ events }) => {
     events.forEach(event => {
         if (event.kind === 1) { // Bookmark
             console.log(`Bookmark: ${event.details} at ${event.time}`);
         } else if (event.kind === 0) { // Recording sequence
-            console.log(`Motion detected: starts at ${event.time} for ${event.duration}s`);
+            console.log(`Recorded video sequence: starts at ${event.time} for ${event.duration}s`);
         }
     });
 });
+
+// Set a timeline range to view activity during the night shift
+webPlayer.timelineProvider.setTimelineRange(new Date('2023-12-23T22:00:00Z'), new Date('2023-12-24T06:00:00Z'));
 ```
 
 #### Timeline limitations
 
 - **Maximum range:** 72 hours between start and end time
 - **Recommended range:** 24 hours or less for optimal performance
-- The API does not provide user actions (like adding bookmarks) - use the Web SDK or REST SDK for those operations
+- Use the Web SDK for operations such as adding bookmarks.
 
 #### Set the timeline range
 
@@ -713,7 +817,7 @@ webPlayer.timelineProvider.setTimelineRange(startTime, endTime);
 
 #### Handle timeline updates
 
-The `onTimelineContentUpdated` event fires whenever the timeline content changes within your range of interest:
+The `onTimelineContentUpdated` event is raised whenever the timeline content changes within your range of interest:
 
 ```javascript
 webPlayer.timelineProvider.onTimelineContentUpdated.register((event) => {
@@ -740,7 +844,7 @@ webPlayer.timelineProvider.onTimelineContentUpdated.register((event) => {
 interface TimelineContentEvent {
     coverageStart: Date;    // Start of updated range
     coverageEnd: Date;      // End of updated range
-    events: TimelineEvent[]; // All events in coverage range
+    events: TimelineEvent[]; // Full event list retrieved for the requested range
 }
 
 interface TimelineEvent {
@@ -753,26 +857,26 @@ interface TimelineEvent {
 
 #### Understand coverage
 
-The `coverageStart` and `coverageEnd` define which part of the timeline was updated. This can be smaller than your range of interest - areas outside the coverage are considered untouched:
+The `coverageStart` and `coverageEnd` fields identify the updated portion of the timeline. The first update covers the requested range. Later updates can identify a smaller portion where events changed, but `events` still contains the full event list retrieved for the requested range.
+
+For example, if you request 00:00 to 24:00 and an update reports coverage from 10:00 to 14:00, the event list can also contain recordings and bookmarks outside those coverage times. Use the complete `events` list to refresh the displayed data for the requested range.
+
+#### Replace timeline data on each update
+
+Replace your stored event list when `onTimelineContentUpdated` is raised. Appending or merging successive updates can retain outdated recordings or bookmarks that are absent from the latest list.
+
+This example stores the latest events and displays them in the browser console. In your application, redraw the timeline using the replacement list:
 
 ```javascript
-// Your range: 00:00 to 24:00
-// Coverage received: 10:00 to 14:00
-// Interpretation: Only data between 10:00-14:00 changed;
-//                 data before 10:00 and after 14:00 remains unchanged
+let timelineEvents = [];
+
+webPlayer.timelineProvider.onTimelineContentUpdated.register(({ events }) => {
+    timelineEvents = [...events];
+    console.table(timelineEvents);
+});
 ```
 
-#### Handle overlapping sequences
-
-Sequences may overlap between updates. You must merge overlapping sequences to build the complete timeline:
-
-```javascript
-function mergeSequences(existingSequences, newSequences) {
-    // Merge logic: combine overlapping sequences
-    // This is left as an exercise - implement based on your UI needs
-    return mergedSequences;
-}
-```
+An empty event list clears the displayed timeline data, but does not prove that recordings were deleted. Timeline retrieval failures or timeouts can also produce an empty list.
 
 #### Receive live updates
 
@@ -985,7 +1089,7 @@ canvas.style.borderColor = 'red';                    // Red border around visibl
 
 #### Customize dewarping preview colors
 
-| CSS Property | Effect |
+| CSS property | Effect |
 |--------------|--------|
 | `color` (on preview canvas) | Color/tint inside the visible dewarped zone |
 | `border-color` (on preview canvas) | Color of the border outlining the visible zone |
@@ -1047,7 +1151,7 @@ if (imageData) {
 
 Different snapshot sources include different elements:
 
-| Source | Includes Watermark | Includes zoom and dewarping |
+| Source | Includes watermark | Includes zoom and dewarping |
 |--------|-------------------|-------------------------|
 | `webPlayer.getSnapshot()` | Yes | No |
 | `digitalZoomControl.snapshot()` | No | Yes (zoomed view only) |
@@ -1080,10 +1184,9 @@ if (snapshot) {
 
 Toggle privacy protection on the video stream to mask sensitive content. When enabled, video is obscured based on Security Center privacy settings.
 
-```javascript
-// Toggle privacy protection on/off
-webPlayer.togglePrivacy();
+Removing protection requires the **Remove privacy protection** privilege. `isPrivacyProtected` reports the protection state; it does not indicate whether the user can remove protection. `togglePrivacy()` requests a change. Update your controls from `isPrivacyProtected` when `onPrivacyProtectionChanged` is raised, rather than assuming the request succeeded when the method returns.
 
+```javascript
 // Check current privacy protection state
 console.log('Privacy protected:', webPlayer.isPrivacyProtected);
 
@@ -1098,10 +1201,10 @@ webPlayer.onPrivacyProtectionChanged.register(() => {
         console.log('Video is now unprotected');
     }
 });
-```
 
-> [!NOTE]
-> Privacy protection availability depends on camera configuration and user privileges in Security Center.
+// Request a change after registering the handler
+webPlayer.togglePrivacy();
+```
 
 ### Audio playback
 
@@ -1110,9 +1213,9 @@ The GWP supports audio streaming when the camera provides an AAC audio codec str
 Audio playback requires:
 
 - **Codec:** Only AAC audio is currently supported
-- **Live Audio:** Camera must have a microphone
-- **Playback Audio:** "Audio recording" must be enabled in the camera configuration (disabled by default in Security Center)
-- **User Privileges:** User must have appropriate audio viewing privileges
+- **Live audio:** Camera must have a microphone
+- **Playback audio:** "Audio recording" must be enabled in the camera configuration (disabled by default in Security Center)
+- **User privileges:** User must have the **Audio (talk/listen)** privilege
 
 #### Check audio availability
 
@@ -1132,8 +1235,7 @@ webPlayer.onAudioAvailabilityChanged.register((event) => {
 });
 ```
 
-> [!NOTE]
-> `isAudioAvailable` checks camera capabilities and user privileges, but it doesn't guarantee audio is present at the current moment.
+`isAudioAvailable` is true when the user has the **Audio (talk/listen)** privilege and the media source supports audio. A false value does not distinguish missing privileges from unavailable audio. A true value does not guarantee that audio is present at the current moment. Enabling audio with `setAudioEnabled(true)` does not confirm that audio is available or audible.
 
 #### Enable audio playback
 
@@ -1189,13 +1291,7 @@ webPlayer.onAudioStateChanged.register((event) => {
 
 #### Handle browser autoplay restrictions
 
-If you attempt to enable audio without user interaction:
-
-- The browser may blacklist your page from playing audio
-- Future audio enable attempts may also be blocked
-- Users may need to manually adjust browser permissions to restore audio
-
-No direct event exists for autoplay blocking. If audio doesn't play after enabling it, assume the browser blocked it and prompt the user to click an audio button.
+If audio does not play after enabling it, check `isAudioAvailable`, the user's **Audio (talk/listen)** privilege, and the camera's audio configuration. For recorded video, also check that audio recording was enabled. Check browser playback permissions and enable audio from a user action, such as clicking an audio button. Silence alone does not identify browser blocking as the cause.
 
 ### Stream usage and resolution selection
 
@@ -1209,18 +1305,15 @@ In Security Center, cameras can provide multiple stream configurations labeled b
 
 #### Use automatic stream selection
 
-When Media Gateway uses automatic stream selection in live mode, it sends the configured thresholds to GWP. GWP then chooses the stream based on player size:
+When Media Gateway uses automatic stream selection in live mode, GWP selects the stream usage based on the player width and height and the thresholds configured in Media Gateway. With the default thresholds, GWP selects the stream usage as follows:
 
-```javascript
-// Automatic mode with the default Media Gateway thresholds
-// - Player size smaller than 640x480: Uses Low Resolution stream
-// - Player size from 640x480 up to 1280x720: Uses Live stream
-// - Player size 1280x720 or larger: Uses High Resolution stream
+| Player dimensions (pixels) | Selected stream usage |
+|---|---|
+| Width below 640 or height below 480 | Low Resolution |
+| Width at least 640 and height at least 480, but width below 1280 or height below 720 | Live |
+| Width at least 1280 and height at least 720 | High Resolution |
 
-// The stream automatically switches when the player is resized
-```
-
-Administrators can change these thresholds in the Media Gateway configuration. Treat the values above as the default behavior, not as fixed GWP limits.
+GWP reevaluates the selection when the player is resized and switches stream usage when the selected usage changes. Administrators can change the thresholds in the Media Gateway configuration.
 
 #### Configure stream selection
 
@@ -1340,48 +1433,75 @@ player3.seek(new Date('2023-12-24T10:00:00Z'));
 
 #### Complete example
 
+Pass `cameras` as an array of objects with a camera GUID in `id` and an existing player container element ID in `container`. Supply the Media Gateway endpoint and a token callback for that endpoint. The returned object provides the players and a `dispose()` function for removing the grid. If startup fails, the example disposes every player created so far.
+
 ```javascript
-async function setupMultiplePlayers() {
+async function setupMultiplePlayers(cameras, mediaGatewayEndpoint, getTokenFct) {
+    const players = [];
+    const errorHandlers = new Map();
+
+    function disposePlayers() {
+        for (const player of players) {
+            const handler = errorHandlers.get(player);
+            if (handler) {
+                player.onErrorStateRaised.unregister(handler);
+            }
+            player.dispose();
+        }
+        players.length = 0;
+        errorHandlers.clear();
+    }
+
     try {
         // Create shared service
         const mediaGatewayService = await gwp.buildMediaGatewayService(
-            'https://gateway.example.com/media',
+            mediaGatewayEndpoint,
             getTokenFct
         );
 
-        // Define cameras to display
-        const cameras = [
-            { id: 'camera-guid-1', container: 'player1' },
-            { id: 'camera-guid-2', container: 'player2' },
-            { id: 'camera-guid-3', container: 'player3' },
-            { id: 'camera-guid-4', container: 'player4' }
-        ];
-
         // Create and start all players
-        const players = [];
         for (const cam of cameras) {
             const player = gwp.buildPlayer(document.getElementById(cam.container));
+            players.push(player);
 
             // Register error handler
-            player.onErrorStateRaised.register((error) => {
+            const onError = (error) => {
                 console.error(`Player ${cam.container} error:`, error.value);
-            });
+            };
+            errorHandlers.set(player, onError);
+            player.onErrorStateRaised.register(onError);
 
             await player.startWithService(cam.id, mediaGatewayService);
             player.playLive();
-
-            players.push(player);
         }
 
         console.log(`Started ${players.length} players over single WebSocket`);
 
-        return players;
+        return { players, dispose: disposePlayers };
     } catch (error) {
+        disposePlayers();
         console.error('Failed to setup multiplexed players:', error);
         throw error;
     }
 }
 ```
+
+#### Manage the shared connection
+
+Stopping or disposing a player started with `startWithService()` cleans up that player's session without closing the supplied shared connection. Other players can continue using the connection. Stopping the last player does not automatically close it either.
+
+In GWP 1.12.137, `IMediaGatewayService` provides no declared method for closing the shared connection. The example's `dispose()` function releases the players and their event handlers; it does not close the shared connection. Avoid repeatedly creating replacement services as a cleanup strategy.
+
+#### Move the grid to another Media Gateway agent
+
+Coordinate endpoint switching for the entire grid so individual players do not each create a replacement shared connection:
+
+1. Wait for pending player startup operations to settle and cancel application retry timers for the grid.
+2. Save the desired settings for each player and call `stop()` on the affected players.
+3. Create one shared service with `buildMediaGatewayService()` using the replacement agent's endpoint and its token callback.
+4. Restart each affected player with `startWithService()` using the replacement service, then restore its desired settings. Handle failed startup attempts before retrying.
+
+Moving the players does not close the old shared connection. Account for the shared-connection cleanup limitation when designing repeated failover in a long-running page.
 
 #### Evaluate multiplexing tradeoffs
 
@@ -1400,12 +1520,12 @@ Considerations:
 
 ## Limitations
 
-1. **Audio:** Only AAC audio codec is supported. For playback, "audio recording" must be enabled in the camera configuration (disabled by default in Security Center).
-2. **Reverse playback:** Smooth reverse playback is only supported for MJPEG streams. Other codecs play keyframes only during reverse playback (recommended minimum speed: -6x).
-3. **Browser codec support:** Some codecs may require transcoding on the Media Gateway server. Currently, most browsers support H.264 and MJPEG decoding natively.
-4. **Dewarping availability:** Dewarping is available only when Media Gateway provides dewarper configuration for the camera and `webPlayer.dewarperControl` is non-null.
-5. **Dewarping performance:** Dewarping is performed in the browser and can be resource-intensive. Test performance with the browsers and camera configurations that your application supports.
-6. **CORS configuration:** Media Gateway includes CORS handling for GWP endpoint paths. Configure origin restrictions only when your application calls endpoints that require an explicit origin policy. See [Cross-origin resource sharing (CORS)](#cross-origin-resource-sharing-cors).
+- **Audio:** Only AAC audio codec is supported. For playback, "audio recording" must be enabled in the camera configuration (disabled by default in Security Center).
+- **Reverse playback:** Smooth reverse playback is only supported for MJPEG streams. Other codecs play keyframes only during reverse playback (recommended minimum speed: -6x).
+- **Browser codec support:** Some codecs may require transcoding on the Media Gateway server. Currently, most browsers support H.264 and MJPEG decoding natively.
+- **Dewarping availability:** Dewarping is available only when Media Gateway provides dewarper configuration for the camera and `webPlayer.dewarperControl` is non-null.
+- **Dewarping performance:** Dewarping is performed in the browser and can be resource-intensive. Test performance with the browsers and camera configurations that your application supports.
+- **CORS configuration:** Media Gateway includes CORS handling for GWP endpoint paths. Configure origin restrictions only when your application calls endpoints that require an explicit origin policy. See [Cross-origin resource sharing (CORS)](#cross-origin-resource-sharing-cors).
 
 ## Cross-origin resource sharing (CORS)
 
@@ -1417,7 +1537,7 @@ If you see CORS errors while using GWP, first verify that your application is ca
 
 To configure CORS restrictions beyond the default GWP endpoint handling, administrators can modify the `MediaGateway.gconfig` file. This file is located in the `ConfigurationFiles` directory on the Media Gateway server. If the file does not exist, create it manually in this directory.
 
-#### Location of the ConfigurationFiles directory
+#### Location of the `ConfigurationFiles` directory
 
 Typically, the `ConfigurationFiles` directory is found in:
 
@@ -1457,313 +1577,10 @@ For deployments that require an explicit origin allowlist for endpoints subject 
 
 In this configuration, the configured origin policy allows those exact origins for endpoints subject to strict origin checks.
 
-## Troubleshooting
-
-Use this section to diagnose common GWP startup, authentication, CORS, library-loading, and browser-debugging issues.
-
-### Fix browser certificate trust errors
-
-You might see these symptoms:
-
-- Browser shows security warning or blocks connection
-- "Your connection is not private" or "NET::ERR_CERT_AUTHORITY_INVALID" error
-- Unable to load `gwp.js` or connect to Media Gateway
-- Console shows certificate errors
-
-The Media Gateway is using a self-signed SSL certificate that the browser doesn't trust.
-
-Use one of these fixes:
-
-1. **Accept the certificate in the browser for development or testing.**
-    Go directly to the Media Gateway URL in your browser: `https://<MediaGatewayAddress>`. When the browser shows the security warning, click **Advanced**, then click **Proceed to [site]** or the equivalent browser option. This adds a temporary exception for the certificate. This option only works for testing and must be done in each browser and device.
-
-2. **Install a valid SSL certificate for production.**
-    Obtain an SSL certificate from a trusted Certificate Authority (CA), install the certificate on the Media Gateway server, and configure Media Gateway to use the valid certificate. This is the recommended approach for production environments.
-
-3. **Install the self-signed certificate in the operating system for development.**
-    Export the self-signed certificate from the Media Gateway, install it in the operating system's trusted root certificate store, and restart the browser after installation. This is more permanent than a browser exception but still not recommended for production.
-
-> [!IMPORTANT]
-> Self-signed certificates should only be used in development and testing environments. Production environments should always use certificates from trusted Certificate Authorities.
-
-### Fix token authorization errors
-
-You might see these symptoms:
-
-- HTTP 401 Unauthorized error when retrieving token
-- Error code 16 (InsufficientPrivilege)
-- Video player fails to start or shows permission error
-- "Access denied" messages
-
-Token retrieval failed. For HTTP 401 responses, Media Gateway returns the authentication result in the response body. Use that value to choose the next check instead of relying only on the HTTP status text.
-
-Common 401 response bodies:
-
-| Response body | What to check |
-| --- | --- |
-| `BadCredentials` | Verify the user name, password, and `Basic <Base64(username;sdkCertificate:password)>` header format. |
-| `InsufficientPrivileges` | Verify the user has the **Web App** application privilege and at least one of **View live video** or **View playback** on the requested camera. |
-| `MissingSdkCertificate` | Add the SDK certificate to the user name part of the Basic credential string: `username;sdkCertificate`. |
-| `InvalidSdkCertificate` | Verify that the SDK certificate string matches the Security Center license. |
-| `MissingMediaSdkLicense` | Verify that the Security Center system has a Media SDK license. |
-| `Unknown` | Verify that the request includes a supported authentication header. |
-
-#### Check credentials
-
-1. Verify the username and password.
-2. Verify the SDK certificate string.
-3. Check the Authorization header format: `Basic <Base64(username;sdkCertificate:password)>`.
-4. Ensure no extra spaces or special characters in credentials.
-5. Test logging on to Security Center Config Tool to confirm that the credentials work.
-
-#### Check Security Center privileges
-
-Required access for GWP camera streaming:
-
-1. A valid Security Center user name and password, or another supported authentication method.
-2. A valid SDK certificate.
-3. A Security Center system with a Media SDK license.
-4. The **Web App** application privilege.
-5. At least one of **View live video** or **View playback** on the requested camera.
-
-Additional privileges depending on features used:
-
-- For PTZ, check PTZ motor privileges. The parent **View live video** privilege must be granted first.
-
-See the complete [Security Center privileges](#security-center-privileges) section for details.
-
-#### Check partition access rights
-
-1. Verify the user has access rights to the partition containing the camera.
-2. In Security Center Config Tool:
-    - Go to **User Management**.
-    - Select the user.
-    - Check the **Access rights** tab.
-   - Ensure the user has access to the camera's partition.
-3. **Common mistake:** User has all privileges but no partition access.
-
-#### Check camera configuration
-
-1. Verify the camera GUID is correct.
-2. Ensure the camera exists and is online in Security Center.
-3. Check that the camera is assigned to a partition the user can access.
-
-Test token retrieval with this pattern:
-
-```javascript
-// Test token retrieval
-const testToken = async () => {
-    try {
-        const response = await fetch(`${mediaGatewayEndpoint}/v2/token/${cameraId}`, {
-            credentials: 'include',
-            headers: {
-                'Authorization': `Basic ${btoa(username + ";" + sdkCertificate + ":" + password)}`
-            }
-        });
-
-        const responseText = await response.text();
-        console.log('Status:', response.status);
-        if (response.ok) {
-            console.log('Token retrieved successfully');
-        } else {
-            console.error('Failed:', response.status, responseText || response.statusText);
-        }
-    } catch (error) {
-        console.error('Error:', error);
-    }
-};
-```
-
-### Fix CORS errors
-
-You might see these symptoms:
-
-- Browser console shows CORS errors
-- "Access to fetch/XMLHttpRequest blocked by CORS policy" error
-- "No 'Access-Control-Allow-Origin' header is present"
-- Token retrieval or WebSocket connection fails
-
-The browser is rejecting the cross-origin request. GWP endpoint paths are handled by Media Gateway's GWP endpoint CORS behavior, so first verify the request URL and origin. If your application calls endpoints that are subject to strict origin checks, verify that the configured policy includes your web application's exact origin.
-
-1. **Verify the GWP endpoint URL.**
-
-    Make sure your application calls the GWP endpoints exposed by Media Gateway under the configured application path, such as `/media/v2/token/{cameraId}`, `/media/v2/files/gwp.js`, and `/media/v2/ws` when the application path is `media`.
-
-2. **Configure Media Gateway CORS settings if your application calls endpoints that require an explicit origin policy.**
-
-   Modify the `MediaGateway.gconfig` file located in the ConfigurationFiles directory:
-
-   ```text
-   C:\Program Files (x86)\Genetec Security Center X.X\ConfigurationFiles\MediaGateway.gconfig
-   ```
-
-    **Option A: Allow specific origins (recommended)**
-
-   ```xml
-   <?xml version="1.0" encoding="UTF-8"?>
-   <Configuration>
-       <MediaGateway EnforceStrictCrossOrigin="true">
-           <AllowedOrigin Origin="https://yourapp.example.com" />
-           <AllowedOrigin Origin="http://localhost:3000" />
-       </MediaGateway>
-   </Configuration>
-   ```
-
-    **Option B: Allow all origins (development only, not recommended for production)**
-
-   ```xml
-   <?xml version="1.0" encoding="UTF-8"?>
-   <Configuration>
-       <MediaGateway EnforceStrictCrossOrigin="false"/>
-   </Configuration>
-   ```
-
-3. **Restart the Media Gateway role** after modifying the configuration file.
-
-4. **Verify your application's origin.**
-   - Origin includes protocol, domain, and port.
-   - Examples: `https://app.example.com`, `http://localhost:3000`, `https://192.168.1.100:8080`
-   - Make sure the exact origin is listed in the configuration.
-
-5. **Check for multiple origins.**
-   If testing from multiple locations (localhost, staging, production), add all origins.
-
-Common CORS mistakes include:
-
-- Calling a non-GWP endpoint by mistake
-- Forgetting to restart Media Gateway after config change
-- Origin mismatch (for example, `http` vs `https`, different port numbers)
-- Trailing slashes in origin URLs
-- Using IP address in code but domain name in CORS config (or vice versa)
-
-See [Cross-origin resource sharing (CORS)](#cross-origin-resource-sharing-cors) for more details.
-
-### Fix a `gwp.js` source mismatch
-
-You might see these symptoms:
-
-- Unexpected errors or exceptions
-- Missing methods or properties
-- Features not working as documented
-- "undefined is not a function" errors
-- Inconsistent behavior
-
-The browser is using a stale `gwp.js` file or a `gwp.js` file loaded from a different Media Gateway than the one used for token retrieval and streaming.
-
-1. **Always load `gwp.js` from Media Gateway.**
-
-   **Correct approach:**
-
-   ```html
-   <script src="https://<MediaGatewayAddress>/media/v2/files/gwp.js"></script>
-   ```
-
-   **Incorrect approaches:**
-   - Using a downloaded or cached copy from a different Security Center version
-   - Hosting `gwp.js` on your own server
-   - Loading from a different Media Gateway than you are connecting to
-
-2. **Record the GWP library version.**
-
-   ```javascript
-   // Check GWP version
-   console.log('GWP Version:', gwp.version());
-   ```
-
-3. **Clear the browser cache.**
-   The browser may be caching an old version of `gwp.js`. Hard refresh with Ctrl+F5 on Windows or Cmd+Shift+R on macOS, clear the browser cache completely, or try in incognito/private browsing mode.
-
-4. **Check for multiple script tags.**
-   Ensure you're not loading `gwp.js` multiple times. Check that no other libraries are loading an older version.
-
-5. **After a Security Center upgrade, account for browser-cached files.**
-   - If Security Center was upgraded, the `gwp.js` file changes automatically
-   - Users with cached versions have mismatches
-   - Consider cache-busting strategies:
-
-     ```html
-     <script src="https://<MediaGatewayAddress>/media/v2/files/gwp.js?v=<cache-version>"></script>
-     ```
-
-To prevent source mismatches:
-
-- Always reference `gwp.js` from the Media Gateway server.
-- Do not download and host `gwp.js` separately.
-- Document the GWP library version and Security Center version your application is tested with.
-- Test thoroughly after Security Center upgrades.
-
-See the [Installation](#installation) section for more details.
-
-### Use browser developer tools
-
-Enable GWP logs and use browser developer tools to diagnose issues:
-
-```javascript
-// Enable detailed GWP logging
-gwp.enableLogs(true);
-```
-
-#### Check the browser console
-
-1. Open Developer Tools (F12)
-2. Go to the **Console** tab
-3. Look for error messages, warnings, or GWP logs
-4. Note error codes and descriptions
-
-#### Check the Network tab
-
-1. Open Developer Tools (F12)
-2. Go to the **Network** tab
-3. Filter for WebSocket connections (WS and WSS)
-4. Check for failed requests or CORS errors
-5. Verify token retrieval requests succeed
-
-#### Check the debug overlay
-
-```javascript
-// Show diagnostic overlay on the player
-webPlayer.showDebugOverlay(true);
-```
-
-The debug overlay displays real-time information about:
-
-- Connection status
-- Stream statistics
-- Frame rate and codec information
-- Buffering status
-
-### Getting additional help
-
-If issues persist after trying the solutions above:
-
-1. **Enable verbose logging:**
-   ```javascript
-   gwp.enableLogs(true); // Enable intense logging
-   ```
-
-2. **Gather diagnostic information:**
-   - GWP version: `gwp.version()`
-   - Security Center version
-   - Browser and OS version
-   - Error codes from console
-   - Network tab screenshots showing failed requests
-
-3. **Contact Genetec Support** with the diagnostic information
-
-Before contacting support, also confirm these points:
-
-- **Use logs:** Enable GWP logs to gather detailed information:
-
-    ```javascript
-    gwp.enableLogs();
-    ```
-
-- **Check network accessibility:** Ensure the Media Gateway is reachable from your network.
-- **Validate configuration:** Confirm the Media Gateway role and permissions are properly configured in Security Center.
-
 ## See also
+
+- [GWP troubleshooting](gwp-troubleshooting): Diagnose startup, authentication, CORS, and library-loading issues.
 
 - [GWP API reference](gwp-api-reference): Genetec Web Player API reference (TypeScript definitions and methods).
 - [Web Player sample application](gwp-sample-application): Single-player GWP sample with playback, PTZ, and dewarping controls.
 - [GWP multiplexing sample](gwp-multiplexing-sample): Multi-camera GWP grid sharing one WebSocket connection.
-- [Media Gateway developer guide](media-gateway-developer-guide): RTSP and HTTP video streaming through the Media Gateway role.

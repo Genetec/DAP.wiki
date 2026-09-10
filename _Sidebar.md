@@ -169,8 +169,9 @@
 
 ## Genetec Web Player
 
-* [Developer guide](gwp-developer-guide)
-* [API reference](gwp-api-reference)
-* [Sample application](gwp-sample-application)
-* [Multiplexing sample](gwp-multiplexing-sample)
+- [Developer guide](gwp-developer-guide)
+- [Troubleshooting](gwp-troubleshooting)
+- [API reference](gwp-api-reference)
+- [Sample application](gwp-sample-application)
+- [Multiplexing sample](gwp-multiplexing-sample)
 
