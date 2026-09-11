@@ -237,7 +237,9 @@ Custom event IDs must be 1 or greater. Passing 0 or a negative value to `CustomE
 
 ### Report access control custom events
 
-When you raise a custom event on an entity managed by an Access Manager, Security Center records the event in the native access control activity reports. Use the report that matches the entity type that received the custom event:
+An Access Manager role records custom events raised on supported access control entities that it manages. By default, the role excludes events raised on source entities owned by a plugin. This restriction concerns the source entity, not the owner of the custom event definition.
+
+To retrieve a recorded event, use the activity report query that matches the source entity type:
 
 | Source entity | Native report query | Key result columns |
 |---------------|---------------------|--------------------|
@@ -246,12 +248,15 @@ When you raise a custom event on an entity managed by an Access Manager, Securit
 | Credential | `CredentialActivityQuery` | `SourceGuid`, `CredentialGuid`, `CustomEventMessage` |
 | Door | `DoorActivityQuery` | `SourceGuid`, `AccessPointGroupGuid`, `CustomEventMessage` |
 
+To query only specific custom events, create a new activity report query. Before executing it, clear its `Events` and `CustomEvents` collections, and then add the required IDs to `CustomEvents`. Create a new query when changing the event filters after execution. Door activity queries include event filters by default.
+
 Use the positive custom event ID when you filter a report query by custom event. The returned row exposes the same custom event ID as a negative `EventType` value. For example, a custom event with ID `1001` appears as `-1001` in the activity report results.
 
 `AccessControlRawEventQuery` can also show that the Access Manager recorded the event in its raw stream, but it is an incremental stream query and does not expose `CustomEventMessage`. Use the native activity report when your application needs the custom event message or the entity-specific report columns.
 
-> [!IMPORTANT]
-> Access Manager records custom events only for entities it manages. For areas, use an access-control area that participates in the access control topology. Do not use `ActivityTrailsQuery` to retrieve these event rows because activity trails report administrative activity, not access control event activity.
+For area events, use an access control area that participates in the access control topology. Use the activity report queries listed above to retrieve recorded custom events.
+
+A camera associated with a door-side access point or an area remains the source of any custom event raised on that camera. These associations do not cause the Access Manager role to record camera-sourced custom events. To create a door activity record, raise the custom event on the door.
 
 ### Add related entities
 
