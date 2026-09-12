@@ -1,6 +1,6 @@
 # About the Workspace SDK
 
-The Workspace SDK is a development framework for extending Security Center client applications with custom user interface components. It enables developers to add tasks, pages, widgets, and other UI elements to Security Desk and Config Tool that integrate seamlessly with the native experience.
+The Workspace SDK is a development framework for extending Security Center client applications with custom user interface components. It enables developers to add tasks, pages, widgets, and other UI elements to Security Desk and Config Tool that integrate with the native interface.
 
 Use this overview when you are deciding which Workspace extension point fits your scenario and how the client-side model differs from the Plugin SDK.
 

@@ -65,7 +65,7 @@ Interface requirements:
 - DatabaseManager defines schema, upgrades, and cleanup
 - Security Center calls DatabaseManager methods at appropriate times
 
-## DatabaseManager Class
+## DatabaseManager class
 
 Create a class inheriting from `DatabaseManager`:
 
@@ -116,7 +116,7 @@ When `false`:
 
 ## Database lifecycle
 
-### Initialization Sequence
+### Initialization sequence
 
 The database layer starts after `OnPluginLoaded()` and before `OnPluginStart()`:
 
@@ -319,9 +319,9 @@ private void CleanupEventLog(int retentionDays)
 
 > [!IMPORTANT]
 > - Cleanup runs on a background thread
-- Can be long-running without blocking plugin
-- Should handle errors gracefully
-- Log progress and results
+> - Can be long-running without blocking plugin
+> - Should handle errors gracefully
+> - Log progress and results
 
 ## Database upgrades
 
@@ -407,7 +407,7 @@ Upgrades run during database state transitions and can still be in progress when
 
 ## Using the database
 
-### Database Access
+### Database access
 
 Use the `DatabaseConfiguration` from `SetDatabaseInformation()`. Wait for
 `DatabaseState.Connected` in `OnDatabaseStateChanged()` before using the database.

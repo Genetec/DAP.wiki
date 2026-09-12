@@ -1,7 +1,5 @@
 # Working with partitions
 
-## Overview
-
 A partition in Security Center is an entity that controls which parts of the system are visible to which users. It acts as a container that groups entities, and only users who are authorized for that partition can see the entities it contains. If a user has no rights to a partition, the partition and everything inside it is hidden from that user.
 
 A partition contains two main elements:

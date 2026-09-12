@@ -333,7 +333,7 @@ Use `/report/EntityConfiguration` to search for entities by name, description, o
 
 2. **Description filter**
    - Search for entities by their description using `Description`. The `DescriptionSearchMode` parameter is optional and defaults to `StartsWith` if not specified.
-  - Available search modes are `StartsWith`, `Contains`, `EndsWith`, `Is`, `DoesNotStartWith`, `DoesNotEndWith`, `DoesNotContain`, and `IsNot`.
+   - Available search modes are `StartsWith`, `Contains`, `EndsWith`, `Is`, `DoesNotStartWith`, `DoesNotEndWith`, `DoesNotContain`, and `IsNot`.
    - **Example queries:**
      ```http
      GET /report/EntityConfiguration?q=EntityTypes@Cardholder,Description=Access

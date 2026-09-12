@@ -80,7 +80,7 @@ Actions in entity browser dialogs and lists.
 
 ### MapContextualActionContext
 
-Actions on map surfaces.
+Actions on maps.
 
 | Member | Type | Description |
 |----------|------|-------------|

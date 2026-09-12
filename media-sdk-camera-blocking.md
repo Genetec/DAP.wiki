@@ -2,7 +2,7 @@
 
 Camera blocking is a Security Center access control that hides live or recorded video from specific users or security levels. When a camera is blocked for a user, the Media SDK still delivers an event for each frame, but the frame content is not available to that user.
 
-Camera blocking is configured outside the Media SDK. The Media SDK exposes APIs that *evaluate* blocking state and *react* to it. Different surfaces of the SDK answer different questions, and an integration that uses several Media SDK components has to handle blocking on each.
+Camera blocking is configured outside the Media SDK. The Media SDK exposes APIs that *evaluate* blocking state and *react* to it. Each Media SDK component provides different blocking information, and an integration must handle blocking on every component it uses.
 
 ## Where blocking shows up
 

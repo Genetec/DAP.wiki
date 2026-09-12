@@ -2,7 +2,7 @@
 
 Pages provide UI content displayed in a monitor. Each page occupies one tab in a monitor and has its own lifecycle, from initialization through activation, deactivation, and disposal. Pages are typically opened by tasks but can also be created and added to monitors programmatically.
 
-Use a page when your extension needs a full monitor tab with its own WPF view, lifecycle, and persisted state rather than a lighter UI surface such as a widget, options page, or contextual action.
+Use a page when your extension needs a full monitor tab with its own WPF view, lifecycle, and persisted state rather than a smaller UI component such as a widget, options page, or contextual action.
 
 ## How pages work
 

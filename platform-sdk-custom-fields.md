@@ -33,7 +33,7 @@ CustomField byOwner = service.GetCustomField(
 
 ## Custom field value types
 
-The `CustomFieldValueType` enum selects the value shape used by a custom field:
+The `CustomFieldValueType` enum selects the value type used by a custom field:
 
 | Member | Value | Use for |
 |---|---|---|

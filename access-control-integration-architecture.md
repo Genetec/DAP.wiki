@@ -58,7 +58,7 @@ flowchart LR
 
 In this architecture, the third-party hardware isn't an independent access control system. It is an interface into Synergis. The hardware reports what happens at the edge, such as credential reads, PIN entries, input state changes, and online or offline state. Softwire evaluates access rules, schedules, antipassback, interlocks, first-person-in behavior, and other Synergis access control logic. Softwire then sends commands to the hardware, such as activating an output or providing reader feedback.
 
-RIO doesn't require a separate middleware server. The hardware talks directly to the Synergis appliance through the RIO API.
+RIO doesn't require a separate middleware server. The hardware communicates directly with the Synergis appliance through the RIO API.
 
 ## RIO runtime behavior
 
@@ -83,7 +83,7 @@ sequenceDiagram
     Softwire->>SC: Publish access event
 ```
 
-The important architectural point is that the access decision happens in Softwire. The panel doesn't decide whether the cardholder has access, except for supported offline behavior when the integration implements it and the system is configured for it.
+The access decision happens in Softwire. The third-party panel doesn't decide whether the cardholder has access, except when the integration implements supported offline access decisions and the panel is configured to make those decisions.
 
 ## External PACS plugin integration architecture
 

@@ -192,7 +192,7 @@ Accesses the Security Desk vault for stored files.
 | `GetVaultSnapshopItemsAsync(CancellationToken)` | Get snapshot items |
 | `GetVaultFolderItemsAsync(CancellationToken)` | Get folder items |
 
-The service is the entry point. The returned item model types live in the `Genetec.Sdk.Workspace.Vault` namespace.
+The service is the entry point. The returned item model types are declared in the `Genetec.Sdk.Workspace.Vault` namespace.
 
 ### Vault item model
 

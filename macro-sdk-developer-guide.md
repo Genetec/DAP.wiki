@@ -1,4 +1,4 @@
-# Macro SDK Developer Guide
+# Macro SDK developer guide
 
 This guide covers developing macro code using the Security Center SDK. For information on creating and configuring macro entities, execution contexts, automation, and monitoring, see the [Macro SDK Overview](macro-sdk-overview).
 
@@ -72,7 +72,7 @@ flowchart TB
 
 Key Points:
 - The constructor runs **before** any initialization
-- `Execute()` is where your main logic lives
+- `Execute()` contains your main logic
 - `CleanUp()` **always** executes, even on exceptions
 - Events let you track lifecycle stages
 - Long-running macros need `KeepRunningAfterExecute = true` and `Exit()`
@@ -1617,13 +1617,13 @@ When developing macros, be aware that certain operations may not be available if
 
 Always interact with Security Center through the SDK APIs provided.
 
-## Available Assemblies
+## Available assemblies
 
 Macros are compiled and executed by the Directory using a limited set of preconfigured assemblies (a subset of the .NET Framework plus key Genetec SDK assemblies such as `Genetec.Sdk.dll` and `Genetec.Sdk.Scripting.Interfaces.dll`).
 
 The exact list of loaded assemblies depends on the Security Center version and on any assemblies added by an administrator using the `MacroAssembly` command. If your macro fails to compile due to a missing assembly reference, you must ask an administrator to add that assembly via `MacroAssembly` in Server Admin.
 
-## Licensing Requirements
+## Licensing requirements
 
 To use macros, the Security Center system requires the **Macro SDK** license feature. Macros do not require SDK development certificates.
 

@@ -70,7 +70,7 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 - Return quickly or offload long-running work
 - Use async work for long-running queries
 
-### ReportQueryReceivedEventArgs Properties
+### ReportQueryReceivedEventArgs properties
 
 | Property | Type | Description |
 |----------|------|-------------|
@@ -226,7 +226,7 @@ protected override void OnQueryCancelled(ReportQueryCancelledEventArgs args)
 }
 ```
 
-### ReportQueryCancelledEventArgs Properties
+### ReportQueryCancelledEventArgs properties
 
 | Property | Type | Description |
 |----------|------|-------------|
@@ -275,15 +275,15 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 
 ## Native report categories
 
-Plugins can contribute rows to Security Center's own built-in reports, not just answer custom ones. Contribute to a **native** report when your integration answers a question Security Center already asks, so your rows appear in the task operators already use; build a **custom** report only when no built-in category fits your data's shape.
+Plugins can add rows to built-in Security Center reports or provide custom reports. Use a built-in report when its category and columns match the information your integration needs to display. Operators can then view your integration's results in the existing reporting task. Create a custom report when no built-in report matches that information.
 
-Every native category is one of three shapes, which decides how your handler builds a row:
+Every native category uses one of three result formats, which determines how your handler builds a row:
 
 - **Column**: fill the product's `DataTable` using the column-name constants the query type publishes.
 - **Trail**: build a row with a row builder (`ActivityTrailRow`, `AuditTrailRow`) that implements `IRow`, instead of filling columns by hand.
 - **Aggregate**: like a column report, but one row per source entity with no time range (Health statistics).
 
-| Category | `ReportQueryType` | Built-in task | Shape | Contribute when |
+| Category | `ReportQueryType` | Built-in task | Result format | Contribute when |
 |---|---|---|---|---|
 | Door activity | `DoorActivity` | Door activities | Column | Your integration records door-centric access events. |
 | Cardholder activity | `CardholderActivity` | Cardholder activities | Column | Your data is about the cardholder rather than the door. |
@@ -299,13 +299,13 @@ Every native category is one of three shapes, which decides how your handler bui
 | Health statistics | `HealthStatistics` | Health statistics | Aggregate | You report rolled-up availability metrics (uptime, MTBF, MTTR) rather than individual events. |
 | Activity trails | `ActivityTrails` | Activity trails | Trail | Your integration performs trackable operator or system actions. |
 | Audit trails | `AuditTrails` | Audit trails | Trail | Your integration changes configuration. |
-| Custom | `Custom` | Your own task | Column | No category above fits your data's shape. |
+| Custom | `Custom` | Your own task | Column | No category above matches your data. |
 
 ## Query performance considerations
 
 For large datasets, structure the response so the client can start processing before the full result set is ready.
 
-### Chunking Results
+### Chunking results
 
 For large result sets, send data in chunks:
 

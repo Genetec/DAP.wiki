@@ -384,7 +384,7 @@ protected override void Save()
 }
 ```
 
-The plugin picks up the change the same way it picks up any other edit made in Config Tool: through the `FieldsChanged` event, shown in [Monitoring configuration changes](#monitoring-configuration-changes) above.
+The plugin detects the change the same way it detects any other edit made in Config Tool: through the `FieldsChanged` event, shown in [Monitoring configuration changes](#monitoring-configuration-changes) above.
 
 For the full `ConfigPage` implementation, including the `Entity` setter that resolves `m_role` and the `RoleConfiguration` serialization helper, see [Configuring plugin roles](workspace-sdk-config-pages#configuring-plugin-roles).
 

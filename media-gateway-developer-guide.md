@@ -1,6 +1,6 @@
 # Media Gateway developer guide
 
-The Media Gateway role is a core component of Security Center that exposes live and playback video streams to external applications using standard Real Time Streaming Protocol (RTSP) URLs. It acts as a bridge between Security Center's video management and third-party systems, enabling secure, scalable, and standards-based video access. It also provides an HTTP API for exporting recorded video to downloadable files.
+The Media Gateway role exposes live and playback Security Center video streams to external applications using standard Real Time Streaming Protocol (RTSP) URLs. It also provides an HTTP API for exporting recorded video to downloadable files.
 
 ## Architecture
 

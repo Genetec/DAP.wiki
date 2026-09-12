@@ -1,5 +1,7 @@
 # Resolving common Web SDK errors
 
+Use these checks to resolve connectivity, certificate, and authentication errors.
+
 ## Verifying Web SDK connectivity
 
 Complete these checks in order before investigating any specific error.

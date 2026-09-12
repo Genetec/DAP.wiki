@@ -8,7 +8,7 @@ A macro in Genetec Security Center is a custom C# script that extends the system
 
 Macros can execute manually (on-demand by an operator) or automatically when certain conditions or events occur. In automatic mode, the macro runs as a background process waiting for its trigger conditions to be met.
 
-Macros add custom functionalities to Security Center beyond built-in features. They can automate repetitive tasks, enforce custom business rules, integrate with external systems via SDK calls or API requests, or react to complex event conditions. Macros empower administrators to tailor the system's behavior through scripting, providing flexibility for site-specific workflows and automation.
+Macros can automate repetitive tasks, enforce custom business rules, integrate with external systems via SDK calls or API requests, or react to complex event conditions. Administrators can use scripts to customize site-specific workflows and automation beyond built-in features.
 
 ## Creating macros
 
@@ -177,7 +177,7 @@ For detailed debugging techniques and logging strategies, see [Debugging macros]
 
 ## Use cases
 
-Macros provide significant benefits in many scenarios:
+Macros support these use cases:
 
 ### System automation and orchestration
 
@@ -240,7 +240,7 @@ Maintain source code externally and document what each macro does. This helps if
 
 ### Draft vs active macros
 
-If a macro is left in Draft state, it does not run. This might sound obvious, but it's easy to forget to toggle off draft mode after finishing development. Always double-check the macro's status if it's not executing when triggered.
+If a macro is left in Draft state, it does not run. After finishing development, turn off Draft mode. Check the macro's status if it does not execute when triggered.
 
 Draft mode is helpful to prevent accidental execution of a macro that's not ready or fully tested.
 

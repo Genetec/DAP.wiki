@@ -160,7 +160,7 @@ Read-only status properties: `ActivationDate`, `ActivationType`, `ExpirationDate
 
 ## Credential formats and badge requests
 
-`CredentialFormat` describes the credential's binary shape: name, bit length, format ID, whether it is a custom format, and the raw bytes. `format.ExtractCredentialFormatModel()` returns a structured `ICredentialFormatModel` representation.
+`CredentialFormat` describes the credential's binary format: name, bit length, format ID, whether it is a custom format, and the raw bytes. `format.ExtractCredentialFormatModel()` returns a structured `ICredentialFormatModel` representation.
 
 A `CredentialBadgeRequest` captures the operator's request for a credential to be issued (typically printed on a badge) before the physical credential exists. It carries a `Reason`, a `BadgeTemplate` Guid, an `ActivationPeriod` (`Never`, `AfterEnrollment`, or `SpecificDate`) with optional `ActivationDate`, and `SendEmailWhenReady`/`EmailUserGuid` for notification. `Credential.GetCredentialRequest()` returns the request attached to a credential, if any. `Credential.CancelCredentialRequest()` cancels a pending request.
 

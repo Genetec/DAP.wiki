@@ -300,8 +300,6 @@ Security Center has built-in system partitions that cannot be deleted:
 | Root partition | The default partition (`Partition.DefaultPartitionGuid`) |
 | System partition | Public partition accessible by all users |
 
-The root partition (`Partition.DefaultPartitionGuid`) is a built-in system partition and cannot be deleted; it remains in the system.
-
 ## Administrator bypass
 
 Administrator users and members of the Administrators user group bypass all partition restrictions. They can see and modify all entities regardless of partition membership.

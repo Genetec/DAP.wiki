@@ -143,7 +143,7 @@ public class SampleEventExtender : EventExtender
 
 The `Extend` method checks whether the event is a `CustomEventInstance` and attempts to deserialize its `ExtraHiddenPayload`. If the payload matches the expected format, the method populates the field values and returns `true`. For all other events, the method returns `false` to indicate no fields were modified.
 
-### Feeding extended fields into content builders
+### Using extended fields in content builders
 
 Event extenders and content builders work together. When an event extender populates fields, those values become available in the `FieldsCollection` passed to content builders. A content builder can read the extended fields to configure how the tile displays the event.
 

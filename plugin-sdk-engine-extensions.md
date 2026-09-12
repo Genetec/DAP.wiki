@@ -85,7 +85,7 @@ private void HideRootAreaAfterAddingEntities(Engine engine)
 
 ## Encrypting values your plugin stores
 
-`GetEncryptionManager` returns an `EncryptionManager` that encrypts and decrypts strings. Use it to protect sensitive values your plugin stores, such as credentials for the external system it integrates with, so that what lands in the plugin's configuration or database is ciphertext instead of clear text.
+`GetEncryptionManager` returns an `EncryptionManager` that encrypts and decrypts strings. Use it to protect sensitive values your plugin stores, such as credentials for the external system it integrates with, so that the plugin stores ciphertext instead of clear text in its configuration or database.
 
 Encryption and decryption work only when dynamic encryption is enabled on the system; the capability is not available on every system.
 

@@ -81,7 +81,7 @@ The `Configuration` section later in this guide covers their main Web SDK proper
 
 An escort is a cardholder who accompanies a visitor.
 
-Escort is part of the access-control model, not just a visitor detail:
+Escort requirements are part of the access-control model:
 
 - A cardholder can be marked as eligible to escort visitors.
 - A visitor can be assigned one or two escorts.
@@ -301,8 +301,6 @@ A typical access-control workflow looks like this:
 4. Create an `AccessRule`.
 5. Assign a `Schedule` to that access rule.
 6. Apply the access rule to a `Door`, `Elevator`, `Floor`, or `Area`.
-
-That is the core pattern to keep in mind when reading or writing Web SDK access-control requests.
 
 ## Configuration
 

@@ -13,7 +13,7 @@ For workflows that control more than one PTZ camera from a single object, use `A
 - Normalized PTZ coordinates through `SetNormalizedCoordinates(PtzNormalizedCoordinates)`.
 - View-space input through `MovePtzToPoint` and `MovePtzToRect`.
 
-Coordinate updates flow back through `CoordinatesReceived` and `NormalizedCoordinatesReceived`.
+Coordinate updates are received through `CoordinatesReceived` and `NormalizedCoordinatesReceived`.
 
 ## Check camera capabilities
 

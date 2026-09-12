@@ -1,6 +1,6 @@
 # About mobile credentials
 
-A mobile credential is a credential that lives on a phone or watch instead of a physical card. In Security Center, the credential is still a `Credential` entity assigned to a `Cardholder`, but the card number is reserved with HID Origo and delivered to the cardholder's device through an invitation.
+A mobile credential is a credential that is stored on a phone or watch instead of a physical card. In Security Center, the credential is still a `Credential` entity assigned to a `Cardholder`, but the card number is reserved with HID Origo and delivered to the cardholder's device through an invitation.
 
 The Platform SDK provides an HID Origo client that authenticates against your HID Origo configuration, manages mobile users and their devices, issues and revokes mobile IDs, and returns the card number you bind to the Security Center `Credential` entity. All client operations are asynchronous and accept a `CancellationToken`.
 

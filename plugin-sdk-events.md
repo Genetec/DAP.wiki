@@ -199,7 +199,7 @@ protected override void Dispose(bool disposing)
 }
 ```
 
-### EventReceivedEventArgs Properties
+### EventReceivedEventArgs properties
 
 | Property | Type | Description |
 |----------|------|-------------|
@@ -235,7 +235,7 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 
 Plugins can also receive actions sent to them or their owned entities.
 
-### ActionReceived Handler
+### ActionReceived handler
 
 ```csharp
 protected override void OnPluginLoaded()

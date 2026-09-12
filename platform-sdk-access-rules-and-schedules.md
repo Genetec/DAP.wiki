@@ -62,7 +62,7 @@ The collection can contain cardholder guids and cardholder-group guids. `IsMembe
 
 ### Attaching a rule to a door or elevator
 
-Access rules become effective when attached to a door side (or elevator). The attachment lives on the location entity, not the rule:
+Access rules become effective when attached to a door side or elevator. The attachment is stored on the location entity, not the rule:
 
 ```csharp
 Door door = engine.GetEntity<Door>(doorGuid);

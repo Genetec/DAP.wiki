@@ -384,7 +384,7 @@ At this stage:
 - The player displays a black background
 - No connection to Media Gateway has been established
 - The player tries to use as much space as possible in the div element
-- **Now is the time to register event handlers** before starting the player
+- Register event handlers before starting the player.
 
 After you instantiate the player, either start it or dispose of it.
 
@@ -480,7 +480,7 @@ webPlayer.dispose();
 
 ## Error handling
 
-The GWP provides error events to help you handle issues such as network problems, invalid tokens, permission errors, or server outages. Proper error handling improves user experience and aids in troubleshooting.
+The GWP provides error events to help you handle issues such as network problems, invalid tokens, permission errors, or server outages.
 
 ### Listen for errors
 
@@ -987,7 +987,7 @@ divContainer.addEventListener('mousedown', (event) => {
 
 #### Add mouse wheel zoom
 
-The GWP doesn't handle mouse wheel by default. Here's a complete implementation:
+The GWP doesn't handle mouse wheel by default. This example adds mouse wheel zoom:
 
 ```javascript
 const zoom = webPlayer.digitalZoomControl;

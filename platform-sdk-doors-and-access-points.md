@@ -21,7 +21,7 @@ Console.WriteLine($"Standard grant: {door.StandardGrantTimeInSeconds}s");
 
 ### Door state and configuration
 
-A door's writable surface covers grant and entry timings (`StandardGrantTimeInSeconds`, `ExtendedGrantTimeInSeconds`, `StandardEntryTimeInSeconds`, `ExtendedEntryTimeInSeconds`, `RelockDelayInSeconds`), schedule-driven behavior flags (`RelockOnClose`, `IgnoreAccessEventsWhenUnlockedBySchedule`, `IgnoreDoorOpenTooLongEventWhenUnlockedBySchedule`), and `AccessPermissionLevel`. Read-only structured state includes `DoorForced`, `DoorHeld`, `RequestToExit`, `TwoPersonRule`, and `AutoUnlockOverride`. The `UnlockSchedules` and `UnlockExceptionSchedules` collections describe when the door is unlocked by schedule; `Areas` and `Units` describe membership and ownership.
+A door's writable properties cover grant and entry timings (`StandardGrantTimeInSeconds`, `ExtendedGrantTimeInSeconds`, `StandardEntryTimeInSeconds`, `ExtendedEntryTimeInSeconds`, `RelockDelayInSeconds`), schedule-driven behavior flags (`RelockOnClose`, `IgnoreAccessEventsWhenUnlockedBySchedule`, `IgnoreDoorOpenTooLongEventWhenUnlockedBySchedule`), and `AccessPermissionLevel`. Read-only structured state includes `DoorForced`, `DoorHeld`, `RequestToExit`, `TwoPersonRule`, and `AutoUnlockOverride`. The `UnlockSchedules` and `UnlockExceptionSchedules` collections describe when the door is unlocked by schedule; `Areas` and `Units` describe membership and ownership.
 
 ### Access rules per side
 

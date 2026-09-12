@@ -2,7 +2,7 @@
 
 Plugins can handle custom requests from client applications (custom tasks, other plugins) using the `RequestManager`.
 
-## Request/Response Architecture
+## Request/response architecture
 
 ```mermaid
 sequenceDiagram
@@ -140,7 +140,7 @@ public class RequestManagerContext
 }
 ```
 
-### Usage Examples
+### Usage examples
 
 Cancellation support:
 ```csharp
@@ -223,7 +223,7 @@ When to use:
 - Progress reporting scenarios
 - Legacy async patterns
 
-## Registering Handlers
+## Registering handlers
 
 ### Register in OnPluginLoaded
 
@@ -257,7 +257,7 @@ protected override void Dispose(bool disposing)
 > * Remove handlers in `Dispose()`
 > * Match handler type when removing (sync versus async)
 
-## Request Routing
+## Request routing
 
 ### How routing works
 
@@ -281,7 +281,7 @@ var response = engine.RequestManager.SendRequest<GetStatusRequest, StatusRespons
 
 `SendRequestAsync<TRequest, TResponse>(recipientId, request)` is the async form, and both have an overload that takes a `TimeSpan timeout`. `recipientId` is the GUID of the entity the plugin role owns, often the plugin role itself.
 
-### Request Classes
+### Request classes
 
 Define request and response classes:
 
@@ -316,7 +316,7 @@ Requirements:
 
 ## Common request patterns
 
-### Test Connection
+### Test connection
 
 ```csharp
 AddAsyncRequestHandler<TestConnectionRequest, TestConnectionResponse>(
@@ -336,7 +336,7 @@ AddAsyncRequestHandler<TestConnectionRequest, TestConnectionResponse>(
     });
 ```
 
-### Execute Command
+### Execute command
 
 ```csharp
 AddAsyncRequestHandler<ExecuteCommandRequest, CommandResponse>(
@@ -361,7 +361,7 @@ AddAsyncRequestHandler<ExecuteCommandRequest, CommandResponse>(
     });
 ```
 
-### Query State
+### Query state
 
 ```csharp
 AddRequestHandler<GetDeviceStateRequest, DeviceStateResponse>(request =>

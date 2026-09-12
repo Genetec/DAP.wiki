@@ -34,10 +34,11 @@ The TypeScript file contains:
 - Enum definitions
 
 This API reference complements the TypeScript definitions by providing:
-- **Practical code examples** for common scenarios
-- **Explanations** of when and why to use specific methods
-- **Usage notes** for methods and events
-- **Compatibility notes and warnings**
+
+- Practical code examples for common scenarios
+- Explanations of when and why to use specific methods
+- Usage notes for methods and events
+- Compatibility notes and warnings
 
 ## Table of contents
 
@@ -433,7 +434,7 @@ interface ILiteEvent<T> {
 
 #### onErrorStateRaised
 
-Fired when a fatal error occurs.
+Raised when a fatal error occurs.
 
 Event data: `ErrorStatusEvent`
 ```typescript
@@ -456,13 +457,13 @@ webPlayer.onErrorStateRaised.register((error) => {
 
 #### onFrameRendered
 
-Fired periodically when frames are rendered (throttled to ~250ms).
+Raised periodically when frames are rendered (throttled to ~250ms).
 
 Event data: `Date` - Frame timestamp
 
 #### onStreamStatusChanged
 
-Fired when the streaming connection status changes.
+Raised when the streaming connection status changes.
 
 Event data: `StreamingConnectionStatusChangeEvent`
 ```typescript
@@ -474,7 +475,7 @@ Event data: `StreamingConnectionStatusChangeEvent`
 
 #### onPlayerStateChanged
 
-Fired when the player state changes.
+Raised when the player state changes.
 
 Event data: `PlayerStateChangeEvent`
 ```typescript
@@ -486,7 +487,7 @@ Event data: `PlayerStateChangeEvent`
 
 #### onPlaySpeedChanged
 
-Fired when play speed changes.
+Raised when play speed changes.
 
 Event data: `PlaySpeedChangeEvent`
 ```typescript
@@ -497,7 +498,7 @@ Event data: `PlaySpeedChangeEvent`
 
 #### onAudioStateChanged
 
-Fired when audio playback state changes.
+Raised when audio playback state changes.
 
 Event data: `AudioStateChangeEvent`
 ```typescript
@@ -508,7 +509,7 @@ Event data: `AudioStateChangeEvent`
 
 #### onAudioAvailabilityChanged
 
-Fired when audio availability changes.
+Raised when audio availability changes.
 
 Event data: `AudioAvailabilityChangeEvent`
 ```typescript
@@ -519,7 +520,7 @@ Event data: `AudioAvailabilityChangeEvent`
 
 #### onPlayerModeChanged
 
-Fired when switching between live and playback modes.
+Raised when switching between live and playback modes.
 
 Event data: `PlayerModeChangeEvent`
 ```typescript
@@ -530,13 +531,13 @@ Event data: `PlayerModeChangeEvent`
 
 #### onBufferingProgress
 
-Fired during playback buffering.
+Raised during playback buffering.
 
 Event data: `number` - Buffering progress (0-100%)
 
 #### onPrivacyProtectionChanged
 
-Fired when privacy protection state changes.
+Raised when privacy protection state changes.
 
 Event data: `void`
 
@@ -610,7 +611,7 @@ Interface for digital zoom functionality.
 
 | Event | Data Type | Description |
 |-------|-----------|-------------|
-| `onPositionChanged` | `void` | Fired when zoom position changes |
+| `onPositionChanged` | `void` | Raised when zoom position changes |
 
 ### Methods
 
@@ -683,7 +684,7 @@ Notes:
 
 #### onTimelineContentUpdated
 
-Fired when timeline content changes.
+Raised when timeline content changes.
 
 Event data: `TimelineContentEvent`
 ```typescript

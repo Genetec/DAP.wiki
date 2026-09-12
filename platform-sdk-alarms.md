@@ -1,6 +1,6 @@
 # About alarms
 
-In Security Center, an `Alarm` is a configured entity that defines an alert: its recipients, default priority, the procedure operators must follow, and other policies. Triggering an alarm creates an *alarm instance*: a runtime occurrence that flows to the alarm's configured recipients, where operators receive it, acknowledge it, investigate it, or forward it.
+In Security Center, an `Alarm` is a configured entity that defines an alert: its recipients, default priority, the procedure operators must follow, and other policies. Triggering an alarm creates an *alarm instance*: a runtime occurrence that is sent to the alarm's configured recipients, where operators receive it, acknowledge it, investigate it, or forward it.
 
 The Platform SDK exposes the alarm pipeline through `Engine.AlarmManager`:
 

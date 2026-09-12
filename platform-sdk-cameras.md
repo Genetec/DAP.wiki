@@ -42,7 +42,7 @@ For network changes, prefer `VideoUnit.UpdateNetworkSettings(IPAddress, IPAddres
 
 ## Recording inheritance and scheduled modes
 
-A camera records while an active schedule selects a recording mode other than `Off`. The mode and schedule are defined by `Camera.RecordingConfiguration` (an `ICameraRecordingConfiguration`). `UseCustomRecordingSettings` is the inheritance lever: when `false`, the camera inherits the configuration from its parent `ArchiverRole`; when `true`, the camera's local configuration is used. This is how installations carry archiver-wide defaults onto most cameras and override on a few.
+A camera records while an active schedule selects a recording mode other than `Off`. The mode and schedule are defined by `Camera.RecordingConfiguration` (an `ICameraRecordingConfiguration`). `UseCustomRecordingSettings` controls inheritance: when `false`, the camera inherits the configuration from its parent `ArchiverRole`; when `true`, the camera's local configuration is used. This is how installations carry archiver-wide defaults onto most cameras and override on a few.
 
 A `ScheduledRecordingMode` pairs a `Schedule` with a `RecordingMode` (`Off`, `Continuous`, `OnMotionOrManual`, `Manual`). Build one through the static factory `ScheduledRecordingMode.CreateFrom(Schedule, RecordingMode)`. Static singletons `ContinuousRecording`, `ManualRecording`, `OffRecording`, and `OnMotionOrManualRecording` are exposed as the always-schedule shortcut.
 

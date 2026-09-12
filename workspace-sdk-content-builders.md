@@ -43,7 +43,7 @@ Content builders have two build methods, called at different stages:
 
 `BuildContentGroup` starts primary content selection. The system iterates builders sorted by priority and calls `BuildContentGroup` until one returns a non-null result.
 
-`BuildContent` is called second, but not automatically. The builder that returned the primary `ContentGroup` decides whether to request sub-content for related entities. For example, the built-in door content flow detects a cardholder in the event data, requests sub-content for that cardholder, and evaluates registered content builders through `BuildContent`.
+`BuildContent` is called second, but not automatically. The builder that returned the primary `ContentGroup` decides whether to request sub-content for related entities. For example, the built-in door content assembly workflow detects a cardholder in the event data, requests sub-content for that cardholder, and evaluates registered content builders through `BuildContent`.
 
 This is a pull-based, synchronous workflow. The complete sequence happens within a single call chain:
 
@@ -59,7 +59,7 @@ A content builder can implement both methods. `BuildContentGroup` handles primar
 
 ### When BuildContent is called
 
-Built-in content flows request sub-content for related entities during tile assembly. The following scenarios trigger `BuildContent` on registered builders:
+Built-in content assembly workflows request sub-content for related entities during tile assembly. The following scenarios trigger `BuildContent` on registered builders:
 
 | Primary content | Sub-content requested for | Description |
 |----------------|--------------------------|-------------|
@@ -108,8 +108,8 @@ When `BuildContent` is called, `Parent.Contents` does not yet contain sub-conten
 
 | Scenario | Parent value | Properties available via cast |
 |----------|-------------|-------------------------------|
-| Event tile | `null` in default event flows | Not applicable |
-| Custom event tile | `null` in default custom event flows | Not applicable |
+| Event tile | `null` in default event workflows | Not applicable |
+| Custom event tile | `null` in default custom event workflows | Not applicable |
 | Alarm tile | `AlarmContent` when the caller passes the alarm content group | `EntityId` (Guid), `InstanceId` (int), `Priority` (int), `TriggerTime` (DateTime), `Location` (GeoCoordinate) |
 
 ```csharp
@@ -484,7 +484,7 @@ Content builders can configure the following properties on `VideoContent`:
 
 When a visitor badges at a door, the built-in door content builder creates a tile showing the cardholder photo, name, and camera feeds. A content builder can inject additional content into this tile, such as visitor details read from custom fields.
 
-During tile assembly, the door content flow requests sub-content for the cardholder involved in the access event. Registered content builders are then evaluated through `BuildContent()`, with `context.SourceId` set to the cardholder GUID.
+During tile assembly, the door content assembly workflow requests sub-content for the cardholder involved in the access event. Registered content builders are then evaluated through `BuildContent()`, with `context.SourceId` set to the cardholder GUID.
 
 ```csharp
 public class VisitorContentBuilder : ContentBuilder

@@ -2816,7 +2816,7 @@ Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical fil
 
 | Filter | Type | Required | Description | Example |
 |--------|------|----------|-------------|---------|
-| `{EntityCollection}` | GUID | **YES** | Collection of entity GUIDs to query. Use `IntrusionAreas` for area activity or `IntrusionUnits` for unit activity. **This filter is REQUIRED - you cannot query without specifying at least one entity GUID.** | `IntrusionAreas@{guid1}@{guid2}` or `IntrusionUnits@{unit-guid}` |
+| `{EntityCollection}` | GUID | Yes | Collection of entity GUIDs to query. Use `IntrusionAreas` for area activity or `IntrusionUnits` for unit activity. **This filter is required - you cannot query without specifying at least one entity GUID.** | `IntrusionAreas@{guid1}@{guid2}` or `IntrusionUnits@{unit-guid}` |
 | `TimeRange` | string | No | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default intrusion events. Use `Events*@` to clear defaults and specify new events. | `Events@IntrusionDetected@Tamper` |
 | `CustomEvents` | int | No | Collection of custom event IDs to filter by. | `CustomEvents@1001@1002` |

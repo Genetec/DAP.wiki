@@ -42,7 +42,7 @@ A camera has operational state such as:
 - Whether privacy protection is enabled.
 - What its current recording state is.
 
-Video workflows then build on top of that camera:
+Video workflows use the camera:
 
 - **Bookmarks** mark important times on a camera timeline.
 - **Manual recording** starts or stops archiving on demand.

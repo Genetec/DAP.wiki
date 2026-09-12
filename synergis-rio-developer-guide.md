@@ -29,7 +29,7 @@ Softwire is responsible for:
 - Producing access control events and alarms.
 - Sending output and reader feedback commands back to the RIO device.
 
-The important design point is simple: RIO makes third-party hardware behave like Synergis-controlled hardware. It does not bridge an external access control system that keeps its own database and decision engine.
+RIO integrates third-party hardware with Synergis. It does not integrate an independent access control system that makes its own access decisions.
 
 ## Architecture
 
@@ -65,7 +65,7 @@ flowchart LR
     SD --> AM
 ```
 
-The RIO runtime talks directly to the Synergis appliance. There is no Security Center role plugin, no proxy service, and no third-party PACS server in the RIO architecture.
+The RIO runtime communicates directly with the Synergis appliance. There is no Security Center role plugin, no proxy service, and no third-party PACS server in the RIO architecture.
 
 ## Prepare the Synergis appliance
 
@@ -362,7 +362,7 @@ You can request a sample update payload during development:
 GET /ExternalIntegrations/DemoCampus/Update
 ```
 
-The expected response status is HTTP 405, because updates must be sent with `POST`. The response body is still useful because it shows the expected XML shape.
+The expected response status is HTTP 405, because updates must be sent with `POST`. The response body is still useful because it shows the expected XML structure.
 
 ## StatusKeepalive
 
@@ -836,7 +836,7 @@ Important fields:
 </InitialState>
 ```
 
-When output state is available, `Outputs` contains `OutputControlMessage` entries. The initial state shape is different from later poll responses, which use `BusMessage` entries.
+When output state is available, `Outputs` contains `OutputControlMessage` entries. The initial state structure is different from later poll responses, which use `BusMessage` entries.
 
 ```xml
 <InitialState>
@@ -1058,7 +1058,7 @@ To validate reader feedback and output commands end to end, configure a temporar
 10. Start long polling.
 11. Trigger a door action or send a `CardSwipe`.
 
-The Web SDK wiring calls use this shape:
+The Web SDK wiring calls use this format:
 
 ```http
 POST /entity?q=entity={door-guid},SetPreferredUnit({unit-guid}),SetPreferredInterface({interface-guid}),DoorLockDevice={lock-output-device-guid}

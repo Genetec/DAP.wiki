@@ -54,7 +54,7 @@ Use these methods to marshal work from external threads to the engine thread.
 | `QueueUpdate(Action)` | Queues action to engine thread, returns immediately | `IAsyncResult` |
 | `QueueUpdateAndWait(Action)` | Queues action and blocks until completed | `IAsyncResult` |
 
-### QueueUpdate (Fire-and-Forget)
+### QueueUpdate (fire-and-forget)
 
 Use `QueueUpdate` when you do not need to wait for the result:
 
@@ -73,7 +73,7 @@ private void OnTimerElapsed(object sender, ElapsedEventArgs e)
 }
 ```
 
-### QueueUpdateAndWait (Synchronous)
+### QueueUpdateAndWait (synchronous)
 
 Use `QueueUpdateAndWait` when you need to wait for a write operation to complete before continuing:
 

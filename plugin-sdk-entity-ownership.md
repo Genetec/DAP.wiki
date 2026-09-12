@@ -41,7 +41,7 @@ if (entity.IsOwnedByPlugin)
 }
 ```
 
-### OwnerRoleType Property
+### OwnerRoleType property
 
 The `OwnerRoleType` property returns the type of role that owns the entity. For plugin-created entities, this is `RoleType.Plugin`.
 
@@ -72,7 +72,7 @@ Common RoleType values:
 - `RoleType.IntrusionDetection` - Intrusion Detection role
 - Many others (see SDK documentation for complete list)
 
-### IsOwnedByPlugin Property
+### IsOwnedByPlugin property
 
 ```csharp
 // Check if an entity is owned by a plugin
@@ -87,7 +87,7 @@ This property returns `true` when the entity's master role type is a plugin. It 
 - Federation-synchronized entities (from other Security Center systems)
 - Regular entities (created by Config Tool or external applications)
 
-### Synchronised Property
+### Synchronised property
 
 The `Synchronised` property indicates whether an entity is synchronized (from a plugin or federation):
 

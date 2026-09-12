@@ -12,7 +12,7 @@ Custom privileges can be used to control access to:
 
 ## How custom privileges work
 
-Understanding how privileges flow through the Security Center architecture is important for proper implementation and deployment.
+Before implementing and deploying custom privileges, understand how Security Center loads and validates them.
 
 ### Privilege loading and validation
 

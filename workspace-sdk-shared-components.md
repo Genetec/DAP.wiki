@@ -1,6 +1,6 @@
 # About shared components
 
-Shared components are built-in UI surfaces that the Workspace runtime exposes for reuse in custom pages. Each monitor in Security Desk has its own set of shared components: the tile canvas, the dashboard area, and the properties panel. Instead of recreating these surfaces, a custom page retrieves them from the monitor and hosts them directly.
+Shared components are built-in UI components that the Workspace runtime exposes for reuse in custom pages. Each monitor in Security Desk has its own set of shared components: the tile canvas, the dashboard area, and the properties panel. Instead of recreating these components, a custom page retrieves them from the monitor and hosts them directly.
 
 Shared components are only available in Security Desk. The collections exist in Config Tool but are empty.
 
@@ -24,7 +24,7 @@ The collection is read-only. Modules retrieve and host existing shared component
 
 ## SharedComponent
 
-`SharedComponent` represents a built-in UI surface that can be hosted in a page. Set it as the `Content` of a `ContentControl` in your page view, then use these methods:
+`SharedComponent` represents a built-in UI component that can be hosted in a page. Set it as the `Content` of a `ContentControl` in your page view, then use these methods:
 
 | Member | Description |
 |--------|-------------|

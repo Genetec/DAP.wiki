@@ -18,7 +18,7 @@ Use incident builders when you need to capture structured data specific to your 
 3. If supported, the system calls `CreateView()` with the `Incident` being edited
 4. The system calls `Initialize()` on the view with the workspace
 5. If editing an existing incident, the system sets the view's `IncidentData` property with the stored data entries
-6. The operator enters data through the view's interface -the view raises `IncidentDataChanged` when values change
+6. The operator enters data through the view's interface; the view raises `IncidentDataChanged` when values change
 7. When the operator saves the incident, the system reads the view's `IncidentData` property to persist the data
 8. If `CanExport` is `true`, the system calls `Export()` after saving to allow the view to export data (such as video clips)
 9. If `ShouldProtect` is `true`, the system calls `Protect()` after saving to allow the view to protect associated video data

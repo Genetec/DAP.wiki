@@ -367,7 +367,7 @@ A `ContentGroup` contains one or more `Content` objects. When a content group ha
 
 ### VideoContent properties
 
-`VideoContent` is the most common content type. It provides rich video control:
+`VideoContent` is the most common content type. It provides video control:
 
 | Member | Type | Description |
 |----------|------|-------------|

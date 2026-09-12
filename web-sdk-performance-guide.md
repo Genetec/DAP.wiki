@@ -178,7 +178,7 @@ Query strings are subject to length limits. Split very large batched requests in
 
 ## Session management
 
-Understanding and optimizing session management is critical for Web SDK performance. For detailed session architecture and authentication, see [Sessions explained](web-sdk-overview#sessions-explained).
+Session management affects Web SDK performance. For detailed session architecture and authentication, see [Sessions explained](web-sdk-overview#sessions-explained).
 
 ### How sessions work
 
@@ -244,7 +244,7 @@ To handle session-scoped state correctly:
 
 ## Cache strategies
 
-The Web SDK maintains an in-memory entity cache per session. Understanding and leveraging this cache is crucial for performance.
+The Web SDK maintains an in-memory entity cache per session. Use this cache to improve performance.
 
 ### How the cache works
 

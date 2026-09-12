@@ -1,6 +1,6 @@
 # About SDK compatibility
 
-Understanding backward compatibility is essential for developing, deploying, and maintaining reliable integrations with Genetec Security Center. This guide clarifies foundational concepts, explains how versioning and compatibility interact in practice, and sets expectations for developers creating either external applications or internal integrations with the SDK.
+This guide explains backward compatibility, how versioning and compatibility interact, and what to expect when developing, deploying, and maintaining external applications or internal integrations with the SDK.
 
 ## Compiled version, runtime version, and Security Center version
 

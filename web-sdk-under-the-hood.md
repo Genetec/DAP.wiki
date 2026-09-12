@@ -204,7 +204,7 @@ POST /entity?q=entity={cardholder-guid},BuildingCode=B-101,Department=Engineerin
 When the current object is an entity, the Web SDK checks for a matching custom field before it checks the entity's properties.
 
 > [!IMPORTANT]
-> If a custom field name matches an SDK property name on the same entity type, the custom field wins for both reads and writes.
+> If a custom field name matches an SDK property name on the same entity type, the custom field takes precedence for both reads and writes.
 
 Example:
 

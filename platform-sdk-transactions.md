@@ -212,7 +212,7 @@ void CreateCardholdersInPartition(Engine engine, Partition partition)
 
 ## Threading model and application types
 
-Understanding the threading model is crucial for using transactions correctly, as the behavior differs significantly between plugins and external applications.
+To use transactions correctly, account for the threading differences between plugins and external applications.
 
 ### Transaction state and thread affinity
 

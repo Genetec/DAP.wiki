@@ -136,7 +136,7 @@ Common errors:
 - **HTTP 401**: Missing Authorization header or unsupported authentication scheme
 - **HTTP 403**: Invalid credentials, malformed `username;applicationId:password` content, user lacks "Log on using the SDK" privilege, or certificate type mismatch
 
-**Having connection or authentication issues?** See the [Troubleshooting Guide](web-sdk-troubleshooting) for detailed solutions.
+For connection or authentication issues, see the [Troubleshooting guide](web-sdk-troubleshooting).
 
 ### Query an entity
 

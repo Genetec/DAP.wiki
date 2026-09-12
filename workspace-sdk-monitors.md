@@ -139,7 +139,7 @@ if (monitor.Pages.Contains(secondPage))
 
 ## Monitor notifications
 
-`Monitor.Notifications` exposes monitor-scoped notifications. This surface is separate from `IBackgroundProcessNotificationService`, which manages background task progress for the workspace. Use monitor notifications when you want a custom notification UI tied to a specific monitor.
+`Monitor.Notifications` exposes monitor-scoped notifications. This API is separate from `IBackgroundProcessNotificationService`, which manages background task progress for the workspace. Use monitor notifications when you want a custom notification UI tied to a specific monitor.
 
 ### Notification
 
@@ -183,7 +183,7 @@ notification.Dispose();
 
 ### NotificationTrayBehavior
 
-The notification namespace also exposes the `NotificationTrayBehavior` enum as part of the public API surface:
+The notification namespace also exposes the `NotificationTrayBehavior` enum:
 
 | Value | Description |
 |-------|-------------|

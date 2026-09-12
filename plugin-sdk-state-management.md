@@ -324,7 +324,7 @@ When to clear:
 
 ## State lifecycle
 
-### Initialization States
+### Initialization states
 
 Report progress during initialization:
 
@@ -457,7 +457,7 @@ private void MonitorConnection()
 }
 ```
 
-### Configuration Validation
+### Configuration validation
 
 ```csharp
 private void ValidateAndApplyConfiguration(PluginConfig config)
@@ -474,7 +474,7 @@ private void ValidateAndApplyConfiguration(PluginConfig config)
 }
 ```
 
-### Performance Monitoring
+### Performance monitoring
 
 ```csharp
 private void MonitorPerformance()
