@@ -79,7 +79,7 @@ For example, a macro that unlocks doors in a given area might define a `public G
 > [!IMPORTANT]
 > If no context is provided at runtime, the default context values are used. Ensure default values are set to something safe. Initialize public properties with default values in code or check for null to avoid runtime errors.
 
-For detailed information on defining parameters in code, see [Defining macro parameters](macro-sdk-developer-guide#defining-macro-parameters) in the developer guide.
+For detailed information on defining parameters in code, see [Defining macro parameters](macro-sdk-developer-guide#defining-parameters) in the developer guide.
 
 ## Automating macros
 

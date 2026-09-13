@@ -50,7 +50,7 @@ Security Center uses specific GUIDs to identify system entities, partitions, gro
 
 ## Built-in card format identifiers
 
-These GUIDs identify standard card formats built into Security Center. They are credential format identifiers that can appear in credential responses, for example `GetCredentialFormatId()`. They are not entity GUIDs, so `/entity?q=entity={guid}` cannot resolve them. When you create a built-in-format credential, use the credential `Format=` constructors documented in [Access control](web-sdk-access-control#credential-formats) instead of these GUIDs.
+These GUIDs identify standard card formats built into Security Center. They are credential format identifiers that can appear in credential responses, for example `GetCredentialFormatId()`. They are not entity GUIDs, so `/entity?q=entity={guid}` cannot resolve them. When you create a built-in-format credential, use the credential `Format=` constructors documented in [Access control](web-sdk-access-control#creating-and-assigning-credentials) instead of these GUIDs.
 
 | Card format | GUID | Description |
 |-------------|------|-------------|
