@@ -339,6 +339,8 @@ When rejected:
 - Rejection reason logged and visible in Config Tool
 - Server remains in role's server list but marked as rejected
 
+Call `GetRejectedServers()` to retrieve the role's recorded server rejections. It returns a dictionary keyed by server GUID; each `RoleServerRejection` contains the `Reason` and `Timestamp`.
+
 ### AcceptServer()
 
 Explicitly accept current server:

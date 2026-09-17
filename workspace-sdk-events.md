@@ -151,11 +151,16 @@ For an example of this integration, see the custom event video playback use case
 
 ## Accessing entity data
 
-Access the Platform SDK through `Workspace.Sdk` to query entity data within the `Extend` method:
+Access the Platform SDK through `Workspace.Sdk` to query entity data within the `Extend` method. Security Desk can call `Extend` with a null event and populated fields, including for the Maps event panel. Check `@event` before reading its properties; this example returns `false` when no event is supplied.
 
 ```csharp
 public override bool Extend(Event @event, FieldsCollection fields)
 {
+    if (@event == null)
+    {
+        return false;
+    }
+
     var entity = Workspace.Sdk.GetEntity(@event.SourceEntity);
     if (entity != null)
     {

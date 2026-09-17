@@ -19,6 +19,8 @@ Map object types that you can create are defined in `Genetec.Sdk.Entities.Maps`,
 
 Most types derive from `MapRelativeObject`, which adds `RelativeWidth` and `RelativeHeight` for sizing. The base `MapObject` exposes the properties common to all types: `Id`, `LinkedEntity`, `Latitude`, `Longitude`, `Rotation`, `LayerId`, and `ZIndex`.
 
+`LayerId` identifies the map layer that contains the object. `CameraMapObject`, `DoorMapObject`, and `AreaMapObject` use fixed layers. Assigning a different GUID to their `LayerId` property does not change the layer ID returned by the object.
+
 ## Adding a map object
 
 Construct a concrete map object, set its properties, and call `Map.Add`. For entity-linked types, set the target entity's `Guid` on `LinkedEntity`:

@@ -168,6 +168,8 @@ Access control activity queries return access control events. They share the fil
 
 ### Common filters
 
+New access control activity queries initialize `Events` with applicable standard event types and `CustomEvents` with the custom events defined for the queried entity type. To select a subset, clear both collections, and then add only the standard and custom events you want to retrieve.
+
 | Filter property | Type | Description |
 |-----------------|------|-------------|
 | `Events` | `Collection<EventType>` | Standard event types to include |

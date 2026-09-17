@@ -661,6 +661,8 @@ The `CreateEntity` method has three overloads:
 > [!NOTE]
 > For `IntrusionArea`, pass the parent intrusion unit to `CreateEntity`. For `Device` and `AccessPoint`, use `CreateDevice` and `CreateAccessPoint` because those methods let you pass the device type or access point type. To place an `Area` under another `Area`, create the child area first, then call `AddCaptiveArea` on the parent area.
 
+To create a credential with a known format, call `engine.EntityManager.GetCredentialBuilder()`, set its name with `SetName` and its format with `SetFormat`, and then call `Build()`. See the [Credential Builder sample](https://github.com/Genetec/DAP/tree/main/Samples/Platform%20SDK/CredentialBuilderSample) on GitHub.
+
 ### `CreateAccessRule`
 
 `CreateAccessRule` creates a permanent or temporary access rule:

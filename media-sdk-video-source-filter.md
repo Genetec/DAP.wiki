@@ -74,9 +74,10 @@ One decoded video frame. Implements `IDisposable`; disposal is driven by the par
 | `Format` | `DecodedFrameFormat` value: `Rgb32`, `Nv12`, `Yuv420`, `Yuv422`, or `Unknown`. Treat as read-only. |
 | `Width`, `Height` | Decoded picture dimensions in pixels. |
 | `Data`, `DataSize` | Raw decoded bytes and size. Format-dependent layout. |
-| `Rgb32Stride` | RGB32 stride. Valid when `Format` is `Rgb32`. |
+| `Rgb32Stride` | RGB32 row width in pixels. Multiply by 4 to get the stride in bytes. Valid when `Format` is `Rgb32`. |
 | `Y`, `U`, `V` | YUV plane pointers (`IntPtr`). Valid when `Format` is `Yuv420`, `Yuv422`, or `Nv12`. |
-| `StrideY`, `StrideUV` | YUV plane strides. |
+| `StrideY` | Number of bytes between consecutive Y rows. For `Nv12`, also use this value between consecutive rows of the interleaved UV plane. |
+| `StrideUV` | Number of bytes between consecutive U rows or V rows for `Yuv420` and `Yuv422`. For `Nv12`, use `StrideY`. |
 | `IsDisposed` | Defensive check before reading buffers. The parent event argument controls actual lifetime. |
 | `GetBitmap()` | Convert to an `RgbDecodedFrame` regardless of format. Returns `null` when the format is `Unknown` or unsupported. |
 | `GetBitmapFromRgbRawData()` | Get an RGB frame when `Format` is `Rgb32` only. |

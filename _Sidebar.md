@@ -6,6 +6,7 @@
 * [Connecting to Security Center](platform-sdk-getting-started)
 * [SDK certificates](platform-sdk-certificates)
 * [Referencing SDK assemblies](platform-sdk-referencing-assemblies)
+* [ASP.NET hosting](platform-sdk-aspnet-hosting)
 * [SDK compatibility](platform-sdk-compatibility)
 * [Migrating to modern .NET](platform-sdk-migrating-to-modern-dotnet)
 * [Entities](platform-sdk-entities)

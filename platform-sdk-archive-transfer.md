@@ -63,6 +63,8 @@ By default, a transfer group transfers everything since the last successful tran
 
 Calling any of these (with `true` or `false`) switches the transfer to selective mode. Calling them with `false` afterwards does not restore the "everything since last transfer" mode. To return to that mode explicitly, call `SetEverythingSinceLastTransfer`.
 
+`SetOffloadBefore` and `SetOffloadAfter` also switch the transfer to selective mode. If you want to keep transferring everything since the last successful transfer, call `SetEverythingSinceLastTransfer` after these setters.
+
 ## Setting the time range
 
 On the builders, use one of the supported time-range setters:

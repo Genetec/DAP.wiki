@@ -90,7 +90,7 @@ The provider exposes these properties:
 | `FacilityCode` | `int` | The facility code applied to Wiegand 26-bit, H10304, H10306 formats |
 | `CompanyId` | `string` | The company id applied to Corporate 1000 (35-bit) and Corporate 1000 (48-bit) formats. Must parse as `int` for `GetCredentialFormat` to return a populated format |
 | `CustomerId` | `string` | The HID Origo customer id. Config Tool labels this field **Organization ID** in the mobile credential profile editor |
-| `State` | `ProviderState` | The provider's current configuration-transition state. Values are `None` (no pending operation, ready to issue), `Creating`, `Editing`, and `Deleting` |
+| `State` | `ProviderState` | The provider's current configuration-transition state. Values are `None` (no pending operation), `Creating`, `Editing`, and `Deleting` |
 
 ### Card format mapping
 

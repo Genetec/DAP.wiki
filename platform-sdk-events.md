@@ -34,7 +34,7 @@ Use `AddToEventFilter` to add event types to an existing restricted filter. It d
 engine.ClearEventFilter();
 ```
 
-If your application did not instantiate the `Engine`, `SetEventFilter` adds the requested event types instead of replacing filters used by other consumers of that `Engine`.
+In a Workspace SDK extension, `SetEventFilter` adds the requested event types without replacing filters used by other extensions. In a plugin, `SetEventFilter` replaces the current filter.
 
 ## Event argument types
 

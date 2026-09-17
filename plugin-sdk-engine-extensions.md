@@ -33,11 +33,6 @@ The extensions mirror the regular creation methods:
 Security Center applies the same validation as regular entity creation: the entity type must support creation, the parent must satisfy the type's parent rules, subtypes must be valid, and the connection must have sufficient privileges. Entities created this way are owned by your plugin. See [About plugin entity ownership](plugin-sdk-entity-ownership).
 
 ```csharp
-using System;
-using Genetec.Sdk;
-using Genetec.Sdk.Entities;
-using Genetec.Sdk.Plugin.Extensions;
-
 private static readonly Guid LockerTypeId =
     new Guid("8BD52821-E2F8-4DE2-A4BD-0F2C5192B9FB");
 
@@ -68,10 +63,6 @@ Three extensions manage the area:
 Hide the root area after your plugin has added its entities. Creating an entity under the root area makes the area visible again, so hiding it first has no lasting effect.
 
 ```csharp
-using System;
-using Genetec.Sdk;
-using Genetec.Sdk.Plugin.Extensions;
-
 private void HideRootAreaAfterAddingEntities(Engine engine)
 {
     if (engine.GetRootArea() == Guid.Empty)
@@ -94,11 +85,6 @@ All plugins on a system encrypt with the same system-managed key. A value encryp
 `EncryptAsync` returns the encrypted string. `DecryptAsync` returns the decrypted string, or the input value unchanged when it cannot decrypt it, so passing a value that was never encrypted returns that value instead of failing.
 
 ```csharp
-using System.Threading.Tasks;
-using Genetec.Sdk;
-using Genetec.Sdk.Plugin.Extensions;
-using Genetec.Sdk.Workflows;
-
 private async Task<string> ProtectSecretAsync(IEngine engine, string secret)
 {
     EncryptionManager encryption = engine.GetEncryptionManager();
@@ -120,14 +106,6 @@ Two behaviors to plan for:
 - Each deletion is recorded in the activity trails when the system logs that activity type.
 
 ```csharp
-using System;
-using System.Data;
-using System.Threading.Tasks;
-using Genetec.Sdk;
-using Genetec.Sdk.Plugin.Extensions;
-using Genetec.Sdk.Queries;
-using Genetec.Sdk.Queries.Video;
-
 // Deletes the camera's archive files in a time range, after your plugin
 // has offloaded the recordings to an external system.
 private async Task DeleteOffloadedArchivesAsync(
@@ -156,12 +134,6 @@ The request is restricted by manufacturer. It requires a specific license, and t
 The credentials are temporary and carry their expiry time. Request them once and reuse them until they expire instead of requesting new ones for each operation, and make sure the direct connection does not disrupt the unit's normal operation, such as its video streaming to the Archiver.
 
 ```csharp
-using System;
-using System.Threading.Tasks;
-using Genetec.Sdk;
-using Genetec.Sdk.Plugin.Extensions;
-using Genetec.Sdk.Requests;
-
 private RetrieveVideoUnitCredentials m_unitCredentials;
 
 // Returns temporary credentials for the unit, requesting new ones only
@@ -185,12 +157,6 @@ private async Task<RetrieveVideoUnitCredentials> GetUnitCredentialsAsync(
 The token is issued only for a user that exists and has access to the camera, and it carries a validity period. Check `Success` on the result, and request a new token when the previous one expires.
 
 ```csharp
-using System;
-using System.Threading.Tasks;
-using Genetec.Sdk;
-using Genetec.Sdk.Plugin.Extensions;
-using Genetec.Sdk.Workflows.Claims;
-
 // Returns a token that a component can present to access the camera's
 // media as the given user.
 private async Task<string> GetCameraTokenForUserAsync(
@@ -208,11 +174,6 @@ private async Task<string> GetCameraTokenForUserAsync(
 Reading and updating the settings requires an administrator user, and updating also requires the plugin engine.
 
 ```csharp
-using System.Threading.Tasks;
-using Genetec.Sdk;
-using Genetec.Sdk.Entities.SecurityCenterSaas;
-using Genetec.Sdk.Plugin.Extensions;
-
 // Updates the SaaS web application URL in the system's settings.
 private async Task UpdateSaasWebAppUrlAsync(IEngine engine, string webAppUrl)
 {

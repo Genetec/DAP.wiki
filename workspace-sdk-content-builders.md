@@ -658,7 +658,7 @@ These classes have public constructors. Content builders create and return insta
 
 | Class | Constructor | Description |
 |-------|------------|-------------|
-| `EntityContent` | `EntityContent()` | Base class for entity-based content. Exposes `EntityId`. |
+| `EntityContent` | `EntityContent()` | Base class for entity-based content. `EntityId` has a public getter and a protected setter. Set the ID in a derived class, or use `VideoContent`, `MapContent`, or `TilePluginContent` with the entity GUID. |
 | `VideoContent` | `VideoContent(Guid cameraId)` | Displays live or playback video for a camera. Set `VideoMode` to `Live` or `Playback`. Call `SetPlaybackTimestamp()` or `SetLooping()` to configure playback. |
 | `VideoFileContent` | `VideoFileContent(string filePath)` | Plays exported video files (G64, G64X). Exposes `StartTime`, `EndTime`, and `TimeZone` read from the file. |
 | `MapContent` | `MapContent(Guid map)` | Displays a map entity in a tile. Set `Center`, `ZoomLevel`, and `ViewArea` to control the map view. |

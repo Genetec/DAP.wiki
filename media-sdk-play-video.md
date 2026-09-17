@@ -192,7 +192,7 @@ Use `IsInSynchronizedPlayback()` to check membership. Remove players from the gr
 
 ## Tracking viewed archive ranges
 
-`GetPlaybackAuditReport()` returns a `PlaybackAuditReport` with the archive ranges the operator viewed during the current playback session. Each `PlaybackRange` entry exposes the archive start and end times and the wall-clock range during which the operator was watching that segment.
+Call `Stop()` to end the playback session, and then call `GetPlaybackAuditReport()` to retrieve the archive ranges the operator viewed. Each `PlaybackRange` entry exposes the archive start and end times and the wall-clock range during which the operator was watching that segment.
 
 This is the supported way to produce investigation audit information from the playback session itself. To query where recordings exist independently of playback, use [PlaybackSequenceQuerier](media-sdk-playback-sequence-querier).
 

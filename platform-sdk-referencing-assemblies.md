@@ -88,6 +88,8 @@ Initialize the resolver from startup code that does not reference SDK types, bef
 > [!NOTE]
 > Plugins are hosted by Security Center's server-side plugin host, and Workspace modules are hosted by Security Desk or Config Tool. In both cases the host loads the SDK assemblies already included with Security Center, so they do not require a separate SDK installation or a custom assembly resolver for SDK assemblies.
 
+For ASP.NET startup, process architecture, application-pool identity, and lifecycle guidance, see [Hosting a Platform SDK integration in ASP.NET](platform-sdk-aspnet-hosting).
+
 ## Runtime version compatibility
 
 The SDK assemblies loaded at runtime can be newer than those used at compile time. Test the integration with every target Security Center version. For the distinction between assembly compatibility and Security Center client-server backward compatibility, see [About SDK compatibility](platform-sdk-compatibility).

@@ -250,6 +250,8 @@ A newly built credential is active immediately and never expires. To set the act
 
 Prefer the builder over `Engine.CreateEntity` for credentials. `CreateEntity` persists the credential immediately without a format, and at most one format-less credential can exist in the system: while one exists, every call that commits a credential without format data, including `CreateEntity` itself, fails with the same exception. When you use `CreateEntity`, assign `Format` inside a [transaction](platform-sdk-transactions), so the credential and its format are committed together.
 
+You can assign `Credential.Format` only once. To enroll a replacement card, create a new credential for that card instead of assigning a new format to the existing credential.
+
 ### Creating a credential in a custom card format
 
 Construct the `CustomCredentialFormat` with the format ID and a dictionary of field

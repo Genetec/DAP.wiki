@@ -139,7 +139,7 @@ For video archived after the call:
 - `Camera.StartVideoProtection(TimeSpan span, TimeSpan duration)` protects video archived during the next `span` for the protection duration. Protection starts immediately. The method does not start recording, so it protects only video recorded during that period.
 - `Camera.StopVideoProtection(TimeSpan delay)` stops applying protection after the delay. Use `TimeSpan.Zero` to stop immediately. It does not remove protection from archived video.
 
-To protect or remove protection from an already archived time range, use `AddVideoProtection` or `RemoveVideoProtection`.
+To protect or remove protection from an already archived time range, use `AddVideoProtection` or `RemoveVideoProtection`. By default, calling `RemoveVideoProtection` leaves video protected for another 24 hours. Video with less than 24 hours of protection remaining keeps its original expiration time.
 
 For protecting a window across multiple cameras at once, `Engine.ActionManager.AddVideoProtection(IEnumerable<Guid>, DateTime, DateTime, TimeSpan)` and the matching `RemoveVideoProtection` overload operate on a list of cameras.
 

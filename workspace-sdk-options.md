@@ -33,7 +33,7 @@ public class MyOptions : OptionsExtension
 
 | Member | Type | Description |
 |--------|------|-------------|
-| `Name` | string (abstract) | Extension identifier |
+| `Name` | string (abstract) | Extension identifier. Must be unique among extensions registered in `Workspace.Options`; registering a duplicate name throws `SdkException` with `SdkError.AlreadyExist`. |
 | `Title` | string (abstract) | Display title |
 | `Icon` | ImageSource (abstract) | Extension icon |
 | `PageTitle` | string (virtual) | Page title. Defaults to `null` unless you override it. |
@@ -103,6 +103,8 @@ The `Workspace.Options` collection manages registered extensions:
 ## Property registration
 
 Register properties in the constructor to track settings values in memory, each with a default value. Registration does not persist anything; to store the values across sessions, read and write them in `Load` and `Save`:
+
+Prefix property names with an identifier for your module to avoid collisions with other options extensions in the same application. `RegisterProperty` returns `false` if the name is already registered, even by a different extension class; the existing registration keeps its type and default value.
 
 ```csharp
 public class MyOptions : OptionsExtension

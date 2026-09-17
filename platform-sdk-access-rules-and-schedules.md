@@ -72,6 +72,8 @@ door.AddAccessRule(rule.Guid, AccessRuleSide.In);
 door.RemoveAccessRule(rule.Guid, AccessRuleSide.In);
 ```
 
+`Elevator.AddAccessRule(Guid)` applies the rule to the floors currently associated with the elevator. If you add a floor later, call the method again to apply the rule to the new floor as well.
+
 ```csharp
 Elevator elevator = engine.GetEntity<Elevator>(elevatorGuid);
 
@@ -110,7 +112,7 @@ Console.WriteLine($"Schedule '{schedule.Name}' active right now: {open}");
 
 ### Properties
 
-- `Coverage` (read+write `Coverage`): the schedule's coverage definition. The `Coverage` object carries the day-of-week, time-of-day, and date-range information.
+- `Coverage`: Gets or sets the schedule's days, times, and date ranges as a `Coverage` object. Reading the property returns a copy. Assign the modified copy back to `Schedule.Coverage` to save your changes.
 - `SupportTwilightCoverage` (read-only `bool`): `true` when the schedule supports sunset and sunrise rules. Do not assign a twilight schedule to an access rule.
 - `AccessRules` (read-only `IReadOnlyCollection<Guid>`): every access rule that currently honors this schedule. This is the reverse lookup of `AccessRule.Schedule`.
 

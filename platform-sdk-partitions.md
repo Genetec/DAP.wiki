@@ -268,7 +268,9 @@ var partition = (Partition)engine.GetEntity(partitionGuid);
 partition.SetConfigurationPrivilegesPartitionExceptions(userGuid, isReadOnly: true);
 ```
 
-This sets all view privileges to `Granted` and all modify privileges to `Denied` for configuration-related items in that partition.
+Partition exceptions specify a user's privileges for entities in a particular partition. Calling this method with `isReadOnly: true` sets the configuration-viewing exceptions to `Granted` and the configuration-modification exceptions to `Denied`, allowing read-only configuration access.
+
+Calling it with `isReadOnly: false` sets both sets of exceptions to `Granted`. This does not undo the previous call. For example, a modification exception that was `Denied` before the first call becomes `Granted`, rather than returning to `Denied`. To restore the previous configuration, record the exceptions before calling this method and restore them afterwards.
 
 ## Getting partition exceptions
 

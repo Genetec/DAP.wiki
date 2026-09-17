@@ -1163,7 +1163,7 @@ Access control activity queries inherit from `AccessControlReportQuery` and supp
 | `IncludedExpansionEntities` | `ICollection<Guid>` | Area GUIDs to include (expands hierarchy) |
 | `ExcludedExpansionEntities` | `ICollection<Guid>` | Area GUIDs to exclude from results |
 
-Entity expansion filters query results based on area membership. When you add an Area GUID to `IncludedExpansionEntities`, the query returns results only for entities that belong to that area or its sub-areas. Use `ExcludedExpansionEntities` to exclude specific areas from the results.
+Entity expansion filters query results based on area membership. When you add an Area GUID to `IncludedExpansionEntities`, the query returns results only for entities that belong to that area or its sub-areas. Populate `IncludedExpansionEntities` before using `ExcludedExpansionEntities` to exclude areas from that selection. `ExcludedExpansionEntities` has no effect when `IncludedExpansionEntities` is empty.
 
 ```csharp
 var query = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity);

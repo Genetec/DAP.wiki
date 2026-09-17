@@ -7,7 +7,7 @@ The client-side `ReportPage` defines the columns and filters. When the operator 
 Use a custom report page when operators need the built-in reporting experience with custom server-backed data, filters, charts, or export instead of a generic page or task.
 
 > [!IMPORTANT]
-> Custom report pages require a server-side plugin to handle queries and return data. Without a matching plugin, the report produces no results.
+> The server-side plugin must include `ReportQueryType.Custom` in `SupportedQueries` and the report GUID in `SupportedCustomReports`. See [About plugin queries](plugin-sdk-queries) for handling queries, returning rows, and signaling completion.
 
 `ReportPage` extends `TilePage`, which extends `Page`. It follows the page lifecycle described in [About pages](workspace-sdk-pages), including activation, deactivation, and disposal. However, custom report tasks do not use the generic page `Serialize()` and `Deserialize(byte[])` hooks when the operator saves and reopens the report. To persist custom report state, use the report filter guidance on this page.
 
@@ -44,7 +44,7 @@ public override List<ReportField> Fields => new List<ReportField>
 | Member | Type | Description |
 |--------|------|-------------|
 | `Type` | ReportFieldType | Data type for the column. Determines how the framework formats and sorts the value. |
-| `Name` | string | Unique column identifier. Must match the column name in the `DataTable` returned by the plugin. |
+| `Name` | string | Unique column identifier without periods. Must match the column name in the `DataTable` returned by the plugin, including capitalization. |
 | `DisplayName` | string | Column header text shown in the report table. |
 | `IsSource` | bool | Marks this field as a source for tile display. See below. Defaults to `false`. |
 | `Converter` | IValueConverter | WPF value converter to transform the raw data for display and export. The framework passes the `DataRow` as the value. The converter is called both when rendering cells in the report table and when exporting to PDF or Excel. |
@@ -75,7 +75,7 @@ When `IsSource` is `true`, the framework uses the field's value to drive tile co
 - `DateTime` fields populate the event timestamp used for playback positioning.
 - `Event` fields populate the event type for the tile overlay.
 
-Mark one field per type as `IsSource`. If multiple fields of the same type are marked, the last one takes effect.
+Set `IsSource` to `true` for at most one `Entity` field, one `DateTime` field, and one `Event` field.
 
 ## Configuring built-in filters
 

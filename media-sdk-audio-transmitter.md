@@ -45,7 +45,7 @@ finally
 |---|---|
 | `Initialize(IEngine, Guid cameraGuid)` | Bind the transmitter to a native camera. The engine must be connected to a Directory, and the system license must allow Media SDK access. Throws `InvalidOperationException` when the engine is not connected or the camera is not native. Throws `NotSupportedException` when Media SDK access is not licensed. Throws `NoAudioOnCameraException` when the camera has no audio output. |
 | `StartTransmitting()` | Start the transmission session. Returns a `Task`. |
-| `QueueBuffer(byte[] data, int offset, int size)` | Push a PCM buffer to be sent. |
+| `QueueBuffer(byte[] data, int offset, int size)` | Queue the specified PCM bytes for transmission. The method copies the bytes before returning, so you can reuse or modify the source array after the call returns. |
 | `StopTransmitting()` | Stop the session. |
 | `IdealPayloadSize` | Recommended buffer size in bytes. The transmitter accumulates smaller buffers and splits larger ones. |
 | `UnhandledException` | Event raised when transmission encounters an unhandled exception. |

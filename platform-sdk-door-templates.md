@@ -34,7 +34,7 @@ Configure only the categories whose toggle you set to `true`. The next sections 
 
 When `IsDoorPropertiesEnabled = true`, the template carries the door-behavior properties:
 
-- Grant and entry timings: `NormalGrantTime`, `ExtendedGrantTime`, `NormalEntryTime`, `ExtendedEntryTime`.
+- Grant and entry timings, in seconds: `NormalGrantTime`, `ExtendedGrantTime`, `NormalEntryTime`, `ExtendedEntryTime`. For example, set `NormalGrantTime` to `5` for five seconds.
 - Relock and held-open: `DoorRelockOnClose`, `DoorRelockDelay`, `DoorHeldBehavior` paired with `DoorHeldOpenDelay`, and `MaskDoorOpenTooLongWhenUnlockedBySchedule`.
 - Forced-open: `DoorForcedBehavior`.
 - Schedule-driven masking: `MaskAccessWhenUnlockedBySchedule`.

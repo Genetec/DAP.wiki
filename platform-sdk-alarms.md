@@ -195,7 +195,7 @@ bool hasActive = engine.AlarmManager.IsActive(alarmGuid);
 
 `IsActive` has an overload that accepts an `Alarm` entity directly. Both forms require the `AlarmReport` privilege; without it, the call returns `false`.
 
-`GetActiveAlarms()` runs an `AlarmActivityQuery` against active alarms and returns the result as a `DataTable`. The call returns `null` when the connected user lacks the `AlarmReport` privilege:
+`GetActiveAlarms()` returns active-alarm records in a `DataTable`. Its query uses a fixed `MaximumResultCount` of 1,000 and a timeout of 30 seconds. The method returns `null` if the connected user lacks the `AlarmReport` privilege or the query fails.
 
 ```csharp
 DataTable activeAlarms = engine.AlarmManager.GetActiveAlarms();

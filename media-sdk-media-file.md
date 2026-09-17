@@ -6,7 +6,7 @@
 
 ## How inspection works
 
-The `MediaFile` constructor opens the file and validates it. It throws when the path does not exist, the file is not a valid G64, G64x, or MP4 file, or the file is empty. A missing path throws `FileNotFoundException`. Invalid or empty files throw during construction, so wrap construction in a try/catch when inspecting files whose validity is not guaranteed.
+The `MediaFile` constructor opens the file to inspect its metadata. A missing file throws `FileNotFoundException`, and empty or invalid files can also cause the constructor to throw. Use `try` and `catch` blocks to handle these exceptions. The `UniqueSources` and `ContainedFiles` collections can be empty even when the constructor succeeds. Check whether these collections contain entries before using their metadata.
 
 After construction, the file's structure is available through `UniqueSources` and `ContainedFiles`. `MediaFile` does not need an `Engine` and does not require a connection to Security Center; inspection is local.
 

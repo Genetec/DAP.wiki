@@ -38,7 +38,7 @@ Access services through `Workspace.Services`:
 
 ### Retrieving services
 
-Retrieve built-in services directly from `Workspace.Services`:
+Retrieve built-in services from `Workspace.Services`. A retrieval call returns `null` if the service is not registered or is unavailable in the current application.
 
 ```csharp
 var dialogService = workspace.Services.Get<IDialogService>();
@@ -47,7 +47,7 @@ var mapService = workspace.Services.Get<IMapService>();
 
 ## IDialogService
 
-Displays standard dialogs for entity selection and position picking.
+Displays dialogs for entity selection and position picking. If the operator cancels, `ShowEntityBrowserDialog` returns an empty list, and `ShowGeoPositionDialog` returns a `GeoCoordinate` whose `IsUnknown` property is `true`.
 
 | Method | Description |
 |--------|-------------|
@@ -91,7 +91,7 @@ Interacts with Security Center maps.
 |--------|-------------|
 | `DefaultSystemMap` | System default map GUID |
 | `GetDefaultMap()` | Get user's default map |
-| `GetSnapshotAsync(Guid, GeoView, Size, IList<Guid>, TimeSpan)` | Get a snapshot of a geo-referenced map |
+| `GetSnapshotAsync(Guid, GeoView, Size, IList<Guid>, TimeSpan)` | Get a snapshot of a geo-referenced map. The `layers` parameter selects layers by GUID. An empty list hides all layers; `null` leaves layer visibility unchanged. |
 | `RegisterLayer(LayerDescriptor)` | Register custom layer |
 | `UnregisterLayer(LayerDescriptor)` | Unregister layer |
 | `LocateEntityOnMap(Guid, Guid, bool, bool)` | Center map on entity |
@@ -286,7 +286,7 @@ Creates and edits incidents.
 
 | Method | Description |
 |--------|-------------|
-| `Create(IncidentCreationParamters)` | Display the incident creation dialog and return the created incident |
+| `Create(IncidentCreationParamters)` | Display the incident creation dialog and return the created incident, or `null` if the operator cancels. |
 | `Edit(Guid)` | Display the incident edit dialog for an incident ID; returns `bool?`: `true` if the edit is saved, `false` if it is cancelled, and `null` if the incident is not found or the dialog is closed without a decision |
 
 ## IReportService
@@ -317,7 +317,7 @@ Manages dashboard widget categories.
 
 ## IGuardTourService
 
-Controls guard tour functionality.
+Use the monitor indexer to retrieve an `IGuardTour` for a monitor. Call `Start()` or `Stop()` on that object to start or stop the guard tour.
 
 | Member | Description |
 |--------|-------------|
@@ -361,7 +361,7 @@ Manages background process notifications.
 | `UpdateProgress(Guid, double)` | Update progress percentage (0.0 to 100.0) |
 | `UpdateProgress(Guid, string)` | Update progress message |
 | `Notify(string)` | Show notification popup |
-| `ClearProcess(Guid)` | Clear specific process |
+| `ClearProcess(Guid)` | Remove the notification identified by the token. Returns `true` if it was removed, or `false` if the token was not found. |
 | `ClearCompletedProcesses()` | Clear all completed |
 | `GetNotification(Guid)` | Get notification by token |
 | `CollectionChanged` | Event raised when the notification collection changes |

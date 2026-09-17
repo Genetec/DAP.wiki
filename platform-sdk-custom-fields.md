@@ -63,7 +63,7 @@ await service.AddCustomFieldAsync(field);
 
 `Build()` enforces these rules:
 
-- `SetName`, `SetEntityType`, and `SetValueType` are required. `Build()` does not produce a field until all three are set.
+- `SetName`, `SetEntityType`, and `SetValueType` are required. For `Text`, `Numeric`, `Boolean`, `DateTime`, `Decimal`, and `Date` fields, also call `SetDefaultValue` with a value valid for the selected type before calling `Build()`.
 - `Name` must be unique by the combination of `EntityType`, `Owner`, and `CustomEntityTypeId`. `Build()` rejects a definition whose combination already exists.
 - A unique custom field must also be mandatory. `Build()` rejects a definition marked unique without also being mandatory.
 - `Mandatory` is not supported on the `Unit` (access control unit), `VideoUnit`, `LprUnit`, or `IntrusionUnit` entity types. `SetMandatory(true)` is rejected for these types, as is `Build()` after such an attempt.

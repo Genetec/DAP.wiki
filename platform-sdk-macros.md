@@ -60,7 +60,7 @@ The macro's parameters are defined by its compiled source: every public property
 
 The `SetDefaultThreshold` and `RunWithThreshold` examples assume that the compiled `UserMacro` class declares `public int Threshold { get; set; }`.
 
-Read the values through `DefaultParameters`. The collection is read-only, so you cannot add or remove parameters, but each `MacroParameter.Value` is writable. The string indexer throws `KeyNotFoundException` for an unknown name, and assigning a value of the wrong type throws `InvalidCastException`. `SetDefaultParameters` applies values whose names and types match the compiled parameters and ignores the rest. The change is committed immediately unless a transaction is active:
+Read the values through `DefaultParameters`. The collection is read-only, so you cannot add or remove parameters, but each `MacroParameter.Value` is writable. Each read of `DefaultParameters` returns a new copy. Changing a value in that copy does not update the macro's saved defaults; pass the modified collection to `SetDefaultParameters` to save the changes. The string indexer throws `KeyNotFoundException` for an unknown name, and assigning a value of the wrong type throws `InvalidCastException`. `SetDefaultParameters` applies values whose names and types match the compiled parameters and ignores the rest. The change is committed immediately unless a transaction is active:
 
 ```csharp
 public void SetDefaultThreshold(Macro macro, int threshold)

@@ -86,8 +86,7 @@ The `Credential` object is a `CredentialFormat`. Beyond the display members show
 
 ## Credential encoder data flow
 
-1. The operator clicks **Encode** or runs the credential
-   contextual encode action.
+1. The operator clicks **Encode** or selects exactly one credential and runs its contextual encode action. The contextual action cannot run when multiple credentials are selected.
 2. The system resolves the selected encoder. If no saved
    encoder is found, it falls back to the first available
    encoder.

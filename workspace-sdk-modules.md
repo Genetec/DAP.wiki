@@ -158,7 +158,7 @@ public class ConsumerModule : Module
 }
 ```
 
-Since loading order is not guaranteed, check for null when retrieving services from other modules. Consider subscribing to `Workspace.Initialized` to access services after all modules have loaded.
+Since loading order is not guaranteed, check for null when retrieving services from other modules. To wait for workspace initialization before retrieving a service, check `Workspace.IsInitialized`. If it is `true`, retrieve the service immediately. Otherwise, subscribe to `Workspace.Initialized` and retrieve the service in the handler. Subscribing after initialization does not invoke the handler.
 
 ## Registering workspace extensions
 

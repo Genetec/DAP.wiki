@@ -12,12 +12,14 @@ Use badge printers when you need to support specialized badge printing hardware 
 
 1. The module registers a `BadgePrinter` with the workspace during `Load`.
 2. The system discovers available printers and sorts them by `Priority`.
-3. The operator selects a printer from the available options in the badge management interface.
+3. The operator selects a printer when printing a badge from the cardholder's credential list.
 4. When the operator prints a badge, the system checks `SupportsEncoding`:
    - If `false`, the system calls `Print()` with the credential, badge, and cardholder identifiers.
    - If `true`, the system calls `PrintAndEncode()` with the badge document and credential format data.
 5. For enrollment workflows, the system calls `PrintAndEnroll()` and uses the returned `BadgePrinterEnrollResult` to create the credential. Enrollment is offered only for printers that return `SupportsDecoding = true`.
 6. The operator's printer selection is persisted across sessions.
+
+The paper-badge printing dialog offers only the built-in printer. Custom `BadgePrinter` components do not appear in that dialog.
 
 ## BadgePrinter
 

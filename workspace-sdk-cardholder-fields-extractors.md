@@ -100,11 +100,11 @@ The `CardholderFields` class defines the cardholder data that an extractor can p
 | `CardholderGroups` | `List<Guid>` | Cardholder groups to assign. `null` by default; assign a list before adding groups. |
 | `BadgeTemplate` | `Guid?` | Badge template to associate |
 | `ExpirationDate` | `DateTime?` | The cardholder's expiration date |
-| `Credentials` | `List<CredentialFields>` | Credentials to attach to the cardholder. `null` by default; assign a list before adding credentials. |
+| `Credentials` | `List<CredentialFields>` | Credentials to display in the cardholder editor. A supplied list replaces the current list; an empty list clears it. Leave `null` to preserve the current list. |
 
 ### Populating credentials
 
-To attach credentials to the cardholder, assign a `List<CredentialFields>` to `Credentials`, then add the `CredentialFields` objects.
+Assign a `List<CredentialFields>` to `Credentials` containing all credentials you want listed in the cardholder editor after import. Include existing credentials you want to retain by setting their `CredentialGuid`.
 
 | Member | Type | Description |
 |----------|------|-------------|

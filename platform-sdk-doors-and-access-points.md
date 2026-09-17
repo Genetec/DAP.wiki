@@ -114,7 +114,7 @@ An area exposes its members through read-only collections (`AllDoors`, `Perimete
 
 ### Antipassback enforcement
 
-Antipassback prevents a credential from being used to enter the area twice without a corresponding exit:
+Antipassback prevents a credential from being used to enter the area twice without a corresponding exit. Set the area's `AccessControlSupport` property to `true` before setting `AntipassbackMode`.
 
 - `AntipassbackMode` (read+write `AntipassbackMode` enum): the enforcement mode. Set this to `Soft` or `Hard` before the other antipassback properties; while it is `None`, setting `AntipassbackSchedule`, `AntipassbackStrict`, or `AntipassbackTimeout` is rejected.
 - `AntipassbackSchedule` (read+write `Guid`): the schedule during which antipassback is enforced.
@@ -125,7 +125,7 @@ To clear an antipassback violation on a specific cardholder, `Engine.ActionManag
 
 ### Max occupancy and people counting
 
-Areas can enforce a maximum occupancy and track people count:
+Areas can enforce a maximum occupancy and track people count. To configure maximum occupancy, set `AccessControlSupport` to `true`, `AntipassbackMode` to `Soft` or `Hard`, and `MaxOccupancyMode` to `Soft` or `Hard`, in that order. Then set `MaxOccupancyLimit` to a whole number from 1 through 99,999.
 
 - `MaxOccupancyMode` (read+write `MaxOccupancyMode` enum): how occupancy is enforced.
 - `MaxOccupancyLimit` (read+write `int`): the maximum number of people allowed in the area.

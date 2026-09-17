@@ -191,6 +191,8 @@ The notification namespace also exposes the `NotificationTrayBehavior` enum:
 | `Show` | Show the notification tray. |
 | `ShowNotificationsOnly` | Show the tray only when notifications are present. |
 
+For a custom notification that uses `ShowNotificationsOnly`, override the protected `HasNotifications` property to report whether it has notifications; the default is `false`. Call `RefreshVisibility()` when that state changes. In this mode, the notification is visible only when both `HasNotifications` and `HasPrivileges` return `true`.
+
 ## Shared components
 
 Shared components can appear on multiple monitors or persist across the workspace. Access them through `Monitor.SharedComponents` or `Workspace.SharedComponents`.

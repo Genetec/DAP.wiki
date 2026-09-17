@@ -85,7 +85,7 @@ The Engine provides several methods for managing event filters:
 | `GetEventFilter()` | Returns the current list of filtered event types |
 | `ClearEventFilter()` | Clears the filter to receive all events |
 
-Clearing the filter, or calling `SetEventFilter` with an empty collection, switches the plugin to receive all event types. This is the opposite of an empty `SupportedEventSubscription`, which yields no events at initialization. To stop receiving events at runtime, set a filter to a known, narrow set rather than clearing it.
+Clearing the filter, passing an empty collection to `SetEventFilter`, or removing the last event type with `RemoveFromEventFilter` causes the plugin to receive events of every type. In contrast, an empty `SupportedEventSubscription` means the plugin receives no events at initialization. To stop your event handler from processing events, unsubscribe it from `Engine.EventReceived`.
 
 ```csharp
 // Add event type based on configuration

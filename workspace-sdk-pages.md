@@ -216,7 +216,7 @@ When `HasPrivilege()` returns `false`, the `CreatePageTask<T>` reports that it c
 
 ### Associating a descriptor with a page
 
-Apply `PageAttribute` to your page class, passing the descriptor type. The page view is a standard WPF `UserControl`:
+Apply `PageAttribute` to your page class, passing the descriptor type. The descriptor must derive from `PageDescriptor` and have a public constructor with no parameters. The page view is a standard WPF `UserControl`.
 
 ```xaml
 <UserControl
@@ -314,7 +314,7 @@ Each `Monitor` has a `PageCollection` accessible through `Monitor.Pages`:
 | `Add(Page)` | Add a page to the monitor. |
 | `Remove(Page)` | Remove a page from the monitor. |
 | `Contains(Page)` | Check if a specific page instance exists. |
-| `Contains(PageDescriptor)` | Check if a page of a given type exists. |
+| `Contains(PageDescriptor)` | Check for a page whose `PageAttribute` descriptor has the same `Type` GUID as the supplied descriptor. Pages without `PageAttribute` are not matched. |
 | `Count` | The number of pages on the monitor. |
 | `this[int]` | Get a page by index. |
 

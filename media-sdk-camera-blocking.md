@@ -77,6 +77,8 @@ filter.PlayLive();
 
 Set `userLevel` to the security level you want to evaluate. For a specific Security Center user and camera, get the value from the user entity with `user.GetSecurityLevelForCamera(cameraGuid)`.
 
+For the blocking range at the requested timestamp, `IsBlocked` returns `true` when the user's security-level number is greater than the blocking-level number. For example, with a blocking level of 10, user level 10 is not blocked and user level 11 is blocked.
+
 ```csharp
 private static void OnBlockCameraUpdated(
     object sender,

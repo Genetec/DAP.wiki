@@ -140,7 +140,7 @@ group.Initialize(workspace);
 workspace.Tasks.Register(group);
 ```
 
-Set a task's `CategoryId` property to the group's `Id` to place it in the custom group.
+Register the group before registering its tasks. For each task, set `CategoryId` to the group's `Id` before calling `Initialize(workspace)`, then register the task with `workspace.Tasks.Register(task)`.
 
 ## Task hierarchy
 
@@ -159,7 +159,7 @@ parentTask.Register(childTask);
 workspace.Tasks.Register(parentTask);
 ```
 
-Use `Unregister(Task)` to remove a subtask. Unregistering a task also disposes it.
+Use `Unregister(Task)` to remove and dispose a subtask. Unregister child tasks before their parent. For the example above, call `parentTask.Unregister(childTask)` before `workspace.Tasks.Unregister(parentTask)`.
 
 ## Disposing tasks
 
@@ -205,6 +205,8 @@ For example:
 var taskService = workspace.Services.Get<ITaskService>();
 taskService.Execute(taskId, out Page page);
 ```
+
+Both `Execute` overloads return a Boolean. For a page task, `true` can indicate either a newly created page or an existing page reused by a task that permits only one instance. For a direct action task, successful execution returns the task's `HideHomePageAfterExecution` value, so `false` does not necessarily mean that the action failed.
 
 An async overload is also available:
 
