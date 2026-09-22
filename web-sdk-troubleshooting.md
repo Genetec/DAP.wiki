@@ -204,7 +204,7 @@ If the header starts with `Basic `, use the response code to narrow the credenti
 | Non-Base64 content after `Basic ` | HTTP 500 | Base64-encode the credential string. |
 | Base64 content without the password separator (`:`) | HTTP 400 | Use the `username;applicationId:password` format. |
 | Base64 content with a password separator but no `;` between username and Application ID | HTTP 403 | Add the Application ID after the username and separate them with `;`. |
-| Well-formed credentials with an incorrect username, Application ID, password, SDK privilege, or certificate type | HTTP 403 | Verify the account, SDK certificate, and Web SDK logon requirements. |
+| Well-formed credentials with an incorrect username, Application ID, password, or SDK privilege | HTTP 403 | Verify the account, SDK certificate, and Web SDK logon requirements. |
 
 Solution:
 
