@@ -139,21 +139,21 @@ The browser is rejecting the cross-origin request. GWP endpoint paths are handle
 
    ```xml
    <?xml version="1.0" encoding="UTF-8"?>
-   <Configuration>
+   <configuration>
        <MediaGateway EnforceStrictCrossOrigin="true">
            <AllowedOrigin Origin="https://yourapp.example.com" />
            <AllowedOrigin Origin="http://localhost:3000" />
        </MediaGateway>
-   </Configuration>
+   </configuration>
    ```
 
     **Option B: Allow all origins (development only, not recommended for production)**
 
    ```xml
    <?xml version="1.0" encoding="UTF-8"?>
-   <Configuration>
+   <configuration>
        <MediaGateway EnforceStrictCrossOrigin="false"/>
-   </Configuration>
+   </configuration>
    ```
 
 3. **Restart the Media Gateway role** after modifying the configuration file.
