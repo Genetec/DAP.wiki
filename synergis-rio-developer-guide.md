@@ -1,6 +1,6 @@
 # Synergis RIO developer guide
 
-Synergis RIO is an HTTPS/XML protocol that lets third-party access control hardware connect to a Synergis appliance. The hardware reports reader activity, input changes, connection state, and optional offline decisions. Synergis Softwire remains the access control engine. It evaluates access rules, schedules, door state, interlocks, antipassback, zones, elevator logic, and the other access control features configured in Security Center.
+Synergis RIO (Readers, Inputs, and Outputs) is an HTTPS/XML protocol that lets third-party access control hardware connect to a Synergis appliance. The hardware reports reader activity, input changes, connection state, and optional offline decisions. Synergis Softwire remains the access control engine. It evaluates access rules, schedules, door state, interlocks, antipassback, zones, elevator logic, and the other access control features configured in Security Center.
 
 Use this guide when you are building a RIO device, a RIO simulator, or a gateway that presents third-party hardware to a Synergis appliance.
 
@@ -12,22 +12,22 @@ A RIO integration is not a Security Center plugin. It is a hardware-level integr
 
 Your RIO implementation is responsible for:
 
-- Declaring the hardware topology that exists on the RIO bus.
-- Reporting whether interfaces and devices are connected.
-- Reporting input state changes.
-- Reporting card reads and PIN entries.
-- Receiving output commands from Softwire and applying them to relays or local hardware.
-- Receiving reader feedback commands from Softwire and applying them to LEDs, buzzers, displays, or equivalent hardware.
-- Reporting decisions that were made offline, if your hardware supports an offline operating mode.
+- Declaring the hardware topology that exists on the RIO bus
+- Reporting whether interfaces and devices are connected
+- Reporting input state changes
+- Reporting card reads and PIN entries
+- Receiving output commands from Softwire and applying them to relays or local hardware
+- Receiving reader feedback commands from Softwire and applying them to LEDs, buzzers, displays, or equivalent hardware
+- Reporting decisions that were made offline, if your hardware supports an offline operating mode
 
 Softwire is responsible for:
 
-- Creating and exposing the hardware endpoints to Security Center.
-- Mapping readers, inputs, and outputs to doors, elevators, zones, and other access control entities.
-- Evaluating access rules and schedules.
-- Making online grant or deny decisions.
-- Producing access control events and alarms.
-- Sending output and reader feedback commands back to the RIO device.
+- Creating and exposing the hardware endpoints to Security Center
+- Mapping readers, inputs, and outputs to doors, elevators, zones, and other access control entities
+- Evaluating access rules and schedules
+- Making online grant or deny decisions
+- Producing access control events and alarms
+- Sending output and reader feedback commands back to the RIO device
 
 RIO integrates third-party hardware with Synergis. It does not integrate an independent access control system that makes its own access decisions.
 
@@ -65,7 +65,7 @@ flowchart LR
     SD --> AM
 ```
 
-The RIO runtime communicates directly with the Synergis appliance. There is no Security Center role plugin, no proxy service, and no third-party PACS server in the RIO architecture.
+Your integration communicates with the Synergis appliance over HTTPS.
 
 ## Prepare the Synergis appliance
 
@@ -101,7 +101,20 @@ The main resources are:
 | Poll commands | `GET {LongPollUri}?reqid={n}` | Retrieves downstream commands for the active session. |
 | End command polling | `GET {HangupUri}` | Ends the long-polling session. |
 
-Use HTTPS and keep the authenticated session cookie for subsequent requests. Production implementations must use TLS 1.2 or later.
+Send this request over HTTPS to the Synergis appliance. Replace `USERNAME` and `PASSWORD` with the appliance account credentials. URL-encode each value before inserting it into the request body.
+
+```http
+POST /Login
+Content-Type: application/x-www-form-urlencoded
+
+username=USERNAME&password=PASSWORD
+```
+
+A successful logon returns HTTP 200 and a `.AUTHENTICATION` cookie in the `Set-Cookie` response header. Configure your HTTP client to save this cookie and send it in the `Cookie` header of subsequent RIO requests.
+
+Use an administrator account for channel configuration. Use the non-admin account listed in `AllowUsers` to send hardware updates and receive commands.
+
+Production implementations must use TLS 1.2 or later.
 
 ## Authorization model
 
@@ -116,7 +129,7 @@ Channel administration:
 Runtime access:
 
 - The RIO runtime must authenticate to the Synergis appliance.
-- The runtime user must be listed in the channel `AllowUsers` field to send updates and poll commands for that channel.
+- Add your integration's non-admin account to the channel's `AllowUsers` field so it can send hardware updates and receive commands.
 - A dedicated RIO runtime user can be restricted to the RIO channels it needs. It does not need broad Security Center administrative privileges.
 - Being allowed on one RIO channel does not grant access to other RIO channels.
 
@@ -156,7 +169,7 @@ Use stable channel names, interface addresses, and label order. Changing them ca
 
 ## Hardware paths
 
-Softwire exposes RIO devices internally with stable hardware paths.
+RIO devices have stable hardware paths.
 
 ```text
 /Devices/Bus/External/{channel-name}/{interface-address}/Reader/{reader-id}
@@ -183,6 +196,8 @@ Acme Controls - ACME-2DR (DemoCampus - MainEntrance)
 Create or replace a channel with `PUT /ExternalIntegrations/{channel-name}`.
 
 The request body is a `Request` wrapper that contains a `RioBus`.
+
+In the examples, REX stands for request to exit.
 
 ```xml
 <Request>
@@ -221,10 +236,10 @@ The request body is a `Request` wrapper that contains a `RioBus`.
 </Request>
 ```
 
-The response contains the created bus path.
+The response contains the channel's API path:
 
 ```text
-/Devices/Bus/External/DemoCampus
+/ExternalIntegrations/DemoCampus/
 ```
 
 After `PUT` returns successfully, poll `GET /ExternalIntegrations/{channel-name}` until the channel can be read before sending discovery requests or runtime updates. A newly created channel can briefly return `404 Integration not found` while Softwire finishes registering it.
@@ -307,27 +322,30 @@ A delete removes the RIO bus and the corresponding hardware endpoints. Do not de
 
 ## Runtime lifecycle
 
+Use an administrator account to check that the RIO channel exists. The non-admin account cannot read the channel configuration.
+
+Add the non-admin account to the channel's `AllowUsers` field. Your integration uses this account to send hardware updates and receive commands.
+
 A production RIO runtime follows this lifecycle:
 
 1. Authenticate to the Synergis appliance.
-2. Confirm the channel exists with `GET /ExternalIntegrations/{channel-name}`.
-3. Start the keepalive watchdog by posting `StatusKeepalive`.
-4. Mark the interface or devices online by posting `SetConnected`.
-5. Start a long-polling session with `Events/StartSession`.
-6. Poll for downstream commands using the returned `LongPollUri`.
-7. Send card, PIN, input, and connectivity updates as hardware activity occurs.
-8. Refresh the keepalive before the previous duration expires.
-9. Apply output and reader feedback commands idempotently.
-10. On clean shutdown, mark affected interfaces or devices offline and call the `HangupUri`.
+2. Start the keepalive watchdog by posting `StatusKeepalive`.
+3. Mark the interface or devices online by posting `SetConnected`.
+4. Start a long-polling session with `Events/StartSession`.
+5. Poll for downstream commands using the returned `LongPollUri`.
+6. Send card, PIN, input, and connectivity updates as hardware activity occurs.
+7. Refresh the keepalive before the previous duration expires.
+8. Apply output and reader feedback commands idempotently.
+9. On clean shutdown, mark affected interfaces or devices offline and call the `HangupUri`.
 
 Keepalive and connected state are separate:
 
-- `StatusKeepalive` tells Softwire that the RIO runtime is still alive and sets the watchdog duration.
-- `SetConnected` tells Softwire which interfaces or devices are online or offline.
+- `StatusKeepalive` starts or refreshes the watchdog and sets its duration.
+- `SetConnected` reports whether interfaces or devices are online or offline.
 - If the keepalive expires, Softwire marks the RIO interfaces offline and sends a downstream `KeepaliveTimeout` message.
 - A later `StatusKeepalive` replaces the previous watchdog duration.
 
-Use a keepalive duration that is longer than the send interval. A common pattern is to send a keepalive every 5 seconds with a 10 second duration. Slower devices can use a longer interval, but set the duration to about twice the send interval.
+Use a keepalive duration that is longer than the send interval. A common pattern is to send a keepalive every 5 seconds with a 10-second duration. Slower devices can use a longer interval, but set the duration to about twice the send interval.
 
 ## BusUpdate envelope
 
@@ -496,7 +514,7 @@ Behavior details:
 | `Interface` | Yes | Interface address from the channel configuration. |
 | `Input` | Yes | Input ID such as `I1`. |
 | `State` | Yes | One of `<Normal />`, `<Active />`, `<Trouble />`, `<Cut />`, or `<Short />` inside the `State` element. |
-| `Timestamp` | No | UTC timestamp. If omitted, Softwire uses the appliance time. |
+| `Timestamp` | No | Softwire ignores this field for input state updates. |
 
 Input states:
 
@@ -539,7 +557,7 @@ Use `Normal` and `Active` for normal input transitions. Use `Trouble`, `Cut`, an
 Credential encoding rules:
 
 - `CardCode` is hexadecimal byte data.
-- `BitCount` tells Softwire how many bits in `CardCode` are meaningful.
+- `BitCount` specifies the number of meaningful bits in `CardCode`.
 - A card code can be up to 512 bits.
 - For an N-byte `CardCode`, valid `BitCount` values are from `N * 8 - 7` through `N * 8`.
 - Example: a 4-byte `CardCode` allows `BitCount` values from 25 through 32.
@@ -604,7 +622,7 @@ PIN validation:
 
 `OfflineDecision` reports an access decision that the hardware made while operating offline.
 
-Use this only when the hardware made the decision locally because it was unable to ask Softwire for an online decision. Do not use `OfflineDecision` during normal online operation.
+Use this only when the hardware made the decision locally because it was unable to obtain an online decision from Softwire. Do not use `OfflineDecision` during normal online operation.
 
 Granted offline decision with a card:
 
@@ -661,8 +679,6 @@ Behavior details:
 - If a PIN is included, the same PIN validation rules as `PinEntry` apply.
 - Softwire records an autonomous access decision event.
 - If the offline decision is granted and Softwire can associate the credential with a cardholder, Softwire can also create the corresponding movement event.
-
-Offline operation is a separate design topic. RIO does not turn a third-party PACS into the decision engine. It only lets hardware report the decisions it had to make locally while disconnected.
 
 ## Downstream command polling
 
@@ -726,7 +742,7 @@ GET /ExternalIntegrations/DemoCampus/Events/LongPoll/1554473948?reqid=2
 GET /ExternalIntegrations/DemoCampus/Events/LongPoll/1554473948?reqid=3
 ```
 
-Start at `reqid=1` for each new session. Increment `reqid` only after the previous poll returns an HTTP response.
+Start at `reqid=1` for each new session. Increment `reqid` only after receiving the complete HTTP 200 response and processing its commands. An empty response also counts as success.
 
 ### Understand the held request
 
@@ -745,12 +761,12 @@ Configure your HTTP client read timeout to be longer than `MaxResponseTimeout`, 
 
 ### Retry safely
 
-`SupportsRetry=true` means Softwire can protect your runtime from losing a response when the client does not know whether the previous request completed.
+`SupportsRetry=true` means Softwire can protect your runtime from losing a response when the client cannot determine whether the previous request completed.
 
 Use this retry rule:
 
 1. Send `GET {LongPollUri}?reqid=N`.
-2. If you receive an HTTP response, process it and increment to `N + 1`.
+2. If you receive a complete HTTP 200 response, process it and increment to `N + 1`. Handle other HTTP statuses as errors.
 3. If the connection fails before you receive an HTTP response, retry `reqid=N`.
 4. If Softwire already completed that `reqid`, it can replay the cached response.
 5. If the retry returns the cached response, process it once and then increment to `N + 1`.
@@ -759,22 +775,17 @@ Do not use the replay behavior as your normal polling loop. It exists for transp
 
 ### Avoid concurrent polls
 
-A long-polling session supports one in-flight request at a time. Do not send another request for the same session until the previous request has returned.
+Send one poll at a time. Wait for its response before sending the next request ID.
 
-If your runtime sends a second poll while the first poll is still pending, Softwire returns an error such as:
+If a connection failure requires you to retry, reuse the same `reqid`. If the original request is still pending, Softwire returns HTTP 200 with an empty response to both requests.
+
+Sending a different `reqid`, or omitting it, while a poll is pending causes this error:
 
 ```text
 Received another request for the same session
 ```
 
-This error can affect the second request and the pending request. After a concurrency violation, end the session with `HangupUri` if possible, start a new session, and resume polling from `reqid=1` on the new session.
-
-Common causes of concurrent polls:
-
-- Two worker threads share the same long-polling session.
-- A retry timer sends a second request before the original request has timed out.
-- The runtime treats a long held request as a failure and immediately sends the next `reqid`.
-- The runtime calls the bare `LongPollUri` without a `reqid` while another poll is pending.
+After this error, close the session using `HangupUri` if possible. Start a new session and begin polling with `reqid=1`.
 
 ### Handle empty responses
 
@@ -790,8 +801,11 @@ An empty response is not an error. Process it as "no commands available" and imm
 
 This pseudocode shows the required control flow.
 
+Apply the output commands in `InitialState.Outputs` whenever you start a session. If `Outputs` is empty, there are no initial output commands to apply.
+
 ```text
 session = start_session()
+apply_initial_outputs(session.InitialState.Outputs)
 reqid = 1
 
 while runtime_is_running:
@@ -808,11 +822,14 @@ while runtime_is_running:
     if response.body contains "Received another request":
         GET session.HangupUri
         session = start_session()
+        apply_initial_outputs(session.InitialState.Outputs)
         reqid = 1
         continue
 
     handle_error(response)
 ```
+
+Here, `apply_initial_outputs` represents the integration's code for applying those commands.
 
 During clean shutdown, call the `HangupUri` for the active session.
 
@@ -895,6 +912,10 @@ Output command meanings:
 | `Pulse` | Set the output to the active state for the specified duration, then return it to normal. |
 
 Pulse durations use .NET `TimeSpan` format. Parse values such as `00:00:05` and fractional values such as `00:00:05.5980000`.
+
+A pulse ends at `StartTime + Duration`. If you receive the command after its start time, activate the output only for the remaining time. If that end time has already passed, do not activate the output.
+
+A retry can return the same pulse command with its original `StartTime` and `Duration`. Do not restart the pulse or extend its end time when you receive it again.
 
 One access decision or door action can generate more than one downstream message. For example, a granted card read can produce a reader `GrantedFeedback` message and a separate output `Pulse` message. These messages can arrive in separate poll responses. Keep polling until you have processed all messages that follow the triggering event.
 
@@ -1083,7 +1104,7 @@ Handle HTTP status and protocol errors explicitly.
 | Condition | Typical result | Correct response |
 |---|---|---|
 | Authentication expired or failed | Redirect or authentication error | Reauthenticate and retry safely. |
-| Runtime user is not in `AllowUsers` | Forbidden | Fix channel `AllowUsers` or runtime account. |
+| Account does not have permission for the requested operation | Forbidden | For hardware updates and command polling, add the non-admin account to the channel's `AllowUsers` field. For channel configuration, use an administrator account. |
 | Channel does not exist | Not found | Create the channel or correct the channel name. |
 | `GET /Update` | Method not allowed with sample body | Use the sample body for development, but send real updates with `POST`. |
 | Unknown interface or device | Error response with message | Fix the channel configuration or runtime device ID. |
@@ -1107,14 +1128,14 @@ Common protocol error messages include:
 
 Log enough detail to diagnose problems:
 
-- Channel name.
-- Interface address.
-- Device ID.
-- Update type.
-- Timestamp sent by the runtime.
-- HTTP status.
-- Response message.
-- Long-polling session ID and `reqid`, when applicable.
+- Channel name
+- Interface address
+- Device ID
+- Update type
+- Timestamp sent by the runtime
+- HTTP status
+- Response message
+- Long-polling session ID and `reqid`, when applicable
 
 ## Scalability and limits
 
@@ -1156,13 +1177,12 @@ Channel setup:
 Runtime:
 
 - Authenticate to the appliance.
-- Confirm the channel exists.
 - Send `StatusKeepalive`.
 - Send `SetConnected`.
 - Start long polling.
 - Poll with one in-flight request per session.
 - Retry the same `reqid` after transport failure.
-- Increment `reqid` only after a response.
+- Increment `reqid` only after receiving and processing a complete HTTP 200 response.
 - Apply `Set`, `Clear`, and `Pulse` output commands.
 - Apply `GrantedFeedback` and `DeniedFeedback`.
 - Send `InputStatusUpdate` on input transitions.
@@ -1184,19 +1204,7 @@ Validation:
 - Test appliance restart or runtime restart.
 - Test full channel replacement without changing stable identity.
 
-## Common misconceptions
-
-RIO is not an access control system bridge. If your product has its own PACS server, database, cardholder synchronization, and access decision engine, RIO is usually not the right integration model.
-
-RIO does not make Security Center call your server to ask whether to grant access. Your hardware sends card reads and PIN entries to Softwire. Softwire makes the online decision.
-
-RIO does not require a Security Center plugin. The integration point is the Synergis appliance HTTPS API.
-
-RIO is not only for simple doors. Because Softwire owns the logic, RIO hardware can be used in the Security Center access control model where the hardware capabilities and Security Center configuration support the scenario.
-
-RIO hardware must not invent Security Center entities. The channel defines hardware endpoints. Security Center configuration maps those endpoints to access control entities.
-
 ## See also
 
-- [Plugin SDK overview](plugin-sdk-overview): Server-side Security Center plugin concepts.
-- [Platform SDK overview](platform-sdk-overview): Core Security Center SDK concepts.
+- [Plugin SDK overview](plugin-sdk-overview): Server-side Security Center plugin concepts
+- [Platform SDK overview](platform-sdk-overview): Core Security Center SDK concepts

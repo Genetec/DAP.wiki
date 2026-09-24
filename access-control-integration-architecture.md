@@ -2,16 +2,16 @@
 
 Security Center supports different integration models for access control. The correct model depends on which system owns the access decision, which system owns the access control data, and where the physical hardware connects.
 
-There are two access control integration architectures to choose from:
+This page compares two access control integration architectures:
 
-- A Synergis™ RIO (Readers, Inputs, and Outputs) integration, where third-party hardware connects to a Synergis appliance and Synergis Softwire makes the access decision.
-- A plugin integration for an external physical access control system (PACS), where Security Center connects to another access control system that keeps its own server, database, controllers, and decision logic.
+- A Synergis™ RIO (Readers, Inputs, and Outputs) integration, where third-party hardware connects to a Synergis appliance and Synergis Softwire makes the access decision
+- A plugin integration for an external physical access control system (PACS), where Security Center connects to another access control system that keeps its own server, database, controllers, and decision logic
 
 Use this reference to identify the correct integration model before writing code.
 
 ## Integration models
 
-Use the decision owner as the first architectural boundary. If Synergis makes the access decision, the integration belongs in the Synergis hardware path. If another access control system makes the access decision, the integration is a bridge to that system.
+Choose the integration model based on which system makes the access decision. If Synergis makes the access decision, use a Synergis RIO integration. If another access control system makes the access decision, use an external PACS plugin integration.
 
 | Model | Use this model when | Access decision owner | Security Center role | External system role |
 | --- | --- | --- | --- | --- |
@@ -21,6 +21,8 @@ Use the decision owner as the first architectural boundary. If Synergis makes th
 ## Synergis RIO integration architecture
 
 RIO is a hardware-level integration for third-party access control panels or interface modules. The third-party device communicates with a Synergis appliance over HTTPS. The appliance runs Synergis Softwire, which owns the access control logic.
+
+In the diagram, REX stands for request to exit.
 
 ```mermaid
 flowchart LR
@@ -56,7 +58,7 @@ flowchart LR
     PANEL <--> OUTPUTS
 ```
 
-In this architecture, the third-party hardware isn't an independent access control system. It is an interface into Synergis. The hardware reports what happens at the edge, such as credential reads, PIN entries, input state changes, and online or offline state. Softwire evaluates access rules, schedules, antipassback, interlocks, first-person-in behavior, and other Synergis access control logic. Softwire then sends commands to the hardware, such as activating an output or providing reader feedback.
+In this architecture, the third-party hardware isn't an independent access control system. It is an interface into Synergis. The hardware reports credential reads, PIN entries, input state changes, and online or offline state. Softwire evaluates access rules, schedules, antipassback, interlocks, first-person-in behavior, and other Synergis access control logic. Softwire then sends commands to the hardware, such as activating an output or providing reader feedback.
 
 RIO doesn't require a separate middleware server. The hardware communicates directly with the Synergis appliance through the RIO API.
 
@@ -91,10 +93,6 @@ An external PACS plugin integration connects Security Center to another complete
 
 The external PACS keeps its own access control server, database, controllers, readers, inputs, outputs, and decision logic. The Security Center plugin role synchronizes or maps data from that system, receives events, and routes commands back to that system.
 
-A proxy service separates the Security Center plugin role from the vendor-specific API or SDK. The plugin connects to the proxy through an integration-defined contract to synchronize entities, receive events, and send commands. The proxy adapts those operations to the external PACS. It can run near the external PACS server, where the vendor software and dependencies are installed, and isolates COM dependencies, 32-bit or 64-bit process requirements, and other vendor runtime constraints from the plugin role.
-
-The proxy doesn't change ownership. The external PACS still owns the access control model, makes the access decision, and controls the hardware. The diagrams in this section show an integration that uses a proxy service. When an integration doesn't require this separation, omit the proxy from the design.
-
 ```mermaid
 flowchart LR
     subgraph SC[Security Center]
@@ -104,11 +102,6 @@ flowchart LR
         PLUGIN[Plugin role]
         PDB[Plugin database or mapping store]
         CLIENT[Optional client extensions]
-    end
-
-    subgraph IL[Integration layer]
-        PROXY[Proxy service]
-        API[Vendor API or SDK adapter]
     end
 
     subgraph PACS[External PACS]
@@ -126,9 +119,7 @@ flowchart LR
     CLIENT <--> SD
     DIR <--> PLUGIN
     PLUGIN <--> PDB
-    PLUGIN <--> PROXY
-    PROXY <--> API
-    API <--> SERVER
+    PLUGIN <-- Vendor API or SDK --> SERVER
     SERVER <--> DB
     SERVER <--> CTRL
     CTRL <--> READER
@@ -154,19 +145,17 @@ External PACS events originate outside Security Center. The plugin receives thos
 sequenceDiagram
     participant Panel as External controller
     participant PACS as External PACS server
-    participant Proxy as Proxy service
     participant Plugin as Security Center plugin role
     participant SC as Security Center
     participant SD as Security Desk
 
     Panel->>PACS: Access event
-    PACS->>Proxy: Event notification or poll response
-    Proxy->>Plugin: Normalized event
+    PACS->>Plugin: Event notification or poll response
     Plugin->>SC: Raise or map event
     SC->>SD: Display event and associated context
 ```
 
-The external PACS continues to generate events while the plugin is disconnected. The plugin role can restart, the proxy service can restart, the network path can fail, or the external PACS server can go offline. The integration must define how it recovers the events generated during the disconnection.
+The external PACS continues to generate events while the plugin is disconnected. The plugin role can restart, the network path can fail, or the external PACS server can go offline. The integration must define how it recovers the events generated during the disconnection.
 
 A recoverable event path has three parts:
 
@@ -178,25 +167,22 @@ Recovered events represent past activity. Store them for reports and history, an
 
 Event recovery depends on the external PACS API. If the API can't return events for a past time range or replay missed notifications, events generated during a disconnection are lost. Confirm this capability during API evaluation, before implementation.
 
-Commands follow the opposite path. Security Center doesn't directly energize the lock. Security Center asks the plugin to perform an operation, and the plugin asks the external PACS to perform the operation.
+Commands follow the opposite path. Security Center doesn't directly energize the lock. Security Center requests an operation from the plugin, and the plugin requests the operation from the external PACS.
 
 ```mermaid
 sequenceDiagram
     participant SD as Security Desk
     participant SC as Security Center
     participant Plugin as Security Center plugin role
-    participant Proxy as Proxy service
     participant PACS as External PACS server
     participant Panel as External controller
 
     SD->>SC: Operator command
     SC->>Plugin: Plugin request or action
-    Plugin->>Proxy: Vendor-neutral command
-    Proxy->>PACS: Vendor API call
+    Plugin->>PACS: Vendor API call
     PACS->>Panel: Controller command
     Panel->>PACS: Command result
-    PACS->>Proxy: Result or event
-    Proxy->>Plugin: Normalized result
+    PACS->>Plugin: Result or event
     Plugin->>SC: Update status or raise event
 ```
 
@@ -204,7 +190,7 @@ The command set depends on the external PACS API and the plugin implementation. 
 
 ## Criteria for selecting an integration architecture
 
-Consider the following when choosing an integration model:
+Choose an integration model based on these requirements:
 
 - Which system makes the access decision
 - Which system owns cardholders and credentials
@@ -218,6 +204,6 @@ Consider the following when choosing an integration model:
 
 ## See also
 
-- [Synergis RIO developer guide](synergis-rio-developer-guide): Minimum implementation path for an access control integration using the RIO protocol.
-- [About the Plugin SDK](plugin-sdk-overview): Server-side plugin role architecture.
-- [Plugin SDK entity mappings](plugin-sdk-entity-mappings): Patterns for mapping Security Center entities to external system records.
+- [Synergis RIO developer guide](synergis-rio-developer-guide): Minimum implementation path for an access control integration using the RIO protocol
+- [About the Plugin SDK](plugin-sdk-overview): Server-side plugin role architecture
+- [Plugin SDK entity mappings](plugin-sdk-entity-mappings): Patterns for mapping Security Center entities to external system records
