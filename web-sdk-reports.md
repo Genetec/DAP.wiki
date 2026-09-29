@@ -92,6 +92,7 @@ The report types on this page require the following privileges:
 | `DoorActivity` | Door activities |
 | `ElevatorActivity` | Elevator activities |
 | `AccessControlUnitActivity` | Access control unit events |
+| `AccessControlRawEvent` | No additional report privilege |
 | `VisitorActivity` | Visitor activities |
 | `ZoneActivity` | Zone activities |
 | `TimeAttendanceActivity` | Time and attendance |
