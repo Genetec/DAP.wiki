@@ -62,17 +62,21 @@ Use position, not a timestamp, as your cursor:
 
 `Position` is scoped to a single Access Manager. A `RawEventIndex` therefore pairs a position with the `AccessManager` GUID it belongs to, and every result row reports its source in `AccessControlRawEventQuery.TableColumns.AccessManagerGuid`. Position 100 on one Access Manager is unrelated to position 100 on another, so you must track a separate `lastPosition` cursor per Access Manager.
 
-Each Access Manager maintains its own stream and applies `MaximumResultCount` to its own results. A query dispatched to N Access Managers can return up to N × `MaximumResultCount` rows, merged into one result set that you separate by `AccessManagerGuid`.
+Each Access Manager maintains its own stream and applies `MaximumResultCount` to its own results. When a query reaches several Access Managers and their rows together exceed `MaximumResultCount`, the query completes with `ReportError.TooManyResults` and can omit rows from Access Managers that have not responded yet.
 
 > [!WARNING]
-> If `StartingAfterIndexes` contains at least one entry, any Access Manager **without** an entry in the collection returns no events. Supplying a position for one Access Manager silently excludes all others from the results.
->
-> - To read every Access Manager from the beginning, leave `StartingAfterIndexes` empty.
-> - To resume specific Access Managers, add one `RawEventIndex` per Access Manager you want.
+> If `StartingAfterIndexes` contains at least one entry, any Access Manager without an entry returns no events. Build your list of Access Managers from the entity cache, not from the `AccessManagerGuid` values in query results. Otherwise, an Access Manager that returned no rows is excluded from every later query, and no error indicates it.
 
-The correct pattern is to query one Access Manager at a time, clearing `StartingAfterIndexes` and adding the single index for that Access Manager, so each stream is paged with its own cursor:
+An Access Manager is missing from the query results when it has no events yet, did not respond, returned a query error, or had its rows omitted because of `TooManyResults`. Load the roles into the entity cache with a query on `EntityType.Role`, then enumerate the `AccessManagerRole` entities, and start each Access Manager that has no saved position at `0`. A type-based query also registers the Engine for roles added later. For more information, see [About the Engine entity cache](platform-sdk-entity-cache).
+
+Query one Access Manager at a time, clearing `StartingAfterIndexes` and adding the single index for that Access Manager, so each stream is paged with its own cursor:
 
 ```csharp
+// Load the roles into the entity cache
+var roleQuery = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+roleQuery.EntityTypeFilter.Add(EntityType.Role);
+await Task.Factory.FromAsync(roleQuery.BeginQuery, roleQuery.EndQuery, null);
+
 var query = (AccessControlRawEventQuery)engine.ReportManager.CreateReportQuery(ReportType.AccessControlRawEvent);
 query.MaximumResultCount = 5000;
 query.InsertionStartTimeUtc = DateTime.UtcNow.AddDays(-1);
