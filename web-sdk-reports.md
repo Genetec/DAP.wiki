@@ -552,135 +552,6 @@ GET /report/AccessControlUnitActivity?q=Units@{unit-guid},TimeRange.SetTimeRange
 
 Use `Units@{unit-guid}` to focus the report on one access control unit.
 
-## AccessControlRawEvent report
-
-Use `AccessControlRawEvent` to read the access control events that each Access Manager role records, and to resume reading after the last event you processed. Each Access Manager role inserts captured events into its own stream and assigns each event an increasing position. This report uses its own filters and response format, described in this section.
-
-### Enabling raw event capture
-
-Enable capture before you query this report. Until capture is enabled, the report returns no rows, even when entity activity reports return events for the same period.
-
-1. Open Config Tool.
-2. In the **System** task, select the **General settings** view.
-3. Click the **Advanced settings** tab.
-4. Click **Add an item**.
-5. In the **Name** field, type `AccessManagerEventStream`.
-6. In the **Value** field, type `True`.
-7. Click **Apply**.
-
-Type the setting name exactly as shown. The change takes effect without restarting the Access Manager role. The report returns only events recorded after you enable capture.
-
-### Raw event filters
-
-Supply at least one filter in `q`, such as `MaximumResultCount=100`. If you omit an insertion-time filter, that end of the range is open.
-
-| Filter | Type | Required | Description | Example |
-|--------|------|----------|-------------|---------|
-| `InsertionStartTimeUtc` | Timestamp | No | Start of the insertion-time range, as a UTC value without a `Z` suffix. | `InsertionStartTimeUtc=2026-09-28T00:00:00` |
-| `InsertionEndTimeUtc` | Timestamp | No | End of the insertion-time range, as a UTC value without a `Z` suffix. | `InsertionEndTimeUtc=2026-09-29T00:00:00` |
-| `EventTypeFilter` | Event type collection | No | Event types to include, by name or by integer value. Omit to include all event types. Custom events are returned only when you omit this filter. | `EventTypeFilter@AccessGranted@AccessRefused` |
-| `StartingAfterIndexes` | Access Manager GUID and position pairs | No | Returns only events after the supplied position for each listed Access Manager role. Roles that are not listed return no rows. | `StartingAfterIndexes@RawEventIndex({access-manager-guid},23810)` |
-| `MaximumResultCount` | Integer | No | Maximum number of rows that each Access Manager role returns. Accepts `1` to `50000`. The default is `50000`. | `MaximumResultCount=5000` |
-| `QueryTimeout` | Integer | No | Query timeout in milliseconds. The default is `60000`. | `QueryTimeout=120000` |
-
-Filters used by other reports return these results with `AccessControlRawEvent`:
-
-| Filter | Result | Use instead |
-|--------|--------|-------------|
-| `Events` | The request fails with `Could not find property 'Events' from filter: 'Events@AccessGranted'`. | `EventTypeFilter` |
-| `TimeRange.SetTimeRange(...)` | The request succeeds, but the time range is not applied. | `InsertionStartTimeUtc` and `InsertionEndTimeUtc` |
-| `SortOrder` | The request succeeds, but rows are always returned in ascending position order. | None |
-| `ReturnFields` | When the report returns rows, the request fails with `Specified cast is not valid.` | None |
-| `MaximumResultCount` below `1` or above `50000` | The request fails with `Exception has been thrown by the target of an invocation.` | A value from `1` to `50000` |
-
-### Insertion timestamps
-
-Each row contains two timestamps. `EventTimestamp` is when the event occurred. `InsertionTimestamp` is when the Access Manager role inserted the event into its stream. When a unit reconnects after operating offline, the events it held keep their original `EventTimestamp` and receive a later `InsertionTimestamp`. The insertion-time filters apply to `InsertionTimestamp`.
-
-> [!IMPORTANT]
-> In Security Center 5.14, format `InsertionStartTimeUtc` and `InsertionEndTimeUtc` as UTC values in the form `yyyy-MM-ddTHH:mm:ss`, without `Z` or an offset. A `Z` suffix shifts both bounds by the server's UTC offset. For example, on a UTC+8 server, the range starts and ends 8 hours later.
-
-The JSON values of `EventTimestamp` and `InsertionTimestamp` have no time zone suffix, for example `2026-09-23T10:43:06.137`. Treat them as UTC.
-
-### Reading successive batches
-
-A position is a 64-bit integer that increases in insertion order within one Access Manager role. Positions from different roles are unrelated, so store a separate last processed position for each role. Read positions as 64-bit integers to keep their exact values.
-
-Query one Access Manager role per request, and get the list of roles from the system configuration, not from the rows that this report returns:
-
-```http
-GET /report/EntityConfiguration?q=EntityTypes@Role,ReturnFields@Name@Type,PageSize=100,Page=1
-```
-
-Keep the rows whose `Type` is `AccessManager`. When `Rsp.Status` is `TooManyResults`, request the next page with `Page=2`, `Page=3`, and so on. Refresh this list before each polling pass, and start each role that has no saved position at position `0`.
-
-Do not build the list of roles from the `AccessManagerGuid` values in the report results. A role that returns no rows does not appear in the results. This happens when the role has no events yet, did not respond, returned a query error, or had its rows omitted because of `TooManyResults`. After you supply a position for at least one role in `StartingAfterIndexes`, every role without a position returns no rows. A role missing from your list is therefore excluded from every later request, and no error indicates it.
-
-In `StartingAfterIndexes`, pass one `RawEventIndex` with the role GUID and a position, as shown in the examples below. The report returns only events after that position, and a position of `0` starts at the beginning of the stream. Pass the position as a plain integer; enclosing it in braces makes the request fail.
-
-If you omit `StartingAfterIndexes` or list several roles in one request, each role returns up to `MaximumResultCount` rows. When the rows from all roles together exceed `MaximumResultCount`, the report returns `TooManyResults` and can omit rows from roles that have not responded yet. When you query one role per request, a batch never contains more than `MaximumResultCount` rows, so continue reading when a batch reaches that limit instead of waiting for `TooManyResults`.
-
-`Rsp.Status` has these meanings for this report:
-
-- `Ok`: Every Access Manager role that received the query responded, and the access control units and interface modules it checks are connected.
-- `Partial`: The returned rows are valid, but the result might be incomplete. At least one Access Manager role reported a unit or interface module that is disconnected or has reconnected recently, returned a query error, or did not respond. The response does not identify which of these occurred. The role can differ from the role in `StartingAfterIndexes`, because every Access Manager role receives the query. Events that a disconnected unit holds are inserted with higher positions when the unit reconnects, and a later request after your saved position returns them.
-- `Fail`: The request was not processed. `Rsp.Result.Message` describes the error.
-
-Read successive batches for one Access Manager role in this order:
-
-1. Send the role GUID and its last saved position in `StartingAfterIndexes`.
-2. If `Rsp.Status` is `Fail`, keep the saved position, correct the request, and send it again.
-3. If `Rsp.Status` is `Ok` or `Partial`, process the returned rows, and then save the highest `Position` in the batch. If the batch contains no rows, keep the saved position.
-4. If the batch contains `MaximumResultCount` rows, return to step 1 to request the next batch.
-5. If the batch contains fewer rows than `MaximumResultCount`, end the current pass. A `Partial` response does not establish that you have read every event for the period. Events already recorded might not have been returned because of a query error, and events held by a disconnected unit can still arrive with higher positions and later insertion times. To read them, and to monitor the stream continuously, poll again later from the saved position, and omit `InsertionEndTimeUtc` or move it forward.
-
-If your application stops after it processes rows but before it saves the position, the next request returns those rows again. Identify duplicate rows by `AccessManagerGuid` and `Position`.
-
-Keep the event type filter and the insertion-time range unchanged while you read a fixed period. Use the position, not `EventTimestamp`, to track your progress. Events held by an offline unit are inserted after events that occurred later, and progress tracked by event time skips them.
-
-The examples below are request patterns. Replace `{access-manager-guid}` with the GUID of the Access Manager role you want to query, and URL-encode the `q` value when you send the request.
-
-Read the first batch for one role:
-
-```http
-GET /report/AccessControlRawEvent?q=StartingAfterIndexes@RawEventIndex({access-manager-guid},0),MaximumResultCount=5000
-```
-
-If the highest processed position is `23810`, resume after that position:
-
-```http
-GET /report/AccessControlRawEvent?q=StartingAfterIndexes@RawEventIndex({access-manager-guid},23810),MaximumResultCount=5000
-```
-
-Read access granted events for an insertion-time range:
-
-```http
-GET /report/AccessControlRawEvent?q=InsertionStartTimeUtc=2026-09-28T00:00:00,InsertionEndTimeUtc=2026-09-29T00:00:00,EventTypeFilter@AccessGranted,StartingAfterIndexes@RawEventIndex({access-manager-guid},0),MaximumResultCount=5000
-```
-
-### Raw event response format
-
-`Rsp.Result` contains an array of rows with these fields. An entity GUID field contains `null` or the empty GUID `00000000-0000-0000-0000-000000000000` when the event does not involve that entity.
-
-| Field | JSON value | Description |
-|-------|------------|-------------|
-| `Position` | Integer | Position of the event in the stream of the Access Manager role. |
-| `AccessManagerGuid` | String | GUID of the Access Manager role that recorded the event. |
-| `EventTimestamp` | String | UTC time when the event occurred. |
-| `InsertionTimestamp` | String | UTC time when the event was inserted into the stream. |
-| `EventType` | Integer | Event type integer value, for example `35` for `AccessGranted`. Custom events have the value `0`. |
-| `UnitGuid` | String or `null` | Access control unit involved in the event. |
-| `DeviceGuid` | String or `null` | Device involved in the event, such as a reader. |
-| `AccessPointGuid` | String or `null` | Access point involved in the event. |
-| `SourceGuid` | String or `null` | Entity that originated the event. |
-| `CredentialGuid` | String or `null` | Primary credential involved in the event. |
-| `CardholderGuid` | String or `null` | Cardholder involved in the event. |
-| `CredentialGuid2` | String or `null` | Second credential involved in the event. |
-| `TimeZone` | String or `null` | Name of the time zone associated with the event. |
-| `OccurrencePeriod` | Integer | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
-| `AccessPointGroupGuid` | String or `null` | Entity that groups the access points, such as a door or area. |
-
-This report does not return `CustomEventMessage` or the custom event ID. To read the ID or message of a custom event, use the entity activity report described in [Custom events in access control reports](#custom-events-in-access-control-reports).
 ## ZoneActivity report
 
 Use `ZoneActivity` to query zone violations, arming and disarming events, and zone status changes.
@@ -3041,7 +2912,7 @@ GET /report/IntrusionUnitActivity?q=IntrusionUnits@{unit-guid},TimeRange.SetTime
 
 ## Advanced reports
 
-Use these reports when you need saved-task execution or custom report behavior that does not fit the standard report types.
+Use these reports to execute saved tasks, run custom queries, or read raw access control events by position.
 
 ### ExecuteSavedTask
 
@@ -3138,6 +3009,136 @@ Query excluding specific entities:
 ```http
 GET /report/Custom?q=QueryEntities@{entity-guid},ExcludedExpansionEntities@{excluded-guid-1}@{excluded-guid-2},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
+
+### AccessControlRawEvent
+
+Use `AccessControlRawEvent` to read the access control events that each Access Manager role records, and to resume reading after the last event you processed. Each Access Manager role inserts captured events into its own stream and assigns each event an increasing position. This report uses its own filters and response format, described in this section.
+
+#### Enabling raw event capture
+
+Enable capture before you query this report. Until capture is enabled, the report returns no rows, even when entity activity reports return events for the same period.
+
+1. Open Config Tool.
+2. In the **System** task, select the **General settings** view.
+3. Click the **Advanced settings** tab.
+4. Click **Add an item**.
+5. In the **Name** field, type `AccessManagerEventStream`.
+6. In the **Value** field, type `True`.
+7. Click **Apply**.
+
+Type the setting name exactly as shown. The change takes effect without restarting the Access Manager role. The report returns only events recorded after you enable capture.
+
+#### Raw event filters
+
+Supply at least one filter in `q`, such as `MaximumResultCount=100`. If you omit an insertion-time filter, that end of the range is open.
+
+| Filter | Type | Required | Description | Example |
+|--------|------|----------|-------------|---------|
+| `InsertionStartTimeUtc` | Timestamp | No | Start of the insertion-time range, as a UTC value without a `Z` suffix. | `InsertionStartTimeUtc=2026-09-28T00:00:00` |
+| `InsertionEndTimeUtc` | Timestamp | No | End of the insertion-time range, as a UTC value without a `Z` suffix. | `InsertionEndTimeUtc=2026-09-29T00:00:00` |
+| `EventTypeFilter` | Event type collection | No | Event types to include, by name or by integer value. Omit to include all event types. Custom events are returned only when you omit this filter. | `EventTypeFilter@AccessGranted@AccessRefused` |
+| `StartingAfterIndexes` | Access Manager GUID and position pairs | No | Returns only events after the supplied position for each listed Access Manager role. Roles that are not listed return no rows. | `StartingAfterIndexes@RawEventIndex({access-manager-guid},23810)` |
+| `MaximumResultCount` | Integer | No | Maximum number of rows that each Access Manager role returns. Accepts `1` to `50000`. The default is `50000`. | `MaximumResultCount=5000` |
+| `QueryTimeout` | Integer | No | Query timeout in milliseconds. The default is `60000`. | `QueryTimeout=120000` |
+
+These filters and values fail or have no effect with `AccessControlRawEvent`:
+
+| Filter | Result | Use instead |
+|--------|--------|-------------|
+| `Events` | The request fails with `Could not find property 'Events' from filter: 'Events@AccessGranted'`. | `EventTypeFilter` |
+| `TimeRange.SetTimeRange(...)` | The request succeeds, but the time range is not applied. | `InsertionStartTimeUtc` and `InsertionEndTimeUtc` |
+| `SortOrder` | The request succeeds, but rows are always returned in ascending position order. | None |
+| `ReturnFields` | When the report returns rows, the request fails with `Specified cast is not valid.` | None |
+| `MaximumResultCount` below `1` or above `50000` | The request fails with `Exception has been thrown by the target of an invocation.` | A value from `1` to `50000` |
+
+#### Insertion timestamps
+
+Each row contains two timestamps. `EventTimestamp` is when the event occurred. `InsertionTimestamp` is when the Access Manager role inserted the event into its stream. When a unit reconnects after operating offline, the events it held keep their original `EventTimestamp` and receive a later `InsertionTimestamp`. The insertion-time filters apply to `InsertionTimestamp`.
+
+> [!IMPORTANT]
+> Format `InsertionStartTimeUtc` and `InsertionEndTimeUtc` as UTC values in the form `yyyy-MM-ddTHH:mm:ss`, without `Z` or an offset. A `Z` suffix shifts both bounds by the server's UTC offset. For example, on a UTC+8 server, the range starts and ends 8 hours later.
+
+The JSON values of `EventTimestamp` and `InsertionTimestamp` have no time zone suffix, for example `2026-09-23T10:43:06.137`. Treat them as UTC.
+
+#### Reading successive batches
+
+A position is a 64-bit integer that increases in insertion order within one Access Manager role. Positions from different roles are unrelated, so store a separate last processed position for each role. Read positions as 64-bit integers to keep their exact values.
+
+Query one Access Manager role per request, and get the list of roles from the system configuration, not from the rows that this report returns:
+
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Role,ReturnFields@Name@Type,PageSize=100,Page=1
+```
+
+Keep the rows whose `Type` is `AccessManager`. When `Rsp.Status` is `TooManyResults`, request the next page with `Page=2`, `Page=3`, and so on. Refresh this list before each polling pass, and start each role that has no saved position at position `0`.
+
+Do not build the list of roles from the `AccessManagerGuid` values in the report results. A role that returns no rows does not appear in the results. This happens when the role has no events yet, did not respond, returned a query error, or had its rows omitted because of `TooManyResults`. After you supply a position for at least one role in `StartingAfterIndexes`, every role without a position returns no rows. A role missing from your list is therefore excluded from every later request, and no error indicates it.
+
+In `StartingAfterIndexes`, pass one `RawEventIndex` with the role GUID and a position, as shown in the examples below. The report returns only events after that position, and a position of `0` starts at the beginning of the stream. Pass the position as a plain integer; enclosing it in braces makes the request fail.
+
+If you omit `StartingAfterIndexes` or list several roles in one request, each role returns up to `MaximumResultCount` rows. When the rows from all roles together exceed `MaximumResultCount`, the report returns `TooManyResults` and can omit rows from roles that have not responded yet. When you query one role per request, a batch never contains more than `MaximumResultCount` rows, so continue reading when a batch reaches that limit instead of waiting for `TooManyResults`.
+
+`Rsp.Status` has these meanings for this report:
+
+- `Ok`: Every Access Manager role that received the query responded, and the access control units and interface modules it checks are connected.
+- `Partial`: The returned rows are valid, but the result might be incomplete. At least one Access Manager role reported a unit or interface module that is disconnected or has reconnected recently, returned a query error, or was not running. The response does not identify which of these occurred. The role can differ from the role in `StartingAfterIndexes`, because every Access Manager role receives the query. Events that a disconnected unit holds are inserted with higher positions when the unit reconnects, and a later request after your saved position returns them.
+- `Fail`: The request failed and returns no rows. `Rsp.Result.Message` identifies errors such as an unknown filter or an invalid value. The request also fails when an Access Manager role does not respond within `QueryTimeout`. In that case, the message can be `Query unsuccessful: None` or `Query unsuccessful: TimeoutExpired`.
+
+Read successive batches for one Access Manager role in this order:
+
+1. Send the role GUID and its last saved position in `StartingAfterIndexes`.
+2. If `Rsp.Status` is `Fail`, keep the saved position. Correct the request, or increase `QueryTimeout` if the query timed out, and then send the request again.
+3. If `Rsp.Status` is `Ok` or `Partial`, process the returned rows, and then save the highest `Position` in the batch. If the batch contains no rows, keep the saved position.
+4. If the batch contains `MaximumResultCount` rows, return to step 1 to request the next batch.
+5. If the batch contains fewer rows than `MaximumResultCount`, end the current pass. A `Partial` response does not establish that you have read every event for the period. Events already recorded might not have been returned because of a query error, and events held by a disconnected unit can still arrive with higher positions and later insertion times. To read them, and to monitor the stream continuously, poll again later from the saved position, and omit `InsertionEndTimeUtc` or move it forward.
+
+If your application stops after it processes rows but before it saves the position, the next request returns those rows again. Identify duplicate rows by `AccessManagerGuid` and `Position`.
+
+Keep the event type filter and the insertion-time range unchanged while you read a fixed period. Use the position, not `EventTimestamp`, to track your progress. Events held by an offline unit are inserted after events that occurred later, and progress tracked by event time skips them.
+
+The examples below are request patterns. Replace `{access-manager-guid}` with the GUID of the Access Manager role you want to query, and URL-encode the `q` value when you send the request.
+
+Read the first batch for one role:
+
+```http
+GET /report/AccessControlRawEvent?q=StartingAfterIndexes@RawEventIndex({access-manager-guid},0),MaximumResultCount=5000
+```
+
+If the highest processed position is `23810`, resume after that position:
+
+```http
+GET /report/AccessControlRawEvent?q=StartingAfterIndexes@RawEventIndex({access-manager-guid},23810),MaximumResultCount=5000
+```
+
+Read access granted events for an insertion-time range:
+
+```http
+GET /report/AccessControlRawEvent?q=InsertionStartTimeUtc=2026-09-28T00:00:00,InsertionEndTimeUtc=2026-09-29T00:00:00,EventTypeFilter@AccessGranted,StartingAfterIndexes@RawEventIndex({access-manager-guid},0),MaximumResultCount=5000
+```
+
+#### Raw event response format
+
+`Rsp.Result` contains an array of rows with these fields. An entity GUID field contains `null` or the empty GUID `00000000-0000-0000-0000-000000000000` when the event does not involve that entity.
+
+| Field | JSON value | Description |
+|-------|------------|-------------|
+| `Position` | Integer | Position of the event in the stream of the Access Manager role. |
+| `AccessManagerGuid` | String | GUID of the Access Manager role that recorded the event. |
+| `EventTimestamp` | String | UTC time when the event occurred. |
+| `InsertionTimestamp` | String | UTC time when the event was inserted into the stream. |
+| `EventType` | Integer | Event type integer value, for example `35` for `AccessGranted`. Custom events have the value `0`. |
+| `UnitGuid` | String or `null` | Access control unit involved in the event. |
+| `DeviceGuid` | String or `null` | Device involved in the event, such as a reader. |
+| `AccessPointGuid` | String or `null` | Access point involved in the event. |
+| `SourceGuid` | String or `null` | Entity that originated the event. |
+| `CredentialGuid` | String or `null` | Primary credential involved in the event. |
+| `CardholderGuid` | String or `null` | Cardholder involved in the event. |
+| `CredentialGuid2` | String or `null` | Second credential involved in the event. |
+| `TimeZone` | String or `null` | Name of the time zone associated with the event. |
+| `OccurrencePeriod` | Integer | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
+| `AccessPointGroupGuid` | String or `null` | Entity that groups the access points, such as a door or area. |
+
+This report does not return `CustomEventMessage` or the custom event ID. To read the ID or message of a custom event, use the entity activity report described in [Custom events in access control reports](#custom-events-in-access-control-reports).
 
 ## See also
 
