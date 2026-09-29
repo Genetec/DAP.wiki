@@ -384,12 +384,12 @@ Shared characteristics: Both reports share the same 11-column response format wi
 | Report type | Purpose | Key features |
 |-------------|---------|--------------|
 | `ExecuteSavedTask` | Execute saved task report configurations | Dynamic schema, pre-configured queries, privilege-based execution |
-| `Custom` | Execute custom queries with flexible event filtering | Custom events, entity expansion, extensible properties |
+| `Custom` | Execute custom queries with event filtering | Custom events, entity expansion, extensible properties |
 | `AccessControlRawEvent` | Read the events recorded by each Access Manager role and resume after the last processed event | Insertion-time filters, paging by position for each Access Manager role |
 
 ## Report-specific filters
 
-This section documents report filters and response formats. Reports are grouped by similarity to avoid repetition.
+Report filters and response formats are grouped by similarity below.
 
 ### Querying activity by entity
 
@@ -586,7 +586,7 @@ The query has these characteristics:
 | `OccurrencePeriod` | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
 | `AccessPointGroupGuid` | GUID | The unique identifier of the access point group (Door, Area, and other entities) involved in the event. |
 | `CustomEventMessage` | string | The message stored in the custom event description. |
-| `EventId` | int | The unique database table identifier of the event occurrence. |
+| `EventId` | int | The unique identifier of the event occurrence. |
 | `TimeStampUtc` | Timestamp | The timestamp (UTC) at which the event occurred. |
 | `TimeStampLocal` | Timestamp | The timestamp (local) at which the event occurred. |
 | `TimeZoneId` | string | The standard name of the Timezone in which the event occurred. |
@@ -907,7 +907,7 @@ Motion is evaluated inside the mask: a frame counts as motion when the number of
 | `MaximumResultCount` | int | Maximum number of results to return. Defaults to no limit. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
-The mask type name must include its declaring type: `Mask=MotionMask(...)` without the `MotionQuery%2B` prefix is rejected with an error ending `Please provide full class path (with namespace).`
+Include the `MotionQuery%2B` prefix in the mask type name. `Mask=MotionMask(...)` without the `MotionQuery%2B` prefix is rejected with an error ending `Please provide full class path (with namespace).`
 
 #### Response format
 
@@ -1406,7 +1406,7 @@ Use `ArchiveTransferAttempt` to query transfer group attempt history, including 
 |--------|------|-------------|---------|
 | `TransferGroupsToQuery` | GUID | List of transfer group GUIDs to query. | `TransferGroupsToQuery@{guid1}@{guid2}` |
 | `ResultsCount` | int | Number of results returned for each transfer group. | `ResultsCount=50` |
-| `RowId` | Long | Specific row in database to query. | `RowId=12345` |
+| `RowId` | Long | Specific report row to query. | `RowId=12345` |
 | `ResultsTimeRange` | DateTimeRange | Specific date time range to query. | `ResultsTimeRange=DateTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `TransferResultsFilter` | int | Specific transfer results to filter. | `TransferResultsFilter@{result1}@{result2}` |
 | `TransferTypeFilter` | int | Specific transfer types to filter. | `TransferTypeFilter@{type1}@{type2}` |
@@ -1426,7 +1426,7 @@ Use `ArchiveTransferAttempt` to query transfer group attempt history, including 
 | `transferResult` | int | The transfer result integer value of the transfer group attempt. |
 | `PartialFailure` | bool | Whether the transfer group attempt partially failed. |
 | `RetryCount` | int | The number of retry attempts for the transfer group attempt. |
-| `RowId` | int | The row id of the transfer group attempt in database. |
+| `RowId` | int | The row ID of the transfer group attempt. |
 
 #### Examples
 
@@ -2937,7 +2937,7 @@ Use `ExecuteSavedTask` to execute a saved task report configuration and retrieve
 
 #### Response format (dynamic schema)
 
-The response format varies based on the underlying saved task configuration. The columns and data types are determined at runtime by inspecting the saved task's report type and configuration.
+The saved task's report type and configuration determine the response columns and data types at runtime.
 
 Response structure:
 - Header row contains column names and types from the saved task's report definition
