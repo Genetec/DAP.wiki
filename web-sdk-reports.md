@@ -470,6 +470,21 @@ The response includes these columns:
 | AccessPointGroupGuid | GUID | The unique identifier of the access point group (Door, Area, and other entities) involved in the event. |
 | CustomEventMessage | string | The message stored in the custom event description. |
 
+#### Response status
+
+The `Rsp.Status` value indicates whether the returned rows are complete. Handle each value as follows:
+
+- `Ok`: The rows are complete.
+- `Partial`: The rows are valid, but the result might be incomplete because an Access Manager role did not complete the query successfully. Possible causes are an access control unit or interface module that is disconnected or recently reconnected, a query error, or a role that is not running. The response does not identify the cause. Process the returned rows, and run the query again after the cause is resolved.
+- `TooManyResults`: The rows are only a portion of the matching events. Narrow the time range or add filters so that each query matches fewer events than `MaximumResultCount`. `TooManyResults` takes precedence over `Partial`, so the response does not indicate whether the result is also incomplete for another reason.
+- `Fail`: The request could not be completed. Check `Rsp.Result.Message` for error details. The message does not always identify the underlying cause.
+
+The entity filters determine which disconnected units cause `Partial`:
+
+- For `CardholderActivity` and `CredentialActivity` queries that target only cardholders or credentials, any disconnected access control unit on the Access Manager role causes `Partial`, even when those cardholders or credentials have no events on that unit. When `IncludedExpansionEntities` adds doors, elevators, or areas, only a disconnected unit that controls one of those entities causes `Partial`.
+- For `DoorActivity`, `ElevatorActivity`, and `AreaActivity`, only a disconnected unit that controls a queried door, elevator, or area causes `Partial`.
+- For `AccessControlUnitActivity`, only a disconnected queried unit causes `Partial`.
+
 ### Custom events in access control reports
 
 When a Web SDK client raises a custom event on an entity managed by an Access Manager, Security Center records the event in the native access control activity reports. Use the positive custom event ID in the `CustomEvents` filter, and read the returned row from the report that matches the source entity type:
