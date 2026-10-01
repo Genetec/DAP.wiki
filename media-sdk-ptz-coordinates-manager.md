@@ -2,7 +2,7 @@
 
 `PtzCoordinatesManager` controls one PTZ (pan-tilt-zoom) camera. It sends movement, preset, pattern, tour, menu, auxiliary, and coordinate commands, and it raises events when the camera reports coordinates or when movement starts and stops.
 
-For workflows that control more than one PTZ camera from a single object, use `AggregatePtzCoordinatesManager` (covered below). The aggregate uses the same command arguments; every command method takes a camera GUID, and events carry the camera GUID so multi-tile UIs can route updates to the correct view.
+For workflows that control more than one PTZ camera from a single object, use `AggregatePtzCoordinatesManager`, described below. The aggregate uses the same command arguments; every command method takes a camera GUID, and events carry the camera GUID so multi-tile UIs can route updates to the correct view.
 
 ## How PTZ control works
 
@@ -83,27 +83,76 @@ manager.Initialize(engine, cameraGuid);
 
 ## Choose the client subnet
 
-The `clientSubnet` parameter is a Security Center network GUID used to resolve the PTZ RTSP route. It does not change the camera GUID, camera capabilities, command arguments, or privilege checks.
+The `clientSubnet` parameter is the GUID of the Security Center network entity that represents the SDK application's network. Security Center uses that network's configuration to resolve the PTZ route. The camera can belong to a different network.
 
-When the SDK application, Media Router, Archiver, and camera are not all reachable through the same Security Center network, the value should identify the client network from which the SDK application consumes the PTZ stream. It is not a camera selector and it is not the camera entity GUID.
+The two-argument `Initialize` overload uses `Guid.Empty` to select the client network automatically. When your application creates its own `Engine` and logs on to Security Center, selection uses the computer's IP addresses. If no configured network matches, it uses **Default network**.
 
-For a single camera, pass the network GUID as the third argument to `Initialize`. The manager uses it to resolve the PTZ route for that camera through the requested client network.
+When your code runs in a server-side plugin and uses the plugin's `Engine`, selection first uses the network assigned to the server hosting the plugin.
+
+Passing the GUID of **Default network** selects that entity explicitly. It is different from requesting automatic selection with `Guid.Empty`.
+
+### Retrieve network GUIDs
+
+Run this snippet from an asynchronous method after logon. It queries the configured networks and prints their names, GUIDs, default-network flags, and address prefixes.
 
 ```csharp
-Guid clientSubnet = networkGuid;
+var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
+query.EntityTypeFilter.Add(EntityType.Network);
+query.StrictResults = true;
+query.PageSize = 1000;
+query.Page = 1;
 
-manager.Initialize(engine, cameraGuid, clientSubnet);
+while (true)
+{
+    QueryCompletedEventArgs result = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+
+    foreach (DataRow row in result.Data.Rows.Cast<DataRow>().Take(query.PageSize))
+    {
+        var network = engine.GetEntity<Network>((Guid)row["Guid"]);
+
+        Console.WriteLine($"{network.Name}: {network.Guid}");
+        Console.WriteLine($"Default network: {network.IsDefaultNetwork}");
+        Console.WriteLine($"IPv4 prefix: {network.IPv4AddressPrefix}, mask: {network.IPv4NetworkMask}");
+        Console.WriteLine($"IPv6 prefix: {network.IPv6Prefix}/{network.IPv6PrefixLength}");
+    }
+
+    if (result.Data.Rows.Count <= query.PageSize)
+        break;
+
+    query.Page++;
+}
 ```
 
-When `clientSubnet` is `Guid.Empty`, the route uses the local network from the Directory proxy. The effective consumer subnet in the RTSP URL is the local network GUID, not `Guid.Empty`.
+The query can return one extra row to indicate that another page exists. Processing only `PageSize` rows from each page avoids listing that extra network twice.
 
-If the camera is reached through another configured network and the SDK application uses the wrong `clientSubnet`, the PTZ route can be built for the wrong consumer network. Depending on the network configuration, this can produce a PTZ URL the SDK application cannot reach, or no PTZ URL at all. When that happens, the manager initializes but commands silently do not reach the camera: `CoordinatesReceived` is not raised, and the command methods return without a per-command delivery result.
+Use `IsDefaultNetwork` to identify **Default network**. An unset IPv4 prefix or mask is displayed as `255.255.255.255`; that value does not identify the default network.
 
-For `AggregatePtzCoordinatesManager`, `Initialize(engine, clientSubnet)` stores the same value and uses it when cameras are added. The aggregate uses that network when it builds standalone PTZ URLs and shared agent PTZ URLs for the cameras in the aggregate.
+### Select and use the client network
 
-Use the same `clientSubnet` for `MediaPlayer` and `PtzCoordinatesManager` when video playback and PTZ control must resolve routes as the same client network.
+1. Compare the listed address prefixes with the SDK application's network addresses. For a computer with multiple interfaces or a virtual private network (VPN) connection, confirm the intended client network with the Security Center administrator.
+2. In Config Tool, open **Network view**, select that network, and examine its **Properties** and **Routes**. Confirm that the configuration represents the connections the application must use.
+3. Pass the selected network entity's GUID as the third argument to `Initialize`.
 
-If the effective network cannot resolve a PTZ route to the camera, the manager initializes but no commands reach the camera. The command methods do not return a per-command route failure result, so validate the network GUID when PTZ commands appear to initialize but do not reach the camera.
+In this initialization snippet, `networkGuid` is the GUID selected from the query results:
+
+```csharp
+manager.Initialize(engine, cameraGuid, clientSubnet: networkGuid);
+```
+
+Successful initialization does not confirm that the intended network was selected or that a PTZ command reached the camera. If commands have no effect, verify the client-network selection and routing configuration.
+
+If PTZ works in Security Desk but not in your SDK application, compare their client-network selections, even when both run on the same workstation.
+
+1. In Security Desk, open **Options > General** and locate **Network**.
+2. Check whether **Auto-detect** or **Specific** is selected, and note the displayed network.
+3. Retrieve that Network entity's GUID using the preceding snippet and pass it explicitly to the SDK initialization overload.
+4. Repeat the preset command using the same Security Center user and camera.
+
+The workstation's network options affect Security Desk and Config Tool for all users. Your external SDK application does not automatically inherit that selection. For the product procedure, find [Customizing network options](https://techdocs.genetec.com/search/all?query=%22Customizing%20network%20options%22) in the Genetec TechDoc Hub.
+
+Use the same `clientSubnet` for `MediaPlayer` and `PtzCoordinatesManager` when playback and PTZ must resolve routes from the same client network. For `AggregatePtzCoordinatesManager`, pass the selected network GUID to `Initialize(engine, clientSubnet)` before adding cameras.
+
+For network configuration, find [Network - Properties tab](https://techdocs.genetec.com/search/all?query=%22Network%20-%20Properties%20tab%22) and [Adding networks](https://techdocs.genetec.com/search/all?query=%22Adding%20networks%22) in the Genetec TechDoc Hub. Select the guide for your installed Security Center version.
 
 ## Choose the command method
 
@@ -350,7 +399,7 @@ aggregate.RemoveCamera(new List<Guid> { cameraGuid });
 | Aggregate-only method | Description |
 |---|---|
 | `AddCameraAsync(Guid cameraGuid)` | Adds one camera. The returned task completes after the camera connection task completes. |
-| `AddCameraAsync(List<Guid> cameraGuids)` | Adds several cameras and returns `true` after all connection tasks complete. The return value is not a per-camera result. Cameras that cannot be found in the proxy are removed from the platform add list before connection tasks are created. |
+| `AddCameraAsync(List<Guid> cameraGuids)` | Adds several cameras and returns `true` after all connection tasks complete. The return value is not a per-camera result. |
 | `RemoveCamera(List<Guid> cameraGuids)` | Removes one or more cameras. |
 
 Wait for `AddCameraAsync` before sending commands. `ControlPtz` returns `void`, so a command sent before the camera connection is established produces no return-value signal. While a camera connection is pending, only `RunPattern`, `GoToPreset`, `SetAuxiliary`, and `ClearAuxiliary` are queued and replayed once the camera connects; every other command type is dropped until the camera is connected.
