@@ -31,7 +31,7 @@ Console.WriteLine($"Pre-event buffer: {defaults.PreEventRecordingTime}");
 Console.WriteLine($"Post-event recording: {defaults.PostEventRecordingTime}");
 ```
 
-For the full recording configuration (audio recording, automatic cleanup, scheduled modes, redundancy, encryption) and camera-specific overrides, see [About cameras](platform-sdk-cameras).
+For the full recording configuration and camera-specific overrides, see [About cameras](platform-sdk-cameras). Recording configuration includes audio recording, automatic cleanup, scheduled modes, redundancy, and encryption.
 
 ## Which stream does an Auxiliary Archiver role record?
 

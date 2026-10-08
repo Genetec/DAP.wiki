@@ -72,7 +72,7 @@ For how to subscribe to and filter Security Center events, see [Working with Sec
 
 ## Operator display
 
-`ThreatLevel.Color` is a read/write `SolidColorBrush` that defines the color Security Desk displays for the active threat level. Set this property when configuring the threat level.
+`ThreatLevel.Color` is a read-write `SolidColorBrush` that defines the color Security Desk displays for the active threat level. Set this property when configuring the threat level.
 
 ## Reading the active threat level
 
@@ -83,7 +83,7 @@ Use these properties to read the active threat level:
 
 ## Configuring area-specific actions
 
-`Area.ThreatLevelMappings` is a read/write `List<AccessPointGroupThreatLevelMapping>`. Each mapping identifies a threat level through `ThreatLevelId` and contains `ActivationActions` and `DeactivationActions`.
+`Area.ThreatLevelMappings` is a read-write `List<AccessPointGroupThreatLevelMapping>`. Each mapping identifies a threat level through `ThreatLevelId` and contains `ActivationActions` and `DeactivationActions`.
 
 Actions from an applicable area mapping are added to the actions configured on the `ThreatLevel`; they do not replace them. Different areas can therefore associate different actions with the same threat level.
 

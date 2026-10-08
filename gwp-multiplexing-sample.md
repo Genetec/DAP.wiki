@@ -4,7 +4,7 @@ This sample demonstrates how to display multiple cameras simultaneously over a s
 
 ## Download the sample application
 
-[View HTML source code](https://raw.githubusercontent.com/wiki/Genetec/DAP/samples/gwp-multiplexing.html). Copy the code or use your browser's "Save As" to download and run locally.
+See the [HTML source code](https://raw.githubusercontent.com/wiki/Genetec/DAP/samples/gwp-multiplexing.html) on GitHub. Copy the code or use your browser's **Save As** command to download the file and run it locally.
 
 ## What is multiplexing?
 
@@ -93,7 +93,7 @@ Use these guidelines to decide whether multiplexing fits your deployment.
 
 - Displaying one to three cameras.
 - Cameras connect to different Media Gateways.
-- Isolation is critical (one failure should not affect others).
+- One player failure should not affect other players.
 - Simplicity is preferred over efficiency.
 
 ## Limitations

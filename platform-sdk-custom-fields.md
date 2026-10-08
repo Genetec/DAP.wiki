@@ -48,7 +48,7 @@ The `CustomFieldValueType` enum selects the value type used by a custom field:
 
 ## Create a custom field
 
-Use `service.CreateCustomFieldBuilder()` and the fluent setters, then call `Build()` to produce a `CustomField`. Persist the new definition with `AddCustomFieldAsync(...)` (or the synchronous `AddCustomFields(...)`):
+Use `service.CreateCustomFieldBuilder()` and the fluent setters, and then call `Build()` to produce a `CustomField`. Persist the new definition with `AddCustomFieldAsync(...)` or the synchronous `AddCustomFields(...)`:
 
 ```csharp
 CustomField field = service.CreateCustomFieldBuilder()

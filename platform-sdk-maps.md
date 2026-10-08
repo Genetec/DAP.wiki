@@ -1,6 +1,6 @@
 # About maps
 
-In Security Center, a `Map` entity is a 2D surface (a floor plan, a site layout, or a georeferenced map) that displays the position of cameras, doors, areas, and other entities for operators in Security Desk. Each item placed on a map is a `MapObject` linked either to a Security Center entity or rendered as a custom shape, image, or text label. The Platform SDK reads and writes the map's contents through the `Map` entity:
+In Security Center, a `Map` entity displays a floor plan, a site layout, or a georeferenced map in two dimensions. It shows the position of cameras, doors, areas, and other entities for operators in Security Desk. Each item placed on a map is a `MapObject` linked either to a Security Center entity or rendered as a custom shape, image, or text label. The Platform SDK reads and writes the map's contents through the `Map` entity:
 
 ```csharp
 Map map = engine.GetEntity<Map>(mapGuid);

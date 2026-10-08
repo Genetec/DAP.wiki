@@ -6,9 +6,9 @@ Run a query before connecting a `PlaybackStreamReader` so the reader does not st
 
 ## How querying works
 
-Create a querier through one of three factory methods (`CreateVideoQuerier`, `CreateAudioQuerier`, `CreateQuerier`). Call `QuerySequencesAsync(DateTimeRange)` for merged recording ranges, or `QuerySequencesBySourcesAsync(DateTimeRange)` when the camera has recordings on more than one playback source.
+Create a querier through one of three factory methods: `CreateVideoQuerier`, `CreateAudioQuerier`, or `CreateQuerier`. Call `QuerySequencesAsync(DateTimeRange)` for merged recording ranges, or `QuerySequencesBySourcesAsync(DateTimeRange)` when the camera has recordings on more than one playback source.
 
-Both query methods are async. The querier exposes `DisposeAsync()` (returning `Task`) for asynchronous disposal. Wrap the querier in `try` / `await querier.DisposeAsync()` so it disposes cleanly.
+Both query methods are async. The querier exposes `DisposeAsync()`, which returns `Task`, for asynchronous disposal. Use a `try` block and call `await querier.DisposeAsync()` in its `finally` block to release the querier.
 
 ## PlaybackSequenceQuerier
 
@@ -50,7 +50,7 @@ All three return a querier ready to be queried. Time values passed to `QuerySequ
 
 ## Querying by playback source
 
-A camera can record to more than one playback source (Archiver, Auxiliary Archiver). When the application needs source-level information, use `QuerySequencesBySourcesAsync`:
+A camera can record to more than one playback source, such as an Archiver or Auxiliary Archiver. When the application needs source-level information, use `QuerySequencesBySourcesAsync`:
 
 ```csharp
 List<PlaybackSource> sources =

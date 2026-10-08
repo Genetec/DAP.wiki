@@ -6,7 +6,7 @@ The Media SDK builds on the Platform SDK. Workflows that access Security Center 
 
 ## When to use it
 
-Reach for the Media SDK when an integration needs video or audio that the other SDKs do not cover:
+Use the Media SDK when an integration needs video or audio that the other SDKs do not cover:
 
 - A WPF window that plays live or archived video, with snapshots, transport controls, and synchronization across several views.
 - A processing pipeline that consumes decoded video frames or synchronized PCM audio for analytics, computer vision, or quality inspection.
@@ -15,7 +15,7 @@ Reach for the Media SDK when an integration needs video or audio that the other 
 - A reader-style workflow that queries where recordings exist or reads raw video, audio, or metadata frames as data.
 - A PTZ workflow, an audio-output workflow, or an integration that listens to analog monitor events.
 
-For workflows that have nothing to do with media, choose another SDK:
+Choose an SDK for these workflows:
 
 | If you need to... | Use |
 |---|---|

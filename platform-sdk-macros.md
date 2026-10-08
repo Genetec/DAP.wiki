@@ -1,6 +1,6 @@
 # Managing macros
 
-This page explains how a Platform SDK application creates, configures, starts, and monitors macro entities. Calling `Macro.Execute` requests execution on a Security Center server; the Platform SDK application does not run the `UserMacro` code. For developing the `UserMacro` class, see the [Macro SDK developer guide](macro-sdk-developer-guide). The macro entity members are in `Genetec.Sdk.dll`; validating source code before setting it also uses `Genetec.Sdk.Scripting.Compiler.dll` and `Genetec.Sdk.Scripting.Interfaces.dll`.
+A Platform SDK application can create, configure, start, and monitor macro entities. Calling `Macro.Execute` requests execution on a Security Center server; the Platform SDK application does not run the `UserMacro` code. For developing the `UserMacro` class, see the [Macro SDK developer guide](macro-sdk-developer-guide). The macro entity members are in `Genetec.Sdk.dll`; validating source code before setting it also uses `Genetec.Sdk.Scripting.Compiler.dll` and `Genetec.Sdk.Scripting.Interfaces.dll`.
 
 ## Creating a macro
 

@@ -21,7 +21,7 @@ Evaluation flow:
 
 Execution flow:
 1. `Executing` event is raised (can cancel execution)
-2. If not cancelled, command executes
+2. If not canceled, the command executes
 3. `Executed` event is raised
 
 The `Invalidated` event is raised when a command's state changes due to context changes, such as a different entity being selected or privileges being modified.

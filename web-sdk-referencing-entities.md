@@ -388,7 +388,7 @@ Use a specialized query when you need filters that only make sense for a specifi
 | Custom entities by custom entity type or owner | `/report/CustomEntityConfiguration` | Adds `CustomEntityTypes` and `Owner` while keeping the normal configuration-query paging and `ReturnFields` behavior |
 | Visitors by active or archived state, checkout history, or visitor-specific fields | `/report/Visitor` | Adds `VisitorStates`, visitor-specific string filters, time-range filters, and `MaximumResultCount` |
 
-Two practical rules are worth remembering:
+Use these pagination controls:
 
 - The configuration queries use `Page` and `PageSize`.
 - `/report/Visitor` uses `MaximumResultCount` instead of `Page` and `PageSize`.

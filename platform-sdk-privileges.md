@@ -97,7 +97,7 @@ A privilege can be in one of three states:
 
 ## Querying privileges
 
-Use the SecurityManager APIs to inspect the privilege definitions that are currently available in the system.
+Use the `SecurityManager` APIs to inspect the privilege definitions that are currently available in the system.
 
 ### Listing all privileges in the system
 

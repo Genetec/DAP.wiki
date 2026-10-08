@@ -28,7 +28,7 @@ Important limitations:
 
 ## HTTP methods
 
-| HTTP Method | Purpose | When to Use |
+| HTTP method | Purpose | When to use |
 |------------|---------|-------------|
 | `PUT` | Create or update incidents, or retrieve attachments | Creating incidents, modifying properties, or calling `GetAttachedData(...)` or `GetTileRecording()` |
 | `GET` | Read incidents | Retrieving incident data |
@@ -270,7 +270,7 @@ The table below separates writable properties from server-managed metadata.
 
 ### Complete property list
 
-| Property | Type | Read/Write | Default Value | Description |
+| Property | Type | Read/Write | Default value | Description |
 |----------|------|------------|---------------|-------------|
 | `Guid` | GUID | Read-only | Auto-generated | Unique incident identifier |
 | `Title` | String | Read/Write | "" (empty) | Incident title |

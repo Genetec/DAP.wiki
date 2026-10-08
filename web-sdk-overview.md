@@ -63,7 +63,7 @@ When you make your first authenticated request, the Web SDK creates a **session*
 
 #### Session identity
 
-Sessions are tied to the unique combination of **credentials, Application ID, and Web SDK instance**.
+Sessions are tied to the unique combination of credentials, Application ID, and Web SDK instance.
 
 #### Shared sessions
 

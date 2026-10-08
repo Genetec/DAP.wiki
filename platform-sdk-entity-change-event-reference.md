@@ -9,7 +9,7 @@ If you have not selected an event category, start with [Detecting entity changes
 Before subscribing, use the `Engine` to log on to Security Center, register the required entity types, and load the entity data or relationships that your application monitors:
 
 - Use `EntityTypeFilter` to register the complete entity type, even when the query includes other filters. This registration enables the `Engine` to receive notifications about additions and a limited set of common or type-specific updates, but it does not cover every property change or load each entity's properties and relationships.
-- Use `EntityGuids` in a non-`GuidsOnly` query to load known entities. Alternatively, call `Engine.GetEntity` to retrieve the `Entity` object, then read each property or relationship that your application plans to monitor.
+- Use `EntityGuids` in a non-`GuidsOnly` query to load known entities. Alternatively, call `Engine.GetEntity` to retrieve the `Entity` object, and then read each property or relationship that your application plans to monitor.
 - Retrieve the `Entity` object before subscribing to an instance event, and load a relationship before subscribing to its event.
 
 When `GuidsOnly` is `true`, the query does not load entity properties or relationships. `GuidsOnly` does not register an entity type by itself. If the query also includes `EntityTypeFilter`, that filter registers its entity types. The `Engine` can receive `EntitiesAdded` notifications for a registered type, but type registration does not guarantee `EntitiesInvalidated` or `EntitiesRemoved` notifications for every GUID returned by the query.
@@ -61,7 +61,7 @@ These instance events are declared by `Entity` and inherited by its subclasses. 
 | `AccessPoint.AccessRulesChanged` | `AccessRulesChangedEventArg`, with `IsLocalUpdate` | Access rules associated with the access point | `AccessRules` |
 | `Alarm.RecipientsChanged` | `RecipientsChangedEventArgs`, with `IsLocalUpdate` | Alarm recipients | `Recipients` |
 | `Cardholder.CredentialChanged` | `CredentialsChangedEventArg`, with `IsLocalUpdate` | Credentials associated with the cardholder or visitor | `Credentials` |
-| `Cardholder.MemberOfChanged`, static | `EventArgs`, with no entity identity or locality | Parent-group membership for a cardholder or visitor | Use `Engine.EntitiesInvalidated` to identify the entity, then read `Parents`. |
+| `Cardholder.MemberOfChanged`, static | `EventArgs`, with no entity identity or locality | Parent-group membership for a cardholder or visitor | Use `Engine.EntitiesInvalidated` to identify the entity, and then read `Parents`. |
 | `CardholderGroup.MembersChanged` | `MembersChangedEventArgs`, with `IsLocalUpdate` | Direct members of the cardholder group | `Children` |
 | `SystemConfiguration.CustomEventsChanged` | `EventArgs`, with no payload | Custom event definitions | `CustomEventService.CustomEvents` |
 | `SystemConfiguration.CustomFieldsChanged` | `EventArgs`, with no payload | Custom field definitions | `CustomFieldService.CustomFields` |
@@ -136,7 +136,7 @@ The two lock events interpret `IsActive` differently for the same transition:
 
 These events report the `Door` entity's effective lock state. They do not report the state of an optional lock-sensor input or explain what caused the `Door` entity to lock or unlock.
 
-Use `DoorIOStateChangeEventArgs.IsActive` for the reported transition. Do not assume that `Door.IsOpen`, `Door.IsLocked`, or another cached state property has already been refreshed when the handler runs. If your application needs the complete state of the `Door` entity, defer or coalesce the refresh, then reread and compare the properties that it uses.
+Use `DoorIOStateChangeEventArgs.IsActive` for the reported transition. Do not assume that `Door.IsOpen`, `Door.IsLocked`, or another cached state property has already been refreshed when the handler runs. If your application needs the complete state of the `Door` entity, defer or coalesce the refresh, and then reread and compare the properties that it uses.
 
 The default event filter for an `Engine` created by the application includes these event types. If the application replaces that filter by calling `Engine.SetEventFilter`, include both event types for every state it monitors:
 

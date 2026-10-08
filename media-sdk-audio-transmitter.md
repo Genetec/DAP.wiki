@@ -2,7 +2,7 @@
 
 `AudioTransmitter` sends raw PCM audio buffers to a camera audio output. The application supplies the audio data; the transmitter handles framing and delivery.
 
-`AudioTransmitter` is for output. To receive audio from a camera, use [VideoSourceFilter](media-sdk-video-source-filter) (`AudioVideoSourceFilter` raises decoded audio events) or [PlaybackStreamReader](media-sdk-playback-stream-reader) for recorded audio.
+`AudioTransmitter` is for output. To receive audio from a camera, use [VideoSourceFilter](media-sdk-video-source-filter); `AudioVideoSourceFilter` raises decoded audio events. For recorded audio, use [PlaybackStreamReader](media-sdk-playback-stream-reader).
 
 To capture and send the workstation microphone, use [AudioRecorder](media-sdk-audio-recorder) instead.
 

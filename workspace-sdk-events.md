@@ -10,11 +10,11 @@ Common use cases include:
 
 ## How event extenders work
 
-1. The module registers an `EventExtender` with `IEventService` during `Load`
+1. The module registers an `EventExtender` with `IEventService` during `Load`.
 2. The extender declares its fields through the `Fields` property. Each field becomes a column in the Monitoring task event list.
-3. When an event appears in the Monitoring task, the system calls `Extend()` on each registered extender
-4. The extender reads the `Event` parameter, computes values, and writes them into the `FieldsCollection`
-5. The system displays the field values in the corresponding columns
+3. When an event appears in the Monitoring task, the system calls `Extend()` on each registered extender.
+4. The extender reads the `Event` parameter, computes values, and writes them into the `FieldsCollection`.
+5. The system displays the field values in the corresponding columns.
 
 ## EventExtender
 

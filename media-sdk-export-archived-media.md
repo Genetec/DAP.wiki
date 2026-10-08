@@ -299,7 +299,7 @@ The exporter checks privileges in several places:
 - Audio is included only when the user has the use audio privilege.
 - Overlay and ONVIF analytics streams are included only when the user has the display video overlays privilege.
 
-When the result is `InsufficientPrivilege`, `ErrorUnauthorized`, `ErrorExportAllSequenceEncrypted`, or `ErrorLegacyExportAllSequenceEncrypted`, do not retry blindly. Check the logged-in user's privileges, archive viewing limitation, selected format, and whether the source video is encrypted or privacy protected.
+When the result is `InsufficientPrivilege`, `ErrorUnauthorized`, `ErrorExportAllSequenceEncrypted`, or `ErrorLegacyExportAllSequenceEncrypted`, do not retry blindly. Check the logged-on user's privileges, archive viewing limitation, selected format, and whether the source video is encrypted or privacy protected.
 
 ## Cancelling
 

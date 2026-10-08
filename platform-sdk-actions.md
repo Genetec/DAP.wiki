@@ -64,9 +64,9 @@ The `Action` base class provides:
 |----------|------|-------------|
 | `Type` | `ActionType` | The action type |
 | `Recipient` | `Guid` | Target entity GUID |
-| `AllRecipients` | `IEnumerable<Guid>` | All target entity GUIDs (for multi-recipient actions) |
+| `AllRecipients` | `IEnumerable<Guid>` | All target entity GUIDs for multi-recipient actions |
 | `Schedule` | `Guid` | Associated schedule GUID |
-| `SourceEvent` | `Event` | The event that triggered this action (if applicable) |
+| `SourceEvent` | `Event` | The event that triggered this action, if applicable |
 
 ## Action types
 

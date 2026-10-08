@@ -1,6 +1,6 @@
 # About plugin entity ownership
 
-When a plugin creates entities in Security Center using the SDK, those entities are **owned by the plugin** and marked with special properties that distinguish them from entities created by Config Tool or external applications. Understanding plugin entity ownership is important for proper plugin development.
+When a plugin creates entities in Security Center using the SDK, those entities are **owned by the plugin** and marked with special properties that distinguish them from entities created by Config Tool or external applications.
 
 ## What is plugin entity ownership?
 
@@ -70,7 +70,6 @@ Common RoleType values:
 - `RoleType.Archiver` - Archiver role
 - `RoleType.AccessManager` - Access Manager role
 - `RoleType.IntrusionDetection` - Intrusion Detection role
-- Many others (see SDK documentation for complete list)
 
 ### IsOwnedByPlugin property
 
@@ -195,11 +194,6 @@ Examples of entity types that are not added to the root area:
 ## Deletion restrictions for plugin-owned entities
 
 Plugin-owned entities **cannot be deleted from Config Tool** by administrators. Only the owning plugin can delete them using `engine.DeleteEntity()`.
-
-Why this restriction exists:
-- Prevents data inconsistency when external deletions occur without the plugin's knowledge
-- Ensures the plugin maintains control over its managed entities
-- Allows the plugin to perform cleanup operations before deletion
 
 Deleting Plugin-Owned Entities:
 ```csharp

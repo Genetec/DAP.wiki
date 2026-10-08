@@ -95,7 +95,7 @@ Returns the current user's web token as a JWT string in compact serialized form.
 #### Response fields
 
 - `Success`: `true` if the token was generated successfully.
-- `Token`: The JWT token string in compact serialized form.
+- `Token`: The JWT string in compact serialized form.
 - `ErrorDescription`: `null` on success, or an error message if token generation failed.
 
 ### Getting a decoded token

@@ -2,13 +2,13 @@
 
 This sample application demonstrates the features of the Genetec Web Player (GWP). The sample serves three purposes:
 
-1. Demonstration: shows GWP capabilities in action.
-2. Testing tool: verify camera functionality and features.
-3. Debugging tool: troubleshoot issues with detailed logging and status displays.
+- Demonstration: Show GWP capabilities in action.
+- Testing: Verify camera functionality and features.
+- Debugging: Troubleshoot issues with detailed logging and status displays.
 
 ## Download the sample application
 
-[View HTML source code](https://raw.githubusercontent.com/wiki/Genetec/DAP/samples/gwp-sample-application.html). Copy the code or use your browser's "Save As" to download and run locally.
+See the [HTML source code](https://raw.githubusercontent.com/wiki/Genetec/DAP/samples/gwp-sample-application.html) on GitHub. Copy the code or use your browser's **Save As** command to download the file and run it locally.
 
 ## Features
 

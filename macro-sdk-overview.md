@@ -208,7 +208,7 @@ Gather system information in custom ways. A macro could iterate through all door
 Use macros to prototype functionality not yet in the product or implement it on a small scale. Before Genetec introduced official features, some customers used macros to implement custom anti-passback rules or multi-swipe behaviors by reacting to card reads in code.
 
 > [!TIP]
-> Macros shine in scenarios requiring custom logic, cross-system coordination, or multi-step actions that would otherwise require manual intervention. Evaluate whether built-in event-to-actions or the newer Automation workflows can achieve the goal before writing a macro, as those might be simpler to maintain.
+> Use macros for custom logic, cross-system coordination, or multi-step actions that would otherwise require manual intervention. Evaluate whether built-in event-to-actions or Automation workflows can achieve the goal before writing a macro, as those might be simpler to maintain.
 
 ## Limitations and considerations
 
@@ -249,10 +249,6 @@ Draft mode is helpful to prevent accidental execution of a macro that's not read
 If the same macro can be triggered by multiple events, multiple instances may run at the same time (each in its own thread). There is no built-in mutex to serialize macro execution. If your macro accesses shared resources (files, external systems, or the same Security Center entities), consider adding logic to prevent collisions.
 
 For example, if a macro is scheduled to run every minute but sometimes takes 2 minutes to complete, you could end up with overlapping runs. Design accordingly (the macro could set a flag when it starts and refuse to run if the flag is still set from a prior invocation).
-
-### Limitations on supported operations
-
-Not every action might be exposed via the SDK or allowed by the macro's limited rights. Manipulating certain configuration aspects might only be available via configuration files or not at all. Always check the SDK documentation to see if what you want to do in a macro is supported.
 
 ### Error handling and fail-safes
 

@@ -447,11 +447,13 @@ When retrieving entity data, each custom field includes these properties:
 
 ## Limitations and important notes
 
+The `/entity` and `/customField/` routes differ in supported value types and field-name handling.
+
 ### Image fields are read-only through the Web SDK
 
 - Use `GET /entity?q=entity={guid},FieldName` to read the value; it is returned as Base64.
 - The dedicated `GET /customField/{entityId}/{customFieldName}` route rejects Image reads.
-- No documented Web SDK path accepts writes to Image values. Populate them through another mechanism.
+- The `/customField/` routes do not support writing Image custom-field values.
 
 ### Field names with spaces or punctuation
 

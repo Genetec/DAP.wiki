@@ -2,17 +2,17 @@
 
 `PlaybackStreamReader` connects to a recorded stream and reads raw frames in sequence. It exposes archived video, audio, or metadata as a frame-level data feed instead of a rendered player or an export package.
 
-Use `PlaybackStreamReader` when the application needs the recorded bytes (analytics, custom investigation tools, batch processing). For a normal video playback experience, use [MediaPlayer](media-sdk-play-video). For an export package, use [MediaExporter](media-sdk-export-archived-media). To find out where recordings exist before reading, use [PlaybackSequenceQuerier](media-sdk-playback-sequence-querier).
+Use `PlaybackStreamReader` when the application needs the recorded bytes for analytics, custom investigation tools, or batch processing. To play video, use [MediaPlayer](media-sdk-play-video). For an export package, use [MediaExporter](media-sdk-export-archived-media). To find out where recordings exist before reading, use [PlaybackSequenceQuerier](media-sdk-playback-sequence-querier).
 
 ## How reading works
 
-Create a reader through one of three factory methods, depending on the kind of stream (`CreateVideoReader`, `CreateAudioReader`, `CreateReader`). Call `ConnectAsync`, then `SeekAsync(DateTime)` to position the reader at a UTC time, then read frames in a loop with `ReadAsync`.
+Create a reader through `CreateVideoReader`, `CreateAudioReader`, or `CreateReader`, depending on the kind of stream. Call `ConnectAsync`, and then call `SeekAsync(DateTime)` to position the reader at a UTC time. Read frames in a loop with `ReadAsync`.
 
 `ConnectAsync` does not complete until at least one playback source is available. Call `ConnectAsync` before `SeekAsync` or `ReadAsync`: the reader cannot seek until it is connected to a playback source.
 
 `ReadAsync` returns a `RawDataContent` object for each frame. The reader signals end-of-recording by returning `null` from `ReadAsync` once. Calling `ReadAsync` again past the end without seeking throws `EndReachedException`.
 
-`PlaybackStreamReader` implements `IDisposable` and exposes a `DisposeAsync()` method (returning `Task`) for asynchronous disposal. Use `await reader.DisposeAsync()` for async cleanup, or `reader.Dispose()` in synchronous contexts.
+`PlaybackStreamReader` implements `IDisposable` and exposes a `DisposeAsync()` method that returns `Task` for asynchronous disposal. Use `await reader.DisposeAsync()` for async cleanup, or `reader.Dispose()` in synchronous contexts.
 
 ## PlaybackStreamReader
 
@@ -86,7 +86,7 @@ After the end of recording, reposition the reader with `SeekAsync` before callin
 
 ## Cancellation
 
-`ConnectAsync`, `SeekAsync`, and `ReadAsync` accept a cancellation token. Pass one when the read loop can be ended by the user (closing the view, switching cameras, ending the analytics window).
+`ConnectAsync`, `SeekAsync`, and `ReadAsync` accept a cancellation token. Pass one when the user can end the read loop by closing the view, switching cameras, or ending the analytics window.
 
 ## See also
 

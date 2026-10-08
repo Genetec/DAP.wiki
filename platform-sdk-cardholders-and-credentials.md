@@ -1,6 +1,6 @@
 # About cardholders and credentials
 
-A *cardholder* is a person known to the access control system. A *credential* is the authentication token (a card, a PIN, a license plate, a mobile credential) that the cardholder presents to a reader. A *cardholder group* is a logical grouping of cardholders for access policy and partition assignment. The Platform SDK exposes all three as entities.
+A *cardholder* is a person known to the access control system. A *credential* is an authentication token, such as a card, PIN, license plate, or mobile credential, that the cardholder presents to a reader. A *cardholder group* is a logical grouping of cardholders for access policy and partition assignment. The Platform SDK exposes all three as entities.
 
 ## The Cardholder entity
 

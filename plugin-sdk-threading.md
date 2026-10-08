@@ -1,6 +1,6 @@
 # About plugin threading
 
-Plugins use a dedicated engine thread for entity operations and lifecycle methods. Understanding the threading model is important for writing correct plugin code.
+Plugins use a dedicated engine thread for entity operations and lifecycle methods.
 
 ## Threading overview
 

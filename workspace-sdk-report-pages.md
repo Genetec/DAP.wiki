@@ -16,14 +16,14 @@ Use a custom report page when operators need the built-in reporting experience w
 
 ## How custom report pages work
 
-1. The report page class has a `[Page]` attribute pointing to its descriptor. The module registers a `CreatePageTask<T>` for the report page type in `Load()`
-2. When the operator opens the task, the framework creates the report page and calls `Initialize(Workspace)`
-3. `Initialize()` is sealed in `ReportPage`. It prepares the report page for the custom report task
-4. The framework reads `Fields` to build the report columns, and reads the filter properties to configure the filter panel
-5. The operator configures filters and clicks **Generate**
-6. The framework sends a `CustomQuery` to the server-side plugin that matches the report's `PageDescriptor.Type`
-7. The plugin returns a `DataTable` with rows matching the field names
-8. The reporting interface displays the results in the table, with optional charts and tile display
+1. The report page class has a `[Page]` attribute pointing to its descriptor. The module registers a `CreatePageTask<T>` for the report page type in `Load()`.
+2. When the operator opens the task, the framework creates the report page and calls `Initialize(Workspace)`.
+3. `Initialize()` is sealed in `ReportPage`. It prepares the report page for the custom report task.
+4. The framework reads `Fields` to build the report columns, and reads the filter properties to configure the filter panel.
+5. The operator configures filters and clicks **Generate**.
+6. The framework sends a `CustomQuery` to the server-side plugin that matches the report's `PageDescriptor.Type`.
+7. The plugin returns a `DataTable` with rows matching the field names.
+8. The reporting interface displays the results in the table, with optional charts and tile display.
 
 ## Defining report fields
 

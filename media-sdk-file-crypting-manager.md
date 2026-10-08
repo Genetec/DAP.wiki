@@ -36,7 +36,7 @@ The input file is not modified. For decryption, the final extension depends on t
 
 ## Start and complete an operation
 
-Construct the manager, subscribe to `ProgressUpdated` if the UI needs progress, then call `BeginEncryption` or `BeginDecryption` with the input file, password, async callback, and async state. The returned `IAsyncResult` represents the operation. Call the matching `End` method on the same `IAsyncResult` to retrieve the `FileEncryptionResult`.
+Construct the manager, subscribe to `ProgressUpdated` if the UI needs progress, and then call `BeginEncryption` or `BeginDecryption` with the input file, password, async callback, and async state. The returned `IAsyncResult` represents the operation. Call the matching `End` method on the same `IAsyncResult` to retrieve the `FileEncryptionResult`.
 
 ```csharp
 using System;
@@ -123,7 +123,7 @@ To cancel an operation, call `CancelEncryption` or `CancelDecryption` with the `
 
 Cancellation can leave a generated output file if the file was already created before the cancellation was processed. If your workflow lets users cancel encryption or decryption, include cleanup for incomplete generated files.
 
-`Dispose()` does not cancel an operation. Cancel first when the workflow needs to stop active work, then call the matching `End` method and dispose the manager when the workflow is finished.
+`Dispose()` does not cancel an operation. Cancel first when the workflow needs to stop active work, and then call the matching `End` method and dispose the manager when the workflow is finished.
 
 ## FileCryptingManager members
 

@@ -55,7 +55,7 @@ BuildContentGroup called on builders (priority order) until one returns non-null
            └─ Returned Content merged into primary ContentGroup
 ```
 
-A content builder can implement both methods. `BuildContentGroup` handles primary content, `BuildContent` handles sub-content injection. Most custom builders implement only one of the two.
+A content builder can implement both methods. `BuildContentGroup` handles primary content; `BuildContent` handles sub-content injection. Most custom builders implement only one of the two.
 
 ### When BuildContent is called
 
@@ -1185,7 +1185,7 @@ Register a `TileViewBuilder` the same way as a `ContentBuilder`, in the module's
 
 Built-in content types (`VideoContent`, `MapContent`, `EntityContent`, `WebContent`, `TilePluginContent`) have tile views registered by the system. Returning these types from a content builder works without additional setup.
 
-Creating a custom `Content` subclass requires a matching `TileViewBuilder` to be registered. Without one, the system does not know how to render the content.
+Creating a custom `Content` subclass requires a matching `TileViewBuilder` to be registered. Without one, the system cannot render the content.
 
 ## ContentBuilder members
 

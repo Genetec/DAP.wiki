@@ -18,7 +18,7 @@ A few components are offline and work on local files alone: `MediaFile`, the G64
 
 ## WPF and native resources
 
-`MediaPlayer` is a WPF control (it derives from `System.Windows.Controls.UserControl`) that you host in a window and that renders with the native Security Center codecs.
+`MediaPlayer` is a WPF control that derives from `System.Windows.Controls.UserControl`. Host it in a window to render video with the native Security Center codecs.
 
 The headless components, such as `VideoSourceFilter`, `AudioVideoSourceFilter`, `MediaExporter`, `PlaybackStreamReader`, and the file converters, deliver media to your code and hold native media resources. They implement `IDisposable`, so dispose each one when its work is done, for example with a `using` statement.
 

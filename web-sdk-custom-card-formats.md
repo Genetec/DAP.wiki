@@ -223,7 +223,7 @@ To add even parity at bit 0 over bits 2-25, replace `<ParityChecks />` with:
 
 Bit positions start at 0. The mask identifies the bits used to calculate parity; `ParityBit` identifies the parity bit.
 
-For an ABA format with an eight-digit card number, send this body to `POST /customCardFormats/add` with `Content-Type: text/plain`:
+For an ABA format with an 8-digit card number, send this body to `POST /customCardFormats/add` with `Content-Type: text/plain`:
 
 ```xml
 <CardFormat Version="1.0.0">

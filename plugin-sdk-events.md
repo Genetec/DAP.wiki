@@ -287,7 +287,7 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 
 ### Offloading long-running work
 
-For operations that take time (network calls, file I/O), offload to a background thread:
+Run time-consuming operations, such as network calls and file I/O, on a background thread:
 
 ```csharp
 private void OnEventReceived(object sender, EventReceivedEventArgs e)

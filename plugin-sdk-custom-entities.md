@@ -340,7 +340,7 @@ systemConfig.RemoveCustomEntityType(customEntityTypeGuid);
 ```
 
 > [!WARNING]
-> Security Center rejects removal while entities of that type still exist. Remove or migrate every entity of the type, then remove the descriptor.
+> Security Center rejects removal while entities of that type still exist. Remove or migrate every entity of the type, and then remove the descriptor.
 
 ## Configuring auditable properties
 

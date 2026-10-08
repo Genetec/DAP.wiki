@@ -56,7 +56,7 @@ public class VCardFieldsExtractor : CardholderFieldsExtractor
 }
 ```
 
-When an operator clicks the import option and selects "Read vCard...", the extractor opens a file dialog, parses the selected vCard file, and returns the extracted fields to populate the cardholder record.
+When an operator clicks the import option and selects **Read vCard...**, the extractor opens a file dialog, parses the selected vCard file, and returns the extracted fields to populate the cardholder record.
 
 ### CardholderFieldsExtractor required members
 

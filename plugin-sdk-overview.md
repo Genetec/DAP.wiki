@@ -66,6 +66,8 @@ Plugins require an SDK certificate to authenticate with Security Center. See:
 
 ## Plugin architecture
 
+Security Center hosts plugin roles and initializes their SDK `Engine` instances.
+
 ### How plugins are hosted
 
 Unlike client applications that create their own `Engine` and call `LogOnAsync()`, plugins are **hosted by Security Center's plugin infrastructure**:

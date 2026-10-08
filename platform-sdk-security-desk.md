@@ -26,7 +26,7 @@ These two properties serve different purposes and have different values. `Logica
 > [!IMPORTANT]
 > All `ActionManager` methods that accept a `monitorId` parameter expect the `LogicalId` value, not `MonitorId`.
 
-The Monitor entity name follows the pattern "APPLICATION-NAME - LETTER", where APPLICATION-NAME is the parent Application entity's `Name` and the letter corresponds to the screen index (A for the first screen, B for the second, and so on). For example, "WS01 - SecurityDesk - A" and "WS01 - SecurityDesk - B".
+The Monitor entity name follows the pattern `APPLICATION-NAME - LETTER`, where `APPLICATION-NAME` is the parent Application entity's `Name`. The letter corresponds to the screen index: A for the first screen, B for the second, and so on. Examples include `WS01 - SecurityDesk - A` and `WS01 - SecurityDesk - B`.
 
 Monitor entities do not appear in the standard entity tree. Retrieve the `LogicalId` programmatically through the SDK using the `Monitor.LogicalId` property.
 

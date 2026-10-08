@@ -404,7 +404,7 @@ service.EndProcess(token, BackgroundProcessResult.Success, "Done");
 
 ## Creating custom services
 
-Custom services provide shared functionality across modules. Define a service interface and implementation, then register it with the workspace.
+Custom services provide shared functionality across modules. Define a service interface and implementation, and then register it with the workspace.
 
 ### Defining a service interface
 

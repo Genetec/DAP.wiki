@@ -1,6 +1,6 @@
 # About plugin lifecycle
 
-Understanding the plugin lifecycle is important for proper initialization, operation, and cleanup.
+The plugin lifecycle defines when to initialize resources, start processing, and release resources.
 
 ## Lifecycle overview
 

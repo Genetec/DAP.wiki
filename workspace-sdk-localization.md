@@ -8,7 +8,7 @@ The Security Center Language Tool selects the user interface language independen
 
 Read the selected culture from `Workspace.Culture`. Do not read product language configuration files or use the Windows culture as the authority for translation selection.
 
-`Workspace.Culture` identifies the user interface language. It does not necessarily represent the operator's Windows regional format. When you format dates, times, or numbers, choose whether the value must follow the Security Center language or the Windows regional settings, then pass that culture explicitly.
+`Workspace.Culture` identifies the user interface language. It does not necessarily represent the operator's Windows regional format. When you format dates, times, or numbers, choose whether the value must follow the Security Center language or the Windows regional settings, and then pass that culture explicitly.
 
 Workspace modules share the host application's process. Pass `Workspace.Culture` to your resource lookup instead of changing the host's default .NET cultures.
 

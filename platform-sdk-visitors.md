@@ -37,7 +37,7 @@ foreach (DataRow row in result.Data.Rows)
 `VisitorQuery.VisitorStates` is empty by default, which queries both active and archived visitors. Add `VisitorState.Active` or `VisitorState.Archived` to restrict the results to one state.
 
 > [!NOTE]
-> `VisitorQuery` is not supported by `ReportManager.QueryAsync`. Use `BeginQuery`/`EndQuery` (shown above) or the synchronous `Query()` method.
+> `VisitorQuery` is not supported by `ReportManager.QueryAsync`. Use `BeginQuery`/`EndQuery` as shown above, or use the synchronous `Query()` method.
 
 Filter properties on `VisitorQuery`:
 

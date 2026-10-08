@@ -1,6 +1,6 @@
 # Web SDK reference
 
-This page is the entry point to the Web SDK reference tables. The reference is split into three pages by content type.
+The Web SDK reference tables cover endpoints, constants, and enumerations on separate pages.
 
 ## Endpoints
 

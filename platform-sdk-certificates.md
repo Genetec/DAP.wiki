@@ -52,7 +52,7 @@ The ApplicationId is **not sensitive**, because it is encrypted and can only be 
 
 The **part number** associated with your SDK certificate must be added to the Security Center license. This part number enables your specific integration to connect to the Directory.
 
-The part number also defines the maximum number of **simultaneous concurrent connections** allowed for your integration. If your application attempts to open more connections than the license allows, the connection is denied.
+The part number also defines the maximum number of concurrent connections allowed for your integration. If your application attempts to open more connections than the license allows, the connection is denied.
 
 ## Key properties of SDK certificates
 
@@ -96,11 +96,10 @@ You can monitor the number of SDK connections allowed by the license and the cur
 
 ### Viewing licensed connections
 
-In **Security Desk** or **Config Tool**:
+To view licensed connections:
 
-- Navigate to **About > Certificates**
-- You see a list of integrations
-- Look for your integration name and check the maximum number of allowed connections
+1. In Security Desk or Config Tool, go to **About > Certificates**. A list of integrations appears.
+2. Find your integration name and check the maximum number of allowed connections.
 
 Licensed connections are typically shown as *Unlimited* or a specific number, depending on the license configuration.
 

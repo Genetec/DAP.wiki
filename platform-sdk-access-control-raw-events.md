@@ -2,7 +2,7 @@
 
 `AccessControlRawEventQuery` (`ReportType.AccessControlRawEvent`) returns the access control events recorded in each Access Manager's event stream (for example `AccessGranted`, `AccessRefused`, and unit and door events). These are the same events, with the same `EventType` values, that the entity-scoped activity queries report; what differs is the retrieval model. Instead of scoping the query to specific doors, areas, or cardholders over a time range, you read each Access Manager's entire event stream incrementally, paging through it by position so repeated calls return only what was recorded since your last call.
 
-This makes the query well suited to keeping an external system continuously in sync with access control activity. It also behaves differently from `DoorActivityQuery` and the other activity queries in three ways that cause most of the confusion: it must be enabled first, it filters on insertion time rather than event time, and it is paged by position per Access Manager. Each is covered below.
+Use this query to keep an external system continuously synchronized with access control activity. Unlike `DoorActivityQuery` and other activity queries, it must be enabled first, filters on insertion time rather than event time, and pages results by position for each Access Manager role.
 
 For the general query lifecycle (`CreateReportQuery`, `BeginQuery`/`EndQuery`, `MaximumResultCount`, and how a query is dispatched to multiple roles), see [About the ReportManager](platform-sdk-report-manager).
 

@@ -4,8 +4,8 @@ A partition in Security Center is an entity that controls which parts of the sys
 
 A partition contains two main elements:
 
-1. **Members** - The entities that belong to the partition (areas, doors, cameras, cardholders, users, and other entities)
-2. **Authorized users and groups** - Users who can see and work with those entities based on their privileges
+- **Members**: The entities that belong to the partition, such as areas, doors, cameras, cardholders, users, and other entities
+- **Authorized users and groups**: Users who can see and work with those entities based on their privileges
 
 **Why use partitions?**
 

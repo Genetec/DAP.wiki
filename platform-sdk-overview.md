@@ -11,7 +11,7 @@ The Security Center SDK consists of multiple assemblies. Other Security Center S
 | `Genetec.Sdk.dll` | Provides the core entity model, connection management, events, queries, and transactions. Required by all integrations. |
 | `Genetec.Sdk.Plugin.dll` | Hosting infrastructure for custom roles that run on Security Center servers. See [About the Plugin SDK](plugin-sdk-overview). |
 | `Genetec.Sdk.Workspace.dll` | Components for extending Security Desk and Config Tool with custom pages, tasks, and tiles. |
-| `Genetec.Sdk.Media.dll` | Video and audio playback, frame decoding, media player controls, audio recording and transmission. |
+| `Genetec.Sdk.Media.dll` | Video and audio playback, frame decoding, media player controls, and audio recording and transmission. |
 | `Genetec.Sdk.Controls.dll` | Reusable Windows Presentation Foundation (WPF) controls, including date pickers, IP address inputs, and color pickers. |
 
 All assemblies except `Genetec.Sdk.dll` are optional. Include only what your application needs.
@@ -48,8 +48,8 @@ if (result == ConnectionStateCode.Success)
 Before connecting with `Engine`, meet these requirements:
 
 - An SDK certificate. For details, see [About SDK certificates](platform-sdk-certificates).
-- Valid user credentials with the **Log on using the SDK** privilege
-- Network access to the Security Center Directory
+- Valid user credentials with the **Log on using the SDK** privilege.
+- Network access to the Security Center Directory.
 
 ## Core concepts
 

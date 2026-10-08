@@ -5,7 +5,7 @@ Dashboard widgets appear in Security Desk's dashboard pages. Operators add widge
 Use a dashboard widget when operators need always-visible status, summary data, or lightweight controls on a dashboard page rather than a full page or tile extension.
 
 > [!NOTE]
-> For tile-based monitoring pages instead of dashboard pages, see [About content builders](workspace-sdk-content-builders) (controls what appears inside a tile) and [About tile extensions](workspace-sdk-tiles) (adds side-panel controls, in-tile overlays, and configuration tabs for the selected tile).
+> For tile-based monitoring pages instead of dashboard pages, see [About content builders](workspace-sdk-content-builders) to control what appears inside a tile. See [About tile extensions](workspace-sdk-tiles) to add side-panel controls, in-tile overlays, and configuration tabs for the selected tile.
 
 Creating a dashboard widget requires two classes:
 

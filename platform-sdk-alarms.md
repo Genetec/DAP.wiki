@@ -8,7 +8,7 @@ The Platform SDK exposes the alarm pipeline through `Engine.AlarmManager`:
 AlarmManager manager = engine.AlarmManager;
 ```
 
-Triggering and acknowledging alarms requires the required Security Center privileges on the connected user. `GetActiveAlarms` and `IsActive` require the `AlarmReport` privilege; without it, those calls return `null` and `false` respectively.
+To trigger or acknowledge an alarm, the connected user must have the Security Center privileges for that operation. `GetActiveAlarms` and `IsActive` require the `AlarmReport` privilege; without it, those calls return `null` and `false`, respectively.
 
 ## Configuring alarm schedules
 

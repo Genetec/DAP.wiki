@@ -8,10 +8,10 @@ Use a workspace module when you need a client-side entry point that registers UI
 
 Modules progress through four stages:
 
-1. **Constructor**: Security Center creates your module instance
-2. **Initialize**: The framework calls `Initialize(Workspace)` to provide the workspace instance
-3. **Load**: The framework calls `Load()` where you register all extensions
-4. **Unload**: The framework calls `Unload()` during application shutdown
+1. **Constructor**: Security Center creates your module instance.
+2. **Initialize**: The framework calls `Initialize(Workspace)` to provide the workspace instance.
+3. **Load**: The framework calls `Load()` where you register all extensions.
+4. **Unload**: The framework calls `Unload()` during application shutdown.
 
 The `Workspace` property is not available in the constructor. Access it only in `Load`, `Unload`, or after `Initialize` completes.
 

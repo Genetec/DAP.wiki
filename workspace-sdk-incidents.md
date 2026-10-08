@@ -170,7 +170,7 @@ public class MyIncidentView : IncidentView
 | `CanExport` | Property (virtual) | Whether the incident data supports export. |
 | `ShouldProtect` | Property (virtual) | Whether the incident data supports protection. |
 | `Initialize(Workspace)` | Method (virtual) | Initialize the view with the workspace. |
-| `Export()` | Method (virtual) | Export the incident data. Return `false` if the operation is cancelled. |
+| `Export()` | Method (virtual) | Export the incident data. Return `false` if the operation is canceled. |
 | `Protect()` | Method (virtual) | Protect the incident's video data. |
 | `Dispose()` | Method (virtual) | Release resources used by the view. |
 

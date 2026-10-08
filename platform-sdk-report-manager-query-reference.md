@@ -1,6 +1,6 @@
 # `ReportManager` query reference
 
-This reference lists report types and filters for entity configuration, access control, intrusion, audit trail, alarm, incident, automatic license plate recognition (ALPR), video, and archive-transfer queries. It also lists the result columns for query families that return a compact, fixed `DataTable` schema. For query creation, execution, and common `ReportQuery` properties, see [About the `ReportManager` class](platform-sdk-report-manager).
+This reference lists report types and filters for entity configuration, access control, intrusion, audit trail, alarm, incident, automatic license plate recognition (ALPR), video, and archive-transfer queries. It also lists the result columns for query types that return a compact, fixed `DataTable` schema. For query creation, execution, and common `ReportQuery` properties, see [About the `ReportManager` class](platform-sdk-report-manager).
 
 ## Entity configuration queries
 

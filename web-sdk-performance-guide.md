@@ -12,7 +12,7 @@ Always use `text/json` for optimal performance.
 
 The Web SDK supports both JSON and XML, but JSON provides significantly better performance:
 
-| Format | Accept Header | Performance Impact |
+| Format | Accept header | Performance impact |
 |--------|--------------|-------------------|
 | `JSON` | `text/json` | Fastest. Recommended. |
 | `JSON` (legacy) | `application/jsonrequest` | Slower. For SC 5.7 compatibility. |

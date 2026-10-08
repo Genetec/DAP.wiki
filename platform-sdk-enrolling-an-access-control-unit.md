@@ -1,6 +1,6 @@
 # Enrolling an access control unit
 
-The end-to-end workflow to add a new access control unit (a Synergis Cloud Link, an HID controller, and so on) to an `AccessManagerRole`. After successful enrollment, the unit appears as a `Unit` entity owned by the access manager and is ready to receive interface modules.
+Enroll an access control unit, such as a Synergis Cloud Link or an HID controller, in an `AccessManagerRole`. After successful enrollment, the unit appears as a `Unit` entity owned by the Access Manager role and is ready to receive interface modules.
 
 ## Prerequisites
 

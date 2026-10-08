@@ -32,7 +32,7 @@ public class MyPage : Genetec.Sdk.Workspace.Pages.Page
 }
 ```
 
-`Page` implements `INotifyPropertyChanged` and extends `DependencyObject`, so it serves as the ViewModel for its view. Bind your view's controls directly to page properties and call `OnPropertyChanged()` to raise change notifications:
+`Page` implements `INotifyPropertyChanged` and extends `DependencyObject`, so it is the view model for its view. Bind your view's controls directly to page properties and call `OnPropertyChanged()` to raise change notifications:
 
 ```csharp
 public class MyPage : Genetec.Sdk.Workspace.Pages.Page

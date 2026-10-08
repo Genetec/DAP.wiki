@@ -72,7 +72,7 @@ Newly created macros start with template source code that still contains `throw 
 
 ## Creating macros
 
-Create the macro entity first, then replace the default source with your own code.
+Create the macro entity first, and then replace the default source with your own code.
 
 ### Create a macro
 

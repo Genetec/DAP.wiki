@@ -24,7 +24,7 @@ G64x and G64 are the formats that `MediaExporter` creates directly from Security
 |---|---|---|
 | Created directly by `MediaExporter` | Yes. This is the default format. | Yes. Select `MediaExportFileFormat.G64`. |
 | Cameras and time ranges | Supports multiple cameras and multiple ranges. | Supports one camera and one range. |
-| Maximum range accepted by `MediaExporter` | Each range can be up to four days. | The range can be up to one day. |
+| Maximum range accepted by `MediaExporter` | Each range can be up to 4 days. | The range can be up to 1 day. |
 | Structure returned by `MediaFile` | One or more `UniqueSources` and `ContainedFiles`. | One `UniqueSource` and one `ContainedFile`. |
 | Source names returned by `MediaFile` | Returns the names stored in the package. | `CollectionName` and `EncoderName` are empty. |
 | Watermark status returned by `MediaFile` | Returns the stored status for each contained file. | Returns the stored status. |

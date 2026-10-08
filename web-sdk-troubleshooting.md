@@ -16,7 +16,7 @@ If the role exists, confirm that it is activated. If the role is deactivated, ri
 
 ### Confirm the server assignment and network card binding
 
-Click the Web-based SDK role, then click the **Resources** tab.
+Click the Web-based SDK role, and then click the **Resources** tab.
 
 Verify these settings:
 

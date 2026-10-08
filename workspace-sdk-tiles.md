@@ -198,7 +198,7 @@ The `Placement` property controls where the view appears within the tile:
 
 ## Tile properties
 
-Tile properties add custom tabs to the bottom of Security Desk's right-side controls panel, alongside the built-in "General" tab. When you select a tile displaying supported content, your custom tab appears and provides configuration options specific to that content type.
+Tile properties add custom tabs to the bottom of Security Desk's right-side controls panel, alongside the built-in **General** tab. When you select a tile displaying supported content, your custom tab appears and provides configuration options specific to that content type.
 
 ### TilePropertiesBuilder
 

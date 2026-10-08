@@ -570,7 +570,7 @@ Each Web SDK role on the same server needs its own API port and its own streamin
 
 Use this comparison to separate what Security Center handles for you from what your integration must handle.
 
-| Feature | What Security Center Does | What Your Integration Must Do |
+| Feature | What Security Center does | What your integration must do |
 |---------|--------------------------|--------------------------|
 | **Failover** | Directory automatically switches role to secondary server when primary fails | Detect connection failure, discover new active server, reconnect, and re-authenticate |
 | **Load Balancing** | Nothing - each Web SDK role is independent | Choose which role instance to connect to, distribute requests, implement load balancing strategy |

@@ -540,7 +540,7 @@ Invalid property:
 
 ## Alternative entity endpoints
 
-The `?q=` syntax is the **primary operational interface** for entity management. It's the only way to create, update, execute methods, and modify multi-value fields.
+The `?q=` syntax is the **primary operational interface** for entity management. It is the only way to create, update, execute methods, and modify multi-value fields.
 
 These endpoints provide **read-only** convenience access.
 

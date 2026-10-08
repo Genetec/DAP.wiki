@@ -55,7 +55,7 @@ Configuration pages are only available in Config Tool.
 
 ## MVVM pattern
 
-Configuration pages use the Model-View-ViewModel (MVVM) pattern. The `ConfigPage` class serves as both the page container and the ViewModel, implementing `INotifyPropertyChanged` through the inherited `OnPropertyChanged` method.
+Configuration pages use the Model-View-ViewModel (MVVM) pattern. The `ConfigPage` class is both the page container and the view model, implementing `INotifyPropertyChanged` through the inherited `OnPropertyChanged` method.
 
 The pattern works as follows:
 

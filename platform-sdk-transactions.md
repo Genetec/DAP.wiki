@@ -384,7 +384,7 @@ Guid CreateCardholder(
 
 ## Error handling
 
-If the transaction delegate throws, `ExecuteTransaction` rolls back and rethrows that exception. If the Directory rejects the commit, the SDK rolls back by default and reports the failure as a public exception.
+If the transaction delegate throws, `ExecuteTransaction` rolls back and rethrows that exception. If the Directory rejects the commit, the SDK rolls back by default and throws an exception to report the failure.
 
 ```csharp
 try

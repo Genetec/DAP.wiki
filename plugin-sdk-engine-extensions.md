@@ -80,7 +80,7 @@ private void HideRootAreaAfterAddingEntities(Engine engine)
 
 Encryption and decryption work only when dynamic encryption is enabled on the system; the capability is not available on every system.
 
-All plugins on a system encrypt with the same system-managed key. A value encrypted by one plugin can therefore be decrypted by any plugin role on the same system: the encryption protects stored values from readers outside a plugin role, and it does not isolate one plugin's values from another plugin. Do not rely on it to hide a value from other plugins.
+A value encrypted by one plugin can be decrypted by any plugin role on the same system. The encryption protects stored values from readers outside a plugin role, but it does not isolate one plugin's values from another plugin. Do not rely on it to hide a value from other plugins.
 
 `EncryptAsync` returns the encrypted string. `DecryptAsync` returns the decrypted string, or the input value unchanged when it cannot decrypt it, so passing a value that was never encrypted returns that value instead of failing.
 

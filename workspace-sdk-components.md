@@ -4,7 +4,7 @@ Components are the extension points of the Workspace SDK. They allow modules to 
 
 Not all component types are available in both applications. Dashboard widgets require Security Desk. Standard map components such as providers, view builders, layers, searchers, importers, and panels are available in both applications. Map designer components are specific to Config Tool. Credential components and image extractors are also available in both applications.
 
-Use this page when you need to choose the Workspace component type that matches a scenario, compare where component families run, or find the detailed page for a specific extension point.
+Use this guide to choose a Workspace component type, compare which client applications support each type, or find the detailed guide for an extension point.
 
 ## How workspace components fit in a module
 

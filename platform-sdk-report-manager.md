@@ -819,7 +819,7 @@ Common `ReportError` values include:
 | `Unknown` | The exact cause of the error is unknown |
 | `TimeoutExpired` | The query exceeded its timeout |
 | `PartialResult` | Some data sources failed to return results |
-| `DispatchFailed` | The query could not be dispatched, the SDK connection ended, or the query was cancelled before completion |
+| `DispatchFailed` | The query could not be dispatched, the SDK connection ended, or the query was canceled before completion |
 | `SystemNotRunning` | The target role is not running |
 | `EmptyQuery` | The query had no target entities to process; this value does not generally mean that filters matched no rows |
 | `TooManyResults` | Results exceeded `MaximumResultCount` |
@@ -1019,7 +1019,7 @@ This query returns active cardholders whose last name is Smith and who belong to
 
 For `CardholderConfigurationQuery`, values in the `AccessStatus` collection are combined with OR logic. The collection is then combined with `LastName` by using AND logic:
 
-For example, add `CardholderState.Active` and `CardholderState.Inactive` to `AccessStatus`, then set `LastName` to `"Smith"`. The query returns cardholders whose state is `Active` or `Inactive` and whose last name is Smith.
+For example, add `CardholderState.Active` and `CardholderState.Inactive` to `AccessStatus`, and then set `LastName` to `"Smith"`. The query returns cardholders whose state is `Active` or `Inactive` and whose last name is Smith.
 
 Filter collections do not all use the same combination rule. For example, every filter added to `CustomFields` must match, so those filters are combined with AND logic. Some query types also combine specific filter properties with OR logic. Use the behavior documented for the query type instead of assuming one rule applies to every query.
 

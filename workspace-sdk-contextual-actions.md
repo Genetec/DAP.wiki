@@ -51,7 +51,7 @@ public class MyAction : ContextualAction
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `CanExecute(ContextualActionContext)` | bool | Return true if action is available |
-| `Execute(ContextualActionContext)` | bool | Perform the action, return true on success |
+| `Execute(ContextualActionContext)` | bool | Perform the action and return true on success |
 
 ## Context types
 

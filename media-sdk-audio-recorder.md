@@ -12,7 +12,7 @@ The logged-on user must also hold the `UseAudio` privilege for the target camera
 
 If the engine is not connected to a Directory, `Initialize` throws `InvalidOperationException`. If the system license does not allow Media SDK access, it throws `NotSupportedException`. If the camera does not expose audio output, it throws `NoAudioOnCameraException`.
 
-The recorder runs until the application calls `StopRecording`. The application is responsible for the duration of the session (push-to-talk, dialog interaction, time limit, and so on).
+The recorder runs until the application calls `StopRecording`. The application controls the session duration through push-to-talk, dialog interaction, a time limit, or another mechanism.
 
 ## AudioRecorder
 

@@ -82,7 +82,14 @@ not catch exceptions from your implementation.
 | `Credential` | `CredentialFormat` | Credential format data to encode |
 | `Document` | `FixedDocument` | Optional print document. Built-in encode button and credential contextual action paths call encoders without a document. |
 
-The `Credential` object is a `CredentialFormat`. Beyond the display members shown in the sample, it exposes the values you write to the encoder: `RawData` (the encoded credential data as a string), `BitLength` (the number of bits), `FormatId` (the credential format identifier), and `Type` (the credential type). Read these to build the payload your hardware expects.
+The `Credential` object is a `CredentialFormat`. Beyond the display members shown in the sample, it exposes the values you write to the encoder:
+
+- `RawData`: The encoded credential data as a string
+- `BitLength`: The number of bits
+- `FormatId`: The credential format identifier
+- `Type`: The credential type
+
+Read these values to build the payload your hardware expects.
 
 ## Credential encoder data flow
 

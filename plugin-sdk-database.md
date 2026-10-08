@@ -116,6 +116,8 @@ When `false`:
 
 ## Database lifecycle
 
+Use database-state notifications to determine when the plugin can access its database.
+
 ### Initialization sequence
 
 The database layer starts after `OnPluginLoaded()` and before `OnPluginStart()`:

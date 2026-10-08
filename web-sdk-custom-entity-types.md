@@ -74,7 +74,7 @@ GET /customEntityType/all
 - `SupportedEvents`: List of event type names that entities of this type can raise.
 - `SupportedCustomEvents`: List of custom event IDs that entities of this type can raise. Values are typically positive integers matching IDs assigned when the custom event was created. Some system-defined types also return negative integers (for example, `Automation rule` returns `[-6]`); negative IDs cannot be created through the Web SDK.
 - `AuditableProperties`: List of properties that are tracked for audit purposes. Each entry contains:
-  - `Path`: The path from the root to the audited section (for example, `root/ExpireTimeUtc`).
+  - `Path`: The path from the root to the audited section, such as `root/ExpireTimeUtc`.
   - `Name`: The display name of the property.
   - `NameKey`: The localization resource key for the property name, or `null`.
   - `Hints`: Formatting hints for displaying changes (for example, `Xml`, `UtcDate, Xml`, `Collection, Xml`).

@@ -13,7 +13,7 @@ Use logon providers when operators need to authenticate through a mechanism that
 1. The module registers a `LogonProvider` with the workspace during `Load`.
 2. The system selects the provider with the highest `Priority` value.
 3. When the logon dialog appears, the system calls `LogOn()` on the provider.
-4. The provider collects credentials (from a UI, hardware, or external system) and calls `LogOnAsync()` with a `LogonInfo` object.
+4. The provider collects credentials from a UI, hardware, or an external system and calls `LogOnAsync()` with a `LogonInfo` object.
 5. The provider raises the `Connecting` event to indicate authentication is in progress.
 6. `LogOnAsync()` returns a `ConnectionStateCode` indicating success or the reason for failure.
 7. If the application enters idle mode due to inactivity, the system calls `LogOn()` again. Check `IsIdleMode` to handle reconnection differently.

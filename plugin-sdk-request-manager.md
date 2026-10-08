@@ -1,6 +1,6 @@
 # About plugin request handling
 
-Plugins can handle custom requests from client applications (custom tasks, other plugins) using the `RequestManager`.
+Plugins can handle custom requests from client applications, such as custom tasks and other plugins, using the `RequestManager`.
 
 ## Request/response architecture
 

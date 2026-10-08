@@ -1,6 +1,6 @@
 # Understanding DownloadAllRelatedData and StrictResults
 
-`DownloadAllRelatedData` and `StrictResults` are properties on `EntityConfigurationQuery` and on the query types that inherit from it. They control two different things and are often confused.
+`DownloadAllRelatedData` and `StrictResults` are properties on `EntityConfigurationQuery` and on the query types that inherit from it.
 
 `DownloadAllRelatedData` controls how much data the query loads for each matched entity. `StrictResults` controls whether the result `DataTable` is guaranteed to contain only the matched entities.
 

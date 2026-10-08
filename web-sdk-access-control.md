@@ -806,7 +806,7 @@ Create a PIN credential:
 POST /entity?q=entity=NewEntity(Credential),Name={name},Format=KeypadCredentialFormat(%22{pin}%22),Guid
 ```
 
-Use the quoted form shown above when leading zeroes matter. Without quotes, a numeric PIN value such as `01234567890123456` can be stored as `1234567890123456`.
+Use the quoted form shown above to preserve leading zeroes. Without quotes, a numeric PIN value such as `01234567890123456` can be stored as `1234567890123456`.
 
 Create a standard 26-bit credential:
 

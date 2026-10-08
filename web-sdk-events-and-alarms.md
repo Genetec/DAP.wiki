@@ -8,7 +8,7 @@ Use event subscriptions to control which live notifications the current session 
 
 ### Subscribe to events
 
-To monitor events in real-time, you must first subscribe to the events you want to receive. You can subscribe to events from specific entities or from all entities of a given type.
+To monitor events in real time, you must first subscribe to the events you want to receive. You can subscribe to events from specific entities or from all entities of a given type.
 
 Subscribe to events from a specific entity:
 
@@ -188,7 +188,7 @@ Connection flow:
    ```
    The connection remains open for continuous event delivery.
 
-6. Events are delivered in real-time as JSON within multipart boundaries:
+6. Events are delivered in real time as JSON within multipart boundaries:
    ```http
    --GENETECBOUNDARY
    Content-type: text/json

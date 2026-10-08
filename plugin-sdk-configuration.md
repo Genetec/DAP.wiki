@@ -59,7 +59,7 @@ When applied:
 
 Serialization format:
 
-`SpecificConfiguration` does not enforce a serialization format. Use a format understood by the plugin and any configuration UI that reads or writes the value, such as JSON or XML. Encode binary data as text before assigning it, for example by using Base64.
+`SpecificConfiguration` does not enforce a serialization format. Use a format supported by the plugin and any configuration UI that reads or writes the value, such as JSON or XML. Encode binary data as text before assigning it, for example by using Base64.
 
 ## Reading configuration
 

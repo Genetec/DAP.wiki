@@ -36,7 +36,7 @@ Use `Camera.IsOverlaySupported` before creating overlays when your application s
 
 ## Overlay
 
-After getting the overlay, initialize its drawing surface, then create layers.
+After getting the overlay, initialize its drawing surface, and then create layers.
 
 ```csharp
 overlay.StateChange += OnOverlayStateChanged;

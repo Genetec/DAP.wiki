@@ -100,20 +100,20 @@ Types that require a certificate:
 |------|-------|
 | `Page` | Excluding `ConfigPage` and `ReportPage` |
 | `TilePage` | Subclass of `Page` |
-| `TileWidgetBuilder` | |
-| `TileViewBuilder` | |
-| `TilePropertiesBuilder` | |
-| `DashboardWidgetBuilder` | |
-| `TimelineProviderBuilder` | |
-| `ContentBuilder` | |
+| `TileWidgetBuilder` | No additional notes |
+| `TileViewBuilder` | No additional notes |
+| `TilePropertiesBuilder` | No additional notes |
+| `DashboardWidgetBuilder` | No additional notes |
+| `TimelineProviderBuilder` | No additional notes |
+| `ContentBuilder` | No additional notes |
 | `LogonProvider` | Checked after the client logs on |
-| `BadgePrinter` | |
-| `CardholderFieldsExtractor` | |
-| `CredentialEncoder` | |
-| `CredentialReader` | |
-| `ImageExtractor` | |
-| `IncidentBuilder` | |
-| `PinnableContentBuilder` | |
+| `BadgePrinter` | No additional notes |
+| `CardholderFieldsExtractor` | No additional notes |
+| `CredentialEncoder` | No additional notes |
+| `CredentialReader` | No additional notes |
+| `ImageExtractor` | No additional notes |
+| `IncidentBuilder` | No additional notes |
+| `PinnableContentBuilder` | No additional notes |
 
 Types that do not require a certificate:
 

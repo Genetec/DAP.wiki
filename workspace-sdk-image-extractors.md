@@ -50,7 +50,7 @@ public sealed class VCardImageExtractor : ImageExtractor
 }
 ```
 
-When an operator clicks the cardholder photo and selects "Load from vCard...", the extractor opens a file dialog, parses the selected vCard file, extracts the embedded photo, and returns it for display.
+When an operator clicks the cardholder photo and selects **Load from vCard...**, the extractor opens a file dialog, parses the selected vCard file, extracts the embedded photo, and returns it for display.
 
 ### ImageExtractor required members
 

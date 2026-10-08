@@ -16,7 +16,7 @@ Security Center supports two distinct extension models that serve different purp
 | Engine instance | Shared with host application | Dedicated instance per role |
 | Access | Logged-in user's privileges and partitions | Full privileges and access to all partitions |
 
-Access model: The Workspace SDK operates under the privileges and partition access rights of the currently logged-in user. Operations the user lacks privileges for fail, and entities outside their partition access are not visible. The Plugin SDK runs on the server with full privileges and access to all partitions, independent of any user session.
+Access model: The Workspace SDK operates under the privileges and partition access rights of the currently logged-on user. Operations the user lacks privileges for fail, and entities outside their partition access are not visible. The Plugin SDK runs on the server with full privileges and access to all partitions, independent of any user session.
 
 Choose the Workspace SDK when you need custom UI components, dashboards, or configuration interfaces. Choose the Plugin SDK when you need server-side services, custom database storage, or operations requiring full system access. Many integrations use both: a plugin for server-side logic and a workspace module for the user interface.
 

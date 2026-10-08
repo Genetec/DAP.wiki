@@ -120,7 +120,7 @@ Use conditional compilation to exclude framework-specific code from the other ta
 
 ### Option 2: Two projects (ServerModule multi-targets)
 
-The ClientModule is in a separate project. The ServerModule multi-targets, and its net481 output serves as the Client.
+The ClientModule is in a separate project. The ServerModule multi-targets, and its `net481` output is the Client assembly.
 
 Projects:
 

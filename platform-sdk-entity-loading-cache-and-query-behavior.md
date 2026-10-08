@@ -225,7 +225,7 @@ void PrintCardholderNamesIndividually(
 }
 ```
 
-To avoid per-entity retrieval, load the cardholders with `EntityConfigurationQuery`, then retrieve the `Cardholder` objects from the `Engine`.
+To avoid per-entity retrieval, load the cardholders with `EntityConfigurationQuery`, and then retrieve the `Cardholder` objects from the `Engine`.
 
 ```csharp
 async Task PrintCardholderNamesAsync(

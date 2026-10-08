@@ -171,7 +171,7 @@ An invalid `ServerModule` path prevents the role from loading. The role reports 
 
 ## Verifying deployment
 
-Security Center monitors XML registration changes. After creating or updating a registration file, allow time for discovery, then reopen the role creation wizard to refresh its list.
+Security Center monitors XML registration changes. After creating or updating a registration file, allow time for discovery, and then reopen the role creation wizard to refresh its list.
 
 To verify a server plugin:
 

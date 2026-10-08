@@ -305,7 +305,7 @@ When set to `false` (default):
 
 For some entity types, `DownloadAllRelatedData = true` also loads related entities into the cache. When `StrictResults` is `true`, these related entities do not appear in the query result DataTable but are available via `GetEntity()`. With the default `StrictResults = false`, their GUIDs can also appear in the result. See [Understanding StrictResults](#understanding-strictresults).
 
-| When You Query | Related Entities Loaded |
+| When you query | Related entities loaded |
 |----------------|------------------------|
 | Cardholder | Credentials assigned to the cardholder |
 | Visitor | Credentials assigned to the visitor |

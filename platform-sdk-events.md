@@ -249,7 +249,7 @@ See [Raising custom events](platform-sdk-custom-events) for the event type that 
 
 When raising multiple events, use an event transaction to batch them together. This sends all events to Security Center in a single request, improving performance.
 
-Create an event transaction, add the prebuilt events, then commit the transaction:
+Create an event transaction, add the prebuilt events, and then commit the transaction:
 
 ```csharp
 bool RaiseEvents(Engine engine, IEnumerable<Event> events)

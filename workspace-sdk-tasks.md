@@ -140,7 +140,7 @@ group.Initialize(workspace);
 workspace.Tasks.Register(group);
 ```
 
-Register the group before registering its tasks. For each task, set `CategoryId` to the group's `Id` before calling `Initialize(workspace)`, then register the task with `workspace.Tasks.Register(task)`.
+Register the group before registering its tasks. For each task, set `CategoryId` to the group's `Id` before calling `Initialize(workspace)`, and then register the task with `workspace.Tasks.Register(task)`.
 
 ## Task hierarchy
 

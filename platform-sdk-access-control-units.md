@@ -43,7 +43,7 @@ Interface modules are organized hierarchically. The SDK exposes the structure th
 - `AccessControlInterfaceChildBase`: Extends the base for *child* interfaces, the boards connected to a parent through a bus.
 - `AccessControlInterfaceSubChildBase`: Extends the base for *sub-child* interfaces, such as individual door locks connected through a child board. Adds `DoorLockNumber`.
 
-These bases are abstract and have no public constructors. Developers do not instantiate them directly. Instead, they construct a `GenericAccessControlInterface` and select the family with an enum value.
+These base classes are abstract and have no public constructors. Developers do not instantiate them directly. Instead, they construct a `GenericAccessControlInterface` and select the interface module type with an enum value.
 
 ## Adding an interface module: GenericAccessControlInterface
 

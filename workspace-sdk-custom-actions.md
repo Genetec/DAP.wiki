@@ -278,7 +278,7 @@ private void OnActionReceived(object sender, ActionReceivedEventArgs e)
 }
 ```
 
-The logging call gives the example a concrete, observable outcome. An integration can replace it with the operation represented by its custom action.
+The handler logs the action payload. An integration can replace the logging call with the operation represented by its custom action.
 
 If no handler is subscribed for a custom action type, the action is delivered and discarded without error.
 

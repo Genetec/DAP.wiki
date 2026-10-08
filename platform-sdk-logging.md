@@ -189,7 +189,7 @@ Writes log messages to a SQL Server database. Automatically creates the required
 | `Server` | `string` | Required | SQL Server instance name |
 | `Database` | `string` | Required | Database name |
 | `MaxLogEntries` | `int` | `10000` | Maximum entries to keep in database |
-| `CleanupTime` | `TimeSpan` | `00:00` | Time of day to run cleanup (for example, `02:30` for 2:30 AM) |
+| `CleanupTime` | `TimeSpan` | `00:00` | Time of day to run cleanup, such as `02:30` for 2:30 am |
 | `MaxNumberOfErrors` | `int` | `10` | Max connection errors before disabling target |
 | `MaxWorkItems` | `int` | `2000` | Max queued log entries |
 

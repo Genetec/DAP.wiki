@@ -22,7 +22,7 @@ A player can be in state `Playing` with a degraded `StreamingConnectionStatus`, 
 
 ## MediaPlayer
 
-Add the control to a WPF host, then initialize and start playback:
+Add the control to a WPF host, and then initialize and start playback:
 
 ```csharp
 MediaPlayer player = new MediaPlayer();

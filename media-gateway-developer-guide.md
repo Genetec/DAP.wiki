@@ -35,7 +35,7 @@ rtsp://<username>:<password>@<authority>:<port>/<cameraId>/<stream>?<parameters>
 - **password:** (Optional) Password for the username. For RTSP connections, the Media Gateway role can be configured with explicit passwords for Security Center users.
 - **authority:** The Media Gateway server IP address or hostname.
 - **port:** The port number configured for the Media Gateway (default: 654).
-- **cameraId:** The GUID (Global Unique Identifier) of the camera.
+- **cameraId:** The camera's globally unique identifier (GUID).
 - **stream:** Specifies the stream type: `live`, `playback`, or any other configured streams (`remote`, `highres`, `lowres`).
 - **parameters:** Optional. Used for specifying playback options such as time range.
 

@@ -50,7 +50,7 @@ foreach (MediaFile.ContainedFile contained in mediaFile.ContainedFiles)
 
 ## UniqueSource
 
-A `UniqueSource` identifies one source stream inside the file (a camera, an audio source, or a metadata stream). Use it when the application needs to show which sources are present, what media types they carry, and how they should be presented in a review UI.
+A `UniqueSource` identifies one source stream inside the file: a camera, an audio source, or a metadata stream. Use it when the application needs to show which sources are present, what media types they contain, and how to present them in a review UI.
 
 | Member | Type | Description |
 |---|---|---|

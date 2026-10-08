@@ -14,7 +14,7 @@ Deny rules at an access point take precedence over grant rules at the same point
 - **Cardholder and credential lifecycle, status methods, builder workflow, credential requests**: see [About cardholders and credentials](platform-sdk-cardholders-and-credentials).
 - **Doors, areas, elevators, and per-access-point wiring**: see [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points).
 - **Access-rule creation, member management, schedule construction, twilight coverage**: see [About access rules and schedules](platform-sdk-access-rules-and-schedules).
-- **Access control units, interface modules, and the peripheral type families**: see [About access control units and interface modules](platform-sdk-access-control-units).
+- Access control units, interface modules, and peripheral types: see [About access control units and interface modules](platform-sdk-access-control-units).
 - **Reusable door configuration applied to many doors at once**: see [Door templates](platform-sdk-door-templates).
 - **Active and archived visitors, recreation of returning visitors**: see [Visitors](platform-sdk-visitors).
 - **Mobile credentials**: see [Mobile credentials](platform-sdk-mobile-credentials).

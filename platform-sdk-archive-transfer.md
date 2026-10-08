@@ -144,7 +144,7 @@ For one-time transfers that should not be persisted as a recurring group, the ma
 
 ### Manual trickling
 
-`CreateManualTricklingTransferHandler` returns `ManualTricklingTransferService`, used to move archives from archiver to archiver. It supports the same content filters as the manual backup service plus the full builder time-range surface: `SetTimeRange`, `SetTimeRangeBetween`, and `SetFromLastMinute` / `SetFromLastHour` / `SetFromLastDays`. Configure sources with `SetSources` and the destination archiver with `SetDestination(Guid)`, then call `StartTransfer`. `StartTransfer` requires that the destination resolves to a running entity and that the destination is not also listed in the sources when a source entry is a `Role`.
+`CreateManualTricklingTransferHandler` returns `ManualTricklingTransferService`, used to move archives from archiver to archiver. It supports the same content filters as the manual backup service plus the full set of builder time-range methods: `SetTimeRange`, `SetTimeRangeBetween`, `SetFromLastMinute`, `SetFromLastHour`, and `SetFromLastDays`. Configure sources with `SetSources` and the destination archiver with `SetDestination(Guid)`, and then call `StartTransfer`. `StartTransfer` requires that the destination resolves to a running entity and that the destination is not also listed in the sources when a source entry is a `Role`.
 
 ## Querying transfer status and history
 

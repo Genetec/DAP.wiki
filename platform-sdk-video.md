@@ -21,7 +21,7 @@ Scheduled recording is controlled by the `ScheduledRecordingModes` in `Camera.Re
 
 When `UseCustomRecordingSettings` is `false`, the camera uses the recording configuration of its controlling `ArchiverRole`. When it is `true`, the camera uses its own configuration. Changing a recording setting through `Camera.RecordingConfiguration` automatically enables custom recording settings for that camera.
 
-Configure the Archiver role to define defaults for the cameras it controls, then enable custom settings only for cameras that require different values.
+Configure the Archiver role to define defaults for the cameras it controls, and then enable custom settings only for cameras that require different values.
 
 ## Query video and archive metadata
 

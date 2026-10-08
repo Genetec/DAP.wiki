@@ -177,7 +177,7 @@ This enumeration lists the camera feature capabilities supported by video units 
 | ArchiveStorageDetails | 34 | Archive storage details |
 | VideoPage | 35 | Video configuration page |
 | SystemStatus | 36 | System status monitoring |
-| RecordOnAuxArc | 37 | Recording on auxiliary archiver |
+| RecordOnAuxArc | 37 | Recording on Auxiliary Archiver |
 | RecordOnEdge | 38 | Recording on edge storage |
 | ForensicSearch | 39 | Forensic video search |
 | Overlay | 40 | Metadata and text overlay |

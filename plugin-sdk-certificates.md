@@ -35,7 +35,7 @@ Genetec.Dap.CodeSamples.MyPlugin.cert
 
 ## Certificate location
 
-The certificate file must be placed in a **`Certificates`** folder located in the same directory as the plugin DLL:
+Place the certificate file in a `Certificates` folder in the same directory as the plugin DLL:
 
 ```text
 YourPlugin.dll

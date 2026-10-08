@@ -75,7 +75,7 @@ For batch standardization across many doors, see [Door templates](platform-sdk-d
 
 ### Preferred unit and interface
 
-Doors can be steered toward a preferred access control unit and interface module:
+Configure a preferred access control unit and interface module for a door:
 
 - `SetPreferredUnit(Guid preferredUnitGuid)` and `RemovePreferredUnit()` set or clear the unit preference.
 - `SetPreferredInterface(Guid preferredInterfaceGuid)` and `RemovePreferredInterface()` set or clear the interface module preference.

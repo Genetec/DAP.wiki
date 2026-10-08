@@ -108,7 +108,7 @@ Security Center calls `IsSupported` and `Query` on a background thread, so readi
 
 ### Registering the provider
 
-Pass your own `IVehicleFeed` implementation to the provider, then initialize it before registering it.
+Pass your own `IVehicleFeed` implementation to the provider, and then initialize it before registering it.
 
 ```csharp
 public class SampleModule : Module

@@ -59,6 +59,8 @@ An integration can use `EntityMappings` to associate Security Center entities wi
 
 ## Manage entity mappings
 
+You can add, update, and remove entity mappings.
+
 ### EntityMappings property
 
 The `role.EntityMappings` getter returns a detached `List<EntityMapping>`. The `EntityMapping` objects in the list are detached too. Adding or removing an item, or changing an item's `XmlInfo`, does not update the role until you assign the complete list to `role.EntityMappings`.

@@ -318,7 +318,7 @@ Delete a channel:
 DELETE /ExternalIntegrations/DemoCampus
 ```
 
-A delete removes the RIO bus and the corresponding hardware endpoints. Do not delete and recreate a channel as a normal update strategy. If you need to modify the bus, read the current configuration, preserve stable names and label order, then send a replacement `RioBus` with `PUT`.
+A delete removes the RIO bus and the corresponding hardware endpoints. Do not delete and recreate a channel as a normal update strategy. If you need to modify the bus, read the current configuration, preserve stable names and label order, and then send a replacement `RioBus` with `PUT`.
 
 ## Runtime lifecycle
 

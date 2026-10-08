@@ -205,6 +205,8 @@ ModifyEntityState(PluginGuid, new PluginStateEntry("Connection", "Connected"));
 
 ## State types
 
+Use informational, warning, or error states to describe the plugin's current condition.
+
 ### Success state (green)
 
 Indicates normal operation:

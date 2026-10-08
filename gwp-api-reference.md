@@ -735,6 +735,8 @@ Represents a connection to a Media Gateway server for multiplexing multiple play
 
 ## Enumerations
 
+Use the enumeration values below to interpret errors, player states, and control options.
+
 ### ErrorCode
 
 Error codes for fatal errors.
@@ -844,6 +846,8 @@ Iris operation enumeration for PTZ iris control.
 
 ## Event types
 
+Event handlers receive the payloads listed below.
+
 ### ErrorStatusEvent
 
 ```typescript
@@ -926,6 +930,8 @@ Iris operation enumeration for PTZ iris control.
 ```
 
 ## Type definitions
+
+These types describe player statistics and the token retrieval callback.
 
 ### IPlayerStats
 

@@ -20,7 +20,7 @@ External applications are standalone programs, such as console applications, Win
 
 These require the Security Center SDK to be installed on the server running the integration. The runtime SDK version used by these integrations is determined by the installed SDK assemblies, not by the version used at compile time.
 
-Internal integrations are plugins (custom Roles) and workspace modules. Plugins are deployed on the Security Center server and hosted by its server-side plugin host; workspace modules are deployed on client workstations and hosted by Security Desk or Config Tool. Either way, the integration uses the SDK assemblies bundled with the installed Security Center version, so you do not need to install a separate SDK. It loads against the runtime SDK provided by its host.
+Internal integrations are custom role plugins and workspace modules. Plugins are deployed on the Security Center server and hosted by its server-side plugin host; workspace modules are deployed on client workstations and hosted by Security Desk or Config Tool. Either way, the integration uses the SDK assemblies bundled with the installed Security Center version, so you do not need to install a separate SDK. It loads against the runtime SDK provided by its host.
 
 ## .NET framework and hosting compatibility
 

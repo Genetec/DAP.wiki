@@ -15,7 +15,7 @@ Use `Role.SpecificConfiguration` for ordinary plugin settings that do not requir
 
 ## Administrator-managed configuration
 
-`AdminConfigXml` is a read-write `string` property. Despite its name, the SDK does not validate the value as XML. Store serialized text that your plugin understands, such as JSON or XML.
+`AdminConfigXml` is a read-write `string` property. Despite its name, the SDK does not validate the value as XML. Store serialized text that your plugin can parse, such as JSON or XML.
 
 The following example stores and retrieves administrator-managed configuration:
 

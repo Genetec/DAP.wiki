@@ -38,7 +38,7 @@ The logged-on user must have write access to both the camera and its associated 
 
 ## Updating network settings atomically
 
-For network changes, prefer `VideoUnit.UpdateNetworkSettings(IPAddress, IPAddress, IPAddress)` over setting properties one at a time. The single call validates the IP, subnet mask, and gateway together. Writing the address properties one at a time also validates, but each write is checked against the values still stored for the other two, so a valid target combination that changes more than one value can be rejected or only partially applied. `IsNetworkSettingsCombinationValid(...)` enables the integration to check before committing, an invalid combination is rejected rather than applied. A successful call also turns off DHCP and switches the unit to a static configuration, and requires the connected user to have write access to the unit.
+For network changes, prefer `VideoUnit.UpdateNetworkSettings(IPAddress, IPAddress, IPAddress)` over setting properties one at a time. The single call validates the IP, subnet mask, and gateway together. Writing the address properties one at a time also validates, but each write is checked against the values still stored for the other two, so a valid target combination that changes more than one value can be rejected or only partially applied. `IsNetworkSettingsCombinationValid(...)` enables the integration to check before committing. An invalid combination is rejected rather than applied. A successful call also turns off DHCP and switches the unit to a static configuration, and requires the connected user to have write access to the unit.
 
 ## Recording inheritance and scheduled modes
 

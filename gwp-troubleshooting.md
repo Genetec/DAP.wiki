@@ -242,10 +242,10 @@ gwp.enableLogs(true);
 
 ### Check the browser console
 
-1. Open Developer Tools (F12)
-2. Go to the **Console** tab
-3. Look for error messages, warnings, or GWP logs
-4. Note error codes and descriptions
+1. Press **F12** to open browser developer tools.
+2. Go to the **Console** tab.
+3. Look for error messages, warnings, or GWP logs.
+4. Note error codes and descriptions.
 
 ### Check the Network tab
 

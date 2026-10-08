@@ -1,6 +1,6 @@
 # Executing saved tasks
 
-Saved tasks are report queries stored in Security Center that you can retrieve and execute through the Web SDK. Tasks are either public (visible to all users) or private (visible only to the user who created them).
+Saved tasks are report queries stored in Security Center that you can retrieve and execute through the Web SDK. Public tasks are visible to all users. Private tasks are visible only to the user who created them.
 
 > [!NOTE]
 > All task routes on this page require saved-task execution from the Web SDK to be enabled on the server. If it is disabled, every listing and execution request fails with `Feature is not enabled.`

@@ -736,10 +736,10 @@ public class MonitoringMacro : UserMacro
 ```
 
 > [!IMPORTANT]
-> - `Exit()` can **only** be called in macros with `KeepRunningAfterExecute = true`
-- Calling it on other macros throws `InvalidOperationException`
-- After calling `Exit()`, `CleanUp()` is called automatically
-- This is the proper way to stop a long-running macro from within (rather than external abort)
+> - `Exit()` can **only** be called in macros with `KeepRunningAfterExecute = true`.
+> - Calling it on other macros throws `InvalidOperationException`.
+> - After calling `Exit()`, `CleanUp()` is called automatically.
+> - Use this method to stop a long-running macro from within its code instead of requesting an external abort.
 
 ## Macro instance events
 

@@ -4,9 +4,9 @@ Pinnable content builders create visual content for pinnable popups in Security 
 
 Use pinnable content builders when you need to display persistent, supplementary information that operators can keep visible while working. Examples include:
 
-- A live status dashboard showing device health across the system.
-- A notification tray that displays recent events or alerts from a third-party integration.
-- A quick-access control panel for custom hardware such as lighting or HVAC systems.
+- A live status dashboard showing device health across the system
+- A notification tray that displays recent events or alerts from a third-party integration
+- A quick-access control panel for custom hardware such as lighting or HVAC systems
 
 ## How pinnable content builders work
 

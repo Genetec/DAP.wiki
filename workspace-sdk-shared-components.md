@@ -12,13 +12,13 @@ Use shared components when your custom page needs to include one of Security Des
 
 ## How shared components work
 
-1. Security Desk creates shared component instances during startup, one per monitor for each type
+1. Security Desk creates shared component instances during startup, one per monitor for each type.
 2. Per-monitor components are stored in `Monitor.SharedComponents`. Application-wide components are stored in `Workspace.SharedComponents`. All three built-in types (TileCanvas, DashboardPane, MetadataPane) are per-monitor.
-3. When a page activates, it retrieves a shared component from the monitor's collection by type identifier
-4. The page places the `SharedComponent` wrapper into a `ContentControl` in its view
-5. The page calls `Connect()` to render the shared component inside the host control
-6. When the page deactivates, it calls `Disconnect()` and clears the host control
-7. The shared component remains in the collection and other pages can retrieve and connect it
+3. When a page activates, it retrieves a shared component from the monitor's collection by type identifier.
+4. The page places the `SharedComponent` wrapper into a `ContentControl` in its view.
+5. The page calls `Connect()` to render the shared component inside the host control.
+6. When the page deactivates, it calls `Disconnect()` and clears the host control.
+7. The shared component remains in the collection and other pages can retrieve and connect it.
 
 The collection is read-only. Modules retrieve and host existing shared components but do not register or unregister them.
 

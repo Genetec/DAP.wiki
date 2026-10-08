@@ -118,7 +118,7 @@ The system uses `SupportsOperationMode()` to filter readers for the active workf
 
 `CardholderCredentialReader` is an alternative base class for readers that need cardholder context. It shares the same abstract members and events as `CredentialReader`, but adds a `CardholderId` property that the system sets when the reader operates within a cardholder workflow, such as adding a credential from a cardholder's page.
 
-Use `CardholderCredentialReader` instead of `CredentialReader` when the reader's behavior or interface depends on which cardholder is being enrolled. For example, a reader that queries the cardholder's existing credentials to prevent duplicate enrollment, or a reader that displays the cardholder's name in its interface for operator confirmation.
+Use `CardholderCredentialReader` instead of `CredentialReader` when the reader's behavior or interface depends on which cardholder is being enrolled. For example, a reader can query the cardholder's existing credentials to prevent duplicate enrollment or display the cardholder's name in its interface for operator confirmation.
 
 ```csharp
 public class MyCardholderReader : CardholderCredentialReader

@@ -2,7 +2,7 @@
 
 The Genetec Web Player (GWP) is a JavaScript/TypeScript library for displaying live and recorded Security Center video in web applications. It connects to a Media Gateway over WebSocket and provides controls for playback, audio, and PTZ.
 
-This guide shows how to integrate GWP into your application, including setup, authentication, player lifecycle, PTZ control, timeline management, and diagnostics.
+Integrating GWP into your application involves setup, authentication, player lifecycle management, PTZ control, timeline management, and diagnostics.
 
 ## Architecture
 
@@ -347,7 +347,7 @@ const getTokenFct = async (cameraId) => {
 ```
 
 > [!IMPORTANT]
-> Do not hardcode credentials in browser-side code. Use server-side logic to fetch tokens securely: have your backend handle token requests with Security Center user credentials, then pass the token to the browser.
+> Do not hardcode credentials in browser-side code. Use server-side logic to fetch tokens securely: have your backend handle token requests with Security Center user credentials, and then pass the token to the browser.
 
 The token flow has these effects:
 
@@ -732,7 +732,7 @@ Track startup and recovery operations in your application so only one operation 
 
 After an established connection is lost, allow GWP to reconnect during your application's recovery period. Schedule only one endpoint-switch attempt, cancel it if streaming resumes, and cancel pending application retry timers when the user stops viewing.
 
-Before switching an established player to another endpoint, call `stop()`, then await the new `start()` call. Calling `stop()` or allowing an application timeout to expire does not cancel a pending `start()` call.
+Before switching an established player to another endpoint, call `stop()`, and then await the new `start()` call. Calling `stop()` or allowing an application timeout to expire does not cancel a pending `start()` call.
 
 ### Handle connection recovery in your application
 
@@ -893,7 +893,7 @@ webPlayer.timelineProvider.setTimelineRange(now, future);
 
 #### Account for timeline dynamics
 
-Timeline content can change in real-time:
+Timeline content can change in real time:
 
 - Sequences may get shorter, longer, or disappear
 - Archivers going offline or online affects sequence availability
@@ -1214,7 +1214,7 @@ Audio playback requires:
 
 - **Codec:** Only AAC audio is currently supported
 - **Live audio:** Camera must have a microphone
-- **Playback audio:** "Audio recording" must be enabled in the camera configuration (disabled by default in Security Center)
+- **Playback audio:** **Audio recording** must be enabled in the camera configuration. It is disabled by default in Security Center.
 - **User privileges:** User must have the **Audio (talk/listen)** privilege
 
 #### Check audio availability
@@ -1499,7 +1499,7 @@ Coordinate endpoint switching for the entire grid so individual players do not e
 1. Wait for pending player startup operations to settle and cancel application retry timers for the grid.
 2. Save the desired settings for each player and call `stop()` on the affected players.
 3. Create one shared service with `buildMediaGatewayService()` using the replacement agent's endpoint and its token callback.
-4. Restart each affected player with `startWithService()` using the replacement service, then restore its desired settings. Handle failed startup attempts before retrying.
+4. Restart each affected player with `startWithService()` using the replacement service, and then restore its desired settings. Handle failed startup attempts before retrying.
 
 Moving the players does not close the old shared connection. Account for the shared-connection cleanup limitation when designing repeated failover in a long-running page.
 

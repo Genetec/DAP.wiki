@@ -317,9 +317,9 @@ Not all SDK methods are callable through the Web SDK. A method call can succeed 
 
 The Web SDK converts each argument to the required parameter type. Supported conversions include scalar values, GUID and entity references, collection literals, and constructor expressions for SDK classes.
 
-Common binding paths include:
+Examples of supported parameter types:
 
-| Binding path | Example |
+| Parameter type | Example |
 |------|---------|
 | Primitives (`int`, `bool`, `string`, `double`) | `SetAccessPermissionLevel(5)` |
 | `System.Guid` | `Remove({map-object-id})` |

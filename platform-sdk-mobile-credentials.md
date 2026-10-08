@@ -278,7 +278,7 @@ When a cardholder replaces their phone, their existing mobile ID stays bound to 
 
 ### Identify the new device
 
-Track the previous device id from your application state, then pick the device on the user record that does not match it:
+Track the previous device id from your application state, and then pick the device on the user record that does not match it:
 
 ```csharp
 var mobileUser = await client.GetUser(mobileUserId, cancellationToken);

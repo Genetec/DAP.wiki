@@ -33,7 +33,7 @@ After discovering privilege files, the Directory:
 Client applications use separate sources for displaying privileges in the UI and for validating privilege checks:
 
 - **UI display**: Shows privileges from locally loaded XML files and any privileges added via `RegisterPrivileges()`
-- **Privilege validation**: `IsPrivilegeGranted()` only recognizes privileges that the Directory server knows about
+- **Privilege validation**: `IsPrivilegeGranted()` only recognizes privileges defined on the Directory server
 
 This separation means a privilege can appear in the Config Tool UI but still fail validation if the Directory server doesn't have the privilege definition.
 

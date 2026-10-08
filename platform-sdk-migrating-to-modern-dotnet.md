@@ -32,7 +32,7 @@ Choose a communication mechanism for your deployment:
 | HTTP API | Applications on the same machine or different machines | Implement endpoints, authentication, timeouts, and a way to retrieve progress. Protect network connections with HTTPS. |
 | Command-line helper | One operation per invocation, such as exporting a recording | Start the helper for the operation, read its output and exit code, and define cancellation behavior. |
 
-For .NET pipe examples, see [Pipe operations in .NET](https://learn.microsoft.com/en-us/dotnet/standard/io/pipe-operations).
+For .NET pipe examples, see [Pipe operations in .NET](https://learn.microsoft.com/en-us/dotnet/standard/io/pipe-operations) on Microsoft Learn.
 
 To separate the operations:
 

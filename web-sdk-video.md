@@ -2,7 +2,7 @@
 
 This guide explains the main video concepts exposed by the Web SDK and shows how to work with cameras, bookmarks, recording, PTZ, privacy protection, video protection, and video blocking.
 
-It is organized in three layers:
+The three main sections cover:
 
 - The **model**, which explains the main video entities and how they relate.
 - The **configuration** section, which explains how to read and change settings on video units, cameras, and streams.

@@ -1,13 +1,13 @@
 # Enrolling a video unit
 
-The end-to-end workflow to add a new video unit (an IP camera, encoder, or video server) to a running archiver. After successful enrollment, the unit appears as a `VideoUnit` entity, its `Camera` entities are visible in the system, and the `EnrollmentStatusChanged` event is raised on `Engine.VideoUnitManager` with `EnrollmentResult.Added`.
+Enroll an IP camera, encoder, or video server as a video unit on a running Archiver role. After successful enrollment, the unit appears as a `VideoUnit` entity, its `Camera` entities are visible in the system, and the `EnrollmentStatusChanged` event is raised on `Engine.VideoUnitManager` with `EnrollmentResult.Added`.
 
 ## Prerequisites
 
 - The Media SDK license option must be enabled on the system.
 - The target `ArchiverRole` must be running.
 - The logged-on user must hold the Add video units privilege.
-- You must know the unit's manufacturer name, product type, address (IP or hostname), port, and login credentials.
+- You must know the unit's manufacturer name, product type, IP address or hostname, port, and login credentials.
 
 ## Procedure
 

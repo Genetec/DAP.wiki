@@ -26,7 +26,7 @@ public Incident ReportIncident(
 }
 ```
 
-`Category` can be empty; when set, it must match an existing incident category, or `SaveIncident` throws `SdkException` with `SdkError.InvalidOperation` and the message `Could not save incident: Unknown category`. The creation and modification metadata properties (`CreatedBy`, `CreationTime`, `LastModifiedBy`, `LastModificationTime`) are read-only.
+`Category` can be empty; when set, it must match an existing incident category, or `SaveIncident` throws `SdkException` with `SdkError.InvalidOperation` and the message `Could not save incident: Unknown category`. The creation and modification metadata properties are read-only: `CreatedBy`, `CreationTime`, `LastModifiedBy`, and `LastModificationTime`.
 
 ## Managing categories
 

@@ -25,6 +25,8 @@ Key concepts:
 
 ## Server assignment
 
+Assign servers to the plugin role and set their priorities.
+
 ### Adding servers
 
 Servers are assigned to plugin roles in Config Tool:

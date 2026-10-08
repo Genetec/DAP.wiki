@@ -55,7 +55,7 @@ For the descriptor example, see [Localizing custom entity types](plugin-sdk-cust
 
 ## Localize custom privilege text
 
-A `.privileges.xml` file can include culture-specific `Description` and `Detail` elements. Define an element without a `language` attribute as the fallback, then add translated elements for supported cultures:
+A `.privileges.xml` file can include culture-specific `Description` and `Detail` elements. Define an element without a `language` attribute as the fallback, and then add translated elements for supported cultures:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>

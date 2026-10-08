@@ -166,7 +166,7 @@ For network configuration, find [Network - Properties tab](https://techdocs.gene
 
 ## Movement commands
 
-Continuous movement commands are start/stop pairs. Send the start command when input begins, then send the matching stop command when input ends.
+Continuous movement commands form start and stop pairs. Send the start command when input begins, and then send the matching stop command when input ends.
 
 ```csharp
 // Start panning right.

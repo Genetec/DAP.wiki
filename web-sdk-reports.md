@@ -6,7 +6,7 @@ The Security Center Web SDK provides reporting capabilities for querying histori
 
 Use activity reports to retrieve historical data and entity configuration searches to find entities.
 
-### Activity reports (this guide)
+### Activity reports
 
 Use activity reports to query historical events, activities, and time-based data.
 
@@ -29,7 +29,7 @@ Report types:
 - `TimeAttendanceActivity`
 - `UnusedCredentials`
 
-### Entity configuration searches (see referencing entities)
+### Entity configuration searches
 
 Use entity configuration reports to find entities for create, read, update, and delete operations.
 
@@ -75,7 +75,7 @@ Always check `Rsp.Status` before treating the result as complete.
 
 ### Report privileges
 
-The `/report/{reportType}` endpoint enforces the same Security Center report privileges as the matching report task in Config Tool and Security Desk. The Web SDK user must have `Log on using the SDK` and the report privilege required by each report type it calls.
+The `/report/{reportType}` endpoint enforces the same Security Center report privileges as the matching report task in Config Tool and Security Desk. The Web SDK user must have **Log on using the SDK** and the report privilege required by each report type it calls.
 
 If the user can log on but lacks the required report privilege, the request fails with `Rsp.Status: "Fail"` and `Message: "Query unsuccessful: InsufficientPrivileges"`.
 
@@ -409,7 +409,7 @@ For `DoorActivity` and `ElevatorActivity`, you can also pass an Area GUID to que
 
 ## Access control activity reports
 
-Most Access Control activity reports share the same base structure, filters, and response format.
+Most access control activity reports share the same base structure, filters, and response format.
 
 ### Common characteristics
 
@@ -465,7 +465,7 @@ The response includes these columns:
 | CredentialGuid | GUID | The unique identifier of the primary Credential involved in the event. |
 | CardholderGuid | GUID | The unique identifier of the Cardholder involved in the event. |
 | Credential2Guid | GUID | The unique identifier of the second Credential involved in the event. |
-| TimeZone | string | The standard name of the Timezone in which the event occurred. |
+| TimeZone | string | The standard name of the time zone in which the event occurred. |
 | OccurrencePeriod | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
 | AccessPointGroupGuid | GUID | The unique identifier of the access point group (Door, Area, and other entities) involved in the event. |
 | CustomEventMessage | string | The message stored in the custom event description. |
@@ -511,7 +511,7 @@ Custom events also appear in the `AccessControlRawEvent` report, but with an `Ev
 
 ### Access control report types
 
-| Report type | Entity collection filter | Description | Special Notes |
+| Report type | Entity collection filter | Description | Special notes |
 |-------------|-------------------------|-------------|---------------|
 | `CardholderActivity` | `Cardholders` | Query cardholder access events | If CardholderGroup GUID is used, all cardholders in the group are queried. |
 | `CredentialActivity` | `Credentials` | Query credential usage events | Track when specific credentials were used. |
@@ -597,14 +597,14 @@ The query has these characteristics:
 | `CredentialGuid` | GUID | The unique identifier of the primary Credential involved in the event. |
 | `CardholderGuid` | GUID | The unique identifier of the Cardholder involved in the event. |
 | `Credential2Guid` | GUID | The unique identifier of the second Credential involved in the event. |
-| `TimeZone` | string | The standard name of the Timezone in which the event occurred. |
+| `TimeZone` | string | The standard name of the time zone in which the event occurred. |
 | `OccurrencePeriod` | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
 | `AccessPointGroupGuid` | GUID | The unique identifier of the access point group (Door, Area, and other entities) involved in the event. |
 | `CustomEventMessage` | string | The message stored in the custom event description. |
 | `EventId` | int | The unique identifier of the event occurrence. |
 | `TimeStampUtc` | Timestamp | The timestamp (UTC) at which the event occurred. |
 | `TimeStampLocal` | Timestamp | The timestamp (local) at which the event occurred. |
-| `TimeZoneId` | string | The standard name of the Timezone in which the event occurred. |
+| `TimeZoneId` | string | The standard name of the time zone in which the event occurred. |
 | `ZoneId` | GUID | The unique identifier of the Zone entity involved in the event. |
 | `OfflinePeriod` | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
 
@@ -646,7 +646,7 @@ The response includes these columns:
 | `FirstTimeIn` | string | Timestamp of the first entry into the area. ISO 8601 format. |
 | `LastExitTime` | string | Timestamp of the last exit from the area. ISO 8601 format. |
 | `TotalMinutesInclusive` | int | Total time in minutes spent in the area (inclusive of entry/exit times). |
-| `TimeZoneId` | string | The timezone identifier for the area. |
+| `TimeZoneId` | string | The time zone identifier for the area. |
 
 ### Filter examples
 
@@ -702,7 +702,7 @@ The `Rsp.Result` array contains video sequence rows:
 | `StartTime` | string | The start time (UTC) of the video sequence. ISO 8601 format. |
 | `EndTime` | string | The end time (UTC) of the video sequence. ISO 8601 format. |
 | `Capabilities` | int | Capabilities integer value. |
-| `TimeZone` | string | The timezone of the device. |
+| `TimeZone` | string | The time zone of the device. |
 | `EncoderGuid` | string | The unique identifier (GUID string) of the VideoUnit (video encoder). |
 | `UsageGuid` | string | The stream usage GUID string. |
 | `OriginGuid` | string | The unique identifier (GUID string) of the origin. |
@@ -752,12 +752,12 @@ The `Rsp.Result` array contains bookmark event rows:
 | `Notes` | string | The bookmark description/notes. |
 | `XMLData` | string | Additional XML data associated with the bookmark. |
 | `Capabilities` | int | The capabilities integer value. |
-| `TimeZone` | string | The timezone of the device. |
+| `TimeZone` | string | The time zone of the device. |
 | `Thumbnail` | string | Thumbnail image data as base64 string (if available). |
 
 #### Examples
 
-Query bookmarks for a camera over a seven-day period:
+Query bookmarks for a camera over a 7-day period:
 
 ```http
 GET /report/Bookmark?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-06T00:00:00Z,2025-01-13T00:00:00Z)
@@ -810,7 +810,7 @@ The `Rsp.Result` array contains motion event rows:
 | `Notes` | string | Additional notes. |
 | `XMLData` | string | Additional XML data associated with the motion event. |
 | `Capabilities` | int | The capabilities integer value. |
-| `TimeZone` | string | The timezone of the device. |
+| `TimeZone` | string | The time zone of the device. |
 | `Thumbnail` | string | Thumbnail image data as base64 string (if available). |
 
 #### Examples
@@ -871,7 +871,7 @@ The `Rsp.Result` array contains video file rows:
 | `MetadataPath` | string | The file path of the metadata file. |
 | `ProtectionStatus` | int | The video protection flags: `0=None`, `1=Unprotected`, `2=ProtectionEnding`, `4=Protected`, and `8=ProtectedByAlarm`. |
 | `InfiniteProtection` | bool | True if the protection is infinite, otherwise false. |
-| `Drive` | string | The hard drive location (C:\, D:\, etc). |
+| `Drive` | string | The hard drive location, such as C:\ or D:\. |
 | `Error` | int | The error code integer value (0 if no error). |
 | `ProtectionEndDateTime` | string | The date at which the protection ends (UTC). ISO 8601 format. Null if InfiniteProtection is true. |
 
@@ -935,7 +935,7 @@ The `Rsp.Result` array contains motion period rows:
 | `StartTime` | string | The start time (UTC) of the motion period. ISO 8601 format. |
 | `EndTime` | string | The end time (UTC) of the motion period. ISO 8601 format. |
 | `Capabilities` | int | Capabilities integer value. |
-| `TimeZone` | string | The timezone of the device. |
+| `TimeZone` | string | The time zone of the device. |
 | `EncoderGuid` | string | The unique identifier (GUID string) of the VideoUnit (video encoder). |
 | `UsageGuid` | string | The stream usage GUID string. |
 | `OriginGuid` | string | The unique identifier (GUID string) of the origin. |
@@ -992,7 +992,7 @@ The `Rsp.Result` array contains file deletion event rows:
 | `Notes` | string | Additional notes about the file deletion. |
 | `XMLData` | string | Additional XML data associated with the file deletion event. |
 | `Capabilities` | int | The capabilities integer value. |
-| `TimeZone` | string | The timezone of the device. |
+| `TimeZone` | string | The time zone of the device. |
 
 #### Examples
 
@@ -1038,7 +1038,7 @@ The `Rsp.Result` array contains recording event rows:
 | `Notes` | string | Additional notes. |
 | `XMLData` | string | Additional XML data associated with the recording event. |
 | `Capabilities` | int | The capabilities integer value. |
-| `TimeZone` | string | The timezone of the device. |
+| `TimeZone` | string | The time zone of the device. |
 
 #### Examples
 
@@ -1084,7 +1084,7 @@ The `Rsp.Result` array contains camera event rows:
 | `Notes` | string | Additional notes or description of the camera event. |
 | `XMLData` | string | Additional XML data associated with the camera event. |
 | `Capabilities` | int | The capabilities integer value. |
-| `TimeZone` | string | The timezone of the device. |
+| `TimeZone` | string | The time zone of the device. |
 
 #### Examples
 
@@ -1125,16 +1125,16 @@ Use `CameraConfiguration` to query camera configuration, including the manufactu
 | `Resolution` | string | The resolution. |
 | `RecordingMode` | string | The recording mode. |
 | `NetworkSetting` | string | The network setting connection type. |
-| `MulticastAddress` | string | The Multicast address. |
-| `Port` | string | The Port. |
-| `Trickling` | string | The Trickling (Yes or No). |
-| `BitRate` | int | The BitRate. |
-| `ImageQuality` | int | The Image Quality. |
-| `KeyFrameInterval` | int | The Key Frame Interval. |
-| `KeyFrameIntervalUnits` | int | The Key Frame Interval unit. Values: 0=seconds, 1=images. |
-| `FrameRate` | int | The Frame Rate. |
-| `UnitFirmwareVersion` | string | The Unit Firmware Version. |
-| `UnitIpAddress` | string | The Unit Ip Address. |
+| `MulticastAddress` | string | The multicast address. |
+| `Port` | string | The port. |
+| `Trickling` | string | Trickling: Yes or No. |
+| `BitRate` | int | The bitrate. |
+| `ImageQuality` | int | The image quality. |
+| `KeyFrameInterval` | int | The key frame interval. |
+| `KeyFrameIntervalUnits` | int | The key frame interval unit. Values: 0=seconds, 1=images. |
+| `FrameRate` | int | The frame rate. |
+| `UnitFirmwareVersion` | string | The unit firmware version. |
+| `UnitIpAddress` | string | The unit IP address. |
 | `RetentionPeriod` | int | Retention period currently applied to the camera. |
 
 #### Examples
@@ -1177,7 +1177,7 @@ Use `BlockingVideoEvent` to query events when a camera is blocked or unblocked b
 | `Notes` | string | Additional notes. |
 | `XMLData` | string | XML data containing UserLevel and BlockLevel information. |
 | `Capabilities` | int | The capabilities integer value. |
-| `TimeZone` | string | The timezone. |
+| `TimeZone` | string | The time zone. |
 | `Thumbnail` | string | Base64 encoded thumbnail data (if available). |
 
 #### Examples
@@ -1814,7 +1814,7 @@ Use `LpmGpsPosition` to query GPS position history for patrollers and track thei
 | `PatrollerId` | GUID | The unique identifier of the Patroller. |
 | `Timestamp` | Timestamp | The timestamp. |
 | `TimestampUtc` | Timestamp | The timestamp (UTC). |
-| `TimeZoneId` | string | The timezone. |
+| `TimeZoneId` | string | The time zone. |
 | `MapType` | int | The map type. |
 | `X` | int | The x position. |
 | `Y` | int | The y position. |
@@ -1890,7 +1890,7 @@ Use `LprReadById` to query a specific license plate read by its unique identifie
 | `LprCameraDeviceId` | GUID | The unique identifier of the LprCamera. |
 | `Timestamp` | Timestamp | The Timestamp. |
 | `TimestampUtc` | Timestamp | The Timestamp (UTC). |
-| `TimeZoneId` | string | The timezone. |
+| `TimeZoneId` | string | The time zone. |
 | `Plate` | string | The plate number. |
 | `PlateState` | string | The plate state. |
 | `MapType` | int | The map type. |
@@ -1948,7 +1948,7 @@ Use `LprHitById` to query a specific license plate hit by its unique identifier.
 | `LprRuleId` | GUID | The unique identifier of the SharedPermitRule entity. |
 | `Timestamp` | Timestamp | The timestamp of the hit. |
 | `TimestampUtc` | Timestamp | The timestamp of the hit (UTC). |
-| `TimeZoneId` | string | The timezone. |
+| `TimeZoneId` | string | The time zone. |
 | `UserActionType` | int | The operator action taken on the hit. See [HitUserAction enumeration](web-sdk-enumerations#hituseraction-enumeration). |
 | `HitType` | int | The hit type. See [HitType enumeration](web-sdk-enumerations#hittype-enumeration). |
 | `ReasonType` | int | The hit reason. See [HitReason enumeration](web-sdk-enumerations#hitreason-enumeration). |
@@ -1963,7 +1963,7 @@ Use `LprHitById` to query a specific license plate hit by its unique identifier.
 | `Read1LprCameraDeviceId` | GUID | The unique identifier of the Device entity. |
 | `Read1Timestamp` | Timestamp | The read timestamp. |
 | `Read1TimestampUtc` | Timestamp | The read timestamp (UTC). |
-| `Read1TimeZoneId` | string | The timezone. |
+| `Read1TimeZoneId` | string | The time zone. |
 | `Read1Plate` | string | The license plate. |
 | `Read1PlateState` | string | The license plate state. |
 | `Read1MapType` | int | The map type. |
@@ -1990,7 +1990,7 @@ Use `LprHitById` to query a specific license plate hit by its unique identifier.
 | `Read2LprCameraDeviceId` | GUID | The unique identifier of the Device entity. |
 | `Read2Timestamp` | Timestamp | The read timestamp. |
 | `Read2TimestampUtc` | Timestamp | The read timestamp (UTC). |
-| `Read2TimeZoneId` | String | The timezone. |
+| `Read2TimeZoneId` | String | The time zone. |
 | `Read2Plate` | String | The license plate. |
 | `Read2PlateState` | String | The license plate state. |
 | `Read2MapType` | Int32 | The map type. |
@@ -2669,10 +2669,10 @@ Use `Incident` to query incident records created in Security Center. Incidents c
 | `CreatedBy` | GUID | The unique identifier of the user that created the incident. |
 | `ModifiedBy` | GUID | The unique identifier of the user that modified the incident. When an incident is created, this field is generally the same as the user that created the incident. |
 | `GuidReference` | string | An XML string that represents the entities that are attached as reference to this incident. |
-| `CreationTimestamp` | Timestamp | The timestamp (UTC) creation of the incident. This is the time saved when the user clicks on the Create Button. |
+| `CreationTimestamp` | Timestamp | The timestamp in UTC when the incident was created. This is the time saved when the user clicks **Create**. |
 | `ModificationTimestamp` | Timestamp | The timestamp (UTC) of the modification of the incident. |
-| `AlarmInstance` | int | The unique Id of the alarm responsible of the incident. |
-| `EventType` | int | The EventType responsible of the incident. |
+| `AlarmInstance` | int | The unique ID of the alarm responsible for the incident. |
+| `EventType` | int | The EventType responsible for the incident. |
 | `IncidentTimestamp` | Timestamp | The timestamp (UTC) the incident initially got created. This happens as soon as the alarm is acknowledged. |
 | `Category` | string | The category of the incident. |
 | `AttachedData` | string | An XML string that represents the attached video sequence to the incident |
@@ -2799,7 +2799,7 @@ The response includes these columns:
 | `CredentialGuid` | string | The unique identifier (GUID string) of the primary Credential involved in the event. |
 | `CardholderGuid` | string | The unique identifier (GUID string) of the Cardholder (visitor) involved in the event. |
 | `Credential2Guid` | string | The unique identifier (GUID string) of the second Credential involved in the event. |
-| `TimeZone` | string | The standard name of the Timezone in which the event occurred. |
+| `TimeZone` | string | The standard name of the time zone in which the event occurred. |
 | `OccurrencePeriod` | int | The offline period type during which the event took place. Values: 0=None (Online), 1=GracePeriod, 2=OfflineAlarmPeriod, 3=Offline. |
 | `AccessPointGroupGuid` | string | The unique identifier (GUID string) of the access point group (Door, Area, and other entities) involved in the event. |
 | `CustomEventMessage` | string | The message stored in the custom event description. |

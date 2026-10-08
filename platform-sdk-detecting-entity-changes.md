@@ -92,7 +92,7 @@ The value does not identify the person or component that initiated the operation
 
 For configuration and relationship notifications, treat the notification as a request to refresh saved application state. Read the current values from the entity object or its loaded relationship collection. Do not try to reconstruct a change from event arguments that do not contain a field-level delta.
 
-For a runtime-state event that provides the reported state, use the event payload for that transition. A cached entity property is not guaranteed to be refreshed before the callback. For example, `DoorIOStateChangeEventArgs.IsActive` can report that a door sensor is inactive before `Door.IsOpen` reflects the closed state. If your application needs a complete entity snapshot, defer or coalesce the refresh, then reread and compare the properties that it uses.
+For a runtime-state event that provides the reported state, use the event payload for that transition. A cached entity property is not guaranteed to be refreshed before the callback. For example, `DoorIOStateChangeEventArgs.IsActive` can report that a door sensor is inactive before `Door.IsOpen` reflects the closed state. If your application needs a complete entity snapshot, defer or coalesce the refresh, and then reread and compare the properties that it uses.
 
 Do not assume that a handler runs on the user interface thread. If a handler updates user interface controls, marshal that work to the application's dispatcher. Keep shared application state synchronized with the mechanism used by your application.
 

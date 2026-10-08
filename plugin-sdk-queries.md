@@ -1,6 +1,6 @@
 # About plugin queries
 
-Plugins respond to queries from clients (Security Desk, Config Tool, Web SDK). Understanding the query flow is important for proper implementation.
+Plugins respond to queries from Security Desk, Config Tool, and the Web SDK.
 
 ## Query flow architecture
 

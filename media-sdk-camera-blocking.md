@@ -6,7 +6,7 @@ Camera blocking is configured outside the Media SDK. The Media SDK exposes APIs 
 
 ## Where blocking shows up
 
-| Surface | Question it answers | Use |
+| SDK type or member | Question it answers | Use |
 |---|---|---|
 | `LiveBlockingConfiguration.IsLiveBlocked` | Is live video blocked for this camera and user, right now? | Pre-flight check before starting a live-video action |
 | `MediaPlayer.StreamingConnectionStatus` | Is the stream the player is showing blocked right now? | Check for `StreamingConnectionStatus.Blocked`; subscribe to `StreamingConnectionStatusChanged` |
@@ -66,7 +66,7 @@ A blocked frame is an access decision, not a missing image. Show a message that 
 
 ## BlockCameraUpdated and MediaBlockingConfiguration
 
-`VideoSourceFilter` (and `AudioVideoSourceFilter`, by inheritance) raises `BlockCameraUpdated` when the camera's blocking configuration changes during playback. The event argument carries a `MediaBlockingConfiguration` that can evaluate blocking rules for a UTC timestamp and a security level.
+`VideoSourceFilter` raises `BlockCameraUpdated` when the camera's blocking configuration changes during playback. `AudioVideoSourceFilter` inherits this behavior. The event argument carries a `MediaBlockingConfiguration` that can evaluate blocking rules for a UTC timestamp and a security level.
 
 ```csharp
 VideoSourceFilter filter = new VideoSourceFilter();

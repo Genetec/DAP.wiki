@@ -609,7 +609,7 @@ Send email to address directly:
 ```http
 POST /action?q=SendEmail(admin@example.com,Alert notification)
 ```
-Sends email directly to an email address (bypasses user lookup).
+Sends email directly to an email address without a user lookup.
 
 Parameters:
 - `recipient` (string): The email address to send to (must be a valid email address).

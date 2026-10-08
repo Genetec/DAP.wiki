@@ -130,7 +130,7 @@ The SDK provides multiple logon methods organized into three categories, all acc
 
 ### Modern async methods (recommended)
 
-**`LogOnAsync` method family** returns `Task<ConnectionStateCode>` for use with async/await:
+`LogOnAsync` overloads return `Task<ConnectionStateCode>` for use with async/await:
 
 ```csharp
 ConnectionStateCode result = await engine.LogOnAsync(server, username, password);

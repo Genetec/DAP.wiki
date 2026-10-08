@@ -1,6 +1,6 @@
 ﻿# Referencing SDK assemblies
 
-Security Center SDK projects reference SDK assemblies from the installed SDK at compile time. External applications resolve those assemblies from an SDK or Security Center installation at runtime. This page explains how to configure project references, disable Copy Local, and initialize an assembly resolver for external applications.
+Security Center SDK projects reference SDK assemblies from the installed SDK at compile time. External applications resolve those assemblies from an SDK or Security Center installation at runtime. For an external application, configure project references, disable **Copy Local**, and initialize an assembly resolver.
 
 ## Compile-time references
 

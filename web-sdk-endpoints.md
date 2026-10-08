@@ -39,8 +39,6 @@ See [Monitoring events and alarms](web-sdk-events-and-alarms).
 | `/alarm?q={query}` | GET | Trigger and acknowledge alarms, and check their status |
 | `/activealarms` | GET | Get list of active alarms |
 
-See [Monitoring events and alarms](web-sdk-events-and-alarms).
-
 ## Report endpoints
 
 | Endpoint | Method | Purpose |

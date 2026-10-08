@@ -146,11 +146,11 @@ These rules apply to every frame handler. Re-accessing a disposed `DecodedFrameC
 - Dispose `FrameDecodedEventArgs` (or `AudioFrameDecodedEventArgs`) before the handler returns. Use `using (e)` so disposal happens even on exceptions.
 - Do not store `DecodedFrameContent`, `DecodedAudioFrameContent`, `RgbDecodedFrame`, or the event argument beyond the handler. Copy data into application-owned buffers if a later thread needs to process it.
 - Dispose `RgbDecodedFrame` returned by `GetBitmap()` independently from the event argument.
-- When `e.IsBlocked` is `true`, `DecodedFrameContent` is `null`. Branch on `IsBlocked` before touching frame content.
+- When `e.IsBlocked` is `true`, `DecodedFrameContent` is `null`. Branch on `IsBlocked` before accessing frame content.
 - Stop and dispose the filter when processing ends.
 
 ## See also
 
 - [About MediaPlayer](media-sdk-play-video): MediaPlayer WPF control for live, recorded, and local-file playback.
-- [About camera blocking](media-sdk-camera-blocking): Evaluating camera-blocking state across Media SDK surfaces.
+- [About camera blocking](media-sdk-camera-blocking): Evaluating camera-blocking state in Media SDK components.
 - [About PlaybackStreamReader](media-sdk-playback-stream-reader): Reading raw recorded video, audio, or metadata frames as data.

@@ -1,6 +1,6 @@
 # About access rules and schedules
 
-An `AccessRule` is the policy entity that decides who can pass through which access points, and on which schedule. A `Schedule` is the time-coverage entity the rule (and many other parts of Security Center) consults to decide whether a moment in time is "in" the schedule. Together, the two entities are the time-and-policy layer of access control.
+An `AccessRule` defines who can pass through which access points and on which schedule. A `Schedule` defines time coverage used by access rules and other Security Center features. Use the two entities together to configure access by person, access point, and time.
 
 ## Access rules
 

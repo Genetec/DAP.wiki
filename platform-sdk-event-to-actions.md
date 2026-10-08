@@ -3,13 +3,13 @@
 An event-to-action links an action to an event: when the event occurs, Security Center executes the action. This page explains how to retrieve, create, update, and remove event-to-action rules through the Platform SDK, and which rule configurations the SDK cannot create.
 
 > [!NOTE]
-> The Security Center Administrator Guide describes event-to-actions as a legacy feature and recommends event-based automations for new configurations. The Platform SDK cannot create automations, so use event-to-action rules when an integration must configure an event response. For the product concept and the Config Tool procedure, find [Creating event-to-actions](https://techdocs.genetec.com/search/all?query=Creating+event-to-actions&content-lang=en-US) on the Genetec TechDoc Hub.
+> Use event-to-action rules when your integration must configure an event response through the Platform SDK. The Platform SDK cannot create event-based automations. For the product concept and the Config Tool procedure, find [Creating event-to-actions](https://techdocs.genetec.com/search/all?query=Creating+event-to-actions&content-lang=en-US) on the Genetec TechDoc Hub.
 
 Rules are stored on a configured source entity through the `EventToActions` collection exposed by every entity. A rule stored on a door can match events associated with that door and its access points, and a rule stored on an alarm can match events from that alarm. Security Center also evaluates related sources. For example, a rule stored on an area can match events from the area's access points, and a rule stored on a cardholder group can match events from its member cardholders, including nested groups. Rules stored on the `SystemConfiguration` entity are evaluated for every event (see [Creating a system-wide rule](#creating-a-system-wide-rule)).
 
 ## Building an action
 
-Build the action with `ActionManager.BuildAction`, then attach it to a rule with `EventToActions.Add` on the source entity. The `recipient` is the entity the action targets (the alarm to trigger, the output to activate), and the `schedule` restricts when the rule applies:
+Build the action with `ActionManager.BuildAction`, and then attach it to a rule with `EventToActions.Add` on the source entity. The `recipient` is the entity the action targets (the alarm to trigger, the output to activate), and the `schedule` restricts when the rule applies:
 
 ```csharp
 public EventToAction CreateDoorForcedAlarmRule(

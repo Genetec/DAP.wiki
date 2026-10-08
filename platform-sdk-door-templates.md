@@ -1,6 +1,6 @@
 # About door templates
 
-In Security Center, a *door template* is a reusable bundle of door configuration that you project onto one or more doors. Instead of configuring each door individually, you build a template once and apply it to every door that should share the same configuration.
+In Security Center, a *door template* contains reusable door configuration that you apply to one or more doors. Build a template once and apply it to every door that should share the same configuration.
 
 A `DoorTemplate` (in `Genetec.Sdk.Entities.AccessPoints.DoorTemplates`) bundles four independent categories. Each category is enabled by a feature toggle on the template:
 

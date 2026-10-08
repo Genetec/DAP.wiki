@@ -120,7 +120,7 @@ POST /entity?q=entity={user-guid},DefaultMeasurementSystem=Metric
 
 ### Security level
 
-The security level (1 to 254) controls access to privacy-protected camera video. `1` is the highest clearance and `254` is the lowest. When a camera is blocked at a specific blocking level, users with a numerically higher security level than that blocking level cannot view the blocked video. A user's effective security level for a specific camera can be read using `GetSecurityLevelForCamera`.
+The security level ranges from 1 to 254 and controls access to privacy-protected camera video. `1` is the highest clearance and `254` is the lowest. When a camera is blocked at a specific blocking level, users with a numerically higher security level than that blocking level cannot view the blocked video. A user's effective security level for a specific camera can be read using `GetSecurityLevelForCamera`.
 
 ```http
 POST /entity?q=entity={user-guid},IsSecurityLevelInherited=false,SecurityLevel=5

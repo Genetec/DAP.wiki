@@ -8,7 +8,7 @@
 
 You don't construct `AnalogMonitorController` directly. Get one from `AnalogMonitorControllerFactory`, passing the connected engine and the GUID of the plugin role that owns the analog monitor workflow. The factory returns `null` when the engine is `null` or is not connected to a Directory. Getting a controller also requires the system license to allow Media SDK access.
 
-Subscribe to the events you care about, then keep the controller alive for as long as the integration needs to receive notifications. Dispose it when the workflow ends.
+Subscribe to the events the integration needs, and then retain the controller for as long as the integration needs to receive notifications. Dispose it when the workflow ends.
 
 ## AnalogMonitorController
 
@@ -106,5 +106,5 @@ controller.Dispose();
 
 ## See also
 
-- [About camera blocking](media-sdk-camera-blocking): Evaluating camera-blocking state across Media SDK surfaces.
+- [About camera blocking](media-sdk-camera-blocking): Evaluating camera-blocking state in Media SDK components.
 - [About MediaPlayer](media-sdk-play-video): MediaPlayer WPF control for live, recorded, and local-file playback.
