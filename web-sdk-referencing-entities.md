@@ -294,6 +294,85 @@ Two characters cannot be used in a projected name, because they separate the que
 
 Backslash escaping does not resolve either case. To read a field whose name contains `,` or `@`, use `GET /customField/{entityId}/{customFieldName}` for a known entity instead of projecting it in a report.
 
+## Filter entities by subtype
+
+Use `EntityTypeFilter.Add` to restrict an entity configuration search to a subtype. For example, `EntityTypes@Device` selects every device type, including inputs, outputs, and readers. To select only alarm panel inputs, use:
+
+```http
+GET /report/EntityConfiguration?q=EntityTypeFilter.Add(Device,Bw==),Page=1,PageSize=5
+```
+
+`Device` identifies the entity type. `Bw==` is the Base64 encoding of the single byte `7`, which identifies the `AlarmPanelInput` device subtype. Encode the numeric byte value, not the text character `"7"`. The query returns matching device GUIDs and uses the same paging behavior as other entity configuration searches.
+
+The second argument is a Base64-encoded byte array. A decimal value such as `7` or a collection literal such as `{7}` does not work for this argument. See [Base64-encoded byte array](#base64-encoded-byte-array) for the encoding rule.
+
+These filters select specific subtypes:
+
+| Entity type | Subtype | Byte value | Base64 argument |
+|---|---|---|---|
+| `Device` | `Input` | `2` | `Ag==` |
+| `Device` | `Output` | `3` | `Aw==` |
+| `Device` | `AlarmPanelInput` | `7` | `Bw==` |
+| `Role` | `Archiver` | `5` | `BQ==` |
+| `Camera` | `PTZCamera` | `1` | `AQ==` |
+| `Stream` | `Video` | `1` | `AQ==` |
+
+The value depends on the entity type. The same Base64 argument can select different subtypes for different entity types.
+
+To select more than one subtype, encode the subtype bytes together as one Base64 value. For example, the bytes `2` and `3` produce `AgM=`. This query selects input and output devices:
+
+```http
+GET /report/EntityConfiguration?q=EntityTypeFilter.Add(Device,AgM=),Page=1,PageSize=10
+```
+
+Use the subtype filter without adding `EntityTypes@Device` for the same entity type. Adding the unrestricted entity type includes all its subtypes and removes the restriction.
+
+Subtype filters are available for `AccessPoint`, `Application`, `Camera`, `Device`, `File`, `InterfaceModule`, `LprUnit`, `OvertimeRule`, `Patroller`, `Role`, and `Stream`. Use a subtype value defined for the selected entity type. A request can return `Ok` with an empty result when no matching entities exist.
+
+### Application subtype filters
+
+For `Application`, use the filter codes in this table. These codes differ from the numeric values of the `ApplicationType` enumeration. The `ApplicationType` name in each response identifies the matching application type.
+
+| `ApplicationType` name | Filter byte | Base64 argument |
+|---|---|---|
+| `ConfigTool` | `2` | `Ag==` |
+| `AccessManager` | `3` | `Aw==` |
+| `AccessDatastore` | `0` | `AA==` |
+| `Sdk` | `8` | `CA==` |
+| `SecurityDesk` | `4` | `BA==` |
+| `IntegrationService` | `13` | `DQ==` |
+| `MobileServer` | `23` | `Fw==` |
+| `MobileServerSlave` | `24` | `GA==` |
+| `WebClient` | `14` | `Dg==` |
+| `MobileClient` | `27` | `Gw==` |
+| `Federation` | `15` | `Dw==` |
+| `RoamingFederation` | `16` | `EA==` |
+| `AccessDatastoreMacroManager` | `9` | `CQ==` |
+| `GcsRemote` | `30` | `Hg==` |
+| `SaasOperation` | `32` | `IA==` |
+| `SaasConfiguration` | `33` | `IQ==` |
+| `WebConfiguration` | `34` | `Ig==` |
+
+For example, retrieve Config Tool application entities with filter byte `2`:
+
+```http
+GET /report/EntityConfiguration?q=EntityTypeFilter.Add(Application,Ag==),ReturnFields@Name@ApplicationType,Page=1,PageSize=10
+```
+
+This query returns application GUIDs, names, and `ApplicationType=ConfigTool`.
+
+### Role searches that require filtering the response
+
+The subtype filters for Unit Assistant, Web App Server, and Reverse Tunnel Client can return more than one role type. Include `ReturnFields@Name@Type`, and then keep only rows with the required `Type` value.
+
+For example, this query retrieves candidates for Unit Assistant roles:
+
+```http
+GET /report/EntityConfiguration?q=EntityTypeFilter.Add(Role,GQ==),ReturnFields@Name@Type,Page=1,PageSize=10
+```
+
+Keep rows whose `Type` is `UnitAssistant`. For Web App Server, use `Hw==` and keep `Type=WebAppServer`. For Reverse Tunnel Client, use `IA==` and keep `Type=ReverseTunnelClient`. Apply this check to every page. These queries do not restrict the response to the named role type by themselves.
+
 ## Choosing the right report endpoint
 
 Use `/report/EntityConfiguration` when you need a general-purpose entity search.
@@ -1259,8 +1338,11 @@ When providing parameter values, use the `Property=Value` format. Below are the 
 
 ### Base64-encoded byte array
 
-- Format: A Base64-encoded string.
-- Example: `Image=SGVsbG8sIHdvcmxkIQ==`
+Send byte-array property values and method arguments as Base64 strings. This rule also applies when the bytes represent numbers rather than image data.
+
+For example, the single byte `7` encodes as `Bw==`. The bytes `2` and `3` encode together as `AgM=`. Preserve the `=` padding characters. Encode the byte values directly, not a string containing their decimal digits.
+
+`EntityTypeFilter.Add(Device,Bw==)` uses this format to select alarm panel inputs. For the complete request, see [Filter entities by subtype](#filter-entities-by-subtype). Ordinary list and collection arguments use the syntax in [List or collection](#list-or-collection); the Base64 rule applies specifically to byte arrays.
 
 ### XElement (XML)
 

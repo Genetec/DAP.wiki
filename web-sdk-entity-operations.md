@@ -414,7 +414,9 @@ POST /entity?q=entity={guid},Description=Temperature: 25%C2%B0C
 
 ### Images and byte arrays
 
-Binary data must be Base64-encoded:
+Encode binary data as Base64. The same rule applies to byte-array method arguments, including arrays of numeric subtype values. See [Base64-encoded byte arrays](web-sdk-referencing-entities#base64-encoded-byte-array) for the argument format and a subtype-filter example.
+
+For image data:
 
 ```http
 POST /entity?q=entity={guid},Picture=iVBORw0KGgoAAAANSUhEUgAAAAUA...

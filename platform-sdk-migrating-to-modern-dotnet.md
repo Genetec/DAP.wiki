@@ -66,6 +66,10 @@ Make these changes in the application's `.csproj` file:
 
 4. Review the application's non-SDK package references. Update packages that cannot be used with the new application target, and resolve assembly-version conflict warnings.
 
+   Changing `TargetFramework` does not update package references. Select dependency versions compatible with the SDK assemblies loaded at runtime. For Security Center SDK 5.14 with .NET 10, see the project dependency example in [Starting an ASP.NET Core application](platform-sdk-aspnet-hosting#starting-an-aspnet-core-application).
+
+   The hosting example demonstrates `Engine` construction. Complete the checks for logon, integration operations, and shutdown in [Validating the migrated application](#validating-the-migrated-application) before deployment.
+
 5. Build the application and correct compilation errors before testing its connection to Security Center.
 
 A `net10.0-windows` application can reference SDK assemblies built for `net8.0-windows`. Migrating the application does not require every referenced assembly to target .NET 10.
