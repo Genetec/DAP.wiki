@@ -53,8 +53,6 @@ Use a unique unit name across the Security Center system and any federated syste
 
 For MOV, AVI, or MP4 clips, use H.264, MJPEG, or MPEG-4 video and preserve the recording's date and time. Name files with the documented pattern `XXXX_YYYY.MM.DD_HH.MM.SS.ext`, where `XXXX` describes the recording, the date and time identify its start, and `ext` is the file extension. For example, `loading-bay_2026.10.09_14.30.00.mp4` identifies a recording that starts at 14:30 on October 9, 2026.
 
-For administrator setup and the documented video and audio formats, see [Importing external video files to Security Center](https://techdocs.genetec.com/r/en-US/Security-Center-Administrator-Guide-5.14/Importing-external-video-files-to-Security-Center) in the Security Center 5.14 documentation on Genetec TechDoc Hub.
-
 ### Preserving recording times
 
 By default, Security Center uses the recording creation time stored in the file's media metadata. If that time is missing or invalid, Security Center uses the date and time in the filename. Keep the metadata and filename consistent; renaming a file does not override valid creation metadata.
