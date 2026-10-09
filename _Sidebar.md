@@ -32,6 +32,7 @@
 * [About video](platform-sdk-video)
 * [About cameras](platform-sdk-cameras)
 * [Enrolling a video unit](platform-sdk-enrolling-a-video-unit)
+* [Ingesting third-party video](platform-sdk-ingesting-third-party-video)
 * [Archiver and auxiliary archiver roles](platform-sdk-archiver-role)
 * [Archive transfer](platform-sdk-archive-transfer)
 * [About access control](platform-sdk-access-control)
