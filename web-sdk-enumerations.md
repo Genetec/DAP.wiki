@@ -1046,6 +1046,19 @@ Display colors for alarms in Security Center. Use these names with `AlarmColor`.
 | SourceConditionInvestigating | Alarm with source condition is being investigated |
 | AknowledgeRequired | Alarm is waiting to be acknowledged after source condition cleared |
 
+## ArmingState enumeration
+
+Identifies the arming state of an intrusion area.
+
+| ArmingState | Value | Description |
+|---|---:|---|
+| Unknown | 0 | Unknown state |
+| Disarmed | 2 | Disarmed |
+| ReadyToArm | 3 | Ready to arm |
+| MasterArmed | 4 | Master armed |
+| PerimeterArmed | 5 | Perimeter armed |
+| Arming | 6 | Arming in progress |
+
 ## AvailabilityCalculationStatus enumeration
 
 This enumeration identifies an availability calculation status. The `HealthStatistics` report returns it in the `CalculationStatus` column.
@@ -1055,6 +1068,24 @@ This enumeration identifies an availability calculation status. The `HealthStati
 | CalculationAvailable | 0 |
 | NotAvailableServerNotRunning | 1 |
 | NotAvailableFilteredEvents | 2 |
+
+## Bauds enumeration
+
+Identifies the serial communication baud rate. Preserve the leading underscore in enum names.
+
+| Bauds | Value | Description |
+|---|---:|---|
+| Invalid | 0 | Invalid or unavailable baud rate |
+| _1200 | 1200 | 1,200 baud |
+| _2400 | 2400 | 2,400 baud |
+| _4800 | 4800 | 4,800 baud |
+| _9600 | 9600 | 9,600 baud |
+| _14400 | 14400 | 14,400 baud |
+| _19200 | 19200 | 19,200 baud |
+| _28800 | 28800 | 28,800 baud |
+| _38400 | 38400 | 38,400 baud |
+| _57600 | 57600 | 57,600 baud |
+| _115200 | 115200 | 115,200 baud |
 
 ## CardholderState enumeration
 
@@ -1447,6 +1478,30 @@ Unit of measure for key frame (I-frame) intervals on video streams. Use these va
 | None | 0 | Not specified |
 | Seconds | 1 | Interval measured in seconds |
 | Images | 2 | Interval measured in frames or images |
+
+## RecordingFrameInterval enumeration
+
+Use these values for the recording frame interval setting.
+
+| RecordingFrameInterval | Value |
+|---|---:|
+| RecordAllFrames | 0 |
+| RecordAllKeyFrames | 1 |
+| Record15FramePer1Second | 67 |
+| Record10FramePer1Second | 100 |
+| Record6FramePer1Second | 167 |
+| Record5FramePer1Second | 200 |
+| Record2FramePer1Second | 500 |
+| Record1FramePer1Second | 1000 |
+| Record1FramePer2Seconds | 2000 |
+| Record1FramePer5Seconds | 5000 |
+| Record1FramePer10Seconds | 10000 |
+| Record1FramePer15Seconds | 15000 |
+| Record1FramePer20Seconds | 20000 |
+| Record1FramePer30Seconds | 30000 |
+| Record1FramePer1Minute | 60000 |
+| Record1FramePer2Minutes | 120000 |
+| Record1FramePer5Minutes | 300000 |
 
 ## RecordingMode enumeration
 
