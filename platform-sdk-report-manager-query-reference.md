@@ -1,6 +1,6 @@
 # `ReportManager` query reference
 
-This reference lists report types and filters for entity configuration, access control, intrusion, audit trail, alarm, incident, automatic license plate recognition (ALPR), video, and archive-transfer queries. It also lists the result columns for query types that return a compact, fixed `DataTable` schema. For query creation, execution, and common `ReportQuery` properties, see [About the `ReportManager` class](platform-sdk-report-manager).
+Use these report types and filters for entity configuration, access control, intrusion, audit trail, alarm, incident, automatic license plate recognition (ALPR), video, and archive-transfer queries. Result columns are listed for query types that return a compact, fixed `DataTable` schema. For query creation, execution, and common `ReportQuery` properties, see [About the `ReportManager` class](platform-sdk-report-manager).
 
 ## Entity configuration queries
 
@@ -28,7 +28,7 @@ General-purpose entity search.
 | `Description` | `string` | Description filter |
 | `DescriptionSearchMode` | `StringSearchMode` | Description matching mode |
 | `LogicalId` | `int?` | Logical ID filter |
-| `Owner` | `Guid` | Owner/external system GUID |
+| `Owner` | `Guid` | GUID of the role that owns the entities to return |
 | `Page` | `int` | Page number |
 | `PageSize` | `int` | Requested rows per page. When another page exists, the result includes one additional row, which is the first row of the next page |
 | `DownloadAllRelatedData` | `bool` | Download all properties, memberships, and related entities |
@@ -311,7 +311,7 @@ Filters:
 
 ### Common filters
 
-Both intrusion activity queries initialize `Events` with their supported standard event types and `CustomEvents` with custom events defined for the queried entity type. To restrict results to a subset, clear both collections, then add the standard and custom events to include. When both collections are empty, the query applies no event filter.
+Both intrusion activity queries initialize `Events` with their supported standard event types and `CustomEvents` with custom events defined for the queried entity type. To restrict results to a subset, clear both collections, and then add the standard and custom events to include. When both collections are empty, the query applies no event filter.
 
 | Filter property | Type | Description |
 |-----------------|------|-------------|
@@ -346,7 +346,7 @@ Filters:
 
 ## Audit trail queries
 
-`AuditTrailQuery` (`ReportType.AuditTrailsReport`) reports who created, modified, or deleted entities, with the old and new value of each change. `QueryAsync` accepts this query, but its result chunks do not contain the `AuditTrailQuery` result schema. Run it with `Query()` or `BeginQuery`/`EndQuery`. By default, results use descending modification time.
+`AuditTrailQuery` uses report type `ReportType.AuditTrailsReport` and reports who created, modified, or deleted entities, with the old and new value of each change. `QueryAsync` accepts this query, but its result chunks do not contain the `AuditTrailQuery` result schema. Run it with `Query()` or `BeginQuery`/`EndQuery`. By default, results use descending modification time.
 
 ### `AuditTrailQuery`
 
@@ -400,7 +400,7 @@ Column behavior:
 
 ## Activity trail queries
 
-`ActivityTrailsQuery` (`ReportType.ActivityTrailsReport`) reports user and application activity, such as logons and configuration changes, across Security Center applications. It uses the inherited `TimeRange`. Call `SetTimeRange`. Run it with `Query()` or `BeginQuery`/`EndQuery`.
+`ActivityTrailsQuery` uses report type `ReportType.ActivityTrailsReport` and reports user and application activity, such as logons and configuration changes, across Security Center applications. It uses the inherited `TimeRange`. Call `SetTimeRange`. Run it with `Query()` or `BeginQuery`/`EndQuery`.
 
 ### `ActivityTrailsQuery`
 
@@ -458,7 +458,7 @@ Returns health monitoring events reported by roles, servers, and units.
 | `MachineNameSearchMode` | `StringSearchMode` | How `MachineName` is matched |
 | `Severities` | `List<HealthSeverity>` | Severities to include |
 | `Sources` | `Collection<Guid>` | Source entities to include |
-| `ObserverEntities` | `Collection<Guid>` | Observer entities, the role, server, or unit that reported the event, to include |
+| `ObserverEntities` | `Collection<Guid>` | Observer entities to include: the role, server, or unit that reported each event |
 | `OnlyCurrentlyActiveEvents` | `bool` | Return only events that are currently active |
 | `MaximumResultCount` | `int` | Maximum number of rows |
 
@@ -594,7 +594,7 @@ The completed query result is an `AlarmActivityQueryCompletedEventArgs`. It also
 
 ## Incident queries
 
-`IncidentSdkQuery` (`ReportType.Incident`) searches the incident reports that operators and SDK applications created. It does not support `QueryAsync`; run it with `BeginQuery`/`EndQuery`. For the workflow, see [About incidents](platform-sdk-incidents).
+`IncidentSdkQuery` uses report type `ReportType.Incident` and searches the incident reports that operators and SDK applications created. It does not support `QueryAsync`; run it with `BeginQuery`/`EndQuery`. For the workflow, see [About incidents](platform-sdk-incidents).
 
 ### `IncidentSdkQuery`
 
@@ -641,17 +641,17 @@ Result columns, as constants on `IncidentSdkQuery`. The incident timestamp const
 ALPR queries are defined in `Genetec.Sdk.Queries.LicensePlateManagement`. Result
 column names are available as string constants on each query class, such as
 `ReadQuery.PlateColumnName` and `HitQuery.Read1PlateColumnName`. Use these
-constants instead of hard-coded column strings. To include image data, set
-`RetrieveImagesOptions` (`None`, `Thumbnail`, or `FullSize`) before running the
-query. Live read and hit events carry thumbnail images only; to retrieve full-size
+constants instead of hard-coded column strings. To control image retrieval, set
+`RetrieveImagesOptions` to `None`, `Thumbnail`, or `FullSize` before running the
+query. Live read and hit events contain thumbnail images only; to retrieve full-size
 images, query the read and filter `ReadIds` with the event's read GUID.
 
 ### `ReadQuery`
 
 Report type: `LprRead`
 
-Search for ALPR reads from fixed ALPR units and Genetec Patroller entities. To fetch one read by its
-GUID, use `ReadByIdQuery` (report type `LprReadById`).
+Search for ALPR reads from fixed ALPR units and Genetec Patroller™ entities. To fetch one read by its
+GUID, use `ReadByIdQuery` with report type `LprReadById`.
 
 | Filter property | Type | Description |
 |-----------------|------|-------------|
@@ -678,8 +678,8 @@ GUID, use `ReadByIdQuery` (report type `LprReadById`).
 Report type: `LprHit`
 
 Search for ALPR hits. Hit result columns prefix the associated read's columns with
-`Read1` and `Read2` (for example `HitQuery.Read1PlateColumnName`). To fetch one hit
-by its GUID, use `HitByIdQuery` (report type `LprHitById`).
+`Read1` and `Read2`, for example `HitQuery.Read1PlateColumnName`. To fetch one hit
+by its GUID, use `HitByIdQuery` with report type `LprHitById`.
 
 | Filter property | Type | Description |
 |-----------------|------|-------------|
@@ -768,7 +768,7 @@ Filters:
 
 Report type: `RecordingEvent`
 
-A newly created `RecordingEventQuery` has an empty `Events` collection. Add the recording `EventType` values to return. The member names use the ArchivingStarted and ArchivingStopped prefixes, for example, `ArchivingStartedAutomatically`. If `Events` remains empty, the query returns no results.
+A newly created `RecordingEventQuery` has an empty `Events` collection. Add the recording `EventType` values to return. The member names use the `ArchivingStarted` and `ArchivingStopped` prefixes, for example, `ArchivingStartedAutomatically`. If `Events` remains empty, the query returns no results.
 
 Filters:
 
@@ -871,7 +871,7 @@ Report type: `Thumbnail`
 
 Returns thumbnail images for cameras at specific times. Configure the requested timestamps with `AddTimestamp`, `AddTimestampRange`, or `AddTimestamps`. Use `GetTimestamps` to retrieve the configured timestamp criteria for a camera.
 
-Thumbnail generation requires recorded video for the requested time and the Archiver role's **Enable thumbnail requests** advanced setting.
+Thumbnail generation requires recorded video for the requested time and the Archiver role's **Enable thumbnail requests** advanced setting to be enabled.
 
 `AddTimestampRange(camera, start, end, thumbnailCount, width)` requests `thumbnailCount` thumbnails at timestamps distributed across the UTC time range, and `AddTimestamp(camera, timestamp, width)` requests one thumbnail at a specific time. Both accept an optional trailing `context` GUID that is returned in the `Context` column, to correlate rows with requests.
 
@@ -882,7 +882,10 @@ Width behavior:
 - A width larger than the source frame returns the source resolution. The image is not upscaled.
 - Do not use `0`.
 
-The `Thumbnail` bytes are a JPEG image. The query returns a row for each requested timestamp, and the `Thumbnail` cell is empty when no frame is available at that time; check the length before decoding.
+The `Thumbnail` bytes are a JPEG image. The query returns a row for each requested timestamp. If no image is available at that time, the `Thumbnail` cell is empty; check its length before decoding.
+
+> [!NOTE]
+> For encrypted recordings, a successful query can return non-empty `Thumbnail` data containing an encryption placeholder instead of a video frame. The placeholder normally displays a lock icon, whose size is unaffected by the requested width.
 
 Result columns:
 
@@ -931,15 +934,15 @@ Result columns:
 | FrameRate | `int` | Frame rate |
 | UnitFirmwareVersion | `string` | Unit firmware version |
 | UnitIpAddress | `string` | Unit IP address |
-| RetentionPeriod | `int` | Retention period |
-| Failover1RetentionPeriod | `int` | Failover 1 retention period |
-| Failover2RetentionPeriod | `int` | Failover 2 retention period |
+| RetentionPeriod | `int` | Retention period in days |
+| Failover1RetentionPeriod | `int` | Failover 1 retention period in days |
+| Failover2RetentionPeriod | `int` | Failover 2 retention period in days |
 | MotionDetection | `string` | Motion detection state |
 | PrivacyProtection | `string` | Privacy protection state |
 | BoostOnManualRecording | `string` | Quality boost on manual recording state |
 | BoostOnMotionRecording | `string` | Quality boost on motion recording state |
-| PostEventRecordingTime | `int` | Post-event recording time |
-| PreEventRecordingTime | `int` | Pre-event recording time |
+| PostEventRecordingTime | `int` | Post-event recording time in seconds |
+| PreEventRecordingTime | `int` | Pre-event recording time in seconds |
 | PrimaryArchivingStreamUsage | `string` | Primary archiving stream usage |
 | Failover1ArchivingStreamUsage | `string` | Failover 1 archiving stream usage |
 | Failover2ArchivingStreamUsage | `string` | Failover 2 archiving stream usage |
@@ -1007,14 +1010,14 @@ Result columns:
 | ActiveCameras | `int` | Active camera count |
 | ArchivingCameras | `int` | Archiving camera count |
 | LoadPercent | `double` | Load percentage |
-| ReceivingRate | `ulong` | Receiving rate |
-| WritingRate | `ulong` | Writing rate |
+| ReceivingRate | `ulong` | Receiving rate in bytes per second |
+| WritingRate | `ulong` | Writing rate in bytes per second |
 | ArchivingSpan | `TimeSpan` | Archiving span |
 | AvailableSpace | `long` | Available storage bytes |
 | FreeSpace | `long` | Free storage bytes |
 | UsedSpace | `long` | Used storage bytes |
-| ComputerNetworkTrafficIn | `ulong` | Computer inbound network traffic |
-| ComputerNetworkTrafficOut | `ulong` | Computer outbound network traffic |
+| ComputerNetworkTrafficIn | `ulong` | Computer inbound network traffic in bytes per second |
+| ComputerNetworkTrafficOut | `ulong` | Computer outbound network traffic in bytes per second |
 | CloudArchivesUploadSpeedInBytesPerSecond | `ulong` | Cloud upload speed in bytes per second |
 | CloudArchivesUploadSpeedStartTime | `DateTime` | Cloud upload speed measurement start |
 | CloudArchivesUploadSpeedEndTime | `DateTime` | Cloud upload speed measurement end |
@@ -1070,7 +1073,7 @@ Filters:
 | `TransferTypeFilter` | `List<TransferType>` | Does not work as a filter. A nonempty collection causes the query to return no results |
 | `TriggerReasonFilter` | `List<TriggerReason>` | Does not restrict returned rows |
 
-Leave `TriggerReasonFilter`, `TransferResultsFilter`, and `TransferTypeFilter` empty, then filter the corresponding result columns after the query completes.
+Leave `TriggerReasonFilter`, `TransferResultsFilter`, and `TransferTypeFilter` empty, and then filter the corresponding result columns after the query completes.
 
 Result columns:
 
@@ -1108,7 +1111,7 @@ Result columns:
 | CollectionId | `Guid` | Transferred collection |
 | TransferResult | `TransferStateStatus` | Collection transfer status |
 | ErrorCode | `TransferResultCode` | Transfer error code |
-| TransferredDataSize | `long` | Amount of transferred data |
+| TransferredDataSize | `long` | Amount of transferred data in bytes |
 
 ## See also
 

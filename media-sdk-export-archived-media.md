@@ -89,6 +89,8 @@ Validation performed by `Initialize`:
 
 Set the format with `SetExportFileFormat(MediaExportFileFormat)` after `Initialize`. Default is `G64X`. Use `G64` only when a downstream system specifically requires it.
 
+Choose `G64X` to retain recorded overlay streams. When overlay data exists for the selected interval and the user has the display video overlays privilege, the package includes the overlay metadata separately from the video. Legacy `G64` export omits those streams and does not burn their drawings into the video pixels. See [Recorded overlay content](media-sdk-overlay-factory#recorded-overlay-content) for what the metadata contains.
+
 ## CameraExportConfig
 
 `CameraExportConfig` describes what to export for one camera: the camera GUID, one or more UTC `DateTimeRange` values, and optional archive source GUIDs.

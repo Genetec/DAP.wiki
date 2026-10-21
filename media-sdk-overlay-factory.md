@@ -4,6 +4,8 @@
 
 You do not construct `Overlay` or `Layer` directly. `OverlayFactory.Get` returns an `Overlay` for a camera, and `Overlay.CreateLayer` returns a `Layer` inside that overlay. The `Layer` is where you draw text, lines, rectangles, ellipses, and images.
 
+The Archiver records published overlays as a separate, timed camera metadata stream. The drawings are not burned into the recorded video pixels. During playback, a player renders the selected overlay stream over the video. This lets the player show or hide an overlay without changing the video recording.
+
 ## How overlays are organized
 
 An overlay belongs to one camera and one overlay stream name. The stream name is the application-owned name that appears in the camera metadata stream list.
@@ -147,25 +149,34 @@ The image data is included in the layer update. The viewer does not load the ori
 
 No numeric maximum image width, height, or byte size is defined for `DrawImage`. Large images increase the overlay update payload and must be decoded and rendered by viewers. Prefer images that are already close to the displayed size, and avoid resending large images at high frequency.
 
+## Recorded overlay content
+
+An overlay frame contains layer identifiers, drawing surface dimensions, depth, duration, default visibility, and drawing content. The recorded content describes the resulting drawing rather than a list of the original method calls.
+
+| Drawing operation | Content available in the recorded overlay |
+|---|---|
+| `DrawEllipse` with WPF objects or color strings | Ellipse geometry, fill, and outline. |
+| `DrawLine` with WPF objects or a color string | Start and end coordinates, outline color, and thickness. |
+| `DrawRectangle` with WPF objects or color strings | Rectangle geometry, fill, and outline. |
+| `DrawText` with a WPF brush or a color string | Glyph runs with character text, font information, color, and baseline coordinates. Font fallback can split one text string into multiple runs. |
+| `DrawImage` | PNG image data and destination rectangles. One image can have multiple placements. |
+| `Clear` followed by `Update` | An empty drawing update for the same layer identifier. |
+
+Shapes and text are represented by WPF drawing XAML within a binary overlay frame. Image bytes are included separately from that drawing XAML. Reading the whole frame as UTF-8 does not produce a valid XAML document or JSON object.
+
+Use [PlaybackStreamReader](media-sdk-playback-stream-reader#read-a-recorded-overlay) to retrieve recorded overlay frames without displaying video. Applications can inspect the recovered drawing data or render it themselves after decoding it. A custom renderer must account for layer timing, visibility, depth, clipping, font metrics, and image placement. A general-purpose video player does not display these separate overlay drawings automatically.
+
 ## Publishing updates
 
-Each `Update` call publishes the drawing commands currently buffered on the layer and then resets the drawing buffer for the next update. Redraw content before the next `Update` if it should remain visible with new timing or new geometry.
+Use `Update()` for live annotations. It publishes the buffered drawings with the current UTC time.
 
-| Member | Description |
-|---|---|
-| `Update()` | Publish using the current UTC time. |
-| `Update(DateTime frameTime)` | Publish with an explicit frame time. The time is converted to UTC before recording unless it is `DateTime.MinValue`. |
-| `Update(DateTime frameTime, uint rtpTimestamp)` | Publish with both an explicit frame time and RTP timestamp. |
-| `Update(uint rtpTimestamp)` | Publish with an RTP timestamp when that is the timing value your application has. |
+Use `Update(DateTime frameTime)` when the update must retain a specific frame timestamp. Pass a UTC value. The timestamp can affect when the overlay appears during recorded playback, but it does not schedule live display. Passing a past timestamp does not insert the update into an earlier recording.
 
-`Update` returns `true` when the update is recorded. It returns `false` when the overlay is not ready for updates, the layer is disposed, or the update cannot be recorded. The first update can return `false` while the overlay starts up. Use `Overlay.IsReadyForUpdate` or `Overlay.StateChange` when the application needs to wait for update readiness.
+Use the overloads without an RTP argument. `Update(uint rtpTimestamp)` can produce recorded updates with invalid UTC frame times. `Update(DateTime frameTime, uint rtpTimestamp)` does not preserve each supplied RTP timestamp.
 
-> [!IMPORTANT]
-> `Update(DateTime)` does not draw in the past. It does not edit an existing archive or insert an overlay into video that Security Center already recorded.
+Publishing an update clears the drawing buffer. Draw the content again before publishing another update.
 
-The supplied time becomes timing metadata for the update being sent through the current overlay stream. It does not backfill overlays, repair delayed analysis, or make the overlay appear on earlier video.
-
-Use `Update()` for normal live annotations. Use the timestamp overloads only when the application already has the correct frame time or RTP timestamp for the overlay update it is sending.
+`Update` returns `true` when the update is submitted for publication. A return value of `true` does not confirm that the Archiver has recorded the update or that a viewer has displayed it. The first update can return `false` while the overlay starts. Use `Overlay.IsReadyForUpdate` or `Overlay.StateChange` to check readiness before publishing.
 
 ## Clearing layers
 
@@ -224,6 +235,12 @@ The user must have the privilege to display video overlays for overlay subscript
 
 `ShowSpecialOverlay(OverlayType)` is unrelated to application overlay streams. It displays built-in player diagnostic overlays such as statistics and status.
 
+## Exporting overlays
+
+Use `MediaExportFileFormat.G64X` when the exported recording must retain overlay streams. G64x packages can contain recorded overlay data in separate `.g64m` files alongside the video. Including overlays requires the display video overlays privilege and recorded overlay data for the selected interval.
+
+Legacy `MediaExportFileFormat.G64` export omits these overlay streams. The resulting video does not acquire the overlay drawings as burned-in pixels. See [About MediaExporter](media-sdk-export-archived-media#export-format) for format selection.
+
 ## Update volume and lifecycle
 
 No numeric maximum update frequency, layer count, or image size is defined for overlays. Each layer uses drawing resources, each update serializes the current layer content into a metadata update, and image updates include image data. Keep the layer set bounded, update only layers that changed, and dispose layers that are no longer used.
@@ -235,3 +252,5 @@ Use `OverlayFactory.Remove` only when the integration needs to remove the overla
 ## See also
 
 - [About MediaPlayer](media-sdk-play-video): MediaPlayer WPF control for live, recorded, and local-file playback.
+- [About PlaybackStreamReader](media-sdk-playback-stream-reader): Read recorded overlay frames and understand their binary payload.
+- [About media file formats](media-sdk-media-file-formats): Choose an export format that retains overlay streams.

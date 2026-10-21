@@ -1,6 +1,6 @@
 # About video in the Web SDK
 
-This guide explains the main video concepts exposed by the Web SDK and shows how to work with cameras, bookmarks, recording, PTZ, privacy protection, video protection, and video blocking.
+Use the Web SDK to work with cameras, bookmarks, recording, PTZ, privacy protection, video protection, and video blocking.
 
 The three main sections cover:
 
@@ -122,7 +122,7 @@ This section covers the unit, stream, and camera settings you are most likely to
 
 The Web SDK exposes `VideoUnit` directly.
 
-This is the entity behind the Config Tool identity, properties, peripherals, and location tabs for a camera unit.
+This is the entity behind the Config Tool **identity**, **properties**, **peripherals**, and **location** tabs for a camera unit.
 
 #### Video unit identity
 
@@ -148,7 +148,7 @@ Read the network and logon-related fields:
 GET /entity?q=entity={video-unit-guid},Dhcp,IPAddress,SubnetMask,Gateway,CommandPort,SecureCommandPort,Hostname,UseDefaultLogon,Username,SecureConnection
 ```
 
-These fields map to the Config Tool properties tab:
+These fields map to the Config Tool **properties** tab:
 
 - `Dhcp`, `IPAddress`, `SubnetMask`, and `Gateway`
 - `CommandPort` and `SecureCommandPort`
@@ -159,9 +159,9 @@ These fields map to the Config Tool properties tab:
 
 Some unit fields, such as `Hostname`, can be null or omitted in `q=` results when the unit does not have a value configured.
 
-Changing network or logon settings can interrupt connectivity to the unit. This guide uses read examples for those fields and only shows safe update examples elsewhere.
+Changing network or logon settings can interrupt connectivity to the unit.
 
-The Web SDK also exposes `SecureConnection`, but this guide does not treat it as a direct one-to-one mapping for the Config Tool labels shown on every unit.
+`SecureConnection` is a read-only Boolean that indicates whether secure communication is enabled for the video unit. For units that support SSL, it corresponds to the **Use HTTPS** checkbox in Config Tool. Config Tool hides this checkbox for units that do not support SSL.
 
 The Web SDK does not expose the unit-level Config Tool capability labels such as `Audio` or `Supports SSL` as direct property reads.
 
@@ -205,7 +205,7 @@ Read the location fields:
 GET /entity?q=entity={video-unit-guid},TimeZone,GeographicalLocation,LinkedMaps
 ```
 
-`TimeZone` maps to the Location tab.
+`TimeZone` maps to the **Location** tab.
 
 `GeographicalLocation` contains the latitude and longitude used for map placement.
 
@@ -370,7 +370,7 @@ The key parts of that response are:
 
 Each `VideoCompressions` entry includes the schedule GUID and the actual values in use, such as `BitRate`, `FrameRate`, `ResolutionX`, and `ResolutionY`.
 
-`StreamUsages` answers a different question: which stream is used for `Live`, `Archiving`, `Remote`, `LowQuality`, and `HighQuality`.
+`StreamUsages` identifies which stream is used for `Live`, `Archiving`, `Remote`, `LowQuality`, and `HighQuality`.
 
 The same stream can be assigned to more than one usage.
 
@@ -459,7 +459,7 @@ The parameters mean:
 > [!NOTE]
 > These stream-write methods require write access to the parent camera and the `Modify Cameras` privilege. The `{schedule-guid}` must match an existing `VideoCompressions` entry on the stream. An unknown schedule fails with `InvalidValue: "The specified schedule guid is invalid"`.
 
-Not every encoder supports every setting. Use the stream capabilities and current compression values to decide which updates are valid for the target camera. `SetKeyFrameInterval` is not supported on compression types that do not use key frames (for example, JPEG streams); calling it fails with `InvalidOperation: "The Video Compression type selected does not support key frame interval"`.
+Not every encoder supports every setting. Use the stream capabilities and current compression values to decide which updates are valid for the target camera. `SetKeyFrameInterval` is not supported on compression types that do not use key frames, such as JPEG streams; calling it fails with `InvalidOperation: "The Video Compression type selected does not support key frame interval"`.
 
 #### Updating stream usage
 
@@ -538,7 +538,7 @@ Read the main recording configuration values:
 GET /entity?q=entity={camera-guid},RecordingConfiguration.UseCustomRecordingSettings,RecordingConfiguration.AutomaticCleanup,RecordingConfiguration.RetentionPeriod,RecordingConfiguration.AudioRecording,RecordingConfiguration.RedundantArchiving,RecordingConfiguration.PreEventRecordingTime,RecordingConfiguration.PostEventRecordingTime,RecordingConfiguration.DefaultManualRecordingTime,RecordingConfiguration.EncryptionType
 ```
 
-These values map to the Recording tab:
+These values map to the **Recording** tab:
 
 - `UseCustomRecordingSettings` indicates whether the camera uses inherited or custom recording settings.
 - `AutomaticCleanup` and `RetentionPeriod` map to automatic cleanup and retention.
@@ -566,11 +566,11 @@ Those nested values let you answer two additional Recording-tab questions:
 - `MetadataRecording` indicates whether metadata recording is enabled.
 - `ScheduledArchivingModes` gives the configured archiving mode and schedule entries in the nested recording object.
 
-`RecordingState` and the configured modes answer different questions. `RecordingState` is the camera's current runtime recording state. `ScheduledRecordingModes` and `RecordingConfiguration.Recording.ScheduledArchivingModes` describe the configured recording modes, with each mode paired to a schedule GUID. To understand which configured mode should apply at a specific time, resolve the schedule GUID and check that schedule for the time you are investigating. Then read `RecordingState` to confirm the camera's current state.
+`RecordingState` is the camera's current runtime recording state. `ScheduledRecordingModes` and `RecordingConfiguration.Recording.ScheduledArchivingModes` describe the configured recording modes, with each mode paired to a schedule GUID. To understand which configured mode should apply at a specific time, resolve the schedule GUID and check that schedule for the time you are investigating. Then read `RecordingState` to confirm the camera's current state.
 
 ### Camera video settings
 
-The camera entity and its streams share the Video tab.
+The camera entity and its streams share the **Video** tab.
 
 Read the camera-level values:
 
@@ -592,7 +592,7 @@ Read the stream-level network and boost-quality values:
 GET /entity?q=entity={video-stream-guid},PreferredConnectionType,SupportedConnectionTypes,MulticastAddress,MulticastAddressIPv6,BoostQualityOnManualRecording,BoostQualityOnEventRecording
 ```
 
-These values map to the lower part of the Video tab:
+These values map to the lower part of the **Video** tab:
 
 - `PreferredConnectionType` and `SupportedConnectionTypes` map to the connection-type controls.
 - `MulticastAddress` and `MulticastAddressIPv6` map to the multicast network settings.
@@ -647,7 +647,7 @@ Read the camera hardware values:
 GET /entity?q=entity={camera-guid},IsPtz,PtzProtocol,PtzAddress,PtzIdleDelay,PtzLockDelay,LockState,VideoEncoderDevice,HierarchicalChildren
 ```
 
-These values map to the Hardware tab:
+These values map to the **Hardware** tab:
 
 - `IsPtz` indicates whether PTZ is enabled.
 - `PtzProtocol` and `PtzAddress` map to the PTZ protocol and address.
@@ -835,7 +835,7 @@ Start recording with lock:
 POST /entity?q=entity={camera-guid},StartRecording({length},{locked})
 ```
 
-When `locked` is `true`, the recording state becomes `OnLocked` instead of `On`. Locked recordings cannot be stopped by other users or automatic rules.
+When `locked` is `true`, the recording state becomes `OnLocked` instead of `On`. Calling `StopRecording` does not end the locked recording before its duration elapses, even when called by the user who started it.
 
 Start recording with lock and role:
 
@@ -1076,13 +1076,16 @@ GET /report/Thumbnail?q=AddTimestamp({camera-guid-1},{timestamp-utc-1},{width-1}
 
 The thumbnail report returns rows that include:
 
-- `Camera` - The video source GUID for the thumbnail row. This differs from the top-level camera entity GUID used in the request.
-- `Timestamp` - The UTC timestamp of the thumbnail frame.
-- `Thumbnail` - Base64-encoded JPEG image data. Decode the Base64 string to get the raw JPEG bytes.
-- `Context` - The context GUID.
-- `LatestFrame` - The UTC timestamp of the most recent available frame.
+- `Camera`: The video source GUID for the thumbnail row. This differs from the top-level camera entity GUID used in the request.
+- `Timestamp`: The UTC timestamp of the thumbnail frame.
+- `Thumbnail`: Base64-encoded JPEG image data. Decode the Base64 string to get the raw JPEG bytes.
+- `Context`: The context GUID.
+- `LatestFrame`: The UTC timestamp of the most recent available frame.
 
-If the requested range does not contain a usable frame, the report returns metadata with an empty `Thumbnail` value.
+If no image is available for a requested timestamp, the `Thumbnail` value is empty.
+
+> [!NOTE]
+> For encrypted recordings, a successful report can return non-empty `Thumbnail` data containing an encryption placeholder instead of a video frame. The placeholder normally displays a lock icon, whose size is unaffected by the requested width.
 
 ### Privacy protection
 
@@ -1124,7 +1127,7 @@ The Web SDK exposes two related but different protection workflows.
 
 Use `StartVideoProtection` when you want newly archived video to be protected for a period of time.
 
-`span` is how much upcoming video to protect as it is archived. `duration` is how long that protection remains in effect, and it must be at least one day. This method does not trigger recording. The camera must already be recording for any video to be protected. This method is not supported by Omnicast federated cameras.
+`span` is how much upcoming video to protect as it is archived. `duration` is how long that protection remains in effect, and it must be at least one day. This method does not trigger recording. The camera must already be recording for any video to be protected. This method is not supported for cameras federated from an Omnicast™ system.
 
 Start live protection:
 
@@ -1201,7 +1204,9 @@ POST /entity?q=entity={camera-guid},Block({start-utc},{duration},{blocking-level
 POST /entity?q=entity={camera-guid},Unblock({start-utc},{end-utc})
 ```
 
-`blocking-level` is an integer from `1` to `253`. A user with a user level number equal to or lower than the blocking level can view the blocked video. Level `1` is the highest security level. The requesting user can only block at or below their own security level. Overlapping blocks overwrite the previous blocking only where they overlap. If the user only has sufficient permissions to modify part of the requested time range, only that part is modified.
+`blocking-level` is an integer from `1` to `253`. A user with a user level number equal to or lower than the blocking level can view the blocked video. Level `1` is the highest security level. The requesting user can only block at or below their own security level.
+
+Overlapping blocks overwrite the previous blocking only where they overlap. If the user only has sufficient permissions to modify part of the requested time range, only that part is modified.
 
 Read the current blocked state:
 
@@ -1396,15 +1401,17 @@ POST /entity?q=entity={camera-guid},Unblock({start-utc},{end-utc})
 
 ## Finding the Media Gateway role
 
-The Media Gateway role serves live and playback video to third-party applications over RTSP. When you build an RTSP integration against it (see [Media Gateway developer guide](media-gateway-developer-guide)), use the Web SDK to read the role's identity, endpoint, assigned servers, and health.
+The Media Gateway role serves live and playback video to third-party applications over RTSP. When you build an RTSP integration, use the Web SDK to read the role's identity, endpoint, assigned servers, and health. See [Media Gateway developer guide](media-gateway-developer-guide).
 
 The Media Gateway role is entity type `Role` with `Type` `RtspMediaRouter`. This distinguishes it from the legacy `Media Router` role, whose `Type` is `MediaRouter`.
 
-List the roles and identify the Media Gateway by its `Type`:
+Retrieve Media Gateway roles:
 
 ```http
-GET /report/EntityConfiguration?q=EntityTypes@Role,ReturnFields@Name,PageSize=100
+GET /report/EntityConfiguration?q=EntityTypeFilter.Add(Role,Fg==),ReturnFields@Name@Type,Page=1,PageSize=100
 ```
+
+`Fg==` is the Base64 encoding of the single byte `22`, which identifies the `RtspMediaRouter` role subtype. Encode the byte value, not the text `"22"`.
 
 Read the role directly:
 

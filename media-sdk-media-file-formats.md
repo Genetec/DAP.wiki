@@ -27,8 +27,11 @@ G64x and G64 are the formats that `MediaExporter` creates directly from Security
 | Maximum range accepted by `MediaExporter` | Each range can be up to 4 days. | The range can be up to 1 day. |
 | Structure returned by `MediaFile` | One or more `UniqueSources` and `ContainedFiles`. | One `UniqueSource` and one `ContainedFile`. |
 | Source names returned by `MediaFile` | Returns the names stored in the package. | `CollectionName` and `EncoderName` are empty. |
+| Recorded overlay streams | Included when recorded data is available and the user has the display video overlays privilege. | Omitted from legacy G64 export. |
 | Watermark status returned by `MediaFile` | Returns the stored status for each contained file. | Returns the stored status. |
 | Password-protected output | Supported through `G64xPasswordProtectionConverter`. | Not available as G64 output. |
+
+Overlay drawings remain separate from the video pixels in G64x output. A package can contain video files and `.g64m` metadata files for its overlay streams. Legacy G64 export omits those overlay streams and does not burn their drawings into the exported video. Keep G64x when the recipient needs to display or inspect the recorded overlays.
 
 ### Converted formats
 
@@ -58,6 +61,8 @@ MP4 and ASF outputs are converted media files, not G64x export packages. Keep th
 ## Inspect Security Center metadata
 
 Construct `MediaFile` with the path to a G64, G64x, or MP4 file. Read `UniqueSources` for source and stream identifiers. Read `ContainedFiles` for file names, recording times, time zones, source associations, and watermark status. This local inspection does not require an `Engine` or a connection to Security Center.
+
+For G64x output containing overlays, `UniqueSources` includes the overlay metadata sources, and `ContainedFiles` identifies their `.g64m` files. This inventory identifies the streams present in the package; it does not return decoded text, shapes, or image placements. Use [PlaybackStreamReader](media-sdk-playback-stream-reader#read-a-recorded-overlay) to read overlay frames from the camera's recordings.
 
 For MP4 files created by `G64ToMp4Converter`, `MediaFile` returns the retained source identifier, encoder identifier, origin, media type, usage, recording times, and time zone. It does not return the source names, standard MP4 display tags, or MP4 metadata streams. `IsWatermarked` is `false` for MP4 files.
 
@@ -99,3 +104,4 @@ Use `MediaPlayer.OpenFile` followed by `PlayFile` for local G64 and G64x playbac
 - [About G64 converters](media-sdk-g64-converters): Convert G64 and G64x files to MP4 or ASF, or create password-protected G64x output.
 - [About MediaFile](media-sdk-media-file): Inspect the metadata returned for G64, G64x, and MP4 files.
 - [About MediaPlayer](media-sdk-play-video): Play live, archived, G64, or G64x media.
+- [About OverlayFactory](media-sdk-overlay-factory): Understand how overlay drawings are recorded and rendered.

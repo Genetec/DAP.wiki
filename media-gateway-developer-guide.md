@@ -1,6 +1,6 @@
 # Media Gateway developer guide
 
-The Media Gateway role exposes live and playback Security Center video streams to external applications using standard Real Time Streaming Protocol (RTSP) URLs. It also provides an HTTP API for exporting recorded video to downloadable files.
+The Media Gateway role exposes live and playback Security Center video streams to external applications using standard Real Time Streaming Protocol (RTSP) URLs. It also provides HTTP endpoints for thumbnails from recorded video, agent selection, and video export.
 
 ## Architecture
 
@@ -13,13 +13,13 @@ The Media Gateway follows the RFC 2326 standard for RTSP protocol implementation
 
 ## Licensing
 
-The Media Gateway requires a valid Security Center license with the **"Number of RTSP streams"** option. This license sets the maximum number of concurrent RTSP streams the gateway can serve.
+The Media Gateway requires a valid Security Center license with the **Number of RTSP streams** option. This license sets the maximum number of concurrent RTSP streams the gateway can serve.
 
 ## Deployment
 
-The following points cover the main deployment considerations for the Media Gateway role.
+Consider role instances, server assignments, and ports when deploying Media Gateway.
 
-- **Multiple role instances (Security Center 5.10+):** Starting with Security Center 5.10, you can create more than one Media Gateway role within the same system, including on the same server. Each Media Gateway role must use unique ports or application paths to avoid conflicts. This supports flexible deployment scenarios, such as segregating access for different network segments or use cases.
+- Starting with Security Center 5.10, you can create more than one Media Gateway role in the same system, including on the same server. Each role must use unique ports or application paths to avoid conflicts. Use separate role instances for different network segments or use cases.
 - **Multi-server support:** Assign the role to multiple servers for load balancing and redundancy.
 - **Default port:** The Media Gateway listens on **TCP 654** by default. This is not the RTSP default of TCP 554 defined by RFC 2326; Security Center reserves 554 for the Media Router role, which serves RTSP for internal video routing on the same host. Port 654 is configurable in Config Tool. RTSP clients that default to port 554 must be told the explicit Media Gateway port.
 
@@ -31,13 +31,13 @@ The URI format used for accessing live or playback streams via the Media Gateway
 rtsp://<username>:<password>@<authority>:<port>/<cameraId>/<stream>?<parameters>
 ```
 
-- **username:** (Optional) Security Center user credential.
-- **password:** (Optional) Password for the username. For RTSP connections, the Media Gateway role can be configured with explicit passwords for Security Center users.
-- **authority:** The Media Gateway server IP address or hostname.
-- **port:** The port number configured for the Media Gateway (default: 654).
-- **cameraId:** The camera's globally unique identifier (GUID).
-- **stream:** Specifies the stream type: `live`, `playback`, or any other configured streams (`remote`, `highres`, `lowres`).
-- **parameters:** Optional. Used for specifying playback options such as time range.
+- `username`: Optional Security Center user credential.
+- `password`: Optional password for `username`. For RTSP connections, the Media Gateway role can be configured with explicit passwords for Security Center users.
+- `authority`: The Media Gateway server IP address or hostname.
+- `port`: The Media Gateway port number. The default is 654.
+- `cameraId`: The camera's globally unique identifier (GUID).
+- `stream`: The stream type: `live`, `playback`, or another configured stream, such as `remote`, `highres`, or `lowres`.
+- `parameters`: Optional playback options, such as a time range.
 
 To obtain a camera GUID, check whether a camera is online, or read a camera's stream resolution and codec before connecting, use the Web SDK. See [About video in the Web SDK](web-sdk-video). That guide's [Finding the Media Gateway role](web-sdk-video#finding-the-media-gateway-role) section also shows how to read this role's listen port, RTSPS setting, assigned servers, and running state.
 
@@ -46,7 +46,7 @@ To obtain a camera GUID, check whether a camera is online, or read a camera's st
 For live streaming, the URI doesn't require parameters:
 
 ```text
-rtsp://<authority>/<cameraId>/live
+rtsp://<authority>:<port>/<cameraId>/live
 ```
 
 ### Example
@@ -70,7 +70,7 @@ The playback start time can be specified in two supported ways: as a URL paramet
 The `range` query parameter supports an ISO 8601 format without the `clock=` prefix. Append a `Z` suffix to force the timestamp to be interpreted as UTC. A `range` value without a `Z` suffix is interpreted as the Media Gateway server's local time and converted to UTC, which can place the resolved time hours away from what you intended on a server that is not in UTC.
 
 ```text
-rtsp://<authority>/<cameraId>/playback?range=YYYY-MM-DDTHH:MM:SSZ
+rtsp://<authority>:<port>/<cameraId>/playback?range=YYYY-MM-DDTHH:MM:SSZ
 ```
 
 Example (UTC):
@@ -109,13 +109,13 @@ A `Range:` header that omits the start, for example `clock=-20250617T042000Z` or
 - **Default playback of the last five minutes:**
 
   ```text
-  rtsp://<authority>/<cameraId>/playback
+  rtsp://<authority>:<port>/<cameraId>/playback
   ```
 
 - **Playback from a specific time:**
 
   ```text
-  rtsp://<authority>/<cameraId>/playback?range=<start>
+  rtsp://<authority>:<port>/<cameraId>/playback?range=<start>
   ```
 
 ### Example RTSP command for playback
@@ -134,19 +134,19 @@ Some cameras support multiple video streams with different resolutions or purpos
 - **Remote stream (`remote`):**
 
   ```text
-  rtsp://<authority>/<cameraId>/remote
+  rtsp://<authority>:<port>/<cameraId>/remote
   ```
 
 - **High-resolution stream (`highres`):**
 
   ```text
-  rtsp://<authority>/<cameraId>/highres
+  rtsp://<authority>:<port>/<cameraId>/highres
   ```
 
 - **Low-resolution stream (`lowres`):**
 
   ```text
-  rtsp://<authority>/<cameraId>/lowres
+  rtsp://<authority>:<port>/<cameraId>/lowres
   ```
 
 > [!NOTE]
@@ -160,7 +160,11 @@ The Media Gateway can be configured using the `MediaGateway.gconfig` file locate
 C:\Program Files (x86)\Genetec Security Center 5.X\ConfigurationFiles\
 ```
 
-If this file doesn't exist, create it manually. After making changes to the configuration file, you must **deactivate and reactivate** the Media Gateway role from the Config Tool for the changes to take effect.
+To change the Media Gateway configuration:
+
+1. If the configuration file doesn't exist, create it.
+2. Make the required changes to the configuration file.
+3. In Config Tool, deactivate and reactivate the Media Gateway role for the changes to take effect.
 
 The Media Gateway reads this file on the server hosting the role. When the role runs on multiple servers, the values from the role server's file apply to every agent. A `MediaGateway.gconfig` file saved on an individual agent server doesn't change `MaximumLiveSessionCount` or `MaximumPlaybackSessionCount` for that agent.
 
@@ -185,7 +189,7 @@ The Media Gateway reads this file on the server hosting the role. When the role 
 | `RelativeSequenceLength` | Default playback duration in seconds when no range is specified | 300 (5 minutes) | 600 (10 minutes) |
 | `MaximumLiveSessionCount` | Maximum concurrent live sessions per agent. `0` means unlimited. See "About session-count limits" below. | 0 (unlimited) | 50 |
 | `MaximumPlaybackSessionCount` | Maximum concurrent playback sessions per agent. `0` means unlimited. See "About session-count limits" below. | 0 (unlimited) | 50 |
-| `DisableLoadBalancing` | Disables automatic load balancing across Agents | false | true |
+| `DisableLoadBalancing` | Disables automatic load balancing across agents | false | true |
 | `LowerUdpPortBound` | Lower bound of the UDP port range the agent uses to receive RTP from upstream sources, such as cameras and archivers. Not used for delivering streams to RTSP clients. | 6000 | 6000 |
 | `UpperUdpPortBound` | Upper bound of the same upstream UDP receive range. | 6500 | 6900 |
 
@@ -194,9 +198,17 @@ The Media Gateway reads this file on the server hosting the role. When the role 
 `MaximumLiveSessionCount` and `MaximumPlaybackSessionCount` are enforced per agent, not at the role level. With N agents the cluster total is N times the configured value. When an agent reaches its limit, it rejects new sessions of the matching type with `RTSP 503 Service Unavailable`. A client that is rejected by one agent may succeed on another, since each agent counts only its own sessions.
 
 > [!NOTE]
-> These limits are keyed only on stream type. An agent counts live sessions against `MaximumLiveSessionCount` and playback sessions against `MaximumPlaybackSessionCount`, and applies each count to every session of that type regardless of which user, application, or client opened it. Sessions are also counted regardless of connection interface: streaming sessions opened through the gateway's HTTP and WebSocket interfaces, such as those from web-based players, count toward the same live and playback limits as RTSP sessions. The Media Gateway doesn't offer a session limit scoped to a specific user, credential, source address, or consumer, so a single role can't reserve a distinct share of its capacity for one consumer and a different share for another.
+> Session limits apply to each stream type across all users, applications, clients, and connection interfaces.
 
-To give different consumers different limits, assign each consumer its own Media Gateway role. See [Deployment](#deployment). Then set that role's limits in its own `MediaGateway.gconfig`. Each role also carries its own allowed-user list, which controls who may authenticate to it. Two constraints apply. Because the limits are enforced per agent, a role that runs on more than one server enforces the configured value on each server, so keep a consumer's role on a single server when the limit must be an exact number. And because the gateway doesn't bind a consumer to a particular role, a client that can reach another role's agent can be served there. See [Bypassing load balancing](#bypassing-load-balancing). Restricting which clients can reach each role's endpoints is a network-layer task, not a Media Gateway setting.
+An agent counts live sessions against `MaximumLiveSessionCount` and playback sessions against `MaximumPlaybackSessionCount`. Sessions opened through HTTP and WebSocket interfaces, including web-based players, count toward the same limits as RTSP sessions.
+
+The Media Gateway does not provide session limits for individual users, credentials, source addresses, or consumers. A single role therefore cannot reserve different shares of its capacity for different consumers.
+
+To give different consumers different limits, assign each consumer its own Media Gateway role. See [Deployment](#deployment). Then set that role's limits in its own `MediaGateway.gconfig`. Each role also has its own allowed-user list, which controls who may authenticate over RTSP when authentication is enabled. RTSPS authentication does not use this list.
+
+Two constraints apply. Because the limits are enforced per agent, a role that runs on more than one server enforces the configured value on each server, so keep a consumer's role on a single server when the limit must be an exact number.
+
+Because the gateway doesn't bind a consumer to a particular role, a client that can reach another role's agent can be served there. See [Bypassing load balancing](#bypassing-load-balancing). Restricting which clients can reach each role's endpoints is a network-layer task, not a Media Gateway setting.
 
 ### Configuration examples
 
@@ -287,7 +299,7 @@ If the client doesn't request multicast, the Media Gateway uses unicast. RTSP TC
 
 ### Receiving the assigned address
 
-The Media Gateway returns the assigned multicast endpoint in the `Transport:` header of the `SETUP` response. The `destination=` parameter carries the multicast IP, and the `port=` parameter carries the RTP/RTCP port pair (RTCP is always RTP port + 1).
+The Media Gateway returns the assigned multicast endpoint in the `Transport:` header of the `SETUP` response. The `destination=` parameter specifies the multicast IP, and the `port=` parameter specifies the RTP/RTCP port pair. The RTCP port is always the RTP port + 1.
 
 ```http
 RTSP/1.0 200 OK
@@ -297,11 +309,11 @@ Transport: RTP/AVP/UDP;multicast;destination=224.116.117.1;port=51914-51915;clie
 
 The client must read this response header to learn where to listen. Do not assume a specific address; do not reuse an address from a previous session.
 
-### How the address is chosen
+### Multicast endpoint configuration
 
-The role allocates multicast addresses sequentially from the starting endpoint configured on the role, visible in Config Tool under the role's properties. The first session gets the starting address, the second gets `start + 1`, and so on. When a session ends, the address is returned to a reuse pool. The starting address has separate settings for IPv4 and IPv6; the gateway selects the family that matches the incoming RTSP connection.
+Configure the starting multicast endpoint in the Media Gateway role's properties in Config Tool. Separate starting addresses are available for IPv4 and IPv6.
 
-The port is fixed: every session uses the configured starting port for RTP (and that port + 1 for RTCP). All multicast sessions share the same port pair on different addresses.
+The port is fixed: every session uses the configured starting port for RTP and that port + 1 for RTCP. All multicast sessions share the same port pair on different addresses.
 
 > [!IMPORTANT]
 > The `destination=` and `port=` values in the `SETUP` response are authoritative for the lifetime of that session. If the gateway is restarted or the session is rebuilt, the client must re-issue `SETUP` and read the new values; it can't cache them across sessions.
@@ -315,9 +327,9 @@ The Media Gateway optionally supports authentication. When enabled, credentials 
 
 ### RTSP authentication
 
-- **User Credentials:** The username corresponds to a Security Center user. The Media Gateway role can define a password for that user explicitly, which may differ from their Security Center password. Authentication uses the RTSP digest mechanism.
-- **Allowed Users:** The role's allowed user list is a strict whitelist. The user's Security Center username must be present in the list before any RTSP digest authentication attempt can succeed. The username comparison is case-insensitive. If the list is empty, every RTSP authentication attempt is rejected, regardless of whether the user account is otherwise valid or has the **Log On Using SDK** privilege.
-- **Account State:** Accounts in the allowed list must also be activated, must not be supervised, and must be allowed to log on at the current time according to the user's logon schedule. Accounts that fail any of these checks are rejected even when present in the allowed list.
+- **User credentials:** The username corresponds to a Security Center user. The Media Gateway role can define a password for that user explicitly, which may differ from their Security Center password. Authentication uses the RTSP digest mechanism.
+- **Allowed users:** The role's allowed user list is a strict whitelist. The user's Security Center username must be present in the list before any RTSP digest authentication attempt can succeed. The username comparison is case-insensitive. If the list is empty, every RTSP authentication attempt is rejected, regardless of whether the user account is otherwise valid or has the **Log On Using SDK** privilege.
+- **Account state:** Accounts in the allowed list must also be activated, must not be supervised, and must be allowed to log on at the current time according to the user's logon schedule. Accounts that fail any of these checks are rejected even when present in the allowed list.
 
 > [!NOTE]
 > The allowed-user list applies to RTSP only. RTSPS authentication doesn't consult it; see the RTSPS section below.
@@ -326,8 +338,8 @@ The Media Gateway optionally supports authentication. When enabled, credentials 
 
 RTSPS provides secure, encrypted RTSP connections using TLS.
 
-- **User Credentials:** RTSPS connections require Security Center credentials, the username and password. Unlike RTSP, custom Media Gateway passwords are not used.
-- **Privilege Requirement:** Users must have the **"Log On Using SDK"** privilege.
+- **User credentials:** RTSPS connections require Security Center credentials, the username and password. Unlike RTSP, custom Media Gateway passwords are not used.
+- **Privilege requirement:** Users must have the **Log On Using SDK** privilege.
 - **Encryption:** RTSPS provides TLS encryption for secure transmission.
 - **Protocol:** Use `rtsps://` instead of `rtsp://` in the connection URI.
 
@@ -336,7 +348,7 @@ RTSPS provides secure, encrypted RTSP connections using TLS.
 
 ## Load balancing
 
-The Media Gateway can load-balance stream requests across its agents. To enable load balancing, assign two or more servers to the Media Gateway role under the Resources tab.
+The Media Gateway can load-balance stream requests across its agents. To enable load balancing, assign two or more servers to the Media Gateway role under the **Resources** tab.
 
 ### How load balancing works
 
@@ -387,15 +399,15 @@ When an agent fails:
 
 If a client can't follow `302` redirects, or if a client needs to pin a session to a specific agent, for example for session affinity or testing, use one of the following options:
 
-1. **Add `?redirected=true` to the RTSP URL.** The role's listener treats the request as already load-balanced and serves it in place, without issuing a `302`.
+- Add `?redirected=true` to the RTSP URL. The role's listener treats the request as already load-balanced and serves it in place, without issuing a `302`.
 
    ```text
-   rtsp://<authority>/<cameraId>/live?redirected=true
+   rtsp://<authority>:<port>/<cameraId>/live?redirected=true
    ```
 
-2. **Connect to the agent's address directly.** The agent's address is the same hostname or IP that the role's listener would have included in the `Location:` header of its `302` redirect. On single-agent deployments, connecting directly to that address typically avoids the redirect entirely. On multi-agent deployments, the redirect may still occur if the gateway selects a different agent for the request, so combine this with `?redirected=true` for guaranteed in-place serving.
+- Connect to the agent's address directly. The agent's address is the same hostname or IP that the role's listener would have included in the `Location:` header of its `302` redirect. On single-agent deployments, connecting directly to that address typically avoids the redirect entirely. On multi-agent deployments, the redirect may still occur if the gateway selects a different agent for the request, so combine this with `?redirected=true` for guaranteed in-place serving.
 
-3. **Disable load balancing system-wide** by setting `DisableLoadBalancing="true"` in `MediaGateway.gconfig`:
+- Disable load balancing system-wide by setting `DisableLoadBalancing="true"` in `MediaGateway.gconfig`:
 
    ```xml
    <?xml version="1.0" encoding="utf-8"?>
@@ -462,6 +474,92 @@ The Media Gateway doesn't transcode video streams for third-party RTSP clients. 
 
 Transcoding is available for Security Center Web Client and mobile client connections through the HTTP and WebSocket interfaces. Third-party integrations using RTSP are not affected by transcoding configuration.
 
+## Camera HTTP endpoints
+
+Use the camera HTTP endpoints to request a thumbnail from recorded video or obtain connection addresses for a Media Gateway agent. Send requests to the Media Gateway's configured HTTP or HTTPS endpoint. The paths below use the default `media` application path; replace it if your role uses a different path.
+
+Include a Web token in the `Authorization` header, as described in [Authenticate the request](#authenticate-the-request). A missing or invalid token returns `401 Unauthorized`.
+
+The requests below are syntax patterns. Replace `{camera-guid}` with a camera GUID, `{time}` with a recording timestamp, and `YOUR-WEB-TOKEN` with your Web token. These GET requests have no body.
+
+### Thumbnail from recorded video
+
+Retrieve one JPEG image from a camera's recorded video. Recorded video must be available for the requested time or search interval, and the Archiver role's **Enable thumbnail requests** advanced setting must be enabled.
+
+```http
+GET /media/api/v1/cameras/{camera-guid}/thumbnails/{time}?width=320&span=00:00:10
+Authorization: Token YOUR-WEB-TOKEN
+```
+
+| Parameter | Location | Type | Required | Description |
+|-----------|----------|------|----------|-------------|
+| `camera-guid` | Path | GUID | Yes | The camera to retrieve the thumbnail from. Use a non-empty camera GUID. |
+| `time` | Path | datetime | Yes | A timestamp in the recorded video. Include `Z` for UTC or an explicit UTC offset. See [Timestamp handling](#timestamp-handling). |
+| `width` | Query | integer | No | Requested width in pixels. Defaults to `1024`. Positive values above `1024` are limited to `1024`. Use `-1` to request the source width. Use a positive value or `-1`; do not use `0`. |
+| `span` | Query | duration | No | A positive search duration starting at `time`, such as `00:00:10` for 10 seconds. The request returns one image from that interval. Omit `span` to request a thumbnail at the specified time. |
+
+For video frames, the height preserves the source aspect ratio and the image is not enlarged beyond the source resolution. The returned frame time can differ from the requested timestamp.
+
+A successful response is `200 OK` with `Content-Type: application/jpeg`. The body contains JPEG bytes. The `Last-Modified` response header gives the timestamp associated with the returned image. If no image is available, the response is `204 No Content` with an empty body.
+
+> [!NOTE]
+> For encrypted recordings, the endpoint returns an encryption placeholder instead of a video frame, with `200 OK` and a non-empty JPEG body. The requested width does not resize the lock icon.
+
+#### Timestamp handling
+
+For example, `2026-06-13T03:20:00Z` and `2026-06-13T11:20:00+08:00` identify the same instant. Percent-encode the `+` in an offset as `%2B` when building the URL. A timestamp without an offset is interpreted in the Media Gateway server's local time zone.
+
+A timestamp rejected as being in the future returns `400 Bad Request` with `time must be inside the recorded archive boundaries`.
+
+> [!IMPORTANT]
+> On servers whose local time zone is ahead of UTC, recent timestamps can return this error even when the requested recording exists. Removing `Z` from a UTC timestamp changes the requested instant; it is not a correction for this error.
+
+### Agent selection for a camera
+
+Request the HTTP or HTTPS addresses of an agent for live or playback video from a specified camera. The selected agent can differ from the one that receives the request. For live video, the selected agent can already be serving that camera.
+
+```http
+GET /media/api/v1/cameras/{camera-guid}/availableServer?isPlayback=false
+Authorization: Token YOUR-WEB-TOKEN
+```
+
+| Parameter | Location | Type | Required | Description |
+|-----------|----------|------|----------|-------------|
+| `camera-guid` | Path | GUID | Yes | The camera you intend to view. Use a non-empty camera GUID. |
+| `isPlayback` | Query | boolean | Yes | `false` for live video or `true` for playback. |
+
+Always include `isPlayback` on this endpoint. Omitting it returns `404 Not Found`.
+
+The response is `200 OK` with a JSON array of address strings. This response example shows the format:
+
+```json
+[
+  "https://agent.example.com:443",
+  "https://192.0.2.10:443"
+]
+```
+
+The array describes one selected agent. Multiple entries are alternative network addresses for that same agent, such as IPv4 and IPv6 addresses. Use an address reachable from your application.
+
+Returned addresses include the scheme and port, but not the Media Gateway application path. For example, append `/media` to `https://agent.example.com:443` when the application path is `media`. HTTPS requests return HTTPS addresses; HTTP requests return HTTP addresses.
+
+With one assigned agent, or with load balancing disabled, the response identifies the agent that receives the request. The selection request does not start video; connect to the selected agent to open the stream.
+
+### Agent selection without a camera
+
+Request an agent address for live or playback video without providing a camera GUID.
+
+```http
+GET /media/api/v1/cameras/availableserver?isPlayback=false
+Authorization: Token YOUR-WEB-TOKEN
+```
+
+| Parameter | Location | Type | Required | Description |
+|-----------|----------|------|----------|-------------|
+| `isPlayback` | Query | boolean | No | `false` for live video or `true` for playback. Defaults to `false` when omitted. |
+
+The response is `200 OK` with a JSON array of address strings. For the response format, see [Agent selection for a camera](#agent-selection-for-a-camera). Multiple addresses still describe one selected agent. An omitted `isPlayback` parameter is valid on this endpoint.
+
 ## Exporting video over HTTP
 
 In addition to RTSP streaming, the Media Gateway provides an HTTP API that exports recorded video from a camera to a downloadable file. The export runs asynchronously: you create an export, start it, optionally track its progress, and download the finished file. The API base path is `/media/api/v1/exports`, relative to the Media Gateway HTTP endpoint.
@@ -474,7 +572,7 @@ The export format is the last path segment of the create request (`/exports/{for
 |--------|-------------|---------------------|
 | `mp4` | MPEG-4 video, playable by standard media players. | `video/mp4` |
 | `asf` | Advanced Systems Format, with optional burned-in date, time, and camera name overlays. | `video/x-ms-asf` |
-| `g64` | Genetec format for a single camera and time range. | `video/vnd.genetec.g64` |
+| `g64` | Genetec™ format for a single camera and time range. | `video/vnd.genetec.g64` |
 | `g64x` | Genetec format that supports multiple ranges, password protection, and re-export. | `video/vnd.genetec.g64x` |
 
 A request for an unrecognized format returns `404 Not Found`. When the result is returned as a ZIP archive, the download media type is `application/zip` instead of the per-format type.
@@ -553,7 +651,7 @@ sequenceDiagram
    > [!IMPORTANT]
    > The start request must include `Content-Length: 0`. Without it, the Media Gateway returns `411 Length Required` and the export never starts.
 
-3. Optionally, to monitor the export, send a `GET` to `/media/api/v1/exports/{export-id}/progress`. The response is a `multipart/x-mixed-replace` stream that pushes a JSON event each time the export status changes and ends with a terminal status. Each event reports a `Status` value (one of the export status values below) and a `Progress` value between 0 and 1.
+3. Optionally, to monitor the export, send a `GET` to `/media/api/v1/exports/{export-id}/progress`. The response is a `multipart/x-mixed-replace` stream that pushes a JSON event each time the export status changes and ends with a terminal status. Each event reports one of the export `Status` values below and a `Progress` value between 0 and 1.
 
    ```http
    GET https://<authority>/media/api/v1/exports/{export-id}/progress
@@ -633,7 +731,11 @@ The `Status` field in a progress event is one of the following values. `0` and `
 
 An export is served by one agent, and the capacity limits below are enforced per agent, like the session-count limits.
 
-Each agent renders up to four exports at the same time by default. A started export beyond that count waits in a queue that holds up to 20 entries by default. A queued export reports status `11` with `Progress: 0` and starts automatically when a rendering slot frees; no client action is needed. If no slot frees within one hour, the export ends with status `9`. When the queue itself is full, a started export fails with status `10`. These limits are enforced when the export runs, not when it is created, so the create request still returns `201 Created` and the capacity outcome appears in the progress statuses.
+Each agent renders up to four exports at the same time by default. A started export beyond that count waits in a queue that holds up to 20 entries by default.
+
+A queued export reports status `11` with `Progress: 0` and starts automatically when a rendering slot becomes available; no client action is needed. If no slot becomes available within one hour, the export ends with status `9`.
+
+When the queue itself is full, a started export fails with status `10`. These limits are enforced when the export runs, not when it is created, so the create request still returns `201 Created` and the capacity outcome appears in the progress statuses.
 
 A finished export remains downloadable for 15 minutes by default after it reaches a terminal status. When that time elapses, the export and its file are deleted, and every request for that export identifier returns `404 Not Found`. Download the file within that window; to recover a missed download, create and start a new export. Exports also don't survive a Media Gateway restart.
 
