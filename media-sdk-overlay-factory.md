@@ -1,10 +1,12 @@
 # About OverlayFactory
 
-`OverlayFactory` is the entry point for Media SDK overlays. Use it to initialize overlay support, get or create an `Overlay` stream for a camera, and remove an overlay stream when an integration needs to retire it.
+`OverlayFactory` is the entry point for Media SDK overlays. Use it to initialize overlay support, get or create an `Overlay` stream for a camera, and remove an overlay stream when an integration no longer needs it.
 
 You do not construct `Overlay` or `Layer` directly. `OverlayFactory.Get` returns an `Overlay` for a camera, and `Overlay.CreateLayer` returns a `Layer` inside that overlay. The `Layer` is where you draw text, lines, rectangles, ellipses, and images.
 
 The Archiver records published overlays as a separate, timed camera metadata stream. The drawings are not burned into the recorded video pixels. During playback, a player renders the selected overlay stream over the video. This lets the player show or hide an overlay without changing the video recording.
+
+Overlay metadata follows the camera's effective video encryption setting. Depending on that setting, the live overlay payload is encrypted, and recorded overlay data can also be encrypted at rest. See [Encryption and readback](media-sdk-playback-stream-reader#encryption-and-readback) for the behavior of each setting.
 
 ## How overlays are organized
 
@@ -26,8 +28,6 @@ OverlayFactory.Initialize(engine);
 Overlay overlay = OverlayFactory.Get(cameraGuid, "AnalyticsOverlay");
 ```
 
-The `Engine` must be connected to the Directory, and the Security Center license must include the Media SDK option. Calling `Get` before `Initialize` throws `InvalidOperationException`.
-
 | Member | Description |
 |---|---|
 | `OverlayFactory.Initialize(IEngine engine)` | Initialize overlay support. Call once during application startup. |
@@ -41,7 +41,10 @@ Use `Camera.IsOverlaySupported` before creating overlays when your application s
 After getting the overlay, initialize its drawing surface, and then create layers.
 
 ```csharp
-overlay.StateChange += OnOverlayStateChanged;
+overlay.StateChange += (_, e) =>
+{
+    Console.WriteLine($"Overlay ready for updates: {e.CanPropagateUpdate}");
+};
 
 overlay.Initialize(
     drawingSurfaceHeight: 1080,
@@ -158,13 +161,73 @@ An overlay frame contains layer identifiers, drawing surface dimensions, depth, 
 | `DrawEllipse` with WPF objects or color strings | Ellipse geometry, fill, and outline. |
 | `DrawLine` with WPF objects or a color string | Start and end coordinates, outline color, and thickness. |
 | `DrawRectangle` with WPF objects or color strings | Rectangle geometry, fill, and outline. |
-| `DrawText` with a WPF brush or a color string | Glyph runs with character text, font information, color, and baseline coordinates. Font fallback can split one text string into multiple runs. |
+| `DrawText` with `FormattedText` or a color string | Glyph runs with character text, font information, color, and baseline coordinates. Font fallback can split one text string into multiple runs. |
 | `DrawImage` | PNG image data and destination rectangles. One image can have multiple placements. |
 | `Clear` followed by `Update` | An empty drawing update for the same layer identifier. |
 
+Decoded text contains glyph runs with character text, font information, and baseline positions. The text remains available for inspection rather than being stored only as rendered pixels.
+
 Shapes and text are represented by WPF drawing XAML within a binary overlay frame. Image bytes are included separately from that drawing XAML. Reading the whole frame as UTF-8 does not produce a valid XAML document or JSON object.
 
-Use [PlaybackStreamReader](media-sdk-playback-stream-reader#read-a-recorded-overlay) to retrieve recorded overlay frames without displaying video. Applications can inspect the recovered drawing data or render it themselves after decoding it. A custom renderer must account for layer timing, visibility, depth, clipping, font metrics, and image placement. A general-purpose video player does not display these separate overlay drawings automatically.
+Use `PlaybackStreamReader` to retrieve recorded overlay frames without displaying video. Applications can inspect the recovered drawing data or render it themselves after decoding it. A custom renderer must account for layer timing, visibility, depth, clipping, font metrics, and image placement. A general-purpose video player does not display these separate overlay drawings automatically.
+
+### Inspect an ellipse
+
+Use a layer from an initialized overlay, and wait until `Overlay.IsReadyForUpdate` is `true` before publishing. The following method draws an ellipse with an opaque green fill and a red outline:
+
+```csharp
+using System.Windows;
+using System.Windows.Media;
+using Genetec.Sdk.Media.Overlay;
+
+static bool PublishEllipse(Layer layer)
+{
+    var outline = new Pen(Brushes.Red, 3);
+    outline.Freeze();
+
+    layer.DrawEllipse(Brushes.Lime, outline, new Point(120, 100), 70, 35);
+    return layer.Update();
+}
+```
+
+The return value indicates whether the update was submitted. Read the recorded overlay stream to inspect its stored content. Decoding this drawing produces the following geometry and color values:
+
+```text
+Ellipse: Center=(120,100), RadiusX=70, RadiusY=35 | Fill=#FF00FF00, Stroke=#FFFF0000, Thickness=3
+```
+
+A circle is an ellipse with equal horizontal and vertical radii.
+
+### Inspect image placements and clear updates
+
+The following method publishes the same bitmap at two destination rectangles. Pass a loaded, frozen `BitmapImage` and a ready layer. Call `image.Freeze()` on the thread that created the image after initialization and before calling this method.
+
+```csharp
+using System.Windows.Media.Imaging;
+using Genetec.Sdk.Media.Overlay;
+
+static bool PublishImagePlacements(Layer layer, BitmapImage image)
+{
+    layer.DrawImage(image, 10, 10, 80, 80);
+    layer.DrawImage(image, 140, 20, 40, 40);
+    return layer.Update();
+}
+```
+
+The recorded layer update can contain one embedded image and two placements that reference it. Image identifiers associate image bytes with placements within that layer update. The destination rectangles can be represented as:
+
+```text
+Image placement: ID=1, X=10, Y=10, Width=80, Height=80
+Image placement: ID=1, X=140, Y=20, Width=40, Height=40
+```
+
+Calling `Clear()` followed by `Update()` produces an empty drawing update for the same layer identifier. The update retains the layer identity while removing its drawing content. For inspection, this can be displayed as:
+
+```text
+Empty layer drawing (clear update).
+```
+
+For stream selection, payload inspection, and an application-defined JSON representation, see [Inspect recorded overlay content](media-sdk-playback-stream-reader#inspect-recorded-overlay-content).
 
 ## Publishing updates
 
@@ -187,7 +250,7 @@ layer.Clear();
 layer.Update();
 ```
 
-This is the right way to remove drawings during normal operation. Do not use `OverlayFactory.Remove` to clear routine content; that removes the overlay stream itself.
+Use `Clear()` followed by `Update()` to remove drawings during normal operation. Do not use `OverlayFactory.Remove` to clear routine content; that removes the overlay stream itself.
 
 If a layer has a finite `Duration`, the player keeps the layer active until that duration expires. Since milliseconds are ignored, use `Clear()` followed by `Update()` when the application needs precise removal.
 
@@ -217,7 +280,7 @@ player.AvailableMetadataStreamChange += (_, _) =>
 | `UnsubscribeMetadataStream(Guid)` | Stop displaying the selected metadata stream. |
 | `MediaPlayer.AutomaticallyStartOverlayStream` | Process-wide setting that makes players subscribe to overlay streams automatically as they are discovered. Set it explicitly for the behavior your application wants. |
 
-To subscribe to one named overlay stream, match the stream name on the camera, then subscribe when the player reports that stream as available:
+To subscribe to one named overlay stream, match the stream name on the camera, and then subscribe when the player reports that stream as available:
 
 ```csharp
 MetadataStreamInfo overlayStream = camera.MetadataStreams

@@ -2,7 +2,7 @@
 
 `PlaybackStreamReader` connects to a recorded stream and reads raw frames in sequence. It exposes archived video, audio, or metadata as a frame-level data feed instead of a rendered player or an export package.
 
-Use `PlaybackStreamReader` when the application needs the recorded bytes for analytics, custom investigation tools, or batch processing. To play video, use [MediaPlayer](media-sdk-play-video). For an export package, use [MediaExporter](media-sdk-export-archived-media). To find out where recordings exist before reading, use [PlaybackSequenceQuerier](media-sdk-playback-sequence-querier).
+Use `PlaybackStreamReader` when the application needs the recorded bytes for analytics, custom investigation tools, or batch processing. To play video, use `MediaPlayer`. For an export package, use `MediaExporter`. To find out where recordings exist before reading, use `PlaybackSequenceQuerier`.
 
 ## How reading works
 
@@ -17,6 +17,7 @@ Create a reader through `CreateVideoReader`, `CreateAudioReader`, or `CreateRead
 ## PlaybackStreamReader
 
 ```csharp
+using System;
 using Genetec.Sdk.Media;
 using Genetec.Sdk.Media.Reader;
 
@@ -37,10 +38,7 @@ try
             break;
         }
 
-        ProcessFrame(
-            content.FrameTime,
-            content.Data,
-            content.Format);
+        Console.WriteLine($"{content.FrameTime:O} | Format={content.Format} | Bytes={content.Data.Count}");
     }
 }
 finally
@@ -57,7 +55,7 @@ finally
 | `CreateAudioReader(IEngine, Guid cameraGuid)` | Recorded audio for the camera. |
 | `CreateReader(IEngine, Guid cameraGuid, Guid streamGuid)` | A specific metadata stream associated with the camera. |
 
-Each factory has an overload that accepts a playback source GUID as the last parameter. Use it when the application must read from one specific archive source instead of any available source. Find the playback source GUID with [PlaybackSequenceQuerier](media-sdk-playback-sequence-querier) `QuerySequencesBySourcesAsync`.
+Each factory has an overload that accepts a playback source GUID as the last parameter. Use it when the application must read from one specific archive source instead of any available source. Find the playback source GUID with the `QuerySequencesBySourcesAsync` method of `PlaybackSequenceQuerier`.
 
 ## ReadAsync results
 
@@ -66,7 +64,7 @@ Each factory has an overload that accepts a playback source GUID as the last par
 | Result | Meaning | Handle by |
 |---|---|---|
 | `RawDataContent` | A frame is available. | Read the data, dispose the content, continue the loop. |
-| `null` | The reader reached the end of recording (first time). | Break the loop, or call `SeekAsync` to resume from a different time. |
+| `null` | The reader reached the end of recording for the first time. | Break the loop, or call `SeekAsync` to resume from a different time. |
 
 After the end of recording, reposition the reader with `SeekAsync` before calling `ReadAsync` again. If the reader is no longer connected to a playback source, reconnect with `ConnectAsync` or end the workflow. Do not call `ReadAsync` on a disposed reader.
 
@@ -78,11 +76,55 @@ After the end of recording, reposition the reader with `SeekAsync` before callin
 | `IsKeyFrame` | `bool` | `true` when the frame is a key frame. |
 | `Data` | `ArraySegment<byte>` | Raw frame bytes. Read `Data.Count` bytes starting at `Data.Offset` in `Data.Array`. |
 | `Format` | `EncodingType` | Frame encoding or payload format. Overlay frames use `EncodingType.Overlay`. |
-| `MediaType` | `Guid` | Stream type identifier (video, audio, or metadata). |
+| `MediaType` | `Guid` | Stream type identifier for video, audio, or metadata. |
 | `PlaybackSourceGuid` | `Guid` | Source the frame was read from. |
 | `Sequence` | `DateTimeRange` | The recorded sequence range that contains the frame. |
 
 `RawDataContent` implements `IDisposable`. Use `using` when reading a frame so it disposes regardless of how the loop exits. Do not store `RawDataContent` past the iteration; copy the data into application-owned buffers if a later thread needs to process it.
+
+## Identify metadata streams
+
+Use `Camera.MetadataStreams` to find the metadata streams associated with a camera. Each `MetadataStreamInfo` describes one stream:
+
+| Member | Use |
+|---|---|
+| `Name` | Select the stream by its configured name. |
+| `StreamId` | Identify the individual stream to pass to `PlaybackStreamReader.CreateReader`. |
+| `MediaType` | Identify the metadata category. Multiple streams can have the same media type. |
+| `IsGhost` | Identify streams retained for playback after their original source stops producing data. |
+
+The following method lists the streams on a loaded camera:
+
+```csharp
+using System;
+using Genetec.Sdk.Entities;
+
+static void ListMetadataStreams(Camera camera)
+{
+    foreach (MetadataStreamInfo stream in camera.MetadataStreams)
+    {
+        Console.WriteLine($"{stream.Name} | StreamId={stream.StreamId} | MediaType={stream.MediaType} | Archived only={stream.IsGhost}");
+    }
+}
+```
+
+Select a stream by its identifier, name, and media type rather than assuming that the first entry contains the required metadata. The stream identifier differs from both the media type identifier and an overlay layer identifier.
+
+Security Center uses distinct media type identifiers for these metadata categories:
+
+| Metadata category | `MediaType` |
+|---|---|
+| Security Center overlay | `d6882ac2-c02d-4eff-9217-9397ebafb3e4` |
+| ONVIF analytics | `b23f13aa-1f1d-4d87-865a-d1d706584504` |
+| Bosch video content analysis | `cf640c0f-7b5b-4207-bd47-d219a634619c` |
+
+Each returned `RawDataContent` also exposes `MediaType` and `Format`. Use `MediaType` to identify the stream category and `Format` to select how to interpret the bytes. For example, `EncodingType.Overlay` identifies overlay drawing data, and `EncodingType.OnvifAnalytics` identifies ONVIF analytics XML. A generic `EncodingType.Metadata` value does not identify the fields within a vendor-specific payload.
+
+## Read native camera metadata
+
+Native camera metadata is produced by the camera and made available through its Security Center integration. The camera model, firmware, and driver must support the metadata stream. To read recorded native metadata, select a stream listed in `Camera.MetadataStreams` and a time range for which that metadata was recorded.
+
+Use `CreateReader`, `ConnectAsync`, `SeekAsync`, and `ReadAsync` for the selected stream. The reader returns the frame bytes, media type, format, and timestamp. Interpret ONVIF analytics XML as XML, and use the corresponding payload format for vendor-specific metadata. Apply overlay drawing decoding only to frames whose format is `EncodingType.Overlay`.
 
 ## Read a recorded overlay
 
@@ -143,24 +185,32 @@ A single overlay frame can contain several layers. Process all contained layers 
 
 The returned bytes contain overlay data, including text, geometry, and embedded images. They are not rendered video frames. See [Recorded overlay content](media-sdk-overlay-factory#recorded-overlay-content) for the drawing information available in the payload.
 
+## Inspect recorded overlay content
+
+An overlay frame contains binary drawing data. Reading the frame bytes gives the application access to recorded text, geometry, colors, layer properties, embedded images, and image placements. The application must decode the payload before it can inspect those values.
+
+The [PlaybackStreamReader sample on GitHub](https://github.com/Genetec/DAP/tree/main/Samples/Media%20SDK/PlaybackStreamReaderSample) prints decoded overlay content. Set `cameraGuid`, `metadataStreamName`, `startTimeUtc`, and `endTimeUtc` to select the camera, stream, and recorded interval. Leaving `metadataStreamName` empty selects all metadata streams associated with the camera.
+
+For overlays, the sample prints layer identifiers, canvas dimensions, depth, duration, default visibility, geometry, text runs, embedded image information, and destination rectangles. It reports payloads that it cannot decode. The decoded values describe the drawings; displaying them requires a renderer.
+
+Image data is returned within the overlay payload. The sample identifies embedded PNG data, prints its byte count and SHA-256 hash, and lists the image placements. It inspects the bytes in memory without saving image files. An image can have multiple placements within the same layer update.
+
 ## Inspect overlay content as JSON
 
-An overlay payload is binary, not JSON. `PlaybackStreamReader` provides the frame bytes and timing information; it does not deserialize drawing objects or convert them to JSON. Calling a JSON serializer on the `byte[]` normally produces a Base64 string, which preserves the bytes but does not expose text, shapes, or coordinates as JSON properties.
+To produce readable JSON, decode the drawing data and serialize the selected values into an application-defined structure. Serializing the original `byte[]` usually produces a Base64 string, which preserves the bytes but does not expose text or geometry as JSON properties.
 
-To produce readable JSON, decode the overlay frame, extract the drawing XAML and embedded images, and map the recovered values to an application-defined JSON structure. This requires a decoder for the overlay format used by the recording. The reader does not provide that decoder or a JSON schema. Do not treat a decoder built for one SDK version as a version-independent format contract.
-
-For example, a decoded frame can be projected into the following JSON. This example shows two layers and selected drawing fields. The property names belong to the application, not to a JSON response returned by Security Center.
+The following JSON contains selected fields from two layers in an overlay key frame. The property names define an application-specific representation, not a JSON response returned by Security Center:
 
 ```json
 {
-  "frameTimeUtc": "2026-10-19T09:01:32.927Z",
+  "frameTimeUtc": "2026-10-21T07:16:05.347Z",
   "isKeyFrame": true,
   "layers": [
     {
-      "id": "16e9797b-a126-4d00-98b3-3b06527e0bc9",
+      "id": "3f6138e9-9bbd-4118-86fc-3b139688b462",
       "depth": 1,
       "canvas": { "width": 640, "height": 360 },
-      "durationSeconds": 22,
+      "durationSeconds": 88,
       "displayedByDefault": true,
       "elements": [
         {
@@ -174,24 +224,16 @@ For example, a decoded frame can be projected into the following JSON. This exam
       ]
     },
     {
-      "id": "3c51fe41-41e8-4685-ba6d-5d55e896e888",
-      "depth": 8,
+      "id": "2eb7f754-fcd5-462e-a90a-8ff14539d420",
+      "depth": 9,
       "canvas": { "width": 640, "height": 360 },
-      "durationSeconds": 24,
-      "displayedByDefault": false,
-      "text": "Overlay Unicode: cafe é 测试",
+      "durationSeconds": 90,
+      "displayedByDefault": true,
       "elements": [
         {
           "type": "textRun",
-          "text": "Overlay Unicode: cafe é ",
+          "text": "Vehicle detected",
           "baseline": { "x": 20, "y": 52.12 },
-          "fontSize": 24,
-          "color": "#FFFFFFFF"
-        },
-        {
-          "type": "textRun",
-          "text": "测试",
-          "baseline": { "x": 282.78, "y": 52.12 },
           "fontSize": 24,
           "color": "#FFFFFFFF"
         }
@@ -201,21 +243,23 @@ For example, a decoded frame can be projected into the following JSON. This exam
 }
 ```
 
-The combined `text` value above joins two glyph runs produced by font fallback. Text positions are glyph baselines, so they differ from the top-left point passed to `DrawText`. For image layers, the JSON representation can include PNG bytes as Base64 and a list of destination rectangles that reference the image.
+Text positions describe glyph baselines, which can differ from the top-left coordinates supplied to `DrawText`. For image layers, include the image bytes as Base64 or store the image separately, and preserve the mapping between each image and its destination rectangles.
 
-This projection is useful for inspection and searching. Reproducing the drawing requires retaining the complete drawing data, including font and glyph metrics, clipping, and image placements, rather than only the selected fields shown above.
+JSON containing selected fields is useful for inspection and searching. Reproducing the drawing also requires font and glyph metrics, clipping, timing, visibility, depth, and image placements.
 
 ## Encryption and readback
 
-Use the same reader workflow for recordings made with each `EncryptionType` value:
+Security Center overlay metadata follows the effective video encryption setting for its camera. Enabling encryption also protects the overlay payload, including its text, geometry, and embedded images.
 
-| Recording encryption setting | Overlay readback |
-|---|---|
-| `None` | Returns the overlay frame payload. |
-| `SRTP_InTransit` | Returns the overlay frame payload after SDK transport handling. |
-| `SRTP_InTransit_AtRest` | Returns the overlay frame payload when the client has the required decryption certificate and private key. |
+| Video encryption setting | Live overlay payload | Overlay payload stored by the Archiver |
+|---|---|---|
+| Disabled | Not encrypted by this setting. | Not encrypted by this setting. |
+| In transit only | Encrypted. | Not encrypted by this setting. |
+| In transit and at rest | Encrypted. | Encrypted. |
 
-With the required certificate available, all three settings allow the drawing content to be recovered, including text, geometry, colors, image bytes, layer properties, and timing. Keep encrypted recordings encrypted and let the SDK handle playback decryption; the application processes the bytes returned by `ReadAsync`.
+Use the same reader workflow for all three settings. For recordings encrypted at rest, the client needs the decryption certificate and private key. The SDK handles playback decryption for an authorized client, so readable metadata returned by `ReadAsync` does not mean that the stored or transmitted payload was unencrypted.
+
+Process the returned bytes using the decoder for their reported `Format`. The metadata category and payload format remain separate from the recording encryption setting.
 
 ## Metadata access options
 

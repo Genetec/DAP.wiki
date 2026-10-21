@@ -1,6 +1,6 @@
 ﻿# Optimizing Web SDK performance
 
-This guide provides strategies for optimizing your Web SDK integration. Following these recommendations will improve response times, reduce server load, and create a more efficient application.
+Use these recommendations to improve Web SDK response times, reduce server load, and make your application more efficient.
 
 ## Response format optimization
 
@@ -15,9 +15,9 @@ The Web SDK supports both JSON and XML, but JSON provides significantly better p
 | Format | Accept header | Performance impact |
 |--------|--------------|-------------------|
 | `JSON` | `text/json` | Fastest. Recommended. |
-| `JSON` (legacy) | `application/jsonrequest` | Slower. For SC 5.7 compatibility. |
+| `JSON` (legacy) | `application/jsonrequest` | Slower. For Security Center 5.7 compatibility. |
 | `XML` | `text/xml` | Slower. Use only when required. |
-| `XML` (legacy) | `application/xml` | Slower. For SC 5.7 compatibility. |
+| `XML` (legacy) | `application/xml` | Slower. For Security Center 5.7 compatibility. |
 | Default | `*/*` | Slowest. Falls back to XML. |
 
 Example:
@@ -64,11 +64,19 @@ Response:
 }
 ```
 
-Requesting only the fields you need can greatly reduce response size.
-
 ### When to use full entity retrieval
 
 Use `/entity/{guid}` when you need a broad representation of one entity, such as when exploring its properties during development.
+
+### Field projection in entity configuration searches
+
+In Security Center 5.13.3 and later, use `ReturnFields` in `/report/EntityConfiguration` requests to retrieve the properties you need with the search results. This avoids separate `/entity` requests for those values.
+
+```http
+GET /report/EntityConfiguration?q=EntityTypes@Cardholder,PageSize=3,ReturnFields@Name@FirstName@LastName
+```
+
+The response includes `Guid` automatically, along with `Name`, `FirstName`, and `LastName`. For supported fields and restrictions, see [Property projection with ReturnFields](web-sdk-referencing-entities#property-projection-with-returnfields).
 
 ## Batch operations
 
@@ -80,14 +88,14 @@ Making separate requests for each entity adds network overhead. Batch multiple e
 
 ### Reading multiple entities
 
-Inefficient (3 separate requests):
+Three separate requests:
 ```http
 GET /entity?q=entity={cardholder1},FirstName,LastName
 GET /entity?q=entity={cardholder2},FirstName,LastName
 GET /entity?q=entity={cardholder3},FirstName,LastName
 ```
 
-Efficient (1 batched request):
+One batched request:
 ```http
 GET /entity?q=entity={cardholder1},FirstName,LastName,entity={cardholder2},FirstName,LastName,entity={cardholder3},FirstName,LastName
 ```
@@ -185,7 +193,7 @@ Session management affects Web SDK performance. For detailed session architectur
 When you make your first authenticated request, the Web SDK creates a session that:
 - Establishes a connection to Security Center.
 - Caches queried entities in memory.
-- Stores session-specific settings (like `/creationpartition`).
+- Stores session-specific settings, such as `/creationpartition`.
 - Tracks event subscriptions.
 
 ### Session lifecycle
@@ -199,8 +207,10 @@ When you make your first authenticated request, the Web SDK creates a session th
 
 ### Session behavior at runtime
 
+Account for session expiration and reconnection in your application:
+
 - If a session expires, the next authenticated request creates a new session.
-- Session-scoped settings (for example `/creationpartition`) do not carry over to a new session.
+- Session-scoped settings, such as `/creationpartition`, do not carry over to a new session.
 - Event subscriptions must be recreated after session expiration or reconnect.
 - For short-lived scripts, creating a new session per run is normal.
 
@@ -282,20 +292,6 @@ GET /report/CardholderConfiguration?q=DownloadAllRelatedData=true,Page=1,PageSiz
 GET /entity?q=entity={cardholder1},FirstName,LastName,entity={cardholder2},FirstName,LastName
 ```
 
-### When to use DownloadAllRelatedData
-
-Use when:
-- Bulk operations on many entities
-- Exporting data
-- Generating reports
-- Processing large batches
-
-Don't use when:
-- Querying single entities
-- Only need GUID list (not full entity data)
-- Memory constrained environments
-- Session likely to expire before using cached data
-
 ### Cache scope
 
 What's cached per session:
@@ -311,15 +307,16 @@ What's NOT cached:
 
 If you only need basic entity information, **don't use** `DownloadAllRelatedData=true`:
 
-Basic properties available without full entity load:
-- Guid
-- Name
-- Description
-- EntityType
-- LogicalId
-- CreatedOn
-- IsOnline
-- CustomFields (metadata only)
+Basic properties available without loading the full entity data:
+
+- `Guid`
+- `Name`
+- `Description`
+- `EntityType`
+- `LogicalId`
+- `CreatedOn`
+- `IsOnline`
+- `CustomFields`: Metadata only
 
 Example (efficient for basic info):
 ```http
@@ -337,8 +334,8 @@ Use pagination for queries that return large result sets.
 GET /report/{reportType}?q=Page={page},PageSize={pageSize}
 ```
 
-- `Page` - Page number (starts at 1)
-- `PageSize` - Results per page
+- `Page`: Page number, starting at 1
+- `PageSize`: Results per page
 
 ### Pagination detection
 
@@ -413,10 +410,10 @@ Example:
 GET /report/CardholderConfiguration?q=FirstName=John,FirstNameSearchMode=Contains,AccessStatus@Active,Page=1,PageSize=100
 ```
 
-This returns only active cardholders with "John" in the first name.
+This returns only active cardholders with `John` in the first name.
 
 ## See also
 
 - [The /entity endpoint](web-sdk-entity-operations): The `/entity` endpoint and shared `q=` query syntax.
 - [Resolving common Web SDK errors](web-sdk-troubleshooting): Diagnosing common Web SDK issues.
-- [Postman Collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Ready-to-use example requests for Web SDK endpoints.
+- [Postman collection](https://documenter.getpostman.com/view/26277955/2s9YeK5VtN): Ready-to-use example requests for Web SDK endpoints.
