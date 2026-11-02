@@ -1,6 +1,6 @@
 # About VideoSourceFilter
 
-`VideoSourceFilter` is a headless playback component that delivers decoded video frames to your code instead of rendering them to a control. It exposes the same playback members as `MediaPlayer` (live, archive, seek, pause, capabilities, statistics) and adds the `FrameDecoded` event for frame-level access.
+`VideoSourceFilter` is a headless playback component that delivers decoded video frames to your code instead of rendering them to a control. It exposes the same playback members as `MediaPlayer`, including live, archive, seek, pause, capabilities, and statistics, and adds the `FrameDecoded` event for frame-level access.
 
 `AudioVideoSourceFilter` inherits from `VideoSourceFilter` and adds `AudioDataPlayed` for synchronized PCM audio. Use it when the workflow needs both decoded video and decoded audio aligned to the same stream.
 
@@ -10,7 +10,7 @@
 
 `VideoSourceFilter` opens a streaming session like `MediaPlayer` and decodes incoming frames in the background. For each decoded video frame, it raises `FrameDecoded` with a `FrameDecodedEventArgs` that carries the decoded buffer.
 
-`FrameDecodedEventArgs` and the `DecodedFrameContent` it carries are tied to native buffers that the SDK owns. Your handler must dispose the event argument before returning. Calling `Data`, `Y`, `U`, `V`, `Width`, `Height`, or `DataSize` after disposal throws `ObjectDisposedException`. An `IntPtr` value read from `Y`, `U`, or `V`, or a `Bitmap` obtained from `GetBitmap()`, before disposal is different: the exception does not retroactively invalidate it. The native memory it points to can be freed or handed to a later frame, so using that captured value after disposal silently reads the wrong data. Copy what you need before disposing.
+`FrameDecodedEventArgs` and the `DecodedFrameContent` it carries are tied to native buffers that the SDK owns. Your handler must dispose the event argument before returning. Calling `Data`, `Y`, `U`, `V`, `Width`, `Height`, or `DataSize` after disposal throws `ObjectDisposedException`. An `IntPtr` value read from `Y`, `U`, or `V`, or a `Bitmap` obtained from `GetBitmap()`, before disposal is different: the exception does not retroactively invalidate it. The native memory it points to can be freed or reused for a later frame, so using that captured value after disposal silently reads the wrong data. Copy what you need before disposing.
 
 `FrameDecoded` can be raised many times per second. Slow handlers create back-pressure on decoding; copy what you need, enqueue work to a processing pipeline, and dispose the event payload before returning.
 
@@ -61,7 +61,7 @@ private static void OnFrameDecoded(
 | `FrameDecodedEventArgs` member | Description |
 |---|---|
 | `IsBlocked` | `true` when the frame is blocked by Security Center camera blocking. `DecodedFrameContent` is `null` in this case. Treat blocking as an access decision, not a missing frame. |
-| `IsKeyFrame` | `true` when this is a key frame. Use to align processing to key-frame boundaries (encoding, segment start). |
+| `IsKeyFrame` | `true` when this is a key frame. Use to align processing to key-frame boundaries for encoding or segment starts. |
 | `FrameTime` | UTC timestamp of the decoded frame. |
 | `DecodedFrameContent` | The decoded frame buffer. Disposed when the event argument is disposed. |
 
@@ -133,7 +133,7 @@ The filters expose `FeatureCapabilities`, `EventCapabilities`, `StatisticsCapabi
 
 ## AllowSharedPlayback
 
-The filters inherit `AllowSharedPlayback` from `PublicMediaPlayerProxy` (their abstract base). Default is `false`: the filter does not share its local playback cache with other source-filter components.
+The filters inherit `AllowSharedPlayback` from their abstract base, `PublicMediaPlayerProxy`. Default is `false`: the filter does not share its local playback cache with other source-filter components.
 
 Set `AllowSharedPlayback = true` before `Initialize` when multiple source filters target the same camera in the same process and should share the playback cache. Changing the property after `Initialize` throws.
 
@@ -143,7 +143,7 @@ Set `AllowSharedPlayback = true` before `Initialize` when multiple source filter
 
 These rules apply to every frame handler. Re-accessing a disposed `DecodedFrameContent` throws `ObjectDisposedException`. An `IntPtr` or `Bitmap` obtained before disposal is not invalidated by that exception; using it afterward can silently read stale or reused memory.
 
-- Dispose `FrameDecodedEventArgs` (or `AudioFrameDecodedEventArgs`) before the handler returns. Use `using (e)` so disposal happens even on exceptions.
+- Dispose `FrameDecodedEventArgs` or `AudioFrameDecodedEventArgs` before the handler returns. Use `using (e)` so disposal happens even on exceptions.
 - Do not store `DecodedFrameContent`, `DecodedAudioFrameContent`, `RgbDecodedFrame`, or the event argument beyond the handler. Copy data into application-owned buffers if a later thread needs to process it.
 - Dispose `RgbDecodedFrame` returned by `GetBitmap()` independently from the event argument.
 - When `e.IsBlocked` is `true`, `DecodedFrameContent` is `null`. Branch on `IsBlocked` before accessing frame content.

@@ -19,7 +19,7 @@ The sample application includes:
 - PTZ controls: 9-directional pad for pan and tilt, zoom controls, preset positions, home position, lock and unlock, and low-latency mode.
 - Digital zoom: client-side zoom from 1x to 20x with preview and snapshot capabilities.
 - Fisheye dewarping with preview controls, when the camera is configured with a fisheye lens.
-- Interactive timeline: HTML5 canvas showing recording sequences (green bars), bookmarks (blue lines), current time (red line), and playback position (purple line with triangle). Click anywhere on the timeline to seek to that time. The timeline range adjusts from 0.5 to 72 hours in 30-minute increments.
+- Interactive timeline: HTML5 canvas showing recording sequences as green bars, bookmarks as blue lines, current time as a red line, and playback position as a purple line with a triangle. Click anywhere on the timeline to seek to that time. The timeline range adjusts from 0.5 to 72 hours in 30-minute increments.
 - Advanced features: audio toggle, privacy protection, snapshot capture, debug overlay, stream-usage selection, and verbose logging.
 - Real-time status monitoring with 10+ indicators showing connection state, player state, stream status, and more.
 - Event logging: color-coded event log with timestamps for debugging.
@@ -37,7 +37,7 @@ The application uses a three-panel layout:
 ```
 
 - Left panel (350px): connection settings and control interfaces.
-- Center panel (adjustable width): video player, timeline visualization, and advanced features.
+- Center panel with adjustable width: video player, timeline visualization, and advanced features.
 - Right panel (300px): real-time status displays and event log.
 
 The layout is responsive and adapts to mobile devices.
@@ -91,6 +91,6 @@ player = null;
 ## See also
 
 - [Genetec Web Player developer guide](gwp-developer-guide): Embedding the Genetec Web Player in browser-based applications.
-- [GWP API reference](gwp-api-reference): Genetec Web Player API reference (TypeScript definitions and methods).
+- [GWP API reference](gwp-api-reference): TypeScript definitions and methods for Genetec Web Player.
 - [GWP multiplexing sample](gwp-multiplexing-sample): Multi-camera GWP grid sharing one WebSocket connection.
 - [Media Gateway developer guide](media-gateway-developer-guide): RTSP and HTTP video streaming through the Media Gateway role.

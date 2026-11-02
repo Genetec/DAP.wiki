@@ -804,7 +804,7 @@ The `Can raise` column shows whether you can raise the event type through the We
 | ArchiverDiskLoad | 3079 | No | Archiver database disk busy |
 | ArchiverInvalidCustomEncryption | 3080 | No | Archiver custom encryption is invalid |
 | ArchiverNoWrite | 3081 | No | Archiver cannot write |
-| ArchiverNoWriteOnSpecifiedDisk | 3082 | No | Archiver writing on a specified disk |
+| ArchiverNoWriteOnSpecifiedDisk | 3082 | No | Archiver cannot write to the specified disk |
 | ArchiverArchivingStopped | 3083 | No | Archiver stopped archiving |
 | ArchiverBackupStarted | 3084 | No | Archiver backup started |
 | ArchiverBackupSucceeded | 3085 | No | Archiver backup succeeded |

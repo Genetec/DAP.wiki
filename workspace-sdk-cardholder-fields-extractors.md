@@ -64,7 +64,7 @@ When an operator clicks the import option and selects **Read vCard...**, the ext
 |--------|-------------|
 | `UniqueId` | A GUID that uniquely identifies this extractor. Generate a new GUID for each extractor type. |
 | `Name` | The display text shown in the import menu. Include an ellipsis (...) if the extractor shows a dialog. |
-| `GetFields(CardholderFieldsExtractorData)` | Called when the user selects this extractor. Display any required UI, extract data from the external source, and return a `CardholderFields` object, or `null` if cancelled. |
+| `GetFields(CardholderFieldsExtractorData)` | Called when the user selects this extractor. Display any required UI, extract data from the external source, and return a `CardholderFields` object, or `null` if canceled. |
 
 ### CardholderFieldsExtractor optional members
 
@@ -78,7 +78,7 @@ When an operator clicks the import option and selects **Read vCard...**, the ext
 
 The `GetFields` method is called on the UI thread when the user selects your extractor from the import menu. The method receives a `CardholderFieldsExtractorData` parameter containing the GUID of the cardholder being edited.
 
-Return `null` if the user cancels the operation or if the data cannot be extracted. The system handles null returns gracefully and leaves the cardholder unchanged.
+Return `null` if the user cancels the operation or if the data cannot be extracted. If the extractor returns `null`, the system leaves the cardholder unchanged.
 
 Fields left as `null` in the returned `CardholderFields` object do not override the existing values on the cardholder. Set only the fields you want to update.
 
@@ -185,7 +185,7 @@ When `IsAvailable` is `false`, the extractor does not appear in the import menu.
 | `UniqueId` | Property (abstract) | Gets the unique identifier for this extractor |
 | `Name` | Property (abstract) | Gets the display name shown in menus |
 | `Icon` | Property (virtual) | Gets the icon shown in menus. Default is the import icon. |
-| `Type` | Property | Gets the component type GUID (always `Components.CardholderFieldsExtractor`) |
+| `Type` | Property | Gets the component type GUID, which is always `Components.CardholderFieldsExtractor` |
 | `Priority` | Property (virtual) | Gets the menu ordering priority. Default is `int.MaxValue`. |
 | `IsAvailable` | Property | Gets or sets whether the extractor appears in the import menu. Default is `true`. |
 | `Workspace` | Property | Gets the workspace after initialization |

@@ -13,7 +13,7 @@ Camera blocking is configured outside the Media SDK. The Media SDK exposes APIs 
 | `FrameDecodedEventArgs.IsBlocked` | Did a decoded frame arrive without content because video is blocked? | Inside a `VideoSourceFilter` or `AudioVideoSourceFilter` frame handler |
 | `BlockCameraUpdated` event + `MediaBlockingConfiguration` | Did the blocking configuration change while the source filter was running? | Subscribe on the source filter |
 | `MediaBlockingConfiguration.IsBlocked(DateTime, byte)` | Is video blocked at a specific time for a given security level? | Inside the `BlockCameraUpdated` handler |
-| `MediaBlockingConfiguration.CanBlockUnblock(DateTime, byte)` | Can this security level block or unblock video at this time? | Gate block/unblock UI commands |
+| `MediaBlockingConfiguration.CanBlockUnblock(DateTime, byte)` | Can this security level block or unblock video at this time? | Control whether UI commands to block or unblock video are available |
 | `AnalogMonitorController.BlockedCameraRequested` | Did the analog monitor try to display a blocked camera? | Subscribe on `AnalogMonitorController` |
 
 Each of these is independent. An integration can run a pre-flight `IsLiveBlocked` check, subscribe to `BlockCameraUpdated` while playing back, and still need to handle `IsBlocked` on individual frames.

@@ -43,7 +43,7 @@ MP4 and ASF are created from a completed G64 or G64x file. They are not direct `
 | Use when | The recipient needs an MP4 file for a general-purpose video tool or processing library. | The recipient specifically requires ASF. |
 | Output structure | Each MP4 file represents one source. A conversion can create more than one file. | Each ASF file represents one source. A conversion can create more than one file. |
 | Metadata available through `MediaFile` | Returns one `UniqueSource` and one `ContainedFile`. Source names are empty, and `IsWatermarked` is `false`. | `MediaFile` does not expose ASF metadata. |
-| Display information | Includes MP4 display tags written by the converter. | Can include a camera name and date/time burned into the video pixels. |
+| Display information | Includes MP4 display tags written by the converter. | Can include a camera name and date and time burned into the video pixels. |
 | Password-protected output | Not available. | Not available. |
 
 ## Create the output
@@ -52,7 +52,7 @@ Create G64x or G64 output directly from Security Center recordings with `MediaEx
 
 Create MP4 output from a completed G64 or G64x file with `G64ToMp4Converter`.
 
-Create ASF output from a completed G64 or G64x file with `G64ToAsfConverter`. Select an encoding profile from `GetAsfProfiles()`. The converter can include audio and burn the camera name or recording date/time into the video.
+Create ASF output from a completed G64 or G64x file with `G64ToAsfConverter`. Select an encoding profile from `GetAsfProfiles()`. The converter can include audio and burn the camera name or recording date and time into the video.
 
 MP4 and ASF conversions can create multiple media files when the input contains multiple cameras or when media characteristics change. In that case, the converter also creates an `.asx` playlist and reports all output paths in `ConversionFinishedEventArgs.Filenames`.
 
@@ -90,7 +90,7 @@ Use an MP4 metadata reader to retrieve these display values. `MediaFile` does no
 
 ## Understand ASF display information
 
-`G64ToAsfConverter` can burn the camera name and recording date/time into the video. Set `writeCameraName` or `displayDateTime` during initialization to include those values. The converter writes them into the video pixels, not as separate metadata fields. An application cannot retrieve or hide them as independent metadata after conversion.
+`G64ToAsfConverter` can burn the camera name and recording date and time into the video. Set `writeCameraName` or `displayDateTime` during initialization to include those values. The converter writes them into the video pixels, not as separate metadata fields. An application cannot retrieve or hide them as independent metadata after conversion.
 
 ## Play the output
 

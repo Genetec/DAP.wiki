@@ -1,6 +1,6 @@
 # About image extractors
 
-Image extractors are components that provide images from external sources for use in Security Center. When a user needs to set an image (cardholder photo, entity thumbnail, or custom field value), the system displays a menu of available image extractors. Each extractor represents a different image source: file system, clipboard, webcam, camera snapshot, or custom hardware like signature pads and scanners.
+Image extractors are components that provide images from external sources for use in Security Center. When a user needs to set an image, such as a cardholder photo, entity thumbnail, or custom field value, the system displays a menu of available image extractors. Each extractor represents a different image source: file system, clipboard, webcam, camera snapshot, or custom hardware like signature pads and scanners.
 
 Image extractors appear in image selection controls throughout Config Tool and Security Desk. The system filters available extractors based on context and displays them ordered by priority.
 
@@ -59,7 +59,7 @@ When an operator clicks the cardholder photo and selects **Load from vCard...**,
 | `UniqueId` | A GUID that uniquely identifies this extractor. Generate a new GUID for each extractor type. |
 | `Name` | The display text shown in the image selection menu. Include an ellipsis (...) if the extractor shows a dialog. |
 | `Icon` | The icon shown next to the name in the menu. Use a 16x16 or 24x24 pixel image. |
-| `GetImage()` | Called when the user selects this extractor. Display any required UI and return the captured image as a `BitmapSource` (for example, a `BitmapImage` or `RenderTargetBitmap`), or `null` if cancelled. |
+| `GetImage()` | Called when the user selects this extractor. Display any required UI and return the captured image as a `BitmapSource`, such as a `BitmapImage` or `RenderTargetBitmap`. Return `null` if canceled. |
 | `SupportsContext(ImageExtractorContext)` | Returns whether this extractor is available for a given context. |
 
 ### ImageExtractor optional members
@@ -91,7 +91,7 @@ public override ImageSource GetImage()
 }
 ```
 
-Return `null` if the user cancels the operation or if the image cannot be obtained. The system handles null returns gracefully and leaves the current image unchanged.
+Return `null` if the user cancels the operation or if the image cannot be obtained. If the extractor returns `null`, the system leaves the current image unchanged.
 
 > [!IMPORTANT]
 > The `GetImage()` method runs on the UI thread. For long-running operations like network requests or hardware communication, display a progress dialog to keep the application responsive.
@@ -205,11 +205,11 @@ When `IsAvailable` is `false`, the extractor does not appear in image selection 
 | `UniqueId` | Property (abstract) | Gets the unique identifier for this extractor |
 | `Name` | Property (abstract) | Gets the display name shown in menus |
 | `Icon` | Property (abstract) | Gets the icon shown in menus |
-| `Type` | Property | Gets the component type GUID (always `Components.ImageExtractor`) |
+| `Type` | Property | Gets the component type GUID, which is always `Components.ImageExtractor` |
 | `Priority` | Property (virtual) | Gets the menu ordering priority. Default is `int.MaxValue`. |
 | `IsAvailable` | Property | Gets or sets whether the extractor is currently available |
 | `Workspace` | Property | Gets the workspace after initialization |
-| `GetImage()` | Method (abstract) | Called to obtain an image. Return a `BitmapSource` (for example, a `BitmapImage` or `RenderTargetBitmap`), or `null`. |
+| `GetImage()` | Method (abstract) | Called to obtain an image. Return a `BitmapSource` or `null`. Examples of `BitmapSource` objects are `BitmapImage` and `RenderTargetBitmap`. |
 | `SupportsContext(ImageExtractorContext)` | Method (abstract) | Returns whether this extractor supports a given context |
 | `Initialize()` | Method (virtual) | Override to perform setup. Called when `Initialize(Workspace)` is invoked. |
 

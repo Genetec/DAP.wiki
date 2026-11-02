@@ -2,7 +2,7 @@
 
 Incident builders add custom incident types to Security Center's incident management system. They define the data fields for an incident type and provide the user interface for creating and viewing incidents. Creating a custom incident type requires two classes:
 
-- `IncidentBuilder` - registered as a component, defines the incident's data fields and creates the editing view
+- `IncidentBuilder` - defines the incident's data fields, creates the editing view, and is registered as a component
 - `IncidentView` - provides the user interface for entering and displaying incident data
 
 Use incident builders when you need to capture structured data specific to your organization's incident workflows. Examples include:
@@ -20,7 +20,7 @@ Use incident builders when you need to capture structured data specific to your 
 5. If editing an existing incident, the system sets the view's `IncidentData` property with the stored data entries
 6. The operator enters data through the view's interface; the view raises `IncidentDataChanged` when values change
 7. When the operator saves the incident, the system reads the view's `IncidentData` property to persist the data
-8. If `CanExport` is `true`, the system calls `Export()` after saving to allow the view to export data (such as video clips)
+8. If `CanExport` is `true`, the system calls `Export()` after saving to allow the view to export data, such as video clips
 9. If `ShouldProtect` is `true`, the system calls `Protect()` after saving to allow the view to protect associated video data
 10. When generating incident reports, the system calls `GetFieldValue()` on the builder to extract field values for report columns
 11. When the incident dialog closes, the system calls `Dispose()` on the view
@@ -214,5 +214,5 @@ public class SampleModule : Module
 
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
 - [About components](workspace-sdk-components): The component registry and registration lifecycle.
-- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and its `Load` and `Unload` methods.
 - [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

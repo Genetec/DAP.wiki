@@ -6,7 +6,7 @@ This guide explains how macros work in Genetec Security Center, how to create an
 
 A macro in Genetec Security Center is a custom C# script that extends the system's functionality. Macros are entities stored in the Directory that encapsulate C# programs, allowing you to implement custom logic or automation not available through standard configuration.
 
-Macros can execute manually (on-demand by an operator) or automatically when certain conditions or events occur. In automatic mode, the macro runs as a background process waiting for its trigger conditions to be met.
+Macros can execute manually (on-demand by an operator) or automatically when certain conditions or events occur. An event-to-action or scheduled task starts the macro when its configured trigger occurs. A macro designed to monitor conditions continuously must first be started and remain running.
 
 Macros can automate repetitive tasks, enforce custom business rules, integrate with external systems via SDK calls or API requests, or react to complex event conditions. Administrators can use scripts to customize site-specific workflows and automation beyond built-in features.
 
@@ -37,7 +37,7 @@ Once saved (and not in draft), the macro is compiled and stored in the Directory
 
 ### Scripting environment
 
-Macros are written in C# and run on the Security Center .NET SDK runtime. C# is the only supported scripting language. You can develop code in any C# editor or IDE (such as Visual Studio), then import it into Config Tool. The built-in editor is convenient for minor edits but lacks advanced features like IntelliSense.
+Macros are written in C# and run on the Security Center .NET SDK runtime. C# is the only supported scripting language. You can develop code in any C# editor or IDE, such as Visual Studio, and then import it into Config Tool. The built-in editor is convenient for minor edits but lacks advanced features like IntelliSense.
 
 Macro code runs within the Security Center server context, providing access to the Security Center SDK namespaces for interacting with entities like cameras, doors, and alarms. External .NET libraries are not typically referenced unless they are part of the .NET base class library or the Security Center SDK.
 
@@ -246,9 +246,9 @@ Draft mode is helpful to prevent accidental execution of a macro that's not read
 
 ### Concurrency and reentrancy
 
-If the same macro can be triggered by multiple events, multiple instances may run at the same time (each in its own thread). There is no built-in mutex to serialize macro execution. If your macro accesses shared resources (files, external systems, or the same Security Center entities), consider adding logic to prevent collisions.
+Multiple instances of the same macro can run concurrently by default. Set `[MacroParameters(SingleInstance = true)]` to prevent overlapping executions of that macro entity. An execution request received while an instance is running is rejected, not queued.
 
-For example, if a macro is scheduled to run every minute but sometimes takes 2 minutes to complete, you could end up with overlapping runs. Design accordingly (the macro could set a flag when it starts and refuse to run if the flag is still set from a prior invocation).
+This setting does not coordinate different macro entities that access the same files, external systems, or Security Center entities. Add coordination where those shared resources require it.
 
 ### Error handling and fail-safes
 

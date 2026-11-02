@@ -51,7 +51,7 @@ Key concepts:
 
 ## Implementing database support
 
-Implement `IPluginDatabaseSupport` interface:
+Implement the `IPluginDatabaseSupport` interface:
 
 ```csharp
 public class MyPlugin : Plugin, IPluginDatabaseSupport
@@ -147,7 +147,7 @@ See [Plugin SDK Lifecycle](plugin-sdk-lifecycle) for lifecycle details.
 
 ### GetSpecificCreationScript()
 
-Called if database doesn't exist. Returns SQL to create tables and schema.
+Called if the database doesn't exist. Returns SQL to create tables and schema.
 
 ```csharp
 public override string GetSpecificCreationScript(string databaseName)
@@ -194,8 +194,8 @@ public override void SetDatabaseInformation(DatabaseConfiguration config)
 ```
 
 DatabaseConfiguration properties:
-- `ConnectionString` - SQL Server connection string (does not include credentials if using SqlCredential)
-- `DatabaseCredential` - SqlCredential for authentication (null if using Windows integrated security)
+- `ConnectionString` - SQL Server connection string. Does not include credentials when SqlCredential is used.
+- `DatabaseCredential` - SqlCredential for authentication. Null when Windows integrated security is used.
 - `CreateSqlDatabaseConnection()` - Creates a configured SqlConnection ready for use
 
 `CreateSqlDatabaseConnection()` returns a `Microsoft.Data.SqlClient.SqlConnection`, and `DatabaseCredential` is a `Microsoft.Data.SqlClient.SqlCredential` - not the legacy `System.Data.SqlClient` types. Reference the `Microsoft.Data.SqlClient` package if you declare these types explicitly or build commands and parameters yourself.
@@ -269,10 +269,10 @@ DatabaseCleanupThreshold constructor:
 DatabaseCleanupThreshold(string name, string title, bool defaultIsEnabled = true, int defaultRetentionPeriod = 90)
 ```
 
-- `name` - Unique identifier for this threshold (used in `DatabaseCleanup` callback)
+- `name` - Unique identifier for this threshold, used in the `DatabaseCleanup` callback
 - `title` - User-friendly title displayed in Config Tool
 - `defaultIsEnabled` - Whether cleanup is enabled by default
-- `defaultRetentionPeriod` - Default days to retain data (must be > 0 if enabled, must be 0 if disabled)
+- `defaultRetentionPeriod` - Default number of days to retain data. Must be > 0 if enabled and 0 if disabled.
 
 Config Tool displays these thresholds and allows administrators to:
 - Adjust retention periods
@@ -281,7 +281,7 @@ Config Tool displays these thresholds and allows administrators to:
 
 ### DatabaseCleanup()
 
-Called when cleanup is triggered (scheduled or manual):
+Called when cleanup is triggered by a schedule or manually:
 
 ```csharp
 public override void DatabaseCleanup(string name, int retentionPeriod)
@@ -321,7 +321,7 @@ private void CleanupEventLog(int retentionDays)
 
 > [!IMPORTANT]
 > - Cleanup runs on a background thread
-> - Can be long-running without blocking plugin
+> - Can be long-running without blocking the plugin
 > - Should handle errors gracefully
 > - Log progress and results
 
@@ -385,7 +385,7 @@ DatabaseUpgradeItem(int sourceVersion, int targerVersion, string upgradeScript)
 
 Security Center records the schema version of the plugin's database as an integer in a `Version` table that it creates in that database. Do not create, modify, or drop this table in your creation or upgrade scripts; read it only when diagnosing an upgrade problem.
 
-The expected version of the database is the `TargetVersion` of the last upgrade item (the items are ordered by `SourceVersion`), or 500001 when the plugin returns no upgrade items. On a new database, no upgrade scripts run: Security Center runs the creation script, then writes the expected version to the `Version` table. The creation script must therefore always produce the full, current schema.
+The expected version of the database is the `TargetVersion` of the last upgrade item (the items are ordered by `SourceVersion`), or 500001 when the plugin returns no upgrade items. On a new database, no upgrade scripts run: Security Center runs the creation script, and then writes the expected version to the `Version` table. The creation script must therefore always produce the full, current schema.
 
 ### Which upgrade items run
 
@@ -500,7 +500,7 @@ Replace PLUGIN-ROLE with your plugin role name.
 
 Configurable settings:
 - SQL Server instance
-- Database name (auto-generated, can be changed)
+- Database name, generated automatically and editable
 - Connection encryption
 - Cleanup thresholds and schedules
 

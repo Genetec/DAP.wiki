@@ -90,7 +90,7 @@ var info = new LogonInfo("server-address");
 | `Password` | string | The password for authentication. |
 | `Certificate` | X509Certificate2 | The certificate for authentication. |
 | `UseWindowsCredentials` | bool | Whether to log on using the current Windows credentials. |
-| `RetryCount` | int | Number of connection retries. Defaults to `-1` (no retry limit). |
+| `RetryCount` | int | Number of connection retries. Defaults to `-1`, which means there is no retry limit. |
 | `SupervisorName` | string | The supervisor's username for supervised operations. |
 | `SupervisorPassword` | string | The supervisor's password for supervised operations. |
 
@@ -113,7 +113,7 @@ The `LogOnAsync` method returns a `ConnectionStateCode` indicating the result:
 ## Registering a logon provider
 
 > [!NOTE]
-> Logon providers do not require an [SDK certificate](workspace-sdk-certificates).
+> Logon providers require an [SDK certificate](workspace-sdk-certificates). Security Center checks the certificate after the client application logs on, so the provider can perform the logon before the check runs.
 
 Register the provider in your module's `Load` method:
 
@@ -148,4 +148,4 @@ public class SampleModule : Module
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
 - [About components](workspace-sdk-components): The component registry and registration lifecycle.
 - [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.
-- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and its `Load` and `Unload` methods.

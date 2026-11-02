@@ -8,7 +8,7 @@ Tasks serve several roles:
 - **Page launchers** - The `CreatePageTask<T>` class links a task to a page type, creating and displaying the page when the task executes
 - **Programmatic actions** - Modules execute tasks by ID through `ITaskService`, without requiring user interaction
 
-Tasks do not require an SDK certificate. For the full list of component types that require certificates, see [About Workspace SDK certificates](workspace-sdk-certificates).
+Tasks do not require an SDK certificate. A `CreatePageTask<T>` opens a page, and that page requires a certificate unless it is a `ConfigPage` or a `ReportPage`. For the full list of types that require certificates, see [About Workspace SDK certificates](workspace-sdk-certificates).
 
 ## How tasks work
 
@@ -41,9 +41,9 @@ public class MyTask : Genetec.Sdk.Workspace.Tasks.Task
 | `Description` | string | Task description shown as tooltip text. |
 | `Icon` | ImageSource | 16x16 icon shown in tab headers and task lists. The SDK provides a default icon if not set. |
 | `Thumbnail` | ImageSource | 256x256 image shown on the home page tile. The SDK provides a default thumbnail if not set. |
-| `CategoryId` | Guid | Determines where the task appears on the home page. Use `new Guid(TaskCategories.<Name>)` to place the task under a built-in category header, or use a `TaskGroup` ID to nest it under a custom group. When `Guid.Empty` (the default), the task appears at the root level outside any category. |
-| `PositionIndex` | int (virtual) | Sort priority on the home page (default 0). Higher values appear first. Tasks with the same value are sorted alphabetically by name. |
-| `HideHomePageAfterExecution` | bool | Whether the home page closes after the task executes (default true). When false, the home page remains visible, which is useful for tasks that perform a quick action without opening a page. Operators can override this by holding **Ctrl** or clicking with the middle mouse button. |
+| `CategoryId` | Guid | Determines where the task appears on the home page. Use `new Guid(TaskCategories.<Name>)` to place the task under a built-in category header, or use a `TaskGroup` ID to nest it under a custom group. The default value is `Guid.Empty`, which places the task at the root level outside any category. |
+| `PositionIndex` | int (virtual) | Sort priority on the home page. Defaults to 0. Higher values appear first. Tasks with the same value are sorted alphabetically by name. |
+| `HideHomePageAfterExecution` | bool | Whether the home page closes after the task executes. Defaults to true. When false, the home page remains visible, which is useful for tasks that perform a quick action without opening a page. Operators can override this by holding **Ctrl** or clicking with the middle mouse button. |
 | `Workspace` | Workspace | Workspace instance. Available after `Initialize` is called. |
 
 ## CanExecute and Execute
@@ -208,9 +208,7 @@ taskService.Execute(taskId, out Page page);
 
 Both `Execute` overloads return a Boolean. For a page task, `true` can indicate either a newly created page or an existing page reused by a task that permits only one instance. For a direct action task, successful execution returns the task's `HideHomePageAfterExecution` value, so `false` does not necessarily mean that the action failed.
 
-An async overload is also available:
-
-Inside an async method, await the task service directly:
+Inside an async method, await the asynchronous overload:
 
 ```csharp
 var taskService = workspace.Services.Get<ITaskService>();
@@ -227,5 +225,5 @@ To create a task that opens a page, see [About pages](workspace-sdk-pages).
 
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
 - [About pages](workspace-sdk-pages): Custom pages displayed in monitor windows.
-- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and its `Load` and `Unload` methods.
 - [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.

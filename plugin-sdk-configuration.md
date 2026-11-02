@@ -51,11 +51,11 @@ public class MyPluginDescriptor : PluginDescriptor
 }
 ```
 
-When applied:
+Default configuration is applied as follows:
 
-- Applied when plugin role is first created in Config Tool
-- Not applied to existing roles (preserves customization)
-- If `SpecificDefaultConfig` returns empty string, no default applied
+- It is applied when a plugin role is first created in Config Tool.
+- It is not applied to existing roles, preserving their customization.
+- If `SpecificDefaultConfig` returns an empty string, no default is applied.
 
 Serialization format:
 
@@ -104,11 +104,33 @@ private PluginConfig LoadConfiguration()
             return CreateDefaultConfiguration();
         }
 
+        bool migrated = NeedsMigration(config);
+        if (migrated)
+        {
+            config = MigrateConfiguration(config);
+        }
+
+        if (!ValidateConfiguration(config, out string error))
+        {
+            Logger.TraceError($"Invalid configuration: {error}");
+            ModifyPluginState(new PluginStateEntry("Configuration",
+                $"Invalid configuration: {error}") { IsWarning = true });
+            return CreateDefaultConfiguration();
+        }
+
+        ModifyPluginState(new PluginStateEntry("Configuration", string.Empty));
+
+        if (migrated)
+        {
+            role.SpecificConfiguration = JsonConvert.SerializeObject(config);
+            Logger.TraceInformation("Configuration migrated to the current schema version");
+        }
+
         return config;
     }
     catch (Exception ex)
     {
-        Logger.TraceError(ex, "Failed to parse configuration, using defaults");
+        Logger.TraceError(ex, "Failed to load configuration, using defaults");
         return CreateDefaultConfiguration();
     }
 }
@@ -212,18 +234,19 @@ protected override void Dispose(bool disposing)
 }
 ```
 
-When raised:
+The event is raised when:
 
-- Configuration changed in Config Tool
-- Configuration updated programmatically by an SDK client
-- Any other role property changed
-- Do not assume that the handler runs on the engine thread. Check `Engine.IsEngineThread`, and use `Engine.QueueUpdate` or `Engine.QueueUpdateAndWait` when an operation must run there.
+- Configuration changes in Config Tool.
+- An SDK client updates configuration programmatically.
+- Any other role property changes.
+
+Do not assume that the handler runs on the engine thread. Check `Engine.IsEngineThread`, and use `Engine.QueueUpdate` or `Engine.QueueUpdateAndWait` when an operation must run there.
 
 `FieldsChanged` does not identify which role property changed. Reload the configuration that the plugin uses and compare it with the previously applied values. For the event's scope and `IsLocalUpdate` behavior, see [Detecting entity changes](platform-sdk-detecting-entity-changes).
 
 ## Configuration validation
 
-Validate configuration values so a bad edit in Config Tool cannot put the plugin into a broken state:
+Validate configuration values to prevent invalid settings entered in Config Tool from disrupting plugin operation:
 
 ```csharp
 private bool ValidateConfiguration(PluginConfig config, out string error)
@@ -356,21 +379,9 @@ Process serialized configuration in `LoadConfiguration` in this order:
 4. Persist the migrated value only after validation succeeds.
 5. Return the configuration for application.
 
-```csharp
-var config = JsonConvert.DeserializeObject<PluginConfig>(configJson);
-
-if (NeedsMigration(config))
-{
-    config = MigrateConfiguration(config);
-    role.SpecificConfiguration = JsonConvert.SerializeObject(config);
-
-    Logger.TraceInformation("Configuration migrated to the current schema version");
-}
-```
-
 ## Configuration UI
 
-A custom configuration page in Config Tool reads and writes `SpecificConfiguration` directly through `Workspace.Sdk` (the `IEngine` a `ConfigPage` runs against), the same way the plugin itself reads and writes it through `Engine`. `SpecificConfiguration` is a plain property on the `Role` entity, which the config page already has access to once it resolves the entity in its `Entity` setter, so no request/response round trip through the plugin is involved:
+A custom configuration page in Config Tool reads and writes `SpecificConfiguration` directly through `Workspace.Sdk`, the `IEngine` used by a `ConfigPage`, the same way the plugin itself reads and writes it through `Engine`. `SpecificConfiguration` is a plain property on the `Role` entity, which the config page already has access to once it resolves the entity in its `Entity` setter, so no request and response round trip through the plugin is involved:
 
 ```csharp
 protected override void Refresh()

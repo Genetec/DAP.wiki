@@ -429,7 +429,7 @@ Parameters:
 - `duration` (duration): The protection duration to remove (format: days.hours:minutes:seconds).
 
 > [!NOTE]
-> Protection is not removed immediately. The video remains protected for 24 hours before protection ends. After that, the video is deleted according to the archiver role's automatic cleanup schedule.
+> By default, removing protection sets its expiration to 24 hours later, unless it already expires sooner. Video with an earlier expiration retains that expiration. After protection ends, video is deleted according to the Archiver role's automatic cleanup schedule.
 
 ## Intrusion actions
 
@@ -1139,7 +1139,7 @@ Parameters:
 
 ### Successful operation
 
-The `/action` endpoint always returns `Rsp.Result` as an array, because a single request can execute multiple methods. Each method that returns data adds an entry to the array. Methods that do not return data add no entry, so a request containing only such methods returns `Result: []`.
+For successful requests, `/action` returns `Rsp.Result` as an array because a single request can execute multiple methods. Each method that returns data adds an entry to the array. Methods that do not return data add no entry, so a request containing only such methods returns `Result: []`.
 
 ```json
 {
@@ -1151,6 +1151,8 @@ The `/action` endpoint always returns `Rsp.Result` as an array, because a single
 ```
 
 ### Failed operation
+
+When `Rsp.Status` is `Fail`, `Rsp.Result` is an object containing error details.
 
 ```json
 {

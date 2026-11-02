@@ -77,6 +77,7 @@
 ## Workspace SDK
 
 * [Overview](workspace-sdk-overview)
+- [Controls and styles](workspace-sdk-controls-and-styles)
 * [Localization](workspace-sdk-localization)
 * [Certificates](workspace-sdk-certificates)
 * [Creating modules](workspace-sdk-modules)

@@ -198,7 +198,7 @@ The end-to-end workflow to grant a set of cardholders access to a door side on a
    door.AddAccessRule(rule.Guid, AccessRuleSide.In);
    ```
 
-6. Verify the rule grants access at a given moment. `Credential.HasAccess` returns an `AccessResult` reporting whether access would be granted at the reader at that time.
+6. Use `Credential.HasAccess` to check the credential's configured access rights at the specified time. Where antipassback is enforced, a `Granted` result does not guarantee access on the next presentation at the reader.
 
    ```csharp
    Credential credential = engine.GetEntity<Credential>(credentialGuid);

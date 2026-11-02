@@ -53,7 +53,7 @@ Diagnostics and testing:
 
 ### Synchronous handler
 
-Simple function that returns response immediately:
+A simple function that returns a response immediately:
 
 ```csharp
 protected override void OnPluginLoaded()
@@ -74,7 +74,7 @@ private StatusResponse HandleGetStatus(GetStatusRequest request)
 ```
 
 When to use:
-- Fast operations (< 100ms)
+- Fast operations (< 100 ms)
 - No I/O required
 - Simple data retrieval
 - Immediate results available
@@ -110,11 +110,48 @@ private async Task<TestConnectionResponse> HandleTestConnectionAsync(
 ```
 
 When to use:
-- Slow operations (> 100ms)
-- I/O operations (database, network)
+- Slow operations (> 100 ms)
+- I/O operations, such as database or network access
 - Long-running tasks
 - Need async/await
 - Need cancellation support or user context
+
+### Completion-based handler
+
+Callback pattern for complex scenarios:
+
+```csharp
+protected override void OnPluginLoaded()
+{
+    // Use Plugin's protected helper method
+    AddRequestHandler<ComplexRequest, ComplexResponse>(HandleComplexRequest);
+}
+
+private void HandleComplexRequest(
+    ComplexRequest request,
+    RequestCompletion<ComplexResponse> completion)
+{
+    // Process in background
+    Task.Run(async () =>
+    {
+        try
+        {
+            var result = await ProcessComplexOperationAsync(request);
+            completion.SetResponse(new ComplexResponse { Result = result });
+        }
+        catch (Exception ex)
+        {
+            completion.SetError(ex);
+        }
+    });
+}
+```
+
+When to use:
+- Need manual control over completion
+- Complex error handling
+- Progress reporting scenarios
+- Legacy async patterns
 
 ## RequestManagerContext
 
@@ -186,43 +223,6 @@ private async Task<Response> HandleRequestAsync(
 }
 ```
 
-### Completion-based handler
-
-Callback pattern for complex scenarios:
-
-```csharp
-protected override void OnPluginLoaded()
-{
-    // Use Plugin's protected helper method
-    AddRequestHandler<ComplexRequest, ComplexResponse>(HandleComplexRequest);
-}
-
-private void HandleComplexRequest(
-    ComplexRequest request,
-    RequestCompletion<ComplexResponse> completion)
-{
-    // Process in background
-    Task.Run(async () =>
-    {
-        try
-        {
-            var result = await ProcessComplexOperationAsync(request);
-            completion.SetResponse(new ComplexResponse { Result = result });
-        }
-        catch (Exception ex)
-        {
-            completion.SetError(ex);
-        }
-    });
-}
-```
-
-When to use:
-- Need manual control over completion
-- Complex error handling
-- Progress reporting scenarios
-- Legacy async patterns
-
 ## Registering handlers
 
 ### Register in OnPluginLoaded
@@ -255,7 +255,7 @@ protected override void Dispose(bool disposing)
 > [!IMPORTANT]
 > * Register handlers in `OnPluginLoaded()`
 > * Remove handlers in `Dispose()`
-> * Match handler type when removing (sync versus async)
+> * Match the handler type when removing it: synchronous or asynchronous
 
 ## Request routing
 
@@ -264,7 +264,7 @@ protected override void Dispose(bool disposing)
 Requests are routed by:
 1. **Request type** - The generic type `TRequest`
 2. **Recipient entity** - The GUID passed to `SendRequest`
-3. **Handler registration** - Plugin must register handler for type
+3. **Handler registration** - The plugin must register a handler for the request type
 
 If the recipient entity is owned by a plugin role, the RequestManager routes the request to the owner role.
 Multiple plugins can handle the same request type as long as the recipient entity differs.

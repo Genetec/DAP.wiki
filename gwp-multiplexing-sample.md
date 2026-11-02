@@ -1,6 +1,6 @@
 # GWP multiplexing sample
 
-This sample demonstrates how to display multiple cameras simultaneously over a single WebSocket connection using GWP's multiplexing feature. The pattern is well suited to multi-camera grids, video walls, and surveillance dashboards.
+This sample demonstrates how to display multiple cameras simultaneously over a single WebSocket connection using the multiplexing feature of Genetec Web Player (GWP). The pattern is well suited to multi-camera grids, video walls, and surveillance dashboards.
 
 ## Download the sample application
 
@@ -100,11 +100,11 @@ Use these guidelines to decide whether multiplexing fits your deployment.
 
 - All players must connect to the same Media Gateway.
 - If the shared WebSocket fails, all players are affected.
-- Do not mix `start()` and `startWithService()` on the same service.
+- To share a connection, call `startWithService()` on each player with the same Media Gateway service instance. Calling `start()` creates a separate service for that player.
 - Error recovery is slightly more complex than for individual connections.
 
 ## See also
 
 - [Genetec Web Player developer guide](gwp-developer-guide): Embedding the Genetec Web Player in browser-based applications.
 - [Web Player sample application](gwp-sample-application): Single-player GWP sample with playback, PTZ, and dewarping controls.
-- [GWP API reference](gwp-api-reference): Genetec Web Player API reference (TypeScript definitions and methods).
+- [GWP API reference](gwp-api-reference): TypeScript definitions and methods for Genetec Web Player.

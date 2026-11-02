@@ -158,7 +158,7 @@ public override UIElement CreateOptionsView()
 
 | Member | Type | Description |
 |--------|------|-------------|
-| `CreateOptionsView()` | Method (virtual) | Create a configuration panel for the widget. Returns `null` by default (no options panel). The options panel maximum width is 350 pixels. |
+| `CreateOptionsView()` | Method (virtual) | Create a configuration panel for the widget. Returns `null` by default, so no options panel is displayed. The options panel maximum width is 350 pixels. |
 | `OnModified()` | Method (protected) | Call this when the widget's configuration changes to notify the dashboard to save. |
 
 ### Serialization
@@ -227,5 +227,5 @@ public class SampleModule : Module
 
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
 - [About components](workspace-sdk-components): The component registry and registration lifecycle.
-- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and its `Load` and `Unload` methods.
 - [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

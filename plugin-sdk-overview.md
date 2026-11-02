@@ -33,7 +33,7 @@ This architecture allows your plugin to integrate with Security Center's existin
 Plugins execute on **Security Center servers**, not on client machines running Config Tool or Security Desk. This means:
 - Plugins have access to server resources and file systems
 - File paths in plugins refer to the server's file system
-- The Engine is pre-authenticated, no login required
+- The Engine is pre-authenticated; no login is required
 
 ## Prerequisites
 
@@ -89,8 +89,8 @@ The plugin host handles:
 - Plugin assembly loading and instantiation
 - Certificate validation against license
 - Engine creation and initialization
-- Lifecycle management (start, stop, restart)
-- Database initialization (if supported)
+- Lifecycle management: start, stop, and restart
+- Database initialization, if supported
 - State reporting to Config Tool
 
 ### Plugin components
@@ -98,7 +98,7 @@ The plugin host handles:
 A plugin consists of three parts:
 
 **1. Plugin class** - Your implementation inheriting from `Genetec.Sdk.Plugin.Plugin`
-- Receives a fully-initialized `Engine` instance
+- Receives a fully initialized `Engine` instance
 - Implements abstract `OnQueryReceived()` method
 - Implements abstract `Dispose(bool disposing)` method
 - Overrides lifecycle methods (`OnPluginLoaded()`, `OnPluginStart()`)
@@ -173,7 +173,7 @@ Keep as `true` (default) when:
 
 ### ServiceDomain property
 
-Groups plugin roles into process hosting containers. Roles with the same ServiceDomain value share a single RoleController process and a single Directory proxy connection.
+Groups plugin roles into shared processes.
 
 Default: Returns `Name` property value
 
@@ -182,7 +182,6 @@ How it affects hosting:
 | Same ServiceDomain | Different ServiceDomain |
 |-------------------|------------------------|
 | Roles share same process | Roles run in separate processes |
-| Roles share same Directory proxy | Each role has its own proxy |
 | Lower resource usage | Higher isolation |
 
 Impact of failures:
@@ -190,9 +189,9 @@ Impact of failures:
 | Failure Type | Impact on Other Plugins in Same ServiceDomain |
 |-------------|----------------------------------------------|
 | Process crash | All plugins stop and restart together |
-| Deactivate plugin (Config Tool) | Only that plugin stops, others continue |
+| Deactivate plugin (Config Tool) | Only that plugin stops; others continue |
 | Plugin throws exception | Usually isolated, others continue |
-| Delete plugin role | Only that plugin stops, others continue |
+| Delete plugin role | Only that plugin stops; others continue |
 
 The host process manages each plugin role independently. Administrative actions like deactivation or deletion only affect the targeted plugin. However, if the host process itself crashes, all plugins sharing that ServiceDomain are affected since they run in the same process.
 
@@ -204,7 +203,7 @@ When to customize:
 > [!TIP]
 > Spaces are automatically stripped from ServiceDomain values.
 >
-> **Memory optimization:** Plugins sharing the same ServiceDomain also share the same entity cache. In systems with hundreds of thousands of entities (cardholders, cameras, doors), this can save gigabytes of memory. Instead of each plugin instance loading and caching the same entities separately, they share a single cache. Consider using a shared ServiceDomain when multiple plugin instances need access to the same large entity sets.
+> **Memory optimization:** Sharing a process can reduce memory use when multiple plugin roles work with the same entities.
 
 ### ApplicationId property
 
@@ -374,7 +373,7 @@ Key points:
 
 ### The Engine property
 
-Your plugin receives a fully-initialized `IEngine` instance through the `Initialize()` method:
+Your plugin receives a fully initialized `IEngine` instance through the `Initialize()` method:
 
 ```csharp
 protected internal IEngine Engine { get; private set; }

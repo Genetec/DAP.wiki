@@ -78,7 +78,7 @@ Role.FieldsChanged
 
 After the event is raised:
 
-- Re-read `AdminConfigXml`, then compare or apply the current serialized configuration.
+- Re-read `AdminConfigXml`, and then compare or apply the current serialized configuration.
 - Call `TryGetPrivateValue` for each private-value key the plugin uses. A `false` result means the value is not configured. Dispose every returned `SecureString` after use.
 
 Because the notification does not identify what changed, the plugin cannot determine from the event alone whether an administrator changed `AdminConfigXml`, changed a private value, deleted a private value, or modified an unrelated role property. Subscribe when the plugin loads and unsubscribe when it is disposed.

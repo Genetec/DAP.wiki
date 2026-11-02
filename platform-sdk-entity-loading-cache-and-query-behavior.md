@@ -165,14 +165,15 @@ async Task<IReadOnlyList<Guid>> GetPartitionMembersOfTypeAsync(
             query.EndQuery,
             null);
 
-        foreach (DataRow row in result.Data.Rows)
+        int rowCount = Math.Min(result.Data.Rows.Count, query.PageSize);
+        for (int i = 0; i < rowCount; i++)
         {
-            matches.Add((Guid)row["Guid"]);
+            matches.Add((Guid)result.Data.Rows[i]["Guid"]);
         }
 
         query.Page++;
     }
-    while (result.Data.Rows.Count >= query.PageSize);
+    while (result.Data.Rows.Count > query.PageSize);
 
     return matches;
 }

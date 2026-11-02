@@ -1,6 +1,6 @@
 # Genetec Web Player developer guide
 
-The Genetec Web Player (GWP) is a JavaScript/TypeScript library for displaying live and recorded Security Center video in web applications. It connects to a Media Gateway over WebSocket and provides controls for playback, audio, and PTZ.
+The Genetec Web Player (GWP) is a library for JavaScript and TypeScript that displays live and recorded Security Center video in web applications. It connects to a Media Gateway over WebSocket and provides controls for playback, audio, and PTZ.
 
 Integrating GWP into your application involves setup, authentication, player lifecycle management, PTZ control, timeline management, and diagnostics.
 
@@ -49,7 +49,7 @@ The browser must also be able to reach every backup Media Gateway endpoint your 
 - **Audio support:** Stream AAC audio where supported.
 - **PTZ camera control:** Use low-latency pan-tilt-zoom (PTZ) control.
 - **Dynamic stream selection:** Adapt resolution and bitrate based on player size.
-- **Digital zoom:** Enhance video regions for detailed views.
+- **Digital zoom:** Magnify video regions for detailed views.
 - **Fisheye dewarping:** Correct fisheye distortions for a traditional PTZ-like experience.
 - **Timeline API:** Access bookmarks and recorded video sequences.
 - **Diagnostics:** Use tools for debugging and monitoring.
@@ -89,8 +89,8 @@ These requirements apply before a GWP application can retrieve a token for a cam
 
 The user must have at least one of these privileges on the requested camera:
 
-- **View live video:** Required to view live video streams from cameras (when using `playLive()`).
-- **View playback:** Required to view recorded and playback video from cameras (when using `seek()` or playback features).
+- **View live video:** Required to view live video streams from cameras when using `playLive()`.
+- **View playback:** Required to view recorded and playback video from cameras when using `seek()` or playback features.
 
 ### Optional privileges (feature-specific)
 
@@ -118,7 +118,7 @@ Configure privileges in Security Center Config Tool under **User management**. G
 
 ## Quick start
 
-This section provides a minimal working example to get you started quickly. For detailed explanations, see the subsequent sections.
+Create a page that loads GWP and starts live video from one camera. The subsequent sections explain setup, authentication, playback, and other player features.
 
 ### Include GWP in your HTML
 
@@ -505,12 +505,12 @@ webPlayer.onErrorStateRaised.register((error) => {
 The `ErrorStatusEvent` object contains:
 
 - `errorCode` (number): The error code from the `ErrorCode` enum
-- `value` (string): Textual description of the error (not localized)
+- `value` (string): Textual description of the error, which is not localized
 - `isFatal` (boolean): Indicates whether the error stops the player
 
 ### Error codes
 
-The GWP uses the following error codes (from the `ErrorCode` enum):
+The GWP uses these error codes from the `ErrorCode` enum:
 
 | Error code | Value | Description | Suggested action |
 |------------|-------|-------------|------------------|
@@ -657,7 +657,7 @@ webPlayer.onStreamStatusChanged.register((status) => {
 
 ### Restore player settings after recovery
 
-GWP attempts to restore the previous stream state after automatic reconnection. Calling `stop()` and then `start()` creates a new session and requires your application to reapply some settings. The following comparison applies to GWP 1.12.137 using the default Media Gateway playback path.
+GWP attempts to restore the previous stream state after automatic reconnection. Calling `stop()` and then `start()` creates a new session and requires your application to reapply some settings. The following comparison applies when using the default Media Gateway playback path.
 
 | Setting | Automatic reconnection | `stop()` followed by `start()` on the same player |
 | --- | --- | --- |
@@ -698,7 +698,7 @@ Most streaming problems are recoverable. The player automatically goes back to a
 - Temporary server issues
 - Camera temporarily offline
 
-Some errors require you to manually restart the player by calling `stop()`, then `start()` again:
+Some errors require you to manually restart the player by calling `stop()` and then `start()` again:
 
 | Status | Code | Description | Required action |
 |--------|------|-------------|-----------------|
@@ -775,7 +775,7 @@ setTimeout(() => ptz.stopZoom(), 3000); // Stop after 3 seconds
 
 ### Use the Timeline API
 
-The Timeline API allows you to query and display playback metadata, including recorded video sequences and user bookmarks. The API is designed for graphical timeline representations and focuses on a "range of interest" (the visible portion of the timeline).
+The Timeline API allows you to query and display playback metadata, including recorded video sequences and user bookmarks. The API is designed for graphical timelines and uses a range of interest, which is the visible portion of the timeline.
 
 This example sets a range and displays bookmarks and recorded video sequences:
 
@@ -896,7 +896,7 @@ webPlayer.timelineProvider.setTimelineRange(now, future);
 Timeline content can change in real time:
 
 - Sequences may get shorter, longer, or disappear
-- Archivers going offline or online affects sequence availability
+- Archivers affect sequence availability when they go offline or online
 - Retention policies may delete old archives
 - Multiple sources (camera, auxiliary archivers) create overlapping sequences
 
@@ -906,7 +906,7 @@ A small gap (a few seconds) typically exists between the last recorded sequence 
 
 ### Digital zoom
 
-The GWP supports digital zoom when available (check if `webPlayer.digitalZoomControl` is non-null). Digital zoom allows users to magnify specific regions of the video for detailed viewing.
+The GWP supports digital zoom when `webPlayer.digitalZoomControl` is non-null. Digital zoom allows users to magnify specific regions of the video for detailed viewing.
 
 Digital zoom supports these capabilities:
 
@@ -966,7 +966,7 @@ The GWP provides built-in mouse/touch interactions for convenience:
 On the player canvas:
 
 - **Click and drag:** Moves the zoomed view - the center follows the cursor position
-- **Mouse wheel:** Not implemented by default (you must implement this yourself if needed)
+- **Mouse wheel:** Not implemented by default; implement this behavior if needed
 
 On the preview canvas:
 
@@ -1106,8 +1106,8 @@ On the preview canvas:
 - **Click and drag:** Continuously updates center position. The dewarped view follows the cursor.
 
 On the main dewarped video canvas:
-- **Mouse wheel:** Zoom in or out (same behavior as preview).
-- **Click and drag:** Simulates `gotoPanTilt()`. Horizontal movement sets pan degrees, vertical movement sets tilt degrees.
+- **Mouse wheel:** Zoom in or out using the same behavior as the preview.
+- **Click and drag:** Simulates `gotoPanTilt()`. Horizontal movement sets pan degrees; vertical movement sets tilt degrees.
 
 #### Override dewarping interactions
 
@@ -1155,7 +1155,6 @@ Different snapshot sources include different elements:
 |--------|-------------------|-------------------------|
 | `webPlayer.getSnapshot()` | Yes | No |
 | `digitalZoomControl.snapshot()` | No | Yes (zoomed view only) |
-| `dewarperControl.snapshot()` | No | Yes (dewarped view only) |
 
 #### Display a snapshot in the page
 
@@ -1212,10 +1211,10 @@ The GWP supports audio streaming when the camera provides an AAC audio codec str
 
 Audio playback requires:
 
-- **Codec:** Only AAC audio is currently supported
-- **Live audio:** Camera must have a microphone
+- **Codec:** Only AAC audio is currently supported.
+- **Live audio:** The camera must have a microphone.
 - **Playback audio:** **Audio recording** must be enabled in the camera configuration. It is disabled by default in Security Center.
-- **User privileges:** User must have the **Audio (talk/listen)** privilege
+- **User privileges:** The user must have the **Audio (talk/listen)** privilege.
 
 #### Check audio availability
 
@@ -1263,9 +1262,9 @@ webPlayer.onAudioStateChanged.register((event) => {
 
 Enable audio only from a user action:
 
-1. **Only enable audio in response to user actions** (button click, touch event, and so on).
-2. **Never auto-enable audio** on page load or player start.
-3. **Provide UI controls** for users to explicitly enable or disable audio.
+- Enable audio only in response to user actions, such as a button click or touch event.
+- Never auto-enable audio on page load or player start.
+- Provide UI controls for users to explicitly enable or disable audio.
 
 Example audio toggle button:
 
@@ -1297,11 +1296,11 @@ If audio does not play after enabling it, check `isAudioAvailable`, the user's *
 
 In Security Center, cameras can provide multiple stream configurations labeled by "stream usage":
 
-1. **Live** - Default live viewing stream
-2. **Recording** - Stream being recorded to archiver
-3. **Remote** - Optimized for remote/WAN viewing
-4. **Low Resolution** - Lower quality for bandwidth savings
-5. **High Resolution** - Highest quality available
+- **Live:** Default live viewing stream
+- **Recording:** Stream being recorded to archiver
+- **Remote:** Optimized for remote/WAN viewing
+- **Low Resolution:** Lower quality for bandwidth savings
+- **High Resolution:** Highest quality available
 
 #### Use automatic stream selection
 
@@ -1332,7 +1331,7 @@ If the browser doesn't support the camera's codec, the Media Gateway can transco
 
 #### Enable PTZ low-latency mode
 
-Enable PTZ mode to prioritize low latency over stream quality (may trigger transcoding):
+Enable PTZ mode to prioritize low latency over stream quality. This may trigger transcoding:
 
 ```javascript
 // Enable PTZ mode for low-latency control
@@ -1490,7 +1489,7 @@ async function setupMultiplePlayers(cameras, mediaGatewayEndpoint, getTokenFct) 
 
 Stopping or disposing a player started with `startWithService()` cleans up that player's session without closing the supplied shared connection. Other players can continue using the connection. Stopping the last player does not automatically close it either.
 
-In GWP 1.12.137, `IMediaGatewayService` provides no declared method for closing the shared connection. The example's `dispose()` function releases the players and their event handlers; it does not close the shared connection. Avoid repeatedly creating replacement services as a cleanup strategy.
+`IMediaGatewayService` provides no method for application code to close the shared connection. The example's `dispose()` function releases the players and their event handlers; it does not close the shared connection. Avoid repeatedly creating replacement services as a cleanup strategy.
 
 #### Move the grid to another Media Gateway agent
 
@@ -1520,7 +1519,7 @@ Considerations:
 
 ## Limitations
 
-- **Audio:** Only AAC audio codec is supported. For playback, "audio recording" must be enabled in the camera configuration (disabled by default in Security Center).
+- **Audio:** Only AAC audio codec is supported. For playback, **Audio recording** must be enabled in the camera configuration. It is disabled by default in Security Center.
 - **Reverse playback:** Smooth reverse playback is only supported for MJPEG streams. Other codecs play keyframes only during reverse playback (recommended minimum speed: -6x).
 - **Browser codec support:** Some codecs may require transcoding on the Media Gateway server. Currently, most browsers support H.264 and MJPEG decoding natively.
 - **Dewarping availability:** Dewarping is available only when Media Gateway provides dewarper configuration for the camera and `webPlayer.dewarperControl` is non-null.
@@ -1551,11 +1550,13 @@ where `X.X` represents the version of Security Center installed on the server.
 
 To enforce strict CORS checks for endpoints that are subject to Media Gateway origin restrictions, create or modify the `MediaGateway.gconfig` file and include the following XML structure:
 
+Use lowercase `<configuration>` for the root element. Media Gateway does not accept `<Configuration>`.
+
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<Configuration>
+<configuration>
     <MediaGateway EnforceStrictCrossOrigin="true"/>
-</Configuration>
+</configuration>
 ```
 
 This setting denies origins that are neither recognized Security Center web role origins nor explicitly allowed. GWP endpoint paths remain handled by Media Gateway's GWP endpoint CORS behavior.
@@ -1566,13 +1567,13 @@ For deployments that require an explicit origin allowlist for endpoints subject 
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<Configuration>
+<configuration>
     <MediaGateway EnforceStrictCrossOrigin="true">
         <AllowedOrigin Origin="https://example1.com" />
         <AllowedOrigin Origin="https://example2.com" />
         <AllowedOrigin Origin="https://web.example3.com" />
     </MediaGateway>
-</Configuration>
+</configuration>
 ```
 
 In this configuration, the configured origin policy allows those exact origins for endpoints subject to strict origin checks.
@@ -1581,6 +1582,6 @@ In this configuration, the configured origin policy allows those exact origins f
 
 - [GWP troubleshooting](gwp-troubleshooting): Diagnose startup, authentication, CORS, and library-loading issues.
 
-- [GWP API reference](gwp-api-reference): Genetec Web Player API reference (TypeScript definitions and methods).
+- [GWP API reference](gwp-api-reference): TypeScript definitions and methods for Genetec Web Player.
 - [Web Player sample application](gwp-sample-application): Single-player GWP sample with playback, PTZ, and dewarping controls.
 - [GWP multiplexing sample](gwp-multiplexing-sample): Multi-camera GWP grid sharing one WebSocket connection.

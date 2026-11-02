@@ -242,7 +242,7 @@ Query for the credential before creating one to avoid duplicates.
 - `SetFormatFromModel(ICredentialFormatModel credentialFormatModel)`: assign a format derived from a structured model (useful when constructing custom formats).
 - `SetCredentialRequest(CredentialBadgeRequest credentialBadgeRequest)`: attach a badge request.
 
-Card data must be unique in the system. Building a credential whose card data matches an existing credential fails with an `SdkException` whose `ErrorCode` is `SdkError.TransactionFailed`, and the credential is not created. Test `ErrorCode`, because the message text is not stable. To avoid the failure during bulk imports, [find the credential](#finding-a-credential-by-card-number-or-format) before creating it.
+Card data must be unique in the system. Credentials in different formats conflict when their card data is identical, even if their field values differ. For example, an HID H10302 credential has a card number only, and a credential in a 37-bit custom format has a facility code and a card number. If the custom format encodes its fields into the same 37 bits as the H10302 card number, the two credentials have different field values but identical card data. Building a credential whose card data matches an existing credential fails with an `SdkException` whose `ErrorCode` is `SdkError.TransactionFailed`, and the credential is not created. Test `ErrorCode`, because the message text is not stable. To avoid the failure during bulk imports, [find the credential](#finding-a-credential-by-card-number-or-format) before creating it.
 
 Security Center does not enforce this uniqueness for PIN or license plate credentials. Two credentials can have the same PIN, or the same license plate.
 

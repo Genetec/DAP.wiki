@@ -3,7 +3,7 @@
 Security Desk operators report incidents: records with a title, a category, notes, a timestamp, and references to the entities involved. The Platform SDK creates and manages these incident reports through `Engine.IncidentManager` and searches them with `IncidentSdkQuery`. Incidents are records, not entities: they have no entity type and are not part of the entity cache.
 
 > [!NOTE]
-> Incident reports are the classic Security Desk feature (the **Report an incident** dialog and the **Incidents** task). They are not Genetec Mission Control incidents, which belong to the separately licensed Mission Control product with its own life cycle, tasks, and APIs. For the product features, find [Reporting incidents](https://techdocs.genetec.com/search/all?query=Reporting+incidents&content-lang=en-US) and [What is Mission Control](https://techdocs.genetec.com/search/all?query=What+is+Mission+Control&content-lang=en-US) on the Genetec TechDoc Hub.
+> Incident reports are the classic Security Desk feature available through the *Report an incident* dialog and the *Incidents* task. They are not Genetec Mission Control incidents, which belong to the separately licensed Mission Control product with its own life cycle, tasks, and APIs. For the product features, find [Reporting incidents](https://techdocs.genetec.com/search/all?query=Reporting+incidents&content-lang=en-US) and [What is Mission Control](https://techdocs.genetec.com/search/all?query=What+is+Mission+Control&content-lang=en-US) on the Genetec TechDoc Hub.
 
 ## Creating an incident
 
@@ -30,7 +30,7 @@ public Incident ReportIncident(
 
 ## Managing categories
 
-Incident categories are system-wide strings. `AddIncidentCategory`, `EditIncidentCategory`, and `RemoveIncidentCategory` return `false` when the operation does not apply (an existing name on add, an unknown original or an existing replacement on edit, or blank names); `GetIncidentCategories` returns the current list:
+Incident categories are system-wide strings. `AddIncidentCategory`, `EditIncidentCategory`, and `RemoveIncidentCategory` return `false` when the operation does not apply, such as an existing name on add, an unknown original or an existing replacement on edit, or blank names. `GetIncidentCategories` returns the current list:
 
 ```csharp
 public void ConfigureCategories(Engine engine)
@@ -82,9 +82,15 @@ public async Task ListRecentIncidentsAsync(Engine engine)
 
 The filters and result columns are listed in the [query reference](platform-sdk-report-manager-query-reference#incident-queries).
 
+## Detecting incident changes
+
+Subscribe to `Engine.EventReceived` and use `SetEventFilter` to receive `EventType.UserModifiedincident`. Security Center raises this event when a classic incident is created, modified, or deleted. In the event handler, `EventReceivedEventArgs.Event` is a generic `SdkEvent`; it does not expose the incident GUID or indicate which operation occurred. For subscription and filter details, see [Working with Security Center events](platform-sdk-events).
+
+After each event, use `IncidentSdkQuery` to retrieve incident records. Use `CreationTimeRange` to filter by creation time. Use `ModificationTimeRange` to filter by last modification time. To detect deletions, keep the GUIDs of incidents you track and query them with `Guids`; a tracked GUID that no longer returns a result identifies a deleted incident.
+
 ## Deleting an incident
 
-`DeleteIncident` returns `true` on success and `false` when the incident does not exist or could not be deleted. It throws `SdkException` with `SdkError.InvalidValue` for an empty id, and with `SdkError.InvalidOperation` when the system rejects the operation, for example when the logged-on user lacks the Delete incidents privilege.
+`DeleteIncident` returns `true` on success and `false` when the incident does not exist or could not be deleted. It throws `SdkException` with `SdkError.InvalidValue` for an empty id, and with `SdkError.InvalidOperation` when the system rejects the operation, for example when the logged-on user lacks the **Delete incidents** privilege.
 
 ## Attaching a tile recording
 

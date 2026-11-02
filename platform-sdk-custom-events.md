@@ -9,7 +9,7 @@ Custom events are user-defined events that supplement the built-in Security Cent
 - Define events specific to your integration or workflow
 - Raise events on any entity in the system
 - Display events in the Monitoring task
-- Trigger event-to-action rules (see [Event-to-actions](platform-sdk-event-to-actions))
+- Trigger event-to-action rules. See [Event-to-actions](platform-sdk-event-to-actions).
 
 ## Access the custom event service
 
@@ -26,7 +26,7 @@ Custom events have an owner that determines who can delete them:
 
 | Owner | Created by | Can be deleted by |
 |-------|------------|-------------------|
-| None (local) | SDK applications | Anyone with the `GeneralSettingsEvents` privilege |
+| None; local event | SDK applications | Anyone with the `GeneralSettingsEvents` privilege |
 | Plugin | Plugin roles | Anyone with the `GeneralSettingsEvents` privilege |
 | Federated system | External Security Center | Cannot be deleted locally |
 
@@ -102,11 +102,11 @@ The `CustomEvent.Id` property is also updated with the assigned ID after a succe
 
 Adding, updating, and removing custom events require the caller to hold the `GeneralSettingsEvents` privilege. If the current user lacks the privilege, these methods throw an `SdkException` with `SdkError.UnsufficientPrivilege`. Building an event with `ICustomEventBuilder` does not require the privilege.
 
-Custom event names must be unique. `Add` throws an `ArgumentException` if an event with the same name already exists. Choose a distinct name or update the existing event instead.
+`ICustomEventBuilder.Build` and `ICustomEventService.Add` throw an `ArgumentException` if a custom event with the same name already exists in the system. Choose a distinct name or update the existing event instead.
 
 ### Ownership when adding
 
-When called from a plugin, the custom event is automatically owned by that plugin. When called from an SDK application, the custom event is local (no owner).
+When called from a plugin, the custom event is automatically owned by that plugin. When called from an SDK application, the custom event is local and has no owner.
 
 Plugins can create local custom events instead of plugin-owned events by passing `Guid.Empty`:
 
@@ -154,7 +154,7 @@ Retrieve by ID:
 CustomEvent evt = customEventService.GetCustomEvent(1001);
 ```
 
-Retrieve by ID and owner (for plugin-owned custom events):
+For plugin-owned custom events, retrieve by ID and owner:
 
 ```csharp
 CustomEvent evt = customEventService.GetCustomEvent(1001, ownerRoleGuid);

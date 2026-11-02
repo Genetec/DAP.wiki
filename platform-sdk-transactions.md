@@ -34,8 +34,8 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 ### How transactions work
 
-1. **Start transaction**: SDK prepares to collect entity operations locally
-2. **Accumulate operations**: Entity changes are stored in memory, visible immediately in your application
+1. **Start transaction**: The SDK prepares to collect entity operations locally
+2. **Accumulate operations**: Entity changes are stored in memory and are immediately visible in your application
 3. **Commit transaction**: All accumulated operations are sent to the server in one batch
 4. **Server processing**: Security Center applies all changes atomically - either all succeed or all fail
 
@@ -69,7 +69,7 @@ Choose transactions when you need grouped entity updates that must commit togeth
 
 #### Use transactions when
 - Creating multiple related entities that should exist together
-- Performing batch operations (creating many entities of the same type)
+- Performing batch operations, such as creating many entities of the same type
 - Any scenario where partial success would be problematic
 - You want to optimize performance for multiple entity operations
 
@@ -216,7 +216,7 @@ To use transactions correctly, account for the threading differences between plu
 
 ### Transaction state and thread affinity
 
-Use this section to understand how transaction state is stored and how threads affect it.
+Understand how transaction state is stored and how threads affect it.
 
 #### Transaction owner
 
@@ -254,12 +254,12 @@ Choose between these methods based on your plugin's threading model:
 - Do not call it from the engine thread; when `engine.IsEngineThread` is `true`, call `ExecuteTransaction` instead
 
 #### QueueUpdate
-- EngineThread execution + no automatic transaction
-- Use when you want EngineThread execution but want to manage transactions manually or don't need transactions
+- Execution on the engine thread without an automatic transaction
+- Use when you need execution on the engine thread but want to manage transactions manually or don't need transactions
 
 #### QueueUpdateAndWait
 - Same as QueueUpdate but blocks until completion
-- Use when you need synchronous execution on EngineThread
+- Use when you need synchronous execution on the engine thread
 
 ```csharp
 // In a plugin - ExecuteTransactionAsync (most common)

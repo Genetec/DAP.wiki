@@ -882,10 +882,10 @@ POST /entity?q=entity={camera-guid},GetRecordingStateForRole({role-guid})
 
 #### Finding recording history
 
-Use the `RecordingEvent` report:
+Use `RecordingEvent` with an explicit `Events` filter. This example retrieves automatic and manual recording starts and stops:
 
 ```http
-GET /report/RecordingEvent?q=Cameras@{camera-guid},TimeRange.SetTimeRange({start-utc},{end-utc})
+GET /report/RecordingEvent?q=Cameras@{camera-guid},Events@ArchivingStartedAutomatically@ArchivingStoppedAutomatically@ArchivingStartedManually@ArchivingStoppedManually,TimeRange.SetTimeRange({start-utc},{end-utc})
 ```
 
 ### PTZ, presets, patterns, and tours

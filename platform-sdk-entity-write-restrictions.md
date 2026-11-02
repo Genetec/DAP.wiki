@@ -117,7 +117,7 @@ Read `OwnerRole` to determine which role owns an entity, `OwnerRoleType` to dete
 
 When the logged-on user lacks write access to the partition that contains an entity, a write raises an `SdkException` with the error code `SdkError.ReadonlyField` and the message `You only have read access on this member`.
 
-This restriction responds to the rights of the logged-on user, so granting the user write access to the partition resolves it. The restrictions described in the preceding sections do not, because they depend on the entity rather than on the user.
+This restriction responds to the rights of the logged-on user, so granting the user write access to the partition resolves it. Granting partition write access does not remove the restrictions described in the preceding sections, because those restrictions depend on the entity rather than on the user.
 
 ## Identifying the restriction that applied
 

@@ -126,7 +126,7 @@ Parameters:
 Associate incident with a specific event type:
 
 ```http
-PUT /incident?q=Title=Access Denied Event,Event=10,Source={door-guid},EventEntities@{cardholder-guid}@{credential-guid},References@{door-guid},Guid
+PUT /incident?q=Title=Access Denied Event,Event=11,Source={door-guid},EventEntities@{cardholder-guid}@{credential-guid},References@{door-guid},Guid
 ```
 
 Parameters:

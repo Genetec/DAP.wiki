@@ -13,7 +13,7 @@ Use this reference to identify the correct integration model before writing code
 
 Choose the integration model based on which system makes the access decision. If Synergis makes the access decision, use a Synergis RIO integration. If another access control system makes the access decision, use an external PACS plugin integration.
 
-| Model | Use this model when | Access decision owner | Security Center role | External system role |
+| Model | Use this model when | Access decision owner | Security Center responsibilities | External system responsibilities |
 | --- | --- | --- | --- | --- |
 | Synergis RIO integration | You manufacture or control access control hardware that must behave like native Synergis-connected hardware | Synergis Softwire | Configures the access control model, evaluates access rules, monitors events, and sends commands | Reports hardware events and executes commands |
 | External PACS plugin integration | You integrate an existing physical access control system (PACS) that already has its own server, database, controllers, and logic | External PACS | Mirrors entities, monitors events, and routes operator commands | Owns the access control model, makes decisions, and controls hardware |
@@ -135,7 +135,7 @@ The plugin creates Security Center entities. Operators monitor an imported door 
 
 The difference is ownership: the plugin role owns these entities, not an Access Manager role. Security Center has no connection to the physical hardware; the external PACS controls the hardware. The state of a door, reader, unit, input, or output reflects what the external PACS last reported. When an operator sends a command to one of these entities, Security Center passes the command to the external PACS, and the external PACS operates the hardware.
 
-The plugin doesn't copy access rules or schedules. The external PACS decides who can go through which door, so the access rules and schedules stay in the external PACS. Each access event already identifies the cardholder and the door, and that is enough to monitor activity and run reports.
+In the architecture described here, the plugin doesn't copy access rules or schedules. The external PACS retains them and decides who can go through which door. Each access event already identifies the cardholder and the door, and that is enough to monitor activity and run reports.
 
 ## Plugin runtime behavior
 

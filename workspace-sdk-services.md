@@ -207,7 +207,7 @@ All vault item queries return either `IVaultItem` values or one of the specializ
 | `Name` | `string` | Display name of the vault item. |
 | `DateModified` | `DateTime` | Last modified timestamp. |
 | `Filepath` | `string` | Full path on disk. |
-| `ItemType` | `VaultItemType` | Item kind (`Folder`, `Snapshot`, `Video`, or `Unknown`). |
+| `ItemType` | `VaultItemType` | Item kind: `Folder`, `Snapshot`, `Video`, or `Unknown`. |
 
 ### FolderItem
 
@@ -287,7 +287,7 @@ Creates and edits incidents.
 | Method | Description |
 |--------|-------------|
 | `Create(IncidentCreationParamters)` | Display the incident creation dialog and return the created incident, or `null` if the operator cancels. |
-| `Edit(Guid)` | Display the incident edit dialog for an incident ID; returns `bool?`: `true` if the edit is saved, `false` if it is cancelled, and `null` if the incident is not found or the dialog is closed without a decision |
+| `Edit(Guid)` | Display the incident edit dialog for an incident ID; returns `bool?`: `true` if the edit is saved, `false` if it is canceled, and `null` if the incident is not found or the dialog is closed without a decision |
 
 ## IReportService
 
@@ -313,7 +313,7 @@ Manages dashboard widget categories.
 
 | Method | Description |
 |--------|-------------|
-| `RegisterCategory(Guid, string, int)` | Register category with ID, name, priority |
+| `RegisterCategory(Guid, string, int)` | Register category with ID, name, and priority |
 
 ## IGuardTourService
 
@@ -353,12 +353,12 @@ Manages background process notifications.
 | Member | Description |
 |--------|-------------|
 | `Notifications` | Current notifications |
-| `AddProcess(string)` | Add process, returns token |
+| `AddProcess(string)` | Add a process and return its token |
 | `AddProcess(string, ImageSource)` | Add with icon |
 | `AddProcess(string, ImageSource, Action<Guid>)` | Add with detail callback |
 | `EndProcess(Guid, BackgroundProcessResult)` | End process with result |
 | `EndProcess(Guid, BackgroundProcessResult, string)` | End process with result and message |
-| `UpdateProgress(Guid, double)` | Update progress percentage (0.0 to 100.0) |
+| `UpdateProgress(Guid, double)` | Update the progress percentage using a value from 0.0 to 100.0 |
 | `UpdateProgress(Guid, string)` | Update progress message |
 | `Notify(string)` | Show notification popup |
 | `ClearProcess(Guid)` | Remove the notification identified by the token. Returns `true` if it was removed, or `false` if the token was not found. |
@@ -471,9 +471,7 @@ public class SampleModule : Module
 
 ### Consuming the service
 
-Other modules or components retrieve the service by interface type:
-
-Retrieve the service and run the query:
+Other modules or components retrieve the service by interface type and run the query:
 
 ```csharp
 var analysisService = workspace.Services.Get<IAnalysisService>();
@@ -483,9 +481,7 @@ IList<AnalysisPoint> analysis = analysisService.GetAnalysisData(
 
 ### Service with unique identifier
 
-Register with a unique ID when multiple implementations exist:
-
-Register and resolve the service by unique identifier:
+When multiple implementations exist, register and resolve the service by a unique identifier:
 
 ```csharp
 workspace.Services.Register(service, "myModule.analysisService");
@@ -495,9 +491,9 @@ IAnalysisService resolvedService = workspace.Services.Get<IAnalysisService>(
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About configuration pages](workspace-sdk-config-pages)
-- [About content builders](workspace-sdk-content-builders)
-- [About custom report pages](workspace-sdk-report-pages)
-- [About pages](workspace-sdk-pages)
-- [About tasks](workspace-sdk-tasks)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About configuration pages](workspace-sdk-config-pages): Entity configuration pages in Config Tool.
+- [About content builders](workspace-sdk-content-builders): Building tile content.
+- [About custom report pages](workspace-sdk-report-pages): Custom report pages and filters.
+- [About pages](workspace-sdk-pages): Page lifecycle and descriptors.
+- [About tasks](workspace-sdk-tasks): Task registration and execution.

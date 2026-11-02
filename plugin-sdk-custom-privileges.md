@@ -122,7 +122,8 @@ The privilege file has a root `ModulePrivileges` element containing `Resources` 
       parentId="{12345678-1234-1234-1234-123456789ABC}"
       type="Task"
       description="Access custom report"
-      priority="3">
+      priority="3"
+      image="">
       <Description language="fr" type="Embedded">Accéder au rapport personnalisé</Description>
       <Detail type="Embedded">Allows generating custom reports</Detail>
     </Privilege>
@@ -137,8 +138,8 @@ The privilege file has a root `ModulePrivileges` element containing `Resources` 
 | `id` | Yes | Unique GUID identifier for the privilege |
 | `parentId` | Yes | GUID of the parent privilege for hierarchy |
 | `type` | Yes | Privilege type: `Group`, `Task`, or `Entity` |
-| `description` | No | Short description shown in privilege lists (can also use child element) |
-| `priority` | No | Display order under the same parent (lower numbers appear first) |
+| `description` | No | Short description shown in privilege lists. You can also use a child element. |
+| `priority` | No | Display order under the same parent. Lower numbers appear first. |
 | `image` | Yes | Icon name referencing a custom image resource or built-in icon. Use an empty string (`image=""`) for the default icon. |
 | `hierarchical` | No | Boolean for entity privileges that apply to hierarchical entities |
 | `hidden` | No | Boolean to hide the privilege from the UI |
@@ -149,7 +150,7 @@ The privilege file has a root `ModulePrivileges` element containing `Resources` 
 |------|-------------|--------------------------------|-----------------------------------|
 | `Group` | Organizational container for related privileges | Yes | No |
 | `Task` | Permission for system-wide functionality like reports or pages | No | Yes |
-| `Entity` | Permission for entity operations like view, modify, add, delete | Yes | Yes |
+| `Entity` | Permission for entity operations like view, modify, add, and delete | Yes | Yes |
 
 **Group**: Use for organizing related privileges in the Config Tool interface. Groups cannot be used for permission checking. Group privileges that contain no child privileges are automatically hidden from the UI. If you define a Group with no Task or Entity children, it does not appear in Config Tool.
 
@@ -162,7 +163,7 @@ The privilege file has a root `ModulePrivileges` element containing `Resources` 
 Descriptions can be specified as attributes or child elements. Child elements support localization. Define an element without a `language` attribute as the fallback:
 
 ```xml
-<Privilege id="{...}" parentId="{...}" type="Task">
+<Privilege id="{...}" parentId="{...}" type="Task" image="">
   <!-- Primary description with localization -->
   <Description type="Embedded">View custom report</Description>
   <Description language="fr" type="Embedded">Afficher le rapport personnalisé</Description>
@@ -181,7 +182,7 @@ The `type` attribute for Description and Detail elements:
 | `Language` | The text is a Security Center language resource key |
 | `Trademark` | The text is a Security Center trademark resource key |
 
-Use `Embedded` for integration-owned translations. `Language` and `Trademark` do not load keys from integration `.resx` files. Security Center checks the selected culture, its parent cultures and two-letter language, then the element without a `language` attribute. For the complete localization model, see [Plugin SDK localization](plugin-sdk-localization#localize-custom-privilege-text).
+Use `Embedded` for integration-owned translations. `Language` and `Trademark` do not load keys from integration `.resx` files. Security Center checks the selected culture, its parent cultures, and its two-letter language, and then checks the element without a `language` attribute. For the complete localization model, see [Plugin SDK localization](plugin-sdk-localization#localize-custom-privilege-text).
 
 #### License requirements
 
@@ -189,12 +190,12 @@ License requirements prevent a privilege from being granted when the required li
 
 How license requirements work:
 
-- Within a single `RequiredLicensesGroup`, licenses use OR logic (any one license satisfies the group)
-- Between multiple `RequiredLicensesGroup` elements, AND logic applies (all groups must be satisfied)
+- Within a single `RequiredLicensesGroup`, licenses use OR logic: any one license satisfies the group
+- Between multiple `RequiredLicensesGroup` elements, AND logic applies: all groups must be satisfied
 - If license requirements are not met, the privilege still appears in Config Tool, but it is denied and cannot be granted
 
 ```xml
-<Privilege id="{...}" parentId="{...}" type="Task" description="Advanced feature">
+<Privilege id="{...}" parentId="{...}" type="Task" description="Advanced feature" image="">
   <!-- All groups must be satisfied (AND logic between groups) -->
   <RequiredLicensesGroup>
     <!-- Any license in this group satisfies it (OR logic within group) -->
@@ -216,13 +217,13 @@ Privilege dependencies enforce that certain privileges must be granted before a 
 How privilege dependencies work:
 
 - A privilege with dependencies cannot be granted unless all required privileges are also granted
-- All required privileges across all `RequiredPrivilegeGroup` elements use AND logic (every privilege must be granted)
+- All required privileges across all `RequiredPrivilegeGroup` elements use AND logic: every privilege must be granted
 - The `RequiredPrivilegeGroup` element is a container for organizational purposes only
 - If a required privilege is denied, the dependent privilege is also denied
 - If a required privilege is undefined, the dependent privilege cannot be granted
 
 ```xml
-<Privilege id="{...}" parentId="{...}" type="Entity" description="Modify advanced settings">
+<Privilege id="{...}" parentId="{...}" type="Entity" description="Modify advanced settings" image="">
   <!-- All required privileges must be granted -->
   <RequiredPrivilegeGroup>
     <!-- All required privileges must be granted (AND logic) -->
@@ -239,14 +240,15 @@ Common use case: Create a base "View" privilege and require it for "Modify", "Ad
   id="{11111111-1111-1111-1111-111111111111}"
   parentId="{12345678-1234-1234-1234-123456789ABC}"
   type="Entity"
-  description="View custom entities" />
+  description="View custom entities" image="" />
 
 <!-- Modify requires View -->
 <Privilege
   id="{22222222-2222-2222-2222-222222222222}"
   parentId="{12345678-1234-1234-1234-123456789ABC}"
   type="Entity"
-  description="Modify custom entities">
+  description="Modify custom entities"
+  image="">
   <RequiredPrivilegeGroup>
     <RequiredPrivilege>{11111111-1111-1111-1111-111111111111}</RequiredPrivilege>
   </RequiredPrivilegeGroup>
@@ -274,7 +276,7 @@ The `Resources` section is still required for `fallbackLanguage`, even when you 
 
 **Method 2: Base64 encoded custom images**
 
-Define custom images as Base64-encoded data in the `Resources` section, then reference by name:
+Define custom images as Base64-encoded data in the `Resources` section, and then reference them by name:
 
 ```xml
 <ModulePrivileges>
@@ -296,7 +298,7 @@ Base64 encoding guidance:
 
 **Method 3: Built-in icon resource**
 
-Define an image resource that maps to a built-in icon, then reference by the resource name:
+Define an image resource that maps to a built-in icon, and then reference it by the resource name:
 
 ```xml
 <ModulePrivileges>
@@ -442,8 +444,10 @@ To find appropriate parent privileges:
 
 The priority attribute controls display order within the same parent:
 
-1. Lower numbers appear first (priority 1 before priority 2)
+1. Lower numbers appear first: priority 1 appears before priority 2
 2. Same priority items are sorted alphabetically by description
+
+These fragments show only the sorting attributes. Include the required privilege attributes in your complete definitions.
 
 ```xml
 <Privilege priority="1" description="Add entities" />    <!-- First (alphabetical with View) -->
@@ -477,10 +481,7 @@ Place `MODULE-NAME.privileges.xml` next to the `ServerModule` DLL.
 
 ##### Workspace module only
 
-The Directory server needs a module path to locate the privilege file. Use one of the following options:
-
-- Register the module on the Directory server, point the module path to `MODULE-NAME.dll`, and place `MODULE-NAME.privileges.xml` in the same folder.
-- Copy `MODULE-NAME.dll` and `MODULE-NAME.privileges.xml` into the Directory server installation folder.
+Deploy the module to a separate folder on the Directory server and register its path to `MODULE-NAME.dll`. Place `MODULE-NAME.privileges.xml` in the same folder.
 
 For registration instructions, see [Deploying plugins and workspace modules](plugin-sdk-deployment).
 
@@ -593,8 +594,8 @@ When a Workspace module calls `RegisterPrivileges()`:
 ### What RegisterPrivileges does not do
 
 - Does not send the privilege definition to the Directory server
-- Does not enable `IsPrivilegeGranted()` validation (returns `false` for unknown privileges)
-- Does not persist the privilege definition (only the assigned state)
+- Does not enable `IsPrivilegeGranted()` validation; `IsPrivilegeGranted()` returns `false` for unknown privileges
+- Does not persist the privilege definition; only the assigned state is persisted
 
 ### When to use RegisterPrivileges
 
@@ -665,11 +666,11 @@ public class MyModule : Module
 |--------|----------|-------------------|
 | Deployment | File alongside DLL | Code in module |
 | Loaded at | Application startup | When module loads |
-| Persistence | Permanent (file on disk) | Session only |
+| Persistence | Permanent; stored in a file on disk | Session only |
 | License dependencies | Supported | Not supported |
 | Privilege dependencies | Supported | Not supported |
 | Localization | Built-in support | Manual |
-| Directory server awareness | Yes (if file is on server) | No |
+| Directory server awareness | Yes, if the file is on the server | No |
 
 For production deployments, use XML files deployed to both client and server machines.
 
@@ -678,7 +679,7 @@ For production deployments, use XML files deployed to both client and server mac
 External SDK applications that use `Genetec.Sdk` cannot create custom privileges that work system-wide. While you can call `RegisterPrivileges()`, it only affects the local application's memory:
 
 - The privilege is not sent to the Directory server
-- Other applications (Config Tool, Security Desk) do not see the privilege
+- Other applications, such as Config Tool and Security Desk, do not see the privilege
 - `IsPrivilegeGranted()` returns `false` because the Directory doesn't know about it
 - The privilege is lost when the application closes
 
@@ -701,7 +702,7 @@ If the privilege does not appear:
 
 - Verify the privilege file is on the Directory server machine.
 - Verify a matching DLL exists in the same directory as the privilege file.
-- Check that the DLL and privilege file names match (for example, `MyModule.dll` and `MyModule.privileges.xml`).
+- Check that the DLL and privilege file names match, for example, `MyModule.dll` and `MyModule.privileges.xml`.
 
 ### Test privilege validation
 

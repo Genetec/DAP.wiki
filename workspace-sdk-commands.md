@@ -34,7 +34,7 @@ The `Command` class represents an executable operation:
 |--------|------|-------------|
 | `Id` | Guid | Command identifier |
 | `Name` | string | Command name |
-| `Icon` | ImageSource | Command icon (may be null) |
+| `Icon` | ImageSource | Command icon. Can be null. |
 
 ## CommandManager
 
@@ -81,7 +81,7 @@ Commands operate on different targets:
 | Category | What it operates on | Example |
 |----------|---------------------|---------|
 | UI commands | Tiles, monitors, layouts | `SelectTile`, `ToggleExpandTile` |
-| Display commands | Shows entity content in tiles | `DisplayEntity` |
+| Display commands | Entity content displayed in tiles | `DisplayEntity` |
 | Content commands | Content in the selected tile | `PlayPause`, `SetPlaybackSpeed` |
 | Entity commands | Entity state (server-side) | `UnlockDoor`, `ToggleRecording` |
 | Page context commands | Current page selection | `AckAlarm` |
@@ -207,14 +207,14 @@ The command system is designed for UI-level operations. For programmatic operati
 
 | Operation | Command system | SDK |
 |-----------|----------------|-----|
-| Unlock door | UI button/shortcut triggers `UnlockDoor` | Platform SDK: `Engine.ActionManager.UnlockDoor(doorGuid)` |
+| Unlock door | UI button or keyboard shortcut triggers `UnlockDoor` | Platform SDK: `Engine.ActionManager.UnlockDoor(doorGuid)` |
 | Acknowledge alarm | UI button triggers `AckAlarm` on selection | Platform SDK: `Engine.AlarmManager.AcknowledgeAlarm(...)` |
 | Start recording | UI button triggers `ToggleRecording` | Platform SDK: `Engine.ActionManager.StartRecording(...)` |
-| PTZ control | Keyboard/joystick triggers `PtzPanLeft`, and so on | Media SDK: initialize `PtzCoordinatesManager`, then call `ControlPtz(PtzCommandType, int, int)` |
+| PTZ control | Keyboard or joystick triggers `PtzPanLeft`, and so on | Media SDK: initialize `PtzCoordinatesManager`, and then call `ControlPtz(PtzCommandType, int, int)` |
 
-Use commands for: Intercepting user actions and triggering UI operations (display entity, select tile).
+Use commands to intercept user actions and trigger UI operations, such as displaying an entity or selecting a tile.
 
-Use Platform SDK or Media SDK for: Programmatic entity operations.
+Use the Platform SDK or Media SDK for programmatic entity operations.
 
 ## See also
 

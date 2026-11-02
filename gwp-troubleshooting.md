@@ -1,6 +1,6 @@
 # Genetec Web Player troubleshooting
 
-Use this section to diagnose common GWP startup, authentication, CORS, library-loading, and browser-debugging issues.
+Diagnose common Genetec Web Player (GWP) issues involving startup, authentication, cross-origin resource sharing (CORS), library loading, and browser debugging.
 
 ## Fix browser certificate trust errors
 
@@ -13,13 +13,13 @@ You might see these symptoms:
 
 If the browser reports that the Media Gateway's self-signed SSL certificate is untrusted, use one of these fixes:
 
-1. **Accept the certificate in the browser for development or testing.**
-    Go directly to the Media Gateway URL in your browser: `https://<MediaGatewayAddress>`. When the browser shows the security warning, click **Advanced**, then click **Proceed to [site]** or the equivalent browser option. This adds a temporary exception for the certificate. This option only works for testing and must be done in each browser and device.
+- Accept the certificate in the browser for development or testing.
+    Go directly to the Media Gateway URL in your browser: `https://<MediaGatewayAddress>`. When the browser shows the security warning, click **Advanced**, and then click **Proceed to [site]** or the equivalent browser option. This adds a temporary exception for the certificate. This option only works for testing and must be done in each browser and device.
 
-2. **Install a valid SSL certificate for production.**
+- Install a valid SSL certificate for production.
     Obtain an SSL certificate from a trusted Certificate Authority (CA), install the certificate on the Media Gateway server, and configure Media Gateway to use the valid certificate. This is the recommended approach for production environments.
 
-3. **Install the self-signed certificate in the operating system for development.**
+- Install the self-signed certificate in the operating system for development.
     Export the self-signed certificate from the Media Gateway, install it in the operating system's trusted root certificate store, and restart the browser after installation. This is more permanent than a browser exception but still not recommended for production.
 
 > [!IMPORTANT]
@@ -52,7 +52,7 @@ Common 401 response bodies:
 1. Verify the username and password.
 2. Verify the SDK certificate string.
 3. Check the Authorization header format: `Basic <Base64(username;sdkCertificate:password)>`.
-4. Ensure no extra spaces or special characters in credentials.
+4. Verify that the credentials match exactly, including any spaces or special characters. Encode `username;sdkCertificate:password` as UTF-8 before Base64 encoding it for the Authorization header.
 5. Test logging on to Security Center Config Tool to confirm that the credentials work.
 
 ### Check Security Center privileges
@@ -164,15 +164,15 @@ The browser is rejecting the cross-origin request. GWP endpoint paths are handle
    - Make sure the exact origin is listed in the configuration.
 
 5. **Check for multiple origins.**
-   If testing from multiple locations (localhost, staging, production), add all origins.
+   If testing from multiple locations, such as localhost, staging, and production, add all origins.
 
 Common CORS mistakes include:
 
 - Calling a non-GWP endpoint by mistake
 - Forgetting to restart Media Gateway after config change
-- Origin mismatch (for example, `http` vs `https`, different port numbers)
+- Origin mismatch, such as `http` instead of `https` or different port numbers
 - Trailing slashes in origin URLs
-- Using IP address in code but domain name in CORS config (or vice versa)
+- Using an IP address in code but a domain name in the CORS configuration, or a domain name in code but an IP address in the configuration
 
 See [Cross-origin resource sharing (CORS)](gwp-developer-guide#cross-origin-resource-sharing-cors) for more details.
 
@@ -208,7 +208,7 @@ Check whether the browser is using a stale `gwp.js` file or a library version th
    ```
 
 3. **Clear the browser cache.**
-   The browser may be caching an old version of `gwp.js`. Hard refresh with Ctrl+F5 on Windows or Cmd+Shift+R on macOS, clear the browser cache completely, or try in incognito/private browsing mode.
+   The browser may be caching an old version of `gwp.js`. Hard refresh with Ctrl+F5 on Windows or Cmd+Shift+R on macOS, clear the browser cache completely, or try in incognito or private browsing mode.
 
 4. **Check for multiple script tags.**
    Ensure you're not loading `gwp.js` multiple times. Check that no other libraries are loading an older version.

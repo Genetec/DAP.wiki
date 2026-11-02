@@ -63,7 +63,7 @@ Each factory has an overload that accepts a playback source GUID as the last par
 
 | Result | Meaning | Handle by |
 |---|---|---|
-| `RawDataContent` | A frame is available. | Read the data, dispose the content, continue the loop. |
+| `RawDataContent` | A frame is available. | Read the data, dispose the content, and continue the loop. |
 | `null` | The reader reached the end of recording for the first time. | Break the loop, or call `SeekAsync` to resume from a different time. |
 
 After the end of recording, reposition the reader with `SeekAsync` before calling `ReadAsync` again. If the reader is no longer connected to a playback source, reconnect with `ConnectAsync` or end the workflow. Do not call `ReadAsync` on a disposed reader.

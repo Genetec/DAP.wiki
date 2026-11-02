@@ -75,8 +75,8 @@ Your module class must meet these requirements:
 
 | Member | Type | Description |
 |--------|------|-------------|
-| `Workspace` | Workspace | The workspace instance (available after Initialize) |
-| `UniqueId` | Guid (virtual) | Module's unique identifier (defaults to Type.GUID) |
+| `Workspace` | Workspace | The workspace instance, available after `Initialize` completes. |
+| `UniqueId` | Guid (virtual) | Module's unique identifier. Defaults to `Type.GUID`. |
 | `Load()` | abstract void | Called when module loads; register extensions here |
 | `Unload()` | abstract void | Called when module unloads; clean up here |
 | `Initialize(Workspace)` | void | Called by the framework to set the `Workspace` property. Do not call or override this method. |

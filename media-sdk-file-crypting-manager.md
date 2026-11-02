@@ -1,6 +1,6 @@
 # About FileCryptingManager
 
-`FileCryptingManager` encrypts and decrypts Security Center archive files on local disk. It uses the `Begin` / `End` async pattern with `IAsyncResult` for both operations, and reports byte progress through `ProgressUpdated`.
+`FileCryptingManager` encrypts and decrypts Security Center archive files on local disk. It uses the asynchronous pattern with paired `Begin` and `End` methods and `IAsyncResult` for both operations, and reports byte progress through `ProgressUpdated`.
 
 `FileCryptingManager` does not connect to Security Center and does not require an `Engine`.
 
@@ -117,7 +117,7 @@ Always inspect `FileEncryptionResult.Success` before using `OutputFile`.
 | `Success == true` | The operation succeeded and `OutputFile` contains the output path. |
 | `Success == false` | The operation did not produce a usable output file. Do not register or open `OutputFile`. |
 
-Failure can be caused by an unreadable input file, an output file that cannot be created, an invalid password length, a wrong password, a corrupt or unsupported encrypted file, a read or write error, or cancellation. `FileEncryptionResult` exposes only `Success` and `OutputFile`; the detailed failure cause is not surfaced.
+Failure can be caused by an unreadable input file, an output file that cannot be created, an invalid password length, a wrong password, a corrupt or unsupported encrypted file, a read or write error, or cancellation. `FileEncryptionResult` exposes only `Success` and `OutputFile`; the detailed failure cause is not reported.
 
 To cancel an operation, call `CancelEncryption` or `CancelDecryption` with the `IAsyncResult` returned by the matching `Begin` method. Cancellation is cooperative, so still call the matching `End` method to observe the final `FileEncryptionResult`.
 

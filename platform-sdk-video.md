@@ -64,7 +64,7 @@ Each entry contains active and archiving camera counts, network bitrates, and di
 
 - [About cameras](platform-sdk-cameras): Camera configuration, recording, manual recording, video protection, bookmarks, and stream usage.
 - [Ingesting third-party video](platform-sdk-ingesting-third-party-video): Receiving live RTSP or RTP video and importing recorded files through offline devices.
-- [Archiver and auxiliary archiver roles](platform-sdk-archiver-role): Archiver configuration, statistics, encryption, and certificates.
+- [Archiver and Auxiliary Archiver roles](platform-sdk-archiver-role): Archiver configuration, statistics, encryption, and certificates.
 - [Archive transfer](platform-sdk-archive-transfer): Backup, retrieval, restore, and trickling.
 - [Platform SDK report manager](platform-sdk-report-manager): Executing report queries and processing results.
 - [Platform SDK report manager query reference](platform-sdk-report-manager-query-reference): Filters and result schemas for video, archive, and transfer queries.

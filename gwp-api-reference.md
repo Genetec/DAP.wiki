@@ -1,6 +1,6 @@
 # GWP API reference
 
-This document provides practical examples and explanations for the Genetec Web Player (GWP) API. For conceptual information and getting started guides, see the [Genetec Web Player developer guide](gwp-developer-guide).
+Use the Genetec Web Player (GWP) API examples below to create players, control playback, and handle events. For conceptual information and getting started guides, see the [Genetec Web Player developer guide](gwp-developer-guide).
 
 To check the GWP version bundled with your Media Gateway, call `gwp.version()` at runtime.
 
@@ -69,7 +69,7 @@ buildPlayer(container: HTMLDivElement): IWebPlayer
 ```
 
 Parameters:
-- `container` - Empty HTML div element where the player is embedded
+- `container`: Empty HTML div element where the player is embedded
 
 Returns: `IWebPlayer` instance
 
@@ -92,8 +92,8 @@ buildMediaGatewayService(
 ```
 
 Parameters:
-- `url` - Media Gateway endpoint URL (for example, `https://gateway.example.com/media`)
-- `tokenRetriever` - Function that retrieves tokens for cameras
+- `url`: Media Gateway endpoint URL, such as `https://gateway.example.com/media`
+- `tokenRetriever`: Function that retrieves tokens for cameras
 
 Returns: Promise resolving to `IMediaGatewayService`
 
@@ -107,7 +107,7 @@ enableLogs(intense?: boolean): string
 ```
 
 Parameters:
-- `intense` (optional) - Enable verbose/debug level logging. Default: `false`
+- `intense` (optional): Enable verbose/debug level logging. Default: `false`
 
 Returns: Confirmation string
 
@@ -119,7 +119,7 @@ gwp.enableLogs(true);    // Verbose logging
 
 ### gwp.disableLogs()
 
-Disables GWP console logging (warnings and errors still shown).
+Disables GWP console logging. Warnings and errors are still shown.
 
 Signature:
 ```typescript
@@ -166,11 +166,11 @@ start(
 ```
 
 Parameters:
-- `camera` - Camera GUID in 8-4-4-4-12 format.
-- `mediaGatewayEndpoint` - Media Gateway URL.
-- `tokenRetriever` - Function returning authentication token.
-- `serverVersion` (optional) - Security Center version.
-- `throttlePtzCommands` (optional) - Whether to throttle PTZ commands. Ignored for cameras that do not support PTZ commands.
+- `camera`: Camera GUID in 8-4-4-4-12 format.
+- `mediaGatewayEndpoint`: Media Gateway URL.
+- `tokenRetriever`: Function returning authentication token.
+- `serverVersion` (optional): Security Center version.
+- `throttlePtzCommands` (optional): Whether to throttle PTZ commands. Ignored for cameras that do not support PTZ commands.
 
 Returns: Promise that resolves when connection is established
 
@@ -187,7 +187,7 @@ await webPlayer.start(
 
 #### startWithService()
 
-Starts the player using an existing Media Gateway service (for multiplexing).
+Starts the player using an existing Media Gateway service for multiplexing.
 
 Signature:
 ```typescript
@@ -200,10 +200,10 @@ startWithService(
 ```
 
 Parameters:
-- `camera` - Camera GUID.
-- `mediaGatewayService` - Existing Media Gateway service instance.
-- `serverVersion` (optional) - Security Center version.
-- `throttlePtzCommands` (optional) - Whether to throttle PTZ commands. Ignored for cameras that do not support PTZ commands.
+- `camera`: Camera GUID.
+- `mediaGatewayService`: Existing Media Gateway service instance.
+- `serverVersion` (optional): Security Center version.
+- `throttlePtzCommands` (optional): Whether to throttle PTZ commands. Ignored for cameras that do not support PTZ commands.
 
 Returns: Promise that resolves when connection is established
 
@@ -258,7 +258,7 @@ seek(seekTime: Date): void
 ```
 
 Parameters:
-- `seekTime` - Target playback time
+- `seekTime`: Target playback time
 
 Notes:
 - Switches to playback mode if in live
@@ -301,7 +301,7 @@ setPlaySpeed(playSpeed: number): void
 ```
 
 Parameters:
-- `playSpeed` - Speed value. Valid ranges:
+- `playSpeed`: Speed value. Valid ranges:
   - Forward: 0.01 to 100
   - Reverse: -100 to -0.01
 
@@ -327,11 +327,11 @@ setAudioEnabled(isAudioEnabled: boolean): void
 ```
 
 Parameters:
-- `isAudioEnabled` - `true` to enable, `false` to disable
+- `isAudioEnabled`: `true` to enable, `false` to disable
 
 Notes:
 - Only works if audio is available
-- Should be called in response to user action (browser requirement)
+- Call in response to a user action to meet the browser requirement
 
 #### setPtzMode()
 
@@ -343,7 +343,7 @@ setPtzMode(ptzMode: boolean): void
 ```
 
 Parameters:
-- `ptzMode` - `true` to enable, `false` to disable
+- `ptzMode`: `true` to enable, `false` to disable
 
 Notes:
 - Reduces latency at the expense of stream quality
@@ -372,7 +372,7 @@ showDebugOverlay(show: boolean): void
 ```
 
 Parameters:
-- `show` - `true` to show, `false` to hide
+- `show`: `true` to show, `false` to hide
 
 Alternative: Use Ctrl+Shift+A keyboard shortcut
 
@@ -410,8 +410,8 @@ All properties are read-only.
 |----------|------|-------------|
 | `isStarted` | `boolean` | Whether the player is started and ready |
 | `ptzControl` | `IPtzControl` | PTZ control interface |
-| `digitalZoomControl` | `IDigitalZoomControl \| null` | Digital zoom interface (null if not supported) |
-| `dewarperControl` | `IDewarperControl \| null` | Dewarping interface (null if not available) |
+| `digitalZoomControl` | `IDigitalZoomControl \| null` | Digital zoom interface; `null` if not supported |
+| `dewarperControl` | `IDewarperControl \| null` | Dewarping interface; `null` if not available |
 | `timelineProvider` | `ITimelineProvider` | Timeline API interface |
 | `isLive` | `boolean` | Whether playing in live mode |
 | `isPaused` | `boolean` | Whether the player is paused |
@@ -434,7 +434,7 @@ interface ILiteEvent<T> {
 
 #### onErrorStateRaised
 
-Raised when a fatal error occurs.
+Raised when an error occurs. Check `isFatal` to determine whether the error stops the player.
 
 Event data: `ErrorStatusEvent`
 ```typescript
@@ -457,7 +457,7 @@ webPlayer.onErrorStateRaised.register((error) => {
 
 #### onFrameRendered
 
-Raised periodically when frames are rendered (throttled to ~250ms).
+Raised periodically when frames are rendered, throttled to approximately 250 ms.
 
 Event data: `Date` - Frame timestamp
 
@@ -550,19 +550,19 @@ Interface for controlling PTZ cameras.
 | Method | Parameters | Description |
 |--------|------------|-------------|
 | `startPanTilt()` | `panSpeed: number, tiltSpeed: number` | Start pan/tilt movement (signed integer speeds in the `-100` to `100` range) |
-| `stopPanTilt()` | - | Stop pan/tilt movement |
+| `stopPanTilt()` | None | Stop pan/tilt movement |
 | `startZoom()` | `zoomSpeed: number` | Start zoom movement (signed integer speed in the `-100` to `100` range) |
-| `stopZoom()` | - | Stop zoom movement |
+| `stopZoom()` | None | Stop zoom movement |
 | `goToPreset()` | `preset: number` | Move to preset position |
-| `goHome()` | - | Move to home position |
+| `goHome()` | None | Move to home position |
 | `runPattern()` | `pattern: number` | Run pattern by ID |
-| `stop()` | - | Stop all PTZ movement |
-| `lock()` | - | Lock PTZ controls |
-| `unlock()` | - | Unlock PTZ controls |
+| `stop()` | None | Stop all PTZ movement |
+| `lock()` | None | Lock PTZ controls |
+| `unlock()` | None | Unlock PTZ controls |
 | `startFocus()` | `distance: PtzFocusDistance, speed: number` | Adjust focus |
-| `stopFocus()` | - | Stop focus adjustment |
+| `stopFocus()` | None | Stop focus adjustment |
 | `startIris()` | `operation: PtzIrisOperation, speed: number` | Adjust iris |
-| `stopIris()` | - | Stop iris adjustment |
+| `stopIris()` | None | Stop iris adjustment |
 | `goToImagePosition()` | `x: number, y: number, zoom: number` | Move to an image position using relative coordinates |
 
 ### Example
@@ -621,8 +621,8 @@ Interface for digital zoom functionality.
 | `zoom()` | `zoomFactor: number` | Zoom to factor (1-20) |
 | `move()` | `x: number, y: number` | Move view (relative -1 to 1) |
 | `zoomWithFocus()` | `x: number, y: number, zoomFactor: number` | Zoom while keeping point fixed |
-| `stop()` | - | Reset to full image (1x zoom) |
-| `snapshot()` | - | Returns `ImageData \| null` of zoomed view |
+| `stop()` | None | Reset to full image (1x zoom) |
+| `snapshot()` | None | Returns `ImageData \| null` of zoomed view |
 
 ## IDewarperControl interface
 
@@ -654,11 +654,11 @@ Interface for fisheye dewarping.
 | `gotoPanTilt()` | `panDegrees: number, tiltDegrees: number` | Navigate by pan/tilt degrees |
 | `gotoXY()` | `x: number, y: number` | Navigate by X/Y coordinates |
 | `gotoZoom()` | `zoomFactor: number` | Set zoom factor (1-20) |
-| `stopDewarping()` | - | Return to original warped image |
+| `stopDewarping()` | None | Return to original warped image |
 
 ## ITimelineProvider interface
 
-Interface for accessing timeline events (bookmarks, sequences).
+Interface for accessing bookmarks and recording sequences on a timeline.
 
 ### Methods
 
@@ -672,8 +672,8 @@ setTimelineRange(startTime: Date, endTime: Date): void
 ```
 
 Parameters:
-- `startTime` - Start of range
-- `endTime` - End of range (can be in the future)
+- `startTime`: Start of range
+- `endTime`: End of range, which can be in the future
 
 Notes:
 - Range cannot exceed 72 hours
@@ -695,7 +695,7 @@ Event data: `TimelineContentEvent`
 }
 ```
 
-TimelineEvent Structure:
+`TimelineEvent` structure:
 ```typescript
 {
     time: Date,                    // Event time
@@ -731,7 +731,7 @@ Represents a connection to a Media Gateway server for multiplexing multiple play
 > [!NOTE]
 > This is an advanced feature. Most applications should use `webPlayer.start()` directly.
 
-`IMediaGatewayService` does not expose public methods. Pass the service instance to `webPlayer.startWithService()` to start players on the shared Media Gateway connection.
+`IMediaGatewayService` has no methods for application code to call. Pass the service instance to `webPlayer.startWithService()` to start players on the shared Media Gateway connection.
 
 ## Enumerations
 
@@ -797,7 +797,7 @@ Player operational states.
 
 ### StreamingConnectionStatus
 
-Connection status values (see complete list in TypeScript definitions).
+Connection status values. See the TypeScript definitions for the complete list.
 
 Common values:
 
@@ -980,7 +980,7 @@ type TokenRetrieverFct = (camera: string) => Promise<string>
 ```
 
 Parameters:
-- `camera` - Camera GUID
+- `camera`: Camera GUID
 
 Returns: Promise resolving to token string
 
@@ -1001,6 +1001,6 @@ const getTokenFct = async (cameraId) => {
 
 - All interface definitions are available in `gwp.d.ts`.
 - For detailed usage examples, see the [Genetec Web Player developer guide](gwp-developer-guide).
-- Date/time values are in UTC.
-- All coordinates are normalized (0-1 or -1-1 ranges as specified).
+- Date and time values are in UTC.
+- Coordinate units and ranges depend on the member. `gotoPanTilt`, `PanDegrees`, and `TiltDegrees` use degrees. Refer to each member's description for its units and range.
 - Event handlers should be lightweight to avoid impacting video smoothness.

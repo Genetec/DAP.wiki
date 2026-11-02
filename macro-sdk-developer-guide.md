@@ -371,7 +371,7 @@ Controls whether the macro runs in a 64-bit or 32-bit process.
 - When `false` (default), the macro runs in a 32-bit process
 
 Use `Run64Bit = true` when:
-- The macro needs more than 2GB of memory
+- The macro needs more than 2 GB of memory
 - The macro uses 64-bit native libraries
 - The macro performs memory-intensive operations (large datasets, image processing, and so on)
 
@@ -544,7 +544,7 @@ For a property to be recognized as a macro parameter, it must meet ALL of these 
 2. **Must have a public setter** - `{ get; set; }` with public accessibility
 3. **Must be writable** - Read-only properties are ignored
 4. **Must have a supported type** - One of the types listed above
-5. **Must not conflict with base class property names** - Read-only base class properties like `Sdk`, `MacroLogger`, `InstanceGuid`, and `MacroGuid` cause compilation errors if redeclared. Additionally, avoid using the property name `PermissionSet`, which is reserved by the base class (though it won't cause compilation errors, it may be ignored during parameter discovery)
+5. **Use distinct parameter names.** Avoid names inherited from `UserMacro`, such as `Sdk`, `MacroLogger`, `InstanceGuid`, and `MacroGuid`, to prevent hiding inherited members. Do not name a macro parameter `PermissionSet`: it will not appear in Config Tool's macro parameter list.
 
 ```csharp
 // VALID parameters
@@ -789,10 +789,8 @@ public class EventAwareMacro : UserMacro
     
     protected override void CleanUp()
     {
-        // Unsubscribe from events
         Started -= OnMacroStarted;
-        Completed -= OnMacroCompleted;
-        Aborted -= OnMacroAborted;
+        // Keep completion handlers registered until the final lifecycle event.
     }
 }
 ```

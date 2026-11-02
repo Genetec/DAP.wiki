@@ -55,7 +55,7 @@ The `Initialize(Workspace)` call is on the builder, not the provider. The builde
 
 ## TimelineProviderBuilder
 
-Create a timeline provider by inheriting from `TimelineProviderBuilder`:
+Create a timeline provider builder by inheriting from `TimelineProviderBuilder`:
 
 ```csharp
 public class AlarmTimelineProviderBuilder : TimelineProviderBuilder
@@ -197,8 +197,8 @@ The `TimelineEvent` base class provides:
 
 | Member | Type | Description |
 |----------|------|-------------|
-| `Timestamp` | DateTime | When the event occurred (required, set via constructor) |
-| `Priority` | int | Display priority, higher values appear topmost (default: 0) |
+| `Timestamp` | DateTime | When the event occurred. Required; set through the constructor. |
+| `Priority` | int | Display priority. Higher values appear topmost. Defaults to 0. |
 
 | Method | Description |
 |--------|-------------|
@@ -212,5 +212,5 @@ The base `TimelineEvent` equality implementation uses `Timestamp` and `Priority`
 
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
 - [About components](workspace-sdk-components): The component registry and registration lifecycle.
-- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and its `Load` and `Unload` methods.
 - [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

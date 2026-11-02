@@ -91,7 +91,7 @@ The `DoorLockDevice` (read+write `Guid`) names the device that physically locks 
 - `Door.SetMaintenanceMode(bool active)`: toggle maintenance mode on the door.
 - `Door.AddEntityToAreaCaptiveDoor(Guid areaGuid)`: adds the door as a captive door of the given area.
 
-For a door managed by Security Center, call `engine.ActionManager.Open(doorGuid)` or `engine.ActionManager.UnlockDoor(doorGuid)` to request the operation. Use these methods only to publish state and events for a door owned by the SDK application.
+For a door managed by Security Center, call `engine.ActionManager.Open(doorGuid)` or `engine.ActionManager.UnlockDoor(doorGuid)` to request the operation. Use `Door.SetIsLockedAndRaiseEvent` and `Door.SetIsOpenAndRaiseEvent` only to publish state and events for a door owned by the SDK application.
 
 ## Areas
 
@@ -107,8 +107,6 @@ Console.WriteLine($"People in area: {area.PeopleCount.Count}");
 ```
 
 ### Contents
-
-Read-only collections describe what the area contains:
 
 An area exposes its members through read-only collections (`AllDoors`, `PerimeterDoors`, `Cameras`, `CameraSequences`, `Elevators`, plus other less-common entity types) and mutates them through paired `Add*`/`Remove*` methods (`AddDoor`/`RemoveDoor`, `AddElevator`/`RemoveElevator`, `AddCamera`/`RemoveCamera`, and so on). For perimeter behavior, `SwitchPerimeterDoorSides(Guid door)` flips a door's in/out side assignment and `UnlockAllPerimeterDoors()` unlocks every perimeter door at once. `AccessControlSupport` toggles whether access control enforcement is enabled for the area.
 

@@ -107,10 +107,10 @@ Licensed connections are typically shown as *Unlimited* or a specific number, de
 
 In **Security Desk**:
 
-- Open the **System Status** task
-- Set the **Monitor** to **Applications**
-- SDK connections appear in the list of applications as **SDK**
-- The list shows the username, source, and version of each active SDK connection
+1. Open the **System Status** task.
+2. Set the **Monitor** to **Applications**.
+
+SDK connections appear in the list of applications as **SDK**. The list shows the username, source, and version of each active SDK connection.
 
 This allows you to verify which SDK integrations are currently connected and consuming one of the licensed connections.
 

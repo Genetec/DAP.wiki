@@ -32,7 +32,7 @@ The Media SDK is organized as small, focused components. Each one wraps a specif
 | Component | What it does |
 |---|---|
 | `MediaPlayer` | WPF control that displays live, recorded, or local video. |
-| `VideoSourceFilter`, `AudioVideoSourceFilter` | Headless playback that delivers decoded video frames (and optionally PCM audio) to your code. |
+| `VideoSourceFilter`, `AudioVideoSourceFilter` | Headless playback that delivers decoded video frames and optional PCM audio to your code. |
 | `MediaExporter` | Creates G64 or G64x export packages from Security Center recordings. |
 | `MediaFile` | Inspects an existing G64, G64x, or MP4 file: which sources, which time ranges, what content. |
 | `G64ToAsfConverter`, `G64ToMp4Converter`, `G64xPasswordProtectionConverter` | Convert exported G64/G64x to other formats or apply password protection. |

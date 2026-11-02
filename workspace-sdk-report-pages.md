@@ -46,7 +46,7 @@ public override List<ReportField> Fields => new List<ReportField>
 | `Type` | ReportFieldType | Data type for the column. Determines how the framework formats and sorts the value. |
 | `Name` | string | Unique column identifier without periods. Must match the column name in the `DataTable` returned by the plugin, including capitalization. |
 | `DisplayName` | string | Column header text shown in the report table. |
-| `IsSource` | bool | Marks this field as a source for tile display. See below. Defaults to `false`. |
+| `IsSource` | bool | Marks this field as a source for tile display. See [Source fields and tile display](#source-fields-and-tile-display). Defaults to `false`. |
 | `Converter` | IValueConverter | WPF value converter to transform the raw data for display and export. The framework passes the `DataRow` as the value. The converter is called both when rendering cells in the report table and when exporting to PDF or Excel. |
 | `InitialWidth` | int | Default column width in pixels. |
 | `IsVisible` | bool | Whether the column is visible by default. Defaults to `true`. Operators can show hidden columns through the column selection menu. Hidden columns are excluded from exports but remain accessible in `EditRow` through the `DataRow`. Use hidden columns for data that supports sorting or row editing without cluttering the report table. |
@@ -203,7 +203,7 @@ public override bool SupportsTiles => false;
 
 ## Handling row editing
 
-Override `EditRow` to handle double-click on a report row. The `ReportPageContext` contains the selected rows as `DataRow` objects:
+Override `EditRow` to handle a double-click on a report row. The `ReportPageContext` contains the selected rows as `DataRow` objects:
 
 ```csharp
 protected override bool EditRow(ReportPageContext context)
@@ -326,7 +326,7 @@ public class SampleModule : Module
 
 ### Report automation
 
-The Report Manager role loads custom modules when executing scheduled report tasks. In this context, `Workspace.ApplicationType` is `ApplicationType.None`. The `ApplicationType` check in the example above prevents the module from registering a `CreatePageTask` (which requires a home page), but the framework still discovers the report page type through the `[Page]` attribute on the class.
+The Report Manager role loads custom modules when executing scheduled report tasks. In this context, `Workspace.ApplicationType` is `ApplicationType.None`. The `ApplicationType` check in the example above prevents the module from registering a `CreatePageTask`, which requires a home page. The framework still discovers the report page type through the `[Page]` attribute on the class.
 
 ## See also
 

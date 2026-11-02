@@ -87,7 +87,7 @@ Each supported `ReportType` value creates a specific query class. Cast the retur
 | Used entities | `UsedCardholders` | `UsedCardholderQuery` | Reports cardholders with recorded access during the selected time range |
 | Used entities | `UsedCredentials` | `UsedCredentialQuery` | Reports credentials with recorded access during the selected time range |
 | Health monitoring | `HealthEvents` | `HealthEventQuery` | Shows system warnings and errors from roles and servers |
-| Health monitoring | `HealthStatistics` | `HealthStatisticsQuery` | Shows CPU, memory, and disk usage across roles |
+| Health monitoring | `HealthStatistics` | `HealthStatisticsQuery` | Shows availability and reliability statistics per source entity, including uptime, downtime, and failure counts |
 | Hardware | `HardwareInventoryReport` | `HardwareInventoryQuery` | Lists connected hardware with model numbers and firmware versions |
 | Assets | `AssetAreaPresence` | `AssetAreaPresenceQuery` | Shows which assets are currently in each area |
 | Assets | `AssetEvent` | `AssetEventQuery` | Shows asset movement and detection events |
@@ -169,7 +169,8 @@ Handle the overlap row in one of these ways:
 
 - Use `Take(query.PageSize)` to exclude the overlap row from your result set
 - Collect all GUIDs into a `HashSet<Guid>` to deduplicate across pages
-- Stop when you receive `PageSize` or fewer rows
+
+With either approach, stop after processing a page that returns `PageSize` or fewer rows.
 
 ```csharp
 var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);

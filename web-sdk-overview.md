@@ -7,7 +7,7 @@ The Security Center Web SDK is an HTTP API for managing entities, monitoring eve
 The Web SDK is a specialized Security Center role that acts as an HTTP API gateway. It allows applications to interact with Security Center using standard HTTP requests.
 
 Key capabilities:
-- **Entity management**: Create, read, update, and delete Security Center entities (cardholders, credentials, visitors, access rules, and other entities)
+- **Entity management**: Create, read, update, and delete Security Center entities, such as cardholders, credentials, visitors, and access rules
 - **Real-time events**: Subscribe to and receive live event streams
 - **Report execution**: Query and filter historical events
 - **Alarm operations**: Trigger and acknowledge alarms
@@ -41,10 +41,10 @@ flowchart LR
 
 How it works:
 
-1. **Your application** makes HTTP requests to the Web SDK role
-2. **Web SDK role** authenticates your requests and creates a session
-3. **Session** maintains a connection to Security Center and caches data for performance
-4. **Security Center** processes operations and returns results through the Web SDK
+1. **Your application** makes HTTP requests to the Web SDK role.
+2. The **Web SDK role** authenticates your requests and creates a session.
+3. The **session** maintains a connection to Security Center and caches data for performance.
+4. **Security Center** processes operations and returns results through the Web SDK.
 
 > [!IMPORTANT]
 > Your application connects only to the Web SDK role, not directly to the Security Center Directory server. The Web SDK handles all communication with Security Center for your application.
@@ -80,7 +80,7 @@ Result: Both applications share one session
 ```
 
 Implications:
-- Settings configured by Application A (like `/creationpartition`) affect Application B.
+- Settings configured by Application A, such as `/creationpartition`, affect Application B.
 - Event subscriptions from Application A are shared with Application B.
 - Activity from either application resets the session timeout.
 - Both applications see the same session state.

@@ -470,7 +470,7 @@ The third-party RTSP client is responsible for decoding the video stream. The cl
 
 ## Transcoding
 
-The Media Gateway doesn't transcode video streams for third-party RTSP clients. Transcoding requires significant computational resources, so the Media Gateway prioritizes efficient delivery of the original compressed stream to minimize latency. RTSP clients always receive the stream in the codec configured on the camera in Security Center.
+The Media Gateway doesn't transcode video streams for third-party RTSP clients. RTSP clients always receive the stream in the codec configured on the camera in Security Center.
 
 Transcoding is available for Security Center Web Client and mobile client connections through the HTTP and WebSocket interfaces. Third-party integrations using RTSP are not affected by transcoding configuration.
 

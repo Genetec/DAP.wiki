@@ -73,7 +73,7 @@ await service.AddCustomFieldAsync(field);
 
 `AddCustomFieldAsync` and `AddCustomFields` throw an `SdkException` with `SdkError.AlreadyExist` for a duplicate definition and `SdkError.InvalidEntityType` for an unsupported entity type.
 
-To reuse a previously defined `CustomFieldType` (a constrained list of allowed values), pass it to the `SetValueType(CustomFieldType)` overload instead of the value-type enum.
+To reuse a previously defined `CustomFieldType`, which is a constrained list of allowed values, pass it to the `SetValueType(CustomFieldType)` overload instead of the value-type enum.
 
 ## Localize custom field labels
 
@@ -102,7 +102,7 @@ CustomFieldValue companyValue = values.FirstOrDefault(
 
 ## Write values
 
-Write through the service (synchronous or asynchronous) or through the entity:
+Write through the service synchronously or asynchronously, or through the entity:
 
 ```csharp
 service.SetValue(field, cardholder.Guid, "Engineering");

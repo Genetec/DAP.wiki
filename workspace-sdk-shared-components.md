@@ -13,7 +13,7 @@ Use shared components when your custom page needs to include one of Security Des
 ## How shared components work
 
 1. Security Desk creates shared component instances during startup, one per monitor for each type.
-2. Per-monitor components are stored in `Monitor.SharedComponents`. Application-wide components are stored in `Workspace.SharedComponents`. All three built-in types (TileCanvas, DashboardPane, MetadataPane) are per-monitor.
+2. Per-monitor components are stored in `Monitor.SharedComponents`. Application-wide components are stored in `Workspace.SharedComponents`. All three built-in types are per-monitor: TileCanvas, DashboardPane, and MetadataPane.
 3. When a page activates, it retrieves a shared component from the monitor's collection by type identifier.
 4. The page places the `SharedComponent` wrapper into a `ContentControl` in its view.
 5. The page calls `Connect()` to render the shared component inside the host control.
@@ -24,7 +24,7 @@ The collection is read-only. Modules retrieve and host existing shared component
 
 ## SharedComponent
 
-`SharedComponent` represents a built-in UI component that can be hosted in a page. Set it as the `Content` of a `ContentControl` in your page view, then use these methods:
+`SharedComponent` represents a built-in UI component that can be hosted in a page. Set it as the `Content` of a `ContentControl` in your page view, and then use these methods:
 
 | Member | Description |
 |--------|-------------|
@@ -86,6 +86,12 @@ public class SampleTilePage : TilePage
     private SharedComponent m_tileCanvas;
     private SampleTilePageView m_view;
 
+    protected override void Initialize()
+    {
+        m_view = new SampleTilePageView();
+        View = m_view;
+    }
+
     protected override void OnActivated(Monitor monitor)
     {
         m_tileCanvas = monitor.SharedComponents[SharedComponents.TileCanvas].FirstOrDefault();
@@ -133,6 +139,12 @@ public class SampleDashboardPage : Page
 {
     private SharedComponent m_dashboard;
     private SampleDashboardPageView m_view;
+
+    protected override void Initialize()
+    {
+        m_view = new SampleDashboardPageView();
+        View = m_view;
+    }
 
     protected override void OnActivated(Monitor monitor)
     {
@@ -192,6 +204,12 @@ public class SamplePageWithProperties : TilePage
     private SharedComponent m_tileCanvas;
     private SharedComponent m_metadata;
     private SamplePageWithPropertiesView m_view;
+
+    protected override void Initialize()
+    {
+        m_view = new SamplePageWithPropertiesView();
+        View = m_view;
+    }
 
     protected override void OnActivated(Monitor monitor)
     {

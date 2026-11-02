@@ -21,7 +21,7 @@ Credential readers appear in both Security Desk and Config Tool. The system pres
 2. When a credential workflow opens, the system filters available readers by calling `SupportsOperationMode()`. `OperationMode` is mutable context and can be assigned during reader selection or changed later.
 3. The system calls `CreateView()` to obtain the reader's interface and displays it in the credential management dialog.
 4. The system calls `Activate()` to start the reader, which begins listening for hardware events.
-5. When the reader detects a credential, it raises `CredentialRetrieved` (new credential) or `ExistingCredentialRetrieved` (existing credential in the system).
+5. When the reader detects a credential, it raises `CredentialRetrieved` for a new credential or `ExistingCredentialRetrieved` for an existing credential in the system.
 6. The system reads the credential data from the event arguments.
 7. The system calls `Deactivate()` when the workflow completes, and `Dispose()` to release resources.
 

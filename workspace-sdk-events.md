@@ -42,7 +42,7 @@ public class MyEventExtender : EventExtender
 
 | Member | Type | Description |
 |--------|------|-------------|
-| `Fields` | IList\<Field\> (virtual) | Fields to add to the event list. Default returns an empty list. |
+| `Fields` | IList\<Field\> (virtual) | Fields to add to the event list. Returns an empty list by default. |
 | `Workspace` | Workspace | Workspace instance, available after initialization |
 | `Initialize(Workspace)` | void | Called by the framework to set the `Workspace` property and call `Initialize()` |
 | `Initialize()` | void (virtual) | Override to perform setup after `Workspace` is available |
@@ -189,7 +189,7 @@ Cast to specific event subclasses to access additional data. For example, `Custo
 ## Registering event extenders
 
 > [!NOTE]
-> Event extenders require a certificate file to load. See [About Workspace SDK certificates](workspace-sdk-certificates) for certificate requirements.
+> Event extenders do not require an [SDK certificate](workspace-sdk-certificates).
 
 Register extenders using `IEventService` in Security Desk:
 
@@ -230,4 +230,4 @@ public class SampleModule : Module
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
 - [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.
 - [About workspace commands](workspace-sdk-commands): Workspace command system and registration.
-- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and its `Load` and `Unload` methods.

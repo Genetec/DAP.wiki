@@ -1,6 +1,6 @@
 # Access control raw events
 
-`AccessControlRawEventQuery` (`ReportType.AccessControlRawEvent`) returns the access control events recorded in each Access Manager's event stream (for example `AccessGranted`, `AccessRefused`, and unit and door events). These are the same events, with the same `EventType` values, that the entity-scoped activity queries report; what differs is the retrieval model. Instead of scoping the query to specific doors, areas, or cardholders over a time range, you read each Access Manager's entire event stream incrementally, paging through it by position so repeated calls return only what was recorded since your last call.
+`AccessControlRawEventQuery`, created with `ReportType.AccessControlRawEvent`, returns the access control events recorded in each Access Manager's event stream, such as `AccessGranted`, `AccessRefused`, and unit and door events. These are the same events, with the same `EventType` values, that the entity-scoped activity queries report; what differs is the retrieval model. Instead of scoping the query to specific doors, areas, or cardholders over a time range, you read each Access Manager's entire event stream incrementally, paging through it by position so repeated calls return only what was recorded since your last call.
 
 Use this query to keep an external system continuously synchronized with access control activity. Unlike `DoorActivityQuery` and other activity queries, it must be enabled first, filters on insertion time rather than event time, and pages results by position for each Access Manager role.
 
@@ -24,7 +24,7 @@ Enabling or disabling raw event capture takes effect without restarting the Acce
 > [!IMPORTANT]
 > Only events that occur after you enable this setting are captured. The query cannot return raw events that occurred before the setting was turned on.
 >
-> This setting controls server-side event capture, so it applies to every SDK client application regardless of the .NET target framework. A client that returns zero raw events is missing this configuration, not a framework-specific difference.
+> This setting controls server-side event capture, so it applies to every SDK client application regardless of the .NET target framework. If the query returns zero raw events, verify that capture is enabled and that captured events match the query criteria.
 
 ## Event time versus insertion time
 

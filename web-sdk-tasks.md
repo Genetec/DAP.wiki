@@ -1,6 +1,6 @@
 # Executing saved tasks
 
-Saved tasks are report queries stored in Security Center that you can retrieve and execute through the Web SDK. Public tasks are visible to all users. Private tasks are visible only to the user who created them.
+Saved tasks are report queries stored in Security Center that you can retrieve and execute through the Web SDK. The Web SDK lists public tasks that the authenticated user has permission to view and private tasks belonging to that user.
 
 > [!NOTE]
 > All task routes on this page require saved-task execution from the Web SDK to be enabled on the server. If it is disabled, every listing and execution request fails with `Feature is not enabled.`
@@ -42,7 +42,7 @@ GET /tasks/private
 
 - `Guid`: The unique identifier for the saved task.
 - `Name`: The display name of the saved task.
-- `TaskType`: A display label for the report category (for example, `Door Activity`, `Camera Activity`, `Access`, `Alarm`). Returns `Not executable report` when the saved task cannot be mapped to an executable report category.
+- `TaskType`: A display label for the report category, such as `Door Activity`, `Camera Activity`, `Access`, or `Alarm`. Returns `Not executable report` when the saved task cannot be mapped to an executable report category.
 
 The result is an empty array when no saved tasks exist.
 
@@ -106,7 +106,7 @@ POST /tasks/public/execute/{task-type}/{task-name}
 POST /tasks/private/execute/{task-type}/{task-name}
 ```
 
-Replace `{task-type}` with the report category display label from the task listing (for example, `Door Activity`) and `{task-name}` with the task name. URL-encode spaces in both values.
+Replace `{task-type}` with the report category display label from the task listing, such as `Door Activity`, and `{task-name}` with the task name. URL-encode spaces in both values.
 
 ### Optional query parameter
 

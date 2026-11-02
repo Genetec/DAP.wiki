@@ -4,7 +4,7 @@ Plugin SDK code runs in a server host process, while companion Workspace SDK mod
 
 ## Use the plugin host culture
 
-After the plugin is initialized, `Plugin.Culture` contains the Security Center culture selected for the plugin host process. Use it for server-side strings that genuinely follow the server host language.
+After the plugin is initialized, `Plugin.Culture` contains the Security Center culture selected for the plugin host process. Use it for server-side strings that follow the server host language.
 
 ```csharp
 using System.Resources;

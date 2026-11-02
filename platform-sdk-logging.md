@@ -521,7 +521,6 @@ When you initialize the server in code, it starts with `Warning`, `Error`, and `
 
 Before you initialize the `DiagnosticServer`, complete these requirements:
 
-- Deploy `Genetec.ServerAdminWeb.Console.dll` beside `Genetec.Sdk.dll`, and include its dependencies in the application deployment.
 - Select unused ports for the diagnostic service and web interface.
 - Run the process with sufficient privileges to bind the HTTP endpoint. On Windows, run the process as an administrator or reserve the HTTP URL before initializing the server.
 - Initialize the server before creating a `Logger` for any class that defines SDK debug methods.

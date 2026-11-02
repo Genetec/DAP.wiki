@@ -47,7 +47,7 @@ YourPlugin.dll
 
 When a plugin role initializes, the Plugin SDK:
 
-1. Determines the plugin's fully qualified type name (`Namespace.ClassName`)
+1. Determines the plugin's fully qualified type name, `Namespace.ClassName`
 2. Looks for a file named `{Namespace}.{ClassName}.cert`
 3. Searches in the `Certificates` subfolder relative to the plugin DLL location
 4. Loads and validates the certificate
@@ -74,11 +74,11 @@ The connection is released when:
 
 If you have multiple plugin roles that share the same base plugin class, each instance requires:
 
-1. **Same certificate content** (can copy the `.cert` file)
-2. **Same certificate filename** (based on the class name)
-3. **Separate connections** to the license pool
+- The same certificate content. You can copy the `.cert` file.
+- The same certificate filename, based on the class name.
+- Separate connections to the license pool.
 
-For example, if you create two instances of `MyPlugin` role:
+For example, if you create two instances of the `MyPlugin` role:
 - Both use `Genetec.Dap.CodeSamples.MyPlugin.cert`.
 - Each instance consumes **one separate connection**.
 
@@ -105,7 +105,7 @@ public class MyPluginDescriptor : PluginDescriptor
 
 When the plugin initializes, Security Center extracts the ApplicationId from the `.cert` file and compares it against the entries in this list. If no match is found, the plugin fails to start.
 
-If the `ApplicationId` list is empty (the default), this check is skipped for backward compatibility.
+The `ApplicationId` list is empty by default. If it is empty, this check is skipped for backward compatibility.
 
 > [!NOTE]
 > For information about the development certificate ApplicationId, see [Development vs production certificates](platform-sdk-certificates#development-vs-production-certificates).

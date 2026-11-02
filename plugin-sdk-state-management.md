@@ -44,12 +44,12 @@ public class PluginStateEntry
 ```
 
 Constructor parameters:
-- `context` - Unique identifier for this state (for example, "Connection", "Database"). Cannot be null or empty.
-- `message` - User-friendly description of the state. Set to empty string to clear the context.
+- `context` - Unique identifier for this state, such as "Connection" or "Database". Cannot be null or empty.
+- `message` - User-friendly description of the state. Set to an empty string to clear the context.
 
 Properties (set after construction):
-- `IsWarning` - Indicates warning state (yellow)
-- `IsError` - Indicates error state (red). When true, `IsWarning` is ignored.
+- `IsWarning` - Indicates a warning state, shown in yellow
+- `IsError` - Indicates an error state, shown in red. When true, `IsWarning` is ignored.
 - `Exception` - Optional exception details
 - `Details` - Additional detailed message
 - `GuidParsingMode` - Controls how GUIDs in the message and details are parsed and displayed as clickable entity links in Config Tool diagnostics. Defaults to `ParseAnyGuid`.
@@ -144,11 +144,9 @@ protected void ModifyEntityState(Guid entityId, PluginStateEntry state, bool isR
 Parameters:
 - `entityId` - The GUID of the entity to attach the state to
 - `state` - The state entry to report
-- `isRunningStateSettable` - When true (default), the entity's `RunningState` is updated based on the state entry. Set to false to report diagnostics without affecting the entity's running state.
+- `isRunningStateSettable` - The default value is true. When true, the entity's `RunningState` is updated based on the state entry. Set to false to report diagnostics without affecting the entity's running state.
 
-Requirements:
-- The entity must be owned by your plugin (`entity.OwnerRole == PluginGuid`)
-- Or the entity must be the plugin role itself
+The entity must either be owned by your plugin, with `entity.OwnerRole == PluginGuid`, or be the plugin role itself.
 
 The call fails if you pass a GUID that does not resolve to an entity. If the entity exists but is neither the plugin role nor owned by the plugin, the call has no effect. Reporting an error state (`IsError = true`) for an entity that cannot enter a Not Running state also fails.
 
@@ -270,7 +268,7 @@ Effect on role:
 When to use:
 - Connection failures
 - Database errors
-- License/certificate issues
+- License or certificate issues
 - Critical resource unavailable
 
 ## State contexts
@@ -302,7 +300,7 @@ Context best practices:
 
 ## Clearing state
 
-Clear a state by setting empty message:
+Clear a state by setting its message to an empty string:
 
 ```csharp
 // Report warning
@@ -404,9 +402,10 @@ private async Task AttemptReconnect()
 The Plugin Host aggregates all plugin states:
 
 Aggregation rules:
-- Any error state maps to Role shows red (Not Running).
-- Any warning state (no errors) maps to Role shows yellow (Warning).
-- All success/cleared states map to Role shows green (Running).
+
+- If any state is an error, the role shows red, indicating Not Running.
+- If any state is a warning and none is an error, the role shows yellow, indicating Warning.
+- If all states are success states or have been cleared, the role shows green, indicating Running.
 
 Example:
 ```csharp
@@ -421,7 +420,7 @@ ModifyPluginState(new PluginStateEntry("Hardware",
 
 ## Viewing states in Config Tool
 
-Path: System > Roles > [Plugin Role] > Diagnostics
+Path: **System** > **Roles** > [Plugin Role] > **Diagnostics**
 
 What is displayed:
 - Role's aggregated RunningState (green/yellow/red icon)

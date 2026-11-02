@@ -19,8 +19,8 @@ When you create an entity from within a plugin using `engine.CreateEntity()`, th
 What happens automatically:
 - The entity is assigned to your plugin's role as the owner
 - The entity is marked as `Synchronised = true`
-- Hierarchical entities (such as areas, doors, elevators, zones, cameras, and custom entities) are automatically added to the plugin's root area
-- The entity becomes read-only to other plugins and external applications
+- Hierarchical entities, such as areas, doors, elevators, zones, cameras, and custom entities, are automatically added to the plugin's root area
+- Write restrictions depend on the member. For plugin-owned custom entities, other callers with write access can modify `Xml` and `XmlExtra`; `State` and `StateExtra` require the owning plugin.
 
 ## Entity properties related to ownership
 
@@ -66,7 +66,7 @@ else if (ownerType == RoleType.Archiver)
 
 Common RoleType values:
 - `RoleType.Plugin` - Plugin role
-- `RoleType.SecurityCenter` - Federation (from another Security Center system)
+- `RoleType.SecurityCenter` - Federation from another Security Center system
 - `RoleType.Archiver` - Archiver role
 - `RoleType.AccessManager` - Access Manager role
 - `RoleType.IntrusionDetection` - Intrusion Detection role
@@ -88,7 +88,7 @@ This property returns `true` when the entity's master role type is a plugin. It 
 
 ### Synchronised property
 
-The `Synchronised` property indicates whether an entity is synchronized (from a plugin or federation):
+The `Synchronised` property indicates whether an entity is synchronized from a plugin or federation:
 
 ```csharp
 // Check if entity is synchronized
@@ -99,7 +99,7 @@ if (entity.Synchronised)
 ```
 
 > [!IMPORTANT]
-> Synchronized entities can **only be modified by their owner**. If you try to modify a synchronized entity that your plugin doesn't own, you'll get a `SdkException(SdkError.ReadonlyField)`.
+> For synchronized plugin-owned custom entities, callers with write access can modify `Xml` and `XmlExtra`. Only the owning plugin can modify `State` and `StateExtra`; other callers receive an `SdkException` with error code `SdkError.ReadonlyField`.
 
 ## Plugin responsibilities for owned entities
 
@@ -108,7 +108,7 @@ if (entity.Synchronised)
 Plugin-owned entities do **not** automatically have their running state managed. The plugin must explicitly set and maintain the `RunningState` property.
 
 Why entities appear "red" in Config Tool:
-When a plugin creates an entity but doesn't set its running state, the entity appears offline (red) in Config Tool because its running state defaults to `State.NotRunning`.
+When a plugin creates an entity but doesn't set its running state, the entity appears offline and is shown in red in Config Tool because its running state defaults to `State.NotRunning`.
 
 Solution - Set Running State:
 ```csharp
@@ -124,7 +124,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 
 Alternative - Use ModifyEntityState:
 
-For entities that need to display diagnostic information in Config Tool, use `ModifyEntityState()` instead of setting `RunningState` directly. This method updates both the running state and displays diagnostic messages. See [About plugin state management](plugin-sdk-state-management) for details.
+For entities that need to display diagnostic information in Config Tool, use `ModifyEntityState()` instead of setting `RunningState` directly. This method both updates the running state and displays diagnostic messages. See [About plugin state management](plugin-sdk-state-management) for details.
 
 Call `ModifyEntityState()` from your `Plugin` class for the plugin role or for an entity that the plugin owns. Use `PluginStateEntry` from `Genetec.Sdk.Plugin` to set the status text.
 
@@ -164,7 +164,7 @@ Plugin-owned entities remain in Security Center after the plugin role stops or r
 
 ## Plugin root area
 
-Hierarchical entity types (such as areas, doors, elevators, zones, cameras, and custom entities) created by plugins are automatically added to a **plugin root area**.
+Plugin-created entities of hierarchical types, such as areas, doors, elevators, zones, cameras, and custom entities, are automatically added to a **plugin root area**.
 
 Purpose of the plugin root area:
 - Organizes all hierarchical entities owned by the plugin
@@ -173,7 +173,7 @@ Purpose of the plugin root area:
 - Hidden from UI when empty
 - Managed automatically by the SDK
 
-Hierarchical entity types (representative, not exhaustive):
+Examples of hierarchical entity types:
 - Area
 - Door
 - Access Point
@@ -205,7 +205,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 ```
 
 Attempting Deletion from Another Context:
-If a different plugin or external application tries to delete a plugin-owned synchronized entity, the operation fails with a `SdkException(SdkError.ReadonlyField)`.
+If a different plugin or external application tries to delete a plugin-owned synchronized entity, the operation fails with an `SdkException(SdkError.ReadonlyField)`.
 
 ## Releasing entity ownership
 
@@ -232,7 +232,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 What Happens When You Call ReleaseOwnership():
 1. `Synchronised` is set to `false`
 2. The plugin's ownership information is removed
-3. The entity is removed from the plugin's root area (if applicable)
+3. The entity is removed from the plugin's root area, if applicable
 4. The entity becomes a regular entity manageable by anyone with appropriate privileges
 
 ### Releasing ownership for areas
@@ -275,7 +275,7 @@ engine.TransactionManager.ExecuteTransaction(() =>
 });
 ```
 
-Explanation: Plugin-owned entities default to `State.NotRunning` which appears red/offline in Config Tool. Always set `RunningState = State.Running` when creating entities.
+Explanation: Plugin-owned entities default to `State.NotRunning`, which appears red and offline in Config Tool. Always set `RunningState = State.Running` when creating entities.
 
 ## See also
 

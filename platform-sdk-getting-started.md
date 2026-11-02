@@ -4,13 +4,13 @@ This guide shows how to connect a Platform SDK application to Security Center us
 
 ## Prerequisites
 
-Before connecting to Security Center, verify:
+Before connecting to Security Center, verify that:
 
-- Security Center SDK is installed on the machine
-- SDK certificate is configured (see [Certificate placement](#certificate-placement))
-- Security Center license includes your certificate's part number
-- User account has "Log on using the SDK" privilege
-- Network access to the Security Center Directory server
+- The Security Center SDK is installed on the machine.
+- The SDK certificate is configured. See [Certificate placement](#certificate-placement).
+- The Security Center license includes your certificate's part number.
+- The user account has the **Log on using the SDK** privilege.
+- The machine has network access to the Security Center Directory server.
 
 ### Certificate placement
 
@@ -65,7 +65,7 @@ using Genetec.Sdk;
 using var engine = new Engine();
 ```
 
-The Engine implements `IDisposable`. When disposed, it automatically logs off from Security Center (if connected) and releases all resources.
+The Engine implements `IDisposable`. When disposed, it releases all resources and automatically logs off from Security Center if connected.
 
 ### Automatic logoff on disposal
 
@@ -122,7 +122,7 @@ Access `engine.LoginManager` when you need to:
 - Access connection properties (`IsConnected`, `ActualDirectoryEndPoint`)
 - Configure connection behavior (`ConnectionRetry`, `PreventDirectoryRedirection`)
 
-The Engine class exposes commonly used LoginManager properties (like `IsConnected`) directly, but all properties and events are available through `engine.LoginManager`.
+The Engine class exposes commonly used LoginManager properties, such as `IsConnected`, directly, but all properties and events are available through `engine.LoginManager`.
 
 ## Choosing a connection method
 
@@ -156,7 +156,7 @@ engine.EndLogOn(asyncResult);
 ```
 
 These methods:
-- Return `IAsyncResult` (specifically `LogOnAsyncResult`) for tracking operation status
+- Return `IAsyncResult`, specifically `LogOnAsyncResult`, for tracking operation status
 - Use SDK connection events instead of async/await to report completion
 - Require subscribing to events to determine success or failure
 - Do not return `ConnectionStateCode` values
@@ -168,8 +168,8 @@ The `IAsyncResult` returned by `BeginLogOn` provides:
 - `AsyncWaitHandle` property (`ManualResetEvent`) for blocking until completion
 
 The SDK sets `IsCompleted` to `true` when:
-- The logon succeeds (`LoggedOn` event is raised)
-- The logon is cancelled (`LoggedOff` event is raised)
+- The logon succeeds and the `LoggedOn` event is raised
+- The logon is canceled and the `LoggedOff` event is raised
 
 The SDK **does not** set `IsCompleted` to `true` when logon fails (`LogonFailed` event is raised).
 
@@ -199,7 +199,7 @@ engine.LogOn(server, username, password);
 ```
 
 These methods:
-- Block the calling thread for the entire connection duration (potentially multiple seconds)
+- Block the calling thread for the entire connection duration, potentially multiple seconds
 - Do not return `ConnectionStateCode` values
 - Require subscribing to events to determine success or failure
 - Provide explicit `port` parameter overloads
@@ -216,7 +216,7 @@ All three method families support the same authentication modes, but differ in h
 | Windows credential | Yes | Yes | Yes |
 | Security token | Yes | Yes | Yes |
 | Supervisor credentials | Yes | Yes | Yes |
-| Custom port | Yes (via server string) | Yes (port parameter) | Yes (port parameter) |
+| Custom port | Yes, through the server string | Yes, through the port parameter | Yes, through the port parameter |
 | Certificate parameter | No | No | Yes |
 
 #### Custom port syntax
@@ -314,7 +314,7 @@ The first parameter specifies the Directory server. Pass:
 
 #### Credentials
 
-Standard authentication uses a Security Center username and password. The user must have the "Log on using the SDK" privilege.
+Standard authentication uses a Security Center username and password. The user must have the **Log on using the SDK** privilege.
 
 ### Domain user authentication
 
@@ -333,7 +333,7 @@ ConnectionStateCode result = await engine.LogOnAsync(
 
 #### Domain credentials with LogOn
 
-When you pass `domain\username` or `user@domain` to `LogOn`/`LogOnAsync`, the SDK uses password-based domain credentials (not Windows integrated auth).  
+When you pass `domain\username` or `user@domain` to `LogOn` or `LogOnAsync`, the SDK uses password-based domain credentials, not Windows integrated authentication.
 For Windows integrated authentication, use `LogOnUsingWindowsCredential*`.
 
 Security Center requires an Active Directory role configured for domain authentication.
@@ -394,7 +394,7 @@ Common failure codes:
 | Code | Meaning |
 |------|---------|
 | `InvalidCredential` | Username or password is incorrect |
-| `InsufficientPrivileges` | User account lacks "Log on using the SDK" privilege |
+| `InsufficientPrivileges` | User account lacks **Log on using the SDK** privilege |
 | `UnableToRetrievePrivileges` | SDK could not load its privilege definition file, `Privileges.xml` |
 | `CertificateRegistrationError` | SDK certificate registration failed (missing or invalid file, certificate not included in the license, certificate count exceeded, or invalid application ID) |
 | `LicenseError` | License does not include the certificate's part number or connection limit exceeded |
@@ -467,6 +467,8 @@ Each connection event delivers an event-args object with these properties:
 
 Security Center uses TLS/SSL to encrypt communication between the SDK and the Directory. When connecting for the first time, or when the Directory's certificate has not been accepted yet, the `RequestDirectoryCertificateValidation` event is raised:
 
+This example rejects revoked or expired certificates, certificates with an untrusted root, and certificates whose DNS name does not match the Directory.
+
 ```csharp
 engine.LoginManager.RequestDirectoryCertificateValidation += (sender, e) =>
 {
@@ -487,8 +489,12 @@ engine.LoginManager.RequestDirectoryCertificateValidation += (sender, e) =>
     if (e.CertificateDnsMismatch)
         Console.WriteLine("Warning: DNS name mismatch");
 
-    // Set to true to accept the certificate
-    e.AcceptDirectory = true;
+    // Reject certificates with any of the reported validation errors.
+    e.AcceptDirectory =
+        !e.CertificateRevoked &&
+        !e.CertificateExpired &&
+        !e.CertificateIsUntrustedRoot &&
+        !e.CertificateDnsMismatch;
 };
 ```
 
@@ -513,7 +519,7 @@ engine.LoginManager.RequestUserChangePassword += (sender, e) =>
 };
 ```
 
-Set `e.NewPassword` (a string) or `e.SecureNewPassword` (a `SecureString`). The SDK forwards the value to the Directory and continues the logon. If the Directory rejects the new password, the event is raised again with `e.LastException` set to the previous rejection, and the handler can supply another password.
+Set `e.NewPassword` to a string or `e.SecureNewPassword` to a `SecureString`. The SDK forwards the value to the Directory and continues the logon. If the Directory rejects the new password, the event is raised again with `e.LastException` set to the previous rejection, and the handler can supply another password.
 
 If the application does not subscribe to `RequestUserChangePassword`, or if the handler returns without setting a new password, `LogOnAsync` returns `ConnectionStateCode.MissingRequestUserChangePassordEvent`.
 
@@ -596,7 +602,7 @@ These values differ when load balancing redirects the connection to a different 
 
 ### Accessing the logged user
 
-After successful connection, the `LoggedUser` property provides access to the authenticated user entity:
+After a successful connection, the `LoggedUser` property provides access to the authenticated user entity:
 
 ```csharp
 User currentUser = engine.LoggedUser;
@@ -642,9 +648,9 @@ The Application entity exposes:
 | `LoggedUserGuid` | `Guid` | The GUID of the logged-on user. |
 | `Monitors` | `ReadOnlyCollection<Guid>` | The GUIDs of Monitor entities registered by this application. Security Desk registers one monitor per display. |
 | `ApplicationVersion` | `string` | The version of the client application. |
-| `Name` | `string` | The workstation and application name (for example, "WS01 - SecurityDesk"). Inherited from `Entity`. |
+| `Name` | `string` | The workstation and application name, for example, "WS01 - SecurityDesk". Inherited from `Entity`. |
 
-The entity `Name` follows the format "WORKSTATION - APPLICATION", where WORKSTATION is the machine name and APPLICATION is the client type (for example, "SecurityDesk").
+The entity `Name` follows the format "WORKSTATION - APPLICATION", where WORKSTATION is the machine name and APPLICATION is the client type, for example, "SecurityDesk".
 
 The Engine provides two properties to access your own Application entity:
 
@@ -692,7 +698,7 @@ For async operations, use `BeginLogOff`:
 engine.LoginManager.BeginLogOff();
 ```
 
-The `LoggingOff` event is raised when disconnection starts. The `LoggedOff` event is raised when complete:
+The `LoggingOff` event is raised when disconnection starts. The `LoggedOff` event is raised when disconnection is complete:
 
 ```csharp
 engine.LoginManager.LoggingOff += (sender, e) => 
@@ -776,7 +782,7 @@ else
 
 ## Supervised logon
 
-Security Center supports supervised logon where a supervisor user authorizes another user's actions. Pass supervisor credentials to `LogOnAsync`:
+Security Center supports supervised logon, where a supervisor authorizes another user to log on. Pass supervisor credentials to `LogOnAsync`:
 
 ```csharp
 ConnectionStateCode result = await engine.LogOnAsync(
@@ -787,7 +793,7 @@ ConnectionStateCode result = await engine.LogOnAsync(
     "supervisor-password");
 ```
 
-Both users must exist in Security Center. The operator's actions execute with combined privileges from both accounts.
+Both users must exist in Security Center. The supervisor must be configured to supervise the operator's logon.
 
 ## Federated authentication with external identity providers
 
@@ -859,7 +865,7 @@ engine.ConnectionRetry = 5;
 
 During these attempts, the SDK handles each connection attempt. For retryable errors, `LogOnAsync` returns after all configured attempts are exhausted. Non-retryable errors can end the operation earlier. The `LogonStatusChanged` event reports connection progress. The `LogonFailed` event is raised when the SDK stops attempting to connect without establishing a connection.
 
-The retry mechanism applies to initial connection only. After a successful connection, the SDK handles network interruptions differently.
+The retry mechanism applies only to the initial connection. After a successful connection, the SDK handles network interruptions differently.
 
 ### Automatic reconnection on connection loss
 
@@ -906,21 +912,21 @@ These results allow the SDK to retry or continue the connection process automati
 These results stop automatic retry. Some require corrective action, while others describe the current application or connection state:
 
 - `InvalidCredential` - Username or password is incorrect
-- `InsufficientPrivileges` - User lacks "Log on using the SDK" privilege
-- `UnableToRetrievePrivileges` - SDK could not load its privilege definition file (`Privileges.xml`)
+- `InsufficientPrivileges` - User lacks **Log on using the SDK** privilege
+- `UnableToRetrievePrivileges` - The SDK could not load its privilege definition file, `Privileges.xml`
 - `InsufficientSecurityLevel` - User security level is too low
 - `CertificateRegistrationError` - SDK certificate is missing or invalid
-- `LicenseError` - License does not include certificate or connection limit exceeded
-- `InvalidVersion` - SDK version incompatible with Security Center
+- `LicenseError` - The license does not include the certificate, or the connection limit was exceeded
+- `InvalidVersion` - The SDK version is incompatible with Security Center
 - `UserAccountDisabledOrLocked` - User account is disabled or locked
-- `PasswordExpired` or `ExternalPasswordExpired` - User password requires reset (see [Handling password change at logon](#handling-password-change-at-logon))
-- `DisallowedBySchedule` - User attempted logon outside allowed schedule
-- `ExceededNumberOfWorkstations` - User exceeded workstation limit
-- `SpecifyDomain` - Multiple Active Directory domains require explicit domain
+- `PasswordExpired` or `ExternalPasswordExpired` - The user password requires a reset. See [Handling password change at logon](#handling-password-change-at-logon).
+- `DisallowedBySchedule` - The user attempted to log on outside the allowed schedule
+- `ExceededNumberOfWorkstations` - The user exceeded the workstation limit
+- `SpecifyDomain` - Multiple Active Directory domains require an explicit domain
 - `DirectoryCertificateNotTrusted` - Directory SSL certificate not accepted
 - `InvalidSupervisor` - Supervisor credentials are invalid
 - `InteractiveLogonRequired` - User must log on interactively
-- `LogonAborted` - Logon was cancelled
+- `LogonAborted` - Logon was canceled
 - `AlreadyConnected` - Application is already connected
 - `BruteForceThrottling` - Account temporarily locked due to failed attempts
 
@@ -973,11 +979,11 @@ The redirection is transparent. Applications do not need to handle `DirectoryRed
 
 #### Directory failover
 
-Security Center systems can include failover Directory servers configured in the Directory Manager role. When connection to the primary Directory is lost, the SDK automatically attempts to connect to a failover directory.
+Security Center systems can include failover Directory servers configured in the Directory Manager role. When the connection to the primary Directory is lost, the SDK automatically attempts to connect to a failover directory.
 
-#### Critical: Failover requires successful initial connection
+#### Failover list availability
 
-The failover directory list is obtained from the Directory Manager DURING the initial successful connection. The SDK keeps this list for use if connection is lost later.
+A successful connection provides the configured failover Directory list. The SDK saves this list and can reuse it during later application runs under the same Windows user account.
 
 Plan for two connection scenarios.
 
@@ -991,7 +997,7 @@ Plan for two connection scenarios.
 ##### First connection fails (primary Directory unavailable)
 
 - The SDK has no failover directory list in memory. If an earlier connection on this Windows user account cached a list on disk, the SDK tries those failover directories; otherwise, no automatic failover occurs.
-- `LogOnAsync` returns a connection failure (for example, `Timeout` or `Failed`).
+- If all attempted Directory connections fail, `LogOnAsync` returns a connection failure, such as `Timeout` or `Failed`.
 - The application must handle the initial connection failure.
 - The SDK retries the same primary directory address up to `ConnectionRetry` times.
 
@@ -1016,12 +1022,12 @@ Each Engine instance reads the cached failover list on startup. If the primary D
 1. Connection to primary Directory is lost (`LoggedOff` event is raised with `AutoReconnect=true`)
 2. SDK automatically attempts to connect to each configured failover directory from the stored list
 3. `LogonStatusChanged` events are raised during failover attempts
-4. When connection to failover directory succeeds, `LoggedOn` event is raised
+4. When the connection to a failover directory succeeds, the `LoggedOn` event is raised
 5. Application resumes normal operation on the failover Directory
 
 #### Initial connection reliability
 
-Since failover only works after the first successful connection, consider the following approaches for initial connection reliability.
+If no saved failover list is available, the SDK attempts the initial connection using the supplied Directory address.
 
 ##### Use the ConnectionRetry property
 
@@ -1036,7 +1042,7 @@ ConnectionStateCode result = await engine.LogOnAsync(server, username, password)
 
 if (result != ConnectionStateCode.Success)
 {
-    // Initial connection failed - no failover list available
+    // Logon failed after the configured connection attempts
     // Application must handle this (retry later, alert user, etc.)
     Console.WriteLine($"Cannot connect to Directory: {result}");
 }
@@ -1100,7 +1106,7 @@ ConnectionStateCode result = await engine.LogOnAsync(server, username, password)
 This bypasses load balancing and prevents automatic failover. The SDK connects only to the specified Directory server. Use this setting only when specifically required, such as administrative tools that must interact with a particular Directory instance.
 
 > [!NOTE]
-> Load balancing and failover are Security Center infrastructure features. Directory failover servers are configured in Config Tool under the Directory Manager role settings. The SDK automatically uses the failover configuration without requiring any setup in client applications. However, automatic failover only functions after a successful initial connection that retrieves the failover directory list.
+> Load balancing and failover are Security Center infrastructure features. Directory failover servers are configured in Config Tool under the Directory Manager role settings. The SDK automatically uses the failover configuration without requiring any setup in client applications. Automatic failover requires an available failover Directory list, which can come from the current connection or an earlier application run.
 
 ## Antipatterns to avoid
 

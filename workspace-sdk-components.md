@@ -14,6 +14,8 @@ Use this guide to choose a Workspace component type, compare which client applic
 4. Security Center discovers and uses the component when the corresponding UI or workflow needs it.
 5. When the module unloads, it unregisters the component.
 
+A component that requires an SDK certificate consumes one certificate instance each time your module registers it. The instance is released when the client application logs off, not when the module unregisters the component.
+
 Shared components are a separate mechanism from
 `Workspace.Components`. Use `Workspace.SharedComponents` and
 `Monitor.SharedComponents` to consume built-in shared UI
@@ -110,7 +112,7 @@ These components extend Security Desk's tile-based monitoring interface.
 | Content builder | `ContentBuilder` | Controls what appears inside tiles. Handles entity drag-and-drop, events, and alarms by producing `ContentGroup` and `Content` objects. The system calls builders in priority order and uses the first non-null result. |
 | Tile widget | `TileWidgetBuilder` | Adds collapsible panels to the right-side controls area when a tile is selected. Displays supplementary information or controls related to the tile content. |
 | Tile view | `TileViewBuilder` | Renders overlays and custom visualizations directly inside the tile area. Supports placement over video, below the toolbar, or as full-tile content. |
-| Tile properties | `TilePropertiesBuilder` | Adds configuration tabs to the bottom of the right-side controls panel alongside the built-in "General" tab. |
+| Tile properties | `TilePropertiesBuilder` | Adds configuration tabs to the bottom of the right-side controls panel alongside the built-in **General** tab. |
 
 > See [About content builders](workspace-sdk-content-builders) for content builder usage guidance.
 >
@@ -173,7 +175,7 @@ These components extend cardholder and credential management. They are available
 
 | Component | Base class | Description |
 |-----------|------------|-------------|
-| Pinnable content builder | `PinnableContentBuilder` | Creates visual content for pinnable popups (floating panels) in monitor windows. |
+| Pinnable content builder | `PinnableContentBuilder` | Creates visual content for pinnable popups, which are floating panels in monitor windows. |
 | Logon provider | `LogonProvider` | Customizes logon behavior for Security Center client applications. |
 | Custom action | `CustomActionBuilder` | Adds custom actions to the event-to-action system. The builder creates `CustomActionView` instances for configuring the action. |
 | Incident | `IncidentBuilder` | Adds custom incident types to the incident management system. The builder creates `IncidentView` instances for editing incident data. |
@@ -189,6 +191,6 @@ These components extend cardholder and credential management. They are available
 ## See also
 
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
-- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and its `Load` and `Unload` methods.
 - [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.
 - [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

@@ -8,9 +8,9 @@ On this page, `MediaPlayer` is `Genetec.Sdk.Media.MediaPlayer`, not the WPF `Sys
 
 ## How playback works
 
-Add `MediaPlayer` to the WPF visual tree, set per-instance properties, subscribe to the events you need, then call `Initialize` followed by `PlayLive`, `PlayArchive`, or `OpenFile` and `PlayFile`. `MediaPlayer` opens its streaming session inside `Initialize`, so most setup properties are ignored or throw if you set them after initialization.
+Add `MediaPlayer` to the WPF visual tree, set per-instance properties, and subscribe to the events you need. For camera playback, call `Initialize` followed by `PlayLive` or `PlayArchive`. For local files, call `OpenFile` and `PlayFile`. `MediaPlayer` opens its streaming session inside `Initialize`, so most setup properties are ignored or throw if you set them after initialization.
 
-Three state machines run in parallel and answer different questions:
+These properties report playback state, connection state, and error information:
 
 | Property | Type | Reports |
 |---|---|---|
@@ -47,7 +47,7 @@ Set these on the instance before calling `Initialize`:
 | `IsAudioEnabled` | bool | Decode audio when the camera carries an audio stream. |
 | `FillRenderedVideoContainer` | bool | Fill the host control with the rendered video while preserving the aspect ratio; parts of the image can be cropped. When `false` (the default), the whole image is displayed inside the host control. |
 
-Set `IsLiveCachingEnabled` after calling `Initialize`; a value set before `Initialize` is discarded. When enabled, the player keeps a local buffer of recent live video so the operator can rewind and replay it, then return to live (instant replay).
+Set `IsLiveCachingEnabled` after calling `Initialize`; a value set before `Initialize` is discarded. When enabled, the player keeps a local buffer of recent live video for instant replay, so the operator can rewind and replay it and then return to live.
 
 These global static properties affect every `MediaPlayer` created afterward in the process. Set them during application startup, before any player is created:
 
@@ -104,7 +104,7 @@ Drive button enabled state from `PlayerStateChanged`. A command can succeed asyn
 
 ## Player state lifecycle
 
-`State` is a `PlayerState` value on `MediaPlayer` and on each source filter (through their shared `PublicMediaPlayerProxy` base). `PlayerStateChanged` is raised after the value changes. The event argument carries the new state only; an application that needs to detect a specific transition must remember the previous value itself.
+`MediaPlayer`, `VideoSourceFilter`, and `AudioVideoSourceFilter` each expose a `State` property of type `PlayerState`. `PlayerStateChanged` is raised after the value changes. The event argument carries the new state only; an application that needs to detect a specific transition must remember the previous value itself.
 
 ### States
 

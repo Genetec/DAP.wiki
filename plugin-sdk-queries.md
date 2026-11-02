@@ -64,7 +64,7 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 #### Method is called when
 - A query matching `SupportedQueries` is received
 - For `Custom` queries, `CustomReportId` matches `SupportedCustomReports`
-- Client is waiting for response
+- The client is waiting for a response
 
 #### Query execution considerations
 - Return quickly or offload long-running work
@@ -74,7 +74,7 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `Query` | `ReportQuery` | The query to process. Cast to specific type (for example, `CustomQuery`) as needed. |
+| `Query` | `ReportQuery` | The query to process. Cast to a specific type, such as `CustomQuery`, as needed. |
 | `MessageId` | `int` | Message identifier for this query request. Use with `QuerySource` to uniquely identify a query. |
 | `QuerySource` | `Guid` | Unique identifier of the `Application` that sent the query. Combined with `MessageId` to uniquely identify the request. |
 | `DispatchedSystems` | `List<Guid>` | Systems the query has been dispatched to. |
@@ -88,7 +88,7 @@ When `OnQueryReceived()` is called, you must:
 
 1. **Do not block** - Return quickly or process asynchronously
 2. **Send results** - Use `Engine.ReportManager.SendQueryResult()` for each result batch
-3. **Always complete** - Must call `SendQueryCompleted()` even if no results
+3. **Always complete** - Call `SendQueryCompleted()` even if there are no results
 4. **Handle errors gracefully** - Catch exceptions and report errors
 
 ### Query completion is mandatory
@@ -128,7 +128,7 @@ protected override void OnQueryReceived(ReportQueryReceivedEventArgs args)
 
 ## Sending query results
 
-Send results in one or more batches, then explicitly signal completion so the client can stop waiting.
+Send results in one or more batches, and then explicitly signal completion so the client can stop waiting.
 
 ### Result flow
 
@@ -157,10 +157,10 @@ Engine.ReportManager.SendQueryResult(args.MessageId, results);
 ```
 
 #### Key points
-- Can be called multiple times for the same query (streaming results)
+- Can be called multiple times for the same query to stream results
 - Each call sends a batch of data
 - Client receives results incrementally
-- Use appropriate `ReportQueryResults` type for query
+- Use the appropriate `ReportQueryResults` type for the query
 
 ### SendQueryCompleted()
 
@@ -178,9 +178,9 @@ Engine.ReportManager.SendQueryCompleted(
 ```
 
 #### Parameters
-- `successful` - true if query succeeded, false if error
+- `successful` - true if the query succeeded; false if an error occurred
 - `error` - `ReportError` enumeration value
-- `errorDetail` - Optional error details for client
+- `errorDetail` - Optional error details for the client
 
 ## Custom queries
 
@@ -216,7 +216,7 @@ If the client report defines a custom `ReportFilter`, the query also includes th
 
 ## Query cancellation
 
-Clients can cancel queries that are taking too long, or the Directory may cancel queries that timeout:
+Clients can cancel queries that are taking too long, or the Directory may cancel queries that time out:
 
 ```csharp
 protected override void OnQueryCancelled(ReportQueryCancelledEventArgs args)
@@ -232,7 +232,7 @@ protected override void OnQueryCancelled(ReportQueryCancelledEventArgs args)
 |----------|------|-------------|
 | `MessageId` | `int` | Message identifier of the original query request. Use with `QueryId` to locate the query to cancel. |
 | `QueryId` | `Guid` | Unique identifier matching `ReportQuery.QueryId` of the original query. |
-| `SystemsToCancel` | `IEnumerable<Guid>` | External systems for which this query should be cancelled. Check if your `PluginGuid` is in this list. |
+| `SystemsToCancel` | `IEnumerable<Guid>` | External systems for which this query should be canceled. Check if your `PluginGuid` is in this list. |
 
 #### Cancellation notes
 - Cancellations are informational - no response required

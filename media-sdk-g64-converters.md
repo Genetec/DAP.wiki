@@ -81,7 +81,7 @@ ASF and MP4 outputs are unencrypted. The ASF and MP4 converters do not accept a 
 
 For Security Center encrypted video, use an `Initialize` overload that takes an `Engine`. The engine must be logged on as a user with `RemoveEncryption`. Without that privilege, a fully encrypted input returns `EncryptedFile`. A mixed input can return `PartiallySuccessful`: unencrypted sequences are converted, encrypted sequences are skipped, and the warning is reported through `ErrorMessage`.
 
-For files encrypted with `FileCryptingManager`, decrypt the `.gek` file first with [FileCryptingManager](media-sdk-file-crypting-manager), then pass the decrypted `.g64` file to the ASF or MP4 converter.
+For files encrypted with `FileCryptingManager`, decrypt the `.gek` file first with [FileCryptingManager](media-sdk-file-crypting-manager), and then pass the decrypted `.g64` file to the ASF or MP4 converter.
 
 Do not confuse file-level `.gek` encryption with G64x password protection. `G64xPasswordProtectionConverter` creates a password-protected `.g64x` output. It is not an ASF or MP4 decryption step, and the ASF and MP4 converters do not accept a G64x password.
 

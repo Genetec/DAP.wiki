@@ -12,7 +12,7 @@
 
 ## MediaExporter
 
-Create the exporter, initialize it against an engine and destination folder, then call `ExportAsync`:
+Create the exporter, initialize it against an engine and destination folder, and then call `ExportAsync`:
 
 ```csharp
 using Genetec.Sdk.Media;
@@ -57,7 +57,7 @@ if (result.Results == ExportResults.Successful)
 
 `Initialize` returns `false` when the exporter is already running an export on the same instance. Invalid arguments such as a missing destination folder or an unconnected engine can throw. Check the return value before calling `ExportAsync`.
 
-`exportOriginalStream` controls how the exporter handles privacy protection. When `true`, the exporter exports the original stream without applying privacy protection. When `false` (the default), the exported stream respects the camera's privacy-protection configuration.
+`exportOriginalStream` controls how the exporter handles privacy protection. When `true`, the exporter exports the original stream without applying privacy protection. When `false`, which is the default, the exported stream respects the camera's privacy-protection configuration.
 
 Use `Guid.Empty` for `clientSubnet` when the default media route is correct. Pass a specific subnet GUID when the SDK application must resolve media through a particular network route, such as when the application runs on a different network than the default route. A wrong route selector can prevent Security Center from resolving a usable stream or server address and can lead to media-routing failures such as `UnableToSatisfy`, `SpecifiedServerUnavailable`, or `ErrorNoSessionDescriptor`.
 

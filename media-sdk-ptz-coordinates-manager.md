@@ -1,6 +1,6 @@
 # About PtzCoordinatesManager
 
-`PtzCoordinatesManager` controls one PTZ (pan-tilt-zoom) camera. It sends movement, preset, pattern, tour, menu, auxiliary, and coordinate commands, and it raises events when the camera reports coordinates or when movement starts and stops.
+`PtzCoordinatesManager` controls one pan-tilt-zoom (PTZ) camera. It sends movement, preset, pattern, tour, menu, auxiliary, and coordinate commands, and it raises events when the camera reports coordinates or when movement starts and stops.
 
 For workflows that control more than one PTZ camera from a single object, use `AggregatePtzCoordinatesManager`, described below. The aggregate uses the same command arguments; every command method takes a camera GUID, and events carry the camera GUID so multi-tile UIs can route updates to the correct view.
 
@@ -257,9 +257,9 @@ manager.SetCoordinates(
 
 For absolute coordinates, pan and tilt must be in the `-360.00` to `360.00` range, and zoom must be greater than or equal to `1.0000`.
 
-For relative coordinates, pan and tilt use the same `-360.00` to `360.00` range. The relative-coordinate builder encodes zoom, but it does not apply the absolute zoom minimum check.
+For relative coordinates, pan and tilt use the same `-360.00` to `360.00` range. The absolute-coordinate minimum of `1.0000` is not enforced for relative zoom.
 
-The coordinate helper packs pan, tilt, and zoom into the integer arguments expected by the PTZ command. Pan and tilt are packed at two decimal places of precision, and zoom is packed at four decimal places of precision.
+Pan and tilt values are sent with two decimal places of precision, and zoom values with four.
 
 ## Normalized coordinates
 
@@ -289,7 +289,7 @@ Spherical-space pan and tilt values are in degrees. `ZoomFactorValue` is a magni
 
 Use `ContainsSphericalSpacePanValue`, `ContainsSphericalSpaceTiltValue`, `ContainsZoomFactorValue`, the other `Contains...` properties, `ContainsKey`, or `TryGetValue` before reading values that the camera might not provide. The typed double getters return `double.NaN` when the value is missing or cannot be parsed. The string indexer throws if the key is missing.
 
-`SetNormalizedCoordinates` serializes the populated keys into a `PtzNormalizedPosition` XML payload and sends it with `GoToNormalizedPosition`. `PtzNormalizedCoordinates` does not validate the values against the camera ranges. Use the range properties on `PtzCapabilities` when they are available.
+`SetNormalizedCoordinates` sends only the coordinate values you set. `PtzNormalizedCoordinates` does not validate the values against the camera ranges. Use the range properties on `PtzCapabilities` when they are available.
 
 ## View-space commands
 
@@ -366,11 +366,7 @@ Common validation and error behavior:
 
 `SetUserId(Guid userId)` runs subsequent PTZ commands under a specific Security Center user identity. Leave it unset when the logged-on SDK user is the right command context.
 
-The selected user must:
-
-- Not be `Guid.Empty`.
-- Resolve to a `User` entity.
-- Not have a higher security level than the logged-on SDK user.
+Pass a GUID other than `Guid.Empty` that identifies a `User` entity. The selected user must not have a higher security level than the logged-on SDK user.
 
 ## AggregatePtzCoordinatesManager
 

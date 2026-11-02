@@ -64,9 +64,7 @@ public sealed class SampleCredentialEncoder : CredentialEncoder
 
 ## Encode
 
-The `Encode` method receives a `CredentialEncoderData`
-object and returns `void`. The Access Control callers do not
-consume a return value from this operation.
+The `Encode` method receives a `CredentialEncoderData` object and returns `void`.
 
 The method is called from encode UI actions after the
 current credential is converted to `CredentialFormat`.
@@ -80,7 +78,7 @@ not catch exceptions from your implementation.
 | Member | Type | Description |
 |----------|------|-------------|
 | `Credential` | `CredentialFormat` | Credential format data to encode |
-| `Document` | `FixedDocument` | Optional print document. Built-in encode button and credential contextual action paths call encoders without a document. |
+| `Document` | `FixedDocument` | Optional print document. The built-in encode button and credential contextual action invoke encoders without a document. |
 
 The `Credential` object is a `CredentialFormat`. Beyond the display members shown in the sample, it exposes the values you write to the encoder:
 
@@ -158,7 +156,7 @@ public class SampleModule : Module
 |--------|------|-------------|
 | `Name` | Property (abstract, inherited) | Gets the encoder display name |
 | `UniqueId` | Property (abstract, inherited) | Gets the encoder unique identifier |
-| `Type` | Property | Gets the component type (`Components.CredentialEncoder`) |
+| `Type` | Property | Gets the component type: `Components.CredentialEncoder` |
 | `Priority` | Property (virtual) | Gets encoder ordering priority |
 | `IsAvailable` | Property (inherited) | Gets or sets component availability |
 | `Workspace` | Property (inherited) | Gets the workspace after initialization |
@@ -171,5 +169,5 @@ public class SampleModule : Module
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
 - [About components](workspace-sdk-components): The component registry and registration lifecycle.
 - [About credential readers](workspace-sdk-credential-readers): Reading credential data from external hardware.
-- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and its `Load` and `Unload` methods.
 - [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

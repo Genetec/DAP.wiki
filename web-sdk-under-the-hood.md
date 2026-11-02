@@ -398,7 +398,7 @@ The supported operations depend on the declared collection type:
 |---------------------------|---------|---------|--------|-----|-------|-------|
 | `EntityCollection` and its subclasses | Yes | Yes | Yes | Yes | Yes | Mutable indexed `Guid` collections. Representative members: `Door.UnlockSchedules`, `Cardholder.Credentials`, `Cardholder.Groups`. |
 | `IList<T>`, `List<T>`, `Collection<T>`, `ObservableCollection<T>` | Yes | Yes | Yes | Yes | Yes | Mutable indexed collections. Collection operators (`@`, `-`, `*`) only work when the getter returns a live reference to the backing collection (for example, `AccessRule.Members : ObservableCollection<Guid>`). When the getter returns a copy, use `=` with list literal syntax instead (see below). |
-| `ICollection<T>` | Yes | Yes | No | No | No | Mutable but not numerically indexed, and it declares no `Clear()` method. Common on query objects such as `ParkingZones`, `SourceIds`, and `CustomFields`. |
+| `ICollection<T>` | Yes | Yes | No | Yes | No | Supports adding, removing, and clearing items, but not numeric indexing. Mutation requires a writable collection and a getter that returns the backing collection. Common on query objects such as `ParkingZones`, `SourceIds`, and `CustomFields`. |
 | `ReadOnlyCollection<T>` | No | No | No | No | Yes | Read-only but indexed. Representative member: `Map.MapObjects : ReadOnlyCollection<MapObject>`. |
 | `IReadOnlyCollection<T>` | No | No | No | No | No | Read-only and not numerically indexed. Representative members: `Cardholder.Parents`, `CardholderGroup.Children`. |
 | `IEnumerable<T>` | No | No | No | No | No | Supports enumeration only. Representative members: `User.PrivateTasks`, `User.PublicTasks`. |

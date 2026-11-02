@@ -31,7 +31,7 @@ Globally unique identifiers have these characteristics:
 
 A logical ID is a short number that identifies an entity to operators, such as for keyboard shortcuts and numeric selection in Security Desk. View and manage every logical ID on the Logical ID page in Config Tool (System task, General settings view), or assign one through the SDK with the entity's `LogicalId` property.
 
-- Integer value from 1 to 9,999,999 (7 digits maximum). The value 0 cannot be assigned.
+- Integer value from 1 to 9,999,999, with a maximum of 7 digits. The value 0 cannot be assigned.
 - Unique within a group of related entity types, matching the groups listed on the Logical ID page: cameras and public tasks share one group, monitors share another, and alarms, macros, and sequences each have their own; every other entity type, including doors and cardholders, shares one common group.
 - Assigning a value already held by another entity in the same group is refused. The same value can be reused across groups, so a camera and a door can both hold logical ID 123, but a door and a cardholder cannot.
 - Cameras, public tasks, monitors, alarms, macros, and sequences receive a logical ID automatically when they are created. Entities of the common group, such as doors and cardholders, have none until you assign one.
@@ -70,7 +70,7 @@ Examples include:
 
 Entities can be related to each other, forming a hierarchy or network of connections. For example:
 
-- A Camera belongs to a VideoUnit (physical device)
+- A Camera belongs to a VideoUnit, which represents a physical device
 - A Door can have multiple AccessPoints (card readers)
 - A Cardholder can belong to multiple CardholderGroups
 
@@ -295,7 +295,7 @@ When set to `true`, the query downloads complete entity data:
 - Event-to-action associations: Configured actions for entity events.
 - Custom fields: All custom field values.
 
-When set to `false` (default):
+When set to the default value of `false`:
 
 - Full entity data for the matched entities: Common properties, type-specific properties, running status, entity status, partition membership, and custom field values are all loaded.
 - No related entities: You must query related entities separately.
@@ -310,7 +310,7 @@ For some entity types, `DownloadAllRelatedData = true` also loads related entiti
 | Cardholder | Credentials assigned to the cardholder |
 | Visitor | Credentials assigned to the visitor |
 | Camera | Video streams, archived streams, replacement-camera relationships, video encoder device |
-| Door | Child access points (readers, REX devices), schedules |
+| Door | Child access points, such as readers and REX devices; schedules |
 | Device | Access points using the device, streams |
 | Schedule | Access rules using the schedule |
 | Role | Agents assigned to the role |
@@ -321,22 +321,22 @@ For some entity types, `DownloadAllRelatedData = true` also loads related entiti
 
 In addition to the type-specific relationships above, every queried entity also loads the following relationships under `DownloadAllRelatedData = true`:
 
-- Hierarchical parents and children (the entity hierarchy)
+- Hierarchical parents and children in the entity hierarchy
 - Parent partition
-- Owning role (used for federated and role-owned entities)
-- Parent map and map-layer (when the entity is placed on a map)
-- Event-filter-configuration entity (when one is configured)
+- Owning role, used for federated and role-owned entities
+- Parent map and map-layer when the entity is placed on a map
+- Event-filter-configuration entity when one is configured
 
 Other entity types not listed in the table above (such as Unit, Alarm, Area, Zone, Elevator, CardholderGroup) load these universal relationships and may also load type-specific relationships such as user/user-group recipients (Alarm), child access points (Area, Zone, Elevator), or member cardholders (CardholderGroup).
 
 #### When to use `DownloadAllRelatedData = true`
-- When you need type-specific properties for multiple entities
-- When you need membership information (group members or parent groups)
-- When you need related entities (credentials, devices, streams, and so on)
+- When you need relationship data for multiple entities, such as alarm recipients
+- When you need membership information, such as group members or parent groups
+- When you need related entities, such as credentials, devices, or streams
 - When building a complete view of entity relationships
 
 #### When to keep it `false`
-- When you only need basic entity information (Name, GUID, Description)
+- When you only need basic entity information, such as Name, GUID, and Description
 - When querying large numbers of entities and only need common properties
 - When optimizing for initial load time and network bandwidth
 
@@ -397,7 +397,7 @@ To reduce the number of entities processed by each query, split the GUIDs into b
 
 ### Two-step loading pattern with GuidsOnly
 
-For advanced scenarios, use a two-step approach to first get entity GUIDs, then selectively load them.
+For advanced scenarios, use a two-step approach to first get entity GUIDs, and then selectively load them.
 
 #### Get only the GUIDs
 
@@ -430,7 +430,7 @@ loadQuery.DownloadAllRelatedData = true;
 await Task.Factory.FromAsync(loadQuery.BeginQuery, loadQuery.EndQuery, null);
 ```
 
-This pattern is useful when you want to apply complex filters first, then decide which entities to actually load into the cache.
+This pattern is useful when you want to apply complex filters first, and then decide which entities to actually load into the cache.
 
 ### Pagination behavior
 When using pagination, entities are loaded per page:
@@ -516,14 +516,14 @@ Entity properties are divided into two categories.
 
 #### Common properties
 
-- Name, Description, Logical ID, GUID, CreatedOn
+- Name, Description, Logical ID, GUID, and CreatedOn
 - These are shared by all entity types
 
 #### Specific properties
 
-- FirstName, LastName (for Cardholders)
-- EmailAddress, MobilePhoneNumber (for Cardholders)
-- Recipients (for Alarms)
+- FirstName and LastName for Cardholders
+- EmailAddress and MobilePhoneNumber for Cardholders
+- Recipients for Alarms
 - Camera-specific capabilities and settings
 - These are specific to each entity type and require special handling
 
@@ -612,12 +612,12 @@ These query types provide entity-specific filters.
 
 `CardholderConfigurationQuery` provides cardholder-specific filters such as:
 
-- FirstName, LastName, FullName filtering with search modes and sorting
-- Email, MobilePhoneNumber filtering with search modes
-- AccessStatus filtering (Active, Expired, Inactive)
+- FirstName, LastName, and FullName filtering with search modes and sorting
+- Email and MobilePhoneNumber filtering with search modes
+- AccessStatus filtering: Active, Expired, or Inactive
 - CardholderGroupIds filtering
 - ActivationTimeRange and ExpirationTimeRange
-- VisitorsOnly filtering (`true`, `false`, or `null`)
+- VisitorsOnly filtering: `true`, `false`, or `null`
 
 #### CredentialConfigurationQuery
 
@@ -632,11 +632,11 @@ These query types provide entity-specific filters.
 
 `UserConfigurationQuery` provides user-specific filters:
 
-- FirstName, LastName filtering with search modes
+- FirstName and LastName filtering with search modes
 - Email filtering
-- Status filtering (Activated, Deactivated)
+- Status filtering: Activated or Deactivated
 - UserGroupIds filtering
-- Security-level range filtering (lower and upper bounds, each with a range operator)
+- Security-level range filtering with lower and upper bounds, each with a range operator
 - GroupRecursive search option
 
 #### AccessRuleConfigurationQuery

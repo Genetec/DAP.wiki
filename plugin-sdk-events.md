@@ -71,7 +71,7 @@ protected override void OnPluginLoaded()
 #### When to use
 - Event types depend on configuration
 - Event subscription changes at runtime
-- Need to add/remove event types dynamically
+- Need to add or remove event types dynamically
 
 ### Event filter methods
 
@@ -110,7 +110,7 @@ Understanding when to use each approach:
 - Read by the plugin host at initialization time
 - Sets the initial event filter before `OnPluginLoaded()` runs
 - Cannot be changed at runtime
-- Returns an empty list by default (no events)
+- Returns an empty list by default, so no events are received at initialization
 - Best for static, known event types
 
 #### SetEventFilter (Engine method)
@@ -316,7 +316,9 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 }
 ```
 
-## Complete example
+## Event-processing excerpt
+
+This excerpt illustrates event subscriptions and queued processing. It omits the required `OnQueryReceived` override, and `SendToExternalSystemAsync` simulates a network call. Complete these methods before using the example as a plugin.
 
 ```csharp
 public class AccessMonitorPlugin : Plugin

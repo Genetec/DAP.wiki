@@ -142,7 +142,7 @@ Activity reports use specialized filters for time ranges and event filtering:
 ### Example request
 
 ```http
-GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},TimeRange.SetTimeRange(2025-01-01T00:00:00Z,2025-01-02T00:00:00Z),Events@AccessGranted,MaximumResultCount=100
+GET /report/CardholderActivity?q=Cardholders@{cardholder-guid},TimeRange.SetTimeRange(2025-11-12T00:00:00Z,2025-11-13T00:00:00Z),Events@AccessGranted,MaximumResultCount=100
 ```
 
 Response:
@@ -1017,9 +1017,9 @@ Use `RecordingEvent` to query events when cameras start or stop recording.
 | Filter | Type | Description | Example |
 |--------|------|-------------|---------|
 | `Cameras` | GUID | Collection of camera GUIDs to query (required). | `Cameras@{guid1}@{guid2}` |
-| `Events` | int | Collection of event types to filter by. | `Events@{event-type1}@{event-type2}` |
-| `StartRecordingFilter` | Boolean | Filter for events where recording started. | `StartRecordingFilter=true` |
-| `StopRecordingFilter` | Boolean | Filter for events where recording stopped. | `StopRecordingFilter=true` |
+| `Events` | int | Required. Select the recording event types to return. An empty collection returns no rows. | `Events@{event-type1}@{event-type2}` |
+| `StartRecordingFilter` | Boolean | Does not restrict returned rows. Use `Events` instead. | `StartRecordingFilter=true` |
+| `StopRecordingFilter` | Boolean | Does not restrict returned rows. Use `Events` instead. | `StopRecordingFilter=true` |
 | `TimeRange` | string | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `MaximumResultCount` | int | Maximum number of results to return. Defaults to no limit. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
@@ -1042,16 +1042,16 @@ The `Rsp.Result` array contains recording event rows:
 
 #### Examples
 
-Example 1: Query recording events for a camera
+Example 1: Query automatic recording start and stop events for a camera
 
 ```http
-GET /report/RecordingEvent?q=Cameras@{camera-guid},TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/RecordingEvent?q=Cameras@{camera-guid},Events@ArchivingStartedAutomatically@ArchivingStoppedAutomatically,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
-Example 2: Query recording start events only
+Example 2: Query automatic recording start events only
 
 ```http
-GET /report/RecordingEvent?q=Cameras@{camera-guid},StartRecordingFilter=true,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
+GET /report/RecordingEvent?q=Cameras@{camera-guid},Events@ArchivingStartedAutomatically,TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)
 ```
 
 ### CameraEvent
@@ -1377,7 +1377,7 @@ Use `ArchiveTransferGroup` to query transfer groups and their current state, inc
 |--------|------|-------------|---------|
 | `TransferGroupIds` | GUID | Collection of transfer group GUIDs to query. | `TransferGroupIds@{guid1}@{guid2}` |
 | `OnlyActiveTransfers` | Boolean | Whether to only return currently active transfer groups. | `OnlyActiveTransfers=true` |
-| `TotalDuration` | Duration | Total duration of the query. | `TotalDuration=02:00:00` |
+| `TotalDuration` | Duration | Duration for collecting transfer-state updates. Maximum: one hour. | `TotalDuration=00:00:10` |
 | `MaximumResultCount` | int | Maximum number of results to return. | `MaximumResultCount=100` |
 | `QueryTimeout` | int | Query timeout in milliseconds. | `QueryTimeout=30000` |
 
@@ -1475,7 +1475,7 @@ Use `ArchiveTransferAttemptDetail` to query collection-level details for specifi
 
 | Name | Type | Description |
 |--------|------|-------------|
-| `TransferGroupAttemptId` | int | The unique identifier of the transfer group attempt associated to this result. |
+| `TransferGroupAttemptId` | int | The unique identifier of the transfer group attempt associated with this result. |
 | `CollectionId` | string | The Collection id (GUID string) of the associated transfer collection attempt. |
 | `transferResult` | int | The transfer result integer value of the associated transfer collection attempt. |
 | `errorCode` | int | The error code integer value of the associated transfer collection attempt. |
@@ -1849,8 +1849,8 @@ Use `LpmDailyUsage` to query daily patroller usage statistics, including operati
 | `MaxStopTime` | double | Single longest number of minutes in a day that the vehicle is stationary. |
 | `MaxStopTimePercent` | double | Percentage of longest stop time over operating time. |
 | `OperatingTime` | double | Total number of minutes in a day that the Patroller application is open. |
-| `TotalShutdownTime` | double | Single longest number of minutes in a day that the Patroller application is closed. |
-| `TotalShutdownTimePercent` | double | Percentage of Longest shutdown over the total number of minutes in a day. |
+| `TotalShutdownTime` | double | Total shutdown duration for the day, in minutes. |
+| `TotalShutdownTimePercent` | double | Total shutdown duration as a percentage of a 24-hour day. |
 | `TotalStopTime` | double | Total number of minutes in operating time when the vehicle is stationary. |
 | `TotalStopTimePercent` | double | Percentage of total stop time over operating time. |
 | `Instances` | int | Total number of times the Patroller application is opened during the day. |
@@ -2006,7 +2006,7 @@ Use `LprHitById` to query a specific license plate hit by its unique identifier.
 | `Read2ContextImage` | Byte[] | The context image. |
 | `Read2ContextThumbnailImage` | Byte[] | The context thumbnail image. |
 | `Read2OverviewOrTireImage` | Byte[] | The overview or tire image. |
-| `Read1OverviewOrTireThumbnailImage` | Byte[] | The overview of thumbnail image. |
+| `Read2OverviewOrTireThumbnailImage` | Byte[] | The overview or tire thumbnail image from the second read. |
 | `Read2Watermark` | Byte[] | The read watermark. |
 | `Watermark` | Byte[] | The watermark. |
 | `IsProtected` | bool | The isProtected. true if it is protected, otherwise false. |
@@ -2827,9 +2827,9 @@ Intrusion Management reports track intrusion detection events from intrusion are
 
 ### Common characteristics
 
-Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical filters and response formats.
+`IntrusionAreaActivity` and `IntrusionUnitActivity` share the same response format and most filters. Entity expansion is supported only by `IntrusionAreaActivity`. For `IntrusionUnitActivity`, specify unit GUIDs in `IntrusionUnits`.
 
-#### Shared filters (all intrusion reports)
+#### Intrusion report filters
 
 | Filter | Type | Required | Description | Example |
 |--------|------|----------|-------------|---------|
@@ -2837,8 +2837,8 @@ Both IntrusionAreaActivity and IntrusionUnitActivity reports share identical fil
 | `TimeRange` | string | No | Time range to search. Use `TimeRange.SetTimeRange(start,end)` in UTC. | `TimeRange.SetTimeRange(2025-01-12T00:00:00Z,2025-01-13T00:00:00Z)` |
 | `Events` | int | No | Collection of event types to filter by. Events are pre-filled with default intrusion events. Use `Events*@` to clear defaults and specify new events. | `Events@IntrusionDetected@Tamper` |
 | `CustomEvents` | int | No | Collection of custom event IDs to filter by. | `CustomEvents@1001@1002` |
-| `ExcludedExpansionEntities` | GUID | No | Entity GUIDs to exclude from expansion in the query results. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
-| `IncludedExpansionEntities` | GUID | No | Area or entity GUIDs to include in the query expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
+| `ExcludedExpansionEntities` | GUID | No | `IntrusionAreaActivity` only. Entity GUIDs to exclude during expansion. | `ExcludedExpansionEntities@{guid1}@{guid2}` |
+| `IncludedExpansionEntities` | GUID | No | `IntrusionAreaActivity` only. Area or entity GUIDs to include during expansion. | `IncludedExpansionEntities@{guid1}@{guid2}` |
 | `OfflinePeriodTypes` | string | No | Not supported in Web SDK `q=` syntax for this report. | Not supported |
 | `SortOrder` | string | No | Sort order for results. Values: Ascending, Descending. | `SortOrder=Descending` |
 | `MaximumResultCount` | int | No | Maximum number of results to return. | `MaximumResultCount=100` |

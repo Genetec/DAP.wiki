@@ -53,7 +53,7 @@ flowchart TB
 | `Constructor` | Plugin instantiation | Initialize member variables only |
 | `Initialize()` | Called by the plugin host | Set base properties and run `OnPluginLoaded()` |
 | `OnPluginLoaded()` | End of `Initialize()` | Register handlers, filters, and services |
-| `OnPluginStart()` | After database layer starts (if supported) | Start background work and runtime processing |
+| `OnPluginStart()` | After the database layer starts, if supported | Start background work and runtime processing |
 | `Dispose()` | Plugin shutdown | Clean up resources and unsubscribe events |
 | `OnQueryReceived(ReportQueryReceivedEventArgs)` | Whenever a report query is routed to the plugin | Required override. `Plugin` is abstract and declares this method abstract, so every plugin must override it. See [Plugin SDK queries](plugin-sdk-queries) for populating results. |
 
@@ -81,7 +81,7 @@ Do not access `Engine`, `Logger`, or `PluginGuid` in the constructor.
 
 ## Initialize()
 
-Called by the plugin host.
+The plugin host calls `Initialize()`.
 
 ### What happens
 - `Engine`, `PluginGuid`, `Logger`, and `Culture` are set.
@@ -94,14 +94,14 @@ This work is handled by the base `Plugin` class.
 
 ## OnPluginLoaded()
 
-First lifecycle method where you can use the Engine.
+`OnPluginLoaded()` is the first lifecycle method in which you can use the Engine.
 
 ### What is available
 - Engine - fully initialized
 - Logger - ready to use
 - PluginGuid - your role GUID
 - Culture - current culture
-- Database - may not be ready (if using database support)
+- Database - may not be ready if the plugin uses database support
 
 ### What to do
 ```csharp
@@ -132,16 +132,16 @@ protected override void OnPluginLoaded()
 
 ### What not to do
 - Do not start background workers yet.
-- Do not access the database yet (if using database support).
+- Do not access the database yet if the plugin uses database support.
 - Do not perform long-running initialization.
 
 ## OnPluginStart()
 
-Called after the database layer starts (if supported). The database state can still be connecting.
+Called after the database layer starts, if supported. The database state can still be connecting.
 
 ### What is available
 - Engine - fully initialized
-- Database state - may still be connecting (if using database support)
+- Database state - may still be connecting if the plugin uses database support
 
 ### What to do
 ```csharp
@@ -168,7 +168,7 @@ For database-dependent work, override `OnDatabaseStateChanged(DatabaseNotificati
 
 ## Dispose()
 
-Called when the plugin is shutting down.
+The plugin host calls `Dispose()` when the plugin is shutting down.
 
 ### What to do
 ```csharp

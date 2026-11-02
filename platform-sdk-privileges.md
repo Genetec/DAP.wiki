@@ -50,7 +50,7 @@ This check considers partition access. The method returns `false` if:
 - The privilege is denied or undefined.
 - The user does not have access to any partition containing the entity.
 
-If the user belongs to a user group that has partition access, the method returns `true` even if the user does not have direct partition membership.
+The user can obtain partition access through user group membership. The requested privilege must also be granted for the entity.
 
 ### Checking another user's privilege
 

@@ -31,17 +31,17 @@ Assign servers to the plugin role and set their priorities.
 
 Servers are assigned to plugin roles in Config Tool:
 
-Path: System > Roles > [Plugin Role] > Properties > Servers
+Path: **System** > **Roles** > [Plugin Role] > **Properties** > **Servers**
 
 Administrators can:
-- Add/remove servers
+- Add or remove servers
 - Set server priorities
-- Enable/disable automatic failover
+- Enable or disable automatic failover
 - Manually select running server
 
 ### Server priority
 
-Servers have priority levels (1 = highest):
+Servers have priority levels, with 1 being the highest:
 
 ```text
 Priority 1: Primary server (preferred)
@@ -52,7 +52,7 @@ Priority 3: Tertiary server (last resort)
 Automatic failover behavior:
 - Plugin runs on highest priority available server
 - If that server fails, plugin fails over to next priority
-- When higher priority server recovers, plugin can failover back (if enabled)
+- When a higher-priority server recovers, the plugin can fail back to it if enabled
 
 ## High availability strategies
 
@@ -80,7 +80,7 @@ When disabled:
 
 ### Manual server selection
 
-Administrator manually controls which server runs the plugin:
+An administrator manually controls which server runs the plugin:
 
 ```csharp
 // Get current server
@@ -98,11 +98,11 @@ Use cases:
 
 ## Server management methods
 
-Available through Plugin base class:
+Available through the `Plugin` base class:
 
 ### GetCurrentServer()
 
-Returns GUID of server currently running the plugin:
+Returns the GUID of the server currently running the plugin:
 
 ```csharp
 protected override void OnPluginLoaded()
@@ -138,7 +138,7 @@ protected override void OnPluginLoaded()
 ```
 
 ServerInfos properties:
-- `Order` - Server priority order (lower numbers = higher priority)
+- `Order` - Server priority order. Lower numbers indicate higher priority.
 - `NetworkBinding` - Network binding configuration for the server
 
 ### AddServer()
@@ -156,7 +156,7 @@ private void AddBackupServer(Guid serverGuid)
 Considerations:
 - Server must exist in system
 - Duplicate adds are ignored
-- Priority assigned automatically (lowest available)
+- The lowest available priority is assigned automatically
 - Config Tool reflects change immediately
 
 ### RemoveRoleServer()
@@ -178,7 +178,7 @@ Considerations:
 
 ### SetCurrentServer()
 
-Manually switch to specific server:
+Manually switch to a specific server:
 
 ```csharp
 private void FailoverToBackup(Guid backupServerGuid)
@@ -268,7 +268,7 @@ Returns:
 - `null` - If the role entity cannot be found
 
 NetworkCard properties:
-- `MacAddress` - The MAC address of the network card (or "Any" for default binding)
+- `MacAddress` - The MAC address of the network card, or "Any" for default binding
 - `IpAddress` - The IPv4 address of the network card
 
 Usage notes:
@@ -464,27 +464,45 @@ When Server A fails abruptly, no further code runs there: `Dispose()` is not cal
 > [!IMPORTANT]
 > - Complete lifecycle executes on each server
 > - No state automatically transferred between servers
-> - Must persist state externally (database, file share)
+> - Persist state externally, such as in a database or file share
 > - Each instance is independent
 
 ### Persisting state across failover
 
-Use database:
+Use the event pattern from [PluginDatabaseSample](https://github.com/Genetec/DAP/tree/main/Samples/Plugin%20SDK/PluginDatabaseSample). Its `SampleDatabaseManager` updates `State` and raises `DatabaseStateChanged` from `OnDatabaseStateChanged`.
+
+Add these members to your plugin class implementing `IPluginDatabaseSupport`. This excerpt uses `SampleDatabaseManager` from the `Genetec.Dap.CodeSamples` namespace. `LoadStateFromDatabase` and `SaveStateToDatabase` are your application's persistence methods; their implementations depend on your stored state.
+
 ```csharp
-public class MyPlugin : Plugin, IPluginDatabaseSupport
+private readonly SampleDatabaseManager m_databaseManager = new();
+
+public DatabaseManager DatabaseManager => m_databaseManager;
+
+protected override void OnPluginLoaded()
 {
-    protected override void OnPluginStart()
+    m_databaseManager.DatabaseStateChanged += OnDatabaseStateChanged;
+}
+
+private void OnDatabaseStateChanged(object sender, EventArgs e)
+{
+    if (m_databaseManager.State == DatabaseState.Connected)
     {
-        // Load state from database
         LoadStateFromDatabase();
     }
-    
-    protected override void Dispose(bool disposing)
+}
+
+protected override void Dispose(bool disposing)
+{
+    if (disposing)
     {
-        if (disposing)
+        m_databaseManager.DatabaseStateChanged -= OnDatabaseStateChanged;
+        try
         {
-            // Save state to database
             SaveStateToDatabase();
+        }
+        finally
+        {
+            m_databaseManager.Dispose();
         }
     }
 }

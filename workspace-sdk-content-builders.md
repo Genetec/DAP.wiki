@@ -467,7 +467,7 @@ public sealed class AnalyticsPlaybackContentBuilder : ContentBuilder
 }
 ```
 
-Without this content builder, the event tile shows a live video feed. With it, the tile automatically plays a 15-second video loop centered on the detection moment, so the operator sees exactly what triggered the alert.
+Without this content builder, the event tile shows a live video feed. With it, the tile automatically plays a 15-second video loop from five seconds before detection to ten seconds afterward, so the operator sees exactly what triggered the alert.
 
 ### VideoContent properties
 
@@ -1203,7 +1203,7 @@ Creating a custom `Content` subclass requires a matching `TileViewBuilder` to be
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About components](workspace-sdk-components)
-- [About tile extensions](workspace-sdk-tiles)
-- [About workspace services](workspace-sdk-services)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About components](workspace-sdk-components): Component registration and initialization.
+- [About tile extensions](workspace-sdk-tiles): Tile widgets, views, and properties.
+- [About workspace services](workspace-sdk-services): Built-in workspace services.

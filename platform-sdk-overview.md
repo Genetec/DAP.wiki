@@ -12,7 +12,7 @@ The Security Center SDK consists of multiple assemblies. Other Security Center S
 | `Genetec.Sdk.Plugin.dll` | Hosting infrastructure for custom roles that run on Security Center servers. See [About the Plugin SDK](plugin-sdk-overview). |
 | `Genetec.Sdk.Workspace.dll` | Components for extending Security Desk and Config Tool with custom pages, tasks, and tiles. |
 | `Genetec.Sdk.Media.dll` | Video and audio playback, frame decoding, media player controls, and audio recording and transmission. |
-| `Genetec.Sdk.Controls.dll` | Reusable Windows Presentation Foundation (WPF) controls, including date pickers, IP address inputs, and color pickers. |
+| `Genetec.Sdk.Controls.dll` | Reusable Windows Presentation Foundation (WPF) controls, including date pickers, IP address inputs, and color pickers. See [Using SDK controls and styles](workspace-sdk-controls-and-styles). |
 
 All assemblies except `Genetec.Sdk.dll` are optional. Include only what your application needs.
 

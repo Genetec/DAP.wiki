@@ -22,7 +22,7 @@ For integrations that mirror items from an external system, creating the entity 
 
 When the external system identifies its items with GUIDs, use the external item's GUID as the entity GUID. Your plugin then needs no mapping table: any part of the integration that holds the external record can address the Security Center entity directly, and when the entity must be created again, for example when your plugin re-synchronizes with the external system, it keeps the same identity.
 
-The value must be a real GUID, one the external system produced with a GUID generator. A value that only has the shape of a GUID because an integer or string identifier was padded, formatted, or hashed into GUID form is not a real GUID; never use one as an entity GUID. When the external system identifies its items with integers or strings instead of GUIDs, these extensions are not for you: create the entity with the regular `Engine.CreateEntity` methods, let Security Center assign the GUID, and save the assigned GUID with your record of the item when your plugin needs the mapping (see [Plugin SDK database](plugin-sdk-database)).
+The value must be a real GUID, one the external system produced with a GUID generator. A value that only has the shape of a GUID because an integer or string identifier was padded, formatted, or hashed into GUID form is not a real GUID; never use one as an entity GUID. When the external system identifies its items with integers or strings instead of GUIDs, these extensions are not for you: create the entity with the regular `Engine.CreateEntity` methods, let Security Center assign the GUID, and save the assigned GUID with your record of the item when your plugin needs the mapping. See [Plugin SDK database](plugin-sdk-database).
 
 The extensions mirror the regular creation methods:
 
@@ -50,7 +50,7 @@ private void CreateLocker(Engine engine, string name, Guid entityId)
 
 ## Controlling the root area in the area view
 
-The hierarchical entities a plugin creates (areas, doors, cameras, custom entities, and so on) are grouped under a plugin root area. Security Center creates this area automatically when the plugin creates its first hierarchical entity, names it after the plugin role, and shows it in the area view of Config Tool and Security Desk once it holds entities. Operators can browse it like any other area. For more on the root area, see [About plugin entity ownership](plugin-sdk-entity-ownership).
+The hierarchical entities a plugin creates, such as areas, doors, cameras, and custom entities, are grouped under a plugin root area. Security Center creates this area automatically when the plugin creates its first hierarchical entity, names it after the plugin role, and shows it in the area view of Config Tool and Security Desk once it holds entities. Operators can browse it like any other area. For more on the root area, see [About plugin entity ownership](plugin-sdk-entity-ownership).
 
 Whether the root area should be visible depends on your integration. If operators work with your plugin's entities by browsing the area view, leave it visible. If your plugin's entities exist to support the integration and operators are not meant to browse them there, hide the root area so it does not clutter the area view.
 
@@ -136,17 +136,20 @@ The credentials are temporary and carry their expiry time. Request them once and
 ```csharp
 private RetrieveVideoUnitCredentials m_unitCredentials;
 
-// Returns temporary credentials for the unit, requesting new ones only
-// when the cached credentials have expired.
+// Reuse cached credentials only for the requested unit and until they expire.
 private async Task<RetrieveVideoUnitCredentials> GetUnitCredentialsAsync(
     Engine engine, Guid unitGuid)
 {
-    if (m_unitCredentials == null || m_unitCredentials.ExpiryTime <= DateTime.UtcNow)
+    RetrieveVideoUnitCredentials credentials = m_unitCredentials;
+    if (credentials == null ||
+        credentials.UnitGuid != unitGuid ||
+        credentials.ExpiryTime <= DateTime.UtcNow)
     {
-        m_unitCredentials = await engine.GetTemporaryUnitCredentialsAsync(unitGuid);
+        credentials = await engine.GetTemporaryUnitCredentialsAsync(unitGuid);
+        m_unitCredentials = credentials;
     }
 
-    return m_unitCredentials;
+    return credentials;
 }
 ```
 

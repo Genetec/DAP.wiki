@@ -463,7 +463,7 @@ public sealed class ChargingStationMapObjectView : MapObjectView
 
 ## ModificationFlags
 
-`InvalidatedEventArgs.Flags` uses `ModificationFlags` to describe what changed on a map object. The type carries `FlagsAttribute`, so test it with `HasFlag`.
+`InvalidatedEventArgs.Flags` uses `ModificationFlags` to describe what changed on a map object. The type has `FlagsAttribute`, so test it with `HasFlag`.
 
 | Value | Numeric value | Description |
 |-------|---------------|-------------|
@@ -495,7 +495,7 @@ In a `MapObjectView`, call `base.OnInvalidated(e)` first. The base implementatio
 
 ### MapSearcherResult
 
-`MapSearcherResult` has no parameterless constructor, and `Id` has no public setter. Create each result with one of the three constructors, then set the optional properties.
+`MapSearcherResult` has no parameterless constructor, and `Id` has no public setter. Create each result with one of the three constructors, and then set the optional properties.
 
 | Constructor | Description |
 |-------------|-------------|
@@ -554,7 +554,7 @@ public class LocationSearcher : MapSearcher
 
 `MapImporter` adds a command to the Import menu of the Config Tool map designer. The command imports objects onto the map that is already open; it does not import a map into Security Center. Security Center hides the menu when no registered importer can execute.
 
-`MapImporterContext` supplies `MapId`, `AreaId` (the area that owns the map), and `ViewArea` (the current bounds). Override the abstract `Title` property to label the menu command, and implement the abstract `ExecuteAsync(MapImporterContext)` to perform the import. Override `CanExecute(MapImporterContext)` when the command must not always appear; it returns `true` when you do not override it. `MapImporterResult` reports success, in `Selection` the identifiers of the objects to select, and in `ViewArea` the bounds to display on completion.
+`MapImporterContext` supplies `MapId`, `AreaId` for the area that owns the map, and `ViewArea` for the current bounds. Override the abstract `Title` property to label the menu command, and implement the abstract `ExecuteAsync(MapImporterContext)` to perform the import. Override `CanExecute(MapImporterContext)` when the command must not always appear; it returns `true` when you do not override it. `MapImporterResult` reports success and provides the identifiers of the objects to select in `Selection` and the bounds to display on completion in `ViewArea`.
 
 ## Geo-referenced maps
 
@@ -573,6 +573,6 @@ public bool SupportsGeoReferencedMap(Workspace workspace, Guid mapId)
 - [About maps](platform-sdk-maps): The `Map` entity, the `MapObject` model, and the shipped concrete map object types.
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
 - [About components](workspace-sdk-components): The component registry and registration lifecycle.
-- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and its `Load` and `Unload` methods.
 - [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.
 - [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.

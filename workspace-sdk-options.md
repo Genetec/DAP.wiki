@@ -37,7 +37,7 @@ public class MyOptions : OptionsExtension
 | `Title` | string (abstract) | Display title |
 | `Icon` | ImageSource (abstract) | Extension icon |
 | `PageTitle` | string (virtual) | Page title. Defaults to `null` unless you override it. |
-| `Priority` | uint (virtual) | Sort priority (default 0) |
+| `Priority` | uint (virtual) | Sort priority. Defaults to 0. |
 | `IsInitialized` | bool | Initialization status |
 | `Workspace` | Workspace | Workspace instance |
 
@@ -238,6 +238,6 @@ Set the view's `DataContext` to the page.
 ## See also
 
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
-- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and its `Load` and `Unload` methods.
 - [About configuration pages](workspace-sdk-config-pages): Adding configuration pages to Config Tool.
 - [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.

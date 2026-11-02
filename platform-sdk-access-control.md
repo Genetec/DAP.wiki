@@ -9,16 +9,6 @@ In Security Center, access control is a policy-and-hardware system that decides 
 
 Deny rules at an access point take precedence over grant rules at the same point. Outside a rule's schedule, the rule does not grant access. A temporary access rule (`AccessRuleType.Temporary`) adds a `StartTime`/`EndTime` activation window and grants no access outside it; a permanent rule is governed by its schedule alone.
 
-## Where to go next
-
-- **Cardholder and credential lifecycle, status methods, builder workflow, credential requests**: see [About cardholders and credentials](platform-sdk-cardholders-and-credentials).
-- **Doors, areas, elevators, and per-access-point wiring**: see [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points).
-- **Access-rule creation, member management, schedule construction, twilight coverage**: see [About access rules and schedules](platform-sdk-access-rules-and-schedules).
-- Access control units, interface modules, and peripheral types: see [About access control units and interface modules](platform-sdk-access-control-units).
-- **Reusable door configuration applied to many doors at once**: see [Door templates](platform-sdk-door-templates).
-- **Active and archived visitors, recreation of returning visitors**: see [Visitors](platform-sdk-visitors).
-- **Mobile credentials**: see [Mobile credentials](platform-sdk-mobile-credentials).
-
 ## What if checks without the hardware
 
 `Credential.HasAccess(Door.DoorSide, DateTime)` and `Credential.HasAccess(Floor, DateTime)` return an `AccessResult` reporting whether the credential's configured access rights grant access at a door side or an elevator floor at a given moment. Use them to validate rule setup, credential status, and schedule coverage without involving the reader.
@@ -27,11 +17,11 @@ The result reflects configuration, not the cardholder's current position in the 
 
 ## See also
 
-- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): Cardholder and credential lifecycle in depth.
+- [About cardholders and credentials](platform-sdk-cardholders-and-credentials): Cardholder and credential lifecycle, status methods, builder workflow, and credential requests.
 - [About doors, areas, elevators, and access points](platform-sdk-doors-and-access-points): The location entities and their per-access-point wiring.
-- [About access rules and schedules](platform-sdk-access-rules-and-schedules): The policy and time-coverage layer.
-- [About access control units and interface modules](platform-sdk-access-control-units): Unit and interface-module construction.
-- [Door templates](platform-sdk-door-templates): Reusable door configuration projected across many doors.
-- [Visitors](platform-sdk-visitors): Active and archived visitor lifecycle.
+- [About access rules and schedules](platform-sdk-access-rules-and-schedules): Access-rule creation, member management, schedule construction, and twilight coverage.
+- [About access control units and interface modules](platform-sdk-access-control-units): Unit and interface-module construction and peripheral types.
+- [Door templates](platform-sdk-door-templates): Reusable door configuration applied to many doors at once.
+- [Visitors](platform-sdk-visitors): Active and archived visitor lifecycle and recreation of returning visitors.
 - [Mobile credentials](platform-sdk-mobile-credentials): Mobile credential issuance and lifecycle.
 - [Privileges](platform-sdk-privileges): Operator permissions and the privilege model.

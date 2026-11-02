@@ -59,13 +59,13 @@ Configuration pages use the Model-View-ViewModel (MVVM) pattern. The `ConfigPage
 
 The pattern works as follows:
 
-- **Model**: The entity being configured (role, custom entity, and so on) and its serialized configuration data
+- **Model**: The entity being configured, such as a role or custom entity, and its serialized configuration data
 - **ViewModel**: The `ConfigPage` class exposes properties that the view binds to
 - **View**: A WPF `UserControl` assigned to the `View` property, bound to the `ConfigPage` via `DataContext`
 
 ### Property change notification
 
-When a property changes, call `OnPropertyChanged` to notify the view, then set `IsDirty = true` to enable the **Save** button.
+When a property changes, call `OnPropertyChanged` to notify the view, and then set `IsDirty = true` to enable the **Save** button.
 
 ```csharp
 private int m_port;
@@ -495,7 +495,7 @@ The `SystemCategories` class provides built-in category GUIDs:
 - `SystemCategories.Analytics` - Analytics-related configuration
 - `SystemCategories.VideoAnalytics` - Video analytics configuration
 
-When you register a configuration page with a matching category, the system automatically groups it with other pages that share the same category. Pages without a category (or with `Guid.Empty`) appear as standalone tabs.
+When you register a configuration page with a matching category, the system automatically groups it with other pages that share the same category. Pages without a category or with `Guid.Empty` appear as standalone tabs.
 
 Use `Priority` to control the display order. Lower priority values appear first in the tab order.
 
@@ -537,7 +537,7 @@ public override void Load()
 | `Initialize()` | Method (virtual) | Called once to initialize the configuration page and create the view |
 | `Refresh()` | Method (virtual) | Called to load the entity configuration into the view |
 | `Save()` | Method (virtual) | Called to persist the configuration to the entity |
-| `BeforeSave()` | Method (virtual) | Called to validate before saving; set `cancelSaveOperation` to prevent save |
+| `BeforeSave()` | Method (virtual) | Called to validate before saving; set `cancelSaveOperation` to prevent saving |
 | `Activate()` | Method (virtual) | Called when the configuration page becomes visible |
 | `Deactivate()` | Method (virtual) | Called when the configuration page becomes hidden |
 | `OnPropertyChanged()` | Method | Raises property change notification for data binding |
@@ -568,8 +568,8 @@ protected override void Refresh()
 
 Called when the user switches between configuration tabs.
 
-- **Activate**: Called when the user switches TO this tab. Use this to start event subscriptions, refresh dynamic data, or initialize resources that should only be active when the page is visible.
-- **Deactivate**: Called when the user switches AWAY from this tab. Use this to stop subscriptions, release resources, or pause updates.
+- **Activate**: Called when the user switches to this tab. Use this to start event subscriptions, refresh dynamic data, or initialize resources that should only be active when the page is visible.
+- **Deactivate**: Called when the user switches away from this tab. Use this to stop subscriptions, release resources, or pause updates.
 
 ```csharp
 protected override void Activate()
@@ -607,8 +607,8 @@ protected override void Save()
 
 ## See also
 
-- [About the Workspace SDK](workspace-sdk-overview)
-- [About workspace modules](workspace-sdk-modules)
-- [About pages](workspace-sdk-pages)
-- [About workspace services](workspace-sdk-services)
-- [About Workspace SDK certificates](workspace-sdk-certificates)
+- [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
+- [About workspace modules](workspace-sdk-modules): Module loading and unloading.
+- [About pages](workspace-sdk-pages): Custom pages in monitor windows.
+- [About workspace services](workspace-sdk-services): Built-in workspace services.
+- [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

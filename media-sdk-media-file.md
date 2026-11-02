@@ -61,7 +61,7 @@ A `UniqueSource` identifies one source stream inside the file: a camera, an audi
 | `Origin` | `Guid` | Identity of the server or resource that produced the stream. |
 | `Collection` | `Guid` | Identifier of the logical group of streams the source belongs to, usually a camera. |
 | `CollectionName` | `string` | Collection name stored in a G64x package. Empty for G64 and MP4 files. |
-| `MediaType` | `Guid` | Media type identifier (video, audio, or metadata). |
+| `MediaType` | `Guid` | Media type identifier for video, audio, or metadata. |
 | `Usage` | `Guid` | Identifies the version or variant of the stream. |
 
 ## MediaFile.ContainedFile

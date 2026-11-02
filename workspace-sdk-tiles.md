@@ -70,7 +70,7 @@ public class MyTileWidgetBuilder : TileWidgetBuilder
 | `Name` | string | Component display name |
 | `UniqueId` | Guid | Unique component identifier |
 | `Title` | string | Widget header displayed in the controls panel |
-| `Priority` | int | Display order (lower values appear first) |
+| `Priority` | int | Display order. Lower values appear first. |
 | `IsSupported(TilePluginContext)` | bool | Return true when the widget applies |
 | `CreateView()` | TileWidget | Factory method to create the widget |
 
@@ -151,7 +151,7 @@ public class MyTileViewBuilder : TileViewBuilder
 |--------|------|-------------|
 | `Name` | string | Component display name |
 | `UniqueId` | Guid | Unique component identifier |
-| `Priority` | int | Display order (lower values appear first) |
+| `Priority` | int | Display order. Lower values appear first. |
 | `IsSupported(TilePluginContext)` | bool | Return true when the view applies |
 | `CreateView()` | TileView | Factory method to create the view |
 
@@ -192,7 +192,7 @@ The `Placement` property controls where the view appears within the tile:
 
 | Value | Description |
 |-------|-------------|
-| `Normal` | Constrained below the tile toolbar (default) |
+| `Normal` | Constrained below the tile toolbar. This is the default placement. |
 | `Extended` | Full tile area below the toolbar |
 | `OverVideo` | Overlaid on top of video content |
 
@@ -231,7 +231,7 @@ public class MyTilePropertiesBuilder : TilePropertiesBuilder
 | `Name` | string | Component display name |
 | `UniqueId` | Guid | Unique component identifier |
 | `Title` | string | Tab title displayed at the bottom of the controls panel |
-| `Priority` | int | Tab order (lower values appear first) |
+| `Priority` | int | Tab order. Lower values appear first. |
 | `IsSupported(TilePluginContext)` | bool | Return true when the properties apply |
 | `CreateView()` | TileProperties | Factory method to create the view |
 
@@ -339,7 +339,7 @@ TilePage
 
 ### ContentGroup
 
-A `ContentGroup` contains one or more `Content` objects. When a content group has multiple items, Security Desk can cycle through them automatically (content rotation).
+A `ContentGroup` contains one or more `Content` objects. When a content group has multiple items, Security Desk can use content rotation to cycle through them automatically.
 
 | Member | Type | Description |
 |----------|------|-------------|
@@ -358,10 +358,10 @@ A `ContentGroup` contains one or more `Content` objects. When a content group ha
 
 | Type | Base | Description |
 |------|------|-------------|
-| `EntityContent` | Content | Generic entity display (has `EntityId`) |
+| `EntityContent` | Content | Generic entity display with an `EntityId` property |
 | `VideoContent` | EntityContent | Camera video with playback controls |
 | `MapContent` | EntityContent | Map display with zoom and center |
-| `WebContent` | Content | Web page display (has `Url`) |
+| `WebContent` | Content | Web page display with a `Url` property |
 | `AlarmContent` | SourceContent (`ContentGroup`) | Alarm-focused content group with alarm metadata |
 | `EventContent` | SourceContent (`ContentGroup`) | Event-focused content group with event metadata |
 
@@ -373,7 +373,7 @@ A `ContentGroup` contains one or more `Content` objects. When a content group ha
 |----------|------|-------------|
 | `EntityId` | Guid | The camera's entity identifier |
 | `VideoMode` | VideoMode | Live or Playback mode |
-| `State` | VideoState | Current video state (Playing, Paused, and so on) |
+| `State` | VideoState | Current video state, such as Playing or Paused |
 | `VideoTime` | DateTime | Current playback timestamp |
 | `CurrentTime` | DateTime | Timeline position |
 

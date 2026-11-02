@@ -4,8 +4,8 @@ Enroll an access control unit, such as a Synergis Cloud Link or an HID controlle
 
 ## Prerequisites
 
-- The target access manager role must be running.
-- You must know the unit's IP address, the access control extension type the unit runs (for example, `CloudLink`, `SMC`, `VertX`), the port, and login credentials.
+- The target Access Manager role must be running.
+- You must know the unit's IP address, the access control extension type the unit runs, the port, and login credentials. Examples of extension types are `CloudLink`, `SMC`, and `VertX`.
 - Only one access control unit enrollment can be in progress at a time. `EnrollAccessControlUnit` throws `SdkException` when called while another enrollment is still pending.
 
 ## Procedure
@@ -21,7 +21,7 @@ Enroll an access control unit, such as a Synergis Cloud Link or an HID controlle
        (sender, e) => Console.WriteLine($"Failed: {e.UnitEndPoint}, {e.ActionDetails}");
    ```
 
-2. Build an `AddAccessControlUnitInfo` with the unit's address, extension type, port, and credentials, then call `EnrollAccessControlUnit` with the unit info and the access manager role guid. The example uses `NetworkCredential.SecurePassword` to convert a plaintext password into a `SecureString`. The return value reports whether the *request* was sent, not whether enrollment succeeded.
+2. Build an `AddAccessControlUnitInfo` with the unit's address, extension type, port, and credentials, then call `EnrollAccessControlUnit` with the unit info and the Access Manager role GUID. The example uses `NetworkCredential.SecurePassword` to convert a plaintext password into a `SecureString`. The return value reports whether the *request* was sent, not whether enrollment succeeded.
 
    ```csharp
    var unitInfo = new AddAccessControlUnitInfo(

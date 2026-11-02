@@ -40,10 +40,10 @@ Cardholder cardholder = engine.GetEntity<Cardholder>(cardholderGuid);
 
 All entities share common properties inherited from the base `Entity` class:
 
-- `Name`: User-friendly display name (not unique; multiple entities can have the same name).
+- `Name`: User-friendly display name. It is not unique; multiple entities can have the same name.
 - `Description`: Optional detailed description.
-- `Guid`: Globally unique identifier (explained below).
-- `LogicalId`: System-specific numeric identifier (explained below).
+- `Guid`: Globally unique identifier. See [GUID](#guid-globally-unique-identifier).
+- `LogicalId`: System-specific numeric identifier. See [Logical ID](#logical-id).
 - `CreatedOn`: When the entity was created.
 - `EntityType`: Enumeration indicating the specific entity type.
 
@@ -64,7 +64,7 @@ This list identifies entity types used for video, access control, system configu
 - `EntityType.AccessRule`: Permissions defining who can access what
 - `EntityType.Schedule`: Time-based access definitions
 - `EntityType.Partition`: Logical groupings for organization
-- `EntityType.User`: System users (administrators, operators)
+- `EntityType.User`: System users, such as administrators and operators
 - `EntityType.UserGroup`: Collections of users with similar roles
 - `EntityType.CustomEntity`: Your custom entity types
 
@@ -94,11 +94,11 @@ The Logical ID is a unique identifier that you can assign to entities to help re
 **Key characteristics of Logical IDs**:
 
 - **System-specific**: Only unique within a single Security Center system
-- **Type-specific**: Camera Logical ID 100 is different from Door Logical ID 100
-- **Optional and manually assigned**: Can only be set through the Config Tool or the SDK
-- **Nullable**: May be null if not manually assigned
+- **Unique within an entity group**: Cameras and public tasks share a group. Doors and cardholders share another group. The same logical ID can be used in different groups.
+- **Assignment depends on entity type**: Cameras, public tasks, monitors, alarms, macros, and sequences receive logical IDs automatically. Other entity types require assignment through Config Tool or the SDK.
+- **Nullable**: An entity without an assigned logical ID has a null value.
 - **Human-readable**: Numeric values that are easier to work with than GUIDs
-- **Can be reused**: When an entity is deleted, its Logical ID may be reused for new entities of the same type
+- **Reusable**: A released logical ID can be assigned to another entity in the same group.
 
 ```csharp
 Camera camera = engine.GetEntity<Camera>(cameraGuid);
@@ -190,9 +190,9 @@ The `EntityConfigurationQuery` class is used for querying entities:
 
 | Filter | Type | Description |
 |--------|------|-------------|
-| `EntityTypeFilter` | `EntityTypeCollection` | Entity types to include (OR logic between types) |
+| `EntityTypeFilter` | `EntityTypeCollection` | Entity types to include, combined using OR logic |
 | `Name` | `string` | Filter by entity name |
-| `NameSearchMode` | `StringSearchMode` | How to match the name (`Contains`, `StartsWith`, `EndsWith`, `Is`, and negated variants). Defaults to `StartsWith` when not set. |
+| `NameSearchMode` | `StringSearchMode` | How to match the name: `Contains`, `StartsWith`, `EndsWith`, `Is`, and negated variants. Defaults to `StartsWith` when not set. |
 | `Description` | `string` | Filter by entity description |
 | `DescriptionSearchMode` | `StringSearchMode` | How to match the description. Defaults to `StartsWith` when not set. |
 | `EntityGuids` | `Collection<Guid>` | Load specific entities by GUID |
@@ -200,12 +200,12 @@ The `EntityConfigurationQuery` class is used for querying entities:
 | `LogicalId` | `int?` | Filter by logical ID |
 | `Owner` | `Guid` | Filter by owner |
 | `MaximumResultCount` | `int` | Limit total number of results |
-| `Page` | `int` | Page number for pagination (starts at 1) |
+| `Page` | `int` | Page number for pagination. Starts at 1. |
 | `PageSize` | `int` | Number of results per page |
 | `GuidsOnly` | `bool` | Return only GUIDs without loading entity data |
-| `DownloadAllRelatedData` | `bool` | Download all related data for returned entities (may include non-matching entities in results) |
+| `DownloadAllRelatedData` | `bool` | Download all related data for returned entities. Results may include non-matching entities. |
 | `DownloadCustomFields` | `bool` | Include custom field data |
-| `StrictResults` | `bool` | When `true`, results contain only entities matching the query criteria (use with `DownloadAllRelatedData`) |
+| `StrictResults` | `bool` | When `true`, results contain only entities matching the query criteria. Use with `DownloadAllRelatedData`. |
 
 ```csharp
 async IAsyncEnumerable<Camera> QueryCameras()
@@ -292,7 +292,7 @@ Query for cardholder entities with filters for names, access status, visitor fil
 | `EmailSearchMode` | `StringSearchMode` | How to match email |
 | `MobilePhoneNumber` | `string` | Filter by mobile phone number |
 | `MobilePhoneNumberSearchMode` | `StringSearchMode` | How to match phone number |
-| `AccessStatus` | `Collection<CardholderState>` | Filter by access status (Active, Expired, Inactive) |
+| `AccessStatus` | `Collection<CardholderState>` | Filter by access status: Active, Expired, or Inactive |
 | `CardholderGroupIds` | `Collection<Guid>` | Filter by cardholder group membership |
 | `ActivationTimeRange` | `TimeRange` | Filter by activation time range |
 | `ExpirationTimeRange` | `TimeRange` | Filter by expiration time range |
@@ -659,7 +659,7 @@ The `CreateEntity` method has three overloads:
 - `CreateEntity(name, entityType, parent, entityGuid)`: Creates an entity with a pre-specified GUID.
 
 > [!NOTE]
-> For `IntrusionArea`, pass the parent intrusion unit to `CreateEntity`. For `Device` and `AccessPoint`, use `CreateDevice` and `CreateAccessPoint` because those methods let you pass the device type or access point type. To place an `Area` under another `Area`, create the child area first, then call `AddCaptiveArea` on the parent area.
+> For `IntrusionArea`, pass the parent intrusion unit to `CreateEntity`. For `Device` and `AccessPoint`, use `CreateDevice` and `CreateAccessPoint` because those methods let you pass the device type or access point type. To place an `Area` under another `Area`, create the child area first, and then call `AddCaptiveArea` on the parent area.
 
 To create a credential with a known format, call `engine.EntityManager.GetCredentialBuilder()`, set its name with `SetName` and its format with `SetFormat`, and then call `Build()`. See the [Credential Builder sample](https://github.com/Genetec/DAP/tree/main/Samples/Platform%20SDK/CredentialBuilderSample) on GitHub.
 

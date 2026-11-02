@@ -245,7 +245,7 @@ The `CustomActionTypeDescriptor` defines the action type's metadata:
 
 Choose the value based on where the action handler runs:
 
-- Keep `HandleByServer = true` when a Plugin SDK role handles the action. Use the plugin role GUID, or the GUID of an entity owned by the role, as the recipient. Security Center resolves the recipient to the active role application, then delivers the action through `Engine.ActionReceived`.
+- Keep `HandleByServer = true` when a Plugin SDK role handles the action. Use the plugin role GUID, or the GUID of an entity owned by the role, as the recipient. Security Center resolves the recipient to the active role application, and then delivers the action through `Engine.ActionReceived`.
 - Set `HandleByServer = false` when a connected Platform SDK application or Workspace SDK module handles the action. Use the application's `Engine.ClientGuid` or the GUID of a logged-on user as the recipient. The client that generates the configured action can resolve the destination before forwarding it. If the client cannot resolve the destination, the Directory resolves it instead.
 
 In both cases, the receiving SDK application performs the custom logic in its `Engine.ActionReceived` handler. The Directory does not execute your custom code.
@@ -316,4 +316,4 @@ The method returns `void`. Returning normally means that validation passed and t
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
 - [About components](workspace-sdk-components): The component registry and registration lifecycle.
 - [About contextual actions](workspace-sdk-contextual-actions): Right-click contextual actions and action groups.
-- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and its `Load` and `Unload` methods.

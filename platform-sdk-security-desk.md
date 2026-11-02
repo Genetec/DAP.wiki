@@ -80,16 +80,20 @@ A user with multiple screens has multiple Monitor entities under a single Applic
 
 `DisplayEntityInSecurityDesk` displays one or more entities on the Security Desk of a specific user or user group. This method targets recipients by GUID, so you do not need to know their monitor logical IDs.
 
+ActionManager method signatures:
+
 ```csharp
-engine.ActionManager.DisplayEntityInSecurityDesk(Guid recipient, Guid entity, bool forceDisplay);
-engine.ActionManager.DisplayEntityInSecurityDesk(Guid recipient, Guid entity, bool forceDisplay, bool enableAudio);
+void DisplayEntityInSecurityDesk(Guid recipient, Guid entity, bool forceDisplay);
+void DisplayEntityInSecurityDesk(Guid recipient, Guid entity, bool forceDisplay, bool enableAudio);
 ```
 
 Batch overloads accept `IEnumerable<Guid>` for both recipients and entities:
 
+ActionManager method signatures:
+
 ```csharp
-engine.ActionManager.DisplayEntityInSecurityDesk(IEnumerable<Guid> recipients, IEnumerable<Guid> entities, bool forceDisplay);
-engine.ActionManager.DisplayEntityInSecurityDesk(IEnumerable<Guid> recipients, IEnumerable<Guid> entities, bool forceDisplay, bool enableAudio);
+void DisplayEntityInSecurityDesk(IEnumerable<Guid> recipients, IEnumerable<Guid> entities, bool forceDisplay);
+void DisplayEntityInSecurityDesk(IEnumerable<Guid> recipients, IEnumerable<Guid> entities, bool forceDisplay, bool enableAudio);
 ```
 
 | Parameter | Type | Description |
@@ -105,11 +109,13 @@ When the recipient has multiple monitors, Security Desk searches for a monitor t
 
 `DisplayInTile` sends serialized content to a specific monitor and optionally a specific tile. Unlike `DisplayEntityInSecurityDesk`, this method targets a monitor by logical ID and accepts arbitrary content in XML format.
 
+ActionManager method signatures:
+
 ```csharp
-engine.ActionManager.DisplayInTile(int monitorId, int tileId, string xmlContent);
-engine.ActionManager.DisplayInTile(int monitorId, int tileId, string xmlContent, bool forceDisplay);
-engine.ActionManager.DisplayInTile(int monitorId, string xmlContent);
-engine.ActionManager.DisplayInTile(int monitorId, string xmlContent, bool forceDisplay);
+void DisplayInTile(int monitorId, int tileId, string xmlContent);
+void DisplayInTile(int monitorId, int tileId, string xmlContent, bool forceDisplay);
+void DisplayInTile(int monitorId, string xmlContent);
+void DisplayInTile(int monitorId, string xmlContent, bool forceDisplay);
 ```
 
 | Parameter | Type | Description |
@@ -234,14 +240,18 @@ Returns `String.Empty` if the tile is empty, if the active page is not a tile-ba
 
 `ClearTile` removes the content from a specific tile on a monitor.
 
+ActionManager method signatures:
+
 ```csharp
-engine.ActionManager.ClearTile(int monitorId, int tileId);
+void ClearTile(int monitorId, int tileId);
 ```
 
 `ClearTasksOnMonitor` closes all task pages on the specified monitor.
 
+ActionManager method signatures:
+
 ```csharp
-engine.ActionManager.ClearTasksOnMonitor(int monitorId);
+void ClearTasksOnMonitor(int monitorId);
 ```
 
 ## Sending a saved task
@@ -250,8 +260,10 @@ A **user task** is a saved workspace configuration that captures a complete snap
 
 `SendUserTaskToMonitor` sends a saved user task to a monitor. The task opens automatically on the target display without prompting the recipient. Because user tasks include both tile content and tile layout, this is the only way to remotely change the tile pattern on another user's monitor.
 
+ActionManager method signatures:
+
 ```csharp
-engine.ActionManager.SendUserTaskToMonitor(int monitorId, Guid userTaskId);
+void SendUserTaskToMonitor(int monitorId, Guid userTaskId);
 ```
 
 | Parameter | Type | Description |
@@ -283,8 +295,10 @@ engine.ActionManager.SendUserTaskToMonitor(monitorId, task.Guid);
 
 `SendMessage` displays a dialog on the Security Desk of a specific user or user group. The dialog remains visible until the operator dismisses it or the timeout expires.
 
+ActionManager method signatures:
+
 ```csharp
-engine.ActionManager.SendMessage(Guid recipient, string message, int timeout);
+void SendMessage(Guid recipient, string message, int timeout);
 ```
 
 | Parameter | Type | Description |
@@ -303,8 +317,10 @@ engine.ActionManager.SendMessage(userBGuid, "Incident reported in lobby. Check c
 
 `PlaySound` plays a system sound on the Security Desk of a specific user or user group.
 
+ActionManager method signatures:
+
 ```csharp
-engine.ActionManager.PlaySound(Guid recipientId, Guid soundFileId);
+void PlaySound(Guid recipientId, Guid soundFileId);
 ```
 
 | Parameter | Type | Description |
@@ -316,12 +332,14 @@ engine.ActionManager.PlaySound(Guid recipientId, Guid soundFileId);
 
 `ShowOriginalStreamsForAllTiles` and `ShowProtectedStreamsForAllTiles` switch all tiles in the active monitoring task between original and privacy-protected video streams.
 
-```csharp
-engine.ActionManager.ShowOriginalStreamsForAllTiles(Guid recipient);
-engine.ActionManager.ShowOriginalStreamsForAllTiles(IEnumerable<Guid> recipients);
+ActionManager method signatures:
 
-engine.ActionManager.ShowProtectedStreamsForAllTiles(Guid recipient);
-engine.ActionManager.ShowProtectedStreamsForAllTiles(IEnumerable<Guid> recipients);
+```csharp
+void ShowOriginalStreamsForAllTiles(Guid recipient);
+void ShowOriginalStreamsForAllTiles(IEnumerable<Guid> recipients);
+
+void ShowProtectedStreamsForAllTiles(Guid recipient);
+void ShowProtectedStreamsForAllTiles(IEnumerable<Guid> recipients);
 ```
 
 | Parameter | Type | Description |

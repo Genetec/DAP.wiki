@@ -41,7 +41,7 @@ public class MyAction : ContextualAction
 |--------|------|-------------|
 | `Id` | Guid (abstract) | Unique action identifier |
 | `Group` | Guid (virtual) | Action group identifier |
-| `Priority` | int (virtual) | Sort priority (lower values appear first) |
+| `Priority` | int (virtual) | Sort priority. Lower values appear first. |
 | `Name` | string (get/set) | Display name; set it in the constructor |
 | `Icon` | ImageSource (get/set) | Menu icon; set it in the constructor |
 | `Workspace` | Workspace | Workspace instance |
@@ -99,7 +99,7 @@ Actions on tiles in Security Desk.
 |----------|------|-------------|
 | `State` | TileState | The tile's current state |
 
-Access tile content through `State.Content` which returns a `ContentGroup` containing the displayed entity.
+Access tile content through `State.Content`, which returns a `ContentGroup` containing the displayed entity.
 
 > [!IMPORTANT]
 > `State` is the tile whose context menu the operator opened, and it is the only tile the context carries. Security Desk selects one tile at a time, so a tile contextual action always acts on a single tile. To act on several tiles, track your own selection in the module.
@@ -222,7 +222,7 @@ public override bool Execute(ContextualActionContext context)
 ## See also
 
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
-- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and its `Load` and `Unload` methods.
 - [About workspace services](workspace-sdk-services): Built-in workspace services and how to consume them.
 - [About workspace commands](workspace-sdk-commands): Workspace command system and registration.
 - [About custom actions](workspace-sdk-custom-actions): Custom actions for the event-to-action system.

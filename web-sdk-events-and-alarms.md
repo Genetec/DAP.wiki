@@ -274,11 +274,11 @@ Content-type: text/json
 ```
 
 > [!IMPORTANT]
-> Alarm monitoring is user-scoped, not per-alarm. When enabled, the Web SDK forwards alarm-triggered and alarm-acknowledged notifications to the active stream listeners for the logged-in user. The alarm entity must have the current user as a recipient for alarm events to appear in the stream.
+> Alarm monitoring is user-scoped, not per-alarm. When enabled, the Web SDK forwards alarm-triggered and alarm-acknowledged notifications to the active stream listeners for the logged-in user. Alarm-triggered notifications are sent to alarm recipients.
 
 ### Managing alarm recipients
 
-Alarm events are only sent to users who are configured as recipients on the alarm entity. Use the `Recipients` collection on the alarm entity to manage recipients.
+Alarm-triggered notifications are sent to alarm recipients. Use the `Recipients` collection on the alarm entity to manage recipients.
 
 Add a recipient:
 ```http
@@ -1120,7 +1120,7 @@ A camera associated with a door-side access point or an area remains the source 
 
 - Custom event subscriptions: You can filter by source entity, but not by custom-event ID.
 - Event timestamps: Custom timestamps cannot be specified when raising events.
-- Alarm filtering: Individual alarm monitoring is not supported. All alarms are sent when monitoring is enabled.
+- Alarm filtering: Individual alarm monitoring is not supported. Alarm-triggered notifications are sent to alarm recipients.
 - Custom event uniqueness: Custom event IDs must be unique across the system. Duplicate names are allowed.
 
 ## See also

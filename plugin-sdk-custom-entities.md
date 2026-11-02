@@ -406,7 +406,8 @@ CustomEntityAuditableProperty compartmentCountProperty = new()
     Path = "config/compartments",
     Name = "Compartment Count",
     NameKey = "AuditProperty_CompartmentCount",
-    SourceProperty = AuditPropertySource.Xml
+    SourceProperty = AuditPropertySource.Xml,
+    Hints = AuditPropertyHints.Xml
 };
 ```
 

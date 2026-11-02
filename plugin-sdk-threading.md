@@ -15,16 +15,16 @@ External threads must queue work to engine thread
 ```
 
 ### Key principles
-- Write operations (create, update, delete entities) must run on the engine thread.
-- Entity cache reads are thread-safe but have I/O considerations (see below).
+- Write operations, such as creating, updating, or deleting entities, must run on the engine thread.
+- Entity cache reads are thread-safe but have I/O considerations. See [GetEntity and I/O](#getentity-and-io).
 - Lifecycle methods `OnPluginLoaded` and `OnPluginStart` run on the engine thread.
 - `Dispose` may be called from any thread.
 - `EventReceived` and `ActionReceived` handlers run on the engine thread, so entity writes from them do not need `QueueUpdate`.
 - External callbacks (`System.Timers.Timer`, Task continuations, ThreadPool work items) run on different threads.
 
 ### GetEntity and I/O
-- `GetEntity(guid)` or `GetEntity(guid, query: true)` - May query the server if entity is not cached (I/O operation).
-- `GetEntity(guid, query: false)` - Returns only from cache, returns null if not cached.
+- `GetEntity(guid)` or `GetEntity(guid, query: true)` - May query the server if the entity is not cached, resulting in an I/O operation.
+- `GetEntity(guid, query: false)` - Returns the entity only from the cache. Returns null if the entity is not cached.
 
 ## The engine thread
 
@@ -51,7 +51,7 @@ Use these methods to marshal work from external threads to the engine thread.
 
 | Method | Behavior | Returns |
 |--------|----------|---------|
-| `QueueUpdate(Action)` | Queues action to engine thread, returns immediately | `IAsyncResult` |
+| `QueueUpdate(Action)` | Queues an action to the engine thread and returns immediately | `IAsyncResult` |
 | `QueueUpdateAndWait(Action)` | Queues action and blocks until completed | `IAsyncResult` |
 
 ### QueueUpdate (fire-and-forget)

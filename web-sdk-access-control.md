@@ -883,7 +883,7 @@ POST /entity?q=entity=NewEntity(Credential),Name={name},Format=FascN200BitCardCr
 ```
 
 > [!NOTE]
-> FASC-N field names contain spaces and must be URL-encoded (for example, `Agency%20Code`). See [Built-in credential ranges](#built-in-numeric-credential-ranges) for allowed field values.
+> FASC-N field names contain spaces and must be URL-encoded (for example, `Agency%20Code`). See [FASC-N and custom field values](#fasc-n-and-custom-field-values) for allowed field values.
 
 Create a credential request:
 

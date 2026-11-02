@@ -7,7 +7,7 @@ Use a page when your extension needs a full monitor tab with its own WPF view, l
 ## How pages work
 
 1. The module creates a page instance and calls `Initialize(Workspace)` to set up the page
-2. If the client is connected and the page is not a `ConfigPage` or `ReportPage`, `Initialize(Workspace)` validates the SDK certificate, prepares the page, then calls the protected `Initialize()` method where you assign the `View`
+2. If the client is connected and the page is not a `ConfigPage` or `ReportPage`, `Initialize(Workspace)` validates the SDK certificate, prepares the page, and then calls the protected `Initialize()` method where you assign the `View`
 3. The page is added to a monitor's `PageCollection` through `Monitor.Pages.Add(page)`
 4. When the page becomes the active tab, the framework calls `OnActivated(Monitor)`
 5. When the page loses focus to another tab, the framework calls `OnDeactivated(Monitor)`
@@ -150,7 +150,7 @@ public class SerializablePage : Genetec.Sdk.Workspace.Pages.Page
 }
 ```
 
-Override `CanSave()` to control whether the page is included when saving the workspace. Returns `true` by default.
+Override `CanSave()` to control whether the page is included when saving the workspace. The method returns `true` by default.
 
 ## Page descriptors
 
@@ -166,7 +166,7 @@ A `PageDescriptor` provides metadata about a page type. The descriptor defines t
 | `CategoryId` | Guid (virtual) | Task category for home page placement. Use a `TaskCategories` constant. Defaults to `Guid.Empty`. |
 | `Icon` | ImageSource (virtual) | 16x16 icon shown in the tab header. The SDK provides a default if not set. |
 | `Thumbnail` | ImageSource (virtual) | 256x256 image shown on the home page tile. The SDK provides a default if not set. |
-| `PositionIndex` | int (virtual) | Sort priority on the home page (default 0). |
+| `PositionIndex` | int (virtual) | Sort priority on the home page. Defaults to 0. |
 | `AllowOfflineExecution` | bool (virtual) | Whether the page is visible when disconnected from the server. Defaults to `true`. |
 | `IconColor` | TaskIconColor (virtual) | Icon color displayed on the home page. |
 
@@ -333,7 +333,7 @@ public void OpenPageOnActiveMonitor(Workspace workspace)
 ## See also
 
 - [About the Workspace SDK](workspace-sdk-overview): Workspace SDK architecture and module lifecycle.
-- [About workspace modules](workspace-sdk-modules): Workspace module class and Load/Unload lifecycle.
+- [About workspace modules](workspace-sdk-modules): Workspace module class and its `Load` and `Unload` methods.
 - [About tasks](workspace-sdk-tasks): Adding executable menu items and home tasks.
 - [About custom report pages](workspace-sdk-report-pages): Custom report pages embedded in tasks.
 - [About Workspace SDK certificates](workspace-sdk-certificates): Certificate requirements for workspace components.

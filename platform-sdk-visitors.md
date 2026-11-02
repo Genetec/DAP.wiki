@@ -41,13 +41,13 @@ foreach (DataRow row in result.Data.Rows)
 
 Filter properties on `VisitorQuery`:
 
-- Name filters: `FirstName`, `LastName`, `FullName`, each paired with a matching `*SearchMode` of `StringSearchMode`.
-- Contact filters: `Email`, `MobilePhoneNumber`, also paired with `*SearchMode`.
-- Time-range filters: `ActivationTimeRange`, `ArrivalTimeRange`, `DepartureTimeRange`, `ExpirationTimeRange`. Mutate each through its `SetTimeRange` methods.
-- `EntityGuids` to restrict the result to specific visitor identifiers.
-- `CustomFields` to filter by visitor custom field values.
-- `LastConfiguration`, which defaults to `true`, to return only the latest archived configuration and omit archived configurations for current visitor entities. Set it to `false` to include earlier archived configurations.
-- `MaximumResultCount` to cap the result set.
+- Name filters: `FirstName`, `LastName`, and `FullName`, each paired with a matching `*SearchMode` of `StringSearchMode`.
+- Contact filters: `Email` and `MobilePhoneNumber`, also paired with `*SearchMode`.
+- Time-range filters: `ActivationTimeRange`, `ArrivalTimeRange`, `DepartureTimeRange`, and `ExpirationTimeRange`. Modify each through its `SetTimeRange` methods.
+- Entity filters: `EntityGuids` to restrict the result to specific visitor identifiers.
+- Custom field filters: `CustomFields` to filter by visitor custom field values.
+- Configuration filter: `LastConfiguration`, which defaults to `true`, to return only the latest archived configuration and omit archived configurations for current visitor entities. Set it to `false` to include earlier archived configurations.
+- Result limit: `MaximumResultCount` to cap the result set.
 
 The result table includes these columns, in order:
 

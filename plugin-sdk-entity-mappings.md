@@ -22,9 +22,9 @@ public class EntityMapping
 
 ### Properties
 
-- `LocalEntityId`: The GUID of the entity being mapped (for example, Door, AccessPoint, Cardholder).
+- `LocalEntityId`: The GUID of the entity being mapped, such as Door, AccessPoint, or Cardholder.
 - `RoleId`: The GUID of the role that owns this mapping.
-- `XmlInfo`: A string field for storing custom configuration data, typically XML but can contain any string data.
+- `XmlInfo`: A string field for storing custom configuration data. It typically contains XML but can contain any string data.
 
 ## Common use cases
 
@@ -173,7 +173,7 @@ void RemoveEntityMapping(Role role, Guid entityId)
 
 ## Event notifications
 
-To receive mapping invalidations for a role, read `role.EntityMappings` before relying on `Engine.EntitiesInvalidated`; loading the `Role` entity alone is not sufficient. After the mappings have been read, a mapping change raises `Engine.EntitiesInvalidated` with the role among the invalidated entities. A mapping-only change does not raise `Role.FieldsChanged`. The invalidation does not identify which mapping was added, changed, or removed. To act on a change, check whether the role is in the invalidated set, then re-read `role.EntityMappings` and compare it with your cached copy.
+To receive mapping invalidations for a role, read `role.EntityMappings` before relying on `Engine.EntitiesInvalidated`; loading the `Role` entity alone is not sufficient. After the mappings have been read, a mapping change raises `Engine.EntitiesInvalidated` with the role among the invalidated entities. A mapping-only change does not raise `Role.FieldsChanged`. The invalidation does not identify which mapping was added, changed, or removed. To act on a change, check whether the role is in the invalidated set, and then re-read `role.EntityMappings` and compare it with your cached copy.
 
 For the difference between broad invalidation and entity-level change events, see [Detecting entity changes](platform-sdk-detecting-entity-changes).
 
