@@ -266,6 +266,68 @@ For deployment, publish non-SDK package dependencies with the application and in
 
 A self-hosted .NET Framework HTTP application controls its own startup. Initialize the .NET Framework resolver in the executable's entry point, and then call a separate method that constructs SDK objects and starts the HTTP server. Configure architecture and permissions for that executable; IIS application-pool settings do not apply.
 
+## Enabling SDK logging in IIS
+
+Use this procedure to capture SDK messages from a classic ASP.NET application on .NET Framework in IIS or IIS Express. The application must already load the SDK. To record the time spent in your own request handlers, add timing messages in your application code as well.
+
+The configuration file belongs in the web application root, beside `web.config`. If your deployment redirects SDK configuration to another directory, edit the active configuration in that directory instead. ASP.NET Core hosting requires selecting the configuration for its actual host process; the procedure below covers classic ASP.NET only.
+
+| Host | Configuration file |
+|---|---|
+| IIS | `w3wp.exe.gconfig` |
+| IIS Express | `iisexpress.exe.gconfig` |
+
+Before enabling logging, identify the SDK logger names for the operation being investigated. If you do not know which loggers to select, obtain the logger names and severity levels from Genetec Technical Support. Choose a short capture window and a log directory outside the web application. Confirm that you can edit the configuration and grant the application's Windows identity access to that directory. Keep a copy of any existing logging configuration.
+
+1. Create the log directory and grant the application identity **Modify** permission so it can write and rotate logs. For an IIS application pool using `ApplicationPoolIdentity`, run these commands in an elevated PowerShell session. Replace `YOUR-APP-POOL` with the existing pool name:
+
+   ```powershell
+   New-Item -ItemType Directory -Path 'C:\Logs\SdkWebApp' -Force
+   icacls.exe 'C:\Logs\SdkWebApp' /grant 'IIS AppPool\YOUR-APP-POOL:(OI)(CI)(M)'
+   ```
+
+   For a custom pool identity, grant access to that Windows account. For IIS Express, grant access to the account running IIS Express.
+
+2. Open or create the configuration file for the host in the table. Add the file target below to its `<logTargets>` section. Use the complete example only when creating a new file; preserve existing sections and targets when editing a file.
+
+   Replace `LOGGER-NAME` with a confirmed logger name before saving. Add one `<add>` element per selected logger. The example starts with Warning, Error, and Fatal messages; add Information, Debug, or Performance only when required for the diagnostic capture.
+
+   An executable-specific `<logTargets>` section replaces the shared section from `LogTargets.gconfig`. If the application uses shared targets, include those targets in the executable-specific section to preserve them.
+
+   ```xml
+   <?xml version="1.0" encoding="utf-8"?>
+   <configuration>
+     <logTargets>
+       <logTarget type="Genetec.Diagnostics.Logging.Targets.LogFileTarget, Genetec">
+         <settings>
+           <add key="prefix" value="SdkWebAppDiagnostics" />
+           <add key="logFolder" value="C:\Logs\SdkWebApp" />
+           <add key="maxFileSize" value="10MB" />
+           <add key="maxDiskUsage" value="100MB" />
+           <add key="minDiskSpace" value="1GB" />
+           <add key="deleteOlderThanNDays" value="1" />
+           <add key="detailedHeader" value="true" />
+         </settings>
+         <traces>
+           <add loggerName="LOGGER-NAME" severity="Warning|Error|Fatal" />
+         </traces>
+       </logTarget>
+     </logTargets>
+   </configuration>
+   ```
+
+   Use a directory and prefix dedicated to this capture. Adjust the example storage values to the available disk space and capture duration. Log cleanup can remove older files when retention or total-size limits are reached; preserve the required capture before cleanup removes it.
+
+   For target settings and severity filters, see [About SDK logging](platform-sdk-logging#basic-logging).
+
+3. Save the configuration and verify capture using a known message from a selected logger at an enabled severity. Confirm that the message appears in `C:\Logs\SdkWebApp`. Check `Detailed Process Name` and `PID` in the log header to identify the worker process. If an expected message is missing, check the logger selection, severity filter, filename, active configuration directory, directory permissions, and available disk space. A quiet log alone does not establish that the configuration failed to load.
+
+   Verify each saved change through log output. If the configuration is not applied after these checks, recycle only the application's IIS pool during an agreed interruption, or restart its IIS Express process, and repeat the request. Recycling restarts the application and its SDK connections.
+
+4. Reproduce the issue within the capture window. Record the start and end times with their UTC offsets and the affected request identifiers. A capture enabled after an issue starts contains only messages emitted after logging became active.
+
+5. Stop the temporary capture by removing its `<logTarget>` element and saving the file, preserving other targets. If you added the entire executable-specific `<logTargets>` section for this capture, remove that section as well to restore shared logging. Keep the `<configuration>` root element. Save the change rather than deleting the file. Repeat an operation that produced entries during the capture, and verify that the temporary target no longer records it while existing logging continues. If the temporary capture continues, apply the restart step above and verify again.
+
 ## Managing connections and application restarts
 
 Add Security Center logon after resolver initialization and `Engine` construction. Configure the SDK certificate and evaluate the logon result before accepting operations that require a connection. See [Connecting to Security Center](platform-sdk-getting-started) and [SDK certificates](platform-sdk-certificates).

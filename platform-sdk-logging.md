@@ -19,7 +19,7 @@ Basic logging uses `.gconfig` files to select messages emitted by logger instanc
 
 The SDK creates and uses its own logger instances. Even if your integration does not create a `Logger`, you can add an executable-specific `.gconfig` file to capture messages that the SDK already emits. This is useful when troubleshooting an existing integration because you can collect SDK diagnostic traces without changing or recompiling the integration.
 
-If you do not know which SDK logger names produce the messages you need, configure the `root` logger to capture messages from the entire logging hierarchy:
+Select the SDK logger names for the operation being investigated. If you do not know which loggers to select, obtain the logger names and severity levels from Genetec Technical Support. Replace `LOGGER-NAME` in this example with a confirmed logger name before saving the configuration:
 
 ```xml
 <logTarget type="Genetec.Diagnostics.Logging.Targets.LogFileTarget, Genetec">
@@ -28,12 +28,14 @@ If you do not know which SDK logger names produce the messages you need, configu
     <add key="logFolder" value="C:\Logs\MyApp" />
   </settings>
   <traces>
-    <add loggerName="root" severity="Full" />
+    <add loggerName="LOGGER-NAME" severity="Warning|Error|Fatal" />
   </traces>
 </logTarget>
 ```
 
-The configuration captures messages emitted by the SDK, but it does not add logging for your integration's own application logic. The `root` logger with `Full` severity can generate substantial output. After you identify the logger names and severity levels that produce the messages you need, narrow the `<traces>` configuration to reduce log volume.
+The configuration captures messages emitted by the selected SDK logger, but it does not add logging for your integration's own application logic. Add one `<add>` element per selected logger. Start with Warning, Error, and Fatal messages, and enable Information, Debug, or Performance only when required for a diagnostic capture with a defined end time.
+
+For classic ASP.NET applications, see [Enabling SDK logging in IIS](platform-sdk-aspnet-hosting#enabling-sdk-logging-in-iis) for configuration filenames, file placement, application identity permissions, and capture steps.
 
 ### Set up log traces for an external application
 
