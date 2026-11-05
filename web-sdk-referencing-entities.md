@@ -559,14 +559,15 @@ GET /report/CardholderConfiguration?q=Email={value},EmailSearchMode={mode}
 
 - Filters by email address.
 - `EmailSearchMode` values:
-  - `StartsWith` (default)
+  - `StartsWith`
   - `Contains`
   - `EndsWith`
-  - `Is`
+  - `Is` (default)
   - `DoesNotStartWith`
   - `DoesNotContain`
   - `DoesNotEndWith`
   - `IsNot`
+- Without `EmailSearchMode`, the filter returns only cardholders whose email address equals the value. To match part of an address, set `EmailSearchMode` to `StartsWith`, `Contains`, or `EndsWith`.
 
 **4. MobilePhoneNumber**
 
@@ -576,14 +577,15 @@ GET /report/CardholderConfiguration?q=MobilePhoneNumber={value},MobilePhoneNumbe
 
 - Filters by mobile phone number.
 - `MobilePhoneNumberSearchMode` values:
-  - `StartsWith` (default)
+  - `StartsWith`
   - `Contains`
   - `EndsWith`
-  - `Is`
+  - `Is` (default)
   - `DoesNotStartWith`
   - `DoesNotContain`
   - `DoesNotEndWith`
   - `IsNot`
+- Without `MobilePhoneNumberSearchMode`, the filter returns only cardholders whose mobile phone number equals the value. To match part of a number, set `MobilePhoneNumberSearchMode` to `StartsWith`, `Contains`, or `EndsWith`.
 
 **5. CardholderGroupIds**
 
@@ -964,7 +966,7 @@ GET /report/Visitor?q=VisitorStates@Archived,Email={value},EmailSearchMode={mode
 ```
 
 - Filters by email address.
-- `EmailSearchMode` uses the same values as `FirstNameSearchMode`.
+- `EmailSearchMode` uses the same values as `FirstNameSearchMode`. The default is `StartsWith`.
 
 **6. MobilePhoneNumber**
 
@@ -973,7 +975,7 @@ GET /report/Visitor?q=VisitorStates@Archived,MobilePhoneNumber={value},MobilePho
 ```
 
 - Filters by mobile phone number.
-- `MobilePhoneNumberSearchMode` uses the same values as `FirstNameSearchMode`.
+- `MobilePhoneNumberSearchMode` uses the same values as `FirstNameSearchMode`. The default is `Is`, which returns only visitors whose mobile phone number equals the value.
 
 **7. EntityGuids**
 
