@@ -1,6 +1,6 @@
 # Interacting with Security Desk
 
-The Security Center SDK provides methods to interact with Security Desk, including displaying content in the Monitoring task, reading tile content, opening tasks, and sending messages or sounds to operators.
+The Security Center SDK provides methods to interact with Security Desk, including displaying content in the *Monitoring* task, reading tile content, opening tasks, and sending messages or sounds to operators.
 
 All methods described in this article require the target Security Desk to be connected. If the target is offline, actions are not queued and are silently lost. The calling user must have the required privileges for each action.
 
@@ -8,11 +8,9 @@ All methods described in this article require the target Security Desk to be con
 
 Every client that connects to the Directory creates an `Application` entity. Security Desk creates an Application entity with `ApplicationType.SecurityDesk` and registers one Monitor entity for each physical display attached to the workstation. The `Monitors` property on the Application entity contains the GUIDs of its registered Monitor entities.
 
-For background on Application entities and the `ApplicationType` enumeration, see [Connecting to Security Center](platform-sdk-getting-started).
-
 ## Monitor entity
 
-A `Monitor` entity (`EntityType.Monitor`) represents a physical display managed by a Security Desk application. When Security Desk starts, it detects the attached screens and creates one Monitor entity per screen.
+A `Monitor` entity of type `EntityType.Monitor` represents a physical display managed by a Security Desk application. When Security Desk starts, it detects the attached screens and creates one Monitor entity per screen.
 
 The Monitor entity has two numeric identifiers:
 
@@ -21,7 +19,9 @@ The Monitor entity has two numeric identifiers:
 | `LogicalId` | `int?` | A unique numeric identifier assigned in Security Center. Inherited from `Entity`. |
 | `MonitorId` | `int` | The screen index on the local workstation. Identifies which physical display this monitor corresponds to. |
 
-These two properties serve different purposes and have different values. `LogicalId` is used to route actions to the correct monitor across the network. `MonitorId` is a local screen index that Security Desk uses to map the entity to a physical display.
+`LogicalId` is used by `ActionManager` to target a monitor entity in Security Center. Retrieve it from the target monitor; there is no fixed numeric relationship between `LogicalId` and `MonitorId`.
+
+`MonitorId` identifies a screen within the owning Security Desk application. At startup, Security Desk assigns `0` to the primary display and `1`, `2`, and so on to the other displays. These local identifiers can repeat across Security Desk applications.
 
 > [!IMPORTANT]
 > All `ActionManager` methods that accept a `monitorId` parameter expect the `LogicalId` value, not `MonitorId`.
@@ -36,7 +36,7 @@ Monitor entities persist in the directory across Security Desk restarts. When Se
 
 To display content on a specific user's Security Desk, locate their Application entity and retrieve its monitors.
 
-Application entities must be loaded into the [entity cache](platform-sdk-entity-cache) before they can be accessed. Query for them using `EntityConfigurationQuery`:
+Application entities must be loaded into the entity cache before they can be accessed. Query for them using `EntityConfigurationQuery`:
 
 ```csharp
 var query = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
@@ -99,15 +99,15 @@ void DisplayEntityInSecurityDesk(IEnumerable<Guid> recipients, IEnumerable<Guid>
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `recipient` / `recipients` | `Guid` / `IEnumerable<Guid>` | The GUID of a user or user group to receive the content. |
-| `entity` / `entities` | `Guid` / `IEnumerable<Guid>` | The GUID of the entity to display (camera, door, area, and so on). |
+| `entity` / `entities` | `Guid` / `IEnumerable<Guid>` | The GUID of the entity to display, such as a camera, door, or area. |
 | `forceDisplay` | `bool` | Controls what happens when the active page has no available tiles. See the following section. |
-| `enableAudio` | `bool` | When `true`, audio is enabled automatically for cameras that support it. |
+| `enableAudio` | `bool` | When `true`, audio is enabled automatically for cameras that support it, provided the recipient has the privilege to use audio. |
 
 When the recipient has multiple monitors, Security Desk searches for a monitor that can display the content, following the priority described in the forceDisplay section below.
 
 ## Displaying content in a specific tile
 
-`DisplayInTile` sends serialized content to a specific monitor and optionally a specific tile. Unlike `DisplayEntityInSecurityDesk`, this method targets a monitor by logical ID and accepts arbitrary content in XML format.
+`DisplayInTile` sends serialized content to a specific monitor and optionally a specific tile. It targets a monitor by logical ID and accepts XML describing a tile content group. `DisplayEntityInSecurityDesk` targets recipients by GUID and lets Security Desk build the content from entity GUIDs.
 
 ActionManager method signatures:
 
@@ -121,9 +121,9 @@ void DisplayInTile(int monitorId, string xmlContent, bool forceDisplay);
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `monitorId` | `int` | The logical ID of the target monitor. |
-| `tileId` | `int` | The 1-based index of the tile in the tile layout. Tiles are numbered in row-major order (left-to-right, top-to-bottom). When omitted, the content displays in the first empty tile. |
+| `tileId` | `int` | The 1-based index of the tile in the tile layout. Tiles are numbered in row-major order, from left to right and top to bottom. When omitted, Security Desk tries a free tile, then replaces the oldest eligible occupied tile if no free tile is available. |
 | `xmlContent` | `string` | An XML string describing the content to display. |
-| `forceDisplay` | `bool` | When `true` and the requested tile does not exist in the active page, Security Desk finds the first opened monitoring task with enough tiles, or opens a new one. |
+| `forceDisplay` | `bool` | When `true` and the requested tile does not exist in the active page, Security Desk finds the first opened *Monitoring* task with enough tiles, or opens a new one. |
 
 If the `tileId` exceeds the number of tiles in the current pattern and `forceDisplay` is `false`, the content is not displayed.
 
@@ -133,22 +133,24 @@ The `forceDisplay` parameter controls how Security Desk places content when the 
 
 ### DisplayEntityInSecurityDesk
 
-Security Desk searches for a monitoring task that has enough tiles, following this priority order:
+For user and user-group recipients, Security Desk searches for a *Monitoring* task that has enough eligible tiles. Unless the operator's visual options require a new task, the search starts with the recipient application's active monitor:
 
-1. The active page on the target monitor
+1. The active page on the application's active monitor
 2. Active pages on other monitors belonging to the same application
 3. Inactive pages on other monitors
-4. Inactive pages on the target monitor
+4. Inactive pages on the application's active monitor
 
-If no suitable monitoring task exists, Security Desk creates a new one with a default tile pattern sized for the requested content.
+If no suitable *Monitoring* task exists, Security Desk creates a new one with a default tile pattern sized for the requested content.
 
-When `forceDisplay` is `false`, the content is placed in free tiles only. When `forceDisplay` is `true`, the content can replace existing tile content.
+When `forceDisplay` is `false`, the content is placed in free tiles only. When `forceDisplay` is `true`, the content can replace the oldest eligible occupied tile. Locked tiles and the operator's visual options affect placement. A new *Monitoring* task can be created with either value. An existing inactive task that receives content is not automatically selected by this operation.
 
 ### DisplayInTile
 
-When `forceDisplay` is `false`, Security Desk uses the active page on the target monitor. If the requested tile does not exist or the active page is not a monitoring task, the content is not displayed.
+When `forceDisplay` is `false`, Security Desk uses the active tile layout on the target monitor. If the requested tile does not exist, the active page has no tile layout, or the active page is a *Maps* task, the content is not displayed.
 
-When `forceDisplay` is `true`, Security Desk searches the pages on the target monitor for a monitoring task with enough tiles (active page first, then other pages). If none is found, Security Desk creates a new monitoring task, switches to it, and displays the content there.
+When `forceDisplay` is `true`, Security Desk searches the pages on the target monitor for a *Monitoring* task with enough tiles, checking the active page first and then the other pages. If none is found, Security Desk creates a new *Monitoring* task, switches to it, and displays the content there.
+
+For `DisplayInTile`, `forceDisplay` controls task selection, not whether an occupied tile can be replaced. An explicit `tileId` addresses that tile. Omitting it tries a free tile and then an eligible occupied tile, even when `forceDisplay` is `false`.
 
 ```csharp
 Guid userB = ...;
@@ -163,7 +165,7 @@ engine.ActionManager.DisplayEntityInSecurityDesk(userB, camera, forceDisplay: tr
 
 ## Tile numbering
 
-Tiles are numbered starting from 1 in row-major order. The numbering follows the tile pattern applied to the monitoring task. For example, in a 2x2 pattern:
+Tiles are numbered starting from 1 in row-major order. The numbering follows the tile pattern applied to the *Monitoring* task. For example, in a 2x2 pattern:
 
 ```text
 [1][2]
@@ -177,13 +179,13 @@ In a pattern with spanning tiles:
 [  4 ][5]
 ```
 
-Tile 4 spans two columns. The maximum number of tiles in a pattern is 16.
+Tile 4 spans two columns. Use a positive tile index that exists in the target layout; the available positions depend on its pattern.
 
-No `ActionManager` method queries the current tile pattern or tile count on a remote monitor. To discover the available tiles, use `GetTile` to read individual tile positions.
+No `ActionManager` method queries the current tile pattern or tile count on a remote monitor. `GetTile` reads an individual position, but an empty result does not establish whether that position exists: it can also indicate that no response was received or that the active page has no tile content.
 
 ## Content XML format
 
-The `xmlContent` parameter accepts a `TileContentGroup` root element containing a `Contents` element with one or more content type elements.
+The `xmlContent` parameter requires a content group at the root. To display a camera, map, web page, or tile plugin, place its element inside `TileContentGroup/Contents`.
 
 ```xml
 <TileContentGroup>
@@ -193,22 +195,16 @@ The `xmlContent` parameter accepts a `TileContentGroup` root element containing 
 </TileContentGroup>
 ```
 
-XML element names and attribute names are case-sensitive. Use the exact casing shown in the table below.
+XML element names and attribute names are case-sensitive. See [Monitoring tile content XML reference](platform-sdk-monitoring-tile-content-xml) for attributes, defaults, group nesting, and the content returned by `GetTile`.
 
-The following content types are supported:
+`EventContent` and `CustomEventContent` are also content groups. Preserve their returned XML when redisplaying an event tile. An alarm tile returns its serializable child contents as a `TileContentGroup`; redisplaying that XML does not restore the alarm instance or alarm-management behavior.
 
-| XML element | Description | Key attributes |
-|-------------|-------------|----------------|
-| `VideoContent` | Live or playback video from a camera. | `Camera` (GUID), `VideoMode` (`Live` or `Playback`), `CurrentTime` (UTC ticks, for playback) |
-| `Map` | A map entity. | `Map` (GUID) |
-| `WebContent` | A web page. | `Url` (string) |
-| `TilePlugin` | A tile plugin entity. | `TilePlugin` (GUID) |
+> [!IMPORTANT]
+> Invalid XML or a content element without a group root can clear the addressed tile. A successful return from `DisplayInTile` does not confirm that Security Desk accepted or displayed the content.
 
-`AlarmContent`, `EventContent`, and `CustomEventContent` are not valid for `DisplayInTile`. These types are created by Security Desk in response to alarms and events and do not have public constructors.
+For creating content inside a Workspace extension, see [About content builders](workspace-sdk-content-builders).
 
-For the complete content class hierarchy and properties, see [About content builders](workspace-sdk-content-builders).
-
-### Display a live camera
+### Displaying a live camera
 
 ```csharp
 string xml = $"<TileContentGroup><Contents><VideoContent VideoMode=\"Live\" Camera=\"{cameraGuid}\"/></Contents></TileContentGroup>";
@@ -216,7 +212,7 @@ string xml = $"<TileContentGroup><Contents><VideoContent VideoMode=\"Live\" Came
 engine.ActionManager.DisplayInTile(monitorId, 1, xml);
 ```
 
-### Display a playback stream starting at a specific time
+### Displaying a playback stream starting at a specific time
 
 ```csharp
 string xml = $"<TileContentGroup><Contents><VideoContent VideoMode=\"Playback\" Camera=\"{cameraGuid}\" CurrentTime=\"{startTime.ToUniversalTime().Ticks}\"/></Contents></TileContentGroup>";
@@ -226,7 +222,7 @@ engine.ActionManager.DisplayInTile(monitorId, 1, xml, forceDisplay: true);
 
 ## Reading tile content
 
-`GetTile` retrieves the current content of a specific tile as an XML string in the same `TileContentGroup` format used by `DisplayInTile`.
+`GetTile` retrieves the current content of a specific tile as an XML string. The root identifies the content group, such as `TileContentGroup`, `EntityContentGroup`, or `EventContent`. Preserve the root and its attributes when redisplaying the result.
 
 ```csharp
 string xml = engine.ActionManager.GetTile(monitorId, tileId);
@@ -234,11 +230,13 @@ string xml = engine.ActionManager.GetTile(monitorId, tileId);
 
 `GetTile` reads from the active page on the target monitor.
 
-Returns `String.Empty` if the tile is empty, if the active page is not a tile-based page (for example, a report or configuration page), or if no response is received within 30 seconds. The call fails if the tile does not exist or the active page has no tile layout.
+`GetTile` returns `String.Empty` when the tile is empty, the active page does not host a tile layout, the SDK cannot resolve the monitor before sending the request, or no response is received within 30 seconds. An empty result alone does not prove that the tile exists or is empty. If Security Desk reports that the monitor or tile does not exist, or that its tile layout is unavailable, `GetTile` throws `SdkException`.
+
+The asynchronous pair `BeginGetTile(int monitorId, int tileId, AsyncCallback callback, object state)` and `EndGetTile(IAsyncResult asyncResult)` retrieves the same XML. Use it to avoid blocking your application's UI while waiting for a response. Reading and redisplaying a tile preserves only the information represented in its XML, not every property of the original content.
 
 ## Clearing tiles
 
-`ClearTile` removes the content from a specific tile on a monitor.
+`ClearTile` removes the content from a specific tile in the active layout on a monitor. Use a positive, 1-based tile ID. It does not select or create another *Monitoring* task.
 
 ActionManager method signatures:
 
@@ -305,7 +303,7 @@ void SendMessage(Guid recipient, string message, int timeout);
 |-----------|------|-------------|
 | `recipient` | `Guid` | The GUID of a user or user group. |
 | `message` | `string` | The message text to display. |
-| `timeout` | `int` | The number of seconds the message stays visible. Use `0` for no timeout (the operator must dismiss it manually). |
+| `timeout` | `int` | The number of seconds the message stays visible. Use `0` for no timeout; the operator must dismiss it manually. |
 
 If a new message is sent while a previous message is still displayed, the previous message is closed and replaced.
 
@@ -330,7 +328,7 @@ void PlaySound(Guid recipientId, Guid soundFileId);
 
 ## Toggling stream privacy protection
 
-`ShowOriginalStreamsForAllTiles` and `ShowProtectedStreamsForAllTiles` switch all tiles in the active monitoring task between original and privacy-protected video streams.
+`ShowOriginalStreamsForAllTiles` and `ShowProtectedStreamsForAllTiles` switch all tiles in the active *Monitoring* task between original and privacy-protected video streams.
 
 ActionManager method signatures:
 
@@ -348,5 +346,5 @@ void ShowProtectedStreamsForAllTiles(IEnumerable<Guid> recipients);
 
 ## See also
 
-- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, authentication, and logging on to Security Center.
+- [Connecting to Security Center](platform-sdk-getting-started): Engine setup, Application entities, the `ApplicationType` enumeration, authentication, and logging on to Security Center.
 - [About the Engine entity cache](platform-sdk-entity-cache): How the Engine caches entity data locally.

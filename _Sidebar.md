@@ -18,6 +18,7 @@
 * [Security Center events](platform-sdk-events)
 * [Actions](platform-sdk-actions)
 * [Security Desk](platform-sdk-security-desk)
+* [Monitoring tile content XML](platform-sdk-monitoring-tile-content-xml)
 * [Custom events](platform-sdk-custom-events)
 * [Event-to-actions](platform-sdk-event-to-actions)
 * [Managing macros](platform-sdk-macros)
