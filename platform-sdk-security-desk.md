@@ -254,9 +254,11 @@ void ClearTasksOnMonitor(int monitorId);
 
 ## Sending a saved task
 
-A **user task** is a saved workspace configuration that captures a complete snapshot of a task page, including which entities appear in which tiles and what tile layout pattern is used. Operators save them as either public or private. Public tasks are stored as `EntityType.UserTask` entities and are visible to users with sufficient access level. Private tasks are stored in the owning user's profile and are not entities; retrieve them with `UserTaskManager.GetPrivateTasks`. `SendUserTaskToMonitor` accepts only the GUID of a public `UserTask` entity.
+A **user task** stores the configuration of a task page. The saved settings depend on the task type, such as tile layouts and displayed entities for a *Monitoring* task or filters for a report task.
 
-`SendUserTaskToMonitor` sends a saved user task to a monitor. The task opens automatically on the target display without prompting the recipient. Because user tasks include both tile content and tile layout, this is the only way to remotely change the tile pattern on another user's monitor.
+Operators save them as either public or private. Public tasks are stored as `EntityType.UserTask` entities and are visible to users with sufficient access level. Private tasks are stored in the owning user's profile and are not entities; retrieve them with `UserTaskManager.GetPrivateTasks`. `SendUserTaskToMonitor` accepts only the GUID of a public `UserTask` entity.
+
+`SendUserTaskToMonitor` sends a request to open a saved public task without asking the recipient to accept it. The caller requires `SdkPrivilege.SendUserTask`, and the recipient requires `SdkPrivilege.ChangeWorkspace`, `SdkPrivilege.ViewUserTasks`, and the privileges needed to open the task's page type. The recipient's Security Desk must support that page type. A successful method return does not confirm that the task opened.
 
 ActionManager method signatures:
 
@@ -269,9 +271,9 @@ void SendUserTaskToMonitor(int monitorId, Guid userTaskId);
 | `monitorId` | `int` | The logical ID of the target monitor. |
 | `userTaskId` | `Guid` | The GUID of a saved user task entity. |
 
-If the task is not already open, it is added as a new page on the target monitor and becomes the active page. If the same task is already open on that monitor, it is reloaded in place.
+In full-screen mode, Security Desk opens the task on the requested monitor. In windowed mode, it displays the task in the active Security Desk window. If the same saved task is already open on the receiving monitor, it is reloaded at its existing tab position; otherwise, a new page is added. The task becomes the active page.
 
-Retrieve available user tasks through `UserTaskManager`:
+Retrieving public or private saved tasks through `UserTaskManager` requires `SdkPrivilege.ViewUserTasks`. Parameterless overloads use the currently logged-on user. Overloads that accept a user GUID or a `User` instance also require access to that user entity.
 
 ```csharp
 // Public tasks visible to the current user
@@ -281,13 +283,39 @@ IEnumerable<IUserTask> publicTasks = engine.UserTaskManager.GetPublicTasks();
 IEnumerable<IUserTask> privateTasks = engine.UserTaskManager.GetPrivateTasks(userGuid);
 ```
 
+| Lookup | Public tasks | Private tasks |
+|---|---|---|
+| Current user | `GetPublicTasks()` | `GetPrivateTasks()` |
+| Specified user GUID | `GetPublicTasks(Guid user)` | `GetPrivateTasks(Guid user)` |
+| Specified user entity | `GetPublicTasks(User user)` | `GetPrivateTasks(User user)` |
+| Asynchronous listing | `GetPublicTasksAsync(User user)` | `GetPrivateTasksAsync(User user)` |
+| Task GUID | `GetPublicTask(Guid task)` | `GetPrivateTask(Guid task)` |
+
+Synchronous list methods return `IEnumerable<IUserTask>`. Asynchronous list methods return `Task<IEnumerable<IUserTask>>`. Single-task lookups return `IUserTask`, or `null` when no matching task is found. `GetPrivateTask(Guid task)` searches the currently logged-on user's private tasks.
+
+| `IUserTask` member | Meaning |
+|---|---|
+| `Guid` | The saved task's identifier. |
+| `Name` | The saved task's name. |
+| `UserTaskType` | Whether the task is public or private. |
+| `TaskType` | The task-page type GUID. |
+| `TaskSubType` | The task-page subtype GUID; it can be `Guid.Empty`. |
+| `Content` | Saved tile-content information; the collection can be empty. |
+| `Pattern` | Tile-layout information when available; check for `null` before using it. |
+
 Use `GetPublicTasks()` when you need a task to send to a monitor. Private tasks are not valid inputs to `SendUserTaskToMonitor`.
 
 ```csharp
 IUserTask task = engine.UserTaskManager.GetPublicTasks().FirstOrDefault(t => t.Name == "Lobby Cameras");
-
-engine.ActionManager.SendUserTaskToMonitor(monitorId, task.Guid);
+if (task != null)
+{
+    engine.ActionManager.SendUserTaskToMonitor(monitorId, task.Guid);
+}
 ```
+
+Create and delete saved tasks in Security Desk. `Engine.CreateEntity` and `Engine.DeleteEntity` do not support `EntityType.UserTask`.
+
+`UserTaskManager` has no methods to create, save, or delete tasks. Existing public tasks expose writable `Name`, `Context`, `TaskType`, and `TaskSubType` properties through `Genetec.Sdk.Entities.UserTask`, subject to permissions. `PrivateUserTask` exposes read-only properties.
 
 ## Sending a message
 
