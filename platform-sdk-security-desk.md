@@ -271,7 +271,9 @@ void SendUserTaskToMonitor(int monitorId, Guid userTaskId);
 | `monitorId` | `int` | The logical ID of the target monitor. |
 | `userTaskId` | `Guid` | The GUID of a saved user task entity. |
 
-In full-screen mode, Security Desk opens the task on the requested monitor. In windowed mode, it displays the task in the active Security Desk window. If the same saved task is already open on the receiving monitor, it is reloaded at its existing tab position; otherwise, a new page is added. The task becomes the active page.
+In full-screen mode, Security Desk opens the task on the requested monitor. In windowed mode, it displays the task in the active Security Desk window. If the same saved task is already open on the receiving monitor, Security Desk reloads the open page from the saved task at its existing tab position; otherwise, it adds a new page. The task becomes the active page.
+
+To make an open task the active page, call `SendUserTaskToMonitor` again with the same monitor ID and task GUID. Security Desk replaces the open page with the saved task configuration, so unsaved changes to filters or tile contents are lost.
 
 Retrieving public or private saved tasks through `UserTaskManager` requires `SdkPrivilege.ViewUserTasks`. Parameterless overloads use the currently logged-on user. Overloads that accept a user GUID or a `User` instance also require access to that user entity.
 
