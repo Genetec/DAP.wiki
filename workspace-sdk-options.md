@@ -1,6 +1,6 @@
 # About options extensions
 
-Options extensions add custom settings pages to Security Desk and Config Tool preferences. They allow users to configure your module's behavior through the standard options interface.
+Options extensions add custom settings pages to Security Desk and Config Tool preferences. Users configure your module's behavior on these pages.
 
 Use an options extension when your module needs persistent user-facing settings that belong in the application's preferences dialog instead of in a task, page, or configuration pane.
 
@@ -89,7 +89,7 @@ public class SampleModule : Module
 
 The `Workspace.Options` collection manages registered extensions:
 
-| Method | Description |
+| Member | Description |
 |--------|-------------|
 | `Register(OptionsExtension)` | Register extension |
 | `Unregister(OptionsExtension)` | Unregister extension |
@@ -100,9 +100,69 @@ The `Workspace.Options` collection manages registered extensions:
 | `this[string]` | Get extension by name |
 | `Count` | Number of extensions |
 
+## Reading built-in application options
+
+Use `Workspace.Options` to retrieve a built-in options extension, and then read its settings through the property indexer. Built-in settings are read-only through the SDK. Operators change them in the application's *Options* dialog.
+
+`OptionsExtension` and `OptionsExtensionNames` are in the `Genetec.Sdk.Workspace.Options` namespace.
+
+### Built-in option groups
+
+`OptionsExtensionNames` defines these group identifiers. The property keys shown are examples of readable settings in each group.
+
+| Group identifier | Settings | Example property keys and types |
+|---|---|---|
+| `OptionsExtensionNames.Alarm` | Alarm notifications and display | `PlaySound`: `bool`; `BringApplicationToTop`: `bool` |
+| `OptionsExtensionNames.ConfigTool` | Config Tool preferences | `HideToolbar`: `bool`; `HideToolbarWhenFullscreen`: `bool` |
+| `OptionsExtensionNames.DateTime` | Time zones and timestamp display | `UseDeviceTimezones`: `bool`; `SpecificTimezone`: `string`; `DisplayTimezoneAbbreviation`: `bool` |
+| `OptionsExtensionNames.General` | Security Desk preferences | `DisplayViewerLayoutOnStartup`: `bool`; `ShowInactiveDevicesOnMonitorTasks`: `bool` |
+| `OptionsExtensionNames.Performance` | Report and entity browser limits | `MaxCameraPerReportsResult`: `int`; `MaxEntityBrowserResultCount`: `int` |
+| `OptionsExtensionNames.UserInteraction` | Confirmation prompts and displayed information | `AskBeforeTaskDelete`: `bool`; `ShowLogicalId`: `bool` |
+| `OptionsExtensionNames.Video` | Video display and playback | `StretchVideoToTile`: `bool`; `EventPlaybackDelay`: `int` |
+| `OptionsExtensionNames.Visual` | Taskbar and tile appearance | `DisplayFullEntityName`: `bool`; `TaskbarAutoHide`: `bool` |
+
+Read settings from your initialized `Workspace`. Use `Contains` to check whether a group is registered in the current application before retrieving it:
+
+```csharp
+if (Workspace.Options.Contains(OptionsExtensionNames.Visual))
+{
+    OptionsExtension visuals = Workspace.Options[OptionsExtensionNames.Visual];
+    bool displayFullEntityName = (bool)visuals["DisplayFullEntityName"];
+    bool taskbarAutoHide = (bool)visuals["TaskbarAutoHide"];
+}
+```
+
+The group identifier and property key are separate values. For example, `OptionsExtensionNames.Visual` identifies the group, and `"DisplayFullEntityName"` identifies a setting within it. Cast the returned `object` to the setting's type.
+
+### Following the application's time zone settings
+
+Read the settings under **Options > Date and time** through `OptionsExtensionNames.DateTime`:
+
+| Property key | Meaning |
+|---|---|
+| `UseDeviceTimezones` | `true` when each device's time zone is selected; `false` when a fixed time zone is selected. |
+| `SpecificTimezone` | Windows time zone ID for the fixed selection. |
+| `DisplayTimezoneAbbreviation` | Whether timestamps include a time zone abbreviation. |
+
+For timestamps without an applicable device time zone, select the display time zone as follows:
+
+```csharp
+OptionsExtension options = Workspace.Options[OptionsExtensionNames.DateTime];
+bool useDeviceTimezones = (bool)options["UseDeviceTimezones"];
+bool displayTimezoneAbbreviation = (bool)options["DisplayTimezoneAbbreviation"];
+
+TimeZoneInfo timeZone = useDeviceTimezones
+    ? TimeZoneInfo.Local
+    : TimeZoneInfo.FindSystemTimeZoneById((string)options["SpecificTimezone"]);
+```
+
+When device time zones are enabled, general timestamps use the Windows local time zone of the computer running Security Desk or Config Tool. `SpecificTimezone` retains the fixed selection while device mode is active, so read `UseDeviceTimezones` before selecting the time zone.
+
+For a timestamp in UTC, pass the selected `timeZone` to `TimeZoneInfo.ConvertTimeFromUtc`. Use `displayTimezoneAbbreviation` when formatting the timestamp text.
+
 ## Property registration
 
-Register properties in the constructor to track settings values in memory, each with a default value. Registration does not persist anything; to store the values across sessions, read and write them in `Load` and `Save`:
+Register properties in the constructor to track settings values in memory, each with a default value. Registration does not persist anything; to store the values across sessions, read and write them in `Load` and `Save`.
 
 Prefix property names with an identifier for your module to avoid collisions with other options extensions in the same application. `RegisterProperty` returns `false` if the name is already registered, even by a different extension class; the existing registration keeps its type and default value.
 
@@ -111,8 +171,8 @@ public class MyOptions : OptionsExtension
 {
     public MyOptions()
     {
-        RegisterProperty("EnableFeature", typeof(bool), defaultValue: true);
-        RegisterProperty("RefreshInterval", typeof(int), defaultValue: 30);
+        RegisterProperty("MyModuleEnableFeature", typeof(bool), defaultValue: true);
+        RegisterProperty("MyModuleRefreshInterval", typeof(int), defaultValue: 30);
     }
 }
 ```
@@ -122,8 +182,8 @@ Access properties using the indexer:
 ```csharp
 public bool EnableFeature
 {
-    get => (bool)this["EnableFeature"];
-    set => this["EnableFeature"] = value;
+    get => (bool)this["MyModuleEnableFeature"];
+    set => this["MyModuleEnableFeature"] = value;
 }
 ```
 
@@ -191,8 +251,8 @@ Implement `Load` to read settings from your storage mechanism:
 protected override void Load()
 {
     // Read from file, registry, or other storage
-    this["EnableFeature"] = ReadSetting("EnableFeature", true);
-    this["RefreshInterval"] = ReadSetting("RefreshInterval", 30);
+    this["MyModuleEnableFeature"] = ReadSetting("EnableFeature", true);
+    this["MyModuleRefreshInterval"] = ReadSetting("RefreshInterval", 30);
 }
 ```
 
@@ -201,8 +261,8 @@ Implement `Save` to persist settings:
 ```csharp
 protected override void Save()
 {
-    WriteSetting("EnableFeature", this["EnableFeature"]);
-    WriteSetting("RefreshInterval", this["RefreshInterval"]);
+    WriteSetting("EnableFeature", this["MyModuleEnableFeature"]);
+    WriteSetting("RefreshInterval", this["MyModuleRefreshInterval"]);
 }
 ```
 
@@ -215,8 +275,8 @@ Override `RestoreToDefault` to reset settings:
 ```csharp
 protected override void RestoreToDefault()
 {
-    this["EnableFeature"] = true;
-    this["RefreshInterval"] = 30;
+    this["MyModuleEnableFeature"] = true;
+    this["MyModuleRefreshInterval"] = 30;
 }
 ```
 

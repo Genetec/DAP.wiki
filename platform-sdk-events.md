@@ -3,9 +3,9 @@
 The Security Center SDK allows applications to subscribe to events from entities in the system and raise events programmatically. Events notify your application when something happens, such as a door opening, a camera going offline, or a custom event being raised.
 
 > [!NOTE]
-> Events are notifications that something happened. For commands directed at entities your application owns (a request to unlock a door, arm a zone), see [Receiving actions](platform-sdk-actions). To send commands to entities from your application, use the methods on `Engine.ActionManager`.
+> For commands directed at entities your application owns, such as a request to unlock a door or arm a zone, see [Receiving actions](platform-sdk-actions). To send commands to entities from your application, use the methods on `Engine.ActionManager`.
 
-This page covers operational events delivered through `Engine.EventReceived`, such as access granted, door state, video, and alarm events. To detect changes to entity properties, custom fields, relationships, or entity lifecycle, see [Detecting entity changes](platform-sdk-detecting-entity-changes).
+Operational events delivered through `Engine.EventReceived` include access granted, door state, video, and alarm events. To detect changes to entity properties, custom fields, relationships, or entity lifecycle, see [Detecting entity changes](platform-sdk-detecting-entity-changes).
 
 ## Event subscription
 
@@ -64,7 +64,20 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 }
 ```
 
-`LicensePlateReadEventArgs` also exposes the read's annotation values as string properties: `ConfidenceScore`, `StateName`, `VehicleType`, `VehicleMake`, `VehicleSpeed`, `RelativeMotion`, `CharactersHeight`, and `Context`. Each property reads a specific annotation field: `StateName` from "State Name", `VehicleType` from "Vehicle Type", `VehicleMake` from "Vehicle Make", `RelativeMotion` from "Relative Motion", `CharactersHeight` from "Characters Height", `ConfidenceScore` from "Confidence Score", `Context` from "Context", and `VehicleSpeed` from "Speed". The values are present when the ALPR unit supplies the annotation; the matching is not case sensitive. Annotation fields are configured in the ALPR settings of Security Center.
+`LicensePlateReadEventArgs` exposes the read's annotation values as string properties:
+
+| Property | Annotation field |
+|---|---|
+| `ConfidenceScore` | "Confidence Score" |
+| `StateName` | "State Name" |
+| `VehicleType` | "Vehicle Type" |
+| `VehicleMake` | "Vehicle Make" |
+| `VehicleSpeed` | "Speed" |
+| `RelativeMotion` | "Relative Motion" |
+| `CharactersHeight` | "Characters Height" |
+| `Context` | "Context" |
+
+The values are present when the automatic license plate recognition (ALPR) unit supplies the annotation; the matching is not case sensitive. Annotation fields are configured in the ALPR settings of Security Center.
 
 For a custom annotation field, cast `e.Event` to `LprReadEvent` and call `GetAttributeValue(name)`, passing the annotation field name; the lookup is not case sensitive and returns `null` when the field is absent. `AttributesXml` holds the same data as an XML document, with an `Attributes` root element whose `Attribute` child elements carry the field name in a `name` attribute and the value as element text, if you need to enumerate every field.
 
@@ -121,7 +134,7 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
 
 ## About the source entity
 
-The `SourceGuid` (on `EventReceivedEventArgs`) or `SourceEntity` (on the `Event` object) identifies the entity that generated the event. This is the primary entity the event is about.
+The `SourceGuid` property on `EventReceivedEventArgs` or the `SourceEntity` property on the `Event` object identifies the entity that generated the event. This is the primary entity the event is about.
 
 Source entity examples include:
 
@@ -133,26 +146,26 @@ An event can have multiple related entities stored in the `RelatedEntities` coll
 
 ## Group related events with `GroupId`
 
-The `GroupId` property enables event de-duplication in the Monitoring task. When multiple events share the same non-empty `GroupId`, Security Desk displays them as a single entry while still triggering event-to-actions for each individual event.
+The `GroupId` property enables event de-duplication in the *Monitoring* task. When multiple events share the same non-empty `GroupId`, Security Desk displays them as a single entry while still triggering event-to-actions for each individual event.
 
-Use `GroupId` when multiple components report the same occurrence. For example, if an access control unit and the Access Manager role both report the same access event, assign the same `GroupId` to both events. Security Desk then displays one entry in the Monitoring task instead of duplicates.
+Use `GroupId` when multiple components report the same occurrence. For example, if an access control unit and the Access Manager role both report the same access event, assign the same `GroupId` to both events. Security Desk then displays one entry in the *Monitoring* task instead of duplicates.
 
 When raising events from multiple sources that represent the same logical occurrence, assign the same `GroupId` to consolidate their display:
 
 ```csharp
-var correlationId = Guid.NewGuid();
+Guid correlationId = Guid.NewGuid();
 
-var event1 = engine.ActionManager.BuildEvent(EventType.DoorRexOn, door1Guid);
+Event event1 = engine.ActionManager.BuildEvent(EventType.DoorRexOn, door1Guid);
 event1.GroupId = correlationId;
 
-var event2 = engine.ActionManager.BuildEvent(EventType.DoorRexOn, door2Guid);
+Event event2 = engine.ActionManager.BuildEvent(EventType.DoorRexOn, door2Guid);
 event2.GroupId = correlationId;
 
 engine.ActionManager.RaiseEvent(event1);
 engine.ActionManager.RaiseEvent(event2);
 ```
 
-Both events trigger their configured actions, but the Monitoring task displays only one entry.
+Both events trigger their configured actions, but the *Monitoring* task displays only one entry.
 
 ## Classify delayed events with `OfflinePeriodType`
 
@@ -214,8 +227,8 @@ The `BuildEvent` method creates an event instance for the specified event type a
 Each entity has a `SupportedEvents` property that lists the event types it produces:
 
 ```csharp
-var door = engine.GetEntity(doorGuid);
-foreach (var eventType in door.SupportedEvents)
+Entity door = engine.GetEntity(doorGuid);
+foreach (EventType eventType in door.SupportedEvents)
 {
     Console.WriteLine($"Supported: {eventType}");
 }
@@ -226,7 +239,7 @@ foreach (var eventType in door.SupportedEvents)
 You can set `Timestamp` to a past time and `OfflinePeriod` to indicate the event occurred while offline:
 
 ```csharp
-var eventInstance = engine.ActionManager.BuildEvent(EventType.DoorRexOn, doorGuid);
+Event eventInstance = engine.ActionManager.BuildEvent(EventType.DoorRexOn, doorGuid);
 eventInstance.Timestamp = DateTime.UtcNow.AddHours(-2);
 eventInstance.OfflinePeriod = OfflinePeriodType.GracePeriod;
 engine.ActionManager.RaiseEvent(eventInstance);
@@ -244,6 +257,8 @@ Calling `RaiseEvent` with an event type that the current application is not allo
 Events raised through `RaiseEvent` are sent to other connected applications that have the source entity loaded, but not to the application that raised them. `RaiseEvent` does not guarantee persistence. When the SDK provides an entity-specific method for the operation, use that method instead of constructing the corresponding event manually.
 
 See [Raising custom events](platform-sdk-custom-events) for the event type that all SDK applications can raise on any entity.
+
+To verify receipt of a custom event, use a separate SDK connection. See [Subscribe to custom events](platform-sdk-custom-events#subscribe-to-custom-events) for the receiving connection's setup requirements.
 
 ## Event transactions
 

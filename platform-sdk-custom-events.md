@@ -6,9 +6,9 @@ Applications can raise custom events on entities, monitor them in real time, and
 
 Custom events are user-defined events that supplement the built-in Security Center events. They allow you to:
 
-- Define events specific to your integration or workflow
-- Raise events on any entity in the system
-- Display events in the Monitoring task
+- Define events specific to your integration or workflow.
+- Raise events on any entity in the system.
+- Display events in the *Monitoring* task.
 - Trigger event-to-action rules. See [Event-to-actions](platform-sdk-event-to-actions).
 
 ## Access the custom event service
@@ -277,7 +277,9 @@ eventInstance.ExtraHiddenPayload = "{\"sensorId\": 42, \"reading\": 98.6}";
 
 ## Subscribe to custom events
 
-Subscribe to the `Engine.EventReceived` event and check for `CustomEventReceivedEventArgs`:
+An SDK connection does not receive the custom events it raises through `ActionManager.RaiseEvent`. To receive a custom event that your application raises, use a separate `Engine` connection logged on to the same Directory.
+
+The receiving connection's event filter must allow `EventType.CustomEvent`. Subscribe to `Engine.EventReceived` on that connection before raising the event, and check for `CustomEventReceivedEventArgs`:
 
 ```csharp
 engine.EventReceived += OnEventReceived;
