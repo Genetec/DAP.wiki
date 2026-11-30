@@ -32,7 +32,7 @@ controller.StreamBeginPlay += OnStreamBeginPlay;
 controller.BlockedCameraRequested += OnBlockedCameraRequested;
 ```
 
-`pluginRoleGuid` is the GUID of the plugin role on whose behalf the controller observes analog monitor activity. The controller uses that role identity when it participates in analog monitor workflows.
+`pluginRoleGuid` identifies the plugin role on whose behalf the controller monitors analog monitor activity.
 
 ## AnalogMonitorController members
 
@@ -90,7 +90,7 @@ private static void OnBlockedCameraRequested(
 
 ## CameraBlockingUserId
 
-Determines whose blocking rules `BlockedCameraRequested` evaluates against. Set this before subscribing to `BlockedCameraRequested` if the integration acts on behalf of a specific user. Leave it `Guid.Empty` to evaluate blocking against the user who last displayed the camera on the analog monitor.
+Specifies the user whose camera-blocking rules apply to the analog monitor. Set this before subscribing to `BlockedCameraRequested` if the integration acts on behalf of a specific user. Leave it `Guid.Empty` to evaluate blocking against the user who last displayed the camera on the analog monitor.
 
 ```csharp
 controller.CameraBlockingUserId = userGuid;

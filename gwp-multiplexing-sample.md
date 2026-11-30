@@ -1,6 +1,6 @@
 # GWP multiplexing sample
 
-This sample demonstrates how to display multiple cameras simultaneously over a single WebSocket connection using the multiplexing feature of Genetec Web Player (GWP). The pattern is well suited to multi-camera grids, video walls, and surveillance dashboards.
+This sample demonstrates how to display multiple cameras simultaneously over a single WebSocket connection using the multiplexing feature of Genetec Web Player (GWP). Use this pattern to display camera grids, video walls, and surveillance dashboards.
 
 ## Download the sample application
 

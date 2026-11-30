@@ -18,7 +18,7 @@ These properties report playback state, connection state, and error information:
 | `StreamingConnectionStatus` | `StreamingConnectionStatus` | Streaming session state, independent of playback |
 | `ErrorDetails` | `ErrorDetails` | Error information when the player enters an error state |
 
-A player can be in state `Playing` with a degraded `StreamingConnectionStatus`, or `Stopped` with an `ErrorDetails` that explains why startup failed. Subscribe to all three when the application needs to surface meaningful messages to an operator.
+A player can be in state `Playing` with a degraded `StreamingConnectionStatus`, or `Stopped` with an `ErrorDetails` that explains why startup failed. Subscribe to `PlayerStateChanged` and `StreamingConnectionStatusChanged` to monitor playback and connection status. If playback fails, read `ErrorDetails` for the cause.
 
 ## MediaPlayer
 
@@ -236,14 +236,14 @@ player.AvailableMetadataStreamChange += (_, _) =>
 
 ## Stream quality and rendering events
 
-Subscribe to these events to surface quality information or react to stream changes:
+Subscribe to these events to monitor stream quality and respond to stream changes:
 
 | Event | Description |
 |---|---|
 | `FrameRendered` | Raised after each frame renders. Carries the rendered frame time. |
-| `BitRateRefreshed`, `FrameRateRefreshed` | Updated stream quality values. |
+| `BitRateRefreshed`, `FrameRateRefreshed` | Reports the current stream bit rate or frame rate. |
 | `RtpPacketsLostRefreshed` | Updated packet loss count. |
-| `VideoDimensionRefreshed`, `VideoRotationChange` | Stream dimensions or rotation changed. Re-layout when this is raised. |
+| `VideoDimensionRefreshed`, `VideoRotationChange` | The stream dimensions or rotation changed. Update the video layout when either event is raised. |
 | `EncryptionStateChanged` | Encrypted stream state changed. |
 
 ## Disposing the player
@@ -260,5 +260,5 @@ Call `MediaPlayer.CleanUpStaticResources()` once, when the application is finish
 ## See also
 
 - [About VideoSourceFilter](media-sdk-video-source-filter): Headless playback that delivers decoded video and audio frames to your code.
-- [About camera blocking](media-sdk-camera-blocking): Evaluating camera-blocking state across Media SDK surfaces.
+- [About camera blocking](media-sdk-camera-blocking): Checking camera-blocking status with the Media SDK.
 - [About OverlayFactory](media-sdk-overlay-factory): Drawing application-owned graphics over camera video.

@@ -40,7 +40,7 @@ finally
 | `CreateAudioQuerier(IEngine, Guid cameraGuid)` | Camera audio recordings. |
 | `CreateQuerier(IEngine, Guid cameraGuid, Guid streamGuid)` | A specific metadata stream associated with the camera. |
 
-All three return a querier ready to be queried. Time values passed to `QuerySequencesAsync` are UTC.
+All three factory methods return a `PlaybackSequenceQuerier`. Time values passed to `QuerySequencesAsync` are UTC.
 
 ## Querying merged ranges
 
@@ -50,7 +50,7 @@ All three return a querier ready to be queried. Time values passed to `QuerySequ
 
 ## Querying by playback source
 
-A camera can record to more than one playback source, such as an Archiver or Auxiliary Archiver. When the application needs source-level information, use `QuerySequencesBySourcesAsync`:
+A camera can record to more than one playback source, such as an Archiver or Auxiliary Archiver. To retrieve recording ranges separately for each playback source, use `QuerySequencesBySourcesAsync`:
 
 ```csharp
 List<PlaybackSource> sources =

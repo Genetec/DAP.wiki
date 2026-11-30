@@ -432,6 +432,8 @@ For deployment details, see [Deploying plugins](plugin-sdk-deployment).
 
 ## See also
 
+Use the Plugin SDK guides for plugin features and the Platform SDK guides for entities, caching, transactions, and logging.
+
 ### Plugin SDK guides
 
 - [Deploying plugins](plugin-sdk-deployment): Plugin packaging, registration, and deployment.

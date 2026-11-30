@@ -14,7 +14,7 @@ Security Center supports two distinct extension models that serve different purp
 | Purpose | Custom UI components | Server-side services |
 | Capabilities | Tasks, pages, widgets, options panels | Database access, failover support, managed lifecycle |
 | Engine instance | Shared with host application | Dedicated instance per role |
-| Access | Logged-in user's privileges and partitions | Full privileges and access to all partitions |
+| Access | Logged-on user's privileges and partitions | Full privileges and access to all partitions |
 
 Access model: The Workspace SDK operates under the privileges and partition access rights of the currently logged-on user. Operations the user lacks privileges for fail, and entities outside their partition access are not visible. The Plugin SDK runs on the server with full privileges and access to all partitions, independent of any user session.
 
@@ -54,7 +54,7 @@ Shared Engine instance: All modules share the same Platform SDK `Engine` instanc
 
 Do not create your own `Engine` instance. The host application manages the Engine lifecycle, including connection and authentication. Your module receives the shared Engine through `Workspace.Sdk` and must not call `LoginManager.LogOn()` or `LoginManager.LogOff()`. To react to connection state changes, subscribe to `LoginManager.LoggedOn` and `LoginManager.LoggingOff` events, or check `LoginManager.IsConnected`.
 
-Assembly loading: Once an assembly is loaded, it cannot be unloaded until the process shuts down. If multiple modules use different versions of the same third-party library, only the first version loaded is used.
+Assembly loading: Once an assembly is loaded, it cannot be unloaded until the process shuts down. If multiple modules use different versions of the same third-party library, different strong-named assembly versions can be loaded side by side. Binding redirects configured for Security Desk or Config Tool can cause those modules to use a single version instead.
 
 Exception handling: An unhandled exception in one module can crash the entire host application.
 
@@ -101,7 +101,7 @@ The `Workspace` class provides access to all SDK features:
 | `ActiveMonitor` | Monitor | Currently active monitor |
 | `DefaultMonitor` | Monitor | Primary monitor |
 | `IsInitialized` | bool | Initialization status |
-| `IsLoaded` | bool | Full load status |
+| `IsLoaded` | bool | Whether the application has finished loading pages |
 | `IsMultipleMonitor` | bool | Multi-monitor mode |
 | `Culture` | CultureInfo | Security Center UI culture selected for the client application |
 

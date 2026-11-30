@@ -12,7 +12,7 @@
 
 `FrameDecodedEventArgs` and the `DecodedFrameContent` it carries are tied to native buffers that the SDK owns. Your handler must dispose the event argument before returning. Calling `Data`, `Y`, `U`, `V`, `Width`, `Height`, or `DataSize` after disposal throws `ObjectDisposedException`. An `IntPtr` value read from `Y`, `U`, or `V`, or a `Bitmap` obtained from `GetBitmap()`, before disposal is different: the exception does not retroactively invalidate it. The native memory it points to can be freed or reused for a later frame, so using that captured value after disposal silently reads the wrong data. Copy what you need before disposing.
 
-`FrameDecoded` can be raised many times per second. Slow handlers create back-pressure on decoding; copy what you need, enqueue work to a processing pipeline, and dispose the event payload before returning.
+`FrameDecoded` can be raised many times per second. Slow event handlers delay decoding. Copy the frame data you need, queue it for processing, and dispose of the event arguments before returning.
 
 ## VideoSourceFilter
 
@@ -144,7 +144,7 @@ Set `AllowSharedPlayback = true` before `Initialize` when multiple source filter
 These rules apply to every frame handler. Re-accessing a disposed `DecodedFrameContent` throws `ObjectDisposedException`. An `IntPtr` or `Bitmap` obtained before disposal is not invalidated by that exception; using it afterward can silently read stale or reused memory.
 
 - Dispose `FrameDecodedEventArgs` or `AudioFrameDecodedEventArgs` before the handler returns. Use `using (e)` so disposal happens even on exceptions.
-- Do not store `DecodedFrameContent`, `DecodedAudioFrameContent`, `RgbDecodedFrame`, or the event argument beyond the handler. Copy data into application-owned buffers if a later thread needs to process it.
+- Do not store `DecodedFrameContent`, `DecodedAudioFrameContent`, `RgbDecodedFrame`, or the event argument beyond the handler. If processing continues after the handler returns, copy the data into buffers owned by your application.
 - Dispose `RgbDecodedFrame` returned by `GetBitmap()` independently from the event argument.
 - When `e.IsBlocked` is `true`, `DecodedFrameContent` is `null`. Branch on `IsBlocked` before accessing frame content.
 - Stop and dispose the filter when processing ends.

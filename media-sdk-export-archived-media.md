@@ -1,6 +1,6 @@
 # About MediaExporter
 
-`MediaExporter` retrieves recorded video from Security Center and writes it to a G64 or G64x package on disk. One exporter handles one or more cameras, one or more time ranges per camera, an optional set of archive sources, a watermark, a playback mode, and the choice of file format.
+`MediaExporter` retrieves recorded video from Security Center and writes it to a G64 or G64x package on disk. Each export can include multiple cameras and multiple time ranges per camera. You can also configure the archive sources, watermark, playback mode, and file format.
 
 `MediaExporter` requires a Platform SDK `Engine` that is logged on to a Directory before you call `Initialize`. The Security Center license must include the Media SDK option.
 
@@ -8,7 +8,7 @@
 
 `MediaExporter` writes export files to the destination folder you pass to `Initialize`. One exporter instance runs one export at a time. To run concurrent exports, create a separate `MediaExporter` for each.
 
-`ExportAsync` returns an `ExportEndedResult` that carries the final status, the exported file paths, and any exception details. Subscribe to `ExportStarted`, `StatisticsReceived`, and `ExportEnded` only when the UI needs live progress; otherwise the result is enough. Treat `ExportResults` as one final status value, not as flags.
+`ExportAsync` returns an `ExportEndedResult` that carries the final status, the exported file paths, and any exception details. Subscribe to `ExportStarted`, `StatisticsReceived`, and `ExportEnded` if your application needs export progress and completion notifications. Otherwise, use the returned result. Treat `ExportResults` as one final status value, not as flags.
 
 ## MediaExporter
 
@@ -217,7 +217,7 @@ File extensions used by export include:
 
 ## Capabilities
 
-The current capability flag is `ExportProgressReporting`. When this flag is present, `StatisticsReceived` carries percentage, bit rate, frame rate, and transferred-bytes values the UI can display. When the flag is absent, drive UI from `ExportEndedResult` instead.
+The current capability flag is `ExportProgressReporting`. When this flag is present, `StatisticsReceived` carries percentage, bit rate, frame rate, and transferred-bytes values the UI can display. When the flag is absent, use `ExportEndedResult` to determine the final export status.
 
 `ExporterCapabilities` is meaningful only after `ExportAsync` has been invoked at least once. Reading it before then throws `InvalidOperationException`, and reading it after `Dispose` returns `None`. Read it from inside an `ExportStarted` handler or after the first `ExportAsync` call returns.
 

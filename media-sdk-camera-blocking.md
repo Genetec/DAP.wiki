@@ -20,7 +20,7 @@ Each of these is independent. An integration can run a pre-flight `IsLiveBlocked
 
 ## LiveBlockingConfiguration
 
-Use `LiveBlockingConfiguration` for a one-shot live-video blocking decision against a specific user.
+Use `LiveBlockingConfiguration` to check whether live video is blocked for a specific user.
 
 ```csharp
 using Genetec.Sdk.Media;
@@ -34,7 +34,7 @@ bool isBlocked = blocking.IsLiveBlocked(cameraGuid, userGuid);
 
 `IsLiveBlocked` requires a camera identifier and a user identifier that resolve to entities the logged-on user can access. Resolve the camera and user entities before calling `IsLiveBlocked`.
 
-Run this check before starting a live workflow that should not begin when video is blocked. It does not subscribe to changes; for ongoing blocking awareness during a session, use `BlockCameraUpdated` on the source filter.
+Run this check before starting a live workflow that should not begin when video is blocked. This check does not monitor subsequent changes. To receive blocking configuration updates during a session, subscribe to `BlockCameraUpdated` on the source filter.
 
 ## MediaPlayer
 
@@ -106,7 +106,7 @@ Analog monitor playback runs through `AnalogMonitorController`, not through `Med
 |---|---|
 | `AnalogMonitorController.BlockedCameraRequested` | `CameraBlockedEventArgs` carries `AnalogMonitorId`, `CameraId`, `UserId`, and `BlockLevel`. |
 
-Set `AnalogMonitorController.CameraBlockingUserId` to choose which Security Center user's blocking rules the controller evaluates against. For the rest of the analog-monitor workflow, see [AnalogMonitorController](media-sdk-analog-monitors).
+Set `AnalogMonitorController.CameraBlockingUserId` to specify the Security Center user whose blocking rules the controller evaluates. For the rest of the analog-monitor workflow, see [AnalogMonitorController](media-sdk-analog-monitors).
 
 ## See also
 

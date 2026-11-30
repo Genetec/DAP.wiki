@@ -26,7 +26,7 @@ components. For details, see
 
 All components inherit from a specialized abstract class such as `ContentBuilder`, `TileWidgetBuilder`, or `DashboardWidgetBuilder`. These classes inherit from the `Component` base class, which provides the shared registration and initialization infrastructure.
 
-Do not inherit from `Component` directly. Inherit from the component-family base class for the extension point you are building, such as `ContentBuilder`, `TileWidgetBuilder`, or `DashboardWidgetBuilder`. The base class returns the component type identifier that the system uses to route the component to the correct consumer.
+Do not inherit from `Component` directly. Inherit from the base class for your extension point, such as `ContentBuilder`, `TileWidgetBuilder`, or `DashboardWidgetBuilder`. The base class returns the component type identifier that the system uses to route the component to the correct consumer.
 
 ### Component members
 
@@ -34,8 +34,8 @@ Do not inherit from `Component` directly. Inherit from the component-family base
 |--------|------|-------------|
 | `Name` | Property (abstract) | Display name for the component. |
 | `UniqueId` | Property (abstract) | Unique identifier for this component instance. Each component must return a distinct GUID. |
-| `Type` | Property (abstract) | Component type identifier returned by the component-family base class. Do not override this yourself. |
-| `IsAvailable` | Property | Whether the component is currently available. Defaults to `false`. Set to `true` after initialization. |
+| `Type` | Property (abstract) | Component type identifier returned by the base class. Do not override this yourself. |
+| `IsAvailable` | Property | Whether the component is available in Security Desk or Config Tool. The default is `false`. Set it to `true` when the component is ready to use and to `false` if a required condition is no longer met. |
 | `Workspace` | Property | The workspace instance. Available after `Initialize(Workspace)` is called. |
 | `Initialize(Workspace)` | Method | Initializes the component with the workspace. Call this before registering the component. |
 | `Initialize()` | Method (protected virtual) | Override to perform setup after `Workspace` is available. Called by `Initialize(Workspace)`. |
@@ -75,7 +75,7 @@ public class SampleModule : Module
 
 ## Component type identifiers
 
-`Genetec.Sdk.Workspace.Components.Components` is the static catalog of component type GUIDs used by the specialized Workspace component base classes. In normal extension code you rarely read these fields directly because the specialized component base classes set `Type` for you, but the identifiers are useful when you inspect `Workspace.Components`, compare component families, or read API tables.
+`Genetec.Sdk.Workspace.Components.Components` is the static catalog of component type GUIDs used by the specialized Workspace component base classes. In normal extension code you rarely read these fields directly because the specialized component base classes set `Type` for you, but the identifiers are useful when you inspect `Workspace.Components`, compare component types, or read API tables.
 
 Common identifiers include:
 
@@ -97,7 +97,7 @@ Common identifiers include:
 | `Components.MapPanelBuilder` | `MapPanelBuilder` |
 | `Components.MapImporter` | `MapImporter` |
 
-The SDK also exposes identifiers for other specialized families such as logon providers, incidents, pinnable content builders, and timeline providers. The detailed guides for those families call out the exact `Type` value that each abstract base class returns.
+The SDK also exposes identifiers for other specialized components such as logon providers, incidents, pinnable content builders, and timeline providers. The guides for these components list the `Type` value returned by each abstract base class.
 
 ## Component types
 

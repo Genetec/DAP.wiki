@@ -80,7 +80,7 @@ After the end of recording, reposition the reader with `SeekAsync` before callin
 | `PlaybackSourceGuid` | `Guid` | Source the frame was read from. |
 | `Sequence` | `DateTimeRange` | The recorded sequence range that contains the frame. |
 
-`RawDataContent` implements `IDisposable`. Use `using` when reading a frame so it disposes regardless of how the loop exits. Do not store `RawDataContent` past the iteration; copy the data into application-owned buffers if a later thread needs to process it.
+`RawDataContent` implements `IDisposable`. Use `using` when reading a frame so it disposes regardless of how the loop exits. Do not retain `RawDataContent` after the loop iteration ends. If the data is needed afterward, copy it into buffers owned by your application.
 
 ## Identify metadata streams
 
@@ -124,7 +124,7 @@ Each returned `RawDataContent` also exposes `MediaType` and `Format`. Use `Media
 
 Native camera metadata is produced by the camera and made available through its Security Center integration. The camera model, firmware, and driver must support the metadata stream. To read recorded native metadata, select a stream listed in `Camera.MetadataStreams` and a time range for which that metadata was recorded.
 
-Use `CreateReader`, `ConnectAsync`, `SeekAsync`, and `ReadAsync` for the selected stream. The reader returns the frame bytes, media type, format, and timestamp. Interpret ONVIF analytics XML as XML, and use the corresponding payload format for vendor-specific metadata. Apply overlay drawing decoding only to frames whose format is `EncodingType.Overlay`.
+Use `CreateReader`, `ConnectAsync`, `SeekAsync`, and `ReadAsync` for the selected stream. The reader returns the frame bytes, media type, format, and timestamp. Parse ONVIF analytics data as XML. Decode vendor-specific metadata according to its payload format. Apply overlay drawing decoding only to frames whose format is `EncodingType.Overlay`.
 
 ## Read a recorded overlay
 
@@ -257,7 +257,7 @@ Security Center overlay metadata follows the effective video encryption setting 
 | In transit only | Encrypted. | Not encrypted by this setting. |
 | In transit and at rest | Encrypted. | Encrypted. |
 
-Use the same reader workflow for all three settings. For recordings encrypted at rest, the client needs the decryption certificate and private key. The SDK handles playback decryption for an authorized client, so readable metadata returned by `ReadAsync` does not mean that the stored or transmitted payload was unencrypted.
+Use the same reader workflow for all three settings. To read recordings encrypted at rest, your application needs the decryption certificate and its private key. The SDK handles playback decryption for an authorized client, so readable metadata returned by `ReadAsync` does not mean that the stored or transmitted payload was unencrypted.
 
 Process the returned bytes using the decoder for their reported `Format`. The metadata category and payload format remain separate from the recording encryption setting.
 
@@ -276,7 +276,7 @@ Use the API that matches the required result:
 
 ## Cancellation
 
-`ConnectAsync`, `SeekAsync`, and `ReadAsync` accept a cancellation token. Pass one when the user can end the read loop by closing the view, switching cameras, or ending the analytics window.
+`ConnectAsync`, `SeekAsync`, and `ReadAsync` accept a cancellation token. Pass a cancellation token so your application can stop reading when the user closes the view, switches cameras, or stops analysis.
 
 ## See also
 
