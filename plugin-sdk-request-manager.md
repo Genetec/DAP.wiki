@@ -281,6 +281,8 @@ var response = engine.RequestManager.SendRequest<GetStatusRequest, StatusRespons
 
 `SendRequestAsync<TRequest, TResponse>(recipientId, request)` is the async form, and both have an overload that takes a `TimeSpan timeout`. `recipientId` is the GUID of the entity the plugin role owns, often the plugin role itself.
 
+`SendRequest` and `SendRequestAsync` throw an `SdkException` when the recipient is a federated entity. To reach a plugin on a federated system, use `SendFederatedRequestAsync`. For more information, see [Federated action requests](#federated-action-requests).
+
 ### Request classes
 
 Define request and response classes:
@@ -429,7 +431,7 @@ Plugins can receive requests that cross Security Center federation boundaries us
 
 ### Overview
 
-Federated action requests allow communication between plugins across federated Security Center systems. The request and response use serialized string payloads, giving you flexibility in the data format.
+A client application on a Federation™ host can send a request to a plugin role on a federated system. The client calls `SendFederatedRequestAsync`, and the plugin handles the request in `OnSdkFederationActionRequestReceived()`. The request and response carry serialized string payloads.
 
 ```csharp
 protected virtual SdkFederationActionResponse OnSdkFederationActionRequestReceived(
@@ -507,9 +509,30 @@ public class MyPlugin : Plugin
 
 Usage notes:
 - Use JSON or another serialization format for request/response payloads
-- Return `null` if your plugin does not handle federated requests
-- Let a failure throw; the RequestManager delivers it to the caller, so you do not serialize an error into the response payload
+- Return `null` if your plugin doesn't handle federated requests
+- Let a failure throw; the RequestManager delivers it to the caller, so you don't serialize an error into the response payload
 - Works for both federated and non-federated Security Center deployments
+
+### Sending a federated request
+
+On the Federation host, call `RequestManager.SendFederatedRequestAsync` or `SendFederatedRequest` with the GUID of a federated entity that the plugin role owns on the federated system, such as a federated custom entity. The Security Center Federation role forwards the request to the federated system, and the request is delivered to the plugin role that owns the entity. Roles aren't federated, so target an entity that the plugin role owns instead of the plugin role itself.
+
+This method sends a command to the plugin role and returns the plugin's response. It uses the `MyFederatedRequest` and `MyFederatedResponse` classes from the implementation example:
+
+```csharp
+public async Task<MyFederatedResponse> SendCommandAsync(Engine engine, Guid recipientId, MyFederatedRequest command)
+{
+    var request = new SdkFederationActionRequest(JsonConvert.SerializeObject(command), Guid.NewGuid());
+
+    SdkFederationActionResponse response = await engine.RequestManager.SendFederatedRequestAsync(recipientId, request);
+
+    return JsonConvert.DeserializeObject<MyFederatedResponse>(response.Response);
+}
+```
+
+Both methods have an overload that takes a `TimeSpan timeout`. They also accept a local recipient, such as the plugin role or an entity it owns on the same system, so a Security Desk or Config Tool module can use the same call on the Federation host and on the federated system.
+
+The plugin receives only the request payload and the request ID. To restrict an action to authorized users, check the user's privileges in the client before you send the request.
 
 ## See also
 
