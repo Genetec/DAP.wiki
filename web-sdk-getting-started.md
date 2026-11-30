@@ -1,6 +1,6 @@
 ﻿# Getting started with the Security Center Web SDK
 
-This page covers authentication, your first API call, response formats, and Web SDK role setup. For the conceptual model (what the Web SDK is, how sessions work), see [About the Security Center Web SDK](web-sdk-overview).
+Authenticate, send your first API request, review response formats, and configure the Web SDK role. For the Web SDK conceptual model and session lifecycle, see [About the Security Center Web SDK](web-sdk-overview).
 
 ## Authentication
 

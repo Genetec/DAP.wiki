@@ -30,7 +30,7 @@ public Incident ReportIncident(
 
 ## Managing categories
 
-Incident categories are system-wide strings. `AddIncidentCategory`, `EditIncidentCategory`, and `RemoveIncidentCategory` return `false` when the operation does not apply, such as an existing name on add, an unknown original or an existing replacement on edit, or blank names. `GetIncidentCategories` returns the current list:
+Incident categories are system-wide strings. `AddIncidentCategory` returns `false` for a null, empty, or existing name. `EditIncidentCategory` returns `false` if either name is null, empty, or whitespace-only, if the original name does not exist, or if the replacement name already exists. `RemoveIncidentCategory` returns `false` if the name is not in the list. `GetIncidentCategories` returns the current list:
 
 ```csharp
 public void ConfigureCategories(Engine engine)

@@ -116,4 +116,4 @@ Confirm the runtime SDK versions, review the Security Center release notes for b
 ## See also
 
 - [Referencing SDK assemblies](platform-sdk-referencing-assemblies): Referencing SDK assemblies and runtime resolution.
-- [SDK certificates](platform-sdk-certificates): SDK certificate fundamentals shared across all SDK families.
+- [SDK certificates](platform-sdk-certificates): SDK certificate fundamentals shared across all SDKs.

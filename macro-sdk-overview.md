@@ -145,7 +145,7 @@ To halt a long-running macro, select the running macro and click **Stop** (squar
 
 In Map Designer (Config Tool), place a **Macro widget** on a map - an icon representing a macro. Override the macro's context for that widget (such as tying it to a specific door or camera).
 
-When operators view the map in Security Desk, they click the macro icon to execute the macro instantly. This provides a quick action mechanism ideal for emergency procedures or location-specific workflows.
+When operators view the map in Security Desk, they click the macro icon to execute the macro instantly. This provides a quick action mechanism for emergency procedures or location-specific workflows.
 
 ### Manual event triggers
 

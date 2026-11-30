@@ -104,7 +104,7 @@ POST /entity?q=entity={guid},Name=New Name,Description=Updated description
 
 -   Updates must use the `POST` method.
 -   Encode all changes in the `q=` query string.
--   The request has no body.
+-   This example sends the name and description in the query string and has no request body.
 
 ## Modifying multi-value fields
 

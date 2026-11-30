@@ -244,8 +244,8 @@ Response:
 
 The request has these requirements:
 
-- The first parameter is the partition GUID.
-- The second parameter is the entity GUID to add.
+- `entity={partition-guid}` selects the partition.
+- `AddMember({entity-guid})` identifies the entity to add.
 - The target entity must support partitions.
 - The caller must have access to the partition and target entity. The Manage partition memberships privilege allows membership changes without the Modify partition properties privilege.
 
@@ -345,8 +345,8 @@ Response:
 ```
 
 > [!NOTE]
-> - First parameter is partition GUID
-> - Second parameter is user or user group GUID
+> - `entity={partition-guid}` selects the partition.
+> - `AddUserAccess({user-guid})` identifies the user or user group to add.
 > - Adds the user or user group to the partition access list
 > - These methods accept only `User` or `UserGroup` GUIDs. Other entity types fail.
 > - The caller must have write access to the partition and sufficient rights to modify the target user or user group.

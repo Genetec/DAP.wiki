@@ -8,7 +8,7 @@ Use the monitor APIs when your extension needs to open pages on a specific displ
 
 When developing for multi-monitor configurations:
 
-**Page placement**: Pages belong to specific monitors. Use `Workspace.ActiveMonitor` for the current context, or index into `Workspace.Monitors` by position to target a specific monitor.
+**Page placement**: Pages belong to specific monitors. Use `Workspace.ActiveMonitor` for the current context, or use a monitor identifier with the `Workspace.Monitors` indexer. To select a monitor by position, enumerate `Workspace.Monitors`.
 
 **Component sharing**: Use shared components for UI elements that should appear across monitors.
 

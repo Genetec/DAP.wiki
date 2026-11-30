@@ -47,7 +47,7 @@ These base classes are abstract and have no public constructors. Developers do n
 
 ## Adding an interface module: GenericAccessControlInterface
 
-`GenericAccessControlInterface` is the unified construction class for every supported interface module type. The constructor takes an `AccessControlInterfacePeripheralsType` value that selects the family:
+`GenericAccessControlInterface` is the unified construction class for every supported interface module type. The constructor takes an `AccessControlInterfacePeripheralsType` value that selects the interface module type:
 
 ```csharp
 var controller = new GenericAccessControlInterface(
@@ -74,7 +74,7 @@ unit.AddAccessControlInterfaces(new List<GenericAccessControlInterface>
 });
 ```
 
-`Unit.AddAccessControlInterfaces(List<GenericAccessControlInterface>)` persists the interface set onto the unit. Pass parents and children together: the SDK persists them as a connected set.
+Use `Unit.AddAccessControlInterfaces(List<GenericAccessControlInterface>)` with units that support Mercury hardware. The logged-on user must have the `SdkPrivilege.AddAccessControlUnits` privilege. The method persists the interface set onto the unit. Pass parents and children together: the SDK persists them as a connected set.
 
 `GenericAccessControlInterface` exposes:
 

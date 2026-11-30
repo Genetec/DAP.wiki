@@ -434,7 +434,7 @@ States are NOT:
 - Available through SDK queries
 - Visible to end users (Config Tool only)
 
-## Common patterns
+## Monitoring plugin state
 
 ### Connection monitoring
 

@@ -333,9 +333,9 @@ A successful deletion returns:
 
 Custom card formats support three types of identifiers:
 
-1. **ID (int)** - Internal sequential identifier assigned by the system
-2. **FormatID (GUID)** - Unique GUID identifier for the format
-3. **Name (string)** - Human-readable format name
+- **ID (int)** - Internal sequential identifier assigned by the system
+- **FormatID (GUID)** - Unique GUID identifier for the format
+- **Name (string)** - Human-readable format name
 
 Security Center generates a new `FormatID` when the creation XML does not include a `<FormatID>` element. To use the same identifier on another system, retrieve the assigned `FormatID`, then include it in the XML when you create the format on the other system. Use `Name` to find a format by its display name.
 

@@ -486,7 +486,7 @@ Deploy the module to a separate folder on the Directory server and register its 
 For registration instructions, see [Deploying plugins and workspace modules](plugin-sdk-deployment).
 
 > [!IMPORTANT]
-> If privileges appear in Config Tool but `IsPrivilegeGranted()` always returns `false`, the privilege file is missing from the Directory server.
+> If privileges appear in Config Tool but `IsPrivilegeGranted()` always returns `false`, verify that the Directory server can load the privilege file, and check the user's assigned privileges.
 
 ### Checking privileges in code
 

@@ -320,7 +320,7 @@ The main cardholder and visitor settings fall into three groups:
 - Access-control behavior such as `CanEscort`, `AntipassbackExemption`, `UseExtendedGrantTime`, and `TriggerCode`
 - Lifecycle fields under `Status`, plus visitor-specific timing fields such as `Arrival`, `VisitDate`, and `Departure`
 
-Two details matter when you update these entities:
+Cardholder and visitor updates use these rules:
 
 - Config Tool calls the security-clearance value `Security clearance`, but the Web SDK member is `AccessPermissionLevel`.
 - `Status` changes are method-based, not simple property assignments.

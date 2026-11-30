@@ -125,7 +125,7 @@ Plugin configuration pages target the `EntityType.Role` entity type and filter b
 ### Creating a plugin configuration page
 
 > [!IMPORTANT]
-> Configuration pages must have a public parameterless constructor. The system uses `Activator.CreateInstance` to instantiate configuration pages.
+> Configuration pages must have a public parameterless constructor.
 
 ```csharp
 internal class PluginConfigPage : ConfigPage

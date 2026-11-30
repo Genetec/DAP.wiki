@@ -255,7 +255,7 @@ player.Stop();
 player.Dispose();
 ```
 
-Call `MediaPlayer.CleanUpStaticResources()` once, when the application is finished with all `MediaPlayer` instances and all source-filter components (`VideoSourceFilter`, `AudioVideoSourceFilter`). The cleanup releases process-wide resources held by `PublicMediaPlayerProxy`, which the source filters inherit from. `MediaPlayer` exposes the static method even though it is not derived from `PublicMediaPlayerProxy`, because the cleanup affects the same underlying resources. Do not call it while any `MediaPlayer` or source-filter is still active. `MediaExporter` and `PlaybackStreamReader` do not share these static resources, so they are not affected.
+Call `MediaPlayer.CleanUpStaticResources()` once, when the application is finished with all `MediaPlayer` instances and all source-filter components, including `VideoSourceFilter` and `AudioVideoSourceFilter`. Do not call it while any `MediaPlayer` or source filter is still active. `MediaExporter` and `PlaybackStreamReader` are not affected.
 
 ## See also
 

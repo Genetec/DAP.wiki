@@ -1,6 +1,6 @@
 # Synergis RIO developer guide
 
-Synergis RIO (Readers, Inputs, and Outputs) is an HTTPS/XML protocol that lets third-party access control hardware connect to a Synergis appliance. The hardware reports reader activity, input changes, connection state, and optional offline decisions. Synergis Softwire remains the access control engine. It evaluates access rules, schedules, door state, interlocks, antipassback, zones, elevator logic, and the other access control features configured in Security Center.
+Synergis RIO (Readers, Inputs, and Outputs) is a protocol that lets third-party access control hardware connect to a Synergis appliance using XML over HTTPS. The hardware reports reader activity, input changes, connection state, and optional offline decisions. Synergis Softwire remains the access control engine. It evaluates access rules, schedules, door state, interlocks, antipassback, zones, elevator logic, and the other access control features configured in Security Center.
 
 Use this guide when you are building a RIO device, a RIO simulator, or a gateway that presents third-party hardware to a Synergis appliance.
 

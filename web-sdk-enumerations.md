@@ -401,7 +401,7 @@ The `Can raise` column shows whether you can raise the event type through the We
 | AlarmContextChanged | 83 | No | Alarm context changed |
 | LprRead | 256 | No | License plate read |
 | LprHit | 257 | No | License plate hit |
-| ProcessMlpiResultsResultEvent | 258 | No | Machine learning plate interpretation (MLPI) results processed |
+| ProcessMlpiResultsResultEvent | 258 | No | Mobile License Plate Inventory (MLPI) results processed |
 | LprOffloadSucceeded | 259 | No | LPR offload succeeded |
 | LprOffloadFailed | 260 | No | LPR offload failed |
 | LprNoMatch | 261 | No | License plate no match |

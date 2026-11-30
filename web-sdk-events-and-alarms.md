@@ -274,7 +274,7 @@ Content-type: text/json
 ```
 
 > [!IMPORTANT]
-> Alarm monitoring is user-scoped, not per-alarm. When enabled, the Web SDK forwards alarm-triggered and alarm-acknowledged notifications to the active stream listeners for the logged-in user. Alarm-triggered notifications are sent to alarm recipients.
+> Alarm monitoring is user-scoped, not per-alarm. When enabled, the Web SDK forwards alarm-triggered and alarm-acknowledged notifications to the active stream listeners for the logged-on user. Alarm-triggered notifications are sent to alarm recipients.
 
 ### Managing alarm recipients
 
@@ -704,7 +704,7 @@ Differences from `/activealarms`:
 - Uses `AckedBy` instead of `AckBy`
 - Missing fields: TriggerEventSubType, Latitude, Longitude, all *String fields, ForwardInformation
 
-`GetActiveAlarms()` is not just a trimmed projection of `/activealarms`; some values can differ because the two endpoints expose different underlying data tables.
+Values returned by `GetActiveAlarms()` can differ from values returned by `/activealarms`.
 
 ### Editing alarm context
 

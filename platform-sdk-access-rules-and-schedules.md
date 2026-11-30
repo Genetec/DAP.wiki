@@ -127,7 +127,7 @@ When `SupportTwilightCoverage` is `true`, the schedule's `Coverage` can include 
 
 ## Putting it together
 
-A typical "grant" rule wires four entities:
+A typical "grant" rule uses four entities:
 
 1. A `Schedule` that defines when access is permitted.
 2. An `AccessRule` that references the schedule and lists the cardholders or groups.

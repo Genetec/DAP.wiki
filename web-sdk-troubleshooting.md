@@ -65,7 +65,7 @@ If the server returns any HTTP response code, the role is reachable and the conn
 If instead the connection times out, is refused, or is reset, the role is not reachable. Go back and verify the earlier checks.
 
 > [!IMPORTANT]
-> Testing from localhost eliminates firewall and network variables. If the role does not respond on localhost, the problem is with the role configuration itself, not the network.
+> Testing on the server avoids the remote network path. If the role is bound to a specific interface, test that interface's IP address; use localhost only when the role listens on the loopback address.
 
 Do not test in a browser. The Web SDK is a REST API, not a web page.
 
