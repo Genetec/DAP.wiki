@@ -354,6 +354,20 @@ This method:
 
 Security Center requires an Active Directory role configured for Windows authentication.
 
+For an interactive example that lets users choose between Windows authentication and entering a password, see the [Platform SDK logon dialog sample on GitHub](https://github.com/Genetec/DAP/tree/main/Samples/Platform%20SDK/LoginDialogSample).
+
+### Protecting Security Center logon credentials
+
+To meet Genetec integration certification requirements, never store a Security Center password in plain text. Do not hard-code passwords or write them to logs.
+
+To avoid storing a Security Center password, use [Windows authentication](#windows-authentication) or prompt the user for a password each time they log on.
+
+If your application needs to save a password, use one of the following options:
+
+- **Windows Credential Manager:** Save the password as a generic credential under the Windows account that runs the application. If the application needs the credential in later logon sessions on the same computer, use `CRED_PERSIST_LOCAL_MACHINE`. For a C# example that saves and retrieves a password, see the [DAP credential store helper on GitHub](https://github.com/Genetec/DAP/blob/main/Samples/Workspace%20SDK/LogonProviderSample/CredentialStore.cs). For persistence options, see [Credential persistence on Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw).
+- **Windows Data Protection API (DPAPI):** Encrypt the password under the Windows account that runs the application. Use user scope and store only the encrypted value. With machine scope, any account on the computer that can read the encrypted password can also decrypt it. See [DPAPI protection scopes on Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata).
+- **Enterprise secrets vault:** Store the password in the vault. If the vault supports authentication with the application's identity, grant that identity permission to retrieve the secret. Store only the secret's name or identifier in the application configuration, not a Security Center or vault password.
+
 ## Handling connection results
 
 The `LogOnAsync` method returns a `ConnectionStateCode` enum value. Check the result before proceeding:
