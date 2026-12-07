@@ -117,13 +117,13 @@ For plugin-to-client delivery with explicit subscriber membership, one pattern i
 | --- | --- | --- |
 | Subscribe | Send the topic to each role of interest. Keep each returned subscription ID with the role GUID. | Authorize the caller. For the subscription, record the topic, subscription ID, caller identity, expiry, and initial read position. Distinguish two sessions of the same user. |
 | Read | Send the subscription ID, last processed sequence, and maximum count. | Verify ownership and return only this subscriber's pending messages, in sequence, plus a continuation position. An empty page means no messages are available now. |
-| Acknowledge | After processing, send the last contiguous processed sequence, either separately or with the next read. | Advance that subscriber's acknowledged position. Repeat delivery must be safe if the acknowledgement is lost. |
+| Acknowledge | After processing, send the last contiguous processed sequence, either separately or with the next read. | Advance that subscriber's acknowledged position. Repeat delivery must be safe if the acknowledgment is lost. |
 | Unsubscribe | Renew the subscription while the client remains active. Release it when the client closes. | Remove it on unsubscribe or expiry; do not rely on a clean disconnect. Define whether subscribers must start again after role restart. |
 
 This pattern delivers role-originated **data** in a client-initiated **response**. One role can serve many clients without broadcasting private content. To relay a private client-to-client message, the sending client posts it to the role; the role checks who may send to the destination and makes it available only through the recipient's authorized read. If clients need only an indication to read sooner, publish a custom event without the private body. Receiving that event is not a prerequisite for the next read.
 
 ## Federation considerations
 
-Host requests; remote values or rows return to host. Use a federated read-only operation for a fresh answer, a federated report for rows, or the host copy for latest state. A state read is not a round trip to the remote device. See [Federation requirements and limitations](plugin-sdk-messaging-federation#request-manager-address-a-remote-plugin).
+The host requests a value or report rows from the remote system. Use a federated read-only operation for a fresh answer, a federated report for rows, or the host copy for latest state. A state read is not a round trip to the remote device. See [Federation requirements and limitations](plugin-sdk-messaging-federation#request-manager-address-a-remote-plugin).
 
 See [Communication patterns in the Security Center SDK](plugin-sdk-messaging-patterns) for the other patterns.

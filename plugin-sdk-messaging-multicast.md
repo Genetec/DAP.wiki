@@ -104,6 +104,6 @@ Maintain membership by connection and topic. Two client instances logged on to t
 
 ## Federation considerations
 
-Host to selected remote plugin owners, one request per target. For named remote owners, send one federated request per eligible entity. The client application GUIDs in the local member list do not address clients across systems. Event filters are not private groups. See [Federation requirements and limitations](plugin-sdk-messaging-federation#request-manager-address-a-remote-plugin).
+For named remote owners, send one federated request per eligible entity. The client application GUIDs in the local member list do not address clients across systems. Event filters are not private groups. See [Federation requirements and limitations](plugin-sdk-messaging-federation#request-manager-address-a-remote-plugin).
 
 See [Communication patterns in the Security Center SDK](plugin-sdk-messaging-patterns) for the other patterns.

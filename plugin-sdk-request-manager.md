@@ -26,7 +26,7 @@ sequenceDiagram
 ```
 
 Key concepts:
-- Request/response communication pattern (RPC-style)
+- Request/response communication in the style of a remote procedure call
 - Type-safe request and response classes
 - Requests target a recipient entity GUID
 - Multiple handlers for different request types
@@ -44,7 +44,7 @@ In a custom task, the request and response follow this sequence:
 Inter-plugin communication:
 - One plugin requests data from another
 - Plugins coordinate actions
-- Share state or resources
+- Plugins share state or resources
 
 Diagnostics and testing:
 - Test connections.
@@ -82,7 +82,7 @@ Use a synchronous handler when the role can return a result directly without wai
 
 ### Asynchronous handler (Task-based)
 
-Async method that can await operations:
+A task-based handler can await an operation before returning its response:
 
 ```csharp
 protected override void OnPluginLoaded()
@@ -114,7 +114,7 @@ Use a task-based handler when the role must await an operation, such as a databa
 
 ### Completion-based handler
 
-Callback pattern for complex scenarios:
+Use the completion object to report the result or an error:
 
 ```csharp
 protected override void OnPluginLoaded()
@@ -146,7 +146,6 @@ private void HandleComplexRequest(
 When to use:
 - Need manual control over completion
 - Complex error handling
-- Progress reporting scenarios
 - Legacy async patterns
 
 ## RequestManagerContext
@@ -269,7 +268,7 @@ Request routing depends on three inputs:
 - **Recipient entity:** The GUID passed to `SendRequest`.
 - **Handler registration:** The plugin must register a handler for the request type.
 
-If the recipient entity is owned by a plugin role, the RequestManager routes the request to the owner role.
+If a plugin role owns the recipient entity, the request manager routes the request to that role.
 Multiple plugins can handle the same request type as long as the recipient entity differs.
 
 ### Sending a request
@@ -282,7 +281,7 @@ var response = engine.RequestManager.SendRequest<GetStatusRequest, StatusRespons
     new GetStatusRequest());
 ```
 
-`SendRequestAsync<TRequest, TResponse>(recipientId, request)` is the async form, and both have an overload that takes a `TimeSpan timeout`. `recipientId` is the GUID of the entity the plugin role owns, often the plugin role itself.
+`SendRequestAsync<TRequest, TResponse>(recipientId, request)` is the asynchronous form. Both send methods have an overload that takes a `TimeSpan timeout`. `recipientId` is the GUID of the entity the plugin role owns, often the plugin role itself.
 
 `SendRequest` and `SendRequestAsync` throw an `SdkException` when the recipient is a federated entity. To reach a plugin on a federated system, use `SendFederatedRequestAsync`. For more information, see [Federated action requests](#federated-action-requests).
 

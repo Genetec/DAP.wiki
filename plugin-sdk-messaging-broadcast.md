@@ -105,7 +105,7 @@ Publish(sender, "External connection lost");
 
 For system-wide data, both sides can use `SystemConfiguration.SystemConfigurationGuid` in `Genetec.Sdk.Entities`. For an integration-owned source, use the existing custom entity **instance** GUID. A [single-instance type](plugin-sdk-custom-entities#restricting-to-a-single-instance) limits instances; it does not create one. Omit `CustomEntityTypeCapabilities.IsVisible` if the type should not appear in the system UI. The SDK receiver need not select the source in the Monitoring task.
 
-Hidden data is not secret. A recipient ID in JSON does not restrict delivery. Do not include credentials, files, or private data. Handle missing or malformed payloads before updating the UI. A connection does not receive the custom events it raises itself. Listening alone does not retrieve a previous value. For receipt tracking, send a separate receipt with the original message ID and count expected recipients, not raises. See [custom event examples](platform-sdk-custom-events#subscribe-to-custom-events).
+Hidden data is not secret. A recipient ID in JSON does not restrict delivery. Do not include credentials, files, or private data. Handle missing or malformed payloads before updating the UI. A connection does not receive the custom events it raises itself. Listening alone does not retrieve a previous value. For receipt tracking, send a separate receipt with the original message ID and track receipts from the expected recipients instead of counting how many times the event was raised. See [custom event examples](platform-sdk-custom-events#subscribe-to-custom-events).
 
 ## Federation considerations
 

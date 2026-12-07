@@ -113,7 +113,7 @@ descriptor.SetSmallIcon(smallBitmap);  // For tree views and lists
 
 ## Associating privileges
 
-Custom entity types can require specific privileges for view, add, modify, and delete operations. See [Defining custom privileges](plugin-sdk-custom-privileges) for how to define custom privileges.
+Custom entity types can require specific privileges for view, add, modify, and delete operations. See [Defining custom privileges](plugin-sdk-custom-privileges).
 
 ```csharp
 // Associate custom privileges with the entity type
@@ -157,7 +157,7 @@ A custom entity accepts a child only if its type descriptor declares the child's
 - Area, Camera, Door, Elevator, Zone, IntrusionArea, Sequence, AnalogMonitor, ParkingZone, TilePlugin, TileLayout, CashRegister
 - Cardholder, Credential
 - VideoUnit, Unit, LprUnit, Patroller
-- Other custom entities (via `HierarchicalChildCustomTypes`)
+- Other custom entities declared in `HierarchicalChildCustomTypes`
 
 > [!NOTE]
 > Device and AccessPoint cannot be added as children of a custom entity.
@@ -269,7 +269,7 @@ bool isOnline = locker.IsOnline;  // true when Running or Warning
 
 ## Managing maintenance mode
 
-Custom entity types with the `MaintenanceMode` capability can be put into maintenance mode. This sets the entity's maintenance state.
+Custom entity types with the `MaintenanceMode` capability can be put into maintenance mode.
 
 ```csharp
 var locker = (CustomEntity)engine.GetEntity(lockerGuid);

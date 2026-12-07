@@ -57,7 +57,7 @@ sequenceDiagram
 
 ### Choose a local typed handler or a shared envelope
 
-If the same Config Tool page must work locally and on a Federation host, it can use **one** `SendFederatedRequestAsync` call and **one** plugin override in both deployments. The address changes; the application contract does not.
+If the same Config Tool page must work locally and on a Federation host, it can use the same `SendFederatedRequestAsync` call and the same plugin override in both deployments. The address changes; the application contract does not.
 
 | Comparison | Local typed request | Federated action API, local or federated |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ public static Task<ReportQueryAsyncResult> ReadSitesAsync(IEngine host, Guid rep
 
 The SDK enum value for a Security Center Federation role is `RoleType.SecurityCenter`. Pass `null` for `localRole` if you do not need to include a host plugin role explicitly. If the awaited result is `null`, the selection was invalid: the client did not send a query.
 
-Selecting a Federation role requests propagation to its remote site. It does not restrict dispatch to the selected roles or confirm that a particular handler ran. `"*"` is the example plugin's “all rows” filter; it has no built-in Federation routing meaning. The Federation role filters entity selections for the remote site. Do not design a remote handler that expects a host Federation-role GUID to identify a remote business entity.
+Selecting a Federation role requests propagation to its remote site. It does not restrict dispatch to the selected roles or confirm that a particular handler ran. `"*"` is the example plugin's filter for all rows; it has no built-in Federation routing meaning. The Federation role filters entity selections for the remote site. Do not design a remote handler that expects a host Federation-role GUID to identify a remote business entity.
 
 **Interpret a two-site result.** Check `CompletionResult.IsSuccessful`, `Error`, and any `SubResults` for reported problems. A Federation role reports the remote query's overall status to the host, not a separate status for every remote plugin.
 
@@ -244,7 +244,7 @@ Enable forwarding of the remote custom events and entity types that the host sho
 
 For a status page, let the remote owner publish current state and raise an optional event indicating that it changed. On the host, reread the visible entity or run a report. For historical occurrences that must survive an interruption, return retained records with stable occurrence IDs through a report. Do not infer replay of missed events after reconnect.
 
-Event forwarding has no application request timeout, cancellation token, or negative acknowledgement to indicate to the remote publisher that a host listener missed a notice. Detaching `EventReceived` stops that client's observation; it does not retract an event already raised.
+Event forwarding has no application request timeout, cancellation token, or negative acknowledgment to indicate to the remote publisher that a host listener missed a notice. Detaching `EventReceived` stops that client's observation; it does not retract an event already raised.
 
 For example, in the host's event handler, use the synchronized definition ID and entity instance GUID agreed for this site. This code deliberately reads the snapshot instead of deserializing the forwarded event's hidden payload:
 
@@ -323,7 +323,7 @@ Publish the current value after initialization too. Both endpoints agree on plai
 
 Make the instance visible to the host. On the remote system give the Federation account access to the instance. On the host enable the custom entity type for the Federation connection, wait for synchronization, and give the local reader access to the containing partition. Select the federated **instance** on the host; neither the descriptor GUID nor the remote plugin role GUID identifies the snapshot to read.
 
-**Attach, then read.** The host-side component below resolves that instance by GUID, listens for invalidation, and reads immediately, even if the owner publishes nothing else. A null value is “no current state.” An unrelated invalidation does not clear the value.
+**Attach, then read.** The host-side component below resolves that instance by GUID, listens for invalidation, and reads immediately, even if the owner publishes nothing else. A null value means that there is no current state. An unrelated invalidation does not clear the value.
 
 ```csharp
 using System.Linq;

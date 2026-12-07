@@ -122,10 +122,10 @@ If every intermediate change matters, use an integration-managed change sequence
 
 For a writable client copy, send proposed edits to the owner as typed requests with the revision the client edited. The owner checks that revision before applying the change. On a match, it advances the revision, publishes the new snapshot, and returns success. On a mismatch, it returns the current snapshot so the client can reconcile rather than overwrite another edit. Keep the owner responsible for writing the plugin-owned state property; do not have independent clients write it directly.
 
-Use a durable change log if every transition must survive restart. Non-persistent state does not implement durable replication, delivery acknowledgements, or multi-writer conflict resolution.
+Use a durable change log if every transition must survive restart. Non-persistent state does not implement durable replication, delivery acknowledgments, or multi-writer conflict resolution.
 
 ## Federation considerations
 
-Remote owner to host representation. Observe synchronized current properties on the host. Whether the host can read the current properties depends on the entity type’s Federation capability, the type’s availability on the host, permissions, and synchronization state. No write-back, atomic multi-property snapshot, or durable change log is implied. See [Federation requirements and limitations](plugin-sdk-messaging-federation#custom-entities-read-the-synchronized-host-representation).
+On the host, read the current properties synchronized from the remote owner. Whether the host can read the current properties depends on the entity type’s Federation capability, the type’s availability on the host, permissions, and synchronization state. No write-back, atomic multi-property snapshot, or durable change log is implied. See [Federation requirements and limitations](plugin-sdk-messaging-federation#custom-entities-read-the-synchronized-host-representation).
 
 See [Communication patterns in the Security Center SDK](plugin-sdk-messaging-patterns) for the other patterns.

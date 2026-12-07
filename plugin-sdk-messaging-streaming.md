@@ -128,7 +128,7 @@ public sealed class Chunk
 }
 ```
 
-**Sender.** Read only the next chunk and await its acknowledgement before reusing the buffer. The 4096-byte limit belongs to this example, not the SDK.
+**Sender.** Read only the next chunk and await its acknowledgment before reusing the buffer. The 4096-byte limit belongs to this example, not the SDK.
 
 ```csharp
 public static async Task<bool> SendChunksAsync(IEngine engine, Guid recipient, Guid streamId, System.IO.Stream input)
@@ -224,14 +224,14 @@ for each chunk starting at next:
 Close(streamId, next)
 ```
 
-Start with one chunk outstanding. Awaiting each acknowledgement prevents the producer from outrunning the consumer. On a timeout, retry the same sequence; acknowledge an identical, already processed chunk without processing it twice. Reject conflicting data for the same sequence. Expire abandoned streams. For files, see [upload offsets and completion](plugin-sdk-messaging-custom-reports#send-a-file-from-a-client-to-a-plugin).
+Start with one chunk outstanding. Awaiting each acknowledgment prevents the producer from outrunning the consumer. On a timeout, retry the same sequence; acknowledge an identical, already processed chunk without processing it twice. Reject conflicting data for the same sequence. Expire abandoned streams. For files, see [upload offsets and completion](plugin-sdk-messaging-custom-reports#send-a-file-from-a-client-to-a-plugin).
 
-Use a dedicated streaming or file-transfer transport when the consumer needs a continuous byte stream, sustained throughput, tight latency, or large payloads for which repeated request serialization and acknowledgement are unsuitable. A custom report is for rows, not a media transport. An SDK request can still authorize or coordinate a transfer without carrying its bytes. Test representative payload sizes and concurrency; these examples establish no rate or latency guarantee.
+Use a dedicated streaming or file-transfer transport when the consumer needs a continuous byte stream, sustained throughput, tight latency, or large payloads for which repeated request serialization and acknowledgment are unsuitable. A custom report is for rows, not a media transport. An SDK request can still authorize or coordinate a transfer without carrying its bytes. Test representative payload sizes and concurrency; these examples establish no rate or latency guarantee.
 
 A **pull stream** reverses who requests each chunk. Send the offset and maximum length in a custom report filter, return one bounded chunk, consume it, and issue the next query. Do not substitute a single `QueryAsync` call that returns all batches at completion.
 
 ## Federation considerations
 
-Remote report rows to the host that initiated the query. Use a propagated report and host page callbacks. Do not carry binary chunks in hidden event payloads or infer a byte stream, backpressure, or hard memory bound. See [Federation requirements and limitations](plugin-sdk-messaging-federation#custom-reports-query-two-remote-sites).
+Remote roles return report rows to the host that initiated the query. Use a propagated report and host page callbacks. Do not carry binary chunks in hidden event payloads or infer a byte stream, backpressure, or hard memory bound. See [Federation requirements and limitations](plugin-sdk-messaging-federation#custom-reports-query-two-remote-sites).
 
 See [Communication patterns in the Security Center SDK](plugin-sdk-messaging-patterns) for the other patterns.

@@ -16,7 +16,7 @@ sequenceDiagram
 
 ## Minimal exchange
 
-A command or fresh read addressed to one running role justifies a request handler. If the answer is simply the latest integration health already published on a custom entity, read its state instead. Use a report for a filtered result set. An event notifies listeners of an occurrence; it does not match a reply to this caller’s request.
+A command or fresh read addressed to one running role justifies a request handler. If you need only the latest integration health published on a custom entity, read its state instead. Use a report for a filtered result set. An event notifies listeners of an occurrence; it does not match a reply to this caller’s request.
 
 **Shared contract.** Reference this type from both projects. This request has no fields; the reply is the available byte count (`long`).
 
@@ -93,16 +93,16 @@ A role can also send to another role or a connected client. Register on the actu
 
 | Exchange | What to implement |
 | --- | --- |
-| One-way notification, no acknowledgement | Raise a custom event. The sender does not wait for a recipient to confirm receipt. |
-| One-way application message with acknowledgement | Send a typed request. Have the handler return a receipt with the message ID **after** the step it acknowledges, such as accepting the message into a queue. The handler replies with a receipt rather than the result of the operation. |
-| Two-way request and response | Return the requested data from the handler. A separate acknowledgement is unnecessary if the result itself confirms completion. After a timeout, the caller cannot tell from the timeout alone whether the handler processed the request. |
-| Two independent one-way messages | Send the second message through an independently established route. Include the first message's ID if the receiver must associate them. Neither message implies an acknowledgement of the other. |
+| One-way notification, no acknowledgment | Raise a custom event. The sender does not wait for a recipient to confirm receipt. |
+| One-way application message with acknowledgment | Send a typed request. Have the handler return a receipt with the message ID **after** the step it acknowledges, such as accepting the message into a queue. The handler replies with a receipt rather than the result of the operation. |
+| Two-way request and response | Return the requested data from the handler. A separate acknowledgment is unnecessary if the result itself confirms completion. After a timeout, the caller cannot tell from the timeout alone whether the handler processed the request. |
+| Two independent one-way messages | Send the second message through an independently established route. Include the first message's ID if the receiver must associate them. Neither message implies an acknowledgment of the other. |
 | Acceptance now, result later | Have the handler return an operation ID. The caller requests the result by ID later. An event can notify the caller that the result is ready. Acknowledge acceptance and completion separately only if the caller needs both. |
 
 See [Federation](plugin-sdk-messaging-patterns#communicate-across-federation-systems) before addressing remote entities.
 
 ## Federation considerations
 
-Host to remote owner; response to host. Use the federated envelope and a plugin-owned federated entity. A local typed handler is not the remote receiver. See [Federation requirements and limitations](plugin-sdk-messaging-federation#request-manager-address-a-remote-plugin).
+The host sends the request to the remote owner and receives the reply. Use the federated envelope and a plugin-owned federated entity. A local typed handler is not the remote receiver. See [Federation requirements and limitations](plugin-sdk-messaging-federation#request-manager-address-a-remote-plugin).
 
 See [Communication patterns in the Security Center SDK](plugin-sdk-messaging-patterns) for the other patterns.

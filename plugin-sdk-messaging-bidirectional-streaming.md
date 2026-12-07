@@ -63,7 +63,7 @@ public static async Task<bool> SendChunksAsync(IEngine engine, Guid recipient, G
 }
 ```
 
-**Receiver.** Each endpoint owns its own receive state and output stream. The inbound handler never waits for its own outbound loop.
+**Receiver.** Each endpoint maintains its own receive state and output stream. The inbound handler never waits for its own outbound loop.
 
 ```csharp
 public sealed class ChunkReceiver

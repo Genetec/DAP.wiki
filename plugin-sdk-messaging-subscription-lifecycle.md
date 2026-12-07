@@ -138,7 +138,11 @@ public static partial class PageSubscription
 }
 ```
 
-A notification that arrives early waits for the subscribe reply or page closure. The role checks the user’s topic permission. The client separately checks the subscription ID and the publishing application identified by the addressed role; neither field replaces the role’s permission check. Do not display the data if the role denies the subscription, the request times out, or the page closes. An empty notification reply carries no business result; do not interpret it as proof that an operator saw the value. If `Accepted` is false, do not display a value for this subscription. If `Accepted` is true but `Current` is null, there is no current value yet. Otherwise display `Current` immediately. Route both that value and later notifications through the same revision check on the UI thread:
+A notification that arrives early waits for the subscribe reply or page closure. The role checks the user’s topic permission. The client separately checks the subscription ID and the publishing application identified by the addressed role; neither field replaces the role’s permission check.
+
+Do not display the data if the role denies the subscription, the request times out, or the page closes. An empty notification reply carries no business result; do not interpret it as proof that an operator saw the value.
+
+If `Accepted` is false, do not display a value for this subscription. If `Accepted` is true but `Current` is null, there is no current value yet. Otherwise display `Current` immediately. Route both that value and later notifications through the same revision check on the UI thread:
 
 ```csharp
 public static partial class PageSubscription

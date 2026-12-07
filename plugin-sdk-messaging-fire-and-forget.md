@@ -88,6 +88,6 @@ Fire-and-forget describes the absence of an application reply; broadcast describ
 
 ## Federation considerations
 
-An eligible remote custom event can convey operator-facing text to the host without an application reply. Use a source visible through that Federation connection; do not assume the local example's system configuration entity is a portable source. Host-to-remote federated actions still use request/response even if the caller ignores the task. See [Federation requirements and limitations](plugin-sdk-messaging-federation#custom-events-use-a-forwarded-notification-as-a-hint).
+An eligible remote custom event can convey operator-facing text to the host without an application reply. For a remote event, use a source entity that is federated to the host. The local example uses `SystemConfiguration.SystemConfigurationGuid`. On the host, that GUID identifies the host’s own system configuration, not the remote site’s. Host-to-remote federated actions still use request/response even if the caller ignores the task. See [Federation requirements and limitations](plugin-sdk-messaging-federation#custom-events-use-a-forwarded-notification-as-a-hint).
 
 See [Communication patterns in the Security Center SDK](plugin-sdk-messaging-patterns) for the other patterns.

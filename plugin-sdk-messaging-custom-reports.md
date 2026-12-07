@@ -14,7 +14,7 @@ For a host query spanning remote Security Center systems, see [Federated custom 
 
 ## Return data without creating a report task
 
-The client asks for recent connection history. Use a role instance GUID to include one role's data, or the literal `*` to include data from all participating roles. Each matching role returns up to its last 10 observations, oldest first within that role. The filter selects rows; it does not grant access or specify a physical server. This separates **which report to execute** from **which data to include**.
+The client asks for recent connection history. Use a role instance GUID to include one role's data, or the literal `*` to include data from all participating roles. Each matching role returns up to its last 10 observations, oldest first within that role. The filter selects rows; it does not grant access or specify a physical server. The report ID selects the report. The filter selects the data.
 
 ```mermaid
 sequenceDiagram
@@ -34,7 +34,7 @@ sequenceDiagram
 
 ### Shared report contract
 
-Both projects use the same report ID and filter format (a role GUID string or `*`). Each row contains `RoleId` (`Guid`), `ObservedUtc` (`DateTime`, UTC), and `Connected` (`bool`). `Connected` describes the external connection at the observation time, not the current online state of the Security Center role. The report ID below identifies this example; choose a unique ID for a new report and keep it across versions.
+Both projects use the same report ID and filter format. The filter is a role GUID string or `*`. Each row contains three columns: `RoleId` is a `Guid`, `ObservedUtc` is a `DateTime` in UTC, and `Connected` is a `bool`. `Connected` describes the external connection at the observation time, not the current online state of the Security Center role. The report ID below identifies this example; choose a unique ID for a new report and keep it across versions.
 
 ```csharp
 using System;
@@ -73,7 +73,11 @@ public static class RoleReport
 
 ### Role: advertise the report and handle the query
 
-Start with a registered Plugin SDK role. For the registration steps, see [Plugin development workflow](plugin-sdk-overview#development-workflow). Add the overrides below to that role class; retain its existing plugin descriptor and any other supported reports. The role's plugin type GUID and the report GUID serve different purposes. Advertising the report makes the role eligible to handle it; the SDK dispatches matching queries to `OnQueryReceived`. Do not also attach a request manager handler. This example assumes that any user allowed to run the report may read the recorded connection statuses. A filter is not an access check. For restricted history, enforce the integration’s access policy before returning rows; `QuerySource` identifies the requesting application, not the user.
+Start with a registered Plugin SDK role. For the registration steps, see [Plugin development workflow](plugin-sdk-overview#development-workflow). Add the overrides below to that role class; retain its existing plugin descriptor and any other supported reports. The role's plugin type GUID and the report GUID serve different purposes.
+
+Advertising the report makes the role eligible to handle it; the SDK dispatches matching queries to `OnQueryReceived`. Do not also attach a request manager handler.
+
+This example assumes that any user allowed to run the report may read the recorded connection statuses. A filter is not an access check. For restricted history, enforce the integration’s access policy before returning rows; `QuerySource` identifies the requesting application, not the user.
 
 ```csharp
 public class ReportingRole : Plugin

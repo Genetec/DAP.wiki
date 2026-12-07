@@ -1,6 +1,6 @@
 # Push in Security Center
 
-Push means that the producer initiates delivery. It does **not** imply an acknowledgement. Use a custom event for an unsolicited announcement to eligible listeners, entity state for a latest-value display, or an addressed request when a particular connection must reply.
+Push means that the producer initiates delivery. It does **not** imply an acknowledgment. Use a custom event for an unsolicited announcement to eligible listeners, entity state for a latest-value display, or an addressed request when a particular connection must reply.
 
 The publishing role and receiving client connect to the same Security Center system. A remote role can raise an event that is forwarded to eligible listeners on a Federation™ host. It cannot use the addressed request shown here to send a notice to an arbitrary client on that host. See [Federation considerations](#federation-considerations).
 
@@ -32,7 +32,7 @@ public static void AnnounceChange(Genetec.Sdk.IEngine engine, Guid source, int e
 }
 ```
 
-On a different logged-on connection, load the source, allow custom events in the filter, and subscribe to `EventReceived` before publication. The [fire-and-forget receiver](plugin-sdk-messaging-fire-and-forget#minimal-exchange) reads `Message` and detaches on close. To use it unchanged, pass `SystemConfiguration.SystemConfigurationGuid` and the configured custom event ID (1001 in that example) to `AnnounceChange`. For a different source or event ID, change the receiver’s filter to match.
+On a different logged-on connection, load the source, allow custom events in the filter, and subscribe to `EventReceived` before publication. The [fire-and-forget receiver](plugin-sdk-messaging-fire-and-forget#minimal-exchange) reads `Message` and detaches on close. To use it unchanged, pass `SystemConfiguration.SystemConfigurationGuid` and the configured custom event ID to `AnnounceChange`. The example uses event ID 1001. For a different source or event ID, change the receiver’s filter to match.
 
 A custom event does not confirm that a particular page received it. If a late-opening page needs the latest value instead, have the role write `State` and [observe that entity](plugin-sdk-messaging-synchronization-replication); do not send repeated notifications just to reconstruct state. A report is a caller-initiated read, not an unsolicited update.
 
@@ -40,7 +40,7 @@ A custom event does not confirm that a particular page received it. If a late-op
 
 Use the request manager when the publisher needs one addressed client to confirm processing. Use a custom event if every eligible listener may see the update and the publisher does not need replies.
 
-The request manager supports requests in either direction. Your role initiates the send; your client controls when it returns the acknowledgement.
+The request manager supports requests in either direction. Your role initiates the send; your client controls when it returns the acknowledgment.
 
 **Shared contract.** The integration defines the notice and its empty reply. The SDK does not require a business result.
 

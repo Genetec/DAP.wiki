@@ -2,7 +2,7 @@
 
 Use a queue when several workers can process the same kind of work but only one should take a particular item. The producer asks the role to add an item. A worker requests an item, and the role removes it from the queue before returning it so another worker cannot take the same item. The request manager carries the requests and replies; the integration implements the queue.
 
-The workers and the role that holds the queue connect to the same Security Center system. If a worker on a Federation host claims a job from a remote role, the integration must authorize that worker separately. See [Federation considerations](#federation-considerations).
+The workers and the role that holds the queue connect to the same Security Center system. If a worker on a Federation™ host claims a job from a remote role, the integration must authorize that worker separately. See [Federation considerations](#federation-considerations).
 
 ```mermaid
 sequenceDiagram
@@ -135,7 +135,7 @@ The minimal queue loses an item if a worker disconnects after taking it. For ret
 | Claim | Under one lock, select a ready item, mark it leased to this worker, and issue a fresh claim token and expiry. Only then return the item. Return an explicit empty reply if none is ready. |
 | Complete | Match the item ID, worker, and current claim token. Mark it completed under the same lock. Make a repeated completion for the same token harmless. |
 
-The critical operation is the claim, not the read. Implement it in the role's claim handler:
+Reading a job does not reserve it for a worker. Implement the claim in the role's claim handler:
 
 ```text
 under the queue lock:
@@ -147,7 +147,7 @@ under the queue lock:
 
 Keep processing outside the lock. If a worker stops responding, allow another worker to claim the item after expiry and reject completion with the old token. Lease expiry can cause repeat processing, so make the worker's operation idempotent. An in-memory queue loses its items and leases if the role restarts. Neither a custom event nor a non-persistent entity property supplies durable queue storage.
 
-If the deployment already operates a durable message broker and jobs must survive a role restart, prefer its queue, worker acknowledgements, and redelivery facilities over rebuilding those features inside a plugin. Confirm the broker's persistence, retention, and acknowledgement settings; consumers still need idempotent processing. The small in-role queue fits short-lived work that may be lost on restart and workers already using the SDK.
+If the deployment already operates a durable message broker and jobs must survive a role restart, prefer its queue, worker acknowledgments, and redelivery facilities over rebuilding those features inside a plugin. Confirm the broker's persistence, retention, and acknowledgment settings; consumers still need idempotent processing. The small in-role queue fits short-lived work that may be lost on restart and workers already using the SDK.
 
 ## Federation considerations
 

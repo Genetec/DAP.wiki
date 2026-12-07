@@ -100,7 +100,7 @@ if (result.Success)
 }
 ```
 
-The `CustomEvent.Id` property is also updated with the assigned ID after a successful add.
+After the add operation succeeds, `CustomEvent.Id` contains the assigned ID.
 
 Adding, updating, and removing custom events require the caller to hold the `GeneralSettingsEvents` privilege. If the current user lacks the privilege, these methods throw an `SdkException` with `SdkError.UnsufficientPrivilege`. Building an event with `ICustomEventBuilder` does not require the privilege.
 
@@ -108,7 +108,7 @@ Adding, updating, and removing custom events require the caller to hold the `Gen
 
 ### Ownership when adding
 
-When called from a plugin, the custom event is automatically owned by that plugin. When called from an SDK application, the custom event is local and has no owner.
+By default, a plugin owns the custom events it adds. A custom event added by an SDK application is local and has no owner.
 
 Plugins can create local custom events instead of plugin-owned events by passing `Guid.Empty`:
 
