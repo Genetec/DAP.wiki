@@ -13,10 +13,12 @@ Custom events are user-defined events that supplement the built-in Security Cent
 
 ## Access the custom event service
 
-Access the `ICustomEventService` through the `SystemConfiguration` entity:
+Access `ICustomEventService` through the system configuration entity on a logged-on engine. The examples use `Genetec.Sdk`, `Genetec.Sdk.Entities`, `Genetec.Sdk.Entities.CustomEvents`, and `Genetec.Sdk.Events`, plus `System` and `System.Collections.Generic`.
 
 ```csharp
 var systemConfig = (SystemConfiguration)engine.GetEntity(SystemConfiguration.SystemConfigurationGuid);
+if (systemConfig == null)
+    return;
 ICustomEventService customEventService = systemConfig.CustomEventService;
 ```
 
@@ -38,14 +40,14 @@ Custom events from federated Security Center systems appear in your system but c
 
 ### Inspect ownership
 
-Use the `Owner` property to get the GUID of the custom event's owner:
+For a configured event, read `Owner` to get its owner's GUID. If the definition is missing, `GetCustomEvent` throws an `SdkException` rather than returning null:
 
 ```csharp
 CustomEvent evt = customEventService.GetCustomEvent(1001);
 Guid owner = evt.Owner;
 ```
 
-For local events created by SDK applications, `Owner` returns `Guid.Empty`. For plugin-owned events, `Owner` returns the plugin's subtype GUID. For federated events, `Owner` returns the federation role GUID.
+For local events created by SDK applications, `Owner` returns `Guid.Empty`. For plugin-owned events, `Owner` returns the plugin's subtype GUID. For federated events, `Owner` returns the GUID of the Security Center Federation role.
 
 Use the `LocalCustomEvent` property to check whether a custom event can be deleted:
 
@@ -228,7 +230,7 @@ var eventInstance = (CustomEventInstance)engine.ActionManager.BuildEvent(
     sourceEntityGuid);
 
 eventInstance.Id = new CustomEventId(1001);
-eventInstance.Message = "Sensor detected anomaly at 14:30";
+eventInstance.Message = "External connection lost";
 
 engine.ActionManager.RaiseEvent(eventInstance);
 ```
@@ -269,10 +271,12 @@ eventInstance.AddRelatedEntities(new[] { entity1Guid, entity2Guid });
 
 ### Include hidden payload
 
-Send data that is not displayed in the user interface (UI) but is available to SDK applications:
+On the same system, set `ExtraHiddenPayload` **before** calling `RaiseEvent` for data that SDK listeners need but operators do not need to see.
+
+**Federation™ feature:** For a remote event forwarded to a host, match the host-visible source and translated event ID. The Security Center 5.14 forwarding path described in the Federation guide preserves `Message` but not `ExtraHiddenPayload`. Do not use hidden JSON for required cross-system data. See [forwarded custom events](plugin-sdk-messaging-federation#custom-events-use-a-forwarded-notification-as-a-hint).
 
 ```csharp
-eventInstance.ExtraHiddenPayload = "{\"sensorId\": 42, \"reading\": 98.6}";
+eventInstance.ExtraHiddenPayload = "{\"connected\": false}";
 ```
 
 ## Subscribe to custom events
@@ -282,7 +286,16 @@ An SDK connection does not receive the custom events it raises through `ActionMa
 The receiving connection's event filter must allow `EventType.CustomEvent`. Subscribe to `Engine.EventReceived` on that connection before raising the event, and check for `CustomEventReceivedEventArgs`:
 
 ```csharp
-engine.EventReceived += OnEventReceived;
+public void Start(IEngine engine)
+{
+    engine.AddToEventFilter(EventType.CustomEvent);
+    engine.EventReceived += OnEventReceived;
+}
+
+public void Stop(IEngine engine)
+{
+    engine.EventReceived -= OnEventReceived;
+}
 
 private void OnEventReceived(object sender, EventReceivedEventArgs e)
 {
@@ -293,25 +306,36 @@ private void OnEventReceived(object sender, EventReceivedEventArgs e)
         string hiddenPayload = customEventArgs.ExtraHiddenPayload;
         Guid sourceEntity = customEventArgs.SourceGuid;
 
-        Console.WriteLine($"Custom event {eventId}: {message}");
+        // Match the source and event ID before using the message or decoding the payload.
     }
 }
 ```
 
 > [!NOTE]
-> To receive events for an entity, that entity must be loaded in the `Engine` entity cache. Use `engine.GetEntity` to load the entity before expecting to receive its events.
+> To receive events for an entity, that entity must be loaded in the `Engine` entity cache. Use `engine.GetEntity` to load the entity before expecting to receive its events. Call `Start` once on that connection and `Stop` on the same connection when the listener closes. Do not clear a shared engine’s event filter.
 
 ## Monitor custom event definition changes
 
 Subscribe to changes in the custom event definitions. The handler in this example refreshes the custom event collection after a change:
 
 ```csharp
-var systemConfig = (SystemConfiguration)engine.GetEntity(SystemConfiguration.SystemConfigurationGuid);
-systemConfig.CustomEventsChanged += OnCustomEventsChanged;
+public void StartWatching(SystemConfiguration config)
+{
+    config.CustomEventsChanged += OnCustomEventsChanged;
+}
+
+public void StopWatching(SystemConfiguration config)
+{
+    config.CustomEventsChanged -= OnCustomEventsChanged;
+}
 
 private void OnCustomEventsChanged(object sender, EventArgs e)
 {
-    IReadOnlyList<CustomEvent> events = systemConfig.CustomEventService.CustomEvents;
+    if (sender is SystemConfiguration config)
+    {
+        IReadOnlyList<CustomEvent> events = config.CustomEventService.CustomEvents;
+        // Refresh the displayed definitions from this collection.
+    }
 }
 ```
 
@@ -326,7 +350,7 @@ var descriptor = new CustomEntityTypeDescriptor(
     capabilities: CustomEntityTypeCapabilities.IsVisible,
     version: new Version(1, 0, 0));
 
-    descriptor.SupportedCustomEvents = new[] { 1001, 1002, 1003 };
+descriptor.SupportedCustomEvents = new[] { 1001, 1002, 1003 };
 ```
 
 ## See also

@@ -18,11 +18,13 @@ Custom entities differ from built-in entities like cameras and doors. You define
 
 Register custom entity types through `SystemConfiguration.AddOrUpdateCustomEntityType()`. Only administrators can register or modify custom entity types.
 
+Use the stable `evidenceLockerTypeGuid` assigned to this integration, not a new GUID on each startup.
+
 ```csharp
 var systemConfig = (SystemConfiguration)engine.GetEntity(SystemConfiguration.SystemConfigurationGuid);
 
 var descriptor = new CustomEntityTypeDescriptor(
-    id: new Guid("YOUR-CUSTOM-TYPE-GUID"),
+    id: evidenceLockerTypeGuid,
     name: "Evidence Locker",
     capabilities: CustomEntityTypeCapabilities.IsVisible | CustomEntityTypeCapabilities.HasRunningState,
     version: new Version(1, 0, 0));
@@ -196,6 +198,8 @@ CustomEntity compartment = engine.CreateCustomEntity("Compartment 1", compartmen
 
 ## Storing entity data
 
+**Federation™ feature:** An eligible type descriptor must be available on the host. The remote role owns and writes its instance; host clients read a synchronized representation. Do not infer atomic snapshots, write-back, or complete replay after reconnect. See the [worked federated custom entity](plugin-sdk-messaging-federation#example-publish-one-runtime-value-and-observe-it-on-the-host).
+
 Custom entities provide four storage fields:
 
 | Property | Persistent | Description |
@@ -296,6 +300,9 @@ query.EntityTypeFilter.Add(EntityType.CustomEntity);
 query.CustomEntityTypes.Add(customEntityTypeGuid);
 
 QueryCompletedEventArgs results = query.Query();
+if (!results.Success || results.Error != ReportError.None || results.SubQueryErrors.Count != 0)
+    return;
+
 foreach (DataRow row in results.Data.Rows)
 {
     Guid entityGuid = (Guid)row["Guid"];
@@ -327,7 +334,7 @@ Access the type descriptor from an entity instance:
 
 ```csharp
 var entity = (CustomEntity)engine.GetEntity(entityGuid);
-CustomEntityTypeDescriptor descriptor = entity.TypeDescriptor;
+CustomEntityTypeDescriptor descriptor = entity?.TypeDescriptor;
 ```
 
 ## Removing custom entity types

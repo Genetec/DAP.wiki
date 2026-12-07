@@ -2,6 +2,8 @@
 
 Plugins can handle custom requests from client applications, such as custom tasks and other plugins, using the `RequestManager`.
 
+For a local role, use a typed handler when you need `RequestManagerContext` to authorize the caller or observe cancellation. To use the **same** operation locally and across systems through the Federation™ feature, use the federated action API at both endpoints: the handler receives a string and request ID, not the authenticated original user or a cancellation token. Address the remote plugin through its federated entity. See [local and federated request contracts](plugin-sdk-messaging-federation#choose-a-local-typed-handler-or-a-shared-envelope).
+
 ## Request/response architecture
 
 ```mermaid
@@ -159,21 +161,23 @@ The `RequestManagerContext` parameter provides information about the request ori
 
 ### Properties
 
+These properties belong to the SDK. Do not define this class in your integration.
+
 ```csharp
 public class RequestManagerContext
 {
     // Cancellation support
-    CancellationToken RequestCancellationToken { get; }
-    TimeSpan RequestTimeout { get; }
+    public CancellationToken RequestCancellationToken { get; }
+    public TimeSpan RequestTimeout { get; }
     
     // Request source information
-    Guid SourceApplication { get; }     // Application that sent request
-    Guid SourceUser { get; }            // User who initiated request
-    string SourceUsername { get; }      // Username of requester
+    public Guid SourceApplication { get; }     // Application that sent request
+    public Guid SourceUser { get; }            // User who initiated request
+    public string SourceUsername { get; }      // Username of requester
     
     // Request metadata
-    DateTime ReceptionTimestamp { get; }              // When request was received (UTC)
-    IReadOnlyCollection<Guid> DestinationEntities { get; } // Target entities
+    public DateTime ReceptionTimestamp { get; }              // When request was received (UTC)
+    public IReadOnlyCollection<Guid> DestinationEntities { get; } // Target entities
 }
 ```
 
@@ -340,6 +344,8 @@ AddAsyncRequestHandler<TestConnectionRequest, TestConnectionResponse>(
 
 ### Execute command
 
+The integration method below must authorize the authenticated user for the target device and requested command before operating the hardware. Logging a user name or checking privileges only in the UI is not authorization.
+
 ```csharp
 AddAsyncRequestHandler<ExecuteCommandRequest, CommandResponse>(
     async (request, context) =>
@@ -347,6 +353,7 @@ AddAsyncRequestHandler<ExecuteCommandRequest, CommandResponse>(
         try
         {
             var result = await ExecuteCommandOnHardwareAsync(
+                context.SourceUser,
                 request.DeviceGuid,
                 request.Command,
                 request.Parameters,
@@ -399,7 +406,7 @@ private StatusResponse HandleGetStatus(GetStatusRequest request)
         throw new InvalidOperationException("Plugin not initialized");
     }
 
-    return new StatusResponse { ... };
+    return new StatusResponse { IsConnected = m_isConnected };
 }
 ```
 
@@ -427,18 +434,18 @@ Guidance:
 
 ## Federated action requests
 
-Plugins can receive requests that cross Security Center federation boundaries using `OnSdkFederationActionRequestReceived()`.
+Use the same federated action API locally or across Security Center Federation. The plugin receives a string and a request ID, not an authenticated caller context.
 
 ### Overview
 
-A client application on a Federation™ host can send a request to a plugin role on a federated system. The client calls `SendFederatedRequestAsync`, and the plugin handles the request in `OnSdkFederationActionRequestReceived()`. The request and response carry serialized string payloads.
+A client application on a Federation host can send a request to a plugin role on a federated system. The client calls `SendFederatedRequestAsync`, and the plugin handles the request in `OnSdkFederationActionRequestReceived()`. The request and response carry serialized string payloads.
 
 ```csharp
 protected virtual SdkFederationActionResponse OnSdkFederationActionRequestReceived(
     SdkFederationActionRequest request)
 ```
 
-Returns: `null` by default. Override to handle requests.
+The default override returns null. This does not send a reply. For an unsupported operation, return an explicit rejection in your application contract rather than leaving the caller waiting.
 
 ### SdkFederationActionRequest
 
@@ -455,84 +462,42 @@ Returns: `null` by default. Override to handle requests.
 
 ### Implementation example
 
+The [export capacity example](plugin-sdk-messaging-federation#example-check-the-owners-available-export-space) allows one read-only operation, `CheckExportCapacity`. The role disables it by default. Enable it only if site policy allows **every caller that can reach the handler** to read this measurement. The role chooses its volume from local configuration. It accepts no path, user ID, or generic command parameters from the client.
+
+In the registered role's override, check whether the role permits this operation **before** reading the volume. This excerpt uses the configured `capacityVolume` field from the linked example:
+
 ```csharp
-[Serializable]
-public class MyFederatedRequest
-{
-    public string Command { get; set; }
-    public Dictionary<string, string> Parameters { get; set; }
-}
-
-[Serializable]
-public class MyFederatedResponse
-{
-    public string Result { get; set; }
-}
-
-public class MyPlugin : Plugin
-{
-    protected override SdkFederationActionResponse OnSdkFederationActionRequestReceived(
-        SdkFederationActionRequest request)
-    {
-        try
-        {
-            // Deserialize the request
-            var federatedRequest = JsonConvert.DeserializeObject<MyFederatedRequest>(
-                request.Request);
-
-            Logger.TraceInformation(
-                $"Received federated request {request.RequestId}: {federatedRequest.Command}");
-
-            // Process the request
-            string result = ProcessCommand(federatedRequest.Command, federatedRequest.Parameters);
-
-            // Serialize the result payload
-            var response = new MyFederatedResponse { Result = result };
-
-            return new SdkFederationActionResponse(JsonConvert.SerializeObject(response));
-        }
-        catch (Exception ex)
-        {
-            // Log on the plugin side, then let the exception propagate to the caller.
-            Logger.TraceError(ex, "Failed to process federated request");
-            throw;
-        }
-    }
-
-    private string ProcessCommand(string command, Dictionary<string, string> parameters)
-    {
-        // Implement command processing logic
-        return $"Processed: {command}";
-    }
-}
+System.IO.DriveInfo volume = capacityVolume;
+if (request.Request != "CheckExportCapacity" || volume == null)
+    return new SdkFederationActionResponse("Unavailable");
 ```
 
-Usage notes:
-- Use JSON or another serialization format for request/response payloads
-- Return `null` if your plugin doesn't handle federated requests
-- Let a failure throw; the RequestManager delivers it to the caller, so you don't serialize an error into the response payload
-- Works for both federated and non-federated Security Center deployments
+The full override returns the available byte count as an invariant-format string, or `Unavailable` if it cannot take the measurement. No typed handler registration is required. A UI privilege check or a user ID inside the string cannot authorize a privileged remote command. For a per-user decision, use a local typed handler with authenticated caller context or require independently verifiable authorization at the receiving role.
 
 ### Sending a federated request
 
-On the Federation host, call `RequestManager.SendFederatedRequestAsync` or `SendFederatedRequest` with the GUID of a federated entity that the plugin role owns on the federated system, such as a federated custom entity. The Security Center Federation role forwards the request to the federated system, and the request is delivered to the plugin role that owns the entity. Roles aren't federated, so target an entity that the plugin role owns instead of the plugin role itself.
-
-This method sends a command to the plugin role and returns the plugin's response. It uses the `MyFederatedRequest` and `MyFederatedResponse` classes from the implementation example:
+On the Federation host, pass the host-visible GUID of an entity owned by the remote plugin. Roles are not federated. On the same system, pass the local role GUID or the GUID of an entity it owns. In both cases, the client sends the same operation string:
 
 ```csharp
-public async Task<MyFederatedResponse> SendCommandAsync(Engine engine, Guid recipientId, MyFederatedRequest command)
+using System;
+using System.Globalization;
+using System.Threading.Tasks;
+using Genetec.Sdk;
+using Genetec.Sdk.Requests;
+
+public static async Task<long?> ReadExportCapacityAsync(IEngine engine, Guid recipient)
 {
-    var request = new SdkFederationActionRequest(JsonConvert.SerializeObject(command), Guid.NewGuid());
+    var request = new SdkFederationActionRequest("CheckExportCapacity", Guid.NewGuid());
+    SdkFederationActionResponse reply = await engine.RequestManager.SendFederatedRequestAsync(
+        recipient, request, TimeSpan.FromSeconds(10));
 
-    SdkFederationActionResponse response = await engine.RequestManager.SendFederatedRequestAsync(recipientId, request);
-
-    return JsonConvert.DeserializeObject<MyFederatedResponse>(response.Response);
+    if (long.TryParse(reply?.Response, NumberStyles.None, CultureInfo.InvariantCulture, out long bytes))
+        return bytes;
+    return null;
 }
 ```
 
-Both methods have an overload that takes a `TimeSpan timeout`. They also accept a local recipient, such as the plugin role or an entity it owns on the same system, so a Security Desk or Config Tool module can use the same call on the Federation host and on the federated system.
-
-The plugin receives only the request payload and the request ID. To restrict an action to authorized users, check the user's privileges in the client before you send the request.
+Null means no valid measurement, not zero free bytes. A dispatch or timeout failure faults the task. The synchronous `SendFederatedRequest` also has a timeout overload. The timeout limits how long the caller waits; the override receives no cancellation token. See [Federation request addressing and authorization](plugin-sdk-messaging-federation#request-manager-address-a-remote-plugin).
 
 ## See also
 

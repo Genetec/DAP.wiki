@@ -109,6 +109,18 @@ When you execute an entity configuration query, the SDK:
 2. Returns matching entity GUIDs in the query results.
 3. Loads matching entity data into the `Engine` cache unless `GuidsOnly` is `true`.
 
+The examples use `Genetec.Sdk`, `Genetec.Sdk.Entities`, `Genetec.Sdk.Workflows`, and `Genetec.Sdk.Queries`. For the access control column constants, also import `Genetec.Sdk.Queries.AccessControl`.
+
+For examples that read a merged `EndQuery` result, check the overall flag, the error code, and the reported subquery failures first. The examples below use this check. `SubQueryErrors` is not the full set of target statuses; for query types that [support `QueryAsync`](#supported-query-types-for-queryasync), use it when you need those statuses.
+
+```csharp
+public static bool CanReadMergedResult(QueryCompletedEventArgs result)
+{
+    return result != null && result.Success && result.Error == ReportError.None &&
+        result.SubQueryErrors.Count == 0;
+}
+```
+
 After a query that loads entity data completes, `engine.GetEntity()` and `engine.GetEntities()` can return the cached entities without another Directory query. This behavior supports bulk operations that use entity objects.
 
 `engine.GetEntities(type)` enumerates only entities already cached locally. `engine.GetEntity(guid)` returns a cache hit after an `EntityConfigurationQuery` prefetch; on a cache miss it queries the Directory and then caches that entity.
@@ -120,13 +132,16 @@ query.Name = "Lobby";
 query.MaximumResultCount = 100;
 
 QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+if (!CanReadMergedResult(results))
+    return;
 
 // Results contain GUIDs
 foreach (DataRow row in results.Data.Rows)
 {
     var cameraGuid = row.Field<Guid>(nameof(Guid));
     var camera = engine.GetEntity<Camera>(cameraGuid);
-    Console.WriteLine($"{camera.Name}: {camera.RunningState}");
+    if (camera != null)
+        Console.WriteLine($"{camera.Name}: {camera.RunningState}");
 }
 ```
 
@@ -184,6 +199,8 @@ QueryCompletedEventArgs args;
 do
 {
     args = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+    if (!CanReadMergedResult(args))
+        return;
 
     List<Guid> pageGuids = args.Data.Rows
         .OfType<DataRow>()
@@ -224,6 +241,8 @@ query.Doors.Add(doorGuid);
 query.TimeRange.SetTimeRange(DateTime.UtcNow.AddHours(-24), TimeSpan.FromHours(24));
 
 QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+if (!CanReadMergedResult(results))
+    return;
 
 foreach (DataRow row in results.Data.Rows)
 {
@@ -255,6 +274,8 @@ DateTime utcEnd = TimeZoneInfo.ConvertTimeToUtc(sourceEnd, sourceTimeZone);
 query.TimeRange.SetTimeRange(utcStart, utcEnd);
 
 QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+if (!CanReadMergedResult(results))
+    return;
 
 foreach (DataRow row in results.Data.Rows)
 {
@@ -285,6 +306,8 @@ query.TimeRange.SetTimeRange(DateTime.UtcNow.AddHours(-24), TimeSpan.FromHours(2
 query.MaximumResultCount = 5000;
 
 QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+if (!CanReadMergedResult(results))
+    return;
 
 foreach (DataRow row in results.Data.Rows)
 {
@@ -316,7 +339,8 @@ foreach (DataRow row in activityResults.Data.Rows)
 {
     var cardholderGuid = row.Field<Guid>(AccessControlReportQuery.CardholderGuidColumnName);
     var cardholder = engine.GetEntity<Cardholder>(cardholderGuid);
-    Console.WriteLine($"{cardholder.FirstName} {cardholder.LastName}");
+    if (cardholder != null)
+        Console.WriteLine($"{cardholder.FirstName} {cardholder.LastName}");
 }
 ```
 
@@ -331,6 +355,8 @@ activityQuery.TimeRange.SetTimeRange(DateTime.UtcNow.AddHours(-24), TimeSpan.Fro
 activityQuery.MaximumResultCount = 5000;
 
 QueryCompletedEventArgs activityResults = await Task.Factory.FromAsync(activityQuery.BeginQuery, activityQuery.EndQuery, null);
+if (!CanReadMergedResult(activityResults))
+    return;
 
 List<Guid> uniqueCardholderGuids = activityResults.Data.Rows
     .OfType<DataRow>()
@@ -339,13 +365,18 @@ List<Guid> uniqueCardholderGuids = activityResults.Data.Rows
     .Distinct()
     .ToList();
 
+if (uniqueCardholderGuids.Count == 0)
+    return;
+
 var entityQuery = (EntityConfigurationQuery)engine.ReportManager.CreateReportQuery(ReportType.EntityConfiguration);
 foreach (Guid guid in uniqueCardholderGuids)
 {
     entityQuery.EntityGuids.Add(guid);
 }
 
-await Task.Factory.FromAsync(entityQuery.BeginQuery, entityQuery.EndQuery, null);
+QueryCompletedEventArgs loaded = await Task.Factory.FromAsync(entityQuery.BeginQuery, entityQuery.EndQuery, null);
+if (!CanReadMergedResult(loaded))
+    return;
 
 foreach (DataRow row in activityResults.Data.Rows)
 {
@@ -353,7 +384,8 @@ foreach (DataRow row in activityResults.Data.Rows)
     if (cardholderGuid != Guid.Empty)
     {
         var cardholder = engine.GetEntity<Cardholder>(cardholderGuid);
-        Console.WriteLine($"{cardholder.FirstName} {cardholder.LastName}");
+        if (cardholder != null)
+            Console.WriteLine($"{cardholder.FirstName} {cardholder.LastName}");
     }
 }
 ```
@@ -379,7 +411,9 @@ for (int i = 0; i < uniqueCardholderGuids.Count; i += batchSize)
     {
         query.EntityGuids.Add(guid);
     }
-    await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+    QueryCompletedEventArgs loaded = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+    if (!CanReadMergedResult(loaded))
+        return;
 }
 ```
 
@@ -401,6 +435,8 @@ QueryCompletedEventArgs results;
 do
 {
     results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+    if (!CanReadMergedResult(results))
+        return;
 
     foreach (DataRow row in results.Data.Rows
         .OfType<DataRow>()
@@ -458,6 +494,8 @@ query.EntityTypeFilter.Add(EntityType.Door);
 query.MaximumResultCount = 100;
 
 QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
+if (!CanReadMergedResult(results))
+    return;
 
 foreach (DataRow row in results.Data.Rows)
 {
@@ -507,24 +545,19 @@ Use `Query()` only in these situations:
 The `BeginQuery` overload with `callbackPerQuery` enables streaming results:
 
 ```csharp
-public void StreamResults(ReportQuery query)
+public void StreamResults(ReportQuery query, Action<DataTable> showPage, Action<QueryCompletedEventArgs> completed)
 {
-    query.BeginQuery(
-        callback: asyncResult =>
-        {
-            QueryCompletedEventArgs completed = query.EndQuery(asyncResult);
-
-            Console.WriteLine($"Query completed with {completed.Error}.");
-        },
-        callbackPerQuery: asyncResult =>
-        {
-            QueryCompletedEventArgs partialResult = query.EndPageQuery(asyncResult);
-
-            Console.WriteLine($"Received {partialResult.Data.Rows.Count} rows.");
-        },
-        state: null);
+    AsyncCallback onPage = pending =>
+    {
+        DataTable rows = query.EndPageQuery(pending)?.Data;
+        if (rows != null)
+            showPage(rows);
+    };
+    query.BeginQuery(pending => completed(query.EndQuery(pending)), onPage, null);
 }
 ```
+
+Treat page rows as provisional. `EndPageQuery` does not expose the chunk's `ProgressState`; the page's `Success` is not a chunk status. Inspect the final `EndQuery` result (`Success`, `Error`, and `SubQueryErrors`). If you must validate the status of each chunk before consuming it, use `QueryAsync` instead.
 
 The `callbackPerQuery` callback is invoked for query types that return report chunks, including access control, video, ALPR, health, and custom report queries. It is not invoked for entity configuration, alarm, visitor, incident, audit-trail, or activity-trail queries.
 
@@ -552,11 +585,11 @@ Cancellation can be reported in the returned completion metadata as `ReportError
 
 #### Result sources
 
-A `QueryAsync` result can contain chunks from more than one source. Each chunk identifies its source through `QueryResultSource`, which can identify a role or Server entity. `CompletionResult.SubResults` reports completion status for the reported sources.
+A query can return multiple chunks from the same source, including successful chunks with no data. Read three separate signals:
 
-A source can deliver one or more chunks, and a chunk can have a null `ResultContainer`. Do not assume that `Results` contains exactly one chunk per role. Group chunks by `QueryResultSource` and check `ResultContainer` before reading its data.
-
-Use `CompletionResult` for the overall outcome and `SubResults` for source-specific status.
+- `CompletionResult`: the overall success flag **and** error code. For example, `true` with `TooManyResults` means that the answer is truncated.
+- `CompletionResult.SubResults`: the success flag **and** error code for each reported dispatch target, even when the overall result is `true` with `None`. The list can be null or empty; it is not an inventory of contributors.
+- `chunk.ProgressState`: read rows only from a `Success` chunk with a result table. Skip progress-only notifications. An `Error` or `Timeout` chunk is not an empty successful result.
 
 #### Understanding `ReportQueryAsyncResult`
 
@@ -568,13 +601,13 @@ The `CompletionResult` provides overall query status and metadata:
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `IsSuccessful` | `bool` | `true` if the query completed without errors |
+| `IsSuccessful` | `bool` | Overall completion flag. Check `Error` separately, including when this flag is true |
 | `Error` | `ReportError` | Reported outcome or warning (see [Common ReportError values](#common-reporterror-values)) |
 | `ErrorSeverity` | `Severity` | Severity level: `Information`, `Warning`, or `Error` |
 | `TotalQueryResult` | `int` | Count reported when the query completes. This value can differ from the number of delivered rows and does not indicate the total number of matching rows |
 | `MessageId` | `int` | Message identifier for this query |
 | `QueryGuid` | `Guid` | Unique identifier for this query execution |
-| `SubResults` | `List<SubReportQueryResult>` | Per-source completion status (see [Handling partial failures](#handling-partial-failures)) |
+| `SubResults` | `List<SubReportQueryResult>` | Statuses reported for dispatched systems or targets (see [Handling partial failures](#handling-partial-failures)) |
 
 #### Results list structure
 
@@ -583,7 +616,7 @@ The `Results` property contains the result chunks returned for the query. Each e
 | Property | Type | Description |
 |----------|------|-------------|
 | `ResultContainer` | `ResultContainer` | Contains the data returned for this chunk. Can be null, including for some chunks whose `ProgressState` is `Success` |
-| `QueryResultSource` | `Guid` | GUID of the role or Server entity that produced this chunk |
+| `QueryResultSource` | `Guid` | Source GUID carried by this chunk; a forwarding Federation role can supply its own GUID |
 | `ProgressState` | `ReportQueryResultProgressState` | State of this chunk: `Success`, `Error`, `Timeout`, or `WaitingForResults` |
 | `Progress` | `int` | Progress value reported for this chunk |
 | `MessageId` | `int` | Message identifier |
@@ -598,22 +631,16 @@ The `Results` property contains the result chunks returned for the query. Each e
 
 #### Understanding `QueryResultSource`
 
-The `QueryResultSource` property identifies the entity that produced the result chunk. Depending on the query type, it can identify a role or a Server entity.
+For a host query spanning remote systems, add the **host-side Federation role GUIDs** to `CustomQuery.QueryEntities`. A returned chunk or completion can identify a Federation role rather than a remote plugin. Check both overall and subresult error codes, including on empty results. See [custom reports across two sites](plugin-sdk-messaging-federation#custom-reports-query-two-remote-sites).
 
-You can resolve the entity to get more information:
+A local report producer can set `ResultSource` to its role GUID. A host can receive several remote contributors' chunks with the same `QueryResultSource`. If you need the originating plugin role, include its GUID in the row schema. Do not join chunks to completion entries solely because both have GUIDs.
+
+To label a chunk in the UI, resolve its source on the receiving connection. Keep the GUID if the entity is not visible:
 
 ```csharp
-public void PrintResultSources(Engine engine, ReportQueryAsyncResult result)
+public string GetSourceLabel(Engine engine, IReportQueryResultReceivedEventArgs chunk)
 {
-    foreach (IReportQueryResultReceivedEventArgs chunk in result.Results)
-    {
-        Entity sourceEntity = engine.GetEntity(chunk.QueryResultSource);
-
-        string sourceName = sourceEntity?.Name ?? chunk.QueryResultSource.ToString();
-
-        Console.WriteLine($"Results from: {sourceName}");
-        Console.WriteLine($"  Rows: {chunk.ResultContainer?.Count ?? 0}");
-    }
+    return engine.GetEntity(chunk.QueryResultSource)?.Name ?? chunk.QueryResultSource.ToString();
 }
 ```
 
@@ -634,178 +661,132 @@ Each result chunk includes `Progress` and `ProgressState` properties that indica
 
 The `Progress` property is the progress value reported for that chunk. Do not use it to infer the number or source of remaining chunks.
 
-```csharp
-public void PrintProgress(ReportQueryAsyncResult result)
-{
-    foreach (IReportQueryResultReceivedEventArgs chunk in result.Results)
-    {
-        Console.WriteLine($"Source: {chunk.QueryResultSource}");
-        Console.WriteLine($"  State: {chunk.ProgressState}");
-        Console.WriteLine($"  Progress: {chunk.Progress}%");
-        Console.WriteLine($"  Rows: {chunk.ResultContainer?.Count ?? 0}");
-    }
-}
-```
+For a progress display, use the chunk's `QueryResultSource`, `ProgressState`, and `Progress`. A missing table does not indicate whether a source succeeded.
 
 > [!NOTE]
 > Because `QueryAsync` waits for the query to complete before returning, the `Progress` values are historical. Use `CompletionResult` for the overall outcome and `ProgressState` for the state of each returned chunk.
 
 #### Processing results
 
-Use these patterns to handle one or multiple result chunks.
+The examples below use this check when a caller must reject partial data. It tests the overall outcome, every available target status, and any failed or timed-out chunks. A clean result means **no reported problem**, not proof that every expected role participated.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Genetec.Sdk;
+using Genetec.Sdk.EventsArgs.Query;
+using Genetec.Sdk.Queries;
+using Genetec.Sdk.Queries.AsyncResult;
+
+public static bool HasCleanStatus(ReportQueryAsyncResult result)
+{
+    IReportQueryCompletedEventArgs completion = result?.CompletionResult;
+    if (completion == null || !completion.IsSuccessful || completion.Error != ReportError.None)
+        return false;
+
+    if (completion.SubResults?.Any(target => !target.IsSuccessful || target.Error != ReportError.None) == true)
+        return false;
+
+    return result.Results?.Any(chunk => chunk.ProgressState == ReportQueryResultProgressState.Error ||
+        chunk.ProgressState == ReportQueryResultProgressState.Timeout) != true;
+}
+```
 
 ##### Single expected result chunk
 
-For a query that returns one chunk:
+If the application expects exactly one chunk with a table, return null when the query does not meet that contract:
 
 ```csharp
-public async Task ProcessSingleChunkAsync(Engine engine, ReportQuery query, CancellationToken token)
+public static DataTable ReadSingleTable(ReportQueryAsyncResult result)
 {
-    ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, token);
+    if (!HasCleanStatus(result) || result.Results?.Count != 1)
+        return null;
 
-    if (!result.CompletionResult.IsSuccessful)
-    {
-        Console.WriteLine($"Query completed with {result.CompletionResult.Error}.");
-    }
+    IReportQueryResultReceivedEventArgs chunk = result.Results[0];
+    if (chunk.ProgressState != ReportQueryResultProgressState.Success)
+        return null;
 
-    if (result.Results.Count == 1)
-    {
-        IReportQueryResultReceivedEventArgs chunk = result.Results[0];
-
-        if (chunk.ProgressState == ReportQueryResultProgressState.Success &&
-            chunk.ResultContainer is not null &&
-            chunk.ResultContainer.DataSet.Tables.Count > 0)
-        {
-            DataTable table = chunk.ResultContainer.DataSet.Tables[0];
-
-            Console.WriteLine($"Received {table.Rows.Count} rows from {chunk.QueryResultSource}.");
-        }
-    }
+    DataTableCollection tables = chunk.ResultContainer?.DataSet?.Tables;
+    return tables != null && tables.Count > 0 ? tables[0] : null;
 }
 ```
 
 ##### General case: handle multiple chunks
 
-For queries that may return results from multiple sources:
+To display available rows even when a target fails, keep the original result alongside the rows. This example reads only successful chunks. Use `HasCleanStatus(result)` to decide whether to mark the display as partial.
 
 ```csharp
-public async Task ProcessChunksAsync(Engine engine, ReportQuery query, CancellationToken token)
+public static IEnumerable<DataTable> ReadReturnedTables(ReportQueryAsyncResult result)
 {
-    ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, token);
-
-    if (!result.CompletionResult.IsSuccessful)
-    {
-        Console.WriteLine($"Query completed with {result.CompletionResult.Error}.");
-
-        foreach (SubReportQueryResult subResult in result.CompletionResult.SubResults)
-        {
-            if (!subResult.IsSuccessful)
-            {
-                Console.WriteLine($"Source {subResult.SystemGuid}: {subResult.Error}");
-            }
-        }
-    }
-
-    int totalRows = 0;
+    if (result?.Results == null)
+        yield break;
 
     foreach (IReportQueryResultReceivedEventArgs chunk in result.Results)
     {
-        if (chunk.ProgressState != ReportQueryResultProgressState.Success ||
-            chunk.ResultContainer is null ||
-            chunk.ResultContainer.DataSet.Tables.Count == 0)
-        {
-            Console.WriteLine($"Skipping chunk from {chunk.QueryResultSource}: {chunk.ProgressState}");
+        if (chunk.ProgressState != ReportQueryResultProgressState.Success)
             continue;
-        }
 
-        DataTable table = chunk.ResultContainer.DataSet.Tables[0];
-        totalRows += table.Rows.Count;
-
-        Console.WriteLine($"Received {table.Rows.Count} rows from {chunk.QueryResultSource}.");
+        DataTableCollection tables = chunk.ResultContainer?.DataSet?.Tables;
+        if (tables != null && tables.Count > 0)
+            yield return tables[0];
     }
-
-    Console.WriteLine($"Received {totalRows} rows in total.");
 }
 ```
 
 ##### Merging results from multiple chunks
 
-If you need a unified view of all results:
+For a report with one table schema, check the outcome before merging. This example returns null for an incomplete answer and an empty table when there are no reported issues and no rows.
 
 ```csharp
 public async Task<DataTable> MergeChunksAsync(Engine engine, ReportQuery query, CancellationToken token)
 {
     ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, token);
+    if (!HasCleanStatus(result))
+        return null;
 
-    DataTable mergedTable = null;
-
-    foreach (IReportQueryResultReceivedEventArgs chunk in result.Results)
+    DataTable merged = null;
+    foreach (DataTable table in ReadReturnedTables(result))
     {
-        if (chunk.ProgressState != ReportQueryResultProgressState.Success ||
-            chunk.ResultContainer is null ||
-            chunk.ResultContainer.DataSet.Tables.Count == 0)
-        {
-            continue;
-        }
-
-        DataTable chunkTable = chunk.ResultContainer.DataSet.Tables[0];
-
-        if (mergedTable == null)
-        {
-            mergedTable = chunkTable.Clone();
-        }
-
-        foreach (DataRow row in chunkTable.Rows)
-        {
-            mergedTable.ImportRow(row);
-        }
+        if (merged == null)
+            merged = table.Clone();
+        foreach (DataRow row in table.Rows)
+            merged.ImportRow(row);
     }
-
-    return mergedTable;
+    return merged ?? new DataTable();
 }
 ```
 
 #### Handling partial failures
 
-When part of a query fails, successful chunks can still be available. The `CompletionResult.SubResults` property provides status for each reported source:
+Inspect target outcomes even if the overall flag is true and its code is `None`. For example, a host can receive that overall outcome with a target marked successful and `NotSupportedOnTargetVersion`. Successful chunks from other targets can still contain useful rows. A failed target is not a target with zero matches.
 
 ```csharp
-public async Task ReportPartialFailuresAsync(Engine engine, ReportQuery query, CancellationToken token)
+public static IEnumerable<SubReportQueryResult> TargetIssues(ReportQueryAsyncResult result)
 {
-    ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, token);
+    List<SubReportQueryResult> targets = result?.CompletionResult?.SubResults;
+    if (targets == null)
+        yield break;
 
-    if (!result.CompletionResult.IsSuccessful)
-    {
-        foreach (SubReportQueryResult subResult in result.CompletionResult.SubResults)
-        {
-            Entity sourceEntity = engine.GetEntity(subResult.SystemGuid);
-            string sourceName = sourceEntity?.Name ?? subResult.SystemGuid.ToString();
-
-            if (subResult.IsSuccessful)
-            {
-                Console.WriteLine($"  {sourceName}: Success");
-            }
-            else
-            {
-                Console.WriteLine($"  {sourceName}: {subResult.Error}: {subResult.ErrorDetail}");
-            }
-        }
-    }
-
-    int successfulChunks = result.Results.Count(
-        chunk => chunk.ProgressState == ReportQueryResultProgressState.Success);
-    Console.WriteLine($"Received {successfulChunks} successful result chunks");
+    foreach (SubReportQueryResult target in targets)
+        if (!target.IsSuccessful || target.Error != ReportError.None)
+            yield return target;
 }
 ```
+
+Use `SystemGuid`, `Error`, and `ErrorDetail` from each returned entry for diagnostics. An empty list of target issues does not override the overall outcome or chunk status.
 
 ##### `SubReportQueryResult` properties
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `SystemGuid` | `Guid` | GUID of the role or Server entity associated with this sub-result |
+| `SystemGuid` | `Guid` | Identifier of the dispatched system or target for this status. A Federation role can report remote completion under its own GUID |
 | `HasReceivedResult` | `bool` | Whether any results were received from this source before completion |
-| `IsSuccessful` | `bool` | Whether this source completed successfully |
-| `Error` | `ReportError` | Error code if failed |
+| `IsSuccessful` | `bool` | Completion flag for this target. Check its `Error` independently |
+| `Error` | `ReportError` | Reported error or warning; can be nonzero even when the success flag is true |
 | `ErrorSeverity` | `Severity` | Severity level |
 | `ErrorDetail` | `string` | Detailed error message |
 | `QueryCount` | `int` | Result count reported by this source. The value can be `0` or `-1` even when rows were returned |
@@ -834,7 +815,7 @@ Common `ReportError` values include:
 
 #### Complete example with error handling
 
-`QueryAsync` and `BeginQuery`/`EndQuery` return different door-activity schemas. In a `QueryAsync` chunk, use `EventTimestamp` for the timestamp and `AccessPointGroupGuid` for the door. `DeviceGuid` identifies the reader device. The numeric value in `EventType` is not a `Genetec.Sdk.EventType` value.
+`QueryAsync` and `BeginQuery`/`EndQuery` return different door-activity schemas. In a `QueryAsync` chunk, use `EventTimestamp` for the timestamp and `AccessPointGroupGuid` for the door. `DeviceGuid` identifies the reader device. The numeric value in `EventType` is not a `Genetec.Sdk.EventType` value. This example uses `HasCleanStatus` from [Processing results](#processing-results): null means incomplete, an empty list means no returned rows, and cancellation is propagated to the caller.
 
 ```csharp
 public async Task<List<(DateTime Timestamp, Guid DoorGuid, Guid CardholderGuid, int EventTypeValue, Guid QueryResultSource)>> GetDoorActivityAsync(
@@ -856,45 +837,24 @@ public async Task<List<(DateTime Timestamp, Guid DoorGuid, Guid CardholderGuid, 
 
     ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, cancellationToken);
 
-    if (cancellationToken.IsCancellationRequested &&
-        result.CompletionResult.Error == ReportError.DispatchFailed)
-    {
-        Console.WriteLine("Query was cancelled");
-        return new List<(DateTime, Guid, Guid, int, Guid)>();
-    }
-
-    if (result.CompletionResult.Error == ReportError.DispatchFailed)
-    {
-        throw new InvalidOperationException("The door activity query could not be dispatched.");
-    }
-
-    if (result.CompletionResult.Error == ReportError.TooManyResults)
-    {
-        Console.WriteLine("Warning: the result limit was reached. More data matches the query.");
-    }
-
-    if (!result.CompletionResult.IsSuccessful)
-    {
-        foreach (SubReportQueryResult subResult in result.CompletionResult.SubResults.Where(subResult => !subResult.IsSuccessful))
-        {
-            Console.WriteLine($"Warning: source {subResult.SystemGuid} reported {subResult.Error}.");
-        }
-    }
+    cancellationToken.ThrowIfCancellationRequested();
+    if (!HasCleanStatus(result))
+        return null;
 
     var records = new List<(DateTime Timestamp, Guid DoorGuid, Guid CardholderGuid, int EventTypeValue, Guid QueryResultSource)>();
+    if (result.Results == null)
+        return records;
 
     foreach (IReportQueryResultReceivedEventArgs chunk in result.Results)
     {
-        if (chunk.ProgressState != ReportQueryResultProgressState.Success ||
-            chunk.ResultContainer is null ||
-            chunk.ResultContainer.DataSet.Tables.Count == 0)
-        {
-            Console.WriteLine($"Skipping chunk from {chunk.QueryResultSource}.");
+        if (chunk.ProgressState != ReportQueryResultProgressState.Success)
             continue;
-        }
 
-        DataTable table = chunk.ResultContainer.DataSet.Tables[0];
+        DataTableCollection tables = chunk.ResultContainer?.DataSet?.Tables;
+        if (tables == null || tables.Count == 0)
+            continue;
 
+        DataTable table = tables[0];
         foreach (DataRow row in table.Rows)
         {
             records.Add((
@@ -905,8 +865,6 @@ public async Task<List<(DateTime Timestamp, Guid DoorGuid, Guid CardholderGuid, 
                 QueryResultSource: chunk.QueryResultSource));
         }
     }
-
-    Console.WriteLine($"Retrieved {records.Count} records from {result.Results.Count} result chunks.");
 
     return records;
 }
@@ -1060,7 +1018,7 @@ Do not page a time-based report with a timestamp cursor unless the query documen
 
 Instead, split a truncated time range and run both smaller ranges. Continue splitting until every query completes without `TooManyResults`. Because adjacent ranges can include the same boundary timestamp, deduplicate rows with a stable composite key.
 
-The following example splits an audit trail query. It uses the timestamp, ID, and entity GUID together because the ID alone is not unique across a long time range. Apply any required entity, user, or application filters to every query created in the loop.
+The following example retries truncated ranges without consuming their rows. It stops on other reported failures. It splits an audit trail query. It uses the timestamp, ID, and entity GUID together because the ID alone is not unique across a long time range. Apply any required entity, user, or application filters to every query created in the loop.
 
 ```csharp
 public async Task<int> ProcessAuditTrailsAsync(Engine engine, DateTime fromUtc, DateTime toUtc, Action<DataRow> processRow)
@@ -1092,7 +1050,8 @@ public async Task<int> ProcessAuditTrailsAsync(Engine engine, DateTime fromUtc, 
 
         QueryCompletedEventArgs results = await Task.Factory.FromAsync(query.BeginQuery, query.EndQuery, null);
 
-        if (results.Error == ReportError.TooManyResults)
+        if (results.Error == ReportError.TooManyResults &&
+            results.SubQueryErrors.All(target => target.ReportError == ReportError.TooManyResults))
         {
             DateTime midpoint = start.AddTicks((end - start).Ticks / 2);
 
@@ -1106,9 +1065,9 @@ public async Task<int> ProcessAuditTrailsAsync(Engine engine, DateTime fromUtc, 
             continue;
         }
 
-        if (results.Error != ReportError.None)
+        if (!CanReadMergedResult(results))
         {
-            throw new InvalidOperationException($"Query failed: {results.Error}");
+            throw new InvalidOperationException($"Audit query: success={results.Success}, error={results.Error}, failed targets={results.SubQueryErrors.Count}.");
         }
 
         foreach (DataRow row in results.Data.Rows)
@@ -1134,14 +1093,14 @@ If a minimum-size range still returns `TooManyResults`, increase `MaximumResultC
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `Success` | `bool` | Whether the query completed successfully |
+| `Success` | `bool` | Overall completion flag. Check `Error` as well |
 | `Data` | `DataTable` | The result data table |
-| `Error` | `ReportError` | Error code if failed |
+| `Error` | `ReportError` | Reported error or warning; can be nonzero even when the success flag is true |
 | `ErrorSeverity` | `Severity` | Severity level of the error |
 | `TimedOut` | `bool` | Whether the query timed out |
 | `IsLastResult` | `bool` | Whether this is the final result set |
 | `QueryId` | `int` | Unique identifier (cookie) for the query |
-| `SubQueryErrors` | `ReadOnlyCollection<SubQueryDetail>` | Errors from federated sub-queries |
+| `SubQueryErrors` | `ReadOnlyCollection<SubQueryDetail>` | Reported unsuccessful subqueries, not a list of all target statuses. Use `QueryAsync` for the available `SubResults`, including warnings on successful targets |
 
 ## Common base properties
 
