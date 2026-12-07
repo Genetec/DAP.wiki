@@ -1,8 +1,10 @@
 # Streaming in Security Center
 
-To display report rows while roles are still producing them, use custom report batches and page callbacks. You do not need an open/chunk/close protocol just to display the next rows. Use a bounded transfer protocol when the receiver must acknowledge consumption, resume at an offset, or enforce a memory budget independently of the total result size.
+A client can start displaying report rows before the query finishes. The client submits one custom report query, and the role returns the rows in batches. The client displays each batch provisionally, then checks the query outcome. It does not request or acknowledge each batch.
 
-**Deployment scope:** Local query shown. Select host Federation roles to receive remote report batches. See [Federation considerations](#federation-considerations).
+If the receiver must acknowledge bytes, retry a chunk, or resume at an offset, use the separate [paced transfer example](#alternative-paced-or-resumable-payloads). For a memory limit independent of the total result size, use [bounded range queries](plugin-sdk-messaging-custom-reports#bound-the-data-returned-by-one-query).
+
+The client and reporting role connect to the same Security Center system. To receive batches from a remote site, select that site's Security Center Federation role in the query on the host. See [Federation considerations](#federation-considerations).
 
 ```mermaid
 sequenceDiagram
@@ -21,7 +23,7 @@ sequenceDiagram
 
 ## Minimal exchange
 
-**Role.** Use the [connection history report](plugin-sdk-messaging-custom-reports) as the shared contract. Each contributing role advertises `ReportQueryType.Custom` in `SupportedQueries` and the same report GUID in `SupportedCustomReports`. Its handler accepts `*` for all authorized sources, sends zero or more batches with `SendQueryResult`, and calls `SendQueryCompleted` even when it has no rows. Each row contains `RoleId`, `ObservedUtc`, and `Connected`. The report GUID, filter meaning, schema, and row authorization belong to the integration. In the worked handler the role sends batches of at most four rows. It never waits for the UI to acknowledge a row. There is no page callback to rely on for a role with no matching rows.
+**Role.** This example uses the [connection history report](plugin-sdk-messaging-custom-reports). The same page and completion callbacks work with other custom report schemas. Each contributing role advertises `ReportQueryType.Custom` in `SupportedQueries` and the same report GUID in `SupportedCustomReports`. Its handler accepts `*` for all authorized sources, sends zero or more batches with `SendQueryResult`, and calls `SendQueryCompleted` even when it has no rows. Each row contains `RoleId`, `ObservedUtc`, and `Connected`. The report GUID, filter meaning, schema, and row authorization belong to the integration. In the worked handler the role sends batches of at most four rows. It never waits for the UI to acknowledge a row. There is no page callback to rely on for a role with no matching rows.
 
 In `OnQueryReceived`, after validating the caller and matching the custom query type and report ID, send each **fresh** nonempty table of rows. Here `request` is the original query event, `roleId` is the reporting role instance, and `engine` is its engine:
 
@@ -100,9 +102,9 @@ The page callback does not expose chunk status. Display its rows provisionally. 
 
 On the normal non-exporting callback path, the SDK can return **both** a page result and a merged final result. Do not process the final rows twice. Incremental display is not a constant-memory guarantee, a persistent transport stream, or flow control from the UI. Bound row counts and payload sizes at the role. See [Understanding callbackPerQuery](platform-sdk-report-manager#understanding-callbackperquery).
 
-### Alternative: paced or resumable payloads
+## Alternative: paced or resumable payloads
 
-Use the request manager to pace the producer with per-chunk replies. Use one bounded custom report query per range if the consumer must choose when to read. A runtime state property can replace a previous value, so it is not suitable for delivering every chunk.
+For a report display, the page and completion callbacks above are sufficient. Use the request manager to pace a byte transfer when the receiver must confirm each chunk. Use one bounded custom report query per range if the consumer must choose when to read. A runtime state property can replace a previous value, so it is not suitable for delivering every chunk.
 
 Each SDK call sends one chunk and returns a reply. Your integration defines the session, sequence, size limit, and end of the transfer.
 
@@ -178,7 +180,7 @@ public sealed class ChunkReceiver
 }
 ```
 
-#### Register and remove the chunk handler
+### Register and remove the chunk handler
 
 On the receiving connection, construct `handler` as `new ChunkReceiver(streamId, output)` using the negotiated stream ID and the open destination stream. Register before accepting the first chunk.
 
@@ -192,7 +194,7 @@ After completion or abort, remove the same handler. The caller owns the output s
 engine.RequestManager.RemoveAsyncRequestHandler<Chunk, bool>(handler.Write);
 ```
 
-#### Send the transfer
+### Send the transfer
 
 In the producer’s transfer callback, `input` is the readable source stream and `receiver` is the remote entity GUID. Use the stream ID agreed at open:
 
@@ -200,7 +202,7 @@ In the producer’s transfer callback, `input` is the readable source stream and
 bool accepted = await SendChunksAsync(producer, receiver, streamId, input);
 ```
 
-#### Recovery and finalization
+### Recovery and finalization
 
 The minimal exchange assumes one already authorized sender, one transfer per receiver, and no automatic retries. A missing reply is ambiguous: the receiver might have written the chunk. Do not retry from zero into the same output. For concurrent transfers, register one handler and dispatch by transfer ID and authorized caller.
 

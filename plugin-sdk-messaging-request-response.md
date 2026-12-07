@@ -1,8 +1,10 @@
 # Request/response in Security Center
 
-Use request/response when the caller needs data back from one recipient. The SDK routes a typed request and completes the sender’s task with the handler’s return value. Before an export, the client asks the selected role to measure the space available on its configured local export volume. A previous status notification cannot answer how much space is available for this operation now.
+Use request/response when the caller needs data back from one recipient. The SDK routes a typed request and completes the sender’s task with the handler’s return value.
 
-**Deployment scope:** Local typed request. For one contract on both deployments, use a federated action request. See [Federation considerations](#federation-considerations).
+The client sends a typed request to a role on the same Security Center system. If the client must use the same request format for both local and federated roles, use a federated action request. See [Federation considerations](#federation-considerations).
+
+In the following example, the client requests the available disk space before an export. The role checks its configured volume when it receives the request and returns the byte count rather than a previously recorded value.
 
 ```mermaid
 sequenceDiagram

@@ -1,8 +1,8 @@
 # Message queue with competing consumers in Security Center
 
-Use a queue when several workers can process the same kind of work but only one should take a particular item. The role owns the queue; the SDK delivers enqueue and take requests. It does not provide a durable broker.
+Use a queue when several workers can process the same kind of work but only one should take a particular item. The producer asks the role to add an item. A worker requests an item, and the role removes it from the queue before returning it so another worker cannot take the same item. The request manager carries the requests and replies; the integration implements the queue.
 
-**Deployment scope:** Same-system queue. A federated claim needs a remote owner and a separate worker authorization design. See [Federation considerations](#federation-considerations).
+The workers and the role that holds the queue connect to the same Security Center system. If a worker on a Federation host claims a job from a remote role, the integration must authorize that worker separately. See [Federation considerations](#federation-considerations).
 
 ```mermaid
 sequenceDiagram
@@ -113,7 +113,7 @@ public static void Stop(IEngine role, QueueHandlers queue)
 
 ### Use the exchange
 
-In the producer callback, `producer` is the engine and `role` is the queue owner’s instance GUID. An accepted refresh job is queued, not completed:
+In the producer callback, `producer` is the engine and `role` is the queue owner’s instance GUID. Here the job is a request to refresh device status. A positive reply means the role queued the job, not that a worker completed it:
 
 ```csharp
 bool accepted = await EnqueueAsync(producer, role, "Refresh device status");

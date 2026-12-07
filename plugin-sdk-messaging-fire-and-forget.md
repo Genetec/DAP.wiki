@@ -2,7 +2,7 @@
 
 Use fire-and-forget when the sender does not need confirmation from an application handler. A custom event fits this requirement. It does not prove that any receiver processed the message.
 
-**Deployment scope:** Local event source. A remote announcement needs a source visible on the Federation™ host. See [Federation considerations](#federation-considerations).
+The sender and listener connect to the same Security Center system. To forward an announcement from a remote system, use an event source that is visible on the Federation™ host. See [Federation considerations](#federation-considerations).
 
 ```mermaid
 sequenceDiagram

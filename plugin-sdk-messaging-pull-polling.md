@@ -1,6 +1,8 @@
 # Pull and polling in Security Center
 
-How long does the plugin role take to reply? When the diagnostics page opens, it starts a timer and sends the role a request. When the reply arrives, the page stops the timer and records how long it waited. It waits five seconds, then checks again. Repeating a request like this is called **polling**.
+With pull, the client requests data when it needs it. With polling, the client repeats the request at intervals instead of waiting for the role to send an update. Use the request manager when the client needs a separate reply from the role each time.
+
+In this example, a diagnostics page measures how long the role takes to reply. When the diagnostics page opens, it starts a timer and sends the role a request. When the reply arrives, the page stops the timer and records how long it waited. It waits five seconds, then checks again.
 
 This example is for a page and a plugin role on the same Security Center system. If the role is on a federated system, see [Federation considerations](#federation-considerations).
 

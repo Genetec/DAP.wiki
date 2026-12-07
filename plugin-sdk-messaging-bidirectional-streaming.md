@@ -1,8 +1,10 @@
 # Bidirectional streaming in Security Center
 
-Use bidirectional streaming when both peers must send data independently over the lifetime of a session. Implement two logical streams with typed requests, not a new socket or a native full-duplex stream handle.
+In bidirectional streaming, the client and the role can each send the next part of their data without waiting for the other to request it.
 
-**Deployment scope:** Same-system endpoints. With a single connection, the Federation™ feature does not provide the reverse request path used here. See [Federation considerations](#federation-considerations).
+This example uses the request manager in both directions. Each side sends one chunk at a time and waits for the receiver to acknowledge it before sending the next. The two send operations are independent; they do not share a native full-duplex stream.
+
+The client and plugin role connect to the same Security Center system. Across a Federation™ connection, the remote role can reply to the host’s request, but it cannot use that request to start a separate transfer back to the client. See [Federation considerations](#federation-considerations).
 
 ```mermaid
 sequenceDiagram

@@ -1,13 +1,17 @@
 # Config Tool subscriptions and role availability
 
+A Config Tool page can open while its selected plugin role is offline. The page must not wait for a reply from an offline role or keep listening after the operator closes the tab. For a page that needs a subscription, use this sequence:
+
+1. On [page activation](#subscribe-while-a-config-tool-configuration-page-is-active), resolve the selected role. [Watch its online state](#request-manager-wait-for-the-selected-role-to-come-online) before reading it. If the role is offline, wait while the page remains active.
+2. When the role is online, [register the notification handler and subscribe](#client-listen-first-then-subscribe). The role checks the caller's permission and returns the latest payload in the subscription reply. Display that value if present, then apply newer updates.
+3. If the role goes offline, stop the old subscription locally. If it comes back online while the page is still active, subscribe again for a fresh snapshot.
+4. On deactivation or a change of selected role, stop listening for the previous role. Remove the local notification handler and request unsubscription if that role is online.
+
+Use the request manager when the role must track subscribers or return the snapshot in its reply. For announcements alone, use the [custom event listener](#listen-for-custom-events) instead. If the page only displays published entity state, use the [state observer](plugin-sdk-messaging-publish-subscribe#choose-the-mechanism); no publisher-managed membership is needed.
+
 This worked example uses same-system application addresses. When using the Federation™ feature in Security Center, do not register a host client GUID as a reverse delivery address at the remote plugin. Use [forwarded event hints or synchronized state](plugin-sdk-messaging-federation#custom-events-use-a-forwarded-notification-as-a-hint), or let the host initiate the next read.
 
-Use the request-based branch only when the role must track members or return an initial snapshot as a reply. A page that only displays published entity state can attach a native invalidation handler and read the initial value without creating a remote subscription. Use this worked example after [Publish/subscribe](plugin-sdk-messaging-publish-subscribe). It combines pieces that the introductory example treats separately: checking the caller, applying revisions on the UI thread, switching entities, and resubscribing when a role restarts.
-
-- [Role and client subscription](#subscribe-and-receive-the-current-payload): register the handlers, return current state, and deliver updates.
-- [ConfigPage activation and deactivation](#subscribe-while-a-config-tool-configuration-page-is-active): follow the selected entity and release handlers.
-- [Offline role and reconnect](#request-manager-wait-for-the-selected-role-to-come-online): watch the role before attempting a remote subscribe.
-- [Module registration](#module-construct-initialize-and-register-the-page): construct and initialize the concrete page.
+The [module registration example](#module-construct-initialize-and-register-the-page) shows how Config Tool creates and initializes the page. The request-based example below also handles publisher identity, revisions on the UI thread, and role changes.
 
 The contracts and code excerpts below belong together. Use `System`, `System.Linq`, `System.Threading.Tasks`, `System.Collections.Generic`, `System.Text.Json`, `Genetec.Sdk`, `Genetec.Sdk.Entities`, and `Genetec.Sdk.Workflows` as needed. Supply the integration's user permission check to the role. Registration on an engine is not authorization.
 

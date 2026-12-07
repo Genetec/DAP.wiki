@@ -96,7 +96,7 @@ var capabilities = CustomEntityTypeCapabilities.IsVisible
 
 ## Restricting to a single instance
 
-Set `SingleInstance` to `true` to allow only one entity of this type in the directory:
+Set `SingleInstance` to `true` to allow only one entity of this type in the Directory:
 
 ```csharp
 descriptor.SingleInstance = true;
@@ -418,7 +418,7 @@ CustomEntityAuditableProperty compartmentCountProperty = new()
 };
 ```
 
-The `NameKey` value must exist in the resource manager specified by `ResourceManagerTypeName` to resolve a translation. If the key cannot be resolved, the audit trail falls back to the `Name` property, or displays the unknown label if `Name` is not provided.
+The `NameKey` value must exist in the resource manager specified by `ResourceManagerTypeName` to resolve a translation. If the key cannot be resolved, the audit trail displays the `Name` value. If `Name` is also missing, it displays the unknown label.
 
 ## Localizing custom entity types
 

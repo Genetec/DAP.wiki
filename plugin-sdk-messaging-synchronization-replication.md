@@ -2,7 +2,7 @@
 
 Use synchronization when readers need a current copy, not a record of every change. For a plugin-owned custom entity, the owner writes a snapshot to a non-persistent state property. A connected client reads it immediately and rereads it on invalidation.
 
-**Deployment scope:** Local owner and reader shown. On the Federation™ host, read the synchronized entity rather than writing to the remote owner. See [Federation considerations](#federation-considerations).
+The role writes the state and the client reads it on the same Security Center system. A client on a Federation™ host reads the synchronized entity on the host rather than writing to the remote entity. See [Federation considerations](#federation-considerations).
 
 ```mermaid
 sequenceDiagram

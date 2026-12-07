@@ -1,8 +1,8 @@
 # Scatter/gather in Security Center
 
-For **distributed data retrieval**, submit one custom report when several roles implement the same query contract. Security Center distributes the query to participating sources and collects their results. Use separate request manager calls when you need an operation on **these exact role instance GUIDs** with a separate outcome or deadline for each.
+In scatter/gather, one caller requests data from several sources and collects the responses. When several roles support the same custom report, the client can submit one query instead of sending a separate request to each role. Security Center distributes the query to participating sources and collects their results. Use separate request manager calls when you need an operation on **these exact role instance GUIDs** with a separate outcome or deadline for each.
 
-**Deployment scope:** Local query shown. Select host Federation roles explicitly for remote contributors. See [Federation considerations](#federation-considerations).
+The client queries roles on the same Security Center system. To include a remote site, add that site's Security Center Federation role to the query on the host. See [Federation considerations](#federation-considerations).
 
 ```mermaid
 sequenceDiagram
@@ -20,7 +20,7 @@ sequenceDiagram
 
 ## Minimal exchange
 
-**Shared contract and role registration.** Use the [connection history report](plugin-sdk-messaging-custom-reports) as the shared contract. Each contributing role advertises `ReportQueryType.Custom` in `SupportedQueries` and the same report GUID in `SupportedCustomReports`. Its handler accepts `*` for all authorized sources, sends zero or more batches with `SendQueryResult`, and calls `SendQueryCompleted` even when it has no rows. Each row contains `RoleId`, `ObservedUtc`, and `Connected`. The report GUID, filter meaning, schema, and row authorization belong to the integration.
+**Shared contract and role registration.** This example reuses the [connection history report](plugin-sdk-messaging-custom-reports) to show how one query collects rows from several roles. Each contributing role advertises `ReportQueryType.Custom` in `SupportedQueries` and the same report GUID in `SupportedCustomReports`. Its handler accepts `*` for all authorized sources, sends zero or more batches with `SendQueryResult`, and calls `SendQueryCompleted` even when it has no rows. Each row contains `RoleId`, `ObservedUtc`, and `Connected`. The report GUID, filter meaning, schema, and row authorization belong to the integration.
 
 **Client.** Supply an empty dictionary for this query and the report ID advertised by the roles. The client does not enumerate roles, start a task per server, or implement a reply collector. The `*` filter is interpreted by this example's role handler, not by the Directory as an instruction to contact every role or Federation system. This example groups successful chunks by source and returns the SDK result, including partial failures; a caller that requires a complete answer should stop if the overall status or any required source indicates failure or truncation.
 
@@ -79,11 +79,11 @@ Do not join rows to subresults by GUID equality unless that mapping is establish
 
 ### Alternative: explicitly address each role
 
-For a pre-export capacity check or command, the caller may need to choose the targets itself and track a distinct timeout or failure for each. Here the integration supplies the role list, concurrency limit, and partial-result policy. Individual events do not indicate when all addressed roles have replied. Entity state can supply current snapshots but not a shared query completion.
+Use individual requests when the caller must choose the roles and track each reply, timeout, or failure separately. Here the integration supplies the role list, concurrency limit, and partial-result policy. Individual events do not indicate when all addressed roles have replied. Entity state can supply current snapshots but not a shared query completion.
 
 The SDK returns one task per role. Your caller chooses the targets and collects their individual outcomes.
 
-**Shared contract.** Each role measures its configured export volume on demand and returns the available byte count.
+**Shared contract.** This example applies the [request/response capacity check](plugin-sdk-messaging-request-response#minimal-exchange) to several roles. Each returns the available byte count for its own configured volume.
 
 ```csharp
 using System;
@@ -171,6 +171,6 @@ Limit the batch size before starting requests. Await one batch before creating t
 
 ## Federation considerations
 
-Host fans out through selected Federation roles; remote and eligible local batches return. Add each host Federation role GUID to the query separately. Preserve the dispatch/source GUID and explicit row provenance, and inspect completion errors even on success. See [Federation requirements and limitations](plugin-sdk-messaging-federation#custom-reports-query-two-remote-sites).
+Host fans out through selected Federation roles; remote and eligible local batches return. Add each host Federation role GUID to the query separately. Keep the dispatch target GUID, the chunk source GUID, and the row’s originating role ID separate. Check completion errors even when the overall query succeeds. See [Federation requirements and limitations](plugin-sdk-messaging-federation#custom-reports-query-two-remote-sites).
 
 See [Communication patterns in the Security Center SDK](plugin-sdk-messaging-patterns) for the other patterns.

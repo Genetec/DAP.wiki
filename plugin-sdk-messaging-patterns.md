@@ -4,6 +4,8 @@ Use the request manager, custom reports, custom events, and custom entity runtim
 
 A Config Tool or Security Desk module uses `Workspace.Sdk`. A standalone application uses its logged-on `Engine`. A plugin uses its role’s `Engine`. Client and server describe participants, not the direction of every message: a role can initiate a request to a client.
 
+In [request/response](plugin-sdk-messaging-request-response#minimal-exchange), the client sends a request to the plugin role. The role handles the request and returns its response to the client.
+
 ## Four SDK mechanisms for exchanging data
 
 Identify what the sender addresses: one recipient, a report contract, an event source, or an entity whose current state readers can access.
@@ -36,7 +38,7 @@ Use this for a current-state view or snapshot synchronization. The two strings a
 
 ## Architectural considerations when choosing a communication mechanism
 
-Choose the mechanism for each pair of participants. A Config Tool page and a plugin role already have Security Center engines. A device that supports only MQTT does not have a Security Center engine. The first exchange can reuse Security Center communication; the second can use the device’s protocol. Determine what connection information the client needs and who restores communication when a host, connection, or certificate changes.
+If the client and plugin role are connected to Security Center, they can exchange data through the SDK without opening a separate connection to each other. When a plugin communicates with an external system, it can use a protocol that system supports. If you introduce a separate connection, decide how the client locates the service, who manages any certificates it needs, and how it reconnects after an interruption.
 
 | Decision | Reuse a Security Center SDK mechanism | Introduce an endpoint or broker |
 | --- | --- | --- |

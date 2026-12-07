@@ -131,7 +131,9 @@ If the SDK federated action feature is disabled, sending raises `SdkException` w
 
 ## Custom reports: query two remote sites
 
-Suppose sites A and B each run a plugin that advertises the [connection history report](plugin-sdk-messaging-custom-reports). The report GUID, filter format, column names, and types must match. On the host, select the **two local** Security Center Federation roles, not the remote plugin role IDs. Optionally include a local reporting role. This is one custom query, not one typed request per remote plugin.
+To collect rows from multiple federated systems, the host submits one custom query and selects a Federation role for each remote system.
+
+In this example, sites A and B each run a plugin that advertises the [connection history report](plugin-sdk-messaging-custom-reports). The report GUID, filter format, column names, and types must match. On the host, select the **two local** Security Center Federation roles, not the remote plugin role IDs. Optionally include a local reporting role.
 
 ```mermaid
 sequenceDiagram
@@ -237,7 +239,7 @@ Enable forwarding of the remote custom events and entity types that the host sho
 | --- | --- |
 | Source entity | Match the host-visible federated source. An eligible plugin-owned custom entity is a better explicit source than a remote role. Forwarding can exclude a source that is unavailable or map certain source types to a visible entity. |
 | `Message` | A forwarded custom event can carry operator-facing text in `Message`. Treat it as visible to eligible listeners, not a private application channel. |
-| `ExtraHiddenPayload` | Security Center 5.14 does **not** preserve this value when forwarding the custom event. Do not use it for required JSON, occurrence IDs, or receipts across this boundary. The local example still works between eligible connections on the same system. |
+| `ExtraHiddenPayload` | Do not rely on the host receiving this field. If the host needs JSON, occurrence IDs, or receipts, do not send them only in the hidden payload. The local example still works between eligible connections on the same system. |
 | Sender identity and delivery | Do not treat host receipt as proof of the original user, receipt by every listener, or successful processing. A host-raised custom event is not forwarded back by the same inbound event subscription. |
 
 For a status page, let the remote owner publish current state and raise an optional event indicating that it changed. On the host, reread the visible entity or run a report. For historical occurrences that must survive an interruption, return retained records with stable occurrence IDs through a report. Do not infer replay of missed events after reconnect.
@@ -268,7 +270,7 @@ A matching event can precede the property update. Also observe entity invalidati
 
 Configure an eligible remote instance, select its entity type for Federation, and make the matching custom type descriptor available on the host with `CustomEntityTypeCapabilities.CanBeFederated`. Set the capability on the integration’s type definition; it does not create an instance, grant access, or enable arbitrary property synchronization. See [custom entity capabilities](plugin-sdk-custom-entities) and the [DAP custom entity sample on GitHub](https://github.com/Genetec/DAP/tree/main/Samples/Platform%20SDK/CustomEntitySample).
 
-| SDK value | What the host can read in Security Center 5.14 |
+| SDK value | What to expect on the Federation host |
 | --- | --- |
 | `Xml` | The first persistent configuration string is copied when its configuration data is synchronized. |
 | `XmlExtra` | The second persistent configuration string has a separate synchronization path. Do not assume an atomic read with `Xml`. |
@@ -278,7 +280,7 @@ Configure an eligible remote instance, select its entity type for Federation, an
 | `IsOnline` | A view of the host entity's running state, not a separately replicated field or an end-to-end probe of the device. Loss of the Federation link can affect the host's view independently of the remote device. |
 | `EntitiesInvalidated` | Subscribe on the **host engine** for a loaded, accessible entity. A host invalidation is a reason to reread its properties. It is not the original remote callback, a field name, a receipt, or proof of one notification per remote write. |
 
-On page open, attach before the initial read; on close, detach. The [state observation example](plugin-sdk-messaging-synchronization-replication) works against the host-visible instance. Treat snapshots as stale during disconnection. After the Federation role reconnects and synchronizes, resolve the host entity again, restore the observer if necessary, and reread. If the remote owner restarted, it may have to publish runtime state again. In Security Center 5.14, initial synchronization includes custom configuration and runtime state. After an outage, do not rely on a particular restoration order, deadline, or replay of intermediate values. To change remote state, request an authorized operation at its owner rather than treating the host replica as writable remote storage.
+On page open, attach before the initial read; on close, detach. The [state observation example](plugin-sdk-messaging-synchronization-replication) works against the host-visible instance. Treat snapshots as stale during disconnection. After the Federation role reconnects and synchronizes, resolve the host entity again, restore the observer if necessary, and reread. If the remote owner restarted, it may have to publish runtime state again. Read the synchronized configuration and runtime state from the host entity. After an outage, do not rely on a particular restoration order, deadline, or replay of intermediate values. To change remote state, request an authorized operation at its owner rather than treating the host replica as writable remote storage.
 
 There is no per-reader reply or remote cancellation operation for a property change. A missing or inaccessible host entity, an unset runtime property, and a known current value are different outcomes. The XML and runtime strings are application data; agree on a schema, validate it before use, and store the revision with the data when they must agree.
 
@@ -389,6 +391,6 @@ Call `FederatedStatusReader.Open(Workspace.Sdk, hostInstanceId)` on page open. A
 
 ## Version and verification limits
 
-The federated request methods, request and response types, plugin override, `QueryEntities`, and `CanBeFederated` are available in SDK builds in the 5.11, 5.12, 5.13, and 5.14 release lines. Having these members on both systems does not establish that the systems can exchange data. Custom report propagation depends on the remote version. Test the operations you need on the installed host and remote releases before deploying a mixed-version integration.
+Check that the installed SDKs provide the members your integration uses: the federated request methods, request and response types, plugin override, `QueryEntities`, or `CanBeFederated`. Their presence alone does not establish that the host and remote systems can exchange data. Custom report propagation depends on the remote version. Test the operations you need on the installed host and remote releases before deploying a mixed-version integration.
 
 For acceptance testing, use distinct host and remote Directories. Verify one allowed and one denied operation; return a known row from each remote handler; compare both event payload fields; change each custom entity property separately; and repeat the reads after a controlled disconnect and resynchronization. A local call, a successful compilation, or an empty federated result does not establish end-to-end delivery.

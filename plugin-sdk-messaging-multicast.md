@@ -2,7 +2,7 @@
 
 Use multicast when only members of a selected group should receive the update. The role sends one addressed request per member. This is application-level group delivery, not IP multicast.
 
-**Deployment scope:** Local client group. Its application GUIDs do not address clients on another system. See [Federation considerations](#federation-considerations).
+The role and the clients in its group connect to the same Security Center system. The role cannot use those clients’ application GUIDs to send requests to clients on another system. See [Federation considerations](#federation-considerations).
 
 ```mermaid
 sequenceDiagram

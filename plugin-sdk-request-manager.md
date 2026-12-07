@@ -34,11 +34,12 @@ Key concepts:
 
 ## Use cases
 
-Custom tasks:
-- User triggers task in Security Desk
-- Task sends command to plugin
-- Plugin executes operation
-- Returns result to task
+In a custom task, the request and response follow this sequence:
+
+1. A user starts the task in Security Desk.
+2. The task sends a command to the plugin.
+3. The plugin executes the operation.
+4. The plugin returns the result to the task.
 
 Inter-plugin communication:
 - One plugin requests data from another
@@ -46,16 +47,18 @@ Inter-plugin communication:
 - Share state or resources
 
 Diagnostics and testing:
-- Test connections
-- Query plugin state
-- Trigger operations
-- Get statistics
+- Test connections.
+- Query plugin state.
+- Trigger operations.
+- Get statistics.
 
 ## Request handler types
 
+Choose a handler according to when the operation can return a response.
+
 ### Synchronous handler
 
-A simple function that returns a response immediately:
+A synchronous handler returns its response directly:
 
 ```csharp
 protected override void OnPluginLoaded()
@@ -75,11 +78,7 @@ private StatusResponse HandleGetStatus(GetStatusRequest request)
 }
 ```
 
-When to use:
-- Fast operations (< 100 ms)
-- No I/O required
-- Simple data retrieval
-- Immediate results available
+Use a synchronous handler when the role can return a result directly without waiting for I/O. In this example, the role reads its connection status and device count from memory.
 
 ### Asynchronous handler (Task-based)
 
@@ -111,12 +110,7 @@ private async Task<TestConnectionResponse> HandleTestConnectionAsync(
 }
 ```
 
-When to use:
-- Slow operations (> 100 ms)
-- I/O operations, such as database or network access
-- Long-running tasks
-- Need async/await
-- Need cancellation support or user context
+Use a task-based handler when the role must await an operation, such as a database query or the external connection test shown here. Use the request context when the handler needs the caller's identity or cancellation token.
 
 ### Completion-based handler
 
@@ -229,6 +223,8 @@ private async Task<Response> HandleRequestAsync(
 
 ## Registering handlers
 
+Pair each handler registration with its removal during disposal.
+
 ### Register in OnPluginLoaded
 
 ```csharp
@@ -263,12 +259,15 @@ protected override void Dispose(bool disposing)
 
 ## Request routing
 
+Identify the recipient before choosing a send method.
+
 ### How routing works
 
-Requests are routed by:
-1. **Request type** - The generic type `TRequest`
-2. **Recipient entity** - The GUID passed to `SendRequest`
-3. **Handler registration** - The plugin must register a handler for the request type
+Request routing depends on three inputs:
+
+- **Request type:** The generic type `TRequest`.
+- **Recipient entity:** The GUID passed to `SendRequest`.
+- **Handler registration:** The plugin must register a handler for the request type.
 
 If the recipient entity is owned by a plugin role, the RequestManager routes the request to the owner role.
 Multiple plugins can handle the same request type as long as the recipient entity differs.
@@ -321,6 +320,8 @@ Requirements:
 - Use simple member types, such as primitive values, strings, GUIDs, dates, lists, dictionaries, and other public serializable classes.
 
 ## Common request patterns
+
+The following examples test a connection, execute a device command, and query device state.
 
 ### Test connection
 

@@ -2,7 +2,7 @@
 
 Push means that the producer initiates delivery. It does **not** imply an acknowledgement. Use a custom event for an unsolicited announcement to eligible listeners, entity state for a latest-value display, or an addressed request when a particular connection must reply.
 
-**Deployment scope:** The examples show a local event and a local addressed request. With the Federation™ feature, a forwarded event can reach eligible host listeners; a remote plugin cannot use the addressed request to push to an arbitrary host client. See [Federation considerations](#federation-considerations).
+The publishing role and receiving client connect to the same Security Center system. A remote role can raise an event that is forwarded to eligible listeners on a Federation™ host. It cannot use the addressed request shown here to send a notice to an arbitrary client on that host. See [Federation considerations](#federation-considerations).
 
 ```mermaid
 sequenceDiagram

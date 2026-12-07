@@ -1,8 +1,10 @@
 # Publish/subscribe in Security Center
 
-Use the SDK's native listeners first. To follow **what happened**, listen for the custom event that the role raises. To show **what is true now**, observe the custom entity and read its current state immediately. Neither requires the publisher to maintain a list of pages. Use an explicit subscribe request when the publisher must approve topic membership, address members individually, or return an acknowledgement.
+In publish/subscribe, a publisher sends updates. Subscribers register for the updates they need instead of requesting each one separately. Receiving an update does not, by itself, send a reply to the publisher.
 
-**Deployment scope:** Local topic membership. With the Federation™ feature, prefer forwarded events or synchronized current state. See [Federation considerations](#federation-considerations).
+Start with the SDK’s event or entity change notifications. To follow **what happened**, listen for the custom event that the role raises. To show **what is true now**, observe the custom entity and read its current state immediately. Neither requires the publisher to maintain a list of pages. Use an explicit subscribe request when the publisher must approve topic membership, address members individually, or return an acknowledgement.
+
+The page and publishing role in this example connect to the same Security Center system. To display remote updates on a Federation™ host, listen for forwarded events or read the synchronized entity state. See [Federation considerations](#federation-considerations).
 
 ```mermaid
 sequenceDiagram
@@ -54,7 +56,7 @@ public async Task ObserveWhileOpenAsync(IEngine engine, Guid entityId, Task clos
 }
 ```
 
-Pass the page's own close signal. Invalidation is a reason to reread, not a per-property message or a guarantee that every intermediate value was observed. For UI work, discard stale revisions after dispatch and reacquire the entity on reconnect. See [Synchronize current state](plugin-sdk-messaging-synchronization-replication).
+If your page only displays the latest state, use this observer. You do not need a subscriber list on the role. Pass the page's own close signal. Invalidation is a reason to reread, not a per-property message or a guarantee that every intermediate value was observed. For UI work, discard stale revisions after dispatch and reacquire the entity on reconnect. See [Synchronize current state](plugin-sdk-messaging-synchronization-replication).
 
 If each announcement matters **while connected**, attach `EventReceived`, allow `EventType.CustomEvent`, and match the source and custom event ID. Detach on close. This [event listener](plugin-sdk-messaging-broadcast) has no application-managed join or leave request and no initial replay. An initial state read plus an event hint can serve both needs. Use a report for retained history.
 

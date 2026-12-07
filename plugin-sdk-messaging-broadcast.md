@@ -2,7 +2,7 @@
 
 Use broadcast to announce the same information to all eligible listeners without collecting individual replies. In Security Center, the source, filters, and access rights determine which listeners can receive the event. Broadcast does not mean every device on the network receives it.
 
-**Deployment scope:** Local JSON event. The forwarding path described for Security Center 5.14 does not preserve this hidden payload. See [Federation considerations](#federation-considerations).
+The publishing role and the listening clients connect to the same Security Center Directory. In this example, the role raises one custom event for all eligible listeners. It stores the message as JSON in `ExtraHiddenPayload`; JSON is the example’s choice of format. If the event is forwarded to a Federation™ host, do not rely on the host receiving that field. See [Federation considerations](#federation-considerations).
 
 ```mermaid
 sequenceDiagram
@@ -109,6 +109,6 @@ Hidden data is not secret. A recipient ID in JSON does not restrict delivery. Do
 
 ## Federation considerations
 
-Selected remote event to eligible host listeners. The local JSON example cannot be used unchanged: match the host definition and source; do not depend on hidden JSON. Use an event hint and a state or report read. See [Federation requirements and limitations](plugin-sdk-messaging-federation#custom-events-use-a-forwarded-notification-as-a-hint).
+On the host, match the forwarded event using the host’s custom event ID and source entity. Use the event as a notification, then read the synchronized entity state or run a report to get the data. See [Federation requirements and limitations](plugin-sdk-messaging-federation#custom-events-use-a-forwarded-notification-as-a-hint).
 
 See [Communication patterns in the Security Center SDK](plugin-sdk-messaging-patterns) for the other patterns.

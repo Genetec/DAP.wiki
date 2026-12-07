@@ -1,8 +1,16 @@
 # Exchange rows and file ranges with custom reports
 
-For a host query spanning remote Security Center systems, see [Federated custom reports](plugin-sdk-messaging-federation#custom-reports-query-two-remote-sites). Add a Federation role to `QueryEntities` to select a remote site. Set `FilterData` to select the rows your integration returns.
+Use a custom report when a client needs a set of records. The client submits a query, and each participating role returns matching rows. Your integration defines the columns and the filter.
 
-Use a custom report when a caller needs rows with a known schema. The client can run it in code without creating a Security Desk task, report page, or results grid.
+In this example, the client requests connection history. Each row describes one observation recorded by a plugin role. A row for a disconnect contains:
+
+| `RoleId` | `ObservedUtc` | `Connected` |
+| --- | --- | --- |
+| The GUID of the role that recorded the observation | The UTC time it recorded the disconnect | `false` |
+
+The role supplies the rows. The client runs the query and reads the result table directly, without creating a Security Desk task, report page, or results grid.
+
+For a host query spanning remote Security Center systems, see [Federated custom reports](plugin-sdk-messaging-federation#custom-reports-query-two-remote-sites). Add a Federation role to `QueryEntities` to select a remote site. Set `FilterData` to select the rows your integration returns.
 
 ## Return data without creating a report task
 
@@ -190,7 +198,7 @@ The [DAP client sample](https://github.com/Genetec/DAP/blob/main/Samples/Platfor
 
 Use [scatter/gather with `QueryAsync`](plugin-sdk-messaging-scatter-gather) when you need source-tagged chunks, overall and reported dispatch-target statuses, or a cancellation token. Use [incremental report callbacks](plugin-sdk-messaging-streaming) when the page should process rows while the same query is still running. In both cases the role sends batches and one completion; the client consumption API is different.
 
-### Bound the data returned by one query
+## Bound the data returned by one query
 
 A byte-array result is not a file stream. `QueryAsync` returns the collected result batches when the query finishes. Sending 10 large files in 10 batches within one query does not limit the client to keeping one file in memory.
 

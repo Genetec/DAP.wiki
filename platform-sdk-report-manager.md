@@ -23,7 +23,7 @@ The `sourceTimeZone` overload applies only to time-range queries. Use `null` to 
 
 ### `ReportType` to query class mapping
 
-Each supported `ReportType` value creates a specific query class. Cast the returned `ReportQuery` to the class shown in the following table to access query-specific properties and filters.
+Each supported `ReportType` value identifies the query class that the report manager creates. Cast the returned `ReportQuery` to the class shown in the following table to access query-specific properties and filters.
 
 | Category | Report type | Query class | Description |
 |----------|------------|-------------|-------------|
@@ -101,7 +101,7 @@ Each supported `ReportType` value creates a specific query class. Cast the retur
 
 Entity configuration queries locate entities in the Directory. By default, they also load matching entity data into the local `Engine` cache. Set `GuidsOnly` to `true` to return matching identifiers without loading their entity data. All entity configuration queries inherit from `EntityConfigurationQuery` and share common behavior and filter properties.
 
-Each query returns a `DataTable` with a single `Guid` column. Unless `GuidsOnly` is `true`, the query also loads matching entity data into the `Engine` cache.
+Each query returns a `DataTable` with a single `Guid` column.
 
 When you execute an entity configuration query, the SDK:
 
@@ -158,7 +158,7 @@ Entity configuration queries support pagination through the `Page` and `PageSize
 
 For query-specific filter properties, see [Entity configuration queries](platform-sdk-report-manager-query-reference#entity-configuration-queries). Entity configuration queries do not support time-based filtering.
 
-Set `DownloadAllRelatedData = true` to cache entities and their relationships (slower query, more complete cache). Use `DownloadAllRelatedData = false` (default) to cache basic entity data only (faster query, but accessing some properties may trigger additional queries).
+Set `DownloadAllRelatedData = true` to cache entities and their relationships. The query takes longer but populates a more complete cache. With the default, `DownloadAllRelatedData = false`, the query is faster and caches only basic entity data. Accessing some properties can then trigger additional queries.
 
 > [!NOTE]
 > For details on cache behavior and management, see [About the entity cache](platform-sdk-entity-cache). For query examples and filter options, see [Search and query entities](platform-sdk-entities#search-and-query-entities).
@@ -171,19 +171,19 @@ Entity configuration queries support pagination through `Page` and `PageSize`.
 
 The pagination mechanism uses an overlap pattern to detect additional pages:
 
-1. Set `PageSize` to the number of results you want per page
-2. Set `Page` starting at 1
-3. Execute the query
-4. Check `results.Data.Rows.Count` to determine if more pages exist
-5. Increment `Page` and repeat until results are exhausted
+1. Set `PageSize` to the number of results you want per page.
+2. Set `Page` to 1.
+3. Execute the query.
+4. Check `results.Data.Rows.Count` to determine if more pages exist.
+5. Increment `Page` and repeat until results are exhausted.
 
 > [!IMPORTANT]
 > When more pages exist, the query returns `PageSize + 1` rows. The extra row signals more data is available and also appears as the first row of the next page.
 
 Handle the overlap row in one of these ways:
 
-- Use `Take(query.PageSize)` to exclude the overlap row from your result set
-- Collect all GUIDs into a `HashSet<Guid>` to deduplicate across pages
+- Use `Take(query.PageSize)` to exclude the overlap row from your result set.
+- Collect all GUIDs into a `HashSet<Guid>` to deduplicate across pages.
 
 With either approach, stop after processing a page that returns `PageSize` or fewer rows.
 
@@ -225,15 +225,15 @@ Most activity queries do not load entities merely because their GUIDs appear in 
 
 The `sourceTimeZone` parameter on `CreateReportQuery(ReportType, TimeZoneInfo sourceTimeZone)` controls how your `TimeRange` is interpreted. It applies only to queries that support `TimeRange` filtering.
 
-- `null`: Interpret your `TimeRange` as UTC. No time zone conversion is applied on the server. `null` is not the default: `CreateReportQuery(ReportType)` passes `TimeZoneInfo.Local` (the device-local path below), so pass `null` explicitly to the two-argument overload for this behavior.
-- Any `TimeZoneInfo` (for example, `TimeZoneInfo.Local`): The server converts the UTC bounds in `TimeRange` to wall-clock values in `sourceTimeZone`, then matches events by using each device's local time.
+- `null`: Interpret your `TimeRange` as UTC. No time zone conversion is applied on the server. `null` is not the default: `CreateReportQuery(ReportType)` passes `TimeZoneInfo.Local` for the device-local behavior described below, so pass `null` explicitly to the two-argument overload for this behavior.
+- Any `TimeZoneInfo`, such as `TimeZoneInfo.Local`: The server converts the UTC bounds in `TimeRange` to wall-clock values in `sourceTimeZone`, then matches events by using each device's local time.
 
 > [!NOTE]
-> Use a non-null `sourceTimeZone` when you want "yesterday" or a similar wall-clock range to align with each device's local day across time zones. With `null`, the server uses UTC directly.
+> Use a non-null `sourceTimeZone` when you want the previous day or a similar wall-clock range to align with each device's local day across time zones. With `null`, the server uses UTC directly.
 
 ##### Compare UTC and device-local time
 
-UTC filtering (no device conversion):
+UTC filtering without device time conversion:
 
 ```csharp
 var query = (DoorActivityQuery)engine.ReportManager.CreateReportQuery(ReportType.DoorActivity, null);
@@ -252,7 +252,7 @@ foreach (DataRow row in results.Data.Rows)
 }
 ```
 
-Device-local filtering (same wall-clock per device):
+Device-local filtering with the same wall-clock range for each device:
 
 `TimeRange` stores UTC bounds. `SetTimeRange` converts `DateTimeKind.Local` and `DateTimeKind.Unspecified` values to UTC by using the computer's time zone. Therefore, `DateTime.Today` expresses the computer's local day, not the source zone's day. When the source zone differs from the computer's time zone, build both boundaries in the source zone and convert each boundary to UTC.
 
@@ -505,7 +505,7 @@ foreach (DataRow row in results.Data.Rows)
 ```
 
 > [!NOTE]
-> While `query.Query()` (synchronous) exists, the asynchronous pattern using `BeginQuery`/`EndQuery` is recommended to avoid blocking the calling thread.
+> To avoid blocking the calling thread, use asynchronous `BeginQuery`/`EndQuery` instead of synchronous `query.Query()`.
 
 ### Choosing a query execution pattern
 
@@ -519,15 +519,12 @@ The SDK provides three ways to execute queries. Choose based on your query type 
 
 #### Use `QueryAsync` when
 
-Use `QueryAsync` in these situations:
+First, check [Supported query types for `QueryAsync`](#supported-query-types-for-queryasync). For a supported type, use this method when you need either of these capabilities:
 
-- You need `CancellationToken` support
-- Your query type is listed under [Supported query types for `QueryAsync`](#supported-query-types-for-queryasync)
-- You want to process the returned result chunks and their source metadata
+- Cancellation through `CancellationToken`
+- Access to the returned result chunks and their source metadata
 
 #### Use `BeginQuery`/`EndQuery` when
-
-Use `BeginQuery`/`EndQuery` in these situations:
 
 - Your query type does not support `QueryAsync`
 - You need streaming results through `callbackPerQuery`
@@ -535,10 +532,7 @@ Use `BeginQuery`/`EndQuery` in these situations:
 
 #### Use `Query()` only when
 
-Use `Query()` only in these situations:
-
-- You explicitly need synchronous execution
-- Blocking the calling thread is acceptable for that call
+Use synchronous execution only if you need it and can block the calling thread for this call.
 
 #### Understanding `callbackPerQuery`
 
@@ -557,7 +551,7 @@ public void StreamResults(ReportQuery query, Action<DataTable> showPage, Action<
 }
 ```
 
-Treat page rows as provisional. `EndPageQuery` does not expose the chunk's `ProgressState`; the page's `Success` is not a chunk status. Inspect the final `EndQuery` result (`Success`, `Error`, and `SubQueryErrors`). If you must validate the status of each chunk before consuming it, use `QueryAsync` instead.
+Treat page rows as provisional. `EndPageQuery` does not expose the chunk's `ProgressState`; the page's `Success` is not a chunk status. Inspect `Success`, `Error`, and `SubQueryErrors` in the final `EndQuery` result. If you must validate the status of each chunk before consuming it, use `QueryAsync` instead.
 
 The `callbackPerQuery` callback is invoked for query types that return report chunks, including access control, video, ALPR, health, and custom report queries. It is not invoked for entity configuration, alarm, visitor, incident, audit-trail, or activity-trail queries.
 
@@ -793,8 +787,6 @@ Use `SystemGuid`, `Error`, and `ErrorDetail` from each returned entry for diagno
 
 #### Common `ReportError` values
 
-Common `ReportError` values include:
-
 | Value | Description |
 |-------|-------------|
 | `None` | No error |
@@ -954,7 +946,7 @@ The following custom report queries are supported:
 - `CustomQuery` (`ReportType.Custom`)
 - `ExecuteSavedTaskReportQuery` (`ReportType.ExecuteSavedTask`)
 
-For constructed `ReportQuery` types not listed above, use the `BeginQuery`/`EndQuery` pattern instead. Unsupported query types include:
+Use `BeginQuery`/`EndQuery` for constructed `ReportQuery` types that `QueryAsync` does not support. Unsupported query types include:
 
 - Entity queries: `EntityConfigurationQuery`, `CardholderConfigurationQuery`, `CredentialConfigurationQuery`, `AccessRuleConfigurationQuery`
 - Video queries: `SequenceQuery`, `VideoFileQuery`, `MotionQuery`, `BookmarkEventQuery`, `MotionEventQuery`, `RecordingEventQuery`, `CameraEventQuery`, `BlockingVideoEventQuery`, `FileDeletionEventQuery`, `ArchiverEventQuery`, `CameraIntegrityQuery`, `VideoThumbnailQuery`, `ArchiverStatisticsQuery`, `ArchiveTransferQuery`, `TransferHistoryQuery`, `TransferHistoryDetailsQuery`
@@ -1155,7 +1147,7 @@ When you add an Area GUID to `IncludedExpansionEntities`, the expansion traverse
 
 Not all queries support entity expansion. The following query types support `IncludedExpansionEntities` and `ExcludedExpansionEntities`:
 
-- Access control activity queries (`DoorActivityQuery`, `AreaActivityQuery`, `ElevatorActivityQuery`, `ZoneActivityQuery`, `CardholderActivityQuery`, `CredentialActivityQuery`, `VisitorActivityQuery`, `AccessControlUnitQuery`)
+- Access control activity queries: `DoorActivityQuery`, `AreaActivityQuery`, `ElevatorActivityQuery`, `ZoneActivityQuery`, `CardholderActivityQuery`, `CredentialActivityQuery`, `VisitorActivityQuery`, `AccessControlUnitQuery`
 - `IntrusionAreaActivityQuery`
 
 `IntrusionUnitQuery` exposes these properties, but entity expansion does not work for that query type. Do not set them on an `IntrusionUnitQuery`.
