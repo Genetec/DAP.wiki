@@ -2,9 +2,9 @@
 
 Use the Platform SDK in an ASP.NET server process by configuring assembly loading, selecting compatible native dependencies, and managing SDK objects during application startup and shutdown.
 
-This guide covers classic ASP.NET on .NET Framework, ASP.NET Core, Internet Information Services (IIS), IIS Express, and self-hosted applications.
+This guide covers classic ASP.NET on .NET Framework and ASP.NET Core. It describes hosting in Internet Information Services (IIS), in IIS Express, and in a standalone executable.
 
-The examples use Security Center SDK 5.14 with .NET Framework 4.8.1 or .NET 10 on Windows. They construct an `Engine` and serve an HTTP response without logging on to Security Center. When adapting an example to another SDK version, select a framework supported by that version.
+The Windows examples show how to construct an `Engine` and return an HTTP response without logging on to Security Center. Use an SDK version that supports the target framework of the example you follow.
 
 ## Hosting models and process architecture
 
@@ -44,9 +44,9 @@ Use absolute paths for application files. For classic ASP.NET, derive applicatio
 
 This example uses a compiled .NET Framework application assembly and a minimal HTTP handler. It keeps one `Engine` for the application domain and disposes it during application shutdown. The status handler reads a string prepared during startup; it does not call the SDK on each request.
 
-Before you begin, install the .NET Framework 4.8.1 targeting pack, .NET 10 SDK, Security Center SDK 5.14, and IIS Express. Set `GSC_SDK` to the SDK's .NET Framework installation directory. Run the example locally before adapting it to an existing application.
+Before you begin, install the .NET Framework 4.8.1 targeting pack, a .NET SDK that can build `net481` projects, a Security Center SDK that includes .NET Framework assemblies, and IIS Express. Set `GSC_SDK` to the SDK's .NET Framework installation directory. Run the example locally before adapting it to an existing application.
 
-1. Create a folder named `Classic` and copy `SdkResolverNetFramework.cs` from the resolver linked on the assembly-reference page into it. Preserve the resolver's `Genetec.Dap.CodeSamples` namespace.
+1. Create a folder named `Classic`. Copy `SdkResolverNetFramework.cs` into `Classic` from the .NET Framework sample linked in [Runtime assembly resolution](platform-sdk-referencing-assemblies#runtime-assembly-resolution). Preserve the resolver's `Genetec.Dap.CodeSamples` namespace.
 2. Create `Classic.csproj` in that folder:
 
    ```xml
@@ -192,11 +192,11 @@ For permissions under a pool identity, see [Application pool identities](https:/
 
 ASP.NET Core provides an explicit entry point. Initialize the modern .NET resolver before registering or constructing services that use SDK types.
 
-Before you begin, install the .NET 10 SDK and Security Center SDK 5.14. Set `GSC_SDK_CORE` to the SDK's `net10.0-windows` directory.
+Before you begin, install the .NET 10 SDK and Security Center SDK 5.14.1 or later. Set `GSC_SDK_CORE` to the Security Center SDK's `net10.0-windows` directory.
 
-This example targets `net10.0-windows`. The project enables Windows Presentation Foundation (WPF) references to supply dependencies required by the SDK assemblies, even though the application runs as a web server. Recheck package dependencies when changing SDK or framework versions.
+This example targets `net10.0-windows`. The project enables Windows Presentation Foundation (WPF) references to supply dependencies required by the SDK assemblies, even though the application runs as a web server. Check the example's package versions against the installed SDK's dependencies before building.
 
-1. Create a folder named `Core` and copy `SdkResolverNetCoreApp.cs` from the assembly-reference page into it.
+1. Create a folder named `Core`. Copy `SdkResolverNetCoreApp.cs` into `Core` from the modern .NET sample linked in [Runtime assembly resolution](platform-sdk-referencing-assemblies#runtime-assembly-resolution).
 2. Create `Core.csproj`:
 
    ```xml
@@ -206,6 +206,7 @@ This example targets `net10.0-windows`. The project enables Windows Presentation
        <ImplicitUsings>enable</ImplicitUsings>
        <Nullable>disable</Nullable>
        <UseWPF>true</UseWPF>
+       <EnableUnsafeBinaryFormatterSerialization>true</EnableUnsafeBinaryFormatterSerialization>
      </PropertyGroup>
      <ItemGroup>
        <Reference Include="Genetec.Sdk">
@@ -214,7 +215,7 @@ This example targets `net10.0-windows`. The project enables Windows Presentation
        </Reference>
        <PackageReference Include="Microsoft.Windows.Compatibility" Version="10.0.6" />
        <PackageReference Include="System.ServiceModel.Primitives" Version="10.0.652802" />
-       <PackageReference Include="System.Runtime.Serialization.Formatters" Version="10.0.0" />
+       <PackageReference Include="System.Runtime.Serialization.Formatters" Version="10.0.6" />
      </ItemGroup>
    </Project>
    ```
@@ -268,7 +269,7 @@ A self-hosted .NET Framework HTTP application controls its own startup. Initiali
 
 ## Enabling SDK logging in IIS
 
-Use this procedure to capture SDK messages from a classic ASP.NET application on .NET Framework in IIS or IIS Express. The application must already load the SDK. To record the time spent in your own request handlers, add timing messages in your application code as well.
+Capture SDK messages from a classic ASP.NET application on .NET Framework in IIS or IIS Express. The application must already load the SDK. To measure the time spent in your request handlers, add timing messages in your application code.
 
 The configuration file belongs in the web application root, beside `web.config`. If your deployment redirects SDK configuration to another directory, edit the active configuration in that directory instead. ASP.NET Core hosting requires selecting the configuration for its actual host process; the procedure below covers classic ASP.NET only.
 
@@ -322,7 +323,7 @@ Before enabling logging, identify the SDK logger names for the operation being i
 
 3. Save the configuration and verify capture using a known message from a selected logger at an enabled severity. Confirm that the message appears in `C:\Logs\SdkWebApp`. Check `Detailed Process Name` and `PID` in the log header to identify the worker process. If an expected message is missing, check the logger selection, severity filter, filename, active configuration directory, directory permissions, and available disk space. A quiet log alone does not establish that the configuration failed to load.
 
-   Verify each saved change through log output. If the configuration is not applied after these checks, recycle only the application's IIS pool during an agreed interruption, or restart its IIS Express process, and repeat the request. Recycling restarts the application and its SDK connections.
+   Verify each saved change through log output. If these checks confirm that the application did not load the new logging configuration, recycle only that application's IIS pool or restart its IIS Express process. Repeat the request. Recycling restarts the application and its SDK connections.
 
 4. Reproduce the issue within the capture window. Record the start and end times with their UTC offsets and the affected request identifiers. A capture enabled after an issue starts contains only messages emitted after logging became active.
 

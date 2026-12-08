@@ -42,7 +42,7 @@ To separate the operations:
 4. Implement requests, progress updates, completion results, errors, and cancellation. For example, an export request identifies a camera and time range; its result identifies the completed file or the reason for failure.
 5. If the applications run on different machines, define how the requesting application retrieves exported files. An output path identifies a file on the machine that performs the export.
 6. Define which application starts and stops the .NET Framework process. Decide whether to cancel or continue an operation if the requesting application exits or disconnects, and how to report failure if the .NET Framework process exits.
-7. Test both applications together using the Windows accounts, SDK installations, and dependencies used in deployment. Include logon failure, cancellation, and process shutdown.
+7. Test both applications together using the Windows accounts, SDK installations, and dependencies used in deployment. Test what happens when logon fails, an operation is canceled, or a process shuts down.
 
 ### Displaying video in a modern .NET application
 
@@ -66,9 +66,9 @@ Make these changes in the application's `.csproj` file:
 
 4. Review the application's non-SDK package references. Update packages that cannot be used with the new application target, and resolve assembly-version conflict warnings.
 
-   Changing `TargetFramework` does not update package references. Select dependency versions compatible with the SDK assemblies loaded at runtime. For Security Center SDK 5.14 with .NET 10, see the project dependency example in [Starting an ASP.NET Core application](platform-sdk-aspnet-hosting#starting-an-aspnet-core-application).
+   If `Genetec.Sdk.deps.json` in the installed `net10.0-windows` SDK folder lists `System.Runtime.Serialization.Formatters`, add a `PackageReference` for the listed version in the executable project's `.csproj` and publish the package with the application. In the same project, set `EnableUnsafeBinaryFormatterSerialization` to `true` for SDK compatibility. Do not use `BinaryFormatter` to deserialize application input. For the project XML, see [Starting an ASP.NET Core application](platform-sdk-aspnet-hosting#starting-an-aspnet-core-application).
 
-   The hosting example demonstrates `Engine` construction. Complete the checks for logon, integration operations, and shutdown in [Validating the migrated application](#validating-the-migrated-application) before deployment.
+   Even if the SDK folder contains the matching DLL, .NET can give the shared-framework copy precedence when the resolver loads by path. For more information, see [Default probing](https://learn.microsoft.com/en-us/dotnet/core/dependency-loading/default-probing) on Microsoft Learn.
 
 5. Build the application and correct compilation errors before testing its connection to Security Center.
 
@@ -76,7 +76,7 @@ A `net10.0-windows` application can reference SDK assemblies built for `net8.0-w
 
 ## Updating runtime assembly resolution
 
-Replace the .NET Framework SDK resolver with the modern .NET resolver linked from [Referencing SDK assemblies](platform-sdk-referencing-assemblies).
+Replace the .NET Framework SDK resolver with the modern .NET sample resolver. For the resolver links, see [Runtime assembly resolution](platform-sdk-referencing-assemblies#runtime-assembly-resolution).
 
 Initialize the resolver before executing code that references SDK types. Resolve Genetec SDK assemblies from the installation on the deployment machine, and deploy the application's non-SDK dependencies with the application.
 
@@ -92,7 +92,7 @@ Test the connection and integration operations after deployment:
 
 4. Verify logoff and application shutdown.
 
-5. For a Windows service, repeat the tests while running as the service under its configured Windows account. Include service start and stop.
+5. For a Windows service, repeat the tests with the service running under its configured Windows account. Verify that the service starts and stops.
 
 If logon returns `LogonAborted`, check whether your application canceled the attempt. Inspect the preceding connection events and errors to identify what prevented connection.
 
