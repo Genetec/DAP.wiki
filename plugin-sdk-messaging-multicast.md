@@ -1,106 +1,53 @@
 # Multicast in Security Center
 
-Use multicast when only members of a selected group should receive the update. The role sends one addressed request per member. This is application-level group delivery, not IP multicast.
-
-The role and the clients in its group connect to the same Security Center system. The role cannot use those clients’ application GUIDs to send requests to clients on another system. See [Federation considerations](#federation-considerations).
+Use multicast when only a **selected group** should receive the same notice. For example, a role loses its external connection and notifies two authorized client connections, but not a third client outside that group. The role sends one addressed request per member. This is not a network multicast packet or a custom event broadcast.
 
 ```mermaid
 sequenceDiagram
-    participant R as Role
-    participant A as Group member A
-    participant B as Group member B
-    R->>A: Notice
-    A-->>R: Empty reply
+    participant R as Plugin role
+    participant A as Authorized client A
+    participant B as Authorized client B
+    R->>A: ConnectionLostNotice
+    A-->>R: EmptyResponse
     R->>B: Same notice
-    B-->>R: Empty reply
+    B-->>R: EmptyResponse
 ```
 
 ## Minimal exchange
 
-Use one addressed request per authorized group member when the sender must control membership or collect replies. For a non-private interest group, a filtered custom event avoids the membership registry. An entity snapshot is a good alternative for shared current data; report filters select rows, not message recipients.
+**Shared and client code:** Use the [addressed Push contract and receiver](plugin-sdk-messaging-push#addressed-push-with-a-reply) unchanged on each client. Each Workspace module registers its handler, checks the publishing connection before accepting the notice, and removes the handler on unload. Installing a receiver does **not** add the client to the group.
 
-**Shared contract.** Both endpoints use a notice and a reply with no data.
+**Plugin role:** Start with the same [single-client send method](plugin-sdk-messaging-push#plugin-role-send-to-the-approved-receiver). Only the choice of recipients changes. In your asynchronous connection-loss callback, pass the method below a copy of the group's **distinct, currently authorized** client connection GUIDs. For the two-client example these are the two administrator-approved `Workspace.Sdk.ClientGuid` values, not user GUIDs. Do not let the incoming notice choose the recipients.
 
 ```csharp
 using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.Diagnostics;
 using System.Threading.Tasks;
-using System.Runtime.Serialization;
 using Genetec.Sdk;
-using Genetec.Sdk.Workflows;
 
-[DataContract]
-public sealed class Notice
+private async Task NotifyGroupOfConnectionLossAsync(Guid[] authorizedClientIds)
 {
-    [DataMember] public string Text { get; set; }
-}
-
-[DataContract]
-public sealed class EmptyResponse { }
-```
-
-**Sender.** Pass a snapshot of authorized group members. Unlike a broadcast, the sender chooses the destinations and can identify each failed send.
-
-```csharp
-public static async Task<Dictionary<Guid, SdkException>> SendToGroupAsync(IEngine engine,
-    IEnumerable<Guid> members, string text)
-{
-    var failures = new Dictionary<Guid, SdkException>();
-    var notice = new Notice { Text = text };
-    foreach (Guid client in members.Distinct())
+    foreach (Guid clientId in authorizedClientIds)
     {
         try
         {
-            await engine.RequestManager.SendRequestAsync<Notice, EmptyResponse>(client, notice);
+            await NotifyClientOfConnectionLossAsync(clientId);
         }
         catch (SdkException error)
         {
-            failures.Add(client, error);
+            Trace.TraceWarning($"Could not notify {clientId}: {error.Message}");
         }
     }
-    return failures;
 }
 ```
 
-**Receiver.** Every participating connection registers the same handler.
-
-```csharp
-private volatile string latestNotice;
-
-public Task<EmptyResponse> Receive(Notice message, RequestManagerContext caller)
-{
-    latestNotice = message.Text;
-    return Task.FromResult(new EmptyResponse());
-}
-```
-
-## Registration and cleanup
-
-Each group member registers on its own client engine before joining the group.
-
-```csharp
-engine.RequestManager.AddAsyncRequestHandler<Notice, EmptyResponse>(Receive);
-```
-
-When that client leaves, release its group membership and remove its handler.
-
-```csharp
-engine.RequestManager.RemoveAsyncRequestHandler<Notice, EmptyResponse>(Receive);
-```
-
-### Use the exchange
-
-When the role reconnects, use its engine and a snapshot of the authorized client application GUIDs. Check which recipients failed:
-
-```csharp
-Dictionary<Guid, SdkException> failures = await SendToGroupAsync(role, members, "External connection restored");
-// Only entries in failures need attention.
-```
+**Expected result:** Each addressed client can record **External connection lost** and return a reply. A client outside the list gets no request. If the first send throws `SdkException`, the role logs it and attempts the second. Other exceptions are not caught by this loop and can stop delivery to the remaining clients. Store failures by client ID instead of just logging them if the caller needs a delivery summary.
 
 ## Production considerations
 
-Maintain membership by connection and topic. Two client instances logged on to the same account are distinct recipients. Copy membership under the role’s lock and release it before sending. Expire stale members and check access when publishing. The loop deliberately sends sequentially; bounded concurrency can reduce delays for a large group. One failure must not cancel delivery to unrelated recipients.
+Maintain authorized membership by topic and connection. Two sessions of the same user can have different connection GUIDs. For dynamic groups, authorize the user when subscribing, use the SDK's caller address, and recheck access when publishing. Copy the membership list under its lock and release the lock before awaiting sends. Remove stale addresses when sessions end. The loop sends sequentially; limit the number of concurrent sends if a larger group needs faster delivery.
+
+For a public interest group, listeners can filter a [broadcast event](plugin-sdk-messaging-broadcast); a filter does not make the event private. For a shared current value, observe entity state. A report filter selects rows, not recipients.
 
 ## Federation considerations
 

@@ -1,23 +1,173 @@
 # Config Tool subscriptions and role availability
 
-A Config Tool page can open while its selected plugin role is offline. The page must not wait for a reply from an offline role or keep listening after the operator closes the tab. For a page that needs a subscription, use this sequence:
+When an operator opens a configuration tab, Config Tool supplies the selected entity's GUID. Listen only while the tab is active. If the operator selects a different entity, stop displaying updates for the old one. Closing the tab must not leave a handler on the shared Workspace engine.
 
-1. On [page activation](#subscribe-while-a-config-tool-configuration-page-is-active), resolve the selected role. [Watch its online state](#request-manager-wait-for-the-selected-role-to-come-online) before reading it. If the role is offline, wait while the page remains active.
-2. When the role is online, [register the notification handler and subscribe](#client-listen-first-then-subscribe). The role checks the caller's permission and returns the latest payload in the subscription reply. Display that value if present, then apply newer updates.
-3. If the role goes offline, stop the old subscription locally. If it comes back online while the page is still active, subscribe again for a fresh snapshot.
-4. On deactivation or a change of selected role, stop listening for the previous role. Remove the local notification handler and request unsubscription if that role is online.
+## Subscribe while a Config Tool configuration page is active
 
-Use the request manager when the role must track subscribers or return the snapshot in its reply. For announcements alone, use the [custom event listener](#listen-for-custom-events) instead. If the page only displays published entity state, use the [state observer](plugin-sdk-messaging-publish-subscribe#choose-the-mechanism); no publisher-managed membership is needed.
+Choose by what the tab must display:
 
-This worked example uses same-system application addresses. When using the Federation™ feature in Security Center, do not register a host client GUID as a reverse delivery address at the remote plugin. Use [forwarded event hints or synchronized state](plugin-sdk-messaging-federation#custom-events-use-a-forwarded-notification-as-a-hint), or let the host initiate the next read.
+| What should appear? | What the page does on activation | Does the role need a subscriber list? |
+| --- | --- | --- |
+| New announcements for the selected role | Load the event source and attach a local custom event handler. No earlier notice is replayed. | No. Use the page below. |
+| The current value, then changes | If the owner already publishes on a known, accessible custom entity, attach to entity changes and read `State` immediately. | No. Use the [state page](plugin-sdk-messaging-synchronization-replication#minimal-exchange) unchanged. Its selection is the custom entity, not the plugin role. |
+| Updates that the role must authorize and send to individual subscribers | Wait for the selected role to be online, install the receiver, then send a subscribe request. | Yes. Use the [advanced role-managed example](#subscribe-and-receive-the-current-payload). |
 
-The [module registration example](#module-construct-initialize-and-register-the-page) shows how Config Tool creates and initializes the page. The request-based example below also handles publisher identity, revisions on the UI thread, and role changes.
+### Listen for custom events
 
-The contracts and code excerpts below belong together. Use `System`, `System.Linq`, `System.Threading.Tasks`, `System.Collections.Generic`, `System.Text.Json`, `Genetec.Sdk`, `Genetec.Sdk.Entities`, and `Genetec.Sdk.Workflows` as needed. Supply the integration's user permission check to the role. Registration on an engine is not authorization.
+For example, a role raises **External connection lost**. Use the [broadcast sender](plugin-sdk-messaging-broadcast#minimal-exchange), with two changes: raise the event on the publishing role's instance GUID (`PluginGuid`), and use a [custom event definition](platform-sdk-custom-events#create-custom-events) configured for **Role** sources. Replace the example ID `1002` on both ends with that definition's numeric ID. This example uses plain `Message` text on two connections to the same Directory.
+
+### Page: listen only while visible
+
+Put this class in the Config Tool module. Config Tool can create fresh page instances, so keep the **public parameterless constructor** and create the view in `Initialize`. The `Entity` setter receives the selected **role instance** GUID. The example shows the tab for plugin roles; to restrict it to one plugin type, also compare the selected role's `SubType` with your plugin type GUID.
+
+```csharp
+using System;
+using System.Windows.Controls;
+using Genetec.Sdk;
+using Genetec.Sdk.Entities;
+using Genetec.Sdk.Events;
+using Genetec.Sdk.Workspace.Pages;
+
+public sealed class RoleNoticePage : ConfigPage, IDisposable
+{
+    private const int NoticeEventId = 1002;
+    private readonly TextBlock noticeText = new TextBlock();
+    private Guid selectedRoleId;
+    private bool active;
+    private long listenerVersion;
+    private EventHandler<EventReceivedEventArgs> listener;
+
+    public RoleNoticePage() { }
+
+    protected override void Initialize()
+    {
+        View = new UserControl { Content = noticeText };
+    }
+
+    protected override EntityType EntityType => EntityType.Role;
+
+    protected override Guid Entity
+    {
+        set
+        {
+            if (selectedRoleId == value)
+                return;
+
+            selectedRoleId = value;
+            UpdateListener();
+        }
+    }
+
+    protected override void Activate()
+    {
+        if (active)
+            return;
+        active = true;
+        UpdateListener();
+    }
+
+    protected override void Deactivate()
+    {
+        active = false;
+        StopListening();
+    }
+
+    private void StopListening()
+    {
+        listenerVersion++;
+        if (listener != null)
+        {
+            Workspace.Sdk.EventReceived -= listener;
+            listener = null;
+        }
+
+        noticeText.Text = "";
+    }
+
+    private void UpdateListener()
+    {
+        StopListening();
+        Guid source = selectedRoleId;
+        Role role = source == Guid.Empty ? null : Workspace.Sdk.GetEntity<Role>(source);
+        IsVisible = role != null && role.Type == RoleType.Plugin;
+        if (!active || !IsVisible)
+            return;
+
+        long version = listenerVersion;
+        Workspace.Sdk.AddToEventFilter(EventType.CustomEvent);
+        listener = (sender, args) =>
+        {
+            if (args is CustomEventReceivedEventArgs notice &&
+                notice.CustomEventId == NoticeEventId && notice.SourceGuid == source)
+            {
+                string text = notice.Message;
+                noticeText.Dispatcher.InvokeAsync(() =>
+                {
+                    if (version == listenerVersion)
+                        noticeText.Text = text;
+                });
+            }
+        };
+        Workspace.Sdk.EventReceived += listener;
+    }
+
+    public void Dispose() => Deactivate();
+}
+```
+
+**Expected result:** An active page for role A displays A's next matching notice. Switching to B clears the text and detaches A's receiver. The version check is only for work already queued on the WPF thread: an old update cannot overwrite the new selection, even if the operator switches back to A. Repeated activation does not attach twice. Do not clear the shared engine's event filter on close.
+
+The selected role can be **offline** when the tab opens. If its entity is accessible, the page can attach locally without sending the role a request. It has nothing to display until a matching event arrives. If the operator needs a current value on open, listening alone is not sufficient.
+
+### Module: construct, initialize, and register the page
+
+Register the page in the Workspace module's `Load` method. The [DAP configuration page sample](https://github.com/Genetec/DAP/blob/85006602e6b693314765c01df9f308b53dacf2d8/Samples/Workspace%20SDK/ConfigPageSample/SampleModule.cs#L17) shows page creation, initialization, and registration. It is a registration example, not an implementation of the subscription above.
+
+Keep the registered instance so you can unregister it when the module unloads. The page receives its workspace during initialization; it does not take an engine, event handler, or view in its constructor.
+
+```csharp
+using Genetec.Sdk;
+using Genetec.Sdk.Workspace.Modules;
+using Genetec.Sdk.Workspace.Services;
+
+public sealed class MessagingModule : Module
+{
+    private RoleNoticePage page;
+
+    public override void Load()
+    {
+        if (Workspace.ApplicationType != ApplicationType.ConfigTool)
+            return;
+
+        page = new RoleNoticePage();
+        page.Initialize(Workspace);
+        Workspace.Services.Get<IConfigurationService>().Register(page);
+    }
+
+    public override void Unload()
+    {
+        if (page == null)
+            return;
+
+        Workspace.Services.Get<IConfigurationService>().Unregister(page);
+        page.Dispose();
+        page = null;
+    }
+}
+```
+
+That is the complete event example. For an entity-state display, use the same module registration with the state page instead. When the engine reconnects, resolve the source again and restore the active listener. A Security Desk task has a different lifetime: tie its subscription to the [page instance](workspace-sdk-pages), not to every tab switch.
 
 ## Subscribe and receive the current payload
 
-Use this pattern for a page that needs the **current value on open** and **later updates until close**. The client sends a subscribe request. The role records the caller and returns its latest payload in the same exchange. The page does not wait for the next change.
+**Advanced: role-managed subscription.** Use the rest of this guide only if the role itself must approve membership, address clients individually, or return the current payload in the subscription reply. Use `MessagingConfigPage` **instead of** `RoleNoticePage` in the module registration above. Do not install the event listener as a second delivery path.
+
+1. On activation, [watch the selected role](#request-manager-wait-for-the-selected-role-to-come-online). If it is offline, wait without sending a request.
+2. Once online, install the client's notification handler **before** subscribing. The role checks permission, records the caller, and returns the current value if there is one.
+3. On loss of the role, stop the old subscription locally. If it comes back online while the page is active, subscribe again for a fresh value.
+4. On deactivation or a selection change, stop the old watch, remove the receiver, and request unsubscription if the old role is online.
+
+This protocol uses same-system application addresses. Across Federation™, use a [forwarded notification or synchronized property](plugin-sdk-messaging-federation#custom-events-use-a-forwarded-notification-as-a-hint), or have the host initiate the next read. A host client's GUID is not a reverse delivery address for the remote plugin.
 
 ```mermaid
 sequenceDiagram
@@ -29,9 +179,11 @@ sequenceDiagram
     R-->>P: Accepted and current payload, if any
     R->>P: Updated payload
     P-->>R: Empty response
-    P->>R: Unsubscribe
-    R-->>P: Empty response
     P->>P: Remove notification handler
+    opt Role is online
+        P->>R: Unsubscribe
+        R-->>P: Empty response
+    end
 ```
 
 ### Define the shared messages
@@ -39,6 +191,7 @@ sequenceDiagram
 For one topic per publishing role, the requests need no topic field. A subscription reply distinguishes a denied subscription from an accepted subscription with no published value. Use the same payload type for the initial value and every update.
 
 ```csharp
+using System;
 using System.Runtime.Serialization;
 
 [DataContract]
@@ -82,6 +235,9 @@ public sealed class SubscriptionReply
 Attach the handler **before** sending the subscribe request to the role instance GUID. This example listens until the page signals that it has closed. Supply the page's asynchronous display method and a task that completes on close. The addressed role returns its connected application GUID in an accepted reply. Match incoming request context against that GUID, not an address in the notification payload. This identifies a connection, not an individual role when multiple roles share that connection. Keep and observe the returned task; do not block the UI thread.
 
 ```csharp
+using System;
+using System.Threading.Tasks;
+
 public static partial class PageSubscription
 {
     public static async Task ListenWhileOpenAsync(Genetec.Sdk.IEngine engine, Guid role, Task closed,
@@ -124,8 +280,7 @@ public static partial class PageSubscription
             engine.RequestManager.RemoveAsyncRequestHandler<Notification, EmptyResponse>(Receive);
             try
             {
-                bool offline = engine.GetEntity(role) is Genetec.Sdk.Entities.Role target && !target.IsOnline;
-                if (!offline)
+                if (engine.GetEntity(role) is Genetec.Sdk.Entities.Role target && target.IsOnline)
                     await engine.RequestManager.SendRequestAsync<Unsubscribe, EmptyResponse>(
                         role, new Unsubscribe { SubscriptionId = subscriptionId }, TimeSpan.FromSeconds(10));
             }
@@ -140,25 +295,9 @@ public static partial class PageSubscription
 
 A notification that arrives early waits for the subscribe reply or page closure. The role checks the user’s topic permission. The client separately checks the subscription ID and the publishing application identified by the addressed role; neither field replaces the role’s permission check.
 
-Do not display the data if the role denies the subscription, the request times out, or the page closes. An empty notification reply carries no business result; do not interpret it as proof that an operator saw the value.
+Do not display the data if the role denies the subscription, the request times out, or the page closes. In this protocol, an empty notification reply only means the handler returned. It can return that reply for a stale notification it ignored; the publisher cannot use it as proof that the page displayed the value.
 
-If `Accepted` is false, do not display a value for this subscription. If `Accepted` is true but `Current` is null, there is no current value yet. Otherwise display `Current` immediately. Route both that value and later notifications through the same revision check on the UI thread:
-
-```csharp
-public static partial class PageSubscription
-{
-    public static long ApplyIfNewer(Payload incoming, long displayedRevision, Action<string> display)
-    {
-        if (incoming == null || incoming.Revision <= displayedRevision)
-            return displayedRevision;
-
-        display(incoming.Text);
-        return incoming.Revision;
-    }
-}
-```
-
-Keep the returned revision for the next call. Start at zero for each new subscription. If update 2 arrives before the subscribe reply containing revision 1, the page keeps update 2. Validate the publisher of incoming notifications before displaying them. See [Push](plugin-sdk-messaging-push) for the difference between acceptance and completion.
+If `Accepted` is false, do not display a value for this subscription. If `Accepted` is true but `Current` is null, there is no current value yet. Otherwise, use `Current` as the initial value. The initial reply and later notifications can arrive out of order. Keep the payload with the newest revision for the active subscription, as shown in the [page's role watcher](#request-manager-wait-for-the-selected-role-to-come-online). Validate the publisher of incoming notifications before displaying them. See [Push](plugin-sdk-messaging-push) for the difference between acceptance and completion.
 
 On close, remove the local handler first. If the role is online, send the unsubscribe request. A failed unsubscribe cannot leave the page listening locally.
 
@@ -278,130 +417,43 @@ public sealed partial class Topic
 
 Expire stale subscriptions if a client disconnects without unsubscribing. For multiple topics, include the topic in the request, permission check, and subscription key.
 
-## Subscribe while a Config Tool configuration page is active
+### Connect the topic to the plugin role
 
-A concrete `ConfigPage` must have a **public parameterless constructor**. Config Tool can create a fresh page instance after registration. Create the view in `Initialize` on each instance. Config Tool supplies the selected GUID through the `Entity` setter. Attach the listener in `Activate` and detach it in `Deactivate` to receive updates only while the tab is visible.
-
-```mermaid
-sequenceDiagram
-    participant M as Config Tool module
-    participant P as Configuration page
-    participant E as Workspace engine
-    M->>P: Construct and initialize
-    M->>M: Register page
-    P->>E: On activation, listen for the selected source
-    E-->>P: Matching custom event and JSON payload
-    P->>E: On source change, replace the listener
-    P->>E: On deactivation, remove the listener
-```
-
-### Listen for custom events
+Put these members on the existing `Plugin` role. This example configures one permitted Security Center **user instance GUID**. Replace the example GUID with the approved user for your deployment. If permission can change while the role runs, pass your integration's current permission check to `Topic` instead of using a fixed user. The topic calls that check both on join and before delivery.
 
 ```csharp
-using System.Text.Json;
+private static readonly Guid PermittedReaderId = new Guid("039e93f2-c239-4cb9-b30d-60866f1a6bd9");
+private Topic topic;
 
-public static class CustomEventMessages
+protected override void OnPluginLoaded()
 {
-    public static Action Listen(IEngine engine, Guid source, int eventId, Action<Payload> receive)
+    var newTopic = new Topic(userId => userId == PermittedReaderId);
+    newTopic.Register(Engine);
+    topic = newTopic;
+}
+
+private async Task OnExternalConnectionChangedAsync(bool connected)
+{
+    await topic.PublishAsync(Engine, connected ? "Connected" : "Disconnected");
+}
+
+protected override void Dispose(bool disposing)
+{
+    if (disposing && topic != null)
     {
-        void OnEventReceived(object sender, EventReceivedEventArgs args)
-        {
-            if (!(args is CustomEventReceivedEventArgs message) ||
-                message.SourceGuid != source || message.CustomEventId != eventId ||
-                string.IsNullOrWhiteSpace(message.ExtraHiddenPayload))
-                return;
-
-            Payload payload;
-            try
-            {
-                payload = JsonSerializer.Deserialize<Payload>(message.ExtraHiddenPayload);
-            }
-            catch (JsonException error)
-            {
-                System.Diagnostics.Trace.TraceWarning($"Invalid payload from {message.SourceGuid}: {error.Message}");
-                return;
-            }
-            if (payload != null)
-                receive(payload);
-        }
-
-        engine.AddToEventFilter(EventType.CustomEvent);
-        engine.EventReceived += OnEventReceived;
-        return () => engine.EventReceived -= OnEventReceived;
+        topic.Unregister(Engine);
+        topic = null;
     }
 }
 ```
 
-When the page opens, load the source with `engine.GetEntity(source)`. Once it is available, call `Listen` and keep the returned action. Invoke that action when the page closes. Do not clear the shared engine's event filter. The listener ignores malformed JSON. Validate the deserialized fields before using them for a privileged operation. Listening for new events does not retrieve the current payload. See [Raise custom events](platform-sdk-custom-events#raise-custom-events) and [Subscribe to custom events](platform-sdk-custom-events#subscribe-to-custom-events) for the SDK examples.
+Start the integration's update source **after** registration. Await `OnExternalConnectionChangedAsync` from that source, including for its initial known value. Stop the source and finish any outstanding publish before releasing the topic; setting the field to null does not cancel an in-flight send. Merge the shown operations into your existing load and shutdown paths. If the second registration fails, `Register` removes the first and the role never assigns the new topic.
 
-### Page: listen only while visible
-
-This page displays the text from [the custom event listener](#listen-for-custom-events). It targets plugin roles, uses the selected role instance as the event source, and assumes the integration has configured custom event ID 1001. Replace 1001 with the ID used by your sender. To restrict the tab to your own plugin, also compare the selected role's `SubType` with your plugin type GUID, as in [Configuring plugin roles](workspace-sdk-config-pages#configuring-plugin-roles).
-
-```csharp
-using System;
-using System.Windows.Controls;
-using Genetec.Sdk;
-using Genetec.Sdk.Entities;
-using Genetec.Sdk.Workspace.Pages;
-
-public sealed partial class MessagingConfigPage : ConfigPage, IDisposable
-{
-    private const int MessageEventId = 1001;
-    private readonly TextBlock text = new TextBlock();
-    private Guid source;
-    private bool active;
-    private int generation;
-    private Action stopListening;
-
-    public MessagingConfigPage() { }
-
-    protected override EntityType EntityType => EntityType.Role;
-    protected override void Initialize() => View = text;
-
-    protected override Guid Entity
-    {
-        set
-        {
-            if (source == value)
-                return;
-
-            source = value;
-            Role role = Workspace.Sdk.GetEntity(value) as Role;
-            IsVisible = role != null && role.Type == RoleType.Plugin;
-            UpdateListener();
-        }
-    }
-
-    protected override void Activate() { active = true; UpdateListener(); }
-    protected override void Deactivate() { active = false; UpdateListener(); }
-    public void Dispose() => Deactivate();
-
-    private void UpdateListener()
-    {
-        int selection = ++generation;
-        stopListening?.Invoke();
-        stopListening = null;
-        text.Text = string.Empty;
-
-        if (!active || !IsVisible || source == Guid.Empty || !(Workspace.Sdk.GetEntity(source) is Role role))
-            return;
-
-        stopListening = CustomEventMessages.Listen(Workspace.Sdk, role.Guid, MessageEventId,
-            message => text.Dispatcher.InvokeAsync(() =>
-            {
-                if (selection == generation)
-                    text.Text = message.Text;
-            }));
-    }
-}
-```
-
-The selection check prevents an update already queued for the previous tab or role from appearing in the current view. This page listens for events; opening it does not request a snapshot. For a page that must display the latest value immediately, use [Subscribe and receive the current payload](#subscribe-and-receive-the-current-payload).
+**Shared-engine limit:** Register one handler for a request type at a given recipient. Two pages sharing `Workspace.Sdk` must not each register a `Notification` handler or remove a handler the other page still needs. For concurrent pages, let the Workspace module own one handler and dispatch locally by subscription ID. Likewise, if multiple topics use the same role recipient and request types, register the membership handlers once and select the topic in the handler. Distinct addressed roles are not the same recipient.
 
 ### Request manager: wait for the selected role to come online
 
-The custom event page above attaches a **local** handler. It can start listening while the role is offline. A request manager subscription is different: it sends a request to a **running role**. If the role is offline when the tab opens, keep the tab active and watch the selected role. Do not send a subscribe request until it is online.
+The custom event option above attaches a **local** handler. It can start listening while the role is offline. A request manager subscription is different: it sends a request to a **running role**. If the role is offline when the tab opens, keep the tab active and watch the selected role. Do not send a subscribe request until it is online.
 
 | While the tab is active | Custom event listener | Request manager subscription |
 | --- | --- | --- |
@@ -461,15 +513,81 @@ public static partial class PageSubscription
 }
 ```
 
-Use the same page lifecycle for either pattern. For request-based delivery, keep the public parameterless constructor, `Entity` setter, `Activate`, `Deactivate`, and cleanup in `MessagingConfigPage`. In `UpdateListener`, replace the call to `CustomEventMessages.Listen` with `stopListening = WatchRequests(role);`. `UpdateListener` has already resolved `role` and checked that the tab is active and visible. The publisher connection is identified by the role’s subscribe reply. Use one delivery pattern for the page.
+Add this page to the Workspace module. Config Tool supplies the selected role GUID through `Entity`. The page uses `Workspace.Sdk` for requests and clears the old value when the selection changes. The view is initialized separately for each page instance. To restrict the tab to your own plugin, also compare the selected role's `SubType` with your plugin type GUID.
 
-The following members belong to the same page class. Keep the previous subscription task on the page: if the operator changes roles quickly, finish removing the previous handler before registering another for the same request type.
+`UpdateListener` starts the watch only for an active, visible page. `WatchRequests` starts one task and returns an action that signals closure. The next task waits for the previous one to remove its handler before installing another for the same message type.
 
 ```csharp
-using Genetec.Sdk.Workflows;
+using System;
+using System.Threading.Tasks;
+using Genetec.Sdk;
+using Genetec.Sdk.Entities;
+using Genetec.Sdk.Workspace.Pages;
 
-public sealed partial class MessagingConfigPage
+public sealed class MessagingConfigPage : ConfigPage, IDisposable
 {
+    private readonly System.Windows.Controls.TextBlock statusText = new System.Windows.Controls.TextBlock();
+    private Payload current;
+
+    public Payload Current
+    {
+        get => current;
+        private set
+        {
+            current = value;
+            statusText.Text = value?.Text ?? "No current value";
+        }
+    }
+
+    protected override void Initialize()
+    {
+        View = new System.Windows.Controls.UserControl { Content = statusText };
+    }
+
+    private Guid source;
+    private bool active;
+    private Action stopListening;
+
+    public MessagingConfigPage() { }
+
+    protected override EntityType EntityType => EntityType.Role;
+
+    protected override Guid Entity
+    {
+        set
+        {
+            if (source == value)
+                return;
+
+            source = value;
+            Role role = value == Guid.Empty ? null : Workspace.Sdk.GetEntity<Role>(value);
+            IsVisible = role != null && role.Type == RoleType.Plugin;
+            UpdateListener();
+        }
+    }
+
+    protected override void Activate()
+    {
+        if (active)
+            return;
+        active = true;
+        UpdateListener();
+    }
+    protected override void Deactivate() { active = false; UpdateListener(); }
+    public void Dispose() => Deactivate();
+
+    private void UpdateListener()
+    {
+        stopListening?.Invoke();
+        stopListening = null;
+        Current = null;
+
+        if (!active || !IsVisible || source == Guid.Empty || !(Workspace.Sdk.GetEntity(source) is Role role))
+            return;
+
+        stopListening = WatchRequests(role);
+    }
+
     private Task requestLifetime = Task.CompletedTask;
 
     private Action WatchRequests(Role role)
@@ -489,7 +607,7 @@ public sealed partial class MessagingConfigPage
                 // Observe even the last task if no other role is selected.
                 System.Diagnostics.Trace.TraceError(error.ToString());
                 if (!closed.Task.IsCompleted)
-                    text.Text = "Subscription stopped.";
+                    Current = null;
             }
             finally
             {
@@ -502,6 +620,7 @@ public sealed partial class MessagingConfigPage
 
     private async Task FollowRoleAsync(Task previous, Role role, Task closed)
     {
+        var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
         await previous;
         while (!closed.IsCompleted)
         {
@@ -515,22 +634,22 @@ public sealed partial class MessagingConfigPage
             {
                 if (!offlineOrClosed.IsCompleted)
                 {
-                    long revision = 0;
-                    Task Show(Payload payload) => text.Dispatcher.InvokeAsync(() =>
+                    Task StoreIfNewer(Payload payload) => dispatcher.InvokeAsync(() =>
                     {
-                        if (!closed.IsCompleted && !offlineOrClosed.IsCompleted)
-                            revision = PageSubscription.ApplyIfNewer(payload, revision, value => text.Text = value);
+                        if (!closed.IsCompleted && !offlineOrClosed.IsCompleted &&
+                            payload != null && (Current == null || payload.Revision > Current.Revision))
+                            Current = payload;
                     }).Task;
 
                     try
                     {
                         await PageSubscription.ListenWhileOpenAsync(Workspace.Sdk, role.Guid,
-                            offlineOrClosed, Show);
+                            offlineOrClosed, StoreIfNewer);
                     }
                     catch (Genetec.Sdk.SdkException error)
                     {
                         if (!closed.IsCompleted && !offlineOrClosed.IsCompleted)
-                            text.Text = error.Message;
+                            System.Diagnostics.Trace.TraceWarning(error.Message);
                     }
                 }
 
@@ -543,7 +662,7 @@ public sealed partial class MessagingConfigPage
                 await offlineOrClosed;
             }
             if (!closed.IsCompleted)
-                text.Text = string.Empty;
+                Current = null;
         }
     }
 }
@@ -551,41 +670,6 @@ public sealed partial class MessagingConfigPage
 
 Start this code from the page’s UI callbacks. The observer logs a failed lifetime and completes its close signal in `finally`, so cleanup does not depend on another tab activation. Watching `Role.IsOnlineChanged` handles role transitions on a connected engine, not Directory logon transitions. If the engine reconnects, stop the old watch, reacquire the role by GUID, and start a new watch.
 
-The page resets the displayed revision for each online session and ignores queued updates from an earlier session. An online role can still reject or fail a request. Do not repeatedly subscribe on every state notification while it remains online. After a failed attempt, this example waits for the next offline-to-online transition or a new activation.
+The page clears the previous payload between online sessions and ignores queued updates from an earlier session. An online role can still reject or fail a request. Do not repeatedly subscribe on every state notification while it remains online. After a failed attempt, this example waits for the next offline-to-online transition or a new activation.
 
-### Module: construct, initialize, and register the page
-
-Keep the registered instance so you can unregister it when the module unloads. The page receives its workspace during initialization; it does not take an engine, event handler, or view in its constructor.
-
-```csharp
-using Genetec.Sdk;
-using Genetec.Sdk.Workspace.Modules;
-using Genetec.Sdk.Workspace.Services;
-
-public sealed class MessagingModule : Module
-{
-    private MessagingConfigPage page;
-
-    public override void Load()
-    {
-        if (Workspace.ApplicationType != ApplicationType.ConfigTool)
-            return;
-
-        page = new MessagingConfigPage();
-        page.Initialize(Workspace);
-        Workspace.Services.Get<IConfigurationService>().Register(page);
-    }
-
-    public override void Unload()
-    {
-        if (page == null)
-            return;
-
-        Workspace.Services.Get<IConfigurationService>().Unregister(page);
-        page.Dispose();
-        page = null;
-    }
-}
-```
-
-For a module-wide subscription, subscribe once for the module rather than once per tab. For a page-specific subscription, ignore queued updates for a page that has closed. When an engine reconnects, reacquire the selected role, detach the old observer, and apply the same online-state check to the new entity. See the [messaging overview](plugin-sdk-messaging-patterns).
+For a module-wide subscription, subscribe once for the module rather than once per tab. On engine reconnect, stop the old watch, reacquire the selected role and check its online state again. For a page-specific subscription, ignore queued updates after the page closes.

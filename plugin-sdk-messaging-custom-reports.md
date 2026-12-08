@@ -1,208 +1,243 @@
 # Exchange rows and file ranges with custom reports
 
-Use a custom report when a client needs a set of records. The client submits a query, and each participating role returns matching rows. Your integration defines the columns and the filter.
+A client needs a table of connection observations from a plugin. It submits a custom report query. The plugin supplies the rows; the SDK returns them to the client. The client does not need a Security Desk report task, page, or results grid.
 
-In this example, the client requests connection history. Each row describes one observation recorded by a plugin role. A row for a disconnect contains:
+Start with one role that keeps its last four connection checks in memory. Each check adds a row, even when the status does not change. The role returns the retained rows in one batch, oldest first. For example, after a disconnect and a reconnect, the client sees both observations:
 
-| `RoleId` | `ObservedUtc` | `Connected` |
+| RoleId | ObservedUtc | Connected |
 | --- | --- | --- |
-| The GUID of the role that recorded the observation | The UTC time it recorded the disconnect | `false` |
-
-The role supplies the rows. The client runs the query and reads the result table directly, without creating a Security Desk task, report page, or results grid.
-
-For a host query spanning remote Security Center systems, see [Federated custom reports](plugin-sdk-messaging-federation#custom-reports-query-two-remote-sites). Add a Federation role to `QueryEntities` to select a remote site. Set `FilterData` to select the rows your integration returns.
+| Instance GUID of the reporting role | 09:30 UTC on the observation date | false |
+| Same role | 09:32 UTC on the observation date | true |
 
 ## Return data without creating a report task
 
-The client asks for recent connection history. Use a role instance GUID to include one role's data, or the literal `*` to include data from all participating roles. Each matching role returns up to its last 10 observations, oldest first within that role. The filter selects rows; it does not grant access or specify a physical server. The report ID selects the report. The filter selects the data.
-
 ```mermaid
 sequenceDiagram
-    participant C as SDK client
-    participant R as Supporting role
-    C->>R: Custom query with report ID and filter
-    alt Role matches and history is available
-        loop Up to four rows per batch
-            R-->>C: Rows with role GUID, UTC time, and connection state
-        end
-    else No match or no observations
-        R->>R: No row to send
+    participant C as Logged-on SDK client
+    participant R as Reporting plugin role
+    C->>R: Query by report ID and filter
+    opt Matching observations are available
+        R-->>C: One batch containing the connection history table
     end
-    R-->>C: Query completed
-    C->>C: Check completion, then read rows
+    R-->>C: Completion status
+    C->>C: Check completion and read the rows
 ```
 
 ### Shared report contract
 
-Both projects use the same report ID and filter format. The filter is a role GUID string or `*`. Each row contains three columns: `RoleId` is a `Guid`, `ObservedUtc` is a `DateTime` in UTC, and `Connected` is a `bool`. `Connected` describes the external connection at the observation time, not the current online state of the Security Center role. The report ID below identifies this example; choose a unique ID for a new report and keep it across versions.
+Put this identifier in a project referenced by both the plugin and the client. It identifies the **report**, not a role or server. Choose a new stable ID for your own report.
+
+```csharp
+using System;
+
+public static class RoleReport
+{
+    public static readonly Guid Id = new Guid("bed7cee4-824e-41d8-b948-f259a7360e19");
+}
+```
+
+Both sides agree on the table name `ConnectionHistory` and the three columns above. The example accepts `*` for all contributing roles, or a role instance GUID for that role's rows. This is your filter format, not a Directory routing instruction. It does not grant access.
+
+### Role: advertise the report and handle the query
+
+Add these overrides to an existing registered `Plugin` role. Keep any other report IDs, supported query types, and handlers your role already has. Advertising the report lets Security Center call `OnQueryReceived`; there is no request manager handler to register or remove.
+
+This example is for non-private observations that every user permitted to run the report may read. For restricted data, enforce the integration's access policy before building or sending rows. Do not use `request.QuerySource` as a user identity: it identifies the requesting application.
 
 ```csharp
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Genetec.Sdk;
 using Genetec.Sdk.EventsArgs;
-using Genetec.Sdk.EventsArgs.Query;
-using Genetec.Sdk.Plugin;
 using Genetec.Sdk.Queries;
-using Genetec.Sdk.Queries.AsyncResult;
 
-public static class RoleReport
+public override List<ReportQueryType> SupportedQueries => new List<ReportQueryType> { ReportQueryType.Custom };
+public override List<Guid> SupportedCustomReports => new List<Guid> { RoleReport.Id };
+
+protected override void OnQueryReceived(ReportQueryReceivedEventArgs request)
 {
-    public static readonly Guid Id = new Guid("bed7cee4-824e-41d8-b948-f259a7360e19");
+    if (!(request.Query is CustomQuery query) || query.CustomReportId != RoleReport.Id)
+        return;
 
-    public static DataTable BuildRows(Guid reportingRole, string filter,
-        IEnumerable<(DateTime Utc, bool Connected)> observations)
+    ReportError outcome = ReportError.None;
+    try
     {
-        var table = new DataTable("ConnectionHistory");
-        table.Columns.Add("RoleId", typeof(Guid));
-        table.Columns.Add("ObservedUtc", typeof(DateTime)).DateTimeMode = DataSetDateTime.Utc;
-        table.Columns.Add("Connected", typeof(bool));
-        if (filter == "*" || (Guid.TryParse(filter, out Guid requestedRole) && requestedRole == reportingRole))
-        {
-            foreach ((DateTime utc, bool connected) in observations)
-                table.Rows.Add(reportingRole, utc, connected);
-        }
-        return table;
+        DataTable rows = ReadHistory(query.FilterData, query.MaximumResultCount, out bool truncated);
+        SendRows(request, rows);
+        if (truncated)
+            outcome = ReportError.TooManyResults;
     }
+    catch (Exception error)
+    {
+        System.Diagnostics.Trace.TraceError(error.ToString());
+        outcome = ReportError.Unknown;
+    }
+
+    Engine.ReportManager.SendQueryCompleted(request.MessageId, request.QuerySource, PluginGuid,
+        outcome == ReportError.None, outcome, outcome == ReportError.None ? string.Empty : outcome.ToString());
+}
+
+private void SendRows(ReportQueryReceivedEventArgs request, DataTable rows)
+{
+    if (rows.Rows.Count == 0)
+        return;
+
+    var data = new DataSet();
+    data.Tables.Add(rows);
+    var batch = new ReportQueryResults(request.Query.ReportQueryType)
+    {
+        QuerySource = request.QuerySource,
+        ResultSource = PluginGuid,
+        Results = data,
+        Succeeded = true,
+        WaitForCompletion = false
+    };
+    Engine.ReportManager.SendQueryResult(request.MessageId, batch);
 }
 ```
 
-### Role: advertise the report and handle the query
-
-Start with a registered Plugin SDK role. For the registration steps, see [Plugin development workflow](plugin-sdk-overview#development-workflow). Add the overrides below to that role class; retain its existing plugin descriptor and any other supported reports. The role's plugin type GUID and the report GUID serve different purposes.
-
-Advertising the report makes the role eligible to handle it; the SDK dispatches matching queries to `OnQueryReceived`. Do not also attach a request manager handler.
-
-This example assumes that any user allowed to run the report may read the recorded connection statuses. A filter is not an access check. For restricted history, enforce the integration’s access policy before returning rows; `QuerySource` identifies the requesting application, not the user.
+**Where the rows come from.** Add these members to the same role. In its existing load callback, initialize the columns before starting device monitoring. Call `RecordConnectionState(connected)` whenever the integration records a check. `PluginGuid` identifies the running role. The lock keeps a query from reading the table halfway through an update. The SDK send happens after releasing the lock.
 
 ```csharp
-public class ReportingRole : Plugin
+private readonly DataTable history = new DataTable("ConnectionHistory");
+
+protected override void OnPluginLoaded()
 {
-    private readonly Queue<(DateTime Utc, bool Connected)> history = new Queue<(DateTime Utc, bool Connected)>();
+    history.Columns.Add("RoleId", typeof(Guid));
+    history.Columns.Add("ObservedUtc", typeof(DateTime)).DateTimeMode = DataSetDateTime.Utc;
+    history.Columns.Add("Connected", typeof(bool));
+}
 
-    // Call from the integration's external connection callback.
-    public void RecordConnectionState(bool connected)
+private void RecordConnectionState(bool connected)
+{
+    lock (history)
     {
-        lock (history)
-        {
-            if (history.Count == 10)
-                history.Dequeue();
-            history.Enqueue((DateTime.UtcNow, connected));
-        }
+        if (history.Rows.Count == 4)
+            history.Rows.RemoveAt(0);
+        history.Rows.Add(PluginGuid, DateTime.UtcNow, connected);
     }
+}
 
-    public override List<ReportQueryType> SupportedQueries => new List<ReportQueryType> { ReportQueryType.Custom };
-    public override List<Guid> SupportedCustomReports => new List<Guid> { RoleReport.Id };
-
-    protected override void OnQueryReceived(ReportQueryReceivedEventArgs request)
+private DataTable ReadHistory(string filter, int maximumRows, out bool truncated)
+{
+    lock (history)
     {
-        if (!(request.Query is CustomQuery query) || query.CustomReportId != RoleReport.Id)
-            return;
+        DataTable rows = history.Clone(); // Same columns, initially no rows.
+        truncated = false;
+        if (filter != "*" && (!Guid.TryParse(filter, out Guid roleId) || roleId != PluginGuid))
+            return rows;
 
-        try
+        foreach (DataRow observation in history.Rows)
         {
-            (DateTime Utc, bool Connected)[] snapshot;
-            lock (history)
-                snapshot = history.ToArray();
-            DataTable rows = RoleReport.BuildRows(PluginGuid, query.FilterData, snapshot);
-            const int batchSize = 4;
-            for (int offset = 0; offset < rows.Rows.Count; offset += batchSize)
+            if (maximumRows > 0 && rows.Rows.Count == maximumRows)
             {
-                DataTable part = rows.Clone();
-                int end = Math.Min(offset + batchSize, rows.Rows.Count);
-                for (int index = offset; index < end; index++)
-                    part.ImportRow(rows.Rows[index]);
-
-                var data = new DataSet();
-                data.Tables.Add(part);
-                var batch = new ReportQueryResults(query.ReportQueryType)
-                {
-                    QuerySource = request.QuerySource,
-                    ResultSource = PluginGuid,
-                    Results = data,
-                    Succeeded = true,
-                    WaitForCompletion = false
-                };
-                Engine.ReportManager.SendQueryResult(request.MessageId, batch);
+                truncated = true; // Another matching observation exists.
+                break;
             }
+            rows.ImportRow(observation);
         }
-        catch (Exception error)
-        {
-            Engine.ReportManager.SendQueryCompleted(request.MessageId, request.QuerySource, PluginGuid,
-                false, ReportError.Unknown, error.Message);
-            return;
-        }
-        Engine.ReportManager.SendQueryCompleted(request.MessageId, request.QuerySource, PluginGuid,
-            true, ReportError.None, string.Empty);
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        // This synchronous handler owns no subscriptions or background work.
+        return rows;
     }
 }
 ```
 
-Call `RecordConnectionState(true)` when the integration establishes its external connection and `RecordConnectionState(false)` when it loses that connection. The history is bounded and in memory. After a role restart, the report stays empty until the integration records another observation.
-
-The four-row batch size makes the example observable with a short history. It is not an SDK limit. Send completion once per handled query, not once per batch. For large histories, read and send bounded batches at the data source instead of building a complete table first.
+Four is the role's **retention** limit, not the SDK query limit. No observations after restart means no rows, not “disconnected.” With four retained rows and a positive `MaximumResultCount` of two, the role sends two rows and completes with `TooManyResults`. With exactly two retained rows and the same limit, it completes successfully. This check limits one role's contribution. The client must also check the overall result and every reported target.
 
 ### Client: execute the report and read the rows
 
-Use `DataTable history = await ReadConnectionHistoryAsync(engine, selectedRoleGuid, cancellationToken)` on a logged-on client. A null result means incomplete; it is not an empty successful history. Pass the selected role instance GUID, not its plugin type GUID. A matching role with history returns its available observations. With clean completion statuses and no row batches, the method returns an empty table. That does not prove that a particular role handled the query.
+Use a logged-on Platform SDK client. Create **one query** with the shared report ID. The client below waits for completion before exposing any rows. It treats failure, truncation, and cancellation differently from an empty successful result.
 
 ```csharp
-public static async Task<DataTable> ReadConnectionHistoryAsync(IEngine engine, Guid selectedRoleGuid, CancellationToken cancellationToken)
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
+using Genetec.Sdk;
+using Genetec.Sdk.Queries;
+using Genetec.Sdk.Queries.AsyncResult;
+using Genetec.Sdk.EventsArgs.Query;
+
+private static async Task<List<DataRow>> ReadConnectionHistoryAsync(
+    Engine engine, string filter, CancellationToken token)
 {
     var query = (CustomQuery)engine.ReportManager.CreateReportQuery(ReportType.Custom);
     query.CustomReportId = RoleReport.Id;
-    query.FilterData = selectedRoleGuid.ToString("D");
+    query.FilterData = filter;
 
-    ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, cancellationToken);
-    cancellationToken.ThrowIfCancellationRequested();
+    ReportQueryAsyncResult result = await engine.ReportManager.QueryAsync(query, token);
+    token.ThrowIfCancellationRequested();
     IReportQueryCompletedEventArgs completion = result.CompletionResult;
-    if (completion == null || !completion.IsSuccessful || completion.Error != ReportError.None ||
-        completion.SubResults?.Any(target => !target.IsSuccessful || target.Error != ReportError.None) == true)
+    if (completion == null || !completion.IsSuccessful || completion.Error != ReportError.None)
+        throw new InvalidOperationException($"Connection history incomplete: {completion?.Error}");
+
+    if (completion.SubResults != null)
     {
-        return null;
+        foreach (var target in completion.SubResults)
+        {
+            if (!target.IsSuccessful || target.Error != ReportError.None)
+                throw new InvalidOperationException($"Incomplete result from {target.SystemGuid}: {target.Error}");
+        }
     }
 
-    var history = new DataTable("ConnectionHistory");
-    if (result.Results == null)
-        return history;
-    foreach (IReportQueryResultReceivedEventArgs batch in result.Results)
+    var rows = new List<DataRow>();
+    if (result.Results != null)
     {
-        if (batch.ProgressState == ReportQueryResultProgressState.WaitingForResults)
-            continue;
-        if (batch.ProgressState != ReportQueryResultProgressState.Success)
-            return null;
+        foreach (var batch in result.Results)
+        {
+            if (batch.ProgressState == ReportQueryResultProgressState.WaitingForResults)
+                continue;
+            if (batch.ProgressState != ReportQueryResultProgressState.Success)
+                throw new InvalidOperationException($"Incomplete batch from {batch.QueryResultSource}.");
 
-        DataTable table = batch.ResultContainer?.DataSet?.Tables["ConnectionHistory"];
-        if (table == null)
-            continue;
-        history.Merge(table);
+            DataSet data = batch.ResultContainer?.DataSet;
+            if (data == null || data.Tables.Count == 0)
+                continue; // A successful status need not carry rows.
+
+            DataTable table = data.Tables["ConnectionHistory"];
+            if (table == null)
+                throw new InvalidOperationException("Expected a ConnectionHistory table in the data batch.");
+
+            foreach (DataRow row in table.Rows)
+                rows.Add(row);
+        }
     }
-    return history;
+    return rows;
 }
 ```
 
+In a console client based on the DAP samples, use the logged-on `engine` and cancellation token supplied to `RunAsync`:
+
+```csharp
+protected override async Task RunAsync(Engine engine, CancellationToken token)
+{
+    List<DataRow> rows = await ReadConnectionHistoryAsync(engine, "*", token);
+    Console.WriteLine($"{rows.Count} observation(s)");
+    foreach (DataRow row in rows)
+        Console.WriteLine($"{row["RoleId"]}: {row["ObservedUtc"]:O}, connected = {row["Connected"]}");
+}
+```
+
+**Expected result:** With the two observations shown above, one supporting role sends one batch and the console prints two rows. A later check adds another row; it does not overwrite the previous status. With no observations, it prints zero after successful completion. An exception or cancellation does not produce a successful zero count. An empty result does not prove a particular role executed the query.
+
+To see truncation, record a third observation and set `query.MaximumResultCount = 2;` before calling `QueryAsync`. The role sends at most two rows. The client reports an incomplete query instead of printing those rows as the entire history.
+
+For complete projects, see [report registration and callbacks in CustomReportSample](https://github.com/Genetec/DAP/blob/main/Samples/Plugin%20SDK/CustomReportSample/Server/SamplePlugin.cs), [its row builder and sender](https://github.com/Genetec/DAP/blob/main/Samples/Plugin%20SDK/CustomReportSample/Server/CustomReportHandler.cs), and [the client query in CustomReportQuerySample](https://github.com/Genetec/DAP/blob/main/Samples/Platform%20SDK/CustomReportQuerySample/CustomReportQuerySample.cs#L25). Those samples use a different filter and columns.
+
 ### Completion, cancellation, and cleanup
 
-Send completion for every handled query, even if it produced no rows. In this local handler, `ResultSource`, the `RoleId` column, and the `systemGuid` argument to `SendQueryCompleted` all use `PluginGuid` by design. They identify the source of the chunk, the role that recorded the row, and the target reporting completion, respectively. Their values need not coincide for other producers or through Federation.
-
-Check the flag and error code separately at both levels. For example, `ReportError.TooManyResults` means the answer was truncated even when the overall flag is true. Only merge successful batches. Do not treat partial results from a failed or canceled query as a complete answer. Observe the client task, including cancellation. This bounded synchronous example has no per-query worker to stop or event handler to remove. For a longer query, override `OnQueryCancelled`, correlate cancellation with the correct pending query, stop producing rows, and release the per-query resources. Preserve the rest of your role's disposal logic.
-
-The [DAP client sample](https://github.com/Genetec/DAP/blob/main/Samples/Platform%20SDK/CustomReportQuerySample/CustomReportQuerySample.cs) and [plugin handler](https://github.com/Genetec/DAP/blob/main/Samples/Plugin%20SDK/CustomReportSample/Server/CustomReportHandler.cs) on GitHub show a larger filter and binary column.
+There is nothing to detach after this short query. Keep normal role disposal and observe the client task, including cancellation. For a long-running query, use `OnQueryCancelled` to stop the correct pending operation and release its resources. Do not report partial work as a complete answer. Check both the success flag and the error code: `TooManyResults` can indicate truncation even when a flag is true.
 
 ### Choose how the client consumes results
 
-Use [scatter/gather with `QueryAsync`](plugin-sdk-messaging-scatter-gather) when you need source-tagged chunks, overall and reported dispatch-target statuses, or a cancellation token. Use [incremental report callbacks](plugin-sdk-messaging-streaming) when the page should process rows while the same query is still running. In both cases the role sends batches and one completion; the client consumption API is different.
+Stop at the example above for a small history. For more records, use [incremental report callbacks](plugin-sdk-messaging-streaming#minimal-exchange) to send several fresh tables for one query. Enforce the result limit across all batches, not once per batch. For a large history, read bounded batches from the data source instead of constructing a complete table first.
+
+The same client query can [collect results from several roles](plugin-sdk-messaging-scatter-gather). To display provisional rows before the query finishes, use [incremental report callbacks](plugin-sdk-messaging-streaming). For remote sites, the host must [select the host-side Federation roles](plugin-sdk-messaging-federation#custom-reports-query-two-remote-sites) in `QueryEntities`; the row filter does not select a remote system.
 
 ## Bound the data returned by one query
+
+If you only need rows, the previous example is complete. Continue here if the client must retrieve a large file in bounded ranges.
 
 A byte-array result is not a file stream. `QueryAsync` returns the collected result batches when the query finishes. Sending 10 large files in 10 batches within one query does not limit the client to keeping one file in memory.
 

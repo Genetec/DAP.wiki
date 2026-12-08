@@ -1,122 +1,134 @@
 # Synchronization and replication in Security Center
 
-Use synchronization when readers need a current copy, not a record of every change. For a plugin-owned custom entity, the owner writes a snapshot to a non-persistent state property. A connected client reads it immediately and rereads it on invalidation.
+Use custom entity state when a page needs the **latest value**, including a value published before the page opened. The plugin role writes a string to an entity it owns. The client reads that entity. When Security Center notifies the client that the entity may have changed, the client reads it again. There is no request to the role and no reply to acknowledge.
 
-The role writes the state and the client reads it on the same Security Center system. A client on a Federation™ host reads the synchronized entity on the host rather than writing to the remote entity. See [Federation considerations](#federation-considerations).
+For example, a role monitors an external device. Its configuration page displays **Connected** or **Disconnected**. The page needs the current status, not a list of past transitions.
 
 ```mermaid
 sequenceDiagram
-    participant R as Owning role
+    participant R as Plugin role
     participant E as Custom entity
-    participant C as Client
-    C->>C: Attach invalidation handler
-    C->>E: Read current State
-    R->>E: Write next snapshot
-    E-->>C: Entity invalidated
-    C->>E: Reread State
+    participant C as Config Tool page
+    R->>E: Set State to Connected
+    C->>C: Start listening for changes
+    C->>E: Read State and display Connected
+    R->>E: Set State to Disconnected
+    E-->>C: Entity may have changed
+    C->>E: Read State and display Disconnected
 ```
 
 ## Minimal exchange
 
-Prefer entity runtime state for an accessible, single-writer latest value. Use a custom report for a retained change range, a typed request for a conditional edit or explicit resynchronization, and a custom event only as a refresh hint. None of these replaces conflict resolution or durable history.
+### Plugin role: write one string
 
-**Shared contract.** Both endpoints agree on the entity instance GUID, the `State` property, and the JSON format. Use `StateExtra` instead if that is the property reserved by your integration. Store values that must be read together in one snapshot.
+Start with a custom entity that the role owns and can write. Reserve its `State` property for this status. In the role's device connection callback, `deviceEntity` is the writable `CustomEntity` for that device, obtained when the integration created or resolved the entity. `connected` is the result of the device connection check.
+
+```csharp
+deviceEntity.State = connected ? "Connected" : "Disconnected";
+```
+
+That assignment publishes the value. The role does not keep a list of pages. Give readers permission to view the entity; do not put private data in a property those readers can access.
+
+### Config Tool page: read the selected entity and listen for changes
+
+Use an existing registered `ConfigPage` for **this custom entity type**, not a page for its plugin role. Config Tool passes the selected entity's instance GUID to the page's `Entity` setter. It is the same GUID as `deviceEntity.Guid` on the role. Keep your existing type and visibility checks, public parameterless constructor, and view initialization. In this excerpt, `statusText` is the WPF text block in the initialized view.
 
 ```csharp
 using System;
-using System.Linq;
-using System.Text.Json;
 using Genetec.Sdk;
 using Genetec.Sdk.Entities;
 
-public sealed class Payload
+private Guid selectedEntityId;
+private bool listening;
+
+protected override Guid Entity
 {
-    public long Revision { get; set; }
-    public string Text { get; set; }
-}
-```
-
-**Sender.** Write through the connected engine that owns the writable custom entity. `State` and `StateExtra` are runtime strings, not persistent custom fields or hidden event payloads.
-
-```csharp
-public static void Publish(CustomEntity entity, Payload current)
-{
-    entity.State = JsonSerializer.Serialize(current);
-}
-```
-
-**Receiver.** Load the custom entity by GUID on the client. This receiver reads the initial state and reports subsequent values. A missing value clears the display instead of reusing the old one.
-
-```csharp
-public sealed class StateReader
-{
-    private readonly CustomEntity entity;
-
-    public StateReader(CustomEntity entity) => this.entity = entity;
-
-    public Payload Current { get; private set; }
-
-    public void Read()
+    set
     {
-        string json = entity.State;
-        try
-        {
-            Current = string.IsNullOrEmpty(json) ? null : JsonSerializer.Deserialize<Payload>(json);
-        }
-        catch (JsonException error)
-        {
-            Current = null;
-            System.Diagnostics.Trace.TraceWarning($"Cannot read current state: {error.Message}");
-        }
-    }
-
-    public void OnInvalidated(object sender, EntitiesInvalidatedEventArgs args)
-    {
-        if (args.Entities.Any(update => update.EntityGuid == entity.Guid))
-            Read();
+        selectedEntityId = value;
+        DisplayCurrentStatus();
     }
 }
-```
 
-## Registration and cleanup
-
-After resolving the custom entity by its instance GUID, attach before reading. If the initial read fails, detach before returning control to the caller. Keep the reader instance and detach on close.
-
-```csharp
-public static StateReader Start(IEngine client, CustomEntity entity)
+protected override void Activate()
 {
-    var reader = new StateReader(entity);
-    client.EntitiesInvalidated += reader.OnInvalidated;
+    if (listening)
+        return;
+
+    listening = true;
+    Workspace.Sdk.EntitiesInvalidated += OnEntitiesInvalidated;
     try
     {
-        reader.Read();
-        return reader;
+        DisplayCurrentStatus();
     }
     catch
     {
-        client.EntitiesInvalidated -= reader.OnInvalidated;
+        Deactivate();
         throw;
     }
 }
 
-public static void Stop(IEngine client, StateReader reader)
+private void DisplayCurrentStatus()
 {
-    client.EntitiesInvalidated -= reader.OnInvalidated;
+    if (!listening)
+        return;
+
+    var deviceEntity = Workspace.Sdk.GetEntity(selectedEntityId) as CustomEntity;
+    string status = deviceEntity?.State;
+    statusText.Text = string.IsNullOrEmpty(status) ? "Unknown" : status;
+}
+
+private void OnEntitiesInvalidated(object sender, EntitiesInvalidatedEventArgs args)
+{
+    // Read the page selection and update the text on the WPF thread.
+    statusText.Dispatcher.InvokeAsync(() =>
+    {
+        foreach (var change in args.Entities)
+        {
+            if (change.EntityGuid == selectedEntityId)
+            {
+                DisplayCurrentStatus();
+                return;
+            }
+        }
+    });
+}
+
+protected override void Deactivate()
+{
+    listening = false;
+    Workspace.Sdk.EntitiesInvalidated -= OnEntitiesInvalidated;
 }
 ```
 
-### Use the exchange
+Open the page after the role has written **Connected**. It displays **Connected** without waiting for another update because it listens first and reads immediately. When the role writes **Disconnected**, the page rereads the value. If the entity or value is unavailable, the page shows **Unknown**. Closing the tab removes the listener. A queued callback cannot update a closed page because `DisplayCurrentStatus` checks `listening`.
 
-In the owning role’s status-change callback, pass its writable `ownedEntity` and the new revision. No client address is needed:
+The [DAP Workspace map object sample](https://github.com/Genetec/DAP/blob/main/Samples/Workspace%20SDK/MapObjectSample/AedMapObjectView.xaml.cs#L187) shows the same listen, refresh, and detach sequence in a WPF view. It displays AED information, not the status string used here.
+
+### Advanced example: publish related values together
+
+Stop at the string example if the page needs only one status. If it also needs the revision of that status, serialize both values in **one** write. Both projects must use the same format. This replaces the plain-string contract; a client expecting plain text must not keep reading the property unchanged.
 
 ```csharp
-var latest = new Payload { Revision = revision, Text = "Connected" };
-Publish(ownedEntity, latest);
+public sealed class DeviceStatus
+{
+    public string Text { get; set; }
+    public long Revision { get; set; }
+}
 ```
+
+In the role's update callback, `revision` is the sequence number assigned by the single writer for this update:
+
+```csharp
+var update = new DeviceStatus { Text = connected ? "Connected" : "Disconnected", Revision = revision };
+deviceEntity.State = System.Text.Json.JsonSerializer.Serialize(update);
+```
+
+On the page, deserialize `deviceEntity.State` as `DeviceStatus` instead of displaying the JSON text. Clear the display on an empty value or invalid JSON. If updates can reach the UI out of order, keep the last applied revision for this entity and publisher lifetime. Apply a newer revision on the UI thread; clear the saved revision on selection change or publisher restart. Two separate reads of `State` and `StateExtra` do not guarantee that the values belong to the same update.
 
 ## Production considerations
 
-Invalidations can repeat or combine updates. Compare revisions on the thread that owns the view and handle malformed JSON if more than one producer can write the property. Reset the revision and clear missing state after a publisher restart. On reconnect, resolve the entity again, attach the handler, and reread. The owner must republish runtime state when available. Separate reads of `State` and `StateExtra` are not an atomic snapshot. See [Storing entity data](plugin-sdk-custom-entities#storing-entity-data).
+The SDK can report the same change more than once or combine several changes in one notification. Reread the current value rather than counting notifications. After reconnecting, resolve the entity again, attach the listener, and reread. Runtime state is not persistent: the owner must publish it again when available. Use `StateExtra` instead if that is the property your integration reserves for this data. See [Storing entity data](plugin-sdk-custom-entities#storing-entity-data).
 
 If every intermediate change matters, use an integration-managed change sequence instead. Send the client's last applied revision in a typed request or custom report filter. Return the missing changes in order, or return a fresh snapshot if that history is unavailable. Track the publisher lifetime as well as its revision if the counter can restart.
 

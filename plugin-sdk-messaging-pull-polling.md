@@ -1,115 +1,142 @@
 # Pull and polling in Security Center
 
-With pull, the client requests data when it needs it. With polling, the client repeats the request at intervals instead of waiting for the role to send an update. Use the request manager when the client needs a separate reply from the role each time.
+With **pull**, the client decides when to ask for a value. With **polling**, the client asks again at intervals. The role answers each request; it does not start the exchange.
 
-In this example, a diagnostics page measures how long the role takes to reply. When the diagnostics page opens, it starts a timer and sends the role a request. When the reply arrives, the page stops the timer and records how long it waited. It waits five seconds, then checks again.
-
-This example is for a page and a plugin role on the same Security Center system. If the role is on a federated system, see [Federation considerations](#federation-considerations).
-
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant R as Role
-    loop While the page is open
-    C->>C: Start timer
-    C->>R: Probe
-    R-->>C: ProbeReply
-    C->>C: Stop timer, record elapsed time, then wait
-    end
-```
+For example, a Config Tool page shows the free space on a role's export drive. An operator can check once before an export, or leave the page open to take fresh measurements. Both use the same request on the same Security Center system.
 
 ## Minimal exchange
 
-Use a typed read when one role must perform an operation or compute a fresh answer for this caller. For rows, time ranges, or multiple contributors, submit a filtered custom report. For already-published current state, eliminate the polling loop: attach an entity invalidation handler, read once, and reread only on change. A custom event can prompt a read but does not supply the initial value.
+### Check once from the client
 
-**Shared contract.** Both the probe and its reply are empty. The client measures elapsed time with a monotonic timer, so the two hosts do not need synchronized clocks.
+Use the [request/response implementation](plugin-sdk-messaging-request-response#minimal-exchange) unchanged. The shared type is `CheckExportCapacity`. The role's registered handler checks the configured drive when asked and returns a byte count. The example assumes that the caller is authorized to read it. There is no polling code in the role.
+
+This is the SDK call inside the Workspace page's asynchronous `CheckExportSpaceAsync` method. Config Tool supplies `selectedRoleId` through the role configuration page's `Entity` setter:
+
+```csharp
+long availableBytes = await Workspace.Sdk.RequestManager
+    .SendRequestAsync<CheckExportCapacity, long>(
+        selectedRoleId, new CheckExportCapacity(), TimeSpan.FromSeconds(10));
+```
+
+The page displays the returned number of bytes, or a failure message if the SDK call fails. **Stop here for a manual check.** There is no need to listen for changes or start a timer.
+
+### Repeat the check while the page is open
+
+```mermaid
+sequenceDiagram
+    participant C as Config Tool page
+    participant R as Plugin role
+    loop While active
+        C->>R: CheckExportCapacity
+        R-->>C: Available bytes
+        C->>C: Show result, then wait five seconds
+    end
+```
+
+Use the same registered `ConfigPage`, its `selectedRoleId` field and its `CheckExportSpaceAsync` method. Replace the simple `Entity` setter with the one below, preserving any existing type and visibility checks. Here `resultText` is the text block in the initialized view.
+
+If the page also has a **Check now** button, replace its original click handler with the one below. Here `checkNowButton` is that button in the initialized view. Both the button and the timer call the same handler on the WPF thread. A click during a check does not send another request. For automatic checks only, omit the two lines that attach and detach the button handler. No button is otherwise required.
 
 ```csharp
 using System;
 using System.Diagnostics;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Runtime.Serialization;
-using Genetec.Sdk;
-using Genetec.Sdk.Workflows;
+using System.Windows.Threading;
 
-[DataContract]
-public sealed class Probe { }
+private DispatcherTimer pollTimer;
+private bool checkInProgress;
+private long selectionVersion;
 
-[DataContract]
-public sealed class ProbeReply { }
-```
-
-**Sender.** For one measurement, time one request and its reply. For polling, start the delay only after the preceding measurement completes. If the send fails, the value stays unset; let the page observe the fault rather than displaying an old reading as current.
-
-```csharp
-public long? LastRoundTripMilliseconds { get; private set; }
-
-public async Task PollAsync(IEngine engine, Guid role, TimeSpan interval, CancellationToken closed)
+protected override Guid Entity
 {
-    while (!closed.IsCancellationRequested)
+    set
     {
-        LastRoundTripMilliseconds = null;
-        Stopwatch elapsed = Stopwatch.StartNew();
-        await engine.RequestManager.SendRequestAsync<Probe, ProbeReply>(role, new Probe(), TimeSpan.FromSeconds(10));
-        elapsed.Stop();
-        if (closed.IsCancellationRequested)
+        if (selectedRoleId == value)
             return;
-        LastRoundTripMilliseconds = elapsed.ElapsedMilliseconds;
-        await Task.Delay(interval, closed);
+
+        selectedRoleId = value;
+        selectionVersion++;
+        if (pollTimer != null)
+            resultText.Text = "No measurement for this selection.";
     }
 }
-```
 
-**Receiver.** Reply when the probe reaches the role. The measured time includes SDK routing, scheduling, and handler execution; it is not a network-only latency measurement.
-
-```csharp
-public static Task<ProbeReply> Reply(Probe request, RequestManagerContext caller)
+protected override void Activate()
 {
-    return Task.FromResult(new ProbeReply());
+    if (pollTimer != null)
+        return;
+
+    resultText.Text = "Waiting for a measurement.";
+    pollTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+    pollTimer.Tick += OnCheckDue;
+    checkNowButton.Click += OnCheckDue;
+    OnCheckDue(pollTimer, EventArgs.Empty);
+}
+
+private async void OnCheckDue(object sender, EventArgs args)
+{
+    DispatcherTimer activeTimer = pollTimer;
+    if (activeTimer == null || checkInProgress || (sender is DispatcherTimer && sender != activeTimer))
+        return;
+
+    activeTimer.Stop();
+    checkInProgress = true;
+    long originalSelection = selectionVersion;
+    try
+    {
+        if (selectedRoleId == Guid.Empty)
+        {
+            resultText.Text = "Select a role.";
+            return;
+        }
+
+        resultText.Text = "Checking...";
+        string result = await CheckExportSpaceAsync();
+        if (pollTimer == activeTimer && selectionVersion == originalSelection)
+            resultText.Text = $"Last check at {DateTime.Now:T}: {result}";
+    }
+    catch (Exception error)
+    {
+        // A WPF event handler cannot return a faulted task to its caller.
+        Trace.TraceError(error.ToString());
+        if (pollTimer == activeTimer && selectionVersion == originalSelection)
+            resultText.Text = "Capacity check failed.";
+    }
+    finally
+    {
+        checkInProgress = false;
+        pollTimer?.Start();
+    }
+}
+
+protected override void Deactivate()
+{
+    if (pollTimer == null)
+        return;
+
+    pollTimer.Stop();
+    pollTimer.Tick -= OnCheckDue;
+    checkNowButton.Click -= OnCheckDue;
+    pollTimer = null;
 }
 ```
+
+**Expected result:** The first activation starts a check immediately. The next automatic check waits five seconds after completion. A selection change clears the old measurement, even if the operator switches away and back before the reply arrives. Closing the tab stops the timer, not a request already sent. If the tab reopens during that request, its old reply is ignored and a new check is scheduled.
 
 ### When not to poll
 
-If the role already writes the value on a custom entity, load that entity, attach `EntitiesInvalidated`, and read `State` immediately. Reread only when the selected entity is invalidated; detach on page close. This gives a newly opened page its first value without waiting one interval and does not repeatedly ask the role for an unchanged value. Use the [state observation example](plugin-sdk-messaging-publish-subscribe#choose-the-mechanism).
+If the role **already publishes** the required value on an accessible custom entity, [observe the entity's state](plugin-sdk-messaging-synchronization-replication#minimal-exchange). The page listens first, reads the current value immediately, and rereads after a change notification. It does not ask the role to measure again. A custom event can prompt a read, but does not supply an initial value.
 
-If the client asks for several rows or history from multiple supporting roles, use `CreateReportQuery(ReportType.Custom)`, set `CustomReportId` and `FilterData`, and await `ReportManager.QueryAsync(query, token)`. Check completion and source status before consuming the rows. Repeat the query only if the application really needs periodic refreshes. See [distributed report retrieval](plugin-sdk-messaging-scatter-gather).
-
-## Registration and cleanup
-
-Register the reply handler on the role engine when the role loads.
-
-```csharp
-engine.RequestManager.AddAsyncRequestHandler<Probe, ProbeReply>(Reply);
-```
-
-On disposal, remove the same handler. Cancel and observe the polling task separately on the client.
-
-```csharp
-engine.RequestManager.RemoveAsyncRequestHandler<Probe, ProbeReply>(Reply);
-```
-
-### Use the exchange
-
-In the client page’s asynchronous polling operation, `closed` is its cancellation token. Cancel it when the page closes and observe the operation:
-
-```csharp
-try
-{
-    await PollAsync(client, role, TimeSpan.FromSeconds(5), closed);
-}
-catch (OperationCanceledException) when (closed.IsCancellationRequested)
-{
-    // Normal page closure.
-}
-```
+For rows, time ranges, or data from several contributors, use a [custom report](plugin-sdk-messaging-scatter-gather). Check the overall and source results before accepting the data. Repeat the query only if the client needs periodic refreshes.
 
 ## Production considerations
 
-Run one polling task per open diagnostics view. A missing reply is a failed measurement, not a duration of zero. Keep operational status separate from the last successful measurement. Require a positive interval. Cancellation of the delay can cancel the polling task; it does not abort an already sent request with this overload. Decide how to handle an offline role before repeating failed reads. For rows rather than one value, use a [custom report](plugin-sdk-messaging-custom-reports).
+Choose a positive interval appropriate to the cost of the operation and the number of open clients. For an offline role, show the failed check rather than reporting zero bytes or leaving an old result labeled as current. Decide whether to wait for reconnection instead of continuing periodic failed reads.
+
+For a diagnostics page that measures response time, use a lightweight request and reply instead of a drive measurement. Start a `Stopwatch` on the client immediately before sending and stop it on reply. This measures the whole round trip, including routing, scheduling, and handler execution, not just network latency. No clock synchronization is needed. Record a missing reply as a failed check, not a duration of zero.
 
 ### Let subscribers retrieve pending messages
+
+Use this alternative only when the role retains messages for each subscriber. It is separate from polling a single value.
 
 For plugin-to-client delivery with explicit subscriber membership, one pattern is to let each client retrieve its messages through the request manager. This does not require the plugin to open a new connection to the client. Define the following request types in your integration:
 

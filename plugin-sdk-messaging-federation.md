@@ -4,34 +4,18 @@ Use this guide when an SDK client is logged on to a **Federation™ host** and t
 
 | Mechanism | Direction for one Federation connection | Address and contract |
 | --- | --- | --- |
-| Request manager | Host initiates; remote plugin replies to that request | Target a host-visible entity **owned by the remote plugin**. Send a federated action request with a string payload and request ID. |
-| Custom reports | Host queries; eligible local and remote contributors return batches and completion | Set the shared report ID. Add the **host-side Federation role GUIDs** to `QueryEntities` to select remote systems. |
-| Custom events | Selected remote events are forwarded to eligible host listeners | Match the source **as seen on the host** and the **host's custom event ID**. Do not depend on `ExtraHiddenPayload` surviving forwarding. |
-| Custom entities | Eligible remote properties synchronize to the host; the host client reads its local representation | Resolve the **federated entity instance** and the matching custom type. Read current state, not a sequence of every write. |
+| [Request manager](#request-manager-address-a-remote-plugin) | Host initiates; remote plugin replies to that request | Target a host-visible entity **owned by the remote plugin**. Send a federated action request with a string payload and request ID. |
+| [Custom reports](#custom-reports-query-two-remote-sites) | Host queries; eligible local and remote contributors return batches and completion | Set the shared report ID. Add the **host-side Federation role GUIDs** to `QueryEntities` to select remote systems. |
+| [Custom events](#custom-events-use-a-forwarded-notification-as-a-hint) | Selected remote events are forwarded to eligible host listeners | Match the source **as seen on the host** and the **host's custom event ID**. Do not depend on `ExtraHiddenPayload` surviving forwarding. |
+| [Custom entities](#custom-entities-read-the-synchronized-host-representation) | Eligible remote properties synchronize to the host; the host client reads its local representation | Resolve the **federated entity instance** and the matching custom type. Read current state, not a sequence of every write. |
 
 A reply is not a reverse channel. A host-originated command that causes something to happen remotely is not the same as forwarding a custom event from host to remote.
 
-## Compatibility by pattern
-
-**Supported** identifies a dedicated SDK operation. **Conditional** means it depends on the connection, configuration, permissions, and compatible endpoints. **Application-defined** means the SDK supplies a building block, not the complete protocol. **Unsupported** refers to the stated route on one Federation connection. Do not rely on guaranteed pacing or replay.
-
-| Pattern | Classification | Direction and applicable route |
-| --- | --- | --- |
-| [Request/response](plugin-sdk-messaging-request-response) | Supported, conditional | Host to remote owner; response to host. [Request manager: address a remote plugin](#request-manager-address-a-remote-plugin). |
-| [Publish/subscribe](plugin-sdk-messaging-publish-subscribe) | Conditional / application-defined | Remote to host for events and state; host to remote for explicit reads. [Custom events: use a forwarded notification as a hint](#custom-events-use-a-forwarded-notification-as-a-hint). |
-| [Broadcast](plugin-sdk-messaging-broadcast) | Conditional; do not rely on the hidden payload across Federation | Selected remote event to eligible host listeners. [Custom events: use a forwarded notification as a hint](#custom-events-use-a-forwarded-notification-as-a-hint). |
-| [Multicast](plugin-sdk-messaging-multicast) | Application-defined; direct remote client addressing unsupported | Host to selected remote plugin owners, one request per target. [Request manager: address a remote plugin](#request-manager-address-a-remote-plugin). |
-| [Push](plugin-sdk-messaging-push) | Conditional; addressed reverse push unsupported | Remote to host by forwarded event or state change. [Custom events: use a forwarded notification as a hint](#custom-events-use-a-forwarded-notification-as-a-hint). |
-| [Pull and polling](plugin-sdk-messaging-pull-polling) | Conditional / application-defined | Host requests; remote values or rows return to host. [Request manager: address a remote plugin](#request-manager-address-a-remote-plugin). |
-| [Streaming](plugin-sdk-messaging-streaming) | Conditional for report batches; the consumer cannot require a particular delivery rate | Remote report rows to the host that initiated the query. [Custom reports: query two remote sites](#custom-reports-query-two-remote-sites). |
-| [Bidirectional streaming](plugin-sdk-messaging-bidirectional-streaming) | Unsupported for the demonstrated peer-to-peer route | One host-initiated exchange has a return path, not two independent senders. [Request manager: address a remote plugin](#request-manager-address-a-remote-plugin). |
-| [Message queue / competing consumers](plugin-sdk-messaging-competing-consumers) | Application-defined | Host workers can initiate claims against a remote queue-owning plugin. [Request manager: address a remote plugin](#request-manager-address-a-remote-plugin). |
-| [Scatter/gather](plugin-sdk-messaging-scatter-gather) | Conditional native query propagation | Host fans out through selected Federation roles; remote and eligible local batches return. [Custom reports: query two remote sites](#custom-reports-query-two-remote-sites). |
-| [Aggregation](plugin-sdk-messaging-aggregation) | Application-defined over conditional inputs | Remote records, state, or announcements to a host collector. [Custom reports: query two remote sites](#custom-reports-query-two-remote-sites). |
-| [Fire-and-forget](plugin-sdk-messaging-fire-and-forget) | Conditional | Remote event to host without an application reply. [Custom events: use a forwarded notification as a hint](#custom-events-use-a-forwarded-notification-as-a-hint). |
-| [Synchronization and replication](plugin-sdk-messaging-synchronization-replication) | Conditional; do not rely on replay after reconnect | Remote owner to host representation. [Custom entities: read the synchronized host representation](#custom-entities-read-the-synchronized-host-representation). |
+For a first implementation, try a **read**. Suppose the remote role already publishes **Connected** on a custom entity. The role continues to write locally. The Config Tool page on the host reads the synchronized instance with its **host engine**. It does not open a connection to the remote plugin. Follow the [setup](#configure-the-connection-and-identities) and [state example](#custom-entities-read-the-synchronized-host-representation). For a particular pattern, go directly to the [compatibility matrix](#compatibility-by-pattern).
 
 ## Configure the connection and identities
+
+A Federation role GUID selects a remote site for a report. A federated entity instance GUID selects an entity on that site. Obtain both from the host, and use the one the operation requires.
 
 1. On each remote system, configure a Federation user with the **Federation** application privilege, access to the required entities, and only the other privileges the operation needs.
 2. On the host, configure a Security Center Federation role for that remote Directory and account. Select the necessary **Federated entity types** and **Federated events**. Give the host user access to the partition containing the federated entities.
@@ -39,6 +23,96 @@ A reply is not a reverse channel. A host-originated command that causes somethin
 4. Check connectivity, enabled features, and compatibility on **both** systems. Use the Administrator Guide topics *Creating and configuring a Security Center Federation user*, *Creating and configuring a Security Center Federation role*, and *About federated entities* for the installed release on [Genetec TechDocs](https://techdocs.genetec.com/).
 
 The host user authenticates to the host. The Federation role authenticates separately to the remote system. Host visibility and the remote account's permissions are separate checks. Neither a GUID nor a caller name included in application data establishes authorization.
+
+## Custom entities: read the synchronized host representation
+
+### Example: publish one runtime value and observe it on the host
+
+**Register the type.** On each Directory, use the integration's same stable custom type GUID and a descriptor with `CustomEntityTypeCapabilities.CanBeFederated`. This is an administrative setup step, not something to repeat on every page activation. Preserve existing capabilities and use the [type upgrade procedure](plugin-sdk-custom-entities) if the descriptor already exists. The [DAP custom entity sample](https://github.com/Genetec/DAP/blob/main/Samples/Platform%20SDK/CustomEntitySample/CustomEntitySample.cs) shows how to register a type and create an instance; it is not a Federation deployment.
+
+```csharp
+public static bool EnsureFederatableType(SystemConfiguration config, Guid typeId)
+{
+    CustomEntityTypeDescriptor existing = config.GetCustomEntityTypeDescriptor(typeId);
+    if (existing != null)
+        return existing.Capabilities.HasFlag(CustomEntityTypeCapabilities.CanBeFederated);
+
+    var descriptor = new CustomEntityTypeDescriptor(typeId, "Integration status",
+        CustomEntityTypeCapabilities.CanBeFederated | CustomEntityTypeCapabilities.IsVisible,
+        new Version(1, 0));
+    config.AddOrUpdateCustomEntityType(descriptor);
+    return true;
+}
+```
+
+Resolve `config` from that Directory's system configuration entity. If the helper returns false, the existing type needs an upgrade. `IsVisible` allows selection in the UI. Neither capability creates an instance or grants access.
+
+**Create the instance on the remote system only.** Use the **role's engine**. From provisioning code running **off the engine thread**, await the transaction as in the [DAP custom entity sample](https://github.com/Genetec/DAP/blob/main/Samples/Platform%20SDK/CustomEntitySample/CustomEntitySample.cs#L89):
+
+```csharp
+CustomEntity ownedStatus = await Engine.TransactionManager.ExecuteTransactionAsync(
+    () => Engine.CreateCustomEntity("Integration status", typeId));
+```
+
+Keep the delegate synchronous. If `Engine.IsEngineThread` is true and you need to start a transaction, use `ExecuteTransaction` with the same delegate, not `ExecuteTransactionAsync`. If provisioning already runs inside a transaction, call `CreateCustomEntity` there and let its owner commit. See [plugin transaction context](platform-sdk-transactions#plugin-applications).
+
+Save the instance GUID only after the transaction succeeds. Resolve that instance on restart instead of creating another. The transaction groups changes; the role's engine establishes [plugin ownership](plugin-sdk-entity-ownership). Registering the type alone does neither. Publish the current value at startup and on changes using the [plain-string writer](plugin-sdk-messaging-synchronization-replication#minimal-exchange).
+
+**Read the synchronized instance.** Give the remote Federation account access, enable the custom entity type on the host's Federation connection, and wait for synchronization. Give the host reader access to the federated instance's partition. Reuse the [local page observer](plugin-sdk-messaging-synchronization-replication#config-tool-page-read-the-selected-entity-and-listen-for-changes), including its selection, attach-before-read, and detach-on-close code. Replace its `DisplayCurrentStatus` method with the following host-specific read.
+
+The page's `selectedEntityId` is the selected **host-visible instance GUID**. Supply `expectedTypeId` from the integration's registered type and `expectedFederationRoleId` from the host's configured Federation role for the intended site. Neither is the remote plugin role GUID.
+
+```csharp
+private void DisplayCurrentStatus()
+{
+    if (!listening)
+        return;
+
+    CustomEntity status = Workspace.Sdk.GetEntity<CustomEntity>(selectedEntityId);
+    if (status == null || status.OwnerRoleType != RoleType.SecurityCenter ||
+        status.OwnerRole != expectedFederationRoleId || status.CustomEntityType != expectedTypeId)
+    {
+        statusText.Text = "Status entity unavailable";
+        return;
+    }
+
+    string value = status.State;
+    statusText.Text = string.IsNullOrEmpty(value) ? "No status published" : value;
+}
+```
+
+These checks run on the initial read and every reread, not just when the tab opens. A local instance of the same type, an instance from the wrong site, or a different type does not supply the displayed value. No separate observer or remote subscribe request is needed.
+
+### Which properties can the host read?
+
+| SDK value | What to expect on the Federation host |
+| --- | --- |
+| `Xml` | The first persistent configuration string is copied when its configuration data is synchronized. |
+| `XmlExtra` | The second persistent configuration string has a separate synchronization path. Do not assume an atomic read with `Xml`. |
+| `State` | The first non-persistent runtime string is copied on the corresponding state update. Read the current value; it is not a message queue. |
+| `StateExtra` | The second runtime string is also copied on its own update. Put values that must agree in one versioned snapshot. |
+| `RunningState` | The synchronization path updates the running state for eligible entities with their own running state. Configure the type's running-state capability if the integration supplies device availability. |
+| `IsOnline` | A view of the host entity's running state, not a separately replicated field or an end-to-end probe of the device. Loss of the Federation link can affect the host's view independently of the remote device. |
+| `EntitiesInvalidated` | Subscribe on the **host engine** for a loaded, accessible entity. A host invalidation is a reason to reread its properties. It is not the original remote callback, a field name, a receipt, or proof of one notification per remote write. |
+
+Treat a cached value as stale while disconnected. After resynchronization, resolve the host entity again, restore observation if needed, and reread. A restarted owner might need to republish runtime state. Do not assume an order, deadline, or replay after an outage. There is no per-reader reply or cancellation for a property change. To edit remote data, request an authorized operation at its owner. Validate application data and put values that must agree in one versioned snapshot.
+
+## Custom events: use a forwarded notification as a hint
+
+Enable forwarding of the remote custom events and entity types that the host should monitor. On the host, resolve the event definition used for the intended site, load the visible source, allow `EventType.CustomEvent`, and subscribe to `Engine.EventReceived`. Compare the received custom event ID with the **host-side** definition. Federation can create a definition or reuse an existing one; neither numeric equality nor the display name alone identifies the originating site. Recheck the mapping after definition changes.
+
+| Received value | What to rely on |
+| --- | --- |
+| Source entity | Match the host-visible federated source. An eligible plugin-owned custom entity is a better explicit source than a remote role. Forwarding can exclude a source that is unavailable or map certain source types to a visible entity. |
+| `Message` | A forwarded custom event can carry operator-facing text in `Message`. Treat it as visible to eligible listeners, not a private application channel. |
+| `ExtraHiddenPayload` | Do not rely on the host receiving this field. If the host needs JSON, occurrence IDs, or receipts, do not send them only in the hidden payload. The local example still works between eligible connections on the same system. |
+| Sender identity and delivery | Do not treat host receipt as proof of the original user, receipt by every listener, or successful processing. A host-raised custom event is not forwarded back by the same inbound event subscription. |
+
+For a status page, let the remote owner publish current state and raise an optional event indicating that it changed. On the host, reread the visible entity or run a report. For historical occurrences that must survive an interruption, return retained records with stable occurrence IDs through a report. Do not infer replay of missed events after reconnect.
+
+Event forwarding has no application request timeout, cancellation token, or negative acknowledgment to indicate to the remote publisher that a host listener missed a notice. Detaching `EventReceived` stops that client's observation; it does not retract an event already raised.
+
+Reuse the [local event listener](plugin-sdk-messaging-broadcast#minimal-exchange) on the host. Replace its system configuration source and local event ID with the resolved host instance and host definition ID. Do not parse the local example's optional hidden payload. If using the notice as a refresh hint, also read state on open and on host invalidation: a matching event can arrive before the new property value.
 
 ## Request manager: address a remote plugin
 
@@ -125,103 +199,36 @@ protected override SdkFederationActionResponse OnSdkFederationActionRequestRecei
 }
 ```
 
-The SDK dispatches this override; do not register a typed handler for the envelope. With the feature enabled, pass the local role GUID for a local call or the host-visible plugin-owned entity GUID for a federated call. Keep the request ID if you retry one operation. This read takes another measurement on retry; for a command with side effects, the integration must handle duplicate requests.
+The SDK dispatches this override; do not register a typed handler for the envelope. From a host Workspace page, call `await CheckCapacityAsync(Workspace.Sdk, hostInstanceId, Guid.NewGuid())` with the selected federated instance owned by the remote plugin. For a local call with the same contract, use the local role GUID. Keep the original request ID when retrying one operation. This read takes another measurement on retry; for a command with side effects, the integration must handle duplicate requests.
 
 If the SDK federated action feature is disabled, sending raises `SdkException` with `SdkError.InvalidOperation`. An unresolved recipient fails before dispatch. Observe failures at the caller; the timeout is a bound on waiting, not proof of cancellation, replay, or exactly-once execution. See [Federated action requests](plugin-sdk-request-manager#federated-action-requests).
 
 ## Custom reports: query two remote sites
 
-To collect rows from multiple federated systems, the host submits one custom query and selects a Federation role for each remote system.
+Start with the [local connection history report](plugin-sdk-messaging-custom-reports#return-data-without-creating-a-report-task) unchanged on the participating roles. Each role retains up to four observations; it normally sends one batch and signals completion even with no rows. A positive query limit can truncate the returned rows. The host uses the same report ID, filter, column types and completion checks.
 
-In this example, sites A and B each run a plugin that advertises the [connection history report](plugin-sdk-messaging-custom-reports). The report GUID, filter format, column names, and types must match. On the host, select the **two local** Security Center Federation roles, not the remote plugin role IDs. Optionally include a local reporting role.
-
-```mermaid
-sequenceDiagram
-    participant C as Host client
-    participant A as Federation role A
-    participant B as Federation role B
-    C->>C: Build one query with both Federation role GUIDs
-    par Site A
-        C->>A: Propagate to eligible remote contributors
-        A-->>C: Result batches and site completion
-    and Site B
-        C->>B: Propagate to eligible remote contributors
-        B-->>C: Batches, empty result, or failure
-    end
-```
+**What changes in the client:** In the local report reader, take the two selected **host-side Federation role** GUIDs as additional inputs, then insert the following lines immediately before `engine.ReportManager.QueryAsync(query, token)`. Here `engine` is logged on to the host. For just one site, validate and add only that site's role.
 
 ```csharp
-using System;
-using System.Threading;
-using System.Threading.Tasks;
-using Genetec.Sdk;
-using Genetec.Sdk.Entities;
-using Genetec.Sdk.Queries;
-using Genetec.Sdk.Queries.AsyncResult;
-
-public static Task<ReportQueryAsyncResult> ReadSitesAsync(IEngine host, Guid reportId,
-    Guid siteA, Guid siteB, Guid? localRole, CancellationToken token)
+Role siteA = engine.GetEntity<Role>(firstFederationRoleId);
+Role siteB = engine.GetEntity<Role>(secondFederationRoleId);
+if (siteA?.Type != RoleType.SecurityCenter || siteB?.Type != RoleType.SecurityCenter ||
+    firstFederationRoleId == secondFederationRoleId)
 {
-    Role federationA = host.GetEntity<Role>(siteA);
-    Role federationB = host.GetEntity<Role>(siteB);
-    if (siteA == siteB || federationA?.Type != RoleType.SecurityCenter ||
-        federationB?.Type != RoleType.SecurityCenter)
-        return Task.FromResult<ReportQueryAsyncResult>(null);
-    if (localRole.HasValue && host.GetEntity<Role>(localRole.Value)?.Type != RoleType.Plugin)
-        return Task.FromResult<ReportQueryAsyncResult>(null);
-
-    var query = (CustomQuery)host.ReportManager.CreateReportQuery(ReportType.Custom);
-    query.CustomReportId = reportId;
-    query.FilterData = "*";
-    query.QueryEntities.Add(federationA.Guid);
-    query.QueryEntities.Add(federationB.Guid);
-    if (localRole.HasValue)
-        query.QueryEntities.Add(localRole.Value);
-    return host.ReportManager.QueryAsync(query, token);
+    throw new ArgumentException("Select two different Security Center Federation roles on the host.");
 }
+
+query.QueryEntities.Add(siteA.Guid);
+query.QueryEntities.Add(siteB.Guid);
 ```
 
-The SDK enum value for a Security Center Federation role is `RoleType.SecurityCenter`. Pass `null` for `localRole` if you do not need to include a host plugin role explicitly. If the awaited result is `null`, the selection was invalid: the client did not send a query.
+An invalid selection means **no query was sent**, not an empty success. To explicitly include a local reporting role, verify that the host selection is a plugin role and add its instance GUID. Selecting Federation roles requests propagation. It does not guarantee dispatch only to those roles, or prove that a given remote handler ran. `FilterData = "*"` includes each participating role's authorized observations; it does not route the query. Federation filters entity selections for the remote site, so a remote handler must not use the host-side Federation role GUID as a remote business entity ID.
 
-Selecting a Federation role requests propagation to its remote site. It does not restrict dispatch to the selected roles or confirm that a particular handler ran. `"*"` is the example plugin's filter for all rows; it has no built-in Federation routing meaning. The Federation role filters entity selections for the remote site. Do not design a remote handler that expects a host Federation-role GUID to identify a remote business entity.
+### Interpret partial or missing results
 
-**Interpret a two-site result.** Check `CompletionResult.IsSuccessful`, `Error`, and any `SubResults` for reported problems. A Federation role reports the remote query's overall status to the host, not a separate status for every remote plugin.
-
-Group successful chunks by `QueryResultSource` and their rows by the application's `RoleId` column. A forwarded chunk can identify the host's Federation role. A completion `SystemGuid` identifies a dispatch target, not necessarily the individual remote plugin. If both sites return the same role identifier in application data, keep the host-side source GUID with the row to distinguish the sites. Do not report zero matches for a site that failed.
+Reuse the [validated result reader](plugin-sdk-messaging-custom-reports#client-execute-the-report-and-read-the-rows). If a summary needs to distinguish sites, keep the batch's `QueryResultSource` **alongside** each row's `RoleId` before flattening the rows. A forwarding Federation role can be the batch source. A completion entry's `SystemGuid` identifies a dispatch target, not necessarily the plugin that wrote the row. Do not join them by GUID equality. Do not count a failed site as zero observations.
 
 If the host must confirm that every expected plugin answered, define a per-plugin completion record in your report contract. Each plugin must return one even when it has no matching rows. Compare those records with the expected contributors at each site. Treat a missing record as an unknown outcome, not as zero matches.
-
-For example, count returned observations by **both** identifiers. Pass the result of `await ReadSitesAsync(host, RoleReport.Id, siteA, siteB, localRole, token)` to the method below. A null dictionary means no query was sent. The caller keeps the SDK completion object: the counts alone do not distinguish a complete result from a partial one.
-
-```csharp
-using System.Collections.Generic;
-using System.Data;
-using Genetec.Sdk.EventsArgs.Query;
-
-public static Dictionary<(Guid Source, Guid Role), int> CountReturnedRows(ReportQueryAsyncResult result)
-{
-    var counts = new Dictionary<(Guid Source, Guid Role), int>();
-    if (result == null)
-        return null; // Invalid site selection, not an empty result.
-    if (result.Results == null)
-        return counts;
-    foreach (IReportQueryResultReceivedEventArgs chunk in result.Results)
-    {
-        if (chunk.ProgressState != ReportQueryResultProgressState.Success)
-            continue;
-        DataTable rows = chunk.ResultContainer?.DataSet?.Tables["ConnectionHistory"];
-        if (rows == null)
-            continue;
-        foreach (DataRow row in rows.Rows)
-        {
-            (Guid Source, Guid Role) key = (chunk.QueryResultSource, row.Field<Guid>("RoleId"));
-            counts.TryGetValue(key, out int previous);
-            counts[key] = previous + 1;
-        }
-    }
-    return counts;
-}
-```
 
 For the overall result and each subresult, check the error code even when the **success flag** is true. A query that selects an offline Federation role can return overall success, no rows, and a successful target status with `NotSupportedOnTargetVersion`. That does not identify the remote release or prove that the remote handler ran. A disconnected site can report a failure, and an incompatible remote query path can complete successfully with no rows. Other sites or a local contributor can still return results. Use a known marker from each tested site when validating deployment. Use [scatter/gather](plugin-sdk-messaging-scatter-gather) for chunk and status handling.
 
@@ -231,166 +238,33 @@ Use `QueryAsync` when you need to check each chunk's `ProgressState` or inspect 
 
 The Federation role forwards cancellation for a tracked remote query. The remote plugin must stop its own pending work. Connection loss, timeout, or cancellation does not guarantee that every remote handler stopped synchronously. Start a fresh query after reconnect rather than assuming that missing batches will be replayed.
 
-## Custom events: use a forwarded notification as a hint
+## Compatibility by pattern
 
-Enable forwarding of the remote custom events and entity types that the host should monitor. On the host, resolve the event definition used for the intended site, load the visible source, allow `EventType.CustomEvent`, and subscribe to `Engine.EventReceived`. Compare the received custom event ID with the **host-side** definition. Federation can create a definition or reuse an existing one; neither numeric equality nor the display name alone identifies the originating site. Recheck the mapping after definition changes.
+**Supported** identifies a dedicated SDK operation. **Conditional** means it depends on the connection, configuration, permissions, and compatible endpoints. **Application-defined** means the SDK supplies a building block, not the complete protocol. **Unsupported** refers to the stated route on one Federation connection. Do not rely on guaranteed pacing or replay.
 
-| Received value | What to rely on |
-| --- | --- |
-| Source entity | Match the host-visible federated source. An eligible plugin-owned custom entity is a better explicit source than a remote role. Forwarding can exclude a source that is unavailable or map certain source types to a visible entity. |
-| `Message` | A forwarded custom event can carry operator-facing text in `Message`. Treat it as visible to eligible listeners, not a private application channel. |
-| `ExtraHiddenPayload` | Do not rely on the host receiving this field. If the host needs JSON, occurrence IDs, or receipts, do not send them only in the hidden payload. The local example still works between eligible connections on the same system. |
-| Sender identity and delivery | Do not treat host receipt as proof of the original user, receipt by every listener, or successful processing. A host-raised custom event is not forwarded back by the same inbound event subscription. |
-
-For a status page, let the remote owner publish current state and raise an optional event indicating that it changed. On the host, reread the visible entity or run a report. For historical occurrences that must survive an interruption, return retained records with stable occurrence IDs through a report. Do not infer replay of missed events after reconnect.
-
-Event forwarding has no application request timeout, cancellation token, or negative acknowledgment to indicate to the remote publisher that a host listener missed a notice. Detaching `EventReceived` stops that client's observation; it does not retract an event already raised.
-
-For example, in the host's event handler, use the synchronized definition ID and entity instance GUID agreed for this site. This code deliberately reads the snapshot instead of deserializing the forwarded event's hidden payload:
-
-```csharp
-public static bool TryReadNotifiedState(IEngine host, EventReceivedEventArgs args,
-    Guid hostEntityId, int hostEventId, out string snapshot)
-{
-    snapshot = null;
-    if (!(args is CustomEventReceivedEventArgs notice) ||
-        notice.CustomEventId != hostEventId || notice.SourceGuid != hostEntityId)
-        return false;
-    CustomEntity entity = host.GetEntity<CustomEntity>(hostEntityId);
-    if (entity == null)
-        return false;
-    snapshot = entity.State;
-    return true;
-}
-```
-
-A matching event can precede the property update. Also observe entity invalidation, read on open, and compare application revisions when freshness matters. A true return with a null snapshot means that the entity was found but currently has no published value.
-
-## Custom entities: read the synchronized host representation
-
-Configure an eligible remote instance, select its entity type for Federation, and make the matching custom type descriptor available on the host with `CustomEntityTypeCapabilities.CanBeFederated`. Set the capability on the integration’s type definition; it does not create an instance, grant access, or enable arbitrary property synchronization. See [custom entity capabilities](plugin-sdk-custom-entities) and the [DAP custom entity sample on GitHub](https://github.com/Genetec/DAP/tree/main/Samples/Platform%20SDK/CustomEntitySample).
-
-| SDK value | What to expect on the Federation host |
-| --- | --- |
-| `Xml` | The first persistent configuration string is copied when its configuration data is synchronized. |
-| `XmlExtra` | The second persistent configuration string has a separate synchronization path. Do not assume an atomic read with `Xml`. |
-| `State` | The first non-persistent runtime string is copied on the corresponding state update. Read the current value; it is not a message queue. |
-| `StateExtra` | The second runtime string is also copied on its own update. Put values that must agree in one versioned snapshot. |
-| `RunningState` | The synchronization path updates the running state for eligible entities with their own running state. Configure the type's running-state capability if the integration supplies device availability. |
-| `IsOnline` | A view of the host entity's running state, not a separately replicated field or an end-to-end probe of the device. Loss of the Federation link can affect the host's view independently of the remote device. |
-| `EntitiesInvalidated` | Subscribe on the **host engine** for a loaded, accessible entity. A host invalidation is a reason to reread its properties. It is not the original remote callback, a field name, a receipt, or proof of one notification per remote write. |
-
-On page open, attach before the initial read; on close, detach. The [state observation example](plugin-sdk-messaging-synchronization-replication) works against the host-visible instance. Treat snapshots as stale during disconnection. After the Federation role reconnects and synchronizes, resolve the host entity again, restore the observer if necessary, and reread. If the remote owner restarted, it may have to publish runtime state again. Read the synchronized configuration and runtime state from the host entity. After an outage, do not rely on a particular restoration order, deadline, or replay of intermediate values. To change remote state, request an authorized operation at its owner rather than treating the host replica as writable remote storage.
-
-There is no per-reader reply or remote cancellation operation for a property change. A missing or inaccessible host entity, an unset runtime property, and a known current value are different outcomes. The XML and runtime strings are application data; agree on a schema, validate it before use, and store the revision with the data when they must agree.
-
-### Example: publish one runtime value and observe it on the host
-
-Register the same type GUID on **both Directories**. As an administrator, register the descriptor below during setup. Use a stable type GUID allocated to your integration. For an existing descriptor, preserve its other capabilities and follow the [type upgrade procedure](plugin-sdk-custom-entities); do not replace it on every startup. `CanBeFederated` makes instances eligible, not automatically visible. `IsVisible` is included here so an administrator can select the instance.
-
-```csharp
-public static bool EnsureFederatableType(SystemConfiguration config, Guid typeId)
-{
-    CustomEntityTypeDescriptor existing = config.GetCustomEntityTypeDescriptor(typeId);
-    if (existing != null)
-        return existing.Capabilities.HasFlag(CustomEntityTypeCapabilities.CanBeFederated);
-
-    var descriptor = new CustomEntityTypeDescriptor(typeId, "Integration status",
-        CustomEntityTypeCapabilities.CanBeFederated | CustomEntityTypeCapabilities.IsVisible,
-        new Version(1, 0));
-    config.AddOrUpdateCustomEntityType(descriptor);
-    return true;
-}
-```
-
-Resolve `config` with `engine.GetEntity<SystemConfiguration>(SystemConfiguration.SystemConfigurationGuid)` on each system. If the method returns false, upgrade the integration's existing type before continuing.
-
-Create the instance **once on the remote system**. In the plugin's provisioning code, use its role engine and the registered type GUID:
-
-```csharp
-CustomEntity ownedStatus = Engine.CreateCustomEntity("Integration status", typeId);
-```
-
-Retain the new **instance GUID** in role configuration and resolve it again on restart. Registering the descriptor does not assign ownership of a subsequently created instance; creating it with the plugin role's engine does. See [plugin entity ownership](plugin-sdk-entity-ownership).
-
-**Publish from the owner.** In the role's external connection callback, use the observed connection state and the owned instance:
-
-```csharp
-ownedStatus.State = connected ? "Connected" : "Disconnected";
-```
-
-Publish the current value after initialization too. Both endpoints agree on plain text in `State`; no event, query, or write from the host is needed.
-
-Make the instance visible to the host. On the remote system give the Federation account access to the instance. On the host enable the custom entity type for the Federation connection, wait for synchronization, and give the local reader access to the containing partition. Select the federated **instance** on the host; neither the descriptor GUID nor the remote plugin role GUID identifies the snapshot to read.
-
-**Attach, then read.** The host-side component below resolves that instance by GUID, listens for invalidation, and reads immediately, even if the owner publishes nothing else. A null value means that there is no current state. An unrelated invalidation does not clear the value.
-
-```csharp
-using System.Linq;
-
-public sealed class FederatedStatusReader : IDisposable
-{
-    private readonly object sync = new object();
-    private readonly IEngine host;
-    private readonly CustomEntity entity;
-    private bool closed;
-    private volatile string current;
-    public string Current => current;
-
-    private FederatedStatusReader(IEngine host, CustomEntity entity)
-    {
-        this.host = host;
-        this.entity = entity;
-    }
-
-    public static FederatedStatusReader Open(IEngine host, Guid hostInstanceId)
-    {
-        CustomEntity entity = host.GetEntity<CustomEntity>(hostInstanceId);
-        if (entity == null)
-            return null;
-
-        var reader = new FederatedStatusReader(host, entity);
-        host.EntitiesInvalidated += reader.OnInvalidated;
-        try
-        {
-            reader.Read();
-            return reader;
-        }
-        catch
-        {
-            reader.Dispose();
-            throw;
-        }
-    }
-
-    private void Read()
-    {
-        lock (sync)
-        {
-            if (!closed)
-                current = entity.State;
-        }
-    }
-
-    private void OnInvalidated(object sender, EntitiesInvalidatedEventArgs args)
-    {
-        if (args.Entities.Any(update => update.EntityGuid == entity.Guid))
-            Read();
-    }
-
-    public void Dispose()
-    {
-        lock (sync)
-            closed = true;
-        host.EntitiesInvalidated -= OnInvalidated;
-    }
-}
-```
-
-Call `FederatedStatusReader.Open(Workspace.Sdk, hostInstanceId)` on page open. A null reader means the entity did not resolve. Dispose the reader on close or source change. During an outage, mark the display stale; after resynchronization, open a new reader and use its initial value rather than assuming the last event was replayed. For versioned payloads and the option to use `StateExtra` instead, see [state synchronization](plugin-sdk-messaging-synchronization-replication).
+| Pattern | Classification | Direction and applicable route |
+| --- | --- | --- |
+| [Request/response](plugin-sdk-messaging-request-response) | Supported, conditional | Host to remote owner; response to host. [Request manager: address a remote plugin](#request-manager-address-a-remote-plugin). |
+| [Publish/subscribe](plugin-sdk-messaging-publish-subscribe) | Conditional / application-defined | Remote to host for events and state; host to remote for explicit reads. [Custom events: use a forwarded notification as a hint](#custom-events-use-a-forwarded-notification-as-a-hint). |
+| [Broadcast](plugin-sdk-messaging-broadcast) | Conditional; do not rely on the hidden payload across Federation | Selected remote event to eligible host listeners. [Custom events: use a forwarded notification as a hint](#custom-events-use-a-forwarded-notification-as-a-hint). |
+| [Multicast](plugin-sdk-messaging-multicast) | Application-defined; direct remote client addressing unsupported | Host to selected remote plugin owners, one request per target. [Request manager: address a remote plugin](#request-manager-address-a-remote-plugin). |
+| [Push](plugin-sdk-messaging-push) | Conditional; addressed reverse push unsupported | Remote to host by forwarded event or state change. [Custom events: use a forwarded notification as a hint](#custom-events-use-a-forwarded-notification-as-a-hint). |
+| [Pull and polling](plugin-sdk-messaging-pull-polling) | Conditional / application-defined | Host requests; remote values or rows return to host. [Request manager: address a remote plugin](#request-manager-address-a-remote-plugin). |
+| [Streaming](plugin-sdk-messaging-streaming) | Conditional for report batches; the consumer cannot require a particular delivery rate | Remote report rows to the host that initiated the query. [Custom reports: query two remote sites](#custom-reports-query-two-remote-sites). |
+| [Bidirectional streaming](plugin-sdk-messaging-bidirectional-streaming) | Unsupported for the demonstrated peer-to-peer route | One host-initiated exchange has a return path, not two independent senders. [Request manager: address a remote plugin](#request-manager-address-a-remote-plugin). |
+| [Message queue / competing consumers](plugin-sdk-messaging-competing-consumers) | Application-defined | Host workers can initiate claims against a remote queue-owning plugin. [Request manager: address a remote plugin](#request-manager-address-a-remote-plugin). |
+| [Scatter/gather](plugin-sdk-messaging-scatter-gather) | Conditional native query propagation | Host fans out through selected Federation roles; remote and eligible local batches return. [Custom reports: query two remote sites](#custom-reports-query-two-remote-sites). |
+| [Aggregation](plugin-sdk-messaging-aggregation) | Application-defined over conditional inputs | Remote records, state, or announcements to a host collector. [Custom reports: query two remote sites](#custom-reports-query-two-remote-sites). |
+| [Fire-and-forget](plugin-sdk-messaging-fire-and-forget) | Conditional | Remote event to host without an application reply. [Custom events: use a forwarded notification as a hint](#custom-events-use-a-forwarded-notification-as-a-hint). |
+| [Synchronization and replication](plugin-sdk-messaging-synchronization-replication) | Conditional; do not rely on replay after reconnect | Remote owner to host representation. [Custom entities: read the synchronized host representation](#custom-entities-read-the-synchronized-host-representation). |
 
 ## Version and verification limits
 
-Check that the installed SDKs provide the members your integration uses: the federated request methods, request and response types, plugin override, `QueryEntities`, or `CanBeFederated`. Their presence alone does not establish that the host and remote systems can exchange data. Custom report propagation depends on the remote version. Test the operations you need on the installed host and remote releases before deploying a mixed-version integration.
+| Evidence | What it establishes |
+| --- | --- |
+| Documented operations | The [federated action reference](plugin-sdk-request-manager#federated-action-requests), [report reference](platform-sdk-report-manager), and [custom entity capabilities](plugin-sdk-custom-entities) describe specific APIs. A supported operation is not a guarantee for every route in the matrix. |
+| Implementation inspection | The inspected request path distinguishes local typed requests from federated actions. The inspected report path can return a successful target flag with `NotSupportedOnTargetVersion`. These findings explain why the examples use a different request API and check error codes as well as flags. They are not cross-version guarantees. |
+| Compilation | Building the examples checks the types, members, and integration code against the referenced assemblies. It cannot check account permissions, event mapping, propagation, or restored state. |
+| Runtime verification | End-to-end verification requires **distinct host and remote Directories**. Two engines on one Directory, or an empty federated result, do not establish delivery. |
 
-For acceptance testing, use distinct host and remote Directories. Verify one allowed and one denied operation; return a known row from each remote handler; compare both event payload fields; change each custom entity property separately; and repeat the reads after a controlled disconnect and resynchronization. A local call, a successful compilation, or an empty federated result does not establish end-to-end delivery.
+Custom report propagation depends on remote compatibility. On the releases you deploy, exercise an allowed and a denied operation, return a known row from each site, compare both event payload fields, change the entity properties separately, then disconnect and resynchronize. Verify what the host actually receives before relying on it.

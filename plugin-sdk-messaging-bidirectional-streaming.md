@@ -1,138 +1,64 @@
 # Bidirectional streaming in Security Center
 
-In bidirectional streaming, the client and the role can each send the next part of their data without waiting for the other to request it.
+On the same Security Center system, **the client can start a request to the role, and the role can start a different request to the client**. Neither endpoint has to wait for an incoming request before starting its own. A reply finishes one request; it does not start the reverse exchange.
 
-This example uses the request manager in both directions. Each side sends one chunk at a time and waits for the receiver to acknowledge it before sending the next. The two send operations are independent; they do not share a native full-duplex stream.
+## Minimal exchange
 
-The client and plugin role connect to the same Security Center system. Across a Federation™ connection, the remote role can reply to the host’s request, but it cannot use that request to start a separate transfer back to the client. See [Federation considerations](#federation-considerations).
+Start with two existing implementations. They can run in the same integration without a stream class or a file:
+
+| Who starts? | What happens? | Code to use unchanged |
+| --- | --- | --- |
+| Config Tool client | The operator checks export capacity. The client addresses the selected role instance; the role measures free space and returns bytes. | [Request/response: shared request, role handler and Workspace call](plugin-sdk-messaging-request-response#minimal-exchange) |
+| Plugin role | An external connection drops. The role addresses an authorized Workspace connection; that client's handler checks the publishing connection before acknowledging the notice. | [Push: client registration and addressed role request](plugin-sdk-messaging-push#addressed-push-with-a-reply) |
+
+Install each handler on its **receiving** engine before using it. The role registers the capacity handler on load and removes it on disposal. The Workspace module registers the notice handler in `Load` and removes it in `Unload`. Use the role instance GUID for the first direction and the approved client's current application GUID for the second. Do not use a user GUID or assume a capacity request authorizes notices back to its sender.
+
+```mermaid
+sequenceDiagram
+    participant C as Workspace client
+    participant R as Plugin role
+    par Operator requests a measurement
+        C->>R: CheckExportCapacity
+        R-->>C: Available bytes
+    and Role detects connection loss
+        R->>C: ConnectionLostNotice
+        C-->>R: EmptyResponse
+    end
+```
+
+**Expected result:** The operator can check capacity even when there is no notice to deliver. The role can send a notice even when the operator has not requested a measurement. Each endpoint handles the incoming request without waiting for its outgoing request to finish.
+
+## From individual messages to a stream
+
+Two unrelated requests demonstrate **direction**, not streaming. For a logical stream, each sender has a sequence of related messages. For example, each endpoint can send the next part of its own data as a request and advance when the other endpoint accepts that part. The role can send its first part while the client is still sending its sequence. Run each sender independently; never start a send-and-wait loop inside the handler that must answer the other side.
 
 ```mermaid
 sequenceDiagram
     participant C as Client
     participant R as Role
-    par Outbound from client
-    C->>R: Client chunk 0
-    R-->>C: Accepted
-    and Outbound from role
-    R->>C: Role chunk 0
-    C-->>R: Accepted
+    par Client has two updates ready
+        C->>R: Client update 1
+        R-->>C: Accepted
+        C->>R: Client update 2
+        R-->>C: Accepted
+    and Role has one update ready
+        R->>C: Role update 1
+        C-->>R: Accepted
     end
 ```
 
-## Minimal exchange
+The role's update is a new request with its own reply. It is not the acknowledgment of client update 1. Each sender can finish its sequence without waiting for the other sender to produce the same number of updates.
 
-Use two independent sequences of addressed requests only when each endpoint must send bounded payloads and acknowledge the payloads it receives. For rows in one direction, use native [custom report callbacks](plugin-sdk-messaging-streaming); independent notices can use custom events, and two entity snapshots suffice if only the latest value in each direction matters.
-
-**Shared contract.** Use one agreed stream ID and a sequence starting at zero. A `bool` reply indicates whether the receiver consumed this chunk. The examples use `System.IO.Stream` for the local input and output; the SDK carries only typed messages.
-
-```csharp
-using System;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Runtime.Serialization;
-using Genetec.Sdk;
-using Genetec.Sdk.Workflows;
-
-[DataContract]
-public sealed class Chunk
-{
-    [DataMember] public Guid StreamId { get; set; }
-    [DataMember] public long Sequence { get; set; }
-    [DataMember] public byte[] Data { get; set; }
-}
-```
-
-**Sender.** Run this loop independently at each endpoint. The client supplies the role instance GUID; the role supplies the subscribing application GUID. Use the same session ID and a separate sequence counter for each direction.
-
-```csharp
-public static async Task<bool> SendChunksAsync(IEngine engine, Guid recipient, Guid streamId, System.IO.Stream input)
-{
-    byte[] buffer = new byte[4096];
-    long sequence = 0;
-    int count;
-    while ((count = await input.ReadAsync(buffer, 0, buffer.Length)) > 0)
-    {
-        var chunk = new Chunk { StreamId = streamId, Sequence = sequence, Data = buffer.Take(count).ToArray() };
-        bool accepted = await engine.RequestManager.SendRequestAsync<Chunk, bool>(recipient, chunk);
-        if (!accepted)
-            return false;
-        sequence++;
-    }
-    return true;
-}
-```
-
-**Receiver.** Each endpoint maintains its own receive state and output stream. The inbound handler never waits for its own outbound loop.
-
-```csharp
-public sealed class ChunkReceiver
-{
-    private readonly object sync = new object();
-    private readonly Guid streamId;
-    private readonly System.IO.Stream output;
-    private long next;
-
-    public ChunkReceiver(Guid streamId, System.IO.Stream output)
-    {
-        this.streamId = streamId;
-        this.output = output;
-    }
-
-    public Task<bool> Write(Chunk chunk, RequestManagerContext caller)
-    {
-        lock (sync)
-        {
-            if (chunk.StreamId != streamId || chunk.Sequence != next ||
-                chunk.Data == null || chunk.Data.Length == 0 || chunk.Data.Length > 4096)
-                return Task.FromResult(false);
-
-            output.Write(chunk.Data, 0, chunk.Data.Length);
-            next++;
-            return Task.FromResult(true);
-        }
-    }
-}
-```
-
-## Registration and cleanup
-
-Run this on **both** receiving connections before either send loop starts. Each endpoint creates its own `handler` with `new ChunkReceiver(session, output)` for its inbound stream.
-
-```csharp
-engine.RequestManager.AddAsyncRequestHandler<Chunk, bool>(handler.Write);
-```
-
-At session close, each endpoint removes its own handler and finalizes its own output stream.
-
-```csharp
-engine.RequestManager.RemoveAsyncRequestHandler<Chunk, bool>(handler.Write);
-```
-
-### Use the exchange
-
-In the client’s send loop, `client` is its engine, `roleId` is the receiving role, `session` is the agreed stream ID, and `input` is its readable stream:
-
-```csharp
-bool sent = await SendChunksAsync(client, roleId, session, input);
-```
-
-Independently, in the role’s send loop, use the role engine, the subscribed client’s application GUID, and the role’s own input stream. Do not start this call inside the inbound handler:
-
-```csharp
-bool sent = await SendChunksAsync(role, clientApp, session, input);
-```
+The request manager still delivers individual messages and replies. It does not provide a native full-duplex stream, automatic ordering across the two sequences, or a shared end-of-stream signal. If a receiver only needs report rows in one direction, use [custom report streaming](plugin-sdk-messaging-streaming#minimal-exchange). For independent announcements use custom events. For only the latest value in each direction, consider published entity state instead.
 
 ## Production considerations
 
-For continuous full-duplex traffic or a strict throughput or latency budget, consider a transport designed for that workload, such as bidirectional gRPC streaming or WebSockets. The two SDK send loops below the diagram model independent exchanges, not a full-duplex transport guarantee. Measure the cost of serialization and per-chunk round trips at the intended payload size. Keep the SDK approach when bounded integration messages and per-message acceptance are the requirement.
-
-One slow direction must not block the other. Do not wait for a reverse request from inside the inbound handler: both peers could wait indefinitely. Track independent close states and the final sequence in each direction. Cancel or expire abandoned sessions and verify the caller on every chunk.
-
-The minimal exchange assumes one already authorized sender, one transfer per receiver, and no automatic retries. A missing reply is ambiguous: the receiver might have written the chunk. Do not retry from zero into the same output. For concurrent transfers, register one handler and dispatch by transfer ID and authorized caller. See [stream setup, retries, and finalization](plugin-sdk-messaging-streaming#alternative-paced-or-resumable-payloads).
+- **Ordered parts:** Track the next expected part and completion separately in each direction. A slow reader in one direction must not block the other direction's handler. Bound the payload and the number of outstanding requests.
+- **Transfer identity and recovery:** If multiple transfers share a handler, identify the transfer and authorize its caller on every message. On a timeout, do not assume nothing was written. Accept a retry only if it matches a part already processed, or resume from a confirmed position. Finalize each direction separately and expire abandoned work. See [acknowledged chunks and resumable transfers](plugin-sdk-messaging-streaming#alternative-paced-or-resumable-payloads).
+- **Choice of transport:** For continuous traffic, large transfers, or a strict latency or throughput target, evaluate a dedicated streaming transport such as WebSockets or bidirectional gRPC. Measure with the intended message size and concurrency. Per-message SDK acknowledgments do not establish a performance guarantee.
 
 ## Federation considerations
 
-One host-initiated exchange has a return path, not two independent senders. The two local send loops cannot be carried across one Federation link unchanged. Host polling and remote event hints are an alternative design, not a full-duplex stream. See [Federation requirements and limitations](plugin-sdk-messaging-federation#request-manager-address-a-remote-plugin).
+One host-initiated exchange has a return path, not two independent senders. The two independent local request sequences cannot be carried across one Federation link unchanged. Host polling and remote event hints are an alternative design, not a full-duplex stream. See [Federation requirements and limitations](plugin-sdk-messaging-federation#request-manager-address-a-remote-plugin).
 
 See [Communication patterns in the Security Center SDK](plugin-sdk-messaging-patterns) for the other patterns.

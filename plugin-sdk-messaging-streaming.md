@@ -1,95 +1,111 @@
 # Streaming in Security Center
 
-A client can start displaying report rows before the query finishes. The client submits one custom report query, and the role returns the rows in batches. The client displays each batch provisionally, then checks the query outcome. It does not request or acknowledge each batch.
+Use native report batching when a page should show the first records without waiting for the whole report. The client still submits **one** query. The role can send several batches of rows, then one completion. The client does not request page two or acknowledge each batch.
 
-If the receiver must acknowledge bytes, retry a chunk, or resume at an offset, use the separate [paced transfer example](#alternative-paced-or-resumable-payloads). For a memory limit independent of the total result size, use [bounded range queries](plugin-sdk-messaging-custom-reports#bound-the-data-returned-by-one-query).
+| When does the client need the rows? | SDK operation |
+| --- | --- |
+| After the query finishes | Await `ReportManager.QueryAsync`, then read the collected batches and their statuses. |
+| As batches arrive | Call `BeginQuery` with a batch callback and a completion callback. Read each available table with `EndPageQuery`. Check the final outcome with `EndQuery`. |
 
-The client and reporting role connect to the same Security Center system. To receive batches from a remote site, select that site's Security Center Federation role in the query on the host. See [Federation considerations](#federation-considerations).
+For example, a role has retained four connection checks. The [connection history report](plugin-sdk-messaging-custom-reports#return-data-without-creating-a-report-task) sends them in one table. Here the role sends two tables of two observations so the client can process the first without waiting for the second.
 
 ```mermaid
 sequenceDiagram
-    participant C as Client
-    participant M as Report manager
+    participant C as Workspace client
     participant R as Reporting role
-    C->>M: BeginQuery with page and completion callbacks
-    M->>R: Dispatch custom query
-    loop Each result batch
-        R-->>M: SendQueryResult
-        M-->>C: Display provisional rows with EndPageQuery
-    end
-    R-->>M: SendQueryCompleted
-    M-->>C: Check final status with EndQuery
+    C->>R: Begin one custom query
+    R-->>C: SendQueryResult (first two rows)
+    C->>C: EndPageQuery, show provisional rows
+    R-->>C: SendQueryResult (next two rows)
+    C->>C: EndPageQuery, show provisional rows
+    R-->>C: SendQueryCompleted
+    C->>C: EndQuery, check outcome
 ```
 
 ## Minimal exchange
 
-**Role.** This example uses the [connection history report](plugin-sdk-messaging-custom-reports). The same page and completion callbacks work with other custom report schemas. Each contributing role advertises `ReportQueryType.Custom` in `SupportedQueries` and the same report GUID in `SupportedCustomReports`. Its handler accepts `*` for all authorized sources, sends zero or more batches with `SendQueryResult`, and calls `SendQueryCompleted` even when it has no rows. Each row contains `RoleId`, `ObservedUtc`, and `Connected`. The report GUID, filter meaning, schema, and row authorization belong to the integration. In the worked handler the role sends batches of at most four rows. It never waits for the UI to acknowledge a row. There is no page callback to rely on for a role with no matching rows.
+### Plugin role: send two rows at a time
 
-In `OnQueryReceived`, after validating the caller and matching the custom query type and report ID, send each **fresh** nonempty table of rows. Here `request` is the original query event, `roleId` is the reporting role instance, and `engine` is its engine:
+Keep the [report ID, registration, filter, result limit and completion handling](plugin-sdk-messaging-custom-reports#role-advertise-the-report-and-handle-the-query) unchanged. In `OnQueryReceived`, replace **only** `SendRows(request, rows);` with the following loop. `rows` is already filtered and limited. Each new table has the same columns; `SendRows` attaches it to a new result batch.
 
 ```csharp
-using System;
-using System.Data;
-using Genetec.Sdk;
-using Genetec.Sdk.Queries;
-
-public static void SendRows(IEngine engine, Genetec.Sdk.EventsArgs.ReportQueryReceivedEventArgs request,
-    Guid roleId, DataTable rows)
+const int batchSize = 2;
+for (int first = 0; first < rows.Rows.Count; first += batchSize)
 {
-    if (rows.Rows.Count == 0)
-        return;
-    var data = new DataSet();
-    data.Tables.Add(rows);
-    var batch = new ReportQueryResults(request.Query.ReportQueryType)
-    {
-        QuerySource = request.QuerySource,
-        ResultSource = roleId,
-        Results = data,
-        Succeeded = true,
-        WaitForCompletion = false
-    };
-    engine.ReportManager.SendQueryResult(request.MessageId, batch);
+    DataTable batch = rows.Clone();
+    int end = Math.Min(first + batchSize, rows.Rows.Count);
+    for (int index = first; index < end; index++)
+        batch.ImportRow(rows.Rows[index]);
+
+    SendRows(request, batch);
 }
 ```
 
-After the **last** batch, call `engine.ReportManager.SendQueryCompleted(request.MessageId, request.QuerySource, roleId, true, ReportError.None, string.Empty)` on success. On failure send unsuccessful completion, not a successful partial answer. In a long-running handler stop the pending operation on cancellation; do not confuse cancellation with an empty success.
+Three rows produce a batch of two and a batch of one. Zero rows produce no data batch. The existing callback still sends **one completion**, including for zero rows, truncation, or failure. Two is a teaching example, not an SDK batch size. The [DAP custom report handler](https://github.com/Genetec/DAP/blob/main/Samples/Plugin%20SDK/CustomReportSample/Server/CustomReportHandler.cs#L32) uses the same principle with larger batches.
 
-**Client.** Supply the report ID and query filter. Give the page callback the explicit `AsyncCallback` type to use the non-obsolete overload. Pass its argument to `EndPageQuery`; use `EndQuery` in the final callback. These are callbacks for one query execution, not independent requests for subsequent pages.
+### Workspace client: read a batch and check completion
+
+In an existing logged-on Workspace module, call `StartHistoryQuery()` from the command that displays history. This example writes to the client trace, not directly to a WPF control. The final argument to `BeginQuery` is the query itself, so each named callback can retrieve the correct query from `AsyncState`.
 
 ```csharp
 using System;
 using System.Data;
+using System.Diagnostics;
 using Genetec.Sdk;
 using Genetec.Sdk.Queries;
 
-public static void ShowBatches(IEngine engine, Guid reportId, Action<DataTable> processRows,
-    Action<QueryCompletedEventArgs> completed)
+private void StartHistoryQuery()
 {
-    var query = (CustomQuery)engine.ReportManager.CreateReportQuery(ReportType.Custom);
-    query.CustomReportId = reportId;
+    var query = (CustomQuery)Workspace.Sdk.ReportManager.CreateReportQuery(ReportType.Custom);
+    query.CustomReportId = RoleReport.Id;
     query.FilterData = "*";
-    query.QueryTimeout = 30000; // Milliseconds for this example.
+    query.QueryTimeout = 30000; // Milliseconds.
+    AsyncCallback onBatch = OnHistoryBatch;
+    query.BeginQuery(OnHistoryCompleted, onBatch, query);
+}
 
-    AsyncCallback onPage = pending =>
+private void OnHistoryBatch(IAsyncResult pending)
+{
+    var query = (CustomQuery)pending.AsyncState;
+    try
     {
-        QueryCompletedEventArgs page = query.EndPageQuery(pending);
-        DataTable rows = page?.Data;
+        DataTable rows = query.EndPageQuery(pending)?.Data;
         if (rows == null)
             return;
-        processRows(rows);
-    };
 
-    query.BeginQuery(pending =>
+        foreach (DataRow row in rows.Rows)
+            Trace.WriteLine($"Provisional: {row["ObservedUtc"]:O}, connected = {row["Connected"]}");
+    }
+    catch (Exception error)
+    {
+        Trace.TraceError($"Could not display this batch: {error.Message}");
+    }
+}
+
+private void OnHistoryCompleted(IAsyncResult pending)
+{
+    var query = (CustomQuery)pending.AsyncState;
+    try
     {
         QueryCompletedEventArgs final = query.EndQuery(pending);
-        completed(final);
-    }, onPage, null);
+        if (final == null || !final.Success || final.Error != ReportError.None || final.SubQueryErrors.Count != 0)
+        {
+            Trace.TraceWarning($"History query incomplete: {final?.Error}. Do not rely on a complete history.");
+            return;
+        }
+
+        Trace.WriteLine("History query completed without a reported error.");
+    }
+    catch (Exception error)
+    {
+        Trace.TraceError($"Could not read the query outcome: {error.Message}");
+    }
 }
 ```
 
-**Usage and cleanup.** For the supplied report contract, call `ShowBatches(engine, RoleReport.Id, processRows, completed)` after logon. Keep the engine connected until completion. Supply the application’s batch consumer and completion handler.
+**Expected result:** With four retained rows and no truncation, the batch callbacks can print four provisional observations. The completion callback reports the **query** outcome, not whether every display callback succeeded or finished. Do not print the merged final data again. Callbacks can be scheduled independently; do not infer completion, source count, or guaranteed callback order from the trace.
 
-The page callback does not expose chunk status. Display its rows provisionally. Inspect the final `Success`, `Error`, and `SubQueryErrors` before accepting the query outcome. For per-chunk status or error codes on successful targets, use `QueryAsync` and inspect `ProgressState` and `SubResults` instead. No persistent event handler is attached. In a workspace, marshal display updates onto the UI thread, stop applying them after close, and handle errors inside the callbacks. Page callbacks and final notification can be scheduled independently: do not use callback count to infer the number of contributing roles or assume the UI has processed all rows when the final callback starts.
+No persistent listener is installed. Keep the engine connected until completion. For a real page, marshal changes to the UI thread and discard updates after close. Handle a failure to start the query at the calling command as well as errors in the callbacks.
 
 ## Production considerations
 
@@ -100,111 +116,13 @@ The page callback does not expose chunk status. Display its rows provisionally. 
 | Keep memory proportional to a specified range, regardless of total history | Issue separate [bounded range queries](plugin-sdk-messaging-custom-reports#bound-the-data-returned-by-one-query); consume and release each before the next. |
 | Acknowledge, retry, or resume individual chunks | Use addressed requests and the transfer contract in [Alternative: paced or resumable payloads](#alternative-paced-or-resumable-payloads). |
 
-On the normal non-exporting callback path, the SDK can return **both** a page result and a merged final result. Do not process the final rows twice. Incremental display is not a constant-memory guarantee, a persistent transport stream, or flow control from the UI. Bound row counts and payload sizes at the role. See [Understanding callbackPerQuery](platform-sdk-report-manager#understanding-callbackperquery).
+A batch callback does not expose the chunk's progress status. For per-chunk status or warning codes on targets marked successful, use the validated `QueryAsync` reader instead. On the normal non-exporting callback path, the SDK can return **both** a page result and a merged final result. Do not process the final rows twice. Incremental display is not a constant-memory guarantee, a persistent transport stream, or flow control from the UI. Bound row counts and payload sizes at the role. See [Understanding callbackPerQuery](platform-sdk-report-manager#understanding-callbackperquery).
 
-## Alternative: paced or resumable payloads
+### Alternative: paced or resumable payloads
 
 For a report display, the page and completion callbacks above are sufficient. Use the request manager to pace a byte transfer when the receiver must confirm each chunk. Use one bounded custom report query per range if the consumer must choose when to read. A runtime state property can replace a previous value, so it is not suitable for delivering every chunk.
 
-Each SDK call sends one chunk and returns a reply. Your integration defines the session, sequence, size limit, and end of the transfer.
-
-**Shared contract.** Use one agreed stream ID and a sequence starting at zero. A `bool` reply indicates whether the receiver consumed this chunk. The examples use `System.IO.Stream` for the local input and output; the SDK carries only typed messages.
-
-```csharp
-using System;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Runtime.Serialization;
-using Genetec.Sdk;
-using Genetec.Sdk.Workflows;
-
-[DataContract]
-public sealed class Chunk
-{
-    [DataMember] public Guid StreamId { get; set; }
-    [DataMember] public long Sequence { get; set; }
-    [DataMember] public byte[] Data { get; set; }
-}
-```
-
-**Sender.** Read only the next chunk and await its acknowledgment before reusing the buffer. The 4096-byte limit belongs to this example, not the SDK.
-
-```csharp
-public static async Task<bool> SendChunksAsync(IEngine engine, Guid recipient, Guid streamId, System.IO.Stream input)
-{
-    byte[] buffer = new byte[4096];
-    long sequence = 0;
-    int count;
-    while ((count = await input.ReadAsync(buffer, 0, buffer.Length)) > 0)
-    {
-        var chunk = new Chunk { StreamId = streamId, Sequence = sequence, Data = buffer.Take(count).ToArray() };
-        bool accepted = await engine.RequestManager.SendRequestAsync<Chunk, bool>(recipient, chunk);
-        if (!accepted)
-            return false;
-        sequence++;
-    }
-    return true;
-}
-```
-
-**Receiver.** Process each chunk immediately instead of accumulating the entire input. Reject a mismatched stream, size, or sequence.
-
-```csharp
-public sealed class ChunkReceiver
-{
-    private readonly object sync = new object();
-    private readonly Guid streamId;
-    private readonly System.IO.Stream output;
-    private long next;
-
-    public ChunkReceiver(Guid streamId, System.IO.Stream output)
-    {
-        this.streamId = streamId;
-        this.output = output;
-    }
-
-    public Task<bool> Write(Chunk chunk, RequestManagerContext caller)
-    {
-        lock (sync)
-        {
-            if (chunk.StreamId != streamId || chunk.Sequence != next ||
-                chunk.Data == null || chunk.Data.Length == 0 || chunk.Data.Length > 4096)
-                return Task.FromResult(false);
-
-            output.Write(chunk.Data, 0, chunk.Data.Length);
-            next++;
-            return Task.FromResult(true);
-        }
-    }
-}
-```
-
-### Register and remove the chunk handler
-
-On the receiving connection, construct `handler` as `new ChunkReceiver(streamId, output)` using the negotiated stream ID and the open destination stream. Register before accepting the first chunk.
-
-```csharp
-engine.RequestManager.AddAsyncRequestHandler<Chunk, bool>(handler.Write);
-```
-
-After completion or abort, remove the same handler. The caller owns the output stream and finalizes or discards it.
-
-```csharp
-engine.RequestManager.RemoveAsyncRequestHandler<Chunk, bool>(handler.Write);
-```
-
-### Send the transfer
-
-In the producer’s transfer callback, `input` is the readable source stream and `receiver` is the remote entity GUID. Use the stream ID agreed at open:
-
-```csharp
-bool accepted = await SendChunksAsync(producer, receiver, streamId, input);
-```
-
-### Recovery and finalization
-
-The minimal exchange assumes one already authorized sender, one transfer per receiver, and no automatic retries. A missing reply is ambiguous: the receiver might have written the chunk. Do not retry from zero into the same output. For concurrent transfers, register one handler and dispatch by transfer ID and authorized caller.
+Each addressed request carries a bounded chunk. The receiver replies after consuming it. Your integration supplies the transfer ID, sequence, size limit, and end condition; these are not SDK file-transfer operations. Do not retry blindly after a timeout: the receiver might already have written the bytes.
 
 | Request | Producer sends | Consumer does before replying |
 | --- | --- | --- |

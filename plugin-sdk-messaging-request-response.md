@@ -1,87 +1,102 @@
 # Request/response in Security Center
 
-Use request/response when the caller needs data back from one recipient. The SDK routes a typed request and completes the sender’s task with the handler’s return value.
+Use request/response when one component needs an answer from another. The caller sends a request to one running role. The role handles the request and returns a value. The SDK delivers that value to the caller; you do not send a second message.
 
-The client sends a typed request to a role on the same Security Center system. If the client must use the same request format for both local and federated roles, use a federated action request. See [Federation considerations](#federation-considerations).
-
-In the following example, the client requests the available disk space before an export. The role checks its configured volume when it receives the request and returns the byte count rather than a previously recorded value.
+For example, before an export, a Config Tool page asks its plugin role how many bytes are free on the export drive. The role measures free space on its own server when asked. Both components in this example connect to the same Security Center system.
 
 ```mermaid
 sequenceDiagram
-    participant C as Client
+    participant C as Config Tool page
     participant R as Plugin role
     C->>R: CheckExportCapacity
-    R-->>C: Available bytes measured on the role host
+    R-->>C: Available bytes
 ```
 
 ## Minimal exchange
 
-A command or fresh read addressed to one running role justifies a request handler. If you need only the latest integration health published on a custom entity, read its state instead. Use a report for a filtered result set. An event notifies listeners of an occurrence; it does not match a reply to this caller’s request.
+### Shared project: name the request
 
-**Shared contract.** Reference this type from both projects. This request has no fields; the reply is the available byte count (`long`).
+Reference this type from the client and server projects. The request needs no fields: the role chooses the drive, not the caller. The reply is a C# `long`, so it does not need a class.
 
 ```csharp
-using System;
-using System.Threading.Tasks;
 using System.Runtime.Serialization;
-using Genetec.Sdk;
-using Genetec.Sdk.Workflows;
 
 [DataContract]
-public sealed class CheckExportCapacity
-{ }
+public sealed class CheckExportCapacity { }
 ```
 
-**Sender.** Pass the role **instance** GUID, not the plugin type GUID. Use `Workspace.Sdk` on a Workspace page or the logged-on engine in a standalone application.
+### Plugin role: register the method that answers
+
+Add these members to your existing `Plugin` class. If it already overrides the load and disposal methods, add the indicated SDK calls to the existing overrides. The example assumes that D: is the configured export drive and that every caller allowed to invoke this operation may read its free space. If access is restricted, check the requesting user (`caller.SourceUser`) against your access policy **before** reading the drive.
 
 ```csharp
-public static Task<long> CheckCapacityAsync(IEngine engine, Guid role)
+using System.IO;
+using System.Threading.Tasks;
+using Genetec.Sdk.Workflows;
+
+protected override void OnPluginLoaded()
 {
-    var request = new CheckExportCapacity();
-    return engine.RequestManager.SendRequestAsync<CheckExportCapacity, long>(role, request, TimeSpan.FromSeconds(10));
+    Engine.RequestManager.AddAsyncRequestHandler<CheckExportCapacity, long>(ReadAvailableBytes);
 }
-```
 
-**Receiver.** The role reads `AvailableFreeSpace` when the request arrives, under its service identity. The volume root comes from role configuration, not the request. The minimal handler assumes the caller is authorized to read this operational measurement; otherwise check the caller before accessing the volume.
-
-```csharp
-public sealed class CapacityHandler
+private Task<long> ReadAvailableBytes(CheckExportCapacity request, RequestManagerContext caller)
 {
-    private readonly System.IO.DriveInfo volume;
+    caller.RequestCancellationToken.ThrowIfCancellationRequested();
+    var exportDrive = new DriveInfo(@"D:\");
+    return Task.FromResult(exportDrive.AvailableFreeSpace);
+}
 
-    public CapacityHandler(string volumeRoot) => volume = new System.IO.DriveInfo(volumeRoot);
-
-    public Task<long> Read(CheckExportCapacity request, RequestManagerContext caller)
+protected override void Dispose(bool disposing)
+{
+    if (disposing)
     {
-        caller.RequestCancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult(volume.AvailableFreeSpace);
+        Engine.RequestManager.RemoveAsyncRequestHandler<CheckExportCapacity, long>(ReadAvailableBytes);
     }
 }
 ```
 
-## Registration and cleanup
+The SDK calls `ReadAvailableBytes` for this request type. The drive read is synchronous; `Task.FromResult` returns its value in the form the registered handler requires. In your role, use the drive from role configuration.
 
-Construct `handler` once with the configured local export volume root. Register it in `OnPluginLoaded` and remove the same instance on disposal. See the [plugin lifecycle reference](plugin-sdk-lifecycle) for host callbacks.
+### Config Tool page: send the request and use the reply
 
-```csharp
-engine.RequestManager.AddAsyncRequestHandler<CheckExportCapacity, long>(handler.Read);
-```
-
-In the role’s disposal path, remove the same handler from the same engine.
+Use an existing configuration page for this plugin role. Config Tool supplies the selected role's **instance GUID** through the page's `Entity` setter. Keep that GUID when the selection changes. The plugin type GUID identifies a type, not the running role that should answer.
 
 ```csharp
-engine.RequestManager.RemoveAsyncRequestHandler<CheckExportCapacity, long>(handler.Read);
+using System;
+using System.Threading.Tasks;
+using Genetec.Sdk;
+
+private Guid selectedRoleId;
+
+protected override Guid Entity
+{
+    set { selectedRoleId = value; }
+}
+
+public async Task<string> CheckExportSpaceAsync()
+{
+    try
+    {
+        long availableBytes = await Workspace.Sdk.RequestManager
+            .SendRequestAsync<CheckExportCapacity, long>(
+                selectedRoleId, new CheckExportCapacity(), TimeSpan.FromSeconds(10));
+
+        return $"{availableBytes:N0} bytes available";
+    }
+    catch (SdkException error)
+    {
+        return $"Capacity check failed: {error.Message}";
+    }
+}
 ```
 
-### Use the exchange
+Keep any role type and visibility checks already in your page's setter. In the view's asynchronous button-click handler, display the returned text: `resultText.Text = await page.CheckExportSpaceAsync();`. Here `page` is the configuration page for the view and `resultText` is its result text block. For example, a reply of `1048576` displays **1,048,576 bytes available** with English number formatting. No client reply handler needs to be registered.
 
-In the client page’s asynchronous pre-export check, `client` is the workspace engine and `roleId` is the selected role instance GUID:
-
-```csharp
-long availableBytes = await CheckCapacityAsync(client, roleId);
-```
+For the same registration pattern in a complete project, see [the DAP plugin configuration sample's `OnPluginLoaded` method](https://github.com/Genetec/DAP/blob/main/Samples/Plugin%20SDK/PluginConfigurationSample/Server/SamplePlugin.cs#L25). Its handler updates configuration rather than checking a drive.
 
 ## Production considerations
+
+Use this exchange for a fresh answer from a particular role. For an already published value, read the entity's state. For filtered rows, use a custom report. A custom event announces an occurrence without returning an answer to the caller.
 
 Authorize the caller before disclosing capacity. A drive read can fail, and the reply is a measurement, not a reservation or a guarantee that an export will fit. Do not convert failure into zero bytes. If all clients only need the latest periodic measurement, publish it as runtime state instead.
 

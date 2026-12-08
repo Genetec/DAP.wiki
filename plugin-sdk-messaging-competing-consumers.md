@@ -1,35 +1,31 @@
 # Message queue with competing consumers in Security Center
 
-Use a queue when several workers can process the same kind of work but only one should take a particular item. The producer asks the role to add an item. A worker requests an item, and the role removes it from the queue before returning it so another worker cannot take the same item. The request manager carries the requests and replies; the integration implements the queue.
+Two workers are available to refresh device status, but only one should take the next job. A producer sends the job to a plugin role. Each worker asks that **same role** for one job. The role removes the job before replying, so the other worker cannot take the same entry.
 
-The workers and the role that holds the queue connect to the same Security Center system. If a worker on a Federation™ host claims a job from a remote role, the integration must authorize that worker separately. See [Federation considerations](#federation-considerations).
+The request manager delivers the requests and replies. The plugin owns the in-memory queue. Security Center does not supply a durable message broker for this pattern.
 
 ```mermaid
 sequenceDiagram
     participant P as Producer
-    participant Q as Queue role
+    participant R as Queue-owning role
     participant A as Worker A
     participant B as Worker B
-    P->>Q: Enqueue text
-    Q-->>P: Accepted
-    A->>Q: Take
-    Q-->>A: Item
-    B->>Q: Take
-    Q-->>B: No item left
+    P->>R: Enqueue "Refresh device status"
+    R-->>P: Accepted
+    A->>R: Take
+    R-->>A: Available, "Refresh device status"
+    B->>R: Take
+    R-->>B: Not available
 ```
 
 ## Minimal exchange
 
-Use requests to a queue-owning role when one worker must acquire a job. A custom report can show the backlog, but reading a row does not reserve the item. A custom event can wake idle workers; they must still claim through the owner. Runtime state is not durable job storage.
+### Shared project: two requests and one job reply
 
-**Shared contract.** Define requests for adding and taking one item. Distinguish an empty queue from a job whose text is empty.
+Reference these types from the role, producer, and workers. `Enqueue` carries the job text; its reply is a `bool`. `Take` needs no fields. The worker checks `Available` before reading `Text`, so an empty queue is not mistaken for a job with empty text.
 
 ```csharp
-using System;
-using System.Threading.Tasks;
 using System.Runtime.Serialization;
-using Genetec.Sdk;
-using Genetec.Sdk.Workflows;
 
 [DataContract]
 public sealed class Enqueue
@@ -48,84 +44,104 @@ public sealed class WorkItem
 }
 ```
 
-**Sender.** A producer adds a job. Each worker independently calls `TakeAsync` and processes the returned text only if `Available` is true.
+### Plugin role: add or take one item
+
+Add these members to the existing `Plugin` class. For this local example, replace the example user GUIDs with the Security Center user instance GUIDs approved to produce and take jobs, respectively. Two worker applications may log on as the same authorized worker user. These are authorization checks, not the role address. Keep production access rules in trusted configuration.
 
 ```csharp
-public static Task<bool> EnqueueAsync(IEngine engine, Guid role, string text)
+using System;
+using System.Collections.Concurrent;
+using System.Threading.Tasks;
+using Genetec.Sdk.Workflows;
+
+private static readonly Guid ProducerUserId = new Guid("354a36a8-c315-4df9-8ab1-b25c999a9301");
+private static readonly Guid WorkerUserId = new Guid("e7739aed-edeb-4754-8c8e-d21b493533bf");
+private readonly ConcurrentQueue<string> pendingJobs = new ConcurrentQueue<string>();
+
+private Task<bool> AddJob(Enqueue request, RequestManagerContext caller)
 {
-    return engine.RequestManager.SendRequestAsync<Enqueue, bool>(role, new Enqueue { Text = text });
+    if (caller.SourceUser != ProducerUserId)
+        throw new UnauthorizedAccessException("Not authorized to add jobs.");
+
+    if (request.Text == null)
+        return Task.FromResult(false);
+
+    pendingJobs.Enqueue(request.Text);
+    return Task.FromResult(true);
 }
 
-public static Task<WorkItem> TakeAsync(IEngine engine, Guid role)
+private Task<WorkItem> TakeJob(Take request, RequestManagerContext caller)
 {
-    return engine.RequestManager.SendRequestAsync<Take, WorkItem>(role, new Take());
+    if (caller.SourceUser != WorkerUserId)
+        throw new UnauthorizedAccessException("Not authorized to take jobs.");
+
+    bool available = pendingJobs.TryDequeue(out string text);
+    return Task.FromResult(new WorkItem { Available = available, Text = text });
 }
 ```
 
-**Receiver.** Use one queue instance in the role. `TryDequeue` removes the item atomically, so two concurrent workers cannot take the same entry.
+Use `TryDequeue` rather than first checking whether an item exists and then removing it. Two worker requests can arrive together. The concurrent queue selects and removes one entry in a single operation. With no job, the method returns immediately with `Available = false`; the worker does not wait inside the role.
+
+### Register the two methods on the role
+
+Register on load and remove the handlers on disposal. If the second registration fails, undo the first. Merge these operations into the existing role callbacks rather than replacing its other initialization or cleanup.
 
 ```csharp
-public sealed class QueueHandlers
+private bool queueHandlersRegistered;
+
+protected override void OnPluginLoaded()
 {
-    private readonly System.Collections.Concurrent.ConcurrentQueue<string> pending = new System.Collections.Concurrent.ConcurrentQueue<string>();
-
-    public Task<bool> Add(Enqueue request, RequestManagerContext caller)
-    {
-        if (request.Text == null)
-            return Task.FromResult(false);
-        pending.Enqueue(request.Text);
-        return Task.FromResult(true);
-    }
-
-    public Task<WorkItem> TakeOne(Take request, RequestManagerContext caller)
-    {
-        bool available = pending.TryDequeue(out string text);
-        return Task.FromResult(new WorkItem { Available = available, Text = text });
-    }
-}
-```
-
-## Registration and cleanup
-
-Use the same `QueueHandlers` instance for both operations. On partial registration failure, remove the handler that was already installed. On normal role disposal, remove both.
-
-```csharp
-public static void Start(IEngine role, QueueHandlers queue)
-{
-    role.RequestManager.AddAsyncRequestHandler<Enqueue, bool>(queue.Add);
+    Engine.RequestManager.AddAsyncRequestHandler<Enqueue, bool>(AddJob);
     try
     {
-        role.RequestManager.AddAsyncRequestHandler<Take, WorkItem>(queue.TakeOne);
+        Engine.RequestManager.AddAsyncRequestHandler<Take, WorkItem>(TakeJob);
+        queueHandlersRegistered = true;
     }
     catch
     {
-        role.RequestManager.RemoveAsyncRequestHandler<Enqueue, bool>(queue.Add);
+        Engine.RequestManager.RemoveAsyncRequestHandler<Enqueue, bool>(AddJob);
         throw;
     }
 }
 
-public static void Stop(IEngine role, QueueHandlers queue)
+protected override void Dispose(bool disposing)
 {
-    role.RequestManager.RemoveAsyncRequestHandler<Take, WorkItem>(queue.TakeOne);
-    role.RequestManager.RemoveAsyncRequestHandler<Enqueue, bool>(queue.Add);
+    if (disposing && queueHandlersRegistered)
+    {
+        Engine.RequestManager.RemoveAsyncRequestHandler<Take, WorkItem>(TakeJob);
+        Engine.RequestManager.RemoveAsyncRequestHandler<Enqueue, bool>(AddJob);
+        queueHandlersRegistered = false;
+    }
 }
 ```
 
-### Use the exchange
+### Producer and workers: call the same role
 
-In the producer callback, `producer` is the engine and `role` is the queue owner’s instance GUID. Here the job is a request to refresh device status. A positive reply means the role queued the job, not that a worker completed it:
+In each logged-on SDK application, `engine` is that application's engine. `queueRoleId` is the instance GUID of the configured queue-owning plugin role, not the plugin type GUID. Use one role instance for this queue.
 
-```csharp
-bool accepted = await EnqueueAsync(producer, role, "Refresh device status");
-```
-
-In each worker’s processing loop, pass its engine and the same role GUID. Process `item.Text` only if `item.Available` is true:
+**Producer:** In the asynchronous submit operation, send one job and check its reply. Acceptance means queued, not processed.
 
 ```csharp
-WorkItem item = await TakeAsync(worker, role);
+var job = new Enqueue { Text = "Refresh device status" };
+bool accepted = await engine.RequestManager.SendRequestAsync<Enqueue, bool>(queueRoleId, job);
+Console.WriteLine(accepted ? "Job queued." : "Job rejected.");
 ```
+
+**Worker A and worker B:** Run this code independently on each worker connection. The console shows which job that worker took; in an integration, process it locally after the reply.
+
+```csharp
+WorkItem item = await engine.RequestManager.SendRequestAsync<Take, WorkItem>(queueRoleId, new Take());
+if (item.Available)
+    Console.WriteLine($"Took job: {item.Text}");
+else
+    Console.WriteLine("No job available.");
+```
+
+**Expected result:** Start with an empty queue. After one accepted submission, exactly one of two successful takes returns the job, regardless of which worker reaches the role first. An SDK failure or denied request is not an empty-queue reply. Do not turn arbitrary job text into an executable command.
 
 ## Production considerations
+
+Use a report to display a backlog, not to reserve a job. A custom event can notify idle workers, but they still have to claim through the owner. Entity runtime state is not durable storage. Bound queue growth and control the rate at which idle workers ask again.
 
 The minimal queue loses an item if a worker disconnects after taking it. For retryable work, replace destructive take with a lease. Authorize producers and workers separately.
 

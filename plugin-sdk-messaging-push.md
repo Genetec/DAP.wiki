@@ -1,58 +1,45 @@
 # Push in Security Center
 
-Push means that the producer initiates delivery. It does **not** imply an acknowledgment. Use a custom event for an unsolicited announcement to eligible listeners, entity state for a latest-value display, or an addressed request when a particular connection must reply.
-
-The publishing role and receiving client connect to the same Security Center system. A remote role can raise an event that is forwarded to eligible listeners on a Federation™ host. It cannot use the addressed request shown here to send a notice to an arbitrary client on that host. See [Federation considerations](#federation-considerations).
+**Push means the producer starts the exchange.** When a plugin role loses its external connection, it can notify a Config Tool page immediately. The page does not need to poll the role. Whether the page must reply is a separate decision.
 
 ```mermaid
 sequenceDiagram
-    participant R as Publishing role
-    participant E as Security Center
-    participant C as Listening page
-    R->>E: Raise status-change event
-    E-->>C: EventReceived
-    Note over R,C: No application reply
+    participant R as Plugin role
+    participant S as Security Center
+    participant C as Config Tool page
+    R->>S: Raise connection-loss event
+    S-->>C: Deliver the notice to a listening page
+    Note over R,C: The page did not ask for this update
 ```
 
 ## Choose the mechanism
 
-For a small announcement, use the source entity GUID and configured custom event ID agreed by sender and listeners. The message below is operator-facing text, not a secret or a command.
+For an announcement, use the [connection-loss event example](plugin-sdk-messaging-broadcast#minimal-exchange). The page listens on activation and stops on deactivation. The role raises one event when the connection drops. An eligible open page can record **External connection lost** without asking the role for an update. **Stop here if the role does not need a reply.**
 
-```csharp
-using System;
-using Genetec.Sdk.Events;
-using Genetec.Sdk.Entities.CustomEvents;
-
-public static void AnnounceChange(Genetec.Sdk.IEngine engine, Guid source, int eventId, string status)
-{
-    var change = (CustomEventInstance)engine.ActionManager.BuildEvent(Genetec.Sdk.EventType.CustomEvent, source);
-    change.Id = new CustomEventId(eventId);
-    change.Message = status;
-    engine.ActionManager.RaiseEvent(change);
-}
-```
-
-On a different logged-on connection, load the source, allow custom events in the filter, and subscribe to `EventReceived` before publication. The [fire-and-forget receiver](plugin-sdk-messaging-fire-and-forget#minimal-exchange) reads `Message` and detaches on close. To use it unchanged, pass `SystemConfiguration.SystemConfigurationGuid` and the configured custom event ID to `AnnounceChange`. The example uses event ID 1001. For a different source or event ID, change the receiver’s filter to match.
-
-A custom event does not confirm that a particular page received it. If a late-opening page needs the latest value instead, have the role write `State` and [observe that entity](plugin-sdk-messaging-synchronization-replication); do not send repeated notifications just to reconstruct state. A report is a caller-initiated read, not an unsolicited update.
+That event is push because the role initiates it, broadcast because all eligible listeners can receive it, and fire-and-forget because none of them replies. Do not send repeated notices to reconstruct current status. If the role already publishes status on a custom entity and the page can read it, [read that entity's current state](plugin-sdk-messaging-synchronization-replication) when the page opens. A report is a read initiated by the client, not a push from the role.
 
 ## Addressed push with a reply
 
-Use the request manager when the publisher needs one addressed client to confirm processing. Use a custom event if every eligible listener may see the update and the publisher does not need replies.
+Use an addressed request instead of the event when **one particular client must confirm acceptance**. The role still starts the exchange, but this time it sends the notice to that client's connection and awaits its reply. Do not raise the broadcast event as a first step.
 
-The request manager supports requests in either direction. Your role initiates the send; your client controls when it returns the acknowledgment.
+```mermaid
+sequenceDiagram
+    participant R as Plugin role
+    participant C as Approved client module
+    R->>C: Send connection-loss notice to this client
+    C->>C: Check publisher and record notice
+    C-->>R: Empty reply confirming acceptance
+```
 
-**Shared contract.** The integration defines the notice and its empty reply. The SDK does not require a business result.
+### Shared project: define the notice and reply
+
+Reference the same types in both projects. The notice carries text. The empty reply means the receiving handler accepted it; it does not mean that an operator saw it.
 
 ```csharp
-using System;
-using System.Threading.Tasks;
 using System.Runtime.Serialization;
-using Genetec.Sdk;
-using Genetec.Sdk.Workflows;
 
 [DataContract]
-public sealed class Notice
+public sealed class ConnectionLostNotice
 {
     [DataMember] public string Text { get; set; }
 }
@@ -61,56 +48,84 @@ public sealed class Notice
 public sealed class EmptyResponse { }
 ```
 
-**Sender.** Address the receiving application by its connected client GUID.
+### Choose the two connections
+
+For this same-system example, an administrator authorizes one running publisher and one running receiver. No subscribe message is needed.
+
+| Where | Which value to use |
+| --- | --- |
+| Receiving Workspace module | Trust the publisher's **current** `Engine.ClientGuid`, obtained on the role through trusted setup. |
+| Sending plugin role | Send only to the receiver's **current** `Workspace.Sdk.ClientGuid`, obtained on that client and approved for this notice. |
+
+For this demonstration, start the role first. After it logs on, have the administrator read its `Engine.ClientGuid` and set `DAP_NOTICE_PUBLISHER` on the receiving computer **before loading the Workspace module**. This machine environment variable is administrator-controlled demonstration configuration, not an SDK setting. Once the receiver logs on, the administrator supplies its approved `Workspace.Sdk.ClientGuid` to the role. Neither endpoint takes its trusted address from the notice.
+
+### Workspace module: check the sender and reply
+
+The module reads the trusted address once in `Load`. If it is missing or invalid, the module does not install a handler. Reload the module after provisioning or changing the address. Each incoming request is still checked against the approved connection before its text is used.
 
 ```csharp
-public static async Task PushAsync(IEngine engine, Guid client, string text)
+using System;
+using System.Diagnostics;
+using System.Threading.Tasks;
+using Genetec.Sdk.Workflows;
+
+private Guid trustedPublisherId;
+
+public override void Load()
 {
-    var notice = new Notice { Text = text };
-    await engine.RequestManager.SendRequestAsync<Notice, EmptyResponse>(client, notice);
+    string configuredId = Environment.GetEnvironmentVariable("DAP_NOTICE_PUBLISHER", EnvironmentVariableTarget.Machine);
+    if (!Guid.TryParse(configuredId, out trustedPublisherId) || trustedPublisherId == Guid.Empty)
+    {
+        Trace.TraceWarning("No publishing connection is authorized.");
+        return;
+    }
+
+    Workspace.Sdk.RequestManager.AddAsyncRequestHandler<ConnectionLostNotice, EmptyResponse>(OnConnectionLost);
 }
-```
 
-**Receiver.** The client returns an empty object, not C# `void`. The handler stores the latest notice on the receiving module before returning.
-
-```csharp
-private volatile string latestNotice;
-
-public Task<EmptyResponse> Receive(Notice message, RequestManagerContext caller)
+private Task<EmptyResponse> OnConnectionLost(ConnectionLostNotice notice, RequestManagerContext caller)
 {
-    latestNotice = message.Text;
+    if (caller.SourceApplication != trustedPublisherId)
+    {
+        throw new UnauthorizedAccessException("The publishing connection is not authorized.");
+    }
+
+    Trace.WriteLine(notice.Text);
     return Task.FromResult(new EmptyResponse());
 }
+
+public override void Unload()
+{
+    if (trustedPublisherId != Guid.Empty)
+        Workspace.Sdk.RequestManager.RemoveAsyncRequestHandler<ConnectionLostNotice, EmptyResponse>(OnConnectionLost);
+}
 ```
 
-### Registration and cleanup
+`SourceApplication` identifies the **application connection**, not necessarily an individual plugin role. If several roles share that connection, this check does not distinguish them. Use this example only if the connection is an acceptable trust boundary. Do not use a role GUID supplied in the message as proof of the sender's identity.
 
-In the receiving client module, `engine` is `Workspace.Sdk`. Register before providing the publisher with this client’s application GUID.
+### Plugin role: send to the approved receiver
+
+In the integration's connection-loss callback, await this method with the approved receiver GUID from setup. That GUID is a destination address, not permission to send private data to it. Do not substitute an address taken from an untrusted request.
 
 ```csharp
-engine.RequestManager.AddAsyncRequestHandler<Notice, EmptyResponse>(Receive);
+private async Task NotifyClientOfConnectionLossAsync(Guid receiverApplicationId)
+{
+    var notice = new ConnectionLostNotice { Text = "External connection lost" };
+    await Engine.RequestManager.SendRequestAsync<ConnectionLostNotice, EmptyResponse>(
+        receiverApplicationId, notice);
+}
 ```
 
-When the receiving module unloads, remove the handler.
-
-```csharp
-engine.RequestManager.RemoveAsyncRequestHandler<Notice, EmptyResponse>(Receive);
-```
-
-### Use the exchange
-
-In the publisher’s connection-loss callback, `publisher` is the role engine and `subscriber` is the application GUID recorded from the authorized subscription:
-
-```csharp
-await PushAsync(publisher, subscriber, "External connection lost");
-```
+**Expected result:** Only the addressed client handles the request. A successful reply confirms that the handler accepted the text, not that an operator saw it. An unauthorized sender gets no successful acknowledgment. The [DAP request manager sample on GitHub](https://github.com/Genetec/DAP/blob/main/Samples/Platform%20SDK/RequestManagerSample/Program.cs#L74) also sends to a receiving connection's GUID and awaits the response.
 
 ## Production considerations
 
-Get the client address from an authorized subscription, not an untrusted address in a payload. Authorize the publisher before acting on a notice. If a UI handler only queues work, the reply confirms acceptance, not display. The sender can still observe a failure. For no application reply at all, use [fire-and-forget](plugin-sdk-messaging-fire-and-forget).
+Do not treat a connection GUID as a permanent user, role, or licensed Application ID. Unload the receiver to stop accepting notices, then remove the demonstration setting when the session ends. Removing the setting alone does not revoke a value already loaded by the module. In an integration with changing clients, a client can request membership from a known role instance. The role checks the calling user's permission and records the SDK-provided `SourceApplication` as that client's return address. The client obtains the publisher's connection GUID from the reply to its own request. Recheck access before sending, remove expired or disconnected members, and establish fresh addresses on reconnect. See [Config Tool subscriptions and role availability](plugin-sdk-messaging-subscription-lifecycle) for that alternative.
+
+Observe send failures. A timeout is not proof that the client did nothing. If the handler only queues a UI update, its reply confirms that it queued the work. Use the custom event instead if no client acknowledgment is needed.
 
 ## Federation considerations
 
-Remote to host by forwarded event or state change. Use a notification or observe synchronized state. An empty typed reply from a particular host client is not supplied by either route. See [Federation requirements and limitations](plugin-sdk-messaging-federation#custom-events-use-a-forwarded-notification-as-a-hint).
+A remote role can notify eligible listeners on a Federation™ host through a forwarded event or a synchronized state change. Neither route supplies a typed acknowledgment from a particular host client. The local addressed-request example cannot target an arbitrary client across that connection. See [Federation requirements and limitations](plugin-sdk-messaging-federation#custom-events-use-a-forwarded-notification-as-a-hint).
 
 See [Communication patterns in the Security Center SDK](plugin-sdk-messaging-patterns) for the other patterns.

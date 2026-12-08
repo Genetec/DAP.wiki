@@ -1,93 +1,35 @@
 # Fire-and-forget in Security Center
 
-Use fire-and-forget when the sender does not need confirmation from an application handler. A custom event fits this requirement. It does not prove that any receiver processed the message.
-
-The sender and listener connect to the same Security Center system. To forward an announcement from a remote system, use an event source that is visible on the Federation™ host. See [Federation considerations](#federation-considerations).
+Use fire-and-forget when the sender can continue without a reply from the receiving application. For example, a plugin role announces **External connection lost**. It does not need a Config Tool page to confirm that it received, displayed, or acted on the notice.
 
 ```mermaid
 sequenceDiagram
-    participant A as Sender
-    participant B as Listening connection
-    B->>B: Load source and attach handler
-    A->>B: Raise custom event with operator-facing text
-    B->>B: Filter and read Message
+    participant R as Plugin role
+    participant S as Security Center
+    participant C as Listening client
+    R->>S: Raise the connection-loss event
+    S-->>C: Notify an eligible listener
+    Note over R,C: No reply to the role
 ```
 
 ## Minimal exchange
 
-Prefer a custom event for an announcement with no application reply. If the goal is just to update what a page displays, publish entity state rather than a separate message. A report provides a completion status. A typed request still has a response even if the caller discards the task.
+Use the [connection-loss event example](plugin-sdk-messaging-broadcast#minimal-exchange) unchanged. On a separate logged-on client, the page loads the source and attaches its handler on activation. In the role, `Engine.ActionManager.RaiseEvent(notice)` sends the announcement. There is no response type, reply handler, or list of outstanding requests. The page removes its handler on deactivation.
 
-**Shared contract.** This example assumes both connections have access to the system configuration entity and the integration has configured custom event ID 1001. Use your configured ID, not an arbitrary number. The notice is operator-facing text in `Message`; no response type is needed.
+**Expected result:** An eligible page listening at the time of the event can record the notice. If the page is closed, the role makes the same call. From that call alone, the role cannot tell the two cases apart.
 
-**Sender.** Raise the event on the publishing connection:
+“No reply” does not mean “cannot fail.” If raising the event fails, handle that failure on the role. If the call succeeds, it still does not confirm that a listener received or processed the event.
 
-```csharp
-using System;
-using Genetec.Sdk;
-using Genetec.Sdk.Entities;
-using Genetec.Sdk.Entities.CustomEvents;
-using Genetec.Sdk.Events;
-
-public static void Publish(IEngine engine, string text)
-{
-    var notice = (CustomEventInstance)engine.ActionManager.BuildEvent(
-        EventType.CustomEvent, SystemConfiguration.SystemConfigurationGuid);
-    notice.Id = new CustomEventId(1001);
-    notice.Message = text;
-    engine.ActionManager.RaiseEvent(notice);
-}
-```
-
-**Receiver.** Listen on a different connection. Match the definition and the source before reading the message:
-
-```csharp
-private volatile string latestNotice;
-
-public void Receive(object sender, EventReceivedEventArgs args)
-{
-    if (!(args is CustomEventReceivedEventArgs notice) || notice.CustomEventId != 1001 ||
-        notice.SourceGuid != SystemConfiguration.SystemConfigurationGuid)
-        return;
-
-    latestNotice = notice.Message;
-}
-```
-
-## Registration and cleanup
-
-Call `Start` on each receiving connection and check the result before publishing on a separate connection. Call `Stop` on close. Do not clear a shared engine’s event filter.
-
-```csharp
-public bool Start(IEngine listener)
-{
-    if (listener.GetEntity(SystemConfiguration.SystemConfigurationGuid) == null)
-        return false;
-
-    listener.AddToEventFilter(EventType.CustomEvent);
-    listener.EventReceived += Receive;
-    return true;
-}
-
-public void Stop(IEngine listener)
-{
-    listener.EventReceived -= Receive;
-}
-```
-
-### Use the exchange
-
-In the publishing role’s connection-loss callback, `sender` is its engine. The same call works from a logged-on client. Publish once, regardless of the number of listeners:
-
-```csharp
-Publish(sender, "External connection lost");
-```
+The same code demonstrates two patterns because they answer different questions. **Broadcast** describes who can receive the event: all eligible listeners. **Fire-and-forget** describes what the sender expects back: no application reply. Even if only one page is listening, the exchange still has no reply.
 
 ## Production considerations
 
-Fire-and-forget describes the absence of an application reply; broadcast describes the recipient set. This example has both characteristics. Use [push with an empty response](plugin-sdk-messaging-push) when one addressed client must confirm acceptance. Dropping the task from `SendRequestAsync` loses the chance to observe failure; it does not turn that exchange into one-way delivery. Do not include credentials or private content in the event.
+Do not put credentials or private content in a custom event. If a page needs the latest value when it opens, read published entity state; listening for events does not replay the previous value. A report query has a completion status. A typed request has a reply even if you discard the task. Discarding it hides a failure; it does not make the operation fire-and-forget.
+
+If one particular client must confirm acceptance, use [addressed push with a reply](plugin-sdk-messaging-push#addressed-push-with-a-reply) instead.
 
 ## Federation considerations
 
-An eligible remote custom event can convey operator-facing text to the host without an application reply. For a remote event, use a source entity that is federated to the host. The local example uses `SystemConfiguration.SystemConfigurationGuid`. On the host, that GUID identifies the host’s own system configuration, not the remote site’s. Host-to-remote federated actions still use request/response even if the caller ignores the task. See [Federation requirements and limitations](plugin-sdk-messaging-federation#custom-events-use-a-forwarded-notification-as-a-hint).
+A forwarded remote event can carry operator-facing text to a Federation™ host without an application reply. Use a source visible on the host and the host's event ID, not the local example's system configuration GUID and event ID. A host-to-remote federated action is a request with a reply, even when the caller ignores it. See [Federation requirements and limitations](plugin-sdk-messaging-federation#custom-events-use-a-forwarded-notification-as-a-hint).
 
 See [Communication patterns in the Security Center SDK](plugin-sdk-messaging-patterns) for the other patterns.
