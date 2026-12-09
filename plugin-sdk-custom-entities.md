@@ -198,7 +198,7 @@ CustomEntity compartment = engine.CreateCustomEntity("Compartment 1", compartmen
 
 ## Storing entity data
 
-**Federation™ feature:** An eligible type descriptor must be available on the host. The remote role owns and writes its instance; host clients read a synchronized representation. Do not infer atomic snapshots, write-back, or complete replay after reconnect. See the [worked federated custom entity](plugin-sdk-messaging-federation#example-publish-one-runtime-value-and-observe-it-on-the-host).
+**Federation™ feature:** An eligible type descriptor must be available on the host. The remote role owns and writes its instance; host clients read a synchronized representation. Do not infer atomic snapshots, write-back, or complete replay after reconnect.
 
 Custom entities provide four storage fields:
 

@@ -64,7 +64,6 @@
 * [Events](plugin-sdk-events)
 * [Queries](plugin-sdk-queries)
 * [Request manager](plugin-sdk-request-manager)
-* [Communication patterns in the Security Center SDK](plugin-sdk-messaging-patterns)
 * [Database](plugin-sdk-database)
 * [Entity ownership](plugin-sdk-entity-ownership)
 * [Engine extensions](plugin-sdk-engine-extensions)

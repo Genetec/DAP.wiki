@@ -273,7 +273,7 @@ eventInstance.AddRelatedEntities(new[] { entity1Guid, entity2Guid });
 
 On the same system, set `ExtraHiddenPayload` **before** calling `RaiseEvent` for data that SDK listeners need but operators do not need to see.
 
-**Federation™ feature:** For a remote event forwarded to a host, match the host-visible source and translated event ID. Use `Message` for operator-facing text. Do not rely on `ExtraHiddenPayload` to deliver data that the host needs. See [forwarded custom events](plugin-sdk-messaging-federation#custom-events-use-a-forwarded-notification-as-a-hint).
+**Federation™ feature:** When a client on the host receives a forwarded custom event, match the source GUID and custom event ID as they appear on the host. Use `Message` for operator-facing text. Do not rely on `ExtraHiddenPayload` to carry data to the host.
 
 ```csharp
 eventInstance.ExtraHiddenPayload = "{\"connected\": false}";

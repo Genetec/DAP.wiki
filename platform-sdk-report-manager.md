@@ -625,7 +625,7 @@ The `Results` property contains the result chunks returned for the query. Each e
 
 #### Understanding `QueryResultSource`
 
-For a host query spanning remote systems, add the **host-side Federation role GUIDs** to `CustomQuery.QueryEntities`. A returned chunk or completion can identify a Federation role rather than a remote plugin. Check both overall and subresult error codes, including on empty results. See [custom reports across two sites](plugin-sdk-messaging-federation#custom-reports-query-two-remote-sites).
+For a host query spanning remote systems, add the **host-side Federation role GUIDs** to `CustomQuery.QueryEntities`. A returned chunk or completion can identify a Federation role rather than a remote plugin. Check both overall and subresult error codes, including on empty results.
 
 A local report producer can set `ResultSource` to its role GUID. A host can receive several remote contributors' chunks with the same `QueryResultSource`. If you need the originating plugin role, include its GUID in the row schema. Do not join chunks to completion entries solely because both have GUIDs.
 

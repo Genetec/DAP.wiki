@@ -2,7 +2,7 @@
 
 Plugins can handle custom requests from client applications, such as custom tasks and other plugins, using the `RequestManager`.
 
-For a local role, use a typed handler when you need `RequestManagerContext` to authorize the caller or observe cancellation. To use the **same** operation locally and across systems through the Federation™ feature, use the federated action API at both endpoints: the handler receives a string and request ID, not the authenticated original user or a cancellation token. Address the remote plugin through its federated entity. See [local and federated request contracts](plugin-sdk-messaging-federation#choose-a-local-typed-handler-or-a-shared-envelope).
+For a local role, use a typed handler when you need `RequestManagerContext` to authorize the caller or observe cancellation. To use the **same** operation locally and across systems through the Federation™ feature, use the federated action API at both endpoints: the handler receives a string and request ID, not the authenticated original user or a cancellation token. Address the remote plugin through its federated entity.
 
 ## Request/response architecture
 
@@ -462,9 +462,9 @@ The default override returns null. This does not send a reply. For an unsupporte
 
 ### Implementation example
 
-The [export capacity example](plugin-sdk-messaging-federation#example-check-the-owners-available-export-space) allows one read-only operation, `CheckExportCapacity`. The role disables it by default. Enable it only if site policy allows **every caller that can reach the handler** to read this measurement. The role chooses its volume from local configuration. It accepts no path, user ID, or generic command parameters from the client.
+The example below allows one read-only operation, `CheckExportCapacity`. The role disables it by default. Enable it only if site policy allows **every caller that can reach the handler** to read this measurement. The role chooses its volume from local configuration. It accepts no path, user ID, or generic command parameters from the client.
 
-In the registered role's override, check whether the role permits this operation **before** reading the volume. This excerpt uses the configured `capacityVolume` field from the linked example:
+In the registered role's override, check whether the role permits this operation **before** reading the volume. Here, `capacityVolume` is the `System.IO.DriveInfo` selected by the role’s local configuration, or `null` when the operation is disabled:
 
 ```csharp
 System.IO.DriveInfo volume = capacityVolume;
@@ -497,7 +497,7 @@ public static async Task<long?> ReadExportCapacityAsync(IEngine engine, Guid rec
 }
 ```
 
-Null means no valid measurement, not zero free bytes. A dispatch or timeout failure faults the task. The synchronous `SendFederatedRequest` also has a timeout overload. The timeout limits how long the caller waits; the override receives no cancellation token. See [Federation request addressing and authorization](plugin-sdk-messaging-federation#request-manager-address-a-remote-plugin).
+Null means no valid measurement, not zero free bytes. A dispatch or timeout failure faults the task. The synchronous `SendFederatedRequest` also has a timeout overload. The timeout limits how long the caller waits; the override receives no cancellation token.
 
 ## See also
 
