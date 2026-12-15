@@ -132,6 +132,7 @@
 ## Macro SDK
 
 * [Overview](macro-sdk-overview)
+* [Writing and compiling macros in Visual Studio](macro-sdk-visual-studio)
 * [Developer guide](macro-sdk-developer-guide)
 
 ## Web SDK
