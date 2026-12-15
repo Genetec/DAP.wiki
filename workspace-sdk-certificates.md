@@ -97,11 +97,9 @@ This behavior allows partial functionality when some components have valid certi
 
 ## Visibility of certificate usage
 
-Workspace SDK certificate usage is **not visible** in the Security Center user interface.
+In Config Tool, open the **Certificates** tab on the *About* page. For each certificate with a connection limit, the tab shows the current number of connections and the maximum allowed by the license.
 
-- The **System Status > Applications** task only shows the hosting client application, either Security Desk or Config Tool, not individual Workspace components.
-- There is no built-in UI to display which Workspace components are currently consuming certificate instances or how many instances remain available.
-- To estimate certificate usage, count the Security Desk and Config Tool sessions that load your module, multiply by the certificate-requiring components that the module registers in each application, and add the custom pages that are open.
+The count includes all applications, components, and pages that use the same `ApplicationId`. The tab does not show which Workspace components or pages use those connections.
 
 ## Certificate requirements by component type
 

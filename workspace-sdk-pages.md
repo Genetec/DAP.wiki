@@ -156,6 +156,9 @@ Override `CanSave()` to control whether the page is included when saving the wor
 
 A `PageDescriptor` provides metadata about a page type. The descriptor defines the name, icon, thumbnail, and category that appear on the home page without instantiating the page itself.
 
+> [!IMPORTANT]
+> Assign each page type a unique, fixed GUID and return it from `PageDescriptor.Type` for every instance of the descriptor. Do not generate a new GUID at runtime with `Guid.NewGuid()`.
+
 ### PageDescriptor properties
 
 | Member | Type | Description |
